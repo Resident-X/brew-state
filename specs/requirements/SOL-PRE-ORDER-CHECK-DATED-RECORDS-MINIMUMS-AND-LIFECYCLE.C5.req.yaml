@@ -1,7 +1,7 @@
 id: SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C5
 type: criterion
 title: Each rule is shown to fail on a fault seeded for it in a copy of the throwaway proof design
-status: active
+status: deprecated
 version: 2
 measurement_type: binary
 verification: test
@@ -10,3 +10,5 @@ text: |-
 links:
   - target: SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE
     type: criterion-of
+attributes:
+  deprecation_reason: 'superseded by SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C8: the age of a dated record is reported by the pre-order check and refused at the order''s parts list'

@@ -1,7 +1,7 @@
 id: SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C1
 type: criterion
 title: A board whose minimums are looser than the dated manufacturer record fails
-status: active
+status: deprecated
 version: 2
 measurement_type: binary
 verification: test
@@ -10,3 +10,5 @@ text: |-
 links:
   - target: SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE
     type: criterion-of
+attributes:
+  deprecation_reason: 'superseded by SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: the age of a dated record is reported by the pre-order check and refused at the order''s parts list'

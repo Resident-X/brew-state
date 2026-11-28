@@ -1,12 +1,12 @@
 id: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C3
 type: criterion
-title: The two real boards' committed records write their order files and pass the ordering records test
+title: The two real boards' committed records write their parts lists and pass the ordering records test
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  The committed parts specification and catalogue extract of each controller board write both parts lists and both placement sets without refusal, the main board's list carrying one row for each shorting jumper line in its record, and the ordering records test passes over both. Out of scope: placing the order and the assembler's own acceptance of the files.
+text: |
+  The committed parts specification and catalogue extract of each controller board write both parts lists without refusal, the main board's full list carrying each shorting jumper line of its record as a designator on the row of the jumper's catalogue number and its surface-mount list carrying none, the pre-order check's parts rule passes each board's committed records, and the ordering records test passes over both. Out of scope: the placement sets of the real boards, which need the position export and the assembler's fetched footprints and are written at the order; placing the order; and the assembler's own acceptance of the files.
 links:
   - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS
     type: criterion-of
