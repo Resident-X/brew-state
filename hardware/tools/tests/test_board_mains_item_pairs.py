@@ -281,7 +281,7 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         return tree, whole
 
     def test_dropping_the_entry_for_a_net_pair_fails_the_run_naming_the_pair_the_items_and_the_gap(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
         tree, whole = self.pairs()
         measured, _ = measure(tree)
         self.assertEqual(len(measured), 2)
@@ -299,7 +299,7 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         self.assertEqual(len([p for p in problems if p.rule == board_check.CREEPAGE_OMITTED_RULE]), 2)
 
     def test_an_item_pair_of_the_dropped_net_pair_that_is_not_the_nearest_is_named_for_the_nearest(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
         tree = nc_beside_tracks()
         other = kicad_line("creepage", "Pad 1 [/X] of U9 on F.Cu", "Track [/Y] on F.Cu", 0.5)
         _, problems = board_check.item_pair_pass(DESIGN, tree, classes(), record(), [other], [other])
@@ -308,7 +308,7 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         self.assertNotIn(f"{SECOND:.3f} mm", failure.message)
 
     def test_a_route_within_the_tolerance_of_the_figure_is_not_an_omission_and_one_beyond_it_is(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
 
         pair = lambda apart: board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 10 + 0.25 + apart, 20, 10 + 0.25 + apart, "F.Cu"))
         figure = 2.5
@@ -321,8 +321,60 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
                 omitted = [problem for problem in problems if problem.rule == board_check.CREEPAGE_OMITTED_RULE]
                 self.assertEqual(len(omitted), 1 if fails else 0)
 
+    def omitted(self, *entries, tree=None):
+        tree = tree if tree is not None else board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 11.5, 20, 11.5, "F.Cu"))
+        _, problems = board_check.item_pair_pass(DESIGN, tree, classes(), record(*entries), [], [])
+        return [problem for problem in problems if problem.rule == board_check.CREEPAGE_OMITTED_RULE]
+
+    def test_a_pair_a_signed_net_pair_entry_covers_at_or_above_its_figure_is_not_an_omission(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        for accepted in (1.0, 1.25):
+            with self.subTest(accepted=accepted):
+                held = net_entry(constraint="creepage", nets_a=[A], nets_b=[B], accepted_mm=accepted, working_voltage_v=125)
+                self.assertEqual(self.omitted(held), [])
+        both_ways = net_entry(constraint="creepage", nets_a=[B], nets_b=[A], accepted_mm=1.0, working_voltage_v=125)
+        self.assertEqual(self.omitted(both_ways), [])
+        one_list = net_entry(constraint="creepage", nets_a=[A, B], nets_b=None, accepted_mm=1.0, working_voltage_v=125)
+        self.assertEqual(self.omitted(one_list), [])
+
+    def test_a_pair_under_the_figure_of_the_entry_that_covers_it_still_fails(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        held = net_entry(constraint="creepage", nets_a=[A], nets_b=[B], accepted_mm=1.3, working_voltage_v=125)
+        self.assertEqual(len(self.omitted(held)), 1)
+
+    def test_a_pair_no_net_pair_entry_covers_still_fails(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        other = net_entry(constraint="creepage", nets_a=[NC], nets_b=[T], accepted_mm=1.0, working_voltage_v=125)
+        one_side = net_entry(constraint="creepage", nets_a=[A], nets_b=[NC], accepted_mm=1.0, working_voltage_v=125)
+        clearance = net_entry(constraint="clearance", nets_a=[A], nets_b=[B], accepted_mm=0.8, working_voltage_v=125)
+        for held in ((), (other,), (one_side,), (clearance,)):
+            with self.subTest(entries=str(held)[:60]):
+                self.assertEqual(len(self.omitted(*held)), 1)
+
+    def test_a_pair_covered_only_by_an_item_pair_entry_still_fails(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        between = entry(("Track [/A] on F.Cu", "Track [/B] on F.Cu"), 1.0)
+        self.assertEqual(len(self.omitted(between)), 1)
+        by_nets = entry((A, B), 1.0)
+        self.assertEqual(len(self.omitted(by_nets)), 1)
+
+    def test_an_entry_that_is_unsigned_or_refused_by_the_record_holds_no_pair(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        held = {"clearance_mm": 1.5, "terminal_clearance_mm": 2.0, "creepage_mm": 2.5, "creepage_ahead_of_fuse_mm": 2.5,
+                "entry_fuse": "F1", "held_at_reinforced": []}
+
+        def covered(**changes):
+            signed, _ = read(net_basis(net_entry(constraint="creepage", nets_a=[A], nets_b=[B],
+                                                 **{"accepted_mm": 1.0, "working_voltage_v": 125, **changes}), mains_to_mains=held))
+            return board_check.signed_net_pair_creepage(signed, frozenset((A, B)), TODAY)
+
+        self.assertEqual(covered(), 1.0)
+        for changes in ({"accepted_by": "TBD"}, {"accepted_on": "2999-01-01"}, {"working_voltage_v": 9999}, {"accepted_mm": 0.1}):
+            with self.subTest(changes=changes):
+                self.assertIsNone(covered(**changes))
+
     def test_a_pair_of_pads_of_two_parts_under_the_terminal_clearance_is_never_an_omission_from_the_creepage_report(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
 
         tree = board(smd("R1", A, 10, 10), smd("R2", B, 11.8, 10))
         (clearance,) = measure(tree)[0]
@@ -331,7 +383,7 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_a_creepage_line_with_an_item_that_has_no_description_is_read_without_error_and_names_no_pair(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
 
         tree = board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 11.5, 20, 11.5, "F.Cu"))
         malformed = {"type": "creepage", "severity": "error", "description": "Creepage violation (actual 1.0 mm)",
@@ -341,7 +393,7 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         self.assertIsNone(board_check.Shortfall(malformed, "", 0.0, malformed["items"]).nets({A, B}))
 
     def test_the_nets_of_a_shortfall_are_read_from_the_longest_bracketed_name_and_none_where_an_item_has_no_brackets(self):
-        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
 
         both = [{"description": "Track [/A] on F.Cu"}, {"description": "Track [/B/LONG] on F.Cu"}]
         self.assertEqual(board_check.Shortfall({"type": "creepage"}, "", 0.0, both).nets({"/A", "/B", "/B/LONG"}), ("/A", "/B/LONG"))

@@ -6423,15 +6423,51 @@ def with_measured_item_pairs(reported: Sequence[dict], measured: Sequence[Measur
     return list(reported) + extra
 
 
-def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequence[MeasuredPair], names: Set[str]) -> List[Violation]:
+def signed_net_pair_creepage(signed: Signed, nets: frozenset, today: datetime.date) -> Optional[float]:
+    """The creepage distance a signed net-pair entry of the record accepts between two nets, or None where none covers both.
+
+    An entry covers the pair when it is a mains_to_mains creepage entry of the net-pair form, is signed as
+    `entry_unsigned` reads it, holds a working voltage and distance the record's band rows allow, and lists one
+    net in each of its two lists (both in the first where the second is omitted). Where several cover it the
+    largest distance is returned, the strictest.
+    """
+    if len(nets) != 2:
+        return None
+    one, other = sorted(nets)
+    record_day = iso_date(signed.basis.get("accepted_on"))
+    found = []
+    for entry in signed.exceptions:
+        if not isinstance(entry, dict) or NET_PAIR_FORM_KEY not in entry:
+            continue
+        if entry.get("pair") != "mains_to_mains" or entry.get("constraint") != "creepage":
+            continue
+        try:
+            if entry_unsigned(entry, record_day, today) is not None or net_pair_entry_problem(entry, signed.basis) is not None:
+                continue
+            accepted = float(entry["accepted_mm"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        first = set(entry["nets_a"])
+        second = set(entry.get("nets_b") or first)
+        if (one in first and other in second) or (other in first and one in second):
+            found.append(accepted)
+    return max(found) if found else None
+
+
+def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequence[MeasuredPair], names: Set[str],
+                     signed: Optional[Signed] = None, today: Optional[datetime.date] = None) -> List[Violation]:
     """A violation for each net pair the check's own measure found under its creepage that KiCad's creepage report does not name.
 
     KiCad names one creepage path for each pair of nets, so a net pair the
     measure found short and the report holds no line for is a pair KiCad's
     search lost, and the report is not complete. A pair whose route is within `OMISSION_TOLERANCE_MM` of the figure is left to KiCad's own
-    polygon approximation and does not fail. Only the omission fails: the
-    length of a pair KiCad does name stays KiCad's.
+    polygon approximation and does not fail. A pair a signed net-pair creepage
+    entry of `signed` covers, whose measured gap is at or above the distance
+    that entry accepts, does not fail either: the record holds it. A pair
+    under that distance, or no entry covers, fails. Only the omission fails:
+    the length of a pair KiCad does name stays KiCad's.
     """
+    day = today if today is not None else datetime.date.today()
     named = set()
     for entry in creepage:
         if entry.get("type") != "creepage" or len(entry.get("items") or []) != 2:
@@ -6440,8 +6476,13 @@ def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequenc
         if nets is not None:
             named.add(frozenset(nets))
     failed: Dict[frozenset, MeasuredPair] = {}
+
+    def held_by_signed_entry(pair: MeasuredPair) -> bool:
+        accepted = signed_net_pair_creepage(signed, pair.nets(), day) if signed is not None else None
+        return accepted is not None and pair.gap >= accepted - ROUNDING
+
     for pair in measured:
-        if pair.test == "creepage" and pair.gap < pair.figure - OMISSION_TOLERANCE_MM and pair.nets() not in named and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
+        if pair.test == "creepage" and pair.gap < pair.figure - OMISSION_TOLERANCE_MM and pair.nets() not in named and not held_by_signed_entry(pair) and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
             failed[pair.nets()] = pair
     return [Violation(design.project, CREEPAGE_OMITTED_RULE, f"{design.layout} {kicad_item_name(pair.one, pair.layer)}; "
                                                               f"{kicad_item_name(pair.two, pair.layer)}",
@@ -6463,7 +6504,7 @@ def item_pair_pass(design: Design, tree: list, classes: Dict[str, Set[str]], sig
     """
     measured, problems = mains_item_pairs(design, tree, classes["Mains"], classes["Mains_Entry"], signed)
     if creepage is not None:
-        problems = problems + omitted_creepage(design, creepage, measured, layout_nets(tree))
+        problems = problems + omitted_creepage(design, creepage, measured, layout_nets(tree), signed)
     return with_measured_item_pairs(reported, measured), problems
 
 
