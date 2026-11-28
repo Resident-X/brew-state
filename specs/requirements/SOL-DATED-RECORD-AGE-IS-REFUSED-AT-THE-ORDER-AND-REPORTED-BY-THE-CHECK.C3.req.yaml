@@ -1,0 +1,12 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C3
+type: criterion
+title: The main board's pre-order check passes on the committed records whatever the day, and the hardware notes state where age is judged
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With the main board's catalogue extract and manufacturer limits record left as committed, the pre-order check of each tracked design passes on a day after their limits, with the aged records reported as status lines; the hardware notes state that age is reported by the check and refused at the order step, for each of the three aged records. Out of scope: the proof designs' other seeded faults.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+    type: criterion-of

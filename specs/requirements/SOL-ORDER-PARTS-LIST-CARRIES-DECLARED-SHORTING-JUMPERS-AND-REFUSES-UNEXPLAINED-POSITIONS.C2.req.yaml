@@ -1,0 +1,12 @@
+id: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C2
+type: criterion
+title: An assembler-fitted position that neither the schematic nor a jumper declaration explains is still refused
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Over synthetic designs, each of the following is refused by the parts list writer, in text and in JSON output, naming the position, and nothing is written: an assembler-fitted position with no schematic symbol and no jumper declaration; a jumper declaration on a header the schematic does not draw; and a jumper declaration on a header fitted by the owner or marked not fitted. The pre-order check fails each of the same three records, naming the rule, the design and the position. Out of scope: a position fitted by the owner or marked not fitted that has no schematic symbol, which the records already treat as before.
+links:
+  - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS
+    type: criterion-of

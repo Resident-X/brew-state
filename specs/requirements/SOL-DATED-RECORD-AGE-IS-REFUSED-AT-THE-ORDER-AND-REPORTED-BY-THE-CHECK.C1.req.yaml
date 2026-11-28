@@ -1,0 +1,12 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1
+type: criterion
+title: The pre-order check reports a record past its age limit as a status line and does not fail the design on age alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design and prints, for each aged record, a status line naming the record, the date it was read, its age in days and its limit, in text and in JSON output. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+    type: criterion-of

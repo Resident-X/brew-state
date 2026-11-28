@@ -1,0 +1,19 @@
+id: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS
+type: deliverable
+category: solution
+title: The order's parts list carries each declared shorting jumper without a schematic symbol, and the check still refuses an assembler-fitted position nothing explains
+status: active
+version: 1
+text: |
+  The order's parts list is written for the main board with the shorting jumpers its parts specification carries as lines of their own (the header-named positions ending _JUMPER), so the one-shot order carries every jumper the assembler is to fit, and the pre-order check still refuses an assembler-fitted position that nothing explains. Today the parts-list step in hardware/tools/production_files.py refuses each assembler-fitted position the schematic does not draw ("marked for the assembler but the schematic draws no such part"), and a shorting jumper is a loose shunt placed on a header, not a schematic symbol, so the committed records of the main board no longer write their order files and the ordering records test fails.
+
+  Settled for the build:
+  - A position that is a physical shunt is declared in the parts specification by the header position it sits on (one optional key naming that header's reference); the declaration is the only thing that excuses a position with no schematic symbol. The header must be a position the schematic draws, fitted by the assembler; a shunt declared on a header that is absent, owner-fitted or not fitted is refused.
+  - A declared shunt is a through-hole-class position: its row is in the full parts list and not in the surface-mount-only list, and it has no placement row, because it has no footprint on the board and rides on its header. Its row shares a line with any other position of the same catalogue number and takes its comment from the catalogue extract like every other row.
+  - The pre-order check's reading of the parts specification accepts the declaration key and judges it as above; the hardware notes and the design-records decision text name the key.
+  - Out of scope: the footprint, the schematic and silkscreen of any header, the choice of jumper part, the shipped position of the selector (owned by the sibling item that put the jumper lines in the record), and the heater wall board, which has no jumper line.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets

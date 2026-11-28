@@ -1,0 +1,19 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+type: deliverable
+category: solution
+title: The age of the catalogue extract and the manufacturer limits record is refused at the order and reported, not failed, by the pre-order check
+status: active
+version: 1
+text: |
+  The age of a dated catalogue record is judged where it matters, at the order, and is only reported by the verification that runs every night and in every build round. Today the pre-order check fails every part, as parts_catalogue and parts_lifecycle, once the catalogue extract is older than its own max_age_days (and the manufacturer limits record once it is older than its own), so the nightly complete verification and the build round's board tier go red every day after the limit passes although nothing about the design changed. The reading's age is a fact about when the order is placed, not about whether the design is sound: the extract exists so that the one-shot order is placed on a current reading of stock and lifecycle (the order-date catalogue read is the ordering leaf's), and a reading taken for a design stays a true record of what was read on its date.
+
+  Settled for the build:
+  - The pre-order check keeps every judgement of the extract except age: a part the extract does not list or shows with no stock, a lifecycle status of end of life, obsolete or not recommended for new designs, a malformed record, and a reading dated later than the day of the check still fail as before. A reading older than its max_age_days, the extract's own, each lifecycle entry's, and the manufacturer limits record's, is printed as a status line naming the record, the date read, the age in days and the limit, and does not fail the design or change the exit status.
+  - The order files carry the age gate: the parts list writer in hardware/tools/production_files.py refuses a catalogue extract older than its own limit, naming the date read, the age and the limit, so a stale reading cannot reach an order. The manufacturer limits record is read at the same step and refused the same way when older than its limit. Because the extract is already an input of that step, no new record is introduced.
+  - Amends what the sealed pre-order leaves state: the age clause of the parts check's second criterion (SOL-HW-PARTS-CHECK.C2) and the age clauses of the lifecycle and manufacturer limits rules (SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2, and the manufacturer limits rule the hardware notes describe), and the design-records decision's sentence that the parts check fails an extract older than its max_age_days. The build carries these through the hardware notes, the proof designs' seeded faults for age (which move from the check to the order step) and the decision text; the amendment is the owner's to approve because it changes when a dated record is checked.
+  - Out of scope: reading the catalogue again (the order-date read is the ordering leaf's), the records' age limits themselves, and the dated records of the separation basis.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets

@@ -1,0 +1,12 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C2
+type: criterion
+title: The order's parts list refuses a catalogue extract or manufacturer limits record past its age limit
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Over a synthetic design, the parts list writer refuses an extract read longer ago than its own limit, and refuses a manufacturer limits record read longer ago than its own, each in text and in JSON output naming the date read, the age in days and the limit, and writes nothing; with each record inside its limit, and on the day of its limit, it writes the lists. Out of scope: the records' other faults, which the pre-order check judges, and the order-date catalogue read itself.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+    type: criterion-of
