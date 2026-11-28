@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-SEPARATION-BASIS-CARRIES-THE-SIGNED-GATE-RESISTOR-AND-FLOATING-PAD-PAIRS.C1
+type: criterion
+title: The heater wall board's separation basis holds an owner-accepted entry for each of the 18 pairs of groups 1 and 2
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The committed separation basis of the heater wall board holds one accepted entry for each of the 18 pairs of groups 1 and 2 of the owner's decision of 2026-11-29, each naming its two items, an accepted distance at or under the gap the check measures, the owner's ground and the bounding element, dated by that decision, and the pre-order check on the board reports each pair as accepted by that entry and reports no entry as unused. Out of scope are the pairs of group 3 and any pair the owner has not decided.
+links:
+  - target: SOL-HEATER-WALL-BOARD-SEPARATION-BASIS-CARRIES-THE-SIGNED-GATE-RESISTOR-AND-FLOATING-PAD-PAIRS
+    type: criterion-of
