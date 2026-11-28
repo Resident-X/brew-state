@@ -20,3 +20,7 @@ links:
     type: derives-from
   - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: 1288cc691df46f7dc63f315e31068ea5f99c2d9b5e22520f3a1009ae6a8ebc01
+  gating_profile: ""
