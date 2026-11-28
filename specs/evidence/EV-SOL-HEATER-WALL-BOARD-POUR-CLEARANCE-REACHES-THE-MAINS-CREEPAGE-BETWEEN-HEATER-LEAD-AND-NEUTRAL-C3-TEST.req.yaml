@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C3-TEST
+type: evidence
+title: 'Wall board: the refill repeats and the rule check reports only the signed pad-pair findings (C3)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T22:03:04Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb
+  artifact_version: 56036cf30d1a4b709e4579cec6547613c8f3d5be
+text: |
+  Tool runs at commit 56036cf3 on the committed heater wall board (hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb, sha256 890071690ac78a70d5806b3ee54f35f0c3252ad7d1dac142be9b48f17a48aeb8), the board before the reroute (d81534f5~1, sha256 eaa97a92...) and a refilled copy, read from the earlier pass's logs in scratchpad ev/wb (drc-before.json, drc-after.json, drc-refilled.json, rf1, rf2) and re-run by me for the committed board. Refill: two refills of the committed board (rf1 and rf2) are byte-identical to each other and to the committed board (all three sha256 890071690ac7...), so the refill repeats and leaves the board as committed. Design rule check (kicad-cli pcb drc, all severities): the before, the committed and the refilled boards each report 12 violations, all of type clearance, and 0 unconnected items; the 12 findings (compared by type, description and item descriptions) are the same set in all three. My own run on the committed board gave the same: 12 clearance, 0 unconnected, every finding "actual 1.0400 mm" against 1.5 mm, each between two pads of one part: T911 and T921 (8 item mentions each, pad 2 against pad 1 and pad 3, listed twice by net class) and U911 and U921 (4 each, pad 5 against pads 4 and 6). None of the 24 items is a zone or a track. The 1.04 mm gaps are the lands' own (the 2.54 mm lead pitch less the pad size), each held by a signed entry of hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml (measured 1.04 mm, accepted down to 1.03 mm). Reading of the criterion: no clearance violation other than the signed pad-pair findings, and the same findings and unconnected count as before: met. Not covered: that the pre-order check judges those 12 as signed, which C4 and the check's own result carry; this run did not repeat it.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C3
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET-C12-INSPECTION
+type: evidence
+title: 'Separation basis: the records state the signature state, the entries and their days as the record holds them (C12)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T22:03:03Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/ and docs/sunbeam-em7000/ (every tracked .md, .yaml and .csv, frozen review rounds excluded)
+  artifact_version: 56036cf30d1a4b709e4579cec6547613c8f3d5be
+text: |
+  Stated check of C12 made at commit 56036cf3 over the 95 tracked .md, .yaml and .csv files under hardware/sunbeam-em7000/main-board/ and docs/sunbeam-em7000/, excluding the frozen rounds main-board/layout-review.md and main-board/schematic-review.md, by my own pattern scans and reading of each hit (the earlier pass's lists were not relied on). Re-verified after the one stale statement was fixed (controller-board-design-constraints.md line 430). Signature state: every statement of the basis's signature gives the signing by the owner on his written instruction entered by Claude on 2026-11-05, the re-signing of 2026-11-06, the acceptance in the working session of 2026-11-18 and the re-signing of 2026-11-28 with seven further pairs (constraints line 430, fabrication-notes line 3, open-items lines 7 and 14, controller-board-division.md lines 192 and 209), with 2026-11-07 and 2026-11-14 as history superseded on every earlier entry by the acceptance of 2026-11-18. The derating policy is stated as signed on 2026-11-05 (8 entries on 2026-11-05 and the 2 entries D701 and D711 on 2026-11-14 in derating-policy.yaml). Statements that the basis is unsigned: pre-order-check-result.md lines 5, 7, 9, 65, 69 and 71 describe the run at commit 200c0ae6 before signing, and line 9 states that they describe that commit only; controller-board-division.md line 192 says the shortfalls are "unsigned until the owner accepts the record" and in the same sentence states that the owner accepted the whole record on 2026-11-18 and re-signed it on 2026-11-28. No other file says the basis or policy is a draft or unsigned until the owner signs. No statement gives an earlier day or the split as the day the record or an entry now carries. Entries: the counts the documents give (47 in all, 42 dated 2026-11-18 and 5 item-pair entries dated 2026-11-28 covering seven pairs; ten exceptions in the derating policy) agree with the record's own: 47 entries, 42 and 5 as above, checked by the passing record tests (55 tests OK in test_separation_basis_record.py at this commit), and the policy's 10 entries by count in derating-policy.yaml. This pass's commits (0090320c, 56036cf3) change nothing under hardware/sunbeam-em7000/main-board/ (git diff of that folder across them is empty); the two review files differ from origin/main by the branch's earlier commits (layout-review.md 1 line, schematic-review.md 6 lines added), which this pass did not assess against the frozen-round requirement. Not covered: the pull request text, which does not exist yet and so is checked when raised; the review-history check, not re-run in this pass; a statement outside the patterns.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C12
+    type: satisfies

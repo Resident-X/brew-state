@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C4-TEST
+type: evidence
+title: 'Wall board: the pre-order check passes the design and the Mains-class copper changes only by the rerouted gate tracks (C4)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T22:04:07Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/locked_copper.py
+  artifact_version: 56036cf30d1a4b709e4579cec6547613c8f3d5be
+text: |
+  Part one, the pre-order check of the committed board: python3 hardware/tools/board_check.py --root . --kicad-cli <kicad-cli 10.0.7> at commit 56036cf3 (log scratchpad/wb-check.log) printed for hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro DESIGN PASS, with no VIOLATION line for the design and 55 ACCEPTED spacing_exception lines, 4 derating_exception, 1 side_fiducials and 1 tooling_holes (the signed entries). The run's overall RESULT was FAIL, 1 of 7 designs, and the one design that failed is the main board (hardware/sunbeam-em7000/main-board/main-board.kicad_pro: creepage, footprint_symbol_mismatch, mounting_hole for H5 and a severity_policy count lines), a different board and out of scope of this criterion; the five proof designs also passed. Part two, the locked copper comparison. Run at commit 56036cf3: python3 hardware/tools/locked_copper.py mains-compare --before-board <d81534f5~1 heater-wall-board.kicad_pcb> --before-project <d81534f5~1 heater-wall-board.kicad_pro> --board hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb --project hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro --distance 7.0 (the project file is identical across the two commits). Output, in full: CHANGED track HEAT_C_TRIAC_G on F.Cu (62,25.12)-(62,27.04) start (62,25.12) to (62,24.47); CHANGED track HEAT_C_TRIAC_G (59.74,22.86)-(62,25.12) start to (60.39,22.86) and end to (62,24.47); CHANGED track HEAT_S_TRIAC_G (35.14,23.58)-(38.6,27.04) start to (38.6,25.67); ADDED track HEAT_S_TRIAC_G (35.79,22.86)-(38.6,25.67), on a Mains-class net of the second board and not of the first; RESULT FAIL, 4 findings. These are exactly the intended change, the rerouted gate tracks of the two triacs: 3 changed segments and 1 added, on nets HEAT_C_TRIAC_G and HEAT_S_TRIAC_G only. No other Mains-class item differs and no finding reports low-voltage copper nearer than 7.0 mm to Mains-class copper. The FAIL verdict is the tool's reading of any difference; the criterion as amended requires exactly these differences, and the four are the four. Cross-check with the inspection evidence of C2, which found the same gate-track segments to be the only geometry differences and no part or pad moved. Not covered: the main board's failures, a separate board.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4
+    type: satisfies
