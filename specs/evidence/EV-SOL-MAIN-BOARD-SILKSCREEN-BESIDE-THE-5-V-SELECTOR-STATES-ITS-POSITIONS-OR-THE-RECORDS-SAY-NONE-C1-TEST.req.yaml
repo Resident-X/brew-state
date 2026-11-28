@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE-C1-TEST
+type: evidence
+title: No legend beside JP301 and every record naming the text says so (C1)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:54:02Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_selector_legend_records.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_main_board_selector_legend_records: Ran 8 tests, OK (gate log finished 2026-11-28T20:54:02Z). The criterion is verified by inspection; these tests mechanise the inspection on the committed records and board and are the evidence. The criterion's second branch applies: the committed board carries no text stating the JP301 positions. Tests carrying the C1 trace and passing in it: test_the_board_carries_no_legend_and_every_record_naming_the_text_says_so (the five records that name the text each state the none-statement 'the board carries no text stating the positions beside JP301', and no gr_text or fp_text of the board on a silkscreen layer matches the legend wording) and test_the_board_draws_its_silkscreen_texts_so_the_reader_finds_them (the reader the first test relies on finds silkscreen text on the committed board). The first branch (silkscreen rules passing on a legend) is not exercised because there is no legend. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules, so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed. The records these tests read (the main board's parts specification, fabrication notes, schematic specification, bring-up records and circuit verdicts) are not among the files changed by those commits.
+links:
+  - target: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1
+    type: satisfies

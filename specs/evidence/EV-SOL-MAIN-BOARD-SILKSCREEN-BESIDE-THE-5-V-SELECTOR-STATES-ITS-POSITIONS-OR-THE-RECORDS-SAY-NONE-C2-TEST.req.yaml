@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE-C2-TEST
+type: evidence
+title: No record states legend text the board lacks (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:54:02Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_selector_legend_records.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_main_board_selector_legend_records: Ran 8 tests, OK (gate log finished 2026-11-28T20:54:02Z). The criterion is verified by inspection; these tests mechanise the inspection on the committed records and board and are the evidence. Tests carrying the C2 trace and passing in it: test_no_record_states_legend_text_the_board_lacks (a search of the hardware and docs folders for .md, .yaml, .yml and .txt records finds none stating the legend wording as the board's text), plus test_a_record_stating_a_legend_the_board_lacks_is_found_in_a_nested_folder, test_a_record_stating_a_legend_the_board_carries_is_not_found, test_a_legend_on_a_layer_that_is_not_silkscreen_does_not_back_a_record, test_a_record_that_does_not_name_the_legend_and_a_file_that_is_not_a_record_are_left_alone and test_an_empty_folder_and_an_empty_board_find_nothing, which show the search can fail. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules, so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed. The records these tests read (the main board's parts specification, fabrication notes, schematic specification, bring-up records and circuit verdicts) are not among the files changed by those commits.
+links:
+  - target: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2
+    type: satisfies
