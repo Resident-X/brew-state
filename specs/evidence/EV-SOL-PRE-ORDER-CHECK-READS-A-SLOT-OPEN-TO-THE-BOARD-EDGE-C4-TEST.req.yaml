@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE-C4-TEST
+type: evidence
+title: 'Slot reader: notch and cut-out read as slots, SL_LINK and wall notches as drawn (C4)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:38:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_edge_open_slot.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_edge_open_slot: Ran 42 tests, OK (log finished 2026-11-28T20:38:56Z). Fourteen tests carry the C4 trace and none failed, among them test_a_narrow_notch_is_a_slot_with_its_width_and_closed_end_as_drawn_in_either_direction, test_a_closed_cut_out_is_a_slot_and_a_round_hole_is_not, test_a_recess_of_the_outlines_own_shape_is_not_a_slot, test_the_committed_main_board_reads_the_link_slot_as_drawn and test_the_committed_wall_board_reads_its_two_notches_as_drawn. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C4
+    type: satisfies

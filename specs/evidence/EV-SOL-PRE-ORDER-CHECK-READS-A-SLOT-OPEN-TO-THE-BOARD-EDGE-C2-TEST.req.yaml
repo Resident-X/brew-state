@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE-C2-TEST
+type: evidence
+title: 'Slot reader: pull-back rule on an edge-open slot (C2)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:38:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_edge_open_slot.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_edge_open_slot: Ran 42 tests, OK (log finished 2026-11-28T20:38:56Z). Tests carrying the C2 trace and passing in it: test_an_inner_item_nearer_the_wall_than_the_distance_fails_naming_the_slot_and_the_distance_and_at_the_distance_passes, test_the_violation_line_names_the_slot_the_item_and_the_figure and test_the_same_layout_on_a_closed_slot_gives_the_same_distance_and_the_same_verdicts. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C2
+    type: satisfies

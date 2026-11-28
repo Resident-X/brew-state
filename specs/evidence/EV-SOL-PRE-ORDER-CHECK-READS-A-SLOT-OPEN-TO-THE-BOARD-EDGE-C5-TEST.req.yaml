@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE-C5-TEST
+type: evidence
+title: 'Slot reader: a marked pad is judged on its connected inner layers (C5)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:38:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_edge_open_slot.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_edge_open_slot: Ran 42 tests, OK (log finished 2026-11-28T20:38:56Z). Seven tests carry the C5 trace and none failed, among them test_a_marked_pad_nothing_connects_to_on_an_inner_layer_passes_and_an_unmarked_one_fails_on_every_layer and test_a_marked_pad_with_a_track_a_via_or_a_same_net_pour_on_an_inner_layer_fails_naming_that_layer_and_no_other. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C5
+    type: satisfies

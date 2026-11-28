@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE-C1-TEST
+type: evidence
+title: Pre-order check prints a line for every mains pair under its figure (C1)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:42:54Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_mains_item_pairs.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_mains_item_pairs: Ran 29 tests, OK (log finished 2026-11-28T20:42:54Z). Twelve tests carry the C1 trace and none failed, among them test_a_no_connect_pad_beside_two_tracks_prints_the_one_kicad_does_not_name_and_the_pair_it_names_once (the no-connect pad beside tracks, one line for a pair KiCad also names), test_a_pair_of_pads_of_two_parts_under_the_terminal_clearance_prints_a_line_and_one_at_it_prints_none, test_a_pair_of_pads_of_two_parts_with_an_entry_prints_an_accepted_line_naming_it_and_with_none_a_violation, test_a_pair_at_the_figure_prints_none_and_one_just_under_it_prints_a_line, test_a_via_and_a_pour_fill_are_measured_as_a_pad_and_a_track_are and test_a_pair_either_side_of_a_slot_prints_nothing_where_the_route_reaches_the_figure_and_the_route_where_it_does_not (the route round a barrier slot). The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C1
+    type: satisfies
