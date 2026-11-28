@@ -1,0 +1,16 @@
+id: EV-SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET-C13-TEST
+type: evidence
+title: Separation basis holds the five item-pair entries of 2026-11-28 beside the 42, each between entry as the record holds it (C13)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:35:07Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_item_pair_entries.py
+text: |
+  Module test_separation_basis_item_pair_entries (4 tests) and module test_separation_basis_record (55 tests) both ran OK from hardware/tools/tests with KICAD_CLI set to the KiCad.app path, on the working tree that carries the corrected trace comments, on 2026-11-28 (UTC). The test test_the_item_pair_entries_cover_every_pair_the_check_measures_and_no_pair_is_left now carries the C13 trace. It asserts the record holds the 42 entries of the finished layout followed by five item-pair entries whose between lists are U711.5 with PUMP_S_TRIAC_G, U701.5 with PUMP_C_TRIAC_G, U711.5 with PUMP_S_OPTO_MT, U701.5 with PUMP_C_OPTO_MT and R704.2 with PUMP_C_MT2, each a pad and a net, each pair mains_to_mains, constraint creepage, accepted_on 2026-11-28, accepted_mm below 2.6 and at or under the least gap it covers, reason and bounded_by non-empty, covering the seven measured pairs with no measured creepage line left. The 42 same-part entries are checked in test_separation_basis_record, where each between entry names two pads of one part. The criterion C13 replaces C11, whose clause that each between entry names two pads of one part could not hold for the five item-pair entries; the evidence of C11 stays with the deprecated criterion.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C13
+    type: satisfies

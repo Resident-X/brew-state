@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C11
 type: criterion
 title: The record's exception set is the 42 of the finished layout and the item-pair creepage entries of 2026-11-28 that cover the owner's 7 pairs
-status: active
+status: deprecated
 version: 2
 measurement_type: binary
 verification: test
@@ -12,3 +12,5 @@ links:
     type: criterion-of
   - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2
     type: supersedes
+attributes:
+  deprecation_reason: 'Superseded by C13: the between clause said each entry names two pads of one part, which the five item-pair entries (a pad and a net) cannot meet'

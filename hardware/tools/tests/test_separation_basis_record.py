@@ -1318,7 +1318,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-11-28")
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
-        # SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C2: The committed separation basis record holds 42 accepted_exceptions entries, each reading accepted_on 2026-11-18, and the record's own accepted_on reads 2026-11-18, the day the owner accepted the whole record in the working session. A test of the record reads the committed record and fails on any other count, on any entry reading another day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
+        # SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C3: The committed separation basis record holds 47 accepted_exceptions entries, 42 reading accepted_on 2026-11-18 and 5 reading accepted_on 2026-11-28 (the five cover the seven pairs the owner accepted), and the record's own accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record; no entry reads a day later than the record. A test of the record reads the committed record and fails on any other count, on any entry reading a day other than those two, on a different number of entries for either day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
+
         import copy
         _, data = committed()
         self.day_split_holds(self, data)
