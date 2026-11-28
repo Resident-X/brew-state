@@ -396,14 +396,21 @@ class TheToolingHoleFiguresAreRead(Tree):
         self.assertTrue(problems)
 
     def test_the_mappings_date_is_aged_by_the_records_own_max_age_days_whatever_the_records_own_date(self):
-        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
         self.assertEqual(self.problems(with_tooling(read_on=datetime.date(2026, 9, 12))), [], "30 days before today, the limit")
-        limits, problems = self.load(with_tooling(read_on=datetime.date(2026, 9, 11)))
-        self.assertEqual([(v.rule, v.location) for v in problems], [("manufacturer_limits_record", f"{RECORD} assembly_tooling_holes.read_on")])
-        self.assertIn("the tooling-hole figures were read on 2026-09-11, 31 days before today (2026-10-12), past the 30 days the record "
-                      "allows itself", problems[0].message)
-        self.assertIsNotNone(limits, "a stale mapping is still read, so the holes are judged beside the failure")
+        aged = []
+        limits, problems = self.load(with_tooling(read_on=datetime.date(2026, 9, 11)), aged=aged)
+        self.assertEqual(problems, [], "a stale tooling mapping is reported as AGED, not failed")
+        self.assertEqual(len(aged), 1, aged)
+        self.assertIn(f"{RECORD} assembly_tooling_holes.read_on", aged[0])
+        self.assertIn("2026-09-11", aged[0])
+        self.assertIn("31 days", aged[0])
+        self.assertIn("30 days", aged[0])
+        self.assertIsNotNone(limits, "a stale mapping is still read, so the holes are judged beside the report")
         self.assertEqual(limits.tooling.read_on, datetime.date(2026, 9, 11))
+        aged_at_limit = []
+        self.load(with_tooling(read_on=datetime.date(2026, 9, 12)), aged=aged_at_limit)
+        self.assertEqual(aged_at_limit, [], "a mapping at exactly its limit gives no AGED line")
 
     def test_a_mapping_dated_later_than_today_fails_so_it_cannot_stay_fresh_for_ever(self):
         # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
