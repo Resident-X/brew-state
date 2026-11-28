@@ -2159,7 +2159,7 @@ CATALOGUE_NAME = "catalogue-extract.yaml"
 
 #: The keys a position of the specification record holds; reference and lcsc are required, and class is
 #: required of every position by the derated-voltage rule, which reports a position without it.
-POSITION_KEYS = ("reference", "value", "package", "rating", "lcsc", "class", "fitted", "fitted_by")
+POSITION_KEYS = ("reference", "value", "package", "rating", "lcsc", "class", "fitted", "fitted_by", "jumper_on")
 #: The one value of a position's optional `fitted` key: the position is not fitted (do not populate). A position with
 #: no `fitted` key is fitted.
 NOT_FITTED = "no"
@@ -2203,6 +2203,50 @@ def fitter_problem(fitter: object, number: object) -> Optional[str]:
         return ("fitted_by is assembler but it has no catalogue number, which the assembler needs to place a part: write owner "
                 f"for a real part the owner supplies and fits, or {NOT_A_PART} for a position that is not a part")
     return None
+def is_assembler_fitted(entry: object) -> bool:
+    """Whether a record position is fitted by the assembler and not marked not fitted."""
+    return (isinstance(entry, dict) and entry.get("fitted_by") == "assembler"
+            and entry.get("fitted") != NOT_FITTED)
+
+
+def jumper_judgement(positions: Dict[str, dict], drawn, absence: str = "the design draws no such part"
+                     ) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
+    """Tell a record position with no symbol that is explained from one that is not. `positions` holds the record's
+    positions by reference and `drawn` the references the design draws; `absence` says, for a failure message, how the
+    caller finds a position absent. Returns the valid shorting-jumper declarations
+    (the position's reference to the header it sits on) and the failures, each a pair of the position's reference and
+    the message. A position states `jumper_on` to say it is a loose shunt on that header; the declaration is valid when the
+    position is not itself drawn and the header is drawn, listed, fitted by the assembler and not marked not fitted. An
+    assembler-fitted position that is not drawn and has no valid declaration is a failure, and so is a declaration that is
+    not valid."""
+    drawn = set(drawn)
+    valid: Dict[str, str] = {}
+    failures: List[Tuple[str, str]] = []
+    for reference, entry in positions.items():
+        if "jumper_on" in entry:
+            header = entry["jumper_on"]
+            if reference in drawn:
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but the design draws {reference}; "
+                                            "a drawn position is not a loose shunt, so remove the declaration"))
+            elif not isinstance(header, str) or not header.strip():
+                failures.append((reference, f"the position {reference} declares jumper_on {header!r}, where it is the reference "
+                                            "of the header the shunt sits on"))
+            elif header not in drawn or header not in positions:
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but the design draws no "
+                                            f"position {header} that the record lists; name the header the shunt sits on"))
+            elif not is_assembler_fitted(positions[header]):
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but {header} is not fitted "
+                                            "by the assembler (it is fitted by the owner or none, or marked not fitted), so "
+                                            "no shunt rides on it at assembly; declare a header the assembler fits"))
+            else:
+                valid[reference] = header
+        elif is_assembler_fitted(entry) and reference not in drawn:
+            failures.append((reference, f"{reference} is marked for the assembler but {absence}, and no jumper_on declaration "
+                                        "explains it; draw it, declare it a shorting jumper on its header with jumper_on, "
+                                        "or remove the line"))
+    return valid, failures
+
+
 #: The keys an entry of the catalogue extract holds, every one required.
 ENTRY_KEYS = ("lcsc", "library_class", "stock", "unit_price")
 #: The keys an entry may hold beside them: a lifecycle mapping, which holds all three of LIFECYCLE_KEYS when present and
@@ -2981,25 +3025,39 @@ def check_parts(yaml, root: str, design: Design, repository: Repository, today: 
                             design.project, "parts_part", f"{reference} {key}",
                             f"the position {reference} {key} differs: the record states '{record[key]}' and the design "
                             f"has '{part[key] if part[key] is not None else ABSENT}'"))
-        number = part["lcsc"]
-        if not is_numbered(number):
-            continue
-        if catalogue is not None:
-            if number.strip() not in catalogue.stock:
-                found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
-                                       f"the position {reference} has the catalogue number {number}, which the "
-                                       "catalogue extract does not list"))
-            else:
-                if catalogue.stock[number.strip()] == 0:
-                    found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
-                                           f"the position {reference} has the catalogue number {number}, which the "
-                                           "catalogue extract shows with no stock"))
-                found += part_lifecycle(design, reference, number.strip(), catalogue, today, old)
+        found += catalogue_judgement(design, reference, part["lcsc"], catalogue, today, old)
+    if stated is not None:
+        declared, unexplained = jumper_judgement(stated, placed)
+        for reference, message in unexplained:
+            found.append(Violation(design.project, "parts_part", f"{reference} position", message))
+        for reference in sorted(declared):
+            if is_assembler_fitted(stated[reference]):
+                found += catalogue_judgement(design, reference, stated[reference].get("lcsc"), catalogue, today, old)
     if aged is not None and catalogue is not None and catalogue.max_age_days is not None:
         for read_on in sorted(old):
             aged.append(aged_line(design, "parts_lifecycle", f"{catalogue.record} lifecycle read_on", read_on, today,
                                   catalogue.max_age_days, "the extract allows",
                                   f" (catalogue numbers {', '.join(sorted(set(old[read_on])))})"))
+    return found
+
+
+def catalogue_judgement(design: Design, reference: str, number: object, catalogue: Optional[Extract],
+                        today: datetime.date,
+                        old: Optional[Dict[datetime.date, List[str]]] = None) -> List[Violation]:
+    """A numbered position held to the catalogue extract: listed, in stock, and its lifecycle."""
+    found: List[Violation] = []
+    if not is_numbered(number) or catalogue is None:
+        return found
+    if number.strip() not in catalogue.stock:
+        found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
+                               f"the position {reference} has the catalogue number {number}, which the "
+                               "catalogue extract does not list"))
+    else:
+        if catalogue.stock[number.strip()] == 0:
+            found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
+                                   f"the position {reference} has the catalogue number {number}, which the "
+                                   "catalogue extract shows with no stock"))
+        found += part_lifecycle(design, reference, number.strip(), catalogue, today, old)
     return found
 
 

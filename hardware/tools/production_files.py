@@ -635,9 +635,11 @@ def placement(positions: str, board: str, footprints: str, record: str, out: str
         for reference in sorted(set(replaced) - {r for r in rows}):
             problems.append(f"the override for {reference} names a part that is not placed in the full set")
         listed = {row[0] for row in exported}
-        for reference, entry in entries.items():
-            if reference not in listed and entry.get("fitted_by") == "assembler" and entry.get("fitted") != board_check.NOT_FITTED:
-                problems.append(f"{reference} is marked for the assembler but the position export lists no row for it")
+        shunts, unexplained = board_check.jumper_judgement(entries, listed, "the position export lists no row for it")
+        problems += [message for _, message in unexplained]
+        omitted += [{"reference": ref, "reason": f"shorting jumper on {header}, no placement row"}
+                    for ref, header in sorted(shunts.items(), key=lambda item: natural(item[0]))
+                    if board_check.is_assembler_fitted(entries[ref])]
     except Refused as error:
         problems.append(str(error))
     if problems:
@@ -714,6 +716,7 @@ def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str
     members: Dict[str, str] = {}
     omitted: List[dict] = []
     drawn: Dict[str, Dict[str, str]] = {}
+    shunts: Dict[str, str] = {}
     try:
         why = new_folder(out)
         if why:
@@ -733,13 +736,18 @@ def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str
                     omitted.append({"reference": reference, "reason": reason})
             except Refused as error:
                 problems.append(str(error))
-        for reference, entry in entries.items():
-            if reference not in drawn and entry.get("fitted_by") == "assembler" and entry.get("fitted") != board_check.NOT_FITTED:
-                problems.append(f"{reference} is marked for the assembler but the schematic draws no such part")
+        shunts, unexplained = board_check.jumper_judgement(entries, drawn, "the schematic draws no such part")
+        problems += [message for _, message in unexplained]
+        shunts = {ref: header for ref, header in shunts.items() if board_check.is_assembler_fitted(entries[ref])}
+        for reference in shunts:
+            mismatch = board_check.fitter_problem(entries[reference].get("fitted_by"), entries[reference].get("lcsc"))
+            if mismatch:
+                problems.append(f"the parts specification record gives {reference} {mismatch}")
         comments, twice = catalogue_comments(catalogue)
         for number in sorted(twice):
             problems.append(f"the catalogue extract holds the catalogue number {number} more than once; keep one entry, with one comment, for each number")
-        for number in sorted({drawn[ref]["LCSC"] for ref, mode in members.items() if mode != "none"}):
+        for number in sorted({drawn[ref]["LCSC"] for ref, mode in members.items() if mode != "none"}
+                             | {str(entries[ref].get("lcsc", "")).strip() for ref in shunts}):
             if number not in twice and not comments.get(number):
                 problems.append(f"the catalogue extract holds {'no comment' if number in comments else 'no entry'} for the catalogue number "
                                 f"{number}, which the parts list needs one comment for")
@@ -754,11 +762,14 @@ def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str
         for reference, mode in members.items():
             if mode in wanted:
                 groups.setdefault(drawn[reference]["LCSC"], []).append(reference)
+        if "full" in wanted:
+            for reference in shunts:
+                groups.setdefault(str(entries[reference].get("lcsc", "")).strip(), []).append(reference)
         found = []
         for number, refs in groups.items():
             refs.sort(key=natural)
-            first = drawn[refs[0]]
-            found.append([comments[number], ", ".join(refs), first["Footprint"], number])
+            footprints = [drawn[ref]["Footprint"] for ref in refs if ref in drawn]
+            found.append([comments[number], ", ".join(refs), footprints[0] if footprints else "", number])
         return sorted(found, key=lambda row: natural(row[1].split(", ")[0]))
 
     sets = {"full": rows(("both", "full")), "smd": rows(("both",))}
