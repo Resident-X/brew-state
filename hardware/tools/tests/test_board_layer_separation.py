@@ -227,12 +227,10 @@ class InnerCopperKeepsOffASlotWall(unittest.TestCase):
         round_hole = '(gr_circle (center 30 10) (end 30.6 10) (stroke (width 0.1) (type default)) (fill no) (layer "Edge.Cuts"))'
         near = track(LOW, 28.7, 7, 28.7, 12, "In1.Cu")
         self.assertEqual(found(board(near, edge=outline() + round_hole)).findings, [])
-        notch = ''.join(f'(gr_line (start {a}) (end {b}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))'
-                        for a, b in (("20 0", "20 8"), ("20 8", "21 8"), ("21 8", "21 0")))
         notched = ''.join(f'(gr_line (start {a}) (end {b}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))'
-                          for a, b in (("0 0", "20 0"), ("20 0", "20 8"), ("20 8", "21 8"), ("21 8", "21 0"), ("21 0", "60 0"),
+                          for a, b in (("0 0", "20 0"), ("20 0", "20 8"), ("20 8", "30 8"), ("30 8", "30 0"), ("30 0", "60 0"),
                                        ("60 0", "60 40"), ("60 40", "0 40"), ("0 40", "0 0")))
-        self.assertEqual(found(board(track(LOW, 22.2, 2, 22.2, 7, "In1.Cu"), edge=notched)).findings, [])
+        self.assertEqual(found(board(track(LOW, 18.9, 2, 18.9, 7, "In1.Cu"), edge=notched)).findings, [])
         halves = ('(gr_arc (start 30 9.4) (mid 30.6 10) (end 30 10.6) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))'
                   '(gr_arc (start 30 10.6) (mid 29.4 10) (end 30 9.4) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))')
         self.assertEqual(found(board(near, edge=outline() + halves)).findings, [])
@@ -625,7 +623,7 @@ class TheHardwareNotesStateTheRule(unittest.TestCase):
         paragraph = next(block for block in self.notes().split("\n\n") if block.startswith("The **mains layer separation**"))
         for word in ("compares copper on one layer only", "`mains_to_low_voltage.clearance_mm` and `.creepage_mm`", "Clearance:", "Creepage:",
                      "Overlap:", "Pull-back:", "1.5 mm", "SLOT_WALL_MM", "not only for a pair a slot lies between", "board's thickness is not added",
-                     "accepted_exceptions", "adds no KiCad run", "the straight line, which is shorter than the way round the notch",
+                     "accepted_exceptions", "adds no KiCad run", "or a parallel-walled notch cut in from the board's edge",
                      "whichever corner is written first", "`cannot measure a copper curve`", "to the outer edge of its stroke", "5 micrometres",
                      "a tree of boxes over their sides", "the pull-back test holds it as inner-layer copper whatever layers it is stored on"):
             self.assertIn(word, paragraph)

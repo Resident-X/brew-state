@@ -5933,6 +5933,7 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
     """
     table = board_geometry.net_table(tree)
     found: List[LayerItem] = []
+    marked: List[Tuple[LayerItem, board_geometry.Pad]] = []
     unmeasured: Dict[str, str] = {}
     for copper in Layout(tree).copper:
         if copper.layer in stack:
@@ -5960,6 +5961,8 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
                     "pad", pad.net, stored, stack if through else stored, [pad.outline()],
                     f"{word} pad {pad.number} [{pad.net or NO_NET}] of {name}",
                     f"its copper is {pad.unsized or 'not sized'}, which the layout file does not give" if custom else ""))
+                if through and pad.removes_unused:
+                    marked.append((found[-1], pad))
         for node in footprint[1:]:
             if not isinstance(node, list) or not sexpr.head(node).startswith("fp_"):
                 continue
@@ -5993,7 +5996,36 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
         elif sexpr.head(node) == "gr_curve":
             unmeasured[f"curve on {layer[1]}"] = COPPER_CURVE
     found += pour_items(tree, stack)
+    for item, pad in marked:
+        item.reach = connected_layers(item, pad, found, stack)
     return found, unmeasured
+
+
+#: How near a track, a via or a pour of a pad's net must stand to the pad's copper on a layer to be connected to it there, in mm.
+CONNECTED_MM = 1e-3
+
+
+def connected_layers(item: LayerItem, pad: board_geometry.Pad, items: Sequence[LayerItem], stack: Sequence[str]) -> Tuple[str, ...]:
+    """The copper layers a through-hole pad marked to remove its unused layers keeps its copper on, in stack order.
+
+    The maker removes the pad's copper on each layer where nothing connects to
+    it: no track, via or pour of the pad's net touches it there. The outer
+    layers are kept whether or not anything connects there when the pad is also
+    marked to keep its end layers.
+    """
+    kept = []
+    for layer in stack:
+        if pad.keeps_ends and layer in (stack[0], stack[-1]):
+            kept.append(layer)
+            continue
+        for other in items:
+            if (other is item or not pad.net or other.net != pad.net or other.kind not in ("track", "arc", "via", "zone")
+                    or layer not in other.reach or board_geometry.apart(item.shape, other.shape, CONNECTED_MM)):
+                continue
+            if board_geometry.shape_distance(item.shape, other.shape, CONNECTED_MM) <= CONNECTED_MM:
+                kept.append(layer)
+                break
+    return tuple(kept)
 
 
 def layer_separation(tree: list, mains: Set[str], clearance: float, creepage: float) -> LayerResult:
