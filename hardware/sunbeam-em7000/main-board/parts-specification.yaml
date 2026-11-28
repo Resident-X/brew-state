@@ -315,6 +315,22 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
+  # H5: maker none; MPN none (a hole in the board); catalogue class none; not in the bill of materials or the position file
+  - reference: H5
+    value: ToolingHole
+    package: MountingHole_1.152mm_Tooling
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    lcsc: none
+    class: none
+    fitted_by: none
+  # H6: maker none; MPN none (a hole in the board); catalogue class none; not in the bill of materials or the position file
+  - reference: H6
+    value: ToolingHole
+    package: MountingHole_1.152mm_Tooling
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    lcsc: none
+    class: none
+    fitted_by: none
   # FID1: maker none; MPN none (a copper marker); catalogue class none; not in the bill of materials or the position file
   - reference: FID1
     value: Fiducial

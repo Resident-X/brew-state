@@ -2224,15 +2224,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP101")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 58.42 40.64 0)
 			(hide yes)
@@ -2241,7 +2232,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP101")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 88.9 40.64 90)
@@ -2398,15 +2398,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP102")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 119.38 40.64 0)
 			(hide yes)
@@ -2415,7 +2406,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP102")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:Conn_01x02")
 		(at 149.86 40.64 0)
@@ -2572,15 +2572,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP103")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 180.34 40.64 0)
 			(hide yes)
@@ -2589,7 +2580,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP103")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:Varistor")
 		(at 210.82 50.8 0)
@@ -3324,15 +3324,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP104")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 58.42 99.06 0)
 			(hide yes)
@@ -3341,7 +3332,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP104")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:Conn_01x01")
 		(at 30.48 139.7 0)
@@ -3498,15 +3498,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP105")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 58.42 139.7 0)
 			(hide yes)
@@ -3515,7 +3506,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP105")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:R_Shunt")
 		(at 99.06 139.7 0)
@@ -3768,15 +3768,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP106")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 167.64 139.7 0)
 			(hide yes)
@@ -3785,7 +3776,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP106")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:Conn_01x01")
 		(at 220.98 119.38 0)
@@ -4776,15 +4776,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP107")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 73.66 139.7 0)
 			(hide yes)
@@ -4793,7 +4784,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "TP107")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 182.88 139.7 0)
@@ -4854,6 +4854,15 @@
 				)
 			)
 		)
+		(property "LCSC" "none"
+			(at 182.88 139.7 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
@@ -4862,9 +4871,156 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 182.88 190.5 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7879683c-aed8-4c58-b1f7-ff2c1aedec5f")
+		(property "Reference" "H5"
+			(at 182.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 182.88 187.325 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "main-board:MountingHole_1.152mm_Tooling"
+			(at 182.88 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 182.88 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 182.88 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "H5")
+					(unit 1)
+				)
+			)
+		)
 	
 		(property "LCSC" "none"
-			(at 182.88 139.7 0)
+			(at 182.88 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 182.88 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 203.2 190.5 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ea71a8cf-dee6-475e-96b0-b09fdd56f151")
+		(property "Reference" "H6"
+			(at 203.2 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 203.2 187.325 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "main-board:MountingHole_1.152mm_Tooling"
+			(at 203.2 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 203.2 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "H6")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "none"
+			(at 203.2 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 203.2 190.5 0)
 			(hide yes)
 			(effects
 				(font

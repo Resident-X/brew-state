@@ -76,11 +76,11 @@ sheets_order:
 - Knob, tank-level and reed inputs
 totals:
   sheets: 17
-  parts: 446
+  parts: 448
   nets: 230
   parts_by_catalogue_class:
     extended: 142
-    none: 95
+    none: 97
     basic: 202
     preferred: 7
   hand_fitted_refs:
@@ -990,6 +990,32 @@ sheets:
     function: Lid-screw mounting hole 4 of 4; not in the bill of materials, not in the position file
     mains: false
     sim_exclude: true
+  - ref: H5
+    lib_id: Mechanical:MountingHole
+    value: ToolingHole
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    footprint: MountingHole_1.152mm_Tooling
+    mpn: ''
+    maker: ''
+    lcsc: none
+    class: none
+    hand: false
+    function: Assembly tooling hole 1 of 2 (south-west, north of H1, diagonally opposite H6), for the assembler's economy assembly; not in the bill of materials, not in the position file
+    mains: false
+    sim_exclude: true
+  - ref: H6
+    lib_id: Mechanical:MountingHole
+    value: ToolingHole
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    footprint: MountingHole_1.152mm_Tooling
+    mpn: ''
+    maker: ''
+    lcsc: none
+    class: none
+    hand: false
+    function: Assembly tooling hole 2 of 2 (north-east, south of H4, diagonally opposite H5), for the assembler's economy assembly; not in the bill of materials, not in the position file
+    mains: false
+    sim_exclude: true
   - ref: FID1
     lib_id: Mechanical:Fiducial
     value: Fiducial
@@ -1147,6 +1173,11 @@ sheets:
   - name: MountingHole_3.4mm_Lid
     from: 'Own design for the machine''s four lid-screw points (layout-plan.md BOARD-7: four holes of 3.1 mm, a part-free circle of 3.5 mm radius).'
     detail: One non-plated hole, drill 3.4 mm, pad number empty, no copper; courtyard 7.0 mm square about the centre. Footprint attributes exclude_from_bom and exclude_from_pos_files.
+  - name: MountingHole_1.152mm_Tooling
+    from: 'JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29: two or three round non-plated holes of 1.152 mm with 0.148
+      mm solder-mask expansion, in opposite corners as far apart as practical, in empty space, with isolation rings in the inner layers where they stand in copper.'
+    detail: One non-plated hole, drill 1.152 mm, pad 1.152 mm round (no copper), pad number empty, pad solder-mask expansion 0.148 mm (opening 1.448 mm); courtyard 1.652 mm square about the centre; no silkscreen. Footprint
+      attributes exclude_from_bom and exclude_from_pos_files.
   power_flags: []
   drawing_notes: 'Placement and drawing notes. (1) The whole sheet is mains: draw it as the left, mains-referenced region of the board with the plug-side tabs at the left edge and signal flow left to right: J102 (LINE_IN)
     -> TP101 -> F101 -> TP102 -> JP101 -> LINE bus; the LINE bus carries RV101, C101, the R101-R102 / R103-R104 discharge strings (drawn as two parallel strings across C101, each of two resistors in series, DISCH_A and DISCH_B
@@ -1156,7 +1187,7 @@ sheets:
     strings R101..R104 directly across C101''s two leads, so that the discharge path exists whenever the capacitor is on the board; keep the 4 resistors off the shunt copper. (4) Values are written for SPICE: the resistor
     value 1Meg is mega (an M alone is milli in SPICE and KiCad''s simulator). (5) Tabs 4 and 5 are not fitted on this board (heater leads go to the wall-board joiners). (6) The 6.3 mm blade tab, F101, RV101, C101 and JP101
     are through-hole parts the owner hand-fits and leaves off the manufacturer''s order (hand: true). (7) No choke and no Y capacitor, by the record''s decision. (8) TP107 and TP108 are the second pad on NEUTRAL_IN and on
-    NEUTRAL beside R105, so the voltage across the shunt is read apart from the pads TP105 and TP106 that carry the current; drawn under TP105 and TP106 on the same nets. (9) H1 to H4 (lid-screw holes) and FID1 to FID3 (fiducials)
+    NEUTRAL beside R105, so the voltage across the shunt is read apart from the pads TP105 and TP106 that carry the current; drawn under TP105 and TP106 on the same nets. (9) H1 to H4 (lid-screw holes), H5 and H6 (assembly tooling holes) and FID1 to FID3 (fiducials)
     are mechanical symbols with in_bom no and on_board yes, drawn in a row at the foot of the sheet; they are on no net and carry the LCSC field none.
 
     '
@@ -9578,6 +9609,12 @@ custom_footprints:
 - name: MountingHole_3.4mm_Lid
   from: 'Own design for the machine''s four lid-screw points (layout-plan.md BOARD-7: four holes of 3.1 mm, a part-free circle of 3.5 mm radius).'
   detail: One non-plated hole, drill 3.4 mm, pad number empty, no copper; courtyard 7.0 mm square about the centre. Footprint attributes exclude_from_bom and exclude_from_pos_files.
+  sheet: Mains entry and load feed
+- name: MountingHole_1.152mm_Tooling
+  from: 'JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29: two or three round non-plated holes of 1.152 mm with 0.148
+    mm solder-mask expansion, in opposite corners as far apart as practical, in empty space, with isolation rings in the inner layers where they stand in copper.'
+  detail: One non-plated hole, drill 1.152 mm, pad 1.152 mm round (no copper), pad number empty, pad solder-mask expansion 0.148 mm (opening 1.448 mm); courtyard 1.652 mm square about the centre; no silkscreen. Footprint attributes
+    exclude_from_bom and exclude_from_pos_files.
   sheet: Mains entry and load feed
 - name: Relay_HF115F-I_1HS3A
   from: Hongfa HF115F-I datasheet, page 202 (PCB layout, bottom view), https://datasheet.lcsc.com/datasheet/pdf/0ebe0ad433a21202e9ed2b99eb26b6ee.pdf; HF115F-S sheet page 214 gives the same pattern; read 2026-11-13
