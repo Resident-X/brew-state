@@ -30774,11 +30774,11 @@
 			)
 		)
 	)
-	(footprint "main-board:Tab_TE_63849-1"
+	(footprint "main-board:Tab_TE_63849-1_NoInnerRings"
 		(layer "F.Cu")
 		(uuid "4c7fc9cb-ab09-467a-a0b7-01b53af51b99")
 		(at 7 98.7)
-		(descr "TE Connectivity 63849-1 Faston .250 PC tab, two 1.40 mm plated holes 5.08 mm apart, both pads one terminal; blade 6.35 x 0.8 stands up, wide face along X")
+		(descr "TE Connectivity 63849-1 Faston .250 PC tab with no unused inner-layer rings (beside the board-edge notch), two 1.40 mm plated holes 5.08 mm apart, both pads one terminal; blade 6.35 x 0.8 stands up, wide face along X")
 		(property "Reference" "J102"
 			(at -0.2781 -4.0992 0)
 			(unlocked yes)

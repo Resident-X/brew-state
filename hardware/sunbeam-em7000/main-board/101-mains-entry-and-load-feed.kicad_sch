@@ -2092,7 +2092,7 @@
 				)
 			)
 		)
-		(property "Footprint" "main-board:Tab_TE_63849-1"
+		(property "Footprint" "main-board:Tab_TE_63849-1_NoInnerRings"
 			(at 30.48 40.64 0)
 			(hide yes)
 			(effects

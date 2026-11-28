@@ -94,7 +94,7 @@ positions:
   # J102: maker TE Connectivity; MPN 63849-1; catalogue class extended
   - reference: J102
     value: TAB2_LINE_IN
-    package: Tab_TE_63849-1
+    package: Tab_TE_63849-1_NoInnerRings
     rating: 6.3 x 0.8 mm blade, retained brown lead (live in from the plug)
     lcsc: C86469
     class: none

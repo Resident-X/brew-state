@@ -629,7 +629,7 @@ sheets:
     lib_id: Connector_Generic:Conn_01x01
     value: TAB2_LINE_IN
     rating: 6.3 x 0.8 mm blade, retained brown lead (live in from the plug)
-    footprint: Tab_TE_63849-1
+    footprint: Tab_TE_63849-1_NoInnerRings
     mpn: 63849-1
     maker: TE Connectivity
     lcsc: C86469
@@ -1116,6 +1116,12 @@ sheets:
       shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
     detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the
       pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating
+      (the maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+  - name: Tab_TE_63849-1_NoInnerRings
+    from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
+      shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
+    detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the
+      pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating
       (the maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
   - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
     from: SETfuse SCT520(P) datasheet, https://datasheet.lcsc.com/datasheet/pdf/c399a71412fc2cbf24b5ddba60b5c909.pdf, page 1 (dimensions) and page 5 (lead bending); read 2026-11-13. Body diameter 5.2 x length 20.0 +-0.5, lead
@@ -9536,6 +9542,13 @@ custom_footprints:
     shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
   detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the pads
     plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the
+    maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+  sheet: Mains entry and load feed
+- name: Tab_TE_63849-1_NoInnerRings
+  from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
+    shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
+  detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the pads
+    plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the
     maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
   sheet: Mains entry and load feed
 - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
