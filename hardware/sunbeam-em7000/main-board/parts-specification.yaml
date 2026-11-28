@@ -9,9 +9,13 @@
 # A header whose drawn Rating field still names a jumper states no rating here, since the check holds
 # a stated rating to the drawn field.
 #
-# Form: the keys board_check.py reads of a position (reference, value, package, rating, lcsc, class)
-# and no others, since it fails any other key. So the figures the schema has no key for sit in the
-# comment above each position, from schematic-spec.yaml: the maker, the MPN and the catalogue class
+# Each jumper position states jumper_on, the reference of the header it sits on: the declaration is
+# what excuses a position the schematic does not draw (the check refuses any other assembler-fitted
+# position with no symbol), and it names a header that is drawn and fitted by the assembler.
+#
+# Form: the keys board_check.py reads of a position (reference, value, package, rating, lcsc, class,
+# fitted, fitted_by, jumper_on) and no others, since it fails any other key. So the figures the
+# schema has no key for sit in the comment above each position, from schematic-spec.yaml: the maker, the MPN and the catalogue class
 # (basic / preferred / extended / none, the LCSC library class).
 #
 # Fields:
@@ -671,6 +675,7 @@ positions:
     fitted_by: assembler
   # JP301_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP301, shipped on pins 1 and 2
   - reference: JP301_JUMPER
+    jumper_on: JP301
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -726,6 +731,7 @@ positions:
     fitted_by: assembler
   # JP302_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP302
   - reference: JP302_JUMPER
+    jumper_on: JP302
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -1007,6 +1013,7 @@ positions:
     fitted_by: assembler
   # JP401_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP401
   - reference: JP401_JUMPER
+    jumper_on: JP401
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -1046,6 +1053,7 @@ positions:
     fitted_by: assembler
   # JP402_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP402
   - reference: JP402_JUMPER
+    jumper_on: JP402
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -2423,6 +2431,7 @@ positions:
     fitted_by: assembler
   # J622_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J622
   - reference: J622_JUMPER
+    jumper_on: J622
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -2438,6 +2447,7 @@ positions:
     fitted_by: assembler
   # J623_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J623
   - reference: J623_JUMPER
+    jumper_on: J623
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -2461,6 +2471,7 @@ positions:
     fitted_by: assembler
   # J627_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J627
   - reference: J627_JUMPER
+    jumper_on: J627
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -2476,6 +2487,7 @@ positions:
     fitted_by: assembler
   # J628_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J628
   - reference: J628_JUMPER
+    jumper_on: J628
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -3090,6 +3102,7 @@ positions:
     fitted_by: assembler
   # JP761_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP761
   - reference: JP761_JUMPER
+    jumper_on: JP761
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -3251,6 +3264,7 @@ positions:
     fitted_by: assembler
   # JP791_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP791
   - reference: JP791_JUMPER
+    jumper_on: JP791
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
@@ -3516,6 +3530,7 @@ positions:
     fitted_by: assembler
   # JP821_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP821
   - reference: JP821_JUMPER
+    jumper_on: JP821
     value: JUMPER
     rating: 2.54 mm shorting jumper, quantity 1
     lcsc: C100114
