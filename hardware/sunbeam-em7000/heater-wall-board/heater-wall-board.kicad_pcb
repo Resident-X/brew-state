@@ -213,6 +213,226 @@
 		)
 		(embedded_fonts no)
 	)
+	(footprint "heater-wall-board:MountingHole_1.152mm_Tooling"
+		(layer "F.Cu")
+		(uuid "d8442f14-ce7e-4448-b1f4-1f3088afe3c5")
+		(at 21.5 22.5)
+		(descr "Assembly tooling hole, non-plated 1.152 mm round, no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), to the assembler's published tooling-hole specification (fabrication-notes.md, Tooling holes)")
+		(tags "tooling hole assembly non-plated")
+		(property "Reference" "H2"
+			(at 0 1.826 0)
+			(layer "F.SilkS")
+			(uuid "a46ecc52-f096-4608-b1d1-9060c407f81e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 0 -1.826 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ef0e7a48-d738-45cd-b489-a8d9843d147b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c7f9abf8-92d2-437c-a682-1395447add06")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "715707a4-58e6-4e73-83d7-d015bcf6aec4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "none"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0513d680-c55f-4915-9a5b-a66f4f8e02c3")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6bb740c3-9597-4366-b27e-9cdb2ef78c57")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/985f7f40-53a4-4976-b009-ad7089f78077/7e979c99-4efe-4d33-b879-24a78ecbfcff")
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -0.826 -0.826)
+			(end 0.826 0.826)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "e5738e12-ad5b-49ed-85d8-5f8f974379be")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.724 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "8b33c226-413d-493f-81cd-f55e79feae76")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 1.152 1.152)
+			(drill 1.152)
+			(layers "*.Cu" "*.Mask")
+			(solder_mask_margin 0.148)
+			(uuid "3e90609e-68f5-4a8f-ade2-728781076282")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "heater-wall-board:MountingHole_1.152mm_Tooling"
+		(layer "F.Cu")
+		(uuid "9f105c6d-b95b-4b03-90cb-4fe5d18667e1")
+		(at 57 94.5)
+		(descr "Assembly tooling hole, non-plated 1.152 mm round, no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), to the assembler's published tooling-hole specification (fabrication-notes.md, Tooling holes)")
+		(tags "tooling hole assembly non-plated")
+		(property "Reference" "H3"
+			(at 0 -1.826 0)
+			(layer "F.SilkS")
+			(uuid "92b2b0fa-627d-4ce9-bba0-4b9b42e0d0ea")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 0 1.826 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b3c0758b-a14c-4f77-8fe8-a61d3fb0a621")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "995d1653-3606-487b-9ca1-2756e387d556")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a0096f83-6442-4017-8b57-7ce4c55653f3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "none"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b9148386-1586-40dd-a9bf-61e46c758ded")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b1dfb83a-6192-4a44-977a-187d88594568")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/985f7f40-53a4-4976-b009-ad7089f78077/bd32e8c9-c275-4fc3-a975-98767e3817fc")
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -0.826 -0.826)
+			(end 0.826 0.826)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "99a242a4-7d92-4789-ba30-bf676ce1c05a")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.724 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "a0e132d1-fff0-4a39-854d-5d3338fd3fed")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 1.152 1.152)
+			(drill 1.152)
+			(layers "*.Cu" "*.Mask")
+			(solder_mask_margin 0.148)
+			(uuid "81ffd4d1-c074-48d2-9ea9-0f35cc7dfce3")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "Resistor_SMD:R_1206_3216Metric"
 		(layer "F.Cu")
 		(uuid "2c194fa3-e63a-476b-ae51-4252d30a97ad")
