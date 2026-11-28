@@ -1,0 +1,18 @@
+id: EV-SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED-C1-INSPECTION
+type: evidence
+title: MOC3052SVM insulation class recorded as unsourced (C1)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T21:44:50Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/controller-board-division.md
+  artifact_version: fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd
+text: |
+  Inspection of docs/sunbeam-em7000/controller-board-division.md, section 'The insulation class of the pump opto-triacs and the voltage-reading optocoupler', at commit fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd, against each clause. Clause 1, safety approval the maker's current document gives: for U701 and U711 (MOC3052SVM) the table row cites onsemi MOC3052M/D Rev. 4, September 2022: isolation 4170 Vrms for one minute (UL1577), DIN EN/IEC 60747-5-5 with VIORM 850 V pk and VIOTM 6000 V pk, external creepage and clearance at least 7 mm. Clause 2, insulation class covered, and document revision and source: the row states the document states no insulation class; revision and date are given (Rev. 4, September 2022). Clause 3, whether rated for reinforced, and unsourced counts as absent: the class is recorded 'Unsourced' and the section states an unsourced class counts as absent, not adequate; owner-accepted unsourced on 2026-11-29. I read the record's text; I did not re-read the onsemi datasheet itself, so the figures are as the record cites them. Test test_the_pump_opto_triac_class_is_recorded_unsourced_from_the_makers_current_document ok in my own run (5 tests, OK). Creepage and clearance of the part are out of scope.
+links:
+  - target: SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED.C1
+    type: satisfies

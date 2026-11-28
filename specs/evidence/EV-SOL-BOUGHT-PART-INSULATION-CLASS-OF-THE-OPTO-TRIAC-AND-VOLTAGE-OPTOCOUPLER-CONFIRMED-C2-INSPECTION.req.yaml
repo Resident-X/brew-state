@@ -1,0 +1,18 @@
+id: EV-SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED-C2-INSPECTION
+type: evidence
+title: LTV-814S VDE scope recorded and part kept as owner-accepted exception (C2)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T21:44:51Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/controller-board-division.md; open-items.md
+  artifact_version: fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd
+text: |
+  Inspection of the delivered record at commit fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd (controller-board-division.md, the insulation-class section; open-items.md; schematic-review.md amendment) against each clause. Clause 1, VDE No. 094722 belongs to the -V option specification (DIN VDE 0884:1992-06) and does not cover the plain LTV-814S-TA1-A: stated in the table row and in 'The scope of VDE No. 094722'. Clause 2, part recorded as unsourced for class and owner-accepted with the owner's decision of 2026-11-29: the row says Unsourced, owner-accepted on 2026-11-29, and the decision paragraph is recorded as his statement. Clause 3, the exposure accepted and its mitigation: the barrier between mains and the touchable low-voltage side rests on the part's 5 kV test figure with no stated class or creepage; the mitigation is first energisation through an isolation transformer or RCD-protected supply with a lamp in series (DEL-HW-BRING-UP.C19). Clause 4, neither the certifying body nor the maker is asked and the part is not replaced: stated, and open-items.md row 2 says the part is kept (LCSC C108051). The record also says no certificate file was seen. I read the record; the Lite-On sheet's content is as the record cites it (not re-read by me). Test test_the_voltage_optocoupler_certificate_scope_is_recorded_and_the_part_kept_as_the_owners_accepted_exception ok in my own run (5 tests, OK). NOT proven: that the part is reinforced; the record says the opposite (unsourced).
+links:
+  - target: SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED.C2
+    type: satisfies

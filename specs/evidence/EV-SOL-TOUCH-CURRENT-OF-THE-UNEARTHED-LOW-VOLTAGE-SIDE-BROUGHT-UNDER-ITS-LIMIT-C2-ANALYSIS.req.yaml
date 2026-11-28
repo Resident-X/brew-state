@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C2-ANALYSIS
+type: evidence
+title: Total stays over 0.25 mA, no fix chosen, limit returned to the owner (C2)
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-28T21:44:49Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-proof.md F5; open-items.md M24
+  artifact_version: fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd
+text: |
+  Analysis of the delivered record at commit fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd (circuit-proof.md F5, open-items.md, schematic-review.md amendment of 2026-11-29). The criterion's second branch applies: no fix brings the total to 0.25 mA or less. Clause 1, recomputed total with the chosen fix: no fix is chosen, so the table total stays 0.339 mA, 0.09 mA over 0.25 mA; the record shows why (the module's own maker maximum, 0.25 mA at 277 Vac, equals the limit, and the board's own parts add 0.010 mA, so only a lower-leakage module could meet it and none is chosen). Clause 2, the item states that no fix does and names the limit as the owner's to decide: the record states that the limit is the owner's own and unverified, and records his decision of 2026-11-29, as his statement, to keep the module and accept the estimated 0.34 mA on a stated ground. What is NOT proven: the touch current of the built machine is not measured; the measurement is future work at bring-up (DEL-HW-BRING-UP.C20, open-items.md row M24), where a reading above 0.25 mA returns to the owner as a decision. The estimate 0.339 mA exceeds the 0.25 mA reference by 0.09 mA and stands accepted by the owner's recorded decision, not brought under the limit. The 0.25 mA figure itself is unverified against the standard (out of scope). Test test_the_total_over_the_limit_is_returned_to_the_owner_with_his_decision_and_the_bring_up_check ok in my own run (5 tests, OK).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C2
+    type: satisfies

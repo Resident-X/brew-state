@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C3-INSPECTION
+type: evidence
+title: Board folder judges touch current against 0.25 mA, unverified (C3)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T21:44:50Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/open-items.md, circuit-proof.md, schematic-review.md
+  artifact_version: fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd
+text: |
+  Inspection at commit fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd of every file of hardware/sunbeam-em7000/main-board that contains '0.75 mA': open-items.md (row M24 line 242, row 4.19 line 315), circuit-proof.md (F5 lines 592 and 594), schematic-review.md (rounds 4 to 7 and the amendment of 2026-11-29); other 0.75 matches (layout-plan.md, fabrication-notes.md, derating-policy.yaml) are not touch current. Clause 1, documents that judge the estimate state 0.25 mA and unverified: M24 now reads 'At most 0.25 mA ... unverified, the figure not yet checked against the standard', the estimate 0.34 mA 'over this limit by 0.09 mA'; row 4.19 and circuit-proof F5 judge against the adopted 0.25 mA and say the 0.75 mA row is kept only to show what the earlier verdict compared (Class I portable). Clause 2, a search finds none left applied: in open-items.md and circuit-proof.md every remaining 0.75 mA is explicitly marked as the earlier or Class I figure. In schematic-review.md, rounds 4 and 5 (lines 4510, 5138, 5646) still record, as the dated judgement of those rounds, the comparison against 0.75 mA; the file's new amendment of 2026-11-29 says rounds are not rewritten, that those rounds judged against 0.75 mA, that the figure is not the limit for the touchable unearthed parts, and that the governing limit is 0.25 mA, unverified; rounds 6 and 7 (lines 6359-6366, 6891, 7738-7745, 8274) already say 'first compared' or 'adopted 0.25 mA'. So the result is pass on the reading that dated round records, corrected by their amendment, are not applications of 0.75 mA now; a reader who requires the round 4 and 5 text itself to carry no 0.75 mA would find those three lines remain. Test test_the_open_items_state_the_touch_current_against_the_adopted_limit_marked_unverified ok in my own run (5 tests, OK). The measurement itself is future (DEL-HW-BRING-UP.C20).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C3
+    type: satisfies

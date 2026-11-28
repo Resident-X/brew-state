@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C1-ANALYSIS
+type: evidence
+title: Touch current budget itemised by source reproduces 0.34 mA (C1)
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-28T21:44:48Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-proof.md F5; hardware/tools/tests/test_main_board_touch_current_and_class_records.py
+  artifact_version: fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd
+text: |
+  Analysis of the delivered budget, read by me at commit fc64b9bfbcfd0e4816306c297e689a7bbbc1b8fd (hardware/sunbeam-em7000/main-board/circuit-proof.md F5, "The budget by source, at the top of the declared supply span"). Clause 1, each contribution listed with datasheet figure, source and arithmetic: the table has a row for U301 IRM-20-5 (under 0.25 mA at 277 Vac, IRM-20-SPEC 2025-11-21 Input; the record states the maker gives the leakage only, not the Y capacitance separately), a row for mains-side filter parts returning current to the low-voltage side (none: the only mains capacitors named are C101, C701, C711 line to neutral), a row for the ten barrier parts (assumed 10 pF each, stated as assumed, not a maker figure), and a row for any other path (none counted). Clause 2, arithmetic at the top of the span: I recomputed it: 0.25 x 253 / 277 = 0.2283 mA; x 1.2 = 0.2740; x 1.2 = 0.3288 mA; 2 pi x 60 x 10e-12 x 253 = 0.954 uA each, ten = 9.5 uA; 0.329 + 0.010 = 0.339 mA. These match the table. Clause 3, the total equals the earlier estimate of 0.34 mA: the table's total row reads 0.339 mA, 'the 0.34 mA above'. Without the two assumed factors the record states 0.238 mA. Test test_the_budget_is_itemised_by_source_and_its_arithmetic_reproduces_the_estimate also ok in my own run of test_main_board_touch_current_and_class_records (5 tests, OK). NOT shown: the 'no filter part returns current' row rests on the record's statement about which mains capacitors exist; I did not re-derive it from the schematic. The two 1.2 factors and the 10 pF are assumptions, not datasheet figures, and say so in the record. No measurement on the built board (out of scope of the criterion).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C1
+    type: satisfies
