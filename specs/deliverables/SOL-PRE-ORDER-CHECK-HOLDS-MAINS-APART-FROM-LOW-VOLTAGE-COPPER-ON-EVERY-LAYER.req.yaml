@@ -40,6 +40,6 @@ links:
   - target: SOL-PRE-ORDER-CHECK-JUDGES-SIGNED-SPACING-EXCEPTIONS
     type: depends-on
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 blind brief reviewer
-  fingerprint: 04fe7c883bc1150ae819ac8187dc5a79b0e7c8f7db532892646acdddbf2f13cb
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: a18ff12f5193d3fea8f6cc72e13a5708d4cc1b39eb4a1857a76a3d14a73630e6
   gating_profile: ""
