@@ -1387,7 +1387,10 @@ def hole_footprints(tree: list) -> List[str]:
     mark of a fixing by being the footprint's only pad; the net is the one the
     layout gives the pad, read as the copper measure reads it, so a net written
     twice or malformed raises Unreadable. A non-plated hole in any other
-    footprint is held by the hole rules.
+    footprint is held by the hole rules. A tooling hole (is_tooling) is never a
+    fixing: it is an empty hole that holds nothing and bridges nothing to a
+    chassis, so the mounting-hole distance to Mains does not apply to it; the
+    tooling-hole rules hold it.
     """
     table = board_geometry.net_table(tree)
     found = []
@@ -1396,6 +1399,8 @@ def hole_footprints(tree: list) -> List[str]:
         if not pads or not all(drilled(pad) for pad in pads):
             continue
         name = str(footprint[1]).split(":")[-1] if len(footprint) > 1 else ""
+        if is_tooling(footprint):
+            continue
         if (all(str(pad[2]) == "np_thru_hole" for pad in pads) or "exclude_from_bom" in (sexpr.child(footprint, "attr") or [])
                 or name.startswith("MountingHole")
                 or (len(pads) == 1 and not board_geometry.item_net(pads[0], table, f"a pad of the footprint {reference}"))):
@@ -1695,7 +1700,7 @@ def mounting_holes(kicad_cli: str, design: Design, copy: str, layout: str, rules
     found = list(measured)
     seen = set()
     ours = tuple(f"(rule '{name}" for name in (HOLE_RULE, PLATED_RULE))
-    for entry in report.get("violations") or []:
+    for entry in without_tooling_lines(tree, report.get("violations") or []):
         description = entry.get("description", "")
         if not any(mark in description for mark in ours):
             continue
@@ -6239,7 +6244,7 @@ def layer_separation(tree: list, mains: Set[str], clearance: float, creepage: fl
     figures are. Inner-layer copper of any net stands SLOT_WALL_MM from every slot's wall.
     """
     stack = copper_layers(tree)
-    items, texts = layer_items(tree, stack, hole_footprints(tree), mains)
+    items, texts = layer_items(tree, stack, copperless_holes(tree), mains)
     result = LayerResult()
     result.unmeasured.update(texts)
     slots = board_geometry.barrier_slots(tree)
@@ -6530,7 +6535,7 @@ def mains_item_pairs(design: Design, tree: list, mains: Set[str], entry_nets: Se
     """
     held = signed.mains_to_mains
     stack = copper_layers(tree)
-    items, _ = layer_items(tree, stack, hole_footprints(tree), mains)
+    items, _ = layer_items(tree, stack, copperless_holes(tree), mains)
     live = [item for item in items if item.net in mains and item.kind != "graphic"]
     reinforced = [(index + 1, set(pair)) for index, pair in enumerate(held["held_at_reinforced"])]
     reach = max(held["creepage_mm"], held["creepage_ahead_of_fuse_mm"], held["terminal_clearance_mm"], signed[1], signed[0])
@@ -7206,7 +7211,7 @@ def ground_pour_guard(tree: list, rules_text: str, mains: Set[str], grounds: Set
     named = set().union(set(), *(rule.nets() for rule in rules))
     reached = set(mains) | named
     stack = copper_layers(tree)
-    items, _ = layer_items(tree, stack, hole_footprints(tree), mains)
+    items, _ = layer_items(tree, stack, copperless_holes(tree), mains)
     conductors = [item for item in items if item.net in reached]
     table = board_geometry.net_table(tree)
     heads = [node for node in tree[1:] if isinstance(node, list) and sexpr.head(node) == "net"]
@@ -7322,7 +7327,7 @@ def creepage_pass(kicad_cli: str, design: Design, copy: str, layout: str, rules_
         return [], [Violation(design.project, "custom_rules", design.rules,
                               "KiCad did not load the creepage rules the check hands its creepage pass, so no creepage was checked")], guard
     cut = cut_lists(design, report, "creepage pass") if mains else []
-    return [entry for entry in report.get("violations") or [] if entry.get("type") == "creepage"], cut, guard
+    return without_tooling_lines(refilled, [entry for entry in report.get("violations") or [] if entry.get("type") == "creepage"]), cut, guard
 
 
 #: The names of the rules written after the signed one for the spacing between conductors at different mains potentials.
@@ -8472,10 +8477,46 @@ class ToolingHole(NamedTuple):
     defects: List[str]
 
 
+def is_tooling(footprint: list) -> bool:
+    """Whether a footprint is a tooling hole: its library item name contains TOOLING_NAME."""
+    return len(footprint) > 1 and TOOLING_NAME in str(footprint[1]).split(":")[-1]
+
+
 def tooling_footprints(tree: list) -> List[list]:
     """Every footprint of the layout whose library item name contains TOOLING_NAME, in the layout's order."""
-    return [footprint for footprint in sexpr.children(tree, "footprint")
-            if len(footprint) > 1 and TOOLING_NAME in str(footprint[1]).split(":")[-1]]
+    return [footprint for footprint in sexpr.children(tree, "footprint") if is_tooling(footprint)]
+
+
+def tooling_references(tree: list) -> List[str]:
+    """The references of the layout's tooling-hole footprints."""
+    return [reference for reference in (board_geometry.reference(footprint) for footprint in tooling_footprints(tree)) if reference]
+
+
+def copperless_holes(tree: list) -> List[str]:
+    """The references of the footprints whose pads are not copper items of the layout: the fixings and the tooling holes."""
+    return sorted(set(hole_footprints(tree)) | set(tooling_references(tree)))
+
+
+#: The footprint a KiCad item text names as owning a pad, as "NPTH pad of H5", "NPTH pad 1 [/NET] of H5" or "Pad 1 of H5 on F.Cu".
+PAD_OWNER = re.compile(r"\bpad\b.* of (\S+?)(?: on \S+)?\s*(?:@.*)?$", re.IGNORECASE)
+
+
+def without_tooling_lines(tree: list, entries: Sequence[dict]) -> List[dict]:
+    """KiCad's lines with those that name the pad of a tooling hole left out.
+
+    A tooling hole is no fixing and carries no copper, so a mounting-hole or
+    creepage test that takes its pad for an item is measuring an empty hole;
+    the tooling-hole rules hold it.
+    """
+    named = set(tooling_references(tree))
+    if not named:
+        return list(entries)
+
+    def of_tooling(item: dict) -> bool:
+        found = PAD_OWNER.search(item.get("description", ""))
+        return found is not None and found.group(1) in named
+
+    return [entry for entry in entries if not any(of_tooling(item) for item in entry.get("items") or [])]
 
 
 def effective_mask_expansion(tree: list, footprint: list, pad: list) -> float:
