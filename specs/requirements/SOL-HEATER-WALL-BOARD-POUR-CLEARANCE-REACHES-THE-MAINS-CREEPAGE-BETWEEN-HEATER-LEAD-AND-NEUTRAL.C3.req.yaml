@@ -1,12 +1,12 @@
 id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C3
 type: criterion
-title: A refill of the heater wall board's pours leaves every clearance at or above the rule
+title: A refill of the heater wall board's pours reports no clearance finding beyond the signed pad-pair ones
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  A refill of every zone of the committed heater wall board gives the same fill when repeated, and the design rule check of the refilled board reports no clearance violation and the same count of unconnected items as before the change. Out of scope are violations of other kinds present before the change.
+text: |
+  A refill of every zone of the committed heater wall board gives the same fill when repeated, and the design rule check of the refilled board reports no clearance violation other than the pad-to-pad findings at the signed 1.04 mm gaps of the triac and opto-triac lands, each covered by a signed entry of the board's separation basis and none involving a zone or a track, and reports those findings and the count of unconnected items as it did before the change. Out of scope are violations of other kinds present before the change.
 links:
   - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
     type: criterion-of
