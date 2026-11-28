@@ -6255,6 +6255,215 @@ def with_measured_pad_pairs(reported: Sequence[dict], measured: Sequence[dict]) 
     return [entry for entry in reported if pad_pair_key(entry) not in pairs] + list(measured)
 
 
+#: What a Mains-class item whose copper cannot be measured from the layout file is reported under.
+ITEM_PAIR_RULE = "mains_item_pair"
+#: What a run is reported under when KiCad's creepage report leaves out a net pair the check's own measure found short.
+CREEPAGE_OMITTED_RULE = "creepage_result_incomplete"
+
+
+class MeasuredPair:
+    """One pair of Mains-class copper on different nets and on one layer, standing under the figure it is held to.
+
+    `test` is "clearance" for a pair of pads of two parts held to the signed
+    terminal clearance, and "creepage" for any other pair, held to the signed
+    creepage as the route round the barrier slots measures it. `gap` is that
+    distance, `figure` the figure the rule KiCad holds the pair to gives, and
+    `rule` its name.
+    """
+
+    def __init__(self, test: str, one: "LayerItem", two: "LayerItem", layer: str, gap: float, figure: float, rule: str, rounds: int = 0):
+        self.test, self.one, self.two, self.layer = test, one, two, layer
+        self.gap, self.figure, self.rule, self.rounds = gap, figure, rule, rounds
+
+    def entry(self) -> dict:
+        """The pair as KiCad's report words a clearance or creepage violation, so the exception judgement reads it as it reads KiCad's own."""
+        round_ = f", round {self.rounds} slot{'s' if self.rounds > 1 else ''}" if self.rounds else ""
+        return {"type": self.test, "severity": "error",
+                "description": f"{self.test.capitalize()} violation (rule '{self.rule}' {self.test} {self.figure:.4f} mm; "
+                               f"actual {self.gap:.4f} mm{round_})",
+                "items": [{"description": kicad_item_name(item, self.layer), "pos": {"x": item.centre()[0], "y": item.centre()[1]}}
+                          for item in (self.one, self.two)]}
+
+    def nets(self) -> frozenset:
+        return frozenset((self.one.net, self.two.net))
+
+
+def kicad_item_name(item: "LayerItem", layer: str) -> str:
+    """A piece of copper as KiCad's report words it: a surface-mount pad as "Pad 2 [/net] of T1 on F.Cu", any other item as its own name."""
+    if item.name.startswith("SMD pad"):
+        return f"Pad{item.name[len('SMD pad'):]} on {layer}"
+    return item.name
+
+
+def reported_item_key(description: str) -> tuple:
+    """What names a piece of copper in a line of KiCad's report: a pad by its part and name, any other item by its words up to a comma or position."""
+    pad = REPORTED_PAD.search(description)
+    if pad is not None:
+        return ("pad", pad.group(2), pad.group(1) or "")
+    return ("item", re.split(r"\s*(?:,|@)", description, maxsplit=1)[0].strip())
+
+
+def pair_key(entry: dict) -> Optional[tuple]:
+    """The kind and the two pieces of copper of a clearance or creepage line of two items, or None where it is of anything else."""
+    items = entry.get("items") or []
+    if entry.get("type") not in ("clearance", "creepage") or len(items) != 2:
+        return None
+    return (entry["type"], frozenset(reported_item_key(item.get("description", "")) for item in items))
+
+
+def mains_item_pairs(design: Design, tree: list, mains: Set[str], entry_nets: Set[str], signed: Signed) -> Tuple[List[MeasuredPair], List[Violation]]:
+    """Every pair of Mains-class copper on two nets and one layer that stands under its signed figure, measured here, and the copper that cannot be measured.
+
+    The pieces are the pads, tracks, arcs, vias and pours of the layout as the
+    cross-layer rule holds them, a pour as the fill the layout stores; the
+    copper a net tie draws is left out, being the copper of every net it ties
+    and no conductor of a net of its own. Two of
+    them are a pair when they stand on different Mains-class nets and have
+    copper on a layer in common. A pair of pads of two parts is held to the
+    signed terminal clearance in a straight line, as KiCad's terminal rule
+    holds it; the pads of one part are the same-part measure's. Every other pair
+    is held to the signed creepage as the shortest way between the two that
+    crosses no barrier slot, as KiCad's creepage rule holds it, the creepage
+    ahead of the fuse where a net is in the Mains_Entry class (`entry_nets`),
+    and the larger reinforced figures for a net pair held at reinforced. A pair
+    at or above its figure is not returned. The second result holds a violation
+    for each piece of Mains-class copper whose size the layout file does not
+    give and that stands within a figure of Mains-class copper of another net.
+    """
+    held = signed.mains_to_mains
+    stack = copper_layers(tree)
+    items, _ = layer_items(tree, stack, hole_footprints(tree), mains)
+    live = [item for item in items if item.net in mains and item.kind != "graphic"]
+    reinforced = [(index + 1, set(pair)) for index, pair in enumerate(held["held_at_reinforced"])]
+    reach = max(held["creepage_mm"], held["creepage_ahead_of_fuse_mm"], held["terminal_clearance_mm"], signed[1], signed[0])
+    ways = board_geometry.Detours(board_geometry.barrier_slots(tree))
+    cells: Dict[Tuple[int, int], List[int]] = {}
+    for index, item in enumerate(live):
+        left, top, right, bottom = item.shape.bounds
+        for column in range(math.floor(left / FIND_CELL_MM), math.floor(right / FIND_CELL_MM) + 1):
+            for row in range(math.floor(top / FIND_CELL_MM), math.floor(bottom / FIND_CELL_MM) + 1):
+                cells.setdefault((column, row), []).append(index)
+    found: List[MeasuredPair] = []
+    unmeasured: Dict[str, str] = {}
+    for index, item in enumerate(live):
+        left, top, right, bottom = item.shape.bounds
+        near: Set[int] = set()
+        for column in range(math.floor((left - reach) / FIND_CELL_MM), math.floor((right + reach) / FIND_CELL_MM) + 1):
+            for row in range(math.floor((top - reach) / FIND_CELL_MM), math.floor((bottom + reach) / FIND_CELL_MM) + 1):
+                near.update(cells.get((column, row), ()))
+        for position in sorted(near):
+            other = live[position]
+            if position <= index or other.net == item.net:
+                continue
+            shared = [layer for layer in stack if layer in item.reach and layer in other.reach]
+            if not shared or board_geometry.apart(item.shape, other.shape, reach):
+                continue
+            if item.unmeasured or other.unmeasured:
+                for piece in (item, other):
+                    if piece.unmeasured:
+                        unmeasured[piece.name] = piece.unmeasured
+                continue
+            nets = {item.net, other.net}
+            gap = board_geometry.shape_distance(item.shape, other.shape, reach)
+            pads = item.kind == "pad" and other.kind == "pad"
+            parts = {REPORTED_PAD.search(piece.name).group(2) for piece in (item, other) if REPORTED_PAD.search(piece.name)}
+            if pads and len(parts) == 2:
+                rule, figure = TERMINAL_RULE, held["terminal_clearance_mm"]
+                for number, pair in reinforced:
+                    if pair == nets:
+                        rule, figure = f"{REINFORCED_RULE} {number}", max(signed[0], held["clearance_mm"])
+                if gap < figure - ROUNDING:
+                    found.append(MeasuredPair("clearance", item, other, shared[0], gap, figure, rule))
+                continue
+            if pads:
+                continue
+            rule, figure = MAINS_TO_MAINS_RULE, held["creepage_mm"]
+            if nets & entry_nets:
+                rule, figure = AHEAD_OF_FUSE_RULE, held["creepage_ahead_of_fuse_mm"]
+            for number, pair in reinforced:
+                if pair == nets:
+                    rule, figure = f"{REINFORCED_RULE} {number}", max(signed[1], held["creepage_mm"])
+            if gap >= figure - ROUNDING:
+                continue
+            length, rounds = board_geometry.route_length(item.shape, other.shape, ways, figure, gap)
+            if length < figure - ROUNDING:
+                found.append(MeasuredPair("creepage", item, other, shared[0], length, figure, rule, rounds))
+    found.sort(key=lambda pair: (pair.test, pair.gap, pair.one.name, pair.two.name))
+    problems = [Violation(design.project, ITEM_PAIR_RULE, f"{design.layout} {name}",
+                          f"{name} stands on a Mains-class net beside Mains-class copper of another net, and {why}, so the "
+                          "gap between them cannot be measured; draw it as copper the layout file sizes")
+                for name, why in sorted(unmeasured.items())]
+    return found, problems
+
+
+def with_measured_item_pairs(reported: Sequence[dict], measured: Sequence[MeasuredPair]) -> List[dict]:
+    """KiCad's lines, and after them the lines of the measured pairs KiCad's report does not name.
+
+    A pair KiCad names is the same finding whichever of the two found it, so
+    it is reported once, as KiCad words it, and its length stays KiCad's. Each
+    KiCad line stands for the nearest measured pair of the same kind between
+    the same two pieces of copper, since KiCad names one path where several
+    pieces share a name; every other measured pair is a line of its own.
+    """
+    named: Dict[tuple, int] = {}
+    for entry in reported:
+        key = pair_key(entry)
+        if key is not None:
+            named[key] = named.get(key, 0) + 1
+    extra = []
+    for pair in sorted(measured, key=lambda found: found.gap):
+        line = pair.entry()
+        key = pair_key(line)
+        if named.get(key):
+            named[key] -= 1
+            continue
+        extra.append(line)
+    return list(reported) + extra
+
+
+def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequence[MeasuredPair], names: Set[str]) -> List[Violation]:
+    """A violation for each net pair the check's own measure found under its creepage that KiCad's creepage report does not name.
+
+    KiCad names one creepage path for each pair of nets, so a net pair the
+    measure found short and the report holds no line for is a pair KiCad's
+    search lost, and the report is not complete. Only the omission fails: the
+    length of a pair KiCad does name stays KiCad's.
+    """
+    named = set()
+    for entry in creepage:
+        if entry.get("type") != "creepage" or len(entry.get("items") or []) != 2:
+            continue
+        nets = Shortfall(entry, "", 0.0, entry["items"]).nets(names)
+        if nets is not None:
+            named.add(frozenset(nets))
+    failed: Dict[frozenset, MeasuredPair] = {}
+    for pair in measured:
+        if pair.test == "creepage" and pair.nets() not in named and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
+            failed[pair.nets()] = pair
+    return [Violation(design.project, CREEPAGE_OMITTED_RULE, f"{design.layout} {kicad_item_name(pair.one, pair.layer)}; "
+                                                              f"{kicad_item_name(pair.two, pair.layer)}",
+                      f"KiCad's creepage result is incomplete: its report names no creepage between the nets {' and '.join(sorted(nets))}, "
+                      f"where the check's own measure finds {kicad_item_name(pair.one, pair.layer)} and {kicad_item_name(pair.two, pair.layer)} "
+                      f"{pair.gap:.3f} mm apart on {pair.layer}, under the {pair.figure:g} mm signed creepage; the run cannot be passed on a "
+                      "report that leaves a short net pair out, so run the check again")
+            for nets, pair in sorted(failed.items(), key=lambda entry: sorted(entry[0]))]
+
+
+def item_pair_pass(design: Design, tree: list, classes: Dict[str, Set[str]], signed: Signed, reported: Sequence[dict],
+                   creepage: Optional[Sequence[dict]]) -> Tuple[List[dict], List[Violation]]:
+    """KiCad's lines with the lines of the pairs of Mains-class copper the check measured and KiCad did not name, and what stops the measure.
+
+    `classes` is the layout's resolved net classes, `creepage` the creepage
+    lines of a creepage pass that ran, or None where none ran. Where one ran,
+    a net pair the measure found under its creepage that those lines leave out
+    is a violation: KiCad's creepage result is incomplete.
+    """
+    measured, problems = mains_item_pairs(design, tree, classes["Mains"], classes["Mains_Entry"], signed)
+    if creepage is not None:
+        problems = problems + omitted_creepage(design, creepage, measured, layout_nets(tree))
+    return with_measured_item_pairs(reported, measured), problems
+
+
 def zone_outline_area(zone: list, what: str) -> float:
     """The area of a zone's outline in mm2: its polygons, arcs sampled, one lying inside another taken as a hole of it."""
     rings: List[List[board_geometry.Point]] = []
@@ -8668,13 +8877,14 @@ def judge_net_pair(judged: Judged, index: int, entry: dict, record: str, design:
                  f"({'; '.join(found.texts)}), below it; move the items apart, or the owner accepts a smaller distance")
     if taken:
         band = band_figure(basis, f"{entry['constraint']}_mm", entry["working_voltage_v"])
+        covers = "; ".join(f"{' and '.join(found.texts)} at {found.measured:g} mm" for found in taken)
         judged.accepted.append(
             "ACCEPTED | " + " | ".join(clean(field) for field in (
                 design.project, "spacing_exception", where,
                 f"accepted exception: net pair mains_to_mains {entry['constraint']} between {nets_text}: {len(taken)} of "
                 f"{len(seen)} shortfalls covered, narrowest {min(found.measured for found in taken):g} mm, accepted down to "
                 f"{accepted:g} mm against the signed {figure:g} mm; working voltage {entry['working_voltage_v']:g} V, band "
-                f"{float(band):g} mm; reason: {entry['reason']}; bounded by: {entry['bounded_by']}")))
+                f"{float(band):g} mm; reason: {entry['reason']}; bounded by: {entry['bounded_by']}; item pairs covered: {covers}")))
 
 
 def judge_same_connector(judged: Judged, index: int, entry: dict, record: str, design: Design, tree: list,
@@ -9318,6 +9528,7 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
             return classes_read[0]
 
         poured: List[LayerFinding] = []
+        creepage_named: Optional[List[dict]] = None
         if refilled is not None and markers and not cut_short(drc):
             members_now = layout_classes()[2]
             if members_now is not None:
@@ -9330,6 +9541,8 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                 reported += creepage
                 found += stopped
                 poured = guard.findings
+                if not stopped and creepage_rules(first_rules):
+                    creepage_named = list(creepage)
 
         layered = LayerResult()
         if (signed is not None and tree is not None and refilled is not None and netlist is not None and markers
@@ -9349,6 +9562,8 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                     measured_pairs, unmeasured_pairs = same_part_pad_pairs(design, refilled, resolved["Mains"], signed)
                     reported = with_measured_pad_pairs(reported, measured_pairs)
                     found += unmeasured_pairs
+                    reported, item_problems = item_pair_pass(design, refilled, resolved, signed, reported, creepage_named)
+                    found += item_problems
                 except board_geometry.Unreadable as unread:
                     found.append(Violation(design.project, "design_unreadable", design.layout,
                                            f"the layout KiCad refilled cannot be read for the pads of one part ({unread})"))
