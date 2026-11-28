@@ -7,7 +7,7 @@ Three things it cannot do are done here:
 
     production_files.py fetch-footprints --board <layout, .kicad_pcb> --out <folder outside the repository> --fitting <parts specification record> [--format text|json]
     production_files.py placement --positions <KiCad position export, CSV> --board <layout> --assembler-footprints <folder> --fitting <parts specification record> --out <new or empty folder> [--overrides <record>] --unavailable <record> [--format text|json]
-    production_files.py parts-list --schematic <root schematic> --board <layout> --fitting <parts specification record> --catalogue <catalogue extract> --out <new or empty folder> --unavailable <record> [--format text|json]
+    production_files.py parts-list --schematic <root schematic> --board <layout> --fitting <parts specification record> --catalogue <catalogue extract> --limits <manufacturer limits record> --out <new or empty folder> --unavailable <record> [--format text|json]
     production_files.py render --gerbers <folder of exported Gerber and drill files> --out <new or empty folder> [--resvg ...]
     production_files.py footprints --board <layout, .kicad_pcb> --out <new or empty folder> [--kicad-cli ...] [--resvg ...]
 
@@ -26,7 +26,10 @@ pads cannot all be matched is refused by name and enters only through a recorded
 is the one the board's catalogue extract holds for the number, so it does not depend on how the schematic spells a
 position's value (a net label, a cartridge rating). It refuses a number whose extract entry is missing or has no comment,
 and a number the extract holds twice, naming the number. A position whose fitted_by is `none` (a hole, a fiducial, a net
-tie) is in neither set.
+tie) is in neither set. It is also where the age of the dated records is judged: it refuses, writing nothing, a catalogue
+extract read longer ago than its own max_age_days, a lifecycle reading of a catalogue number the lists carry older than the
+extract's max_age_days, and a manufacturer limits record (the required --limits) read longer ago than its own, each
+naming the record, the date read, the age and the limit; the day judged is the day the command runs.
 
 `render` draws every Gerber layer and the drill file from the exported files
 themselves, each into a PNG of its own in one common frame, so a layer that is
@@ -387,7 +390,7 @@ def load_yaml(path: str, what: str):
     try:
         with open(path, encoding="utf-8") as handle:
             return yaml.safe_load(handle)
-    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError) as error:
         raise Refused(f"the {what} {path} cannot be read ({error})") from None
 
 
@@ -479,6 +482,59 @@ def classify(reference: str, part: Optional[BoardPart], entry: Optional[dict], u
     if part.mount == "through_hole":
         return "full", "through-hole"
     raise Refused(f"{reference} is marked for the assembler but its footprint is neither surface-mount nor through-hole")
+
+
+def record_age(path: Optional[str], what: str, today: datetime.date
+               ) -> Tuple[datetime.date, int, int, dict]:
+    """A dated record's read date, the days between it and `today`, its max_age_days and its parsed content. Refused
+    when the record is not given, cannot be read, is not a mapping, or its read_on is not a YYYY-MM-DD date or its
+    max_age_days is not a whole number above zero, since its age cannot be told then. A record dated later than `today` has
+    a negative age, so it is never past its limit: this step does not judge it."""
+    if path is None:
+        raise Refused("--limits is required: give the manufacturer limits record, manufacturer-limits.yaml, so its age can be "
+                      "judged before the parts list is written")
+    data = load_yaml(path, what)
+    if not isinstance(data, dict):
+        raise Refused(f"the {what} {path} is not a mapping of keys to values")
+    read_on = board_check.iso_date(data.get("read_on"))
+    if read_on is None:
+        raise Refused(f"the {what} {path} has read_on {data.get('read_on')!r}, which is not a date written as YYYY-MM-DD, so its age cannot be told")
+    limit = data.get("max_age_days")
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+        raise Refused(f"the {what} {path} has max_age_days {limit!r}, which is not a whole number of days above zero, so its age cannot be told")
+    return read_on, (today - read_on).days, limit, data
+
+
+def age_problems(catalogue: str, limits: Optional[str], numbers: List[str], today: datetime.date) -> List[str]:
+    """Why the dated records are too old for an order on `today`: the catalogue extract read longer ago than its own
+    max_age_days, the lifecycle reading of each catalogue number in `numbers` older than the extract's max_age_days, and the
+    manufacturer limits record read longer ago than its own. Each names the record, the date read, the age and the limit."""
+    problems: List[str] = []
+    try:
+        read_on, age, limit, data = record_age(catalogue, "catalogue extract", today)
+    except Refused as error:
+        problems.append(str(error))
+    else:
+        if age > limit:
+            problems.append(f"the catalogue extract {catalogue} was read on {read_on.isoformat()}, {age} days before {today.isoformat()}, "
+                            f"past the {limit} days it allows itself; read the catalogue again and date the extract")
+        entries = {str(e.get("lcsc", "")).strip(): e for e in data.get("entries", []) if isinstance(e, dict)}
+        for number in sorted(set(numbers)):
+            life = entries.get(number, {}).get("lifecycle")
+            life_on = board_check.iso_date(life.get("read_on")) if isinstance(life, dict) else None
+            if life_on is not None and (today - life_on).days > limit:
+                problems.append(f"the lifecycle reading of {number} in the catalogue extract {catalogue} was read on {life_on.isoformat()}, "
+                                f"{(today - life_on).days} days before {today.isoformat()}, past the {limit} days the extract allows; "
+                                "read the part's lifecycle again and date it")
+    try:
+        read_on, age, limit, _ = record_age(limits, "manufacturer limits record", today)
+    except Refused as error:
+        problems.append(str(error))
+    else:
+        if age > limit:
+            problems.append(f"the manufacturer limits record {limits} was read on {read_on.isoformat()}, {age} days before {today.isoformat()}, "
+                            f"past the {limit} days it allows itself; read the manufacturer's limits again and date the record")
+    return problems
 
 
 def new_folder(out: str) -> Optional[str]:
@@ -645,10 +701,15 @@ def schematic_parts(root: str) -> Dict[str, Dict[str, str]]:
 
 
 def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str, unavailable: Optional[str] = None,
-               fmt: str = "text", stream=None) -> int:
+               fmt: str = "text", stream=None, *, limits: Optional[str] = None, today: Optional[datetime.date] = None) -> int:
     """Write the full set and the surface-mount set of the parts list into the new or empty folder `out`: one row for each
-    catalogue number with the one comment the catalogue extract `catalogue` holds for it, the designators of the set's positions that carry it, the footprint and the number."""
+    catalogue number with the one comment the catalogue extract `catalogue` holds for it, the designators of the set's positions that carry it, the footprint and the number.
+
+    Refused, writing nothing, when the catalogue extract, a lifecycle reading of a catalogue number the lists carry or the
+    manufacturer limits record `limits` was read longer ago than its limit on `today`, the day the command runs unless a test
+    gives another."""
     stream = stream or sys.stdout
+    today = today or datetime.date.today()
     problems: List[str] = []
     members: Dict[str, str] = {}
     omitted: List[dict] = []
@@ -682,6 +743,7 @@ def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str
             if number not in twice and not comments.get(number):
                 problems.append(f"the catalogue extract holds {'no comment' if number in comments else 'no entry'} for the catalogue number "
                                 f"{number}, which the parts list needs one comment for")
+        problems += age_problems(catalogue, limits, [drawn[ref]["LCSC"] for ref, mode in members.items() if mode != "none"], today)
     except Refused as error:
         problems.append(str(error))
     if problems:
@@ -1203,6 +1265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     listing.add_argument("--board", required=True, help="the board layout, .kicad_pcb")
     listing.add_argument("--fitting", required=True, help="the board's parts specification record, parts-specification.yaml")
     listing.add_argument("--catalogue", required=True, help="the board's catalogue extract, catalogue-extract.yaml, whose comment for each number is the parts list's comment")
+    listing.add_argument("--limits", help="required: the manufacturer limits record, manufacturer-limits.yaml, whose age is judged beside the extract's")
     listing.add_argument("--unavailable", help="required: the order-date record of catalogue numbers the assembler lists as unavailable for assembly (empty list where none)")
     listing.add_argument("--format", choices=("text", "json"), default="text", help="the report's form")
     listing.add_argument("--out", required=True, help="the folder to write parts-list-full.csv and parts-list-smd.csv into, new or empty")
@@ -1231,7 +1294,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                              args.unavailable and os.path.abspath(args.unavailable), args.format, tolerance=args.tolerance)
         if args.command == "parts-list":
             return parts_list(os.path.abspath(args.schematic), os.path.abspath(args.board), os.path.abspath(args.fitting),
-                              os.path.abspath(args.catalogue), os.path.abspath(args.out), args.unavailable and os.path.abspath(args.unavailable), args.format)
+                              os.path.abspath(args.catalogue), os.path.abspath(args.out), args.unavailable and os.path.abspath(args.unavailable), args.format,
+                              limits=args.limits and os.path.abspath(args.limits))
         if args.command == "fetch-footprints":
             return fetch_footprints(os.path.abspath(args.board), os.path.abspath(args.out), os.path.abspath(args.fitting),
                                     args.pace, args.format)
