@@ -1,12 +1,12 @@
 id: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION.C2
 type: criterion
-title: The main board's records state the position JP301 ships in and the ordered assembly fits its jumper there
+title: The main board's records state the position JP301 ships in, and its jumper line agrees
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
-text: |-
-  A record of the main board states the position of the 5 V source selector JP301 in which the board is shipped (pins 1 and 2, the module, as the records name the default) and whether its jumper is fitted by the assembler, fitted by the owner or supplied loose, and the ordered assembly's parts list and the production-files check record agree with that statement for JP301. Out of scope is the position the board is powered from at bring-up, which the bring-up record holds.
+text: |
+  A record of the main board states the position of the 5 V source selector JP301 in which the board ships (pins 1 and 2, the module, as the records name the default) and who supplies its jumper, and the parts specification's jumper line for JP301 agrees with that statement. Out of scope are the fitting of the jumper by the ordered assembly, the parts list written for the order and the position the board is powered from at bring-up.
 links:
   - target: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION
     type: criterion-of

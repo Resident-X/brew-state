@@ -1,6 +1,6 @@
 id: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C3
 type: criterion
-title: The main board passes the pre-order check with each listed pair signed by the owner or cleared in copper
+title: Each design holding a Mains class passes the pre-order check with each listed pair signed by the owner or cleared in copper
 status: active
 version: 3
 measurement_type: binary
