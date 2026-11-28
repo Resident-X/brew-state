@@ -55,13 +55,13 @@ def unbacked(folders, board_path):
 
 class TheBoardAndTheRecordsAgreeOnTheTextBesideJP301(unittest.TestCase):
     def test_the_board_draws_its_silkscreen_texts_so_the_reader_finds_them(self):
-        # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1: The silkscreen of the committed main board beside the 5 V source selector JP301 states its two positions, pins 1 and 2 as the module and pins 2 and 3 as the cable, and which of them is powered from mains, and the pre-order check's silkscreen rules pass on it; or, where the board carries no such text, no record states that it does.
+        # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1: The silkscreen of the committed main board beside the 5 V source selector JP301 states its two positions, pins 1 and 2 as the module and pins 2 and 3 as the cable, and which of them is powered from mains, and the pre-order check's silkscreen rules pass on it; or, where the board carries no such text, no record states that it does. Out of scope is any silkscreen other than that beside JP301 and any copper, mask or drill change.
         texts = silk_texts(BOARD)
         self.assertIn("BREW STATE", texts, "the reader misses a text the board certainly carries")
         self.assertGreater(len(texts), 20)
 
     def test_the_board_carries_no_legend_and_every_record_naming_the_text_says_so(self):
-        # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1: The silkscreen of the committed main board beside the 5 V source selector JP301 states its two positions, pins 1 and 2 as the module and pins 2 and 3 as the cable, and which of them is powered from mains, and the pre-order check's silkscreen rules pass on it; or, where the board carries no such text, no record states that it does.
+        # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1: The silkscreen of the committed main board beside the 5 V source selector JP301 states its two positions, pins 1 and 2 as the module and pins 2 and 3 as the cable, and which of them is powered from mains, and the pre-order check's silkscreen rules pass on it; or, where the board carries no such text, no record states that it does. Out of scope is any silkscreen other than that beside JP301 and any copper, mask or drill change.
         carried = [text for text in silk_texts(BOARD) if LEGEND.search(text) or "MODULE" in text.upper()]
         self.assertEqual([], carried, "the board now draws the legend: the records must state it exactly instead of stating none")
         for name in RECORDS_NAMING_THE_TEXT:
@@ -70,6 +70,7 @@ class TheBoardAndTheRecordsAgreeOnTheTextBesideJP301(unittest.TestCase):
 
     def test_no_record_states_legend_text_the_board_lacks(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.assertEqual([], [(os.path.relpath(path, REPO), phrase) for path, phrase in unbacked(SEARCHED, BOARD)])
 
 
@@ -93,6 +94,7 @@ class TheSearchFindsARecordStatingTextTheBoardLacks(unittest.TestCase):
 
     def test_a_record_stating_a_legend_the_board_lacks_is_found_in_a_nested_folder(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.board_with(("TITLE", "F.SilkS"))
         record = os.path.join(self.folder, "bring-up.md")
         self.write(record, "Silkscreen beside JP301: 1-2 MODULE (MAINS), 2-3 USB ONLY (MAINS OFF).")
@@ -101,12 +103,14 @@ class TheSearchFindsARecordStatingTextTheBoardLacks(unittest.TestCase):
 
     def test_a_record_stating_a_legend_the_board_carries_is_not_found(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.board_with(("1-2 MODULE (MAINS)", "F.SilkS"), ("2-3 USB ONLY (MAINS OFF)", "F.SilkS"))
         self.write(os.path.join(self.folder, "bring-up.yaml"), "x: '1-2 MODULE (MAINS), 2-3 USB ONLY (MAINS OFF)'")
         self.assertEqual([], unbacked([os.path.join(self.tmp.name, "hardware")], self.board))
 
     def test_a_legend_on_a_layer_that_is_not_silkscreen_does_not_back_a_record(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.board_with(("1-2 MODULE (MAINS)", "F.Fab"), ("2-3 USB ONLY (MAINS OFF)", "F.Cu"))
         self.assertEqual([], silk_texts(self.board))
         record = os.path.join(self.folder, "notes.txt")
@@ -115,6 +119,7 @@ class TheSearchFindsARecordStatingTextTheBoardLacks(unittest.TestCase):
 
     def test_a_record_that_does_not_name_the_legend_and_a_file_that_is_not_a_record_are_left_alone(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.board_with(("TITLE", "F.SilkS"))
         self.write(os.path.join(self.folder, "other.md"), "JP301 pin 1 is the module side. The board carries no text stating the positions beside JP301.")
         self.write(os.path.join(self.folder, "script.py"), "MAINS OFF")
@@ -122,6 +127,7 @@ class TheSearchFindsARecordStatingTextTheBoardLacks(unittest.TestCase):
 
     def test_an_empty_folder_and_an_empty_board_find_nothing(self):
         # SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2: Every record of the main board or the machine records that states the text beside JP301 states it exactly as the committed board carries it, or states that the board carries none, and a search of those folders for the legend text finds no record stating text the board lacks. Out of scope is any record that does not name the text beside JP301.
+
         self.write(self.board, "(kicad_pcb)\n")
         self.assertEqual([], unbacked([self.folder], self.board))
 
