@@ -732,40 +732,51 @@ def section_length(polygon: Sequence[Point], origin: Point, along: Point, at: fl
     return sum(high - low for low, high in zip(crossings[0::2], crossings[1::2]))
 
 
-def parallel_walled(notch: Sequence[Point]) -> bool:
-    """Whether a closed polygon is a notch of two parallel walls no further apart than NOTCH_MAX_WIDTH_MM, closed at one end.
+#: How far into a notch from its mouth a mouth that is chamfered or flared may reach, in mm; the straight parallel walls begin where it ends.
+NOTCH_MOUTH_ZONE_MM = 1.5
 
-    Its width is its least extent across any of its own sides' directions and its length the extent along that
-    direction; the walls are parallel when the polygon fills that width at every cross section along its length, up to
-    half a width short of the closed end, where an arc or a square end may fall away.
+#: How many times as deep as it is wide a notch must be: a slot is routed long, and a feature shallower than this is a recess of the board's shape.
+NOTCH_LENGTH_TO_WIDTH = 2.0
+
+
+def parallel_walled(notch: Sequence[Point]) -> bool:
+    """Whether a closed polygon is a notch of two parallel walls no further apart than NOTCH_MAX_WIDTH_MM, at least NOTCH_LENGTH_TO_WIDTH times as deep as it is wide, closed at one end.
+
+    The notch is the run of the outline closed by the chord along the line of the edge it opens onto. Its depth
+    runs from the chord at right angles to it, to the closed end, and its width is the gap between the walls across
+    that: its cross section parallel to the chord, read three quarters of the way to the closed end, where the
+    walls are straight. The walls are parallel when every cross section from the mouth zone to half a width short
+    of the closed end, where an arc or a square end may fall away, is that width; inside the mouth zone, the first
+    NOTCH_MOUTH_ZONE_MM, a chamfered or flared mouth may be wider, by no more than the zone's depth on each side.
     """
-    best: Optional[Tuple[float, Point]] = None
-    for a, b in zip(notch, list(notch[1:]) + list(notch[:1])):
-        run = math.dist(a, b)
-        if run <= OUTLINE_JOIN:
-            continue
-        along = ((b[0] - a[0]) / run, (b[1] - a[1]) / run)
-        across = [-(p[0] * along[1]) + p[1] * along[0] for p in notch]
-        extent = max(across) - min(across)
-        if best is None or extent < best[0]:
-            best = (extent, along)
-    if best is None:
+    start, end = notch[0], notch[-1]
+    chord = math.dist(start, end)
+    if chord <= OUTLINE_JOIN:
         return False
-    width, along = best
-    if width > NOTCH_MAX_WIDTH_MM or width <= OUTLINE_JOIN:
+    along = ((end[0] - start[0]) / chord, (end[1] - start[1]) / chord)
+    normal = (-along[1], along[0])
+    centre = (sum(p[0] for p in notch) / len(notch), sum(p[1] for p in notch) / len(notch))
+    if (centre[0] - start[0]) * normal[0] + (centre[1] - start[1]) * normal[1] < 0:
+        normal = (-normal[0], -normal[1])
+    depths = [(p[0] - start[0]) * normal[0] + (p[1] - start[1]) * normal[1] for p in notch]
+    depth = max(depths)
+    if depth <= OUTLINE_JOIN:
         return False
-    lengthwise = [p[0] * along[0] + p[1] * along[1] for p in notch]
-    start, end = min(lengthwise), max(lengthwise)
-    if end - start < width - NOTCH_WALL_PARALLEL:
+    width = section_length(notch, start, normal, 0.75 * depth)
+    if width <= OUTLINE_JOIN or width > NOTCH_MAX_WIDTH_MM or depth < NOTCH_LENGTH_TO_WIDTH * width - NOTCH_WALL_PARALLEL:
         return False
-    origin = (0.0, 0.0)
-    # A mouth cut at a slant leaves the cross sections nearest it short; they are held from where the slant ends. The
-    # mouth is at the end of the notch that its first and last corners, the ends of the chord, lie at.
-    slant = abs(lengthwise[0] - lengthwise[-1])
-    at_start = (lengthwise[0] + lengthwise[-1]) / 2 < (start + end) / 2
-    low, high = (start + slant, end - width / 2) if at_start else (start + width / 2, end - slant)
-    held = [low + (high - low) * step / NOTCH_SECTIONS for step in range(NOTCH_SECTIONS + 1)] if high >= low else [(start + end) / 2]
-    return all(section_length(notch, origin, along, at) >= width - NOTCH_WALL_PARALLEL for at in held)
+    last = depth - width / 2
+    held = [last * step / NOTCH_SECTIONS for step in range(1, NOTCH_SECTIONS + 1)]
+    for at in depths:
+        held += [min(max(at + shift, OUTLINE_JOIN), last) for shift in (-OUTLINE_JOIN, OUTLINE_JOIN)]
+    for at in held:
+        gap = section_length(notch, start, normal, at)
+        if at < NOTCH_MOUTH_ZONE_MM:
+            if not width - NOTCH_WALL_PARALLEL <= gap <= width + 2 * NOTCH_MOUTH_ZONE_MM + NOTCH_WALL_PARALLEL:
+                return False
+        elif abs(gap - width) > NOTCH_WALL_PARALLEL:
+            return False
+    return True
 
 
 def edge_notches(outline: Sequence[Point]) -> List[Loop]:
