@@ -220,6 +220,7 @@ class WallBoardHeaderDrawn(unittest.TestCase):
 class DesignRecordsAuthored(unittest.TestCase):
     def test_the_four_design_records_and_the_catalogue_extract_exist_and_the_extract_states_its_read_date_and_age_limit(self):
         # SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN.C5: The pin allocation record, the parts specification record, the derating policy record and the pin-limit record are authored for the board and the catalogue extract is current, so the connectivity and parts checks have records to hold the board to. The pre-order check passing on the finished layout, and comparing the cable between the two boards' headers pin for pin, are out of scope.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
         for name in RECORDS:
             with self.subTest(record=name):
                 self.assertTrue(os.path.isfile(os.path.join(BOARD, name)))
@@ -239,15 +240,21 @@ class DesignRecordsAuthored(unittest.TestCase):
         self.assertEqual(board_check.load_derating(yaml, REPO, repository, design, False)[1], [])
         self.assertEqual(board_check.load_pin_limits(yaml, REPO, repository, design, False)[1], [])
 
-        def extract_problems(today):
-            got, problems = board_check.read_extract(yaml, REPO, repository, design, today, False)
+        def extract_problems(today, aged=None):
+            got, problems = board_check.read_extract(yaml, REPO, repository, design, today, False, aged)
             self.assertIsNotNone(got)
             return [v for v in problems if v.rule == "parts_catalogue" and "read_on" in v.location]
 
         day = datetime.timedelta(days=1)
         self.assertEqual(extract_problems(read_on + datetime.timedelta(days=limit)), [])
         self.assertEqual(extract_problems(read_on), [])
-        self.assertTrue(extract_problems(read_on + datetime.timedelta(days=limit) + day), "an extract one day past its limit")
+        past = []
+        self.assertEqual(extract_problems(read_on + datetime.timedelta(days=limit) + day, past), [], "age alone is not a violation")
+        self.assertEqual(len(past), 1, "an extract one day past its limit is reported as one AGED line")
+        self.assertTrue(past[0].startswith("AGED | "), past[0])
+        at_limit = []
+        extract_problems(read_on + datetime.timedelta(days=limit), at_limit)
+        self.assertEqual(at_limit, [], "an extract exactly at its limit gives no AGED line")
         self.assertTrue(extract_problems(read_on - day), "an extract dated later than today")
 
 
