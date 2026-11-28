@@ -24,3 +24,7 @@ links:
     type: justified-by
   - target: SOL-BOUGHT-PART-CREEPAGE-OF-K201-K731-K741-AND-U602-READ
     type: depends-on
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: d512bbd3dda970e2e61ad2bc33caa01f7dc9cd56816b244d1d54fdbd25d187e7
+  gating_profile: ""
