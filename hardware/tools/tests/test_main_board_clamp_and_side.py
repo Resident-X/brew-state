@@ -1,6 +1,7 @@
 """The main board's seven BAT54SW,115 clamps, R301 and the board's assembled side, read from the committed board and records as the solution's criteria state them."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import itertools
 import json
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
@@ -845,12 +847,33 @@ def plated_hole_problems(lines, tree):
     return problems
 
 
-def full_check_lines():
-    """The lines of the repository's own pre-order check of the main board design alone, as the report prints them."""
+def full_check_lines(check=None):
+    """The lines of the repository's own pre-order check of the main board design alone, as the report prints them.
+
+    The check's KiCad runs are prepared as the entry point prepares them: KiCad's version required, a temporary folder
+    holding the check's own library tables, and the environment that isolates it set for the call and put back to the
+    value it held before, whether the check returns or raises. `check` stands in for the design function in tests of that.
+    """
+    check = check or board_check.check_design
+    cli = kicad_cli()
+    version = board_check.require_kicad(cli)
     accepted, warned = [], []
-    found = board_check.check_design(design(), repository(), kicad_cli(), board_check.require_yaml(), datetime.date.today(),
-                                     [], None, accepted, warned)
+    previous = board_check.KICAD_ENVIRONMENT
+    with tempfile.TemporaryDirectory(prefix="board-check-kicad-") as home:
+        board_check.KICAD_ENVIRONMENT = board_check.isolate_kicad(cli, version, home)
+        try:
+            found = check(design(), repository(), cli, board_check.require_yaml(), datetime.date.today(), [], None, accepted, warned)
+        finally:
+            board_check.KICAD_ENVIRONMENT = previous
     return [v.line() for v in found] + accepted + warned, accepted, warned
+
+
+@contextlib.contextmanager
+def empty_user_configuration():
+    """The caller's KiCad user configuration pointed at an empty folder: a host with no library tables of its own."""
+    with tempfile.TemporaryDirectory(prefix="empty-kicad-config-") as home:
+        with mock.patch.dict(os.environ, {"KICAD_CONFIG_HOME": home}):
+            yield home
 
 
 # --- Fixtures ----------------------------------------------------------------------------------
@@ -1174,12 +1197,57 @@ class SheetFigures(Committed):
         self.assertTrue(worse(capacitances_f=[]))
 
 
+class FullCheckEnvironment(unittest.TestCase):
+    def run_stand_in(self, check):
+        """(the environment the stand-in saw, the module's environment before and after, what full_check_lines raised or returned)."""
+        seen = []
+
+        def stand_in(*arguments):
+            seen.append(board_check.KICAD_ENVIRONMENT)
+            return check()
+
+        before = board_check.KICAD_ENVIRONMENT
+        try:
+            outcome = full_check_lines(stand_in)
+        except RuntimeError as error:
+            outcome = error
+        return seen, before, board_check.KICAD_ENVIRONMENT, outcome
+
+    def test_the_check_runs_in_the_isolated_environment_and_it_is_put_back_after_a_return(self):
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C2: The test that runs the full pre-order check on the committed main board reports no line saying the design does not include a footprint or symbol library, and no violation line beyond the board's accepted ones, on a host whose layout editor user configuration holds no library tables, and after the run, whether the check passed or raised, the check's KiCad environment is as it was before. Out of scope are the board's accepted lines and any other check.
+        with empty_user_configuration() as home:
+            seen, before, after, outcome = self.run_stand_in(lambda: [])
+        self.assertIsNone(before)
+        self.assertIsNone(after)
+        self.assertEqual(outcome, ([], [], []))
+        self.assertEqual(len(seen), 1)
+        self.assertIsInstance(seen[0], dict)
+        self.assertNotEqual(seen[0].get("KICAD_CONFIG_HOME"), home, "the check's own configuration, not the caller's")
+
+    def test_the_environment_the_module_held_before_is_put_back_after_a_raise(self):
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C2: The test that runs the full pre-order check on the committed main board reports no line saying the design does not include a footprint or symbol library, and no violation line beyond the board's accepted ones, on a host whose layout editor user configuration holds no library tables, and after the run, whether the check passed or raised, the check's KiCad environment is as it was before. Out of scope are the board's accepted lines and any other check.
+        def fail():
+            raise RuntimeError("the check failed")
+
+        held = {"HELD": "before"}
+        with mock.patch.object(board_check, "KICAD_ENVIRONMENT", held):
+            seen, before, after, outcome = self.run_stand_in(fail)
+            self.assertIs(before, held)
+            self.assertIs(after, held)
+        self.assertIsInstance(outcome, RuntimeError)
+        self.assertEqual(len(seen), 1)
+        self.assertIsNot(seen[0], held)
+        self.assertIn("KICAD_CONFIG_HOME", seen[0])
+
+
 class FullCheck(Committed):
     # SOL-MAIN-BOARD-BACK-SIDE-PARTS-AND-VIAS-IN-PADS-MOVED-BY-THE-PLACEMENT-METHOD.C4: The full pre-order check on the committed main board passes with no violation line other than its signed accepted lines, and the locked critical copper at the seven clamps, the NTC_COF, NTC_STM and NTC_WAND copper, carries the copper lock flag on the committed board. The evidence names the gate run and the commit it ran on. Out of scope: the owner's decision on vias in pads.
     # SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C8: The pre-order check, run on the finished layout against the records the schematic leaf authored, passes, and a failing rule is resolved by a change to the design or to a record, never by judging the failure unimportant. The run includes the plated-hole spacing rule with no hole_to_hole violation outside the same_connector_pins entries of the record, each such entry and each mains exception entry confirmed against the finished layout, and the test-point courtyard rule, which the board's 84 test points meet by using a small test-point footprint in the board's own library whose courtyard clears that rule at their pitch. Authoring the records, and comparing the cable between the two boards' headers pin for pin, are out of scope.
     def test_the_full_pre_order_check_of_the_committed_main_board_has_no_violation_line_beyond_its_accepted_ones(self):
         # SOL-MAIN-BOARD-EXCEPTIONS-COVER-EVERY-REPORTED-SHORTFALL-PAIR.C1: A run of the pre-order check on the finished main board lists no mains-to-mains shortfall pair that no draft entry of the separation basis record covers, and each pair added to the record has a draft entry stating its ground and the element bounding the fault. Out of scope is signing any entry.
-        lines, accepted, warned = full_check_lines()
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C2: The test that runs the full pre-order check on the committed main board reports no line saying the design does not include a footprint or symbol library, and no violation line beyond the board's accepted ones, on a host whose layout editor user configuration holds no library tables, and after the run, whether the check passed or raised, the check's KiCad environment is as it was before. Out of scope are the board's accepted lines and any other check.
+        with empty_user_configuration():
+            lines, accepted, warned = full_check_lines()
         self.assertEqual(unsigned_violation_lines(lines), [])
         self.assertTrue(all(line.startswith("ACCEPTED") for line in accepted))
         # The tiers ran: accepted lines of a class the workmanship record signs, warning lines of a class the severity policy marks, and no side_fiducials line.
@@ -1238,7 +1306,8 @@ class FullCheck(Committed):
         self.assertTrue(test_point_pair_problems(apart, sign_off))
         self.assertRaises(AssertionError, test_point_pair_problems, centres, sign_off.replace("- S-80.", "- S-79."))
         # The same full-check run as the test above: no hole_to_hole violation, and each pair of plated pads at 2.0 mm of each of the five headers accepted by exactly one line.
-        lines, _, _ = full_check_lines()
+        with empty_user_configuration():
+            lines, _, _ = full_check_lines()
         # Each pair of test points the check reports against each other's courtyard is a pair S-80 signs, and the check reports at least one.
         reported = courtyard_pair_lines(lines)
         self.assertTrue(reported)
