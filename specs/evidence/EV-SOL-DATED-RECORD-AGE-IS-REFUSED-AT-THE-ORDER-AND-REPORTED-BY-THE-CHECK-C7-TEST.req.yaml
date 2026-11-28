@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C7-TEST
+type: evidence
+title: 'Lifecycle mapping rule: required, closed vocabulary, unfit statuses fail, age not failed (C7)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:49Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_parts.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). In test_board_parts (90 tests, OK) tests carrying the C7 trace and passing: a placed part whose entry lacks the mapping fails naming each position and number; a mapping missing any of status, source or read_on fails naming it; a status outside the vocabulary fails; each of the three unfit statuses fails and the others pass; a status may state that no source publishes one; a reading dated later than today fails; a reading older than the extract's limit is reported, not failed (test_a_reading_older_than_the_extracts_max_age_days_fails_and_one_at_the_limit_passes); an entry no placed part uses is not judged at end of life; the mapping is optional on an entry no placed part uses; readings of one date give one AGED line naming every number read on it. In test_board_check_kicad_minimums, test_a_placed_part_whose_status_is_not_recommended_for_new_designs_fails_naming_the_position (check run in KiCad on a copy) passed in the gate run, whose one failure is a different test (see C6 note). Run again after the merge of main at commit 63d31ae9 in the branch worktree (modules test_board_parts, test_board_minimums, test_board_rules, test_production_files_sets: all OK, 90, 71, 71 and 69 tests, 2026-11-28T21:02Z), which is the state that holds the later README edit. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7
+    type: satisfies

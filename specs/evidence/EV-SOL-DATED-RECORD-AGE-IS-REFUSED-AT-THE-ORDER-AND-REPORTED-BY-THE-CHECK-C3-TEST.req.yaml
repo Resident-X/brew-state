@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C3-TEST
+type: evidence
+title: Tracked designs report AGED lines on a day past every limit, no violation (C3)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:49Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_parts.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). In test_board_parts (90 tests, OK) test_every_tracked_designs_dated_record_rules_pass_on_a_day_past_every_limit_and_report_the_aged_records drives the parts, lifecycle and manufacturer limits rules of every tracked design directly on a day past every limit (no KiCad needed): no violation and AGED lines for the aged records; test_the_hardware_notes_state_where_the_age_of_each_dated_record_is_judged asserts the hardware notes say the check reports the age as an AGED line and the parts list step refuses it, naming --limits. Run again after the merge of main at commit 63d31ae9 in the branch worktree (modules test_board_parts, test_board_minimums, test_board_rules, test_production_files_sets: all OK, 90, 71, 71 and 69 tests, 2026-11-28T21:02Z), which is the state that holds the later README edit. The README edit that merge brought is in a paragraph on catalogue extracts, and the test passed on it. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C3
+    type: satisfies
