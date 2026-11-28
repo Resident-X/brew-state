@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C6-TEST
+type: evidence
+title: Creepage pass hands KiCad only creepage and the cleared layout (C6)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T19:18:57Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_creepage_pass.py
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  test_board_creepage_pass.log (25 tests, OK) holds the tests carrying C6: test_the_signed_rules_keep_their_names_and_their_creepage_and_lose_the_rest_including_the_marker, test_it_and_without_creepage_split_the_constraints_between_them_with_none_lost_and_none_in_both, test_a_creepage_constraint_in_a_form_the_check_does_not_read_is_kept_so_it_is_judged_here, test_text_that_does_not_balance_is_returned_unchanged_and_a_creepage_inside_a_string_or_comment_is_no_constraint, test_only_the_zones_named_by_position_are_cut_and_every_other_byte_stays, test_a_bracket_or_a_hash_inside_a_quoted_name_does_not_move_a_cut, test_kicad_is_handed_only_the_creepage_constraints_and_the_layout_less_the_pours_standing_clear, test_a_pour_judged_by_the_check_is_left_out_of_the_layout_and_its_shortfall_comes_back_with_the_guard, test_the_creepage_findings_come_back_as_reported_and_nothing_else_does. Recorded proof run on commit 4a766f6d1473c68348f4c330342591b243611345 (tree held in a detached worktree), 2026-11-29 05:42:31 to 06:18:57 AEDT, command: nice -n 10 python3 -m unittest discover -s hardware/tools/tests -p <module>.py -v, with KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths. The commit is an ancestor of this branch; no later commit changes hardware/tools/board_check.py, board_prove.py or the tested modules, only five unrelated layout-tool test files. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C6
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C2-TEST
+type: evidence
+title: Creepage stripped from first, hole and sensing rules (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T19:18:57Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_creepage_strip.py
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  test_board_creepage_strip.log (13 tests, OK) holds the function-level tests carrying C2: clearance kept and creepage lost, a rule with no constraint left as written, every written form removed whatever the spacing, an unrecognised form and unbalanced text left unchanged, a string or comment not a constraint, order and clearances untouched, text with no creepage unchanged. test_board_check_kicad_creepage_once.log (6 tests, OK) holds the check-level tests: test_the_rules_of_the_hole_and_sensing_passes_and_of_the_first_pass_hold_no_creepage_and_those_of_the_creepage_pass_hold_only_it and test_the_creepage_stays_in_the_hole_and_sensing_rules_when_the_strip_is_taken_out_so_the_test_above_would_notice_it_missing. Recorded proof run on commit 4a766f6d1473c68348f4c330342591b243611345 (tree held in a detached worktree), 2026-11-29 05:42:31 to 06:18:57 AEDT, command: nice -n 10 python3 -m unittest discover -s hardware/tools/tests -p <module>.py -v, with KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths. The commit is an ancestor of this branch; no later commit changes hardware/tools/board_check.py, board_prove.py or the tested modules, only five unrelated layout-tool test files. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C2
+    type: satisfies
