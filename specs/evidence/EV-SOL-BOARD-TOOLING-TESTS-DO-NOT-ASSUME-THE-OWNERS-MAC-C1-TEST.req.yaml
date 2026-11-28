@@ -1,0 +1,18 @@
+id: EV-SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC-C1-TEST
+type: evidence
+title: Interpreter tests give a stand-in interpreter that cannot import the board module (C1)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:03:34Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_kicad_scripting_environment.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Tests carrying the C1 trace and passing: test_kicad_scripting_environment (Ran 7 tests, OK; log 2026-11-28T20:48:20Z) test_an_interpreter_that_cannot_import_pcbnew_stops_each_tool_naming_the_variable, and test_silkscreen_environment (Ran 10 tests, OK; log 2026-11-28T21:03:34Z) test_the_variable_unset_stops_build_and_check_naming_it_in_text_and_in_json. The later commits (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py, test_real_catalogue_extract_window.py). This is run on the owner's Mac, the host the tests were failing to avoid assuming; the hosted Ubuntu run (C4 of this leaf) has not been made. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C1
+    type: satisfies
