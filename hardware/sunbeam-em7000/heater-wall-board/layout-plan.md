@@ -401,7 +401,6 @@ Every other item of the checklist bears on no critical net.
 - `MFG-8`: asks how silkscreen text reads, which no copper decides.
 - `MFG-9`: asks where designators stand against parts, which no copper decides.
 - `MFG-10`: the plan marks it `no`: no surface-mount part is placed by the assembler; the four 1206 gate resistors and the two opto-triacs are hand-fitted and excluded from the position file, the other nine parts are through-hole or mechanical, and no fiducial is carried.
-- `MFG-13`: the board carries no tooling hole, so no copper is bent round one; the signed statement stands for the assembler's own holes.
 - `EMI-1`: the board has no ground net; its one supply loop is the low-voltage LED loop on J931, in classes this pass does not judge.
 - `EMI-2`: the plan marks it `no`: The schematic carries no crystal, no switching converter and no controller: nothing on the board switches faster than 50 kHz except the heaters' zero-cross firing, which is at mains frequency.
 - `EMI-3`: the plan marks it `no`: The schematic carries no capacitor.

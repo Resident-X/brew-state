@@ -485,7 +485,6 @@ Judged over the critical nets' copper only: the nets of `Mains`, `MainsTrunk`, `
 - `MFG-8`: it asks the direction of silkscreen text; no copper bears on it.
 - `MFG-9`: a rule on designators beside their parts; no copper bears on it.
 - `MFG-10`: a rule on fiducials; no critical copper bears on it.
-- `MFG-13`: a rule on tooling holes, which are non-plated holes with no copper; no critical copper bears on it.
 - `EMI-4`: it asks the order of a supply bead, capacitor and pin, decided by placement.
 - `EMI-5`: it asks where series resistors stand at the controller, which is placement.
 - `BOARD-7`: it asks where the lid-screw holes stand, which is placement.
