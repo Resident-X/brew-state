@@ -2,11 +2,11 @@ id: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2
 type: criterion
 title: The pre-order check fails a board whose tooling holes miss the specification and that has no signed statement
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  On a synthetic design ordered for the assembler's economy service, the pre-order check fails a board that has no tooling holes, one whose holes differ from the specification in diameter, plating, solder-mask expansion or placement, or one that has fewer than two, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. Each failure names the board and what it lacks, and the result is the same in text and JSON output. Out of scope: the assembler's own check of holes it adds, and boards not ordered for assembly.
+text: |
+  On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
 links:
   - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER
     type: criterion-of
