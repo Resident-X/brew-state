@@ -1813,6 +1813,16 @@ The ground and return-path items, `GROUND-1` to `GROUND-4` and `EMI-1`, bind the
 - **Kind:** judgement. **Severity:** quality.
 - **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 1, finding 1.10.
 
+#### MFG-13. A board ordered with the assembler's economy assembly carries tooling holes to its published specification
+
+- **Applies when:** the board is ordered with the assembler's Economic assembly service, declared as `assembly.service: economic` in the board rules record.
+- **Asks:** Does the board carry two or three tooling holes, in corners with two diagonally opposite, to the figures the assembler publishes, with no copper near any of them on any layer, or does the owner's signed statement record that the order relies on the assembler adding them?
+- **Passes:** The pre-order check reports no `tooling_holes` or `tooling_hole_clearance` violation: the board carries at least two and at most three tooling-hole footprints (a library item name containing `Tooling`), each with one non-plated circular pad whose size is its round drill, the published diameter and the published solder-mask expansion, wholly inside the outline and in a corner region, two of them in diagonally opposite corners; and on every copper layer, inner layers included, no pad, track, via or pour fill of any net stands nearer a hole's edge than the larger of the board's copper-to-hole clearance and the published expansion. The figures are the manufacturer limits record's `assembly_tooling_holes`, which the check prints in a `FIGURE` line with the page and the date read. A board whose copper cannot spare the holes carries the board rules record's signed `assembler_tooling_holes` statement instead, quoting the assembler's published words, which the report states as `ACCEPTED`; a statement on a board whose holes conform is stale and fails. A board declaring another service, or none, is held to no count or placement; the clearance holds for every tooling hole of every board.
+- **Fails, as the views show it:** the pre-order check reports a `tooling_holes` or `tooling_hole_clearance` violation; or `layer-F.Cu` shows no bare round hole in two opposite corners.
+- **Judged on:** the pre-order check's report, the `design-rules.md` row for the rule `tooling_holes`, `layer-F.Cu`.
+- **Kind:** rule. **Severity:** quality.
+- **Source:** *How to add tooling holes for PCB assembly order*, JLCPCB, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29 ("Two or three tooling holes should be added on the PCB, they should be placed in opposite corners"; "1.152mm(45.4mil) round non-plated holes with 0.148mm solder mask expansion"; "add isolation rings in the inner negative layer").
+
 ### Emissions (EMI)
 
 #### EMI-1. Power and its ground run over each other

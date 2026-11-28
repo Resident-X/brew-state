@@ -33,6 +33,7 @@ All read on 2026-10-13 from a browser session with no JLCPCB account signed in a
 | PCB Assembly Cost: What Does the Price Include? | https://jlcpcb.com/help/article/pcb-assembly-price | 2026-10-22 |
 | PCB Assembly FAQs | https://jlcpcb.com/help/article/pcb-assembly-faqs | 2026-09-09 |
 | PCB Assembly FAQ (Part 2) | https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2 | 2026-09-09 |
+| How to add tooling holes for PCB assembly order (read 2026-11-29) | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order | none stated |
 | PCBA Parts Sourcing Instruction | https://jlcpcb.com/help/article/pcba-parts-sourcing-instruction | 2026-09-09 |
 | In what cases will there be charged extra? | https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra | 2026-09-09 |
 | How to Prepare Gerber Files Before Placing Orders? | https://jlcpcb.com/help/article/gerber-files-preparation | 2026-09-09 |
@@ -209,6 +210,17 @@ JLCPCB offers two assembly services, Economic and Standard. Which service an ord
 | Through-hole and mixed assembly | Offered | Offered | published unverified, read at source | https://jlcpcb.com/capabilities/pcb-assembly-capabilities, FAQ "Can you assemble THT components?" | 2026-10-13 |
 | Boards made elsewhere | Not assembled: JLCPCB assembles only boards it fabricates | Not assembled: JLCPCB assembles only boards it fabricates | published unverified, read at source | https://jlcpcb.com/help/article/pcb-assembly-faqs, item 14 | 2026-10-13 |
 | Parts left unassembled | Not shipped with the assembled boards | Not shipped with the assembled boards | published unverified, read at source | https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2, item 15 | 2026-10-13 |
+
+### Tooling holes for Economic assembly
+
+The assembler's tooling-hole page (https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order) says tooling holes are a must for the Economic PCBA type, and are required only for assembly orders. It asks for them in empty space away from traces, and in the copper area only where there is not enough room, with isolation rings in the inner negative layers of a multilayer board. Where holes the order specifies miss its requirements they are not applied and the page says "JLC will help to add the tooling holes by default"; it states neither where it places them nor a charge. Read in full on 2026-11-29; the page states no "Last updated" date.
+
+| Limit | Value | Condition | Grade | Source | Read |
+|---|---|---|---|---|---|
+| Tooling hole diameter | 1.152 mm (45.4 mil), round, non-plated | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-11-29 |
+| Tooling hole solder-mask expansion | 0.148 mm | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 2 | 2026-11-29 |
+| Tooling holes per board, fewest | 2 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1: "Two or three tooling holes should be added", in opposite corners and as far apart as practical | 2026-11-29 |
+| Tooling holes per board, most | 3 | Boards under Economic assembly | published unverified, read at source | https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, item 1 | 2026-11-29 |
 
 ## Assembly charges
 

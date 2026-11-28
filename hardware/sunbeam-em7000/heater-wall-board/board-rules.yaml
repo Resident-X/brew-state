@@ -57,3 +57,16 @@ assembler_fiducials:
   source: "JLCPCB PCB Assembly Capabilities, rows Fiducials (Economic PCBA: Not necessary; Standard PCBA: Necessary) and Assembly Types (Economic PCBA: Single sided placement), https://jlcpcb.com/capabilities/pcb-assembly-capabilities; JLCPCB PCB Assembly FAQs, item 12 ('Do I need to add fiducial marks myself? No, you don't have to. We'll add fiducial marks for SMT assembly.'), https://jlcpcb.com/help/article/pcb-assembly-faqs; both read 2026-11-23"
   accepted_by: "Claude, on behalf of David Baker (owner), under his standing instruction of 2026-11-07"
   accepted_on: "2026-11-23"
+# The wall board is ordered with JLCPCB Economic assembly (ordering-record.md), so the assembler's tooling-hole page applies to it.
+assembly:
+  service: economic
+  source: "ordering-record.md, Fitting choice taken: the owner's order of 2026-11-23 is JLCPCB Economic assembly of all fourteen numbered parts"
+# The board carries no tooling hole. It is 45 by 75 mm with its mains copper locked and no room clear of copper in two opposite
+# corners for a 1.152 mm hole with the isolation the assembler asks for on a mains board, so the order relies on the assembler adding the
+# holes itself, which its page says it does when the supplied holes miss its specification. The statement is signed on the owner's
+# behalf under his standing instruction of 2026-11-07 (owner-sign-off.md W-20); it covers the Economic order only.
+assembler_tooling_holes:
+  reason: "the board is 45 by 75 mm with its mains copper locked and no copper-free corner room for two tooling holes with their isolation, so it carries none and the order relies on JLCPCB adding the tooling holes for its Economic assembly; the page does not say where it places them or at what charge, which the owner accepts, a hole placed by the assembler being drilled where its own process puts it"
+  source: "JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29: tooling holes are required for the Economic PCBA type, and where the supplied holes do not meet its requirements the page says 'JLC will help to add the tooling holes by default'; the page states no charge for adding them"
+  accepted_by: "signed on the owner's standing instruction of 2026-11-07 by the operator session of 2026-11-29, listed for the owner"
+  accepted_on: "2026-11-29"
