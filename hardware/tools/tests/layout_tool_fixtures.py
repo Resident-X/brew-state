@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,20 @@ def require_kicad_python() -> str:
     except board_check.CannotRun as error:
         print(f"CANNOT RUN | {board_check.clean(str(error))}", file=sys.stderr, flush=True)
         raise
+
+
+def write_interpreter_without_pcbnew(folder: str) -> str:
+    """An executable stand-in for an interpreter that cannot import the board module, written into `folder`.
+
+    A POSIX shell script that prints Python's own import failure for pcbnew to standard error and exits 1, whatever it
+    is asked to run. A tool that probes an interpreter by importing the module sees what it sees from an interpreter
+    without KiCad's package, whichever interpreter runs the tests.
+    """
+    path = os.path.join(folder, "python-without-pcbnew")
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write("#!/bin/sh\necho \"ModuleNotFoundError: No module named 'pcbnew'\" >&2\nexit 1\n")
+    os.chmod(path, stat.S_IRWXU)
+    return path
 
 
 def zone(name: str, net: str, layer: str, corners: List[Tuple[float, float]], clearance: str = "(clearance 0.5)",

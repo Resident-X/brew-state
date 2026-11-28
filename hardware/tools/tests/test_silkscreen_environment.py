@@ -17,6 +17,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import layout_tool_fixtures  # noqa: E402
 import silkscreen_fixtures as fx  # noqa: E402
 
 PYTHON = None
@@ -69,6 +70,7 @@ class Environment(fx.Work):
         self.assertTrue(done.stderr.startswith("CANNOT RUN | KICAD_PYTHON is not set"), done.stderr)
 
     # SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C12: Each tracked layout tool that needs KiCad's scripting interface runs it in the interpreter named by a documented environment variable, and the tool and its tests fail naming that variable when it is unset or names nothing runnable. The silkscreen command names the missing package when numpy, shapely or Pillow is not installed. No tool holds a path fixed to one machine: every tool, interpreter and board path is an argument or an environment variable. Tests cover the variable unset, the variable naming a missing file, a missing package and a path given as an argument, in text and in JSON.
+    # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C1: Each test of a layout tool's refusal to run under an interpreter that cannot import the layout editor's board module, the scripting-environment test and the silkscreen command's environment test, gives the tool an interpreter that cannot import it and asserts the refusal, and passes on a host where the interpreter running the tests can import the module. Out of scope are the tools' behaviour under an interpreter that can import it.
     def test_the_variable_naming_a_missing_file_or_something_that_cannot_import_pcbnew_stops_it_naming_the_variable(self):
         board = self.board()
         out = self.path("out.kicad_pcb")
@@ -77,7 +79,7 @@ class Environment(fx.Work):
             self.assertEqual(status, 2)
             self.assertIn("KICAD_PYTHON", report["detail"])
             self.assertIn("not a runnable file", report["detail"])
-        with mock.patch.dict(os.environ, self.env(KICAD_PYTHON=sys.executable), clear=True):
+        with mock.patch.dict(os.environ, self.env(KICAD_PYTHON=layout_tool_fixtures.write_interpreter_without_pcbnew(self.work)), clear=True):
             status, report = self.run_json(silkscreen.main, "check", "--board", board)
             self.assertEqual(status, 2)
             self.assertIn("KICAD_PYTHON", report["detail"])
