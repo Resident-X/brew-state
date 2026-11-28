@@ -10,6 +10,8 @@ lock step asks kicad-cli, named by KICAD_CLI; a test that needs one fails naming
 from __future__ import annotations
 
 import collections
+import contextlib
+import io
 import json
 import math
 import os
@@ -19,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,10 +47,15 @@ FOOTPRINT = ('(footprint "test:Part" (layer "F.Cu") (uuid "00000000-0000-4000-80
 
 
 def kicad_cli() -> str:
-    """The kicad-cli the lock step and the compare tools need, from KICAD_CLI, or stop naming the variable."""
-    path = os.environ.get("KICAD_CLI", "")
-    if not path or not os.path.isfile(path):
-        message = "KICAD_CLI must name kicad-cli; it is " + (repr(path) if path else "not set")
+    """The kicad-cli the lock step and the compare tools need, from KICAD_CLI, or stop naming the variable.
+
+    The variable may hold a path or a bare tool name on the search path, as the board test task's default does; the
+    result is the resolved absolute path. A value that resolves to no executable stops the module the same way.
+    """
+    given = os.environ.get("KICAD_CLI", "")
+    path = shutil.which(given) if given else None
+    if not path:
+        message = "KICAD_CLI must name kicad-cli; it is " + (repr(given) if given else "not set")
         print(f"CANNOT RUN | {message}", file=sys.stderr, flush=True)
         raise board_check.CannotRun(message)
     return path
@@ -182,6 +190,53 @@ class TheChainRebuildsTheCommittedBoard(unittest.TestCase):
         status = zone_fill_diff.main(["--first", BOARD, "--second", self.rebuilt, "--tolerance", "0.25"], out=out)
         self.assertEqual(status, 0, out.getvalue())
         self.assertIn("RESULT | SAME", out.getvalue())
+
+
+class TheToolNameIsResolvedOnTheSearchPath(Work):
+    def stand_in(self):
+        """An executable named kicad-cli in a folder of its own, and the folder."""
+        folder = self.path("bin")
+        os.makedirs(folder)
+        tool = self.write("bin/kicad-cli", "#!/bin/sh\nexit 0\n")
+        os.chmod(tool, 0o755)
+        return folder, tool
+
+    def resolved(self, value, search):
+        """What kicad_cli() returns, or the CannotRun it raises with the line it printed, for KICAD_CLI=value under the search path."""
+        environment = {key: found for key, found in os.environ.items() if key != "KICAD_CLI"}
+        environment["PATH"] = search
+        if value is not None:
+            environment["KICAD_CLI"] = value
+        err = io.StringIO()
+        with mock.patch.dict(os.environ, environment, clear=True), contextlib.redirect_stderr(err):
+            try:
+                return kicad_cli(), err.getvalue()
+            except board_check.CannotRun as error:
+                return error, err.getvalue()
+
+    def test_a_bare_tool_name_on_the_search_path_and_a_path_both_resolve_to_the_absolute_path(self):
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C3: The layout-chain tests run and do not report that they cannot run when the board test task gives the command-line tool's name as the bare name found on the search path, and still refuse a name that resolves to nothing. Out of scope is any path other than the tool's.
+        folder, tool = self.stand_in()
+        self.assertEqual(self.resolved("kicad-cli", folder), (tool, ""))
+        self.assertEqual(self.resolved(tool, ""), (tool, ""))
+
+    def test_a_name_that_resolves_to_nothing_and_an_unset_variable_stop_naming_the_variable(self):
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C3: The layout-chain tests run and do not report that they cannot run when the board test task gives the command-line tool's name as the bare name found on the search path, and still refuse a name that resolves to nothing. Out of scope is any path other than the tool's.
+        folder, _ = self.stand_in()
+        for value, shown in (("no-such-tool", "'no-such-tool'"), (self.path("missing/kicad-cli"), None), ("", "not set"), (None, "not set")):
+            with self.subTest(value=value):
+                error, printed = self.resolved(value, folder)
+                self.assertIsInstance(error, board_check.CannotRun)
+                self.assertTrue(printed.startswith("CANNOT RUN | KICAD_CLI must name kicad-cli; it is "), printed)
+                self.assertIn(shown if shown else repr(value), printed)
+
+    def test_a_file_that_is_not_executable_is_refused(self):
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C3: The layout-chain tests run and do not report that they cannot run when the board test task gives the command-line tool's name as the bare name found on the search path, and still refuse a name that resolves to nothing. Out of scope is any path other than the tool's.
+        plain = self.write("plain/kicad-cli", "not a program")
+        os.chmod(plain, 0o644)
+        error, printed = self.resolved(plain, os.path.dirname(plain))
+        self.assertIsInstance(error, board_check.CannotRun)
+        self.assertIn("KICAD_CLI must name kicad-cli", printed)
 
 
 class TheChainReportsInJson(Work):
