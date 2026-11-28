@@ -22,3 +22,7 @@ links:
     type: derives-from
   - target: OBL-VERIFICATION-DISCIPLINE-001.C2
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: 9c61c8cab3d4c93a8b9a464f9d72590b63e3342c67931e87a62b2df3687c95eb
+  gating_profile: ""
