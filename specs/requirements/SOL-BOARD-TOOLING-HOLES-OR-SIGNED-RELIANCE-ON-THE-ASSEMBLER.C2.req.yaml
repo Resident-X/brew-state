@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2
+type: criterion
+title: The pre-order check fails a board whose tooling holes miss the specification and that has no signed statement
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On a synthetic design ordered for the assembler's economy service, the pre-order check fails a board that has no tooling holes, one whose holes differ from the specification in diameter, plating, solder-mask expansion or placement, or one that has fewer than two, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. Each failure names the board and what it lacks, and the result is the same in text and JSON output. Out of scope: the assembler's own check of holes it adds, and boards not ordered for assembly.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER
+    type: criterion-of

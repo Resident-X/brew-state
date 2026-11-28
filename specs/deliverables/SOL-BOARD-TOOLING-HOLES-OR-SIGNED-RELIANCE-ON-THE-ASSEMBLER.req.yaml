@@ -1,0 +1,15 @@
+id: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER
+type: deliverable
+category: solution
+title: Each board carries tooling holes to the assembler's published specification, or a signed statement records that the order relies on the assembler adding them, and the pre-order check enforces it
+status: active
+version: 1
+text: |-
+  Closes a gap found while checking the orders against the assembler's economy assembly rules: the assembler's tooling-hole page (read 2026-11-29) states tooling holes are required for that service, two or three round unplated holes in opposite corners of 1.152 mm with 0.148 mm solder-mask expansion, in empty space and with isolation rings in the inner layers of a multilayer board, and that it adds its own by default when the supplied holes miss the specification, without stating where or at what charge. No board design carries such a hole, and nothing in the graph required them or recorded reliance on the assembler adding them. The main board is given holes where free space allows, since its copper may change anyway; the heater wall board, whose mains copper is locked, takes a signed reliance statement unless the layout pass finds free space. The pre-order check enforces the specification or the statement for every board.
+rationale: |-
+  Honours the layout-practice requirement that a board is laid out for the way it will be made: the assembler's published process asks for tooling holes, and an order that silently depends on the assembler adding them is a risk in position and cost that the owner should have signed. Maintenance, because the defect is in work already sealed or proven: the order leaf and the fiducial rule judged the board against the assembler's rules without this one.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
+    type: targets

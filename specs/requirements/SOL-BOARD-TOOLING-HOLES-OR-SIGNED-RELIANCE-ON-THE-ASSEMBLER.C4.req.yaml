@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C4
+type: criterion
+title: A signed reliance statement names its source and date and is stale when the board carries conforming holes
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A statement that the order relies on the assembler adding tooling holes carries the assembler's published words it rests on, the owner who signed it and the date; the pre-order check rejects a statement with any of these missing or blank, one signed for a date later than the run, and one on a board whose holes already meet the specification, and accepts one complete on a board that has no conforming hole. Out of scope: the content of the assembler's own pages beyond the words the statement quotes.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER
+    type: criterion-of
