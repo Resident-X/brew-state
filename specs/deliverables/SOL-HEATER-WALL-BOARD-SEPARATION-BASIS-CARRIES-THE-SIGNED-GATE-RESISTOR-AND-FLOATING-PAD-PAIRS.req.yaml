@@ -22,6 +22,6 @@ links:
   - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
     type: depends-on
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 (blind brief reviewer)
-  fingerprint: 6f6b9c466e0b5b455ad3f9e7f0c3bcaa10d0e08c50c5ced35182bcdbcc3e799a
+  confirmer: claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: 8b513900ffad47256517453527c7db24a954d3f414b4d844dc4bba3dc75ed32e
   gating_profile: ""
