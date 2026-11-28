@@ -6,7 +6,7 @@ version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  On each committed design that holds a Mains class, each pair of its list is covered by an entry of that design's separation basis the owner has accepted (on the main board the seven pairs of the decision of 2026-11-28, written by the build dated that day as accepted by the owner) or cleared in copper by a change the owner decided, the layout review's standing mains-to-mains row states the outcome of each main-board pair, and the pre-order check passes on that design with those recorded; any pair beyond the seven, and every pair of the wall board, is covered only by the owner's own decision, and the build records no entry and moves no copper for it on the owner's behalf. Out of scope are the signed figures.
+  On each committed design that holds a Mains class, each pair of its list is covered by an entry of that design's separation basis the owner has accepted (on the main board the seven pairs of the decision of 2026-11-28, and on the heater wall board the 18 pairs of groups 1 and 2 of the decision of 2026-11-29, each written by the build dated by that decision as accepted by the owner) or cleared in copper by a change the owner decided (the 15 pairs of group 3 of the wall board, by the copper fix item), the layout review's standing mains-to-mains row states the outcome of each main-board pair, and the pre-order check passes on that design with those recorded; any further pair is covered only by the owner's own decision, and the build records no entry and moves no copper for it on the owner's behalf. Out of scope are the signed figures.
 links:
   - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
     type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4
+type: criterion
+title: The heater wall board passes the whole pre-order check with its locked copper unchanged
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The pre-order check of the committed heater wall board passes as a whole, and the locked copper comparison of the board gives the same result before and after the change. Out of scope is any other board.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
+    type: criterion-of

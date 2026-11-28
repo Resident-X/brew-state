@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C2
+type: criterion
+title: The triac lands of the heater wall board keep their signed pad-pair gaps
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every pad pair of the triac lands T911 and T921 that carries a signed entry keeps its gap, and no part, no pad and no track of the board is moved. Out of scope is any gap with no signed entry.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
+    type: criterion-of

@@ -1,0 +1,25 @@
+id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
+type: deliverable
+category: solution
+title: The heater wall board's pours stand the signed creepage from the copper of another mains net
+status: active
+version: 1
+text: |
+  Moves the heater wall board's heater-lead and neutral copper pours, and the copper beside them, so that the same-layer creepage between conductors at different mains potentials reaches the signed 2.6 mm figure where the owner decided to fix a pair in copper and not to sign it. A read-only measurement of the wall board found 15 such pairs (group 3 of the owner's decision of 2026-11-29, recorded in the item that prints a line for every mains pair under its signed figure): the triac lands T911 and T921 against the OUT_C, OUT_S and RET pours, and pour against pour, at 1.5005 to 1.6294 mm, with the gate tracks against the triac main-terminal pads at 1.54 mm and against the pours at 2.0005 mm. The potential across them is 253 Vrms between a heater lead and neutral. All are creepage shortfalls only: the smallest clearance gap is 1.5005 mm against the 1.5 mm rule, which is 0.0005 mm over it.
+
+  Settled for the build:
+  - Locus. The wall board's layout file (the zones OUT_C_F0, OUT_C_F1, OUT_C_B0, OUT_S_F0, OUT_S_F1, OUT_S_B0, RET_F0 and RET_B0, each now at a zone clearance of 0, so the board's net-class clearance of 1.5 mm governs the pour edge, and the custom rule of the board's rule file), and the zone refill and refilled-save comparison tools of the layout tools. The pre-order check's list of the unsigned pairs is the build's starting point.
+  - Options. (a) Widen the clearance the pours keep from other nets' copper, by a zone clearance or a custom rule for the pours, so every pour edge moves away from the triac lands, the gate tracks and the other pours, and refill. (b) Move the pours' outlines, which changes pour shapes and the return path. Option (a) is the default: it moves no part and no track, and it keeps the signed pad-pair geometry of the triac lands, whose pad-to-pad gaps carry signed entries. Option (b) is taken only where (a) cannot reach the figure, and the build says where.
+  - The fix keeps every refill clear of the clearance rule: the triac-pad-to-pour gaps stand 0.0005 mm over 1.5 mm now, so a refill that moves them toward the rule would raise a clearance fault; the build checks the result of each refill, twice, byte for byte, as the method's refill step requires.
+  - Planning notes for the build, not criteria. The change is layout work on a reviewed board: per the owner's ruling, PCB layout goes to an Opus agent. A design-file change to a proof design forces full blind review rounds, and the wall board's locked mains copper is compared before and after. The build budgets for the checks the board gate runs (a long gate) and for the review rounds.
+  - Dependence. The pairs and their gaps are those the measure of the item named above lists; this item cannot show its criteria before that measure exists.
+  - Out of scope: the pairs of groups 1 and 2 (signed by the owner), any part's position, the signed pad-pair geometry of the triac lands, the main board, and the figures.
+rationale: |-
+  Restores the behaviour REQ-ELECTRICAL-INSTALL-001.C15 asks: two conductors of a board at different potentials of the mains supply stand at least the creepage the standard gives. Where the owner decides a shortfall is fixed in copper and not signed, the board is changed until the check shows the figure met.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-ELECTRICAL-INSTALL-001.C15
+    type: targets
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
+    type: depends-on

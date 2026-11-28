@@ -6,7 +6,7 @@ version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  On each committed design that holds a Mains class (the main controller board and the heater wall board) the check measures every same-layer mains item pair and the build produces the list of the pairs under their signed figure, each with its two items, layers, gap and figure, and shows the owner the full list from the real run of each design, the seven pairs of the owner's decision of 2026-11-28 among those of the main board; any pair beyond the seven, and every pair of the wall board, is shown as needing the owner's decision. Out of scope is any decision on a pair beyond the seven or on a wall board pair, which the owner keeps.
+  On each committed design that holds a Mains class (the main controller board and the heater wall board) the check measures every same-layer mains item pair and the build produces the list of the pairs under their signed figure, each with its two items, layers, gap and figure, and shows the owner the full list from the real run of each design: the seven pairs of the decision of 2026-11-28 among those of the main board, and the 33 pairs of the wall board in the three groups of the owner's decision of 2026-11-29 among those of the wall board; any further pair is shown as needing the owner's decision. Out of scope is any decision on a pair beyond those groups, which the owner keeps.
 links:
   - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
     type: criterion-of
