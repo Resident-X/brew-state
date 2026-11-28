@@ -316,10 +316,24 @@ class TheWidthBoundIsTheGapBetweenTheWallsAndTheMouthMayWiden(unittest.TestCase)
 
     def test_a_notch_at_least_twice_as_deep_as_it_is_wide_is_a_slot_just_inside_the_rule(self):
         # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C4: On a synthetic board whose outline carries a parallel-walled notch cut in from an edge, a closed cut-out inside the outline and a recess of the outline's own shape that is not a parallel-walled notch, the check reads the notch and the closed cut-out as barrier slots and does not read the recess or a round hole as one, the notch drawn in either direction; and on the committed main controller board the check reads SL_LINK, and on the committed heater wall board its two notches, as slots whose width and closed-end position match the drawing. Out of scope is the junction of two arms of a slot.
-        ratio = board_geometry.NOTCH_LENGTH_TO_WIDTH
-        self.assertEqual(self.read(cut_in((20, 1.2 * ratio), (21.2, 1.2 * ratio), (21.2, 0))), 1)
-        self.assertEqual(self.read(cut_in((20, 2.9 * ratio), (22.9, 2.9 * ratio), (22.9, 0))), 1)
-        self.assertEqual(self.read(cut_in((20, 1.2 * ratio - 0.05), (21.2, 1.2 * ratio - 0.05), (21.2, 0))), 0)
+        # Literal depths, so that a change to the rule's ratio is noticed: 1.2 mm wide is a slot from 2.4 mm deep.
+        self.assertEqual(self.read(cut_in((20, 2.4), (21.2, 2.4), (21.2, 0))), 1)
+        self.assertEqual(self.read(cut_in((20, 3.0), (21.2, 3.0), (21.2, 0))), 1)
+        self.assertEqual(self.read(cut_in((20, 2.3), (21.2, 2.3), (21.2, 0))), 0)
+        self.assertEqual(self.read(cut_in((20, 5.8), (22.9, 5.8), (22.9, 0))), 1)
+        self.assertEqual(self.read(cut_in((20, 5.7), (22.9, 5.7), (22.9, 0))), 0)
+
+    def test_a_widened_mouth_reaching_1_4_mm_in_is_a_slot_and_one_reaching_1_7_mm_in_is_not(self):
+        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C4: On a synthetic board whose outline carries a parallel-walled notch cut in from an edge, a closed cut-out inside the outline and a recess of the outline's own shape that is not a parallel-walled notch, the check reads the notch and the closed cut-out as barrier slots and does not read the recess or a round hole as one, the notch drawn in either direction; and on the committed main controller board the check reads SL_LINK, and on the committed heater wall board its two notches, as slots whose width and closed-end position match the drawing. Out of scope is the junction of two arms of a slot.
+
+        def flared(depth: float) -> list:
+            return cut_in((20, depth), (20, 8), (21, 8), (21, depth), (21.5, 0), left=19.5)
+        for depth in (1.2, 1.4):
+            with self.subTest(mouth_depth=depth):
+                self.assertEqual(self.read(flared(depth)), 1)
+        for depth in (1.7, 1.9):
+            with self.subTest(mouth_depth=depth):
+                self.assertEqual(self.read(flared(depth)), 0)
 
     def test_a_notch_with_a_chamfered_or_flared_mouth_is_a_slot_while_its_walls_are_straight_beyond_the_mouth_zone(self):
         # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C4: On a synthetic board whose outline carries a parallel-walled notch cut in from an edge, a closed cut-out inside the outline and a recess of the outline's own shape that is not a parallel-walled notch, the check reads the notch and the closed cut-out as barrier slots and does not read the recess or a round hole as one, the notch drawn in either direction; and on the committed main controller board the check reads SL_LINK, and on the committed heater wall board its two notches, as slots whose width and closed-end position match the drawing. Out of scope is the junction of two arms of a slot.
@@ -503,7 +517,8 @@ class TheCommittedMainBoardCarriesNoCopperOnTheUnusedInnerRings(unittest.TestCas
 
 class TheFabricationNotesRecordNoMakersTreatmentOnTheOwnersBehalf(unittest.TestCase):
     def test_a_line_about_a_plated_hole_with_no_inner_copper_carries_the_makers_page_and_day_or_the_owners_acceptance(self):
-        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C7: The main board's fabrication notes carry a line stating how the board maker treats a plated hole with no copper on an inner layer, written only from the maker's published statement with the day it was read, or from the owner's acceptance recorded as such by the owner; the build writes no assumption and no acceptance on the owner's behalf, and a fabrication note with no such line fails the criterion. Out of scope is the maker's other processes.
+        # Not a trace of the item's C7: that criterion is verified by inspection and is unmet until the owner supplies the maker's own answer, so this
+        # test can only hold any line the notes do carry about the treatment to a source and a day (it passes while the notes carry none).
         with open(os.path.join(MAIN_FOLDER, "fabrication-notes.md"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         about = [line for line in lines if re.search(r"unused (inner|layer)|no copper on (an|any) inner|remove_unused_layers|without (an )?inner copper", line, re.I)]
@@ -543,6 +558,55 @@ class TheHardwareNotesAndRecordsStateTheReading(unittest.TestCase):
         self.assertIn("1.0 to 37.8", row)
         self.assertIn("1.2 mm wide", row)
         self.assertNotIn("1.0 to 31.0", row)
+
+    def test_every_statement_of_the_link_slots_size_in_the_division_paragraphs_gives_1_2_mm_and_the_drawn_reach(self):
+        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8: The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.
+
+        paragraphs = {}
+        for line in self.division.splitlines():
+            if line.startswith(("**Mains against mains (A3).**", "**The slots.**")):
+                paragraphs.setdefault(line.split("**")[1], line)
+        across = paragraphs["Mains against mains (A3)."]
+        self.assertIn("`SL_LINK`**, 1.2 mm wide as drawn", across)
+        self.assertIn("to X = 37.8 (X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm", across)
+        self.assertNotIn("to X = 31.0", across)
+        self.assertNotIn("`SL_LINK`**, 1.0 mm wide", across)
+        slots = paragraphs["The slots."]
+        self.assertIn("`SL_LINK`, which is drawn 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm", slots)
+
+    def test_the_floorplan_block_is_stated_to_be_the_floorplan_frame_wherever_it_carries_another_rectangle_for_the_link_slot(self):
+        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8: The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.
+
+        block = re.search(r"```floorplan-data\n(.*?)\n```", self.division, re.S).group(1)
+        rects = re.findall(r'"id": "SL_LINK", "rect": (\[[^\]]*\])', block)
+        self.assertEqual(rects, ["[1.0, 26.55, 31.0, 27.55]"] * 4)
+        paragraph = next(line for line in self.division.splitlines() if line.startswith("One block holds the geometry of both boards"))
+        self.assertIn("Every rectangle in the block is in the floorplan frame", paragraph)
+        self.assertIn("(X 1.0 to 31.0, Y 26.55 to 27.55, in each of its four places)", paragraph)
+        self.assertIn("1.2 mm wide at X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm", paragraph)
+
+    def test_the_wall_boards_plan_states_each_notch_with_its_closed_end_at_x_51_0_and_straight_walls_from_x_51_75_to_65_0(self):
+        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8: The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.
+
+        with open(os.path.join(REPO, "hardware", "sunbeam-em7000", "heater-wall-board", "layout-plan.md"), encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        outline = next(line for line in lines if line.startswith("**Outline.**"))
+        board_three = next(line for line in lines if line.startswith("| BOARD-3 | the schematic carries opto-triacs"))
+        for name, text in (("outline", outline), ("BOARD-3", board_three)):
+            with self.subTest(statement=name):
+                for words in ("51.0 mm", "the tip of the round end", "straight walls from x = 51.75 mm to the edge at x = 65.0 mm",
+                              "49.44", "50.94", "65.46", "66.96"):
+                    self.assertIn(words, text)
+
+    def test_the_finished_item_that_defines_a_barrier_slot_as_a_closed_cut_out_points_to_the_amended_definition(self):
+        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8: The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.
+
+        path = os.path.join(REPO, "specs", "deliverables",
+                            "SOL-PRE-ORDER-CHECK-HOLDS-MAINS-APART-FROM-LOW-VOLTAGE-COPPER-ON-EVERY-LAYER.req.yaml")
+        with open(path, encoding="utf-8") as handle:
+            text = re.sub(r"\s+", " ", handle.read())
+        self.assertRegex(text, r"a barrier slot is a closed cut-out inside the board outline on the outline layer that is not a round hole, "
+                               r"or a parallel-walled notch open to the board edge \(amended by SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE\)")
 
     def test_the_lessons_record_no_longer_lists_the_defect_as_open(self):
         # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8: The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.

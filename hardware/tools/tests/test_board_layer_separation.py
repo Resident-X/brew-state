@@ -227,7 +227,6 @@ class InnerCopperKeepsOffASlotWall(unittest.TestCase):
         round_hole = '(gr_circle (center 30 10) (end 30.6 10) (stroke (width 0.1) (type default)) (fill no) (layer "Edge.Cuts"))'
         near = track(LOW, 28.7, 7, 28.7, 12, "In1.Cu")
         self.assertEqual(found(board(near, edge=outline() + round_hole)).findings, [])
-        # SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C4: On a synthetic board whose outline carries a parallel-walled notch cut in from an edge, a closed cut-out inside the outline and a recess of the outline's own shape that is not a parallel-walled notch, the check reads the notch and the closed cut-out as barrier slots and does not read the recess or a round hole as one, the notch drawn in either direction; and on the committed main controller board the check reads SL_LINK, and on the committed heater wall board its two notches, as slots whose width and closed-end position match the drawing. Out of scope is the junction of two arms of a slot.
         # The 1 mm notch this fixture drew into the outline is now a barrier slot, so the fixture draws a 10 by 8 mm recess of the outline's own shape, and the track moves from x 22.2 to 18.9 to stand 1.1 mm from its wall.
         notched = ''.join(f'(gr_line (start {a}) (end {b}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))'
                           for a, b in (("0 0", "20 0"), ("20 0", "20 8"), ("20 8", "30 8"), ("30 8", "30 0"), ("30 0", "60 0"),
