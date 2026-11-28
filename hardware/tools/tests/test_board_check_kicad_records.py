@@ -34,12 +34,12 @@ class Separation(Proved):
 
 class Parts(Proved):
     def test_every_parts_failure_fails_and_is_named(self):
-        # SOL-HW-PARTS-CHECK.C4: Each parts fault is shown to fail the check on a seeded copy of the throwaway design
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C5: The on-demand seeded-fault proof introduces, into a copy of the throwaway design outside the repository, a part with a wrong value, a part with no LCSC field, a part whose number is absent from the extract, a part the extract shows out of stock, an extract dated later than the day of the check, an entry with a stock that is not a whole number, two entries carrying one catalogue number, two symbols carrying one reference and a placed position the record omits, and requires the check to fail on each and to name it. An extract older than its own limit is not among the seeded faults, since the check does not fail it. The unmodified throwaway design passes, with its power symbols and any multi-unit symbol reported as no position. Out of scope: faults in connectivity or the firmware.
         faults = [fault for fault in board_prove.FAULTS if fault[1].startswith("parts:")]
         names = {fault[0] for fault in faults}
         for required in ("a part whose value differs from the specification record", "a part with no LCSC field",
                          "a part whose number is absent from the extract", "a part the extract shows out of stock",
-                         "an extract past its age limit", "an extract dated later than the day of the check",
+                         "an extract dated later than the day of the check",
                          "an extract entry whose stock is not a whole number",
                          "two extract entries carrying one catalogue number", "two symbols carrying one reference",
                          "a placed position the specification record omits"):
@@ -58,7 +58,7 @@ class Parts(Proved):
         self.assertCaught(*required)
 
     def test_the_unmodified_throwaway_design_passes_the_parts_check(self):
-        # SOL-HW-PARTS-CHECK.C4: Each parts fault is shown to fail the check on a seeded copy of the throwaway design
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C5: The on-demand seeded-fault proof introduces, into a copy of the throwaway design outside the repository, a part with a wrong value, a part with no LCSC field, a part whose number is absent from the extract, a part the extract shows out of stock, an extract dated later than the day of the check, an entry with a stock that is not a whole number, two entries carrying one catalogue number, two symbols carrying one reference and a placed position the record omits, and requires the check to fail on each and to name it. An extract older than its own limit is not among the seeded faults, since the check does not fail it. The unmodified throwaway design passes, with its power symbols and any multi-unit symbol reported as no position. Out of scope: faults in connectivity or the firmware.
         found = outcomes()
         self.assertIn("a part whose value differs from the specification record", found)
         with tempfile.TemporaryDirectory(prefix="board-test-") as scratch:

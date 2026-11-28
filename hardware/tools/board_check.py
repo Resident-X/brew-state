@@ -2414,13 +2414,28 @@ class Extract(NamedTuple):
     lifecycle: Dict[str, Optional[Dict[str, object]]]
     max_age_days: Optional[int]
     category: Optional[Dict[str, Optional[str]]] = None
+    record: Optional[str] = None
+
+
+def aged_line(design: Design, rule: str, field: str, read_on: datetime.date, today: datetime.date, limit: int,
+              allows: str, who: str = "") -> str:
+    """The AGED report line of a dated record read longer ago than its limit: reported, never a violation.
+
+    `allows` says whose limit it is, and `who` any catalogue numbers the reading covers.
+    """
+    return "AGED | " + " | ".join(clean(part) for part in (
+        design.project, rule, field,
+        f"read on {read_on.isoformat()}, {(today - read_on).days} days before today ({today.isoformat()}), past the "
+        f"{limit} days {allows}{who}; reported, not failed: the order's parts list refuses it until it is read again"))
 
 
 def read_extract(yaml, root: str, repository: Repository, design: Design, today: datetime.date,
-                 not_for_manufacture: bool) -> Tuple[Optional[Extract], List[Violation]]:
+                 not_for_manufacture: bool, aged: Optional[List[str]] = None
+                 ) -> Tuple[Optional[Extract], List[Violation]]:
     """The catalogue extract's entries by catalogue number, or what stops it being usable.
 
-    An extract that states itself too old or dated later than today is still read, and the violation says so.
+    An extract dated later than today is still read, and the violation says so. One read longer ago than its own
+    max_age_days is read too and is not a violation: `aged` receives its AGED report line.
     """
     what = "catalogue extract"
     data, record, problems = load_yaml_record(yaml, root, repository, design, CATALOGUE_NAME, "parts_record", what)
@@ -2452,10 +2467,9 @@ def read_extract(yaml, root: str, repository: Repository, design: Design, today:
     limit = data.get("max_age_days")
     if "max_age_days" in data and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):
         bad("max_age_days", f"max_age_days is {limit!r}, where it is a whole number of days above zero")
-    elif read_on is not None and isinstance(limit, int) and read_on <= today and (today - read_on).days > limit:
-        bad("read_on", f"the extract was read on {read_on.isoformat()}, {(today - read_on).days} days before today "
-                       f"({today.isoformat()}), past the {limit} days it allows itself; read the catalogue again and "
-                       "date the extract", "parts_catalogue")
+    elif (aged is not None and read_on is not None and isinstance(limit, int) and read_on <= today
+          and (today - read_on).days > limit):
+        aged.append(aged_line(design, "parts_catalogue", f"{record} read_on", read_on, today, limit, "it allows itself"))
     entries = data.get("entries")
     found: Dict[str, object] = {}
     lifecycles: Dict[str, Optional[Dict[str, object]]] = {}
@@ -2527,7 +2541,7 @@ def read_extract(yaml, root: str, repository: Repository, design: Design, today:
                     lifecycles[key] = life if isinstance(life, dict) else None
                     categories[key] = category if isinstance(category, str) else None
     return (Extract(found, lifecycles, limit if isinstance(limit, int) and not isinstance(limit, bool) else None,
-                    categories)
+                    categories, record)
             if usable else None), problems
 
 
@@ -2934,10 +2948,14 @@ def placed_positions(root: str, design: Design, repository: Repository
 
 
 def check_parts(yaml, root: str, design: Design, repository: Repository, today: datetime.date,
-                not_for_manufacture: bool) -> List[Violation]:
-    """The design's placed parts held to its specification record and to the catalogue extract. Reads files only."""
+                not_for_manufacture: bool, aged: Optional[List[str]] = None) -> List[Violation]:
+    """The design's placed parts held to its specification record and to the catalogue extract. Reads files only.
+
+    `aged` receives the AGED report line of an extract, and of each distinct lifecycle read date, past its age limit.
+    """
     stated, found = read_specification(yaml, root, repository, design, not_for_manufacture)
-    catalogue, listed = read_extract(yaml, root, repository, design, today, not_for_manufacture)
+    catalogue, listed = read_extract(yaml, root, repository, design, today, not_for_manufacture, aged)
+    old: Dict[datetime.date, List[str]] = {}
     found += listed
     placed, repeated, disagreements = placed_positions(root, design, repository)
     for reference, name, first, other in sorted(disagreements):
@@ -2976,17 +2994,22 @@ def check_parts(yaml, root: str, design: Design, repository: Repository, today: 
                     found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
                                            f"the position {reference} has the catalogue number {number}, which the "
                                            "catalogue extract shows with no stock"))
-                found += part_lifecycle(design, reference, number.strip(), catalogue, today)
+                found += part_lifecycle(design, reference, number.strip(), catalogue, today, old)
+    if aged is not None and catalogue is not None and catalogue.max_age_days is not None:
+        for read_on in sorted(old):
+            aged.append(aged_line(design, "parts_lifecycle", f"{catalogue.record} lifecycle read_on", read_on, today,
+                                  catalogue.max_age_days, "the extract allows",
+                                  f" (catalogue numbers {', '.join(sorted(set(old[read_on])))})"))
     return found
 
 
-def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extract, today: datetime.date
-                   ) -> List[Violation]:
+def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extract, today: datetime.date,
+                   old: Optional[Dict[datetime.date, List[str]]] = None) -> List[Violation]:
     """What is wrong with the lifecycle the catalogue extract states for a placed part, if anything.
 
     The mapping is required on the entry of every part the design places. A status of end of life, obsolete or not
-    recommended for new designs fails; so does a reading older than the age the extract allows itself, or dated later
-    than today. A status stating that no source publishes one is not failed for that: the mapping's source names the
+    recommended for new designs fails; so does a reading dated later than today. A reading older than the age the
+    extract allows is not a violation: `old` receives its catalogue number under its read date. A status stating that no source publishes one is not failed for that: the mapping's source names the
     sources that were looked at.
     """
     def fail(message: str) -> List[Violation]:
@@ -3009,10 +3032,8 @@ def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extra
     if read_on > today:
         found += fail(f"the lifecycle of {reference}, catalogue number {number}, is dated {read_on.isoformat()}, later "
                       f"than today ({today.isoformat()}), so its date cannot be trusted")
-    elif catalogue.max_age_days is not None and (today - read_on).days > catalogue.max_age_days:
-        found += fail(f"the lifecycle of {reference}, catalogue number {number}, was read on {read_on.isoformat()}, "
-                      f"{(today - read_on).days} days before today ({today.isoformat()}), past the "
-                      f"{catalogue.max_age_days} days the extract allows; read the part's lifecycle again and date it")
+    elif old is not None and catalogue.max_age_days is not None and (today - read_on).days > catalogue.max_age_days:
+        old.setdefault(read_on, []).append(number)
     return found
 
 
@@ -4030,13 +4051,15 @@ class Limits(NamedTuple):
 
 
 def load_manufacturer_limits(yaml, root: str, repository: Repository, design: Design, today: datetime.date,
-                             not_for_manufacture: bool) -> Tuple[Optional[Limits], List[Violation]]:
-    """The manufacturer limits record the design is held to, and the violations of its form, its age and its use.
+                             not_for_manufacture: bool, aged: Optional[List[str]] = None
+                             ) -> Tuple[Optional[Limits], List[Violation]]:
+    """The manufacturer limits record the design is held to, and the violations of its form, its date and its use.
 
     The record is found as the separation basis record is: the nearest at or above the design's folder. A design whose
-    folders hold none fails, and so does one whose record is not in its form, is synthetic on an orderable board, is
-    read longer ago than its own max_age_days or is dated later than today. A record too old or dated later is still
-    returned, so the minimums are judged beside the failure; one not in its form is not.
+    folders hold none fails, and so does one whose record is not in its form, is synthetic on an orderable board or is
+    dated later than today. A record dated later is still returned, so the minimums are judged beside the failure; one
+    not in its form is not. A record read longer ago than its own max_age_days is returned and is not a violation:
+    `aged` receives its AGED report line.
     """
     what = "manufacturer limits record"
     rule = "manufacturer_limits_record"
@@ -4141,11 +4164,8 @@ def load_manufacturer_limits(yaml, root: str, repository: Repository, design: De
         found.append(Violation(design.project, rule, f"{record} read_on",
                                f"the record is dated {read_on.isoformat()}, later than today ({today.isoformat()}), so its date "
                                "cannot be trusted"))
-    elif read_on is not None and isinstance(limit, int) and (today - read_on).days > limit:
-        found.append(Violation(design.project, rule, f"{record} read_on",
-                               f"the record was read on {read_on.isoformat()}, {(today - read_on).days} days before today "
-                               f"({today.isoformat()}), past the {limit} days it allows itself; read the manufacturer's "
-                               "limits again and date the record"))
+    elif aged is not None and read_on is not None and isinstance(limit, int) and (today - read_on).days > limit:
+        aged.append(aged_line(design, rule, f"{record} read_on", read_on, today, limit, "it allows itself"))
     return Limits(processes, record, recommended_all, accepted_all), found
 
 
@@ -9307,21 +9327,23 @@ def judge_accepted_workmanship(yaml, repository: Repository, design: Design, tod
 
 def check_design(design: Design, repository: Repository, kicad_cli: str, yaml, today: datetime.date,
                  already: List[Violation], read: Optional[List[Tuple[str, str, str]]] = None,
-                 accepted: Optional[List[str]] = None, warnings: Optional[List[str]] = None) -> List[Violation]:
+                 accepted: Optional[List[str]] = None, warnings: Optional[List[str]] = None,
+                 aged: Optional[List[str]] = None) -> List[Violation]:
     """Every violation of one design, less the lines of a class the owner-signed severity policy marks WARNING, which
     `warnings` receives as report lines, and the workmanship lines an owner-signed entry of the design's workmanship
-    acceptance record covers, which `accepted` receives as report lines.
+    acceptance record covers, which `accepted` receives as report lines. `aged` receives the AGED line of each dated
+    record read longer ago than its limit, which is reported and not a violation.
 
     The lines are judged over whichever way the design's check ends, so the early ends are judged too.
     """
     return judge_accepted_workmanship(yaml, repository, design, today,
-                                      check_design_lines(design, repository, kicad_cli, yaml, today, already, read, accepted),
+                                      check_design_lines(design, repository, kicad_cli, yaml, today, already, read, accepted, aged),
                                       accepted, warnings)
 
 
 def check_design_lines(design: Design, repository: Repository, kicad_cli: str, yaml, today: datetime.date,
                        already: List[Violation], read: Optional[List[Tuple[str, str, str]]] = None,
-                       accepted: Optional[List[str]] = None) -> List[Violation]:
+                       accepted: Optional[List[str]] = None, aged: Optional[List[str]] = None) -> List[Violation]:
     """Every violation of one design, before the workmanship lines the owner accepts are taken out.
     `read`, when given, receives each measured rule's figure as the design sets it,
     as (item and what it measures, the text variable, the figure with its unit); `accepted`, the report line of each
@@ -9418,13 +9440,13 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                                                                                       not_for_manufacture)
     found += controller_problems
 
-    found += check_parts(yaml, root, design, repository, today, not_for_manufacture)
+    found += check_parts(yaml, root, design, repository, today, not_for_manufacture, aged)
     found += read_derating(yaml, root, repository, design, not_for_manufacture)
     found += read_pin_limits(yaml, root, repository, design, not_for_manufacture)
     board_rules, rules_problems = load_board_rules(yaml, root, repository, design, not_for_manufacture)
     rules_record = find_record(root, design.directory, repository.tracked, BOARD_RULES_NAME) or BOARD_RULES_NAME
     found += rules_problems
-    limits, limit_problems = load_manufacturer_limits(yaml, root, repository, design, today, not_for_manufacture)
+    limits, limit_problems = load_manufacturer_limits(yaml, root, repository, design, today, not_for_manufacture, aged)
     found += limit_problems
     sensing = board_rules["sensing"] if board_rules is not None and board_rules["sensing"] != NOTHING else None
     if sensing and read is not None:
@@ -9830,12 +9852,15 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
     figures: Dict[str, List[Tuple[str, str, str]]] = {}
     exceptions: Dict[str, List[str]] = {}
     warned: Dict[str, List[str]] = {}
+    old: Dict[str, List[str]] = {}
     for design in designs:
         read: List[Tuple[str, str, str]] = []
         accepted: List[str] = []
         warnings: List[str] = []
+        aged: List[str] = []
         results.append((design.project, check_design(design, repository, kicad_cli, yaml, today, problems[design.project],
-                                                     read, accepted, warnings)))
+                                                     read, accepted, warnings, aged)))
+        old[design.project] = aged
         figures[design.project] = read
         exceptions[design.project] = accepted
         warned[design.project] = warnings
@@ -9859,7 +9884,7 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
             print(f"DESIGN | {clean(name)} | PASS" + (f" | {warning}" if count else ""), file=out)
         for rule, variable, figure in figures.get(name, []):
             print(f"FIGURE | {clean(name)} | {clean(rule)} | {clean(variable)} | {clean(figure)}", file=out)
-        for line in exceptions.get(name, []) + warned.get(name, []):
+        for line in exceptions.get(name, []) + warned.get(name, []) + old.get(name, []):
             print(line, file=out)
         for violation in violations:
             print(violation.line(), file=out)
