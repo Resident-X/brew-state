@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD-C3-TEST
+type: evidence
+title: 'Separation basis day counts: 47 entries, 42 and 5, record day 2026-11-28 (C3)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:03:25Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_record.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_separation_basis_record: Ran 55 tests, OK (gate log finished 2026-11-28T21:03:25Z; the 63d31ae9 run, 2026-11-28T21:04:22Z, 55 tests OK). Test test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated runs day_split_holds on the committed record: 47 entries (EXCEPTION_COUNT = 42 + 5), a Counter of accepted_on days equal to 42 on 2026-11-18 and 5 on 2026-11-28, the first 42 entries all 2026-11-18, and the record's own accepted_on 2026-11-28; it then fails the same check on one entry moved to each of 2026-11-06, 07, 14, 05 and 29, on every entry in turn moved to 2026-11-14, and on a dropped entry. Disclosure: the test's trace comment still names the replaced criterion SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C2 and its text; the assertions are those of this criterion. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C3
+    type: satisfies

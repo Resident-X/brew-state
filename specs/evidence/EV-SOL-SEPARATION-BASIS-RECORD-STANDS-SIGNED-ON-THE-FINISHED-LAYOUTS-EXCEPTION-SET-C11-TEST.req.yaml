@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET-C11-TEST
+type: evidence
+title: Separation basis holds the five item-pair entries of 2026-11-28 beside the 42 (C11)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:03:24Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_item_pair_entries.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_separation_basis_record: Ran 55 tests, OK (gate log finished 2026-11-28T21:03:25Z; the 63d31ae9 run, 2026-11-28T21:04:22Z, 55 tests OK). Module test_separation_basis_item_pair_entries: Ran 4 tests, OK (gate log finished 2026-11-28T21:03:24Z; 63d31ae9 run 2026-11-28T21:05:52Z). The measure the test runs is the check's own (board_check.mains_item_pairs) on the committed layout and record, no KiCad. The 42 entries of the finished layout: test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated (first 42 entries dated 2026-11-18) and the test carrying the C2 trace of this leaf (composition: 4 pump-triac creepage entries at 2.0 mm, 5 same_connector_pins hole_to_hole entries with 1.15 mm for J630 and J635 and 1.25 mm for the others, 7 net-pair entries, 12 same-part clearance entries, the opto-triac and gate-resistor entries; every entry reason and bounded_by non-empty; each same-part between entry names pads of one part; pair and constraint kinds limited to mains_to_mains creepage and clearance and same_connector_pins hole_to_hole). The five item-pair entries: in test_separation_basis_item_pair_entries, test_the_item_pair_entries_cover_every_pair_the_check_measures_and_no_pair_is_left asserts the record holds 42 + 5 entries whose between lists are U711.5 with PUMP_S_TRIAC_G, U701.5 with PUMP_C_TRIAC_G, U711.5 with PUMP_S_OPTO_MT, U701.5 with PUMP_C_OPTO_MT and R704.2 with PUMP_C_MT2, each pair mains_to_mains, constraint creepage, accepted_on 2026-11-28, accepted_mm below 2.6 and at or under the least gap it covers, reason and bounded_by non-empty, covering the seven measured pairs, and no measured creepage line left. No total count is asserted by this criterion's own tests. Note on one clause: the check that each between entry names two pads of one part is made on the 42 same-part entries; the five item-pair entries name a pad and a net by construction, so the clause as worded cannot apply to them. Disclosure: the item-pair test carries no trace comment. Run again at commit 63d31ae9 (the branch after the merge of main, run in the branch worktree): the same module passed again. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C11
+    type: satisfies
