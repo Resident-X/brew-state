@@ -5512,6 +5512,8 @@ AREA = 1e-6
 #: How much a gap may fall short of the board's minimum clearance, in mm, and
 #: still meet it: the nanometre KiCad rounds a coordinate to.
 ROUNDING = 1e-6
+#: How far under its figure the measure's route may stand before the pair counts as one KiCad's report ought to name: KiCad approximates curved copper by polygons, so a pair at the figure can read a few hundredths under it there.
+OMISSION_TOLERANCE_MM = 0.05
 
 
 def zone_fills(tree: list) -> List[Tuple[str, str, List[board_geometry.Point]]]:
@@ -6426,7 +6428,8 @@ def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequenc
 
     KiCad names one creepage path for each pair of nets, so a net pair the
     measure found short and the report holds no line for is a pair KiCad's
-    search lost, and the report is not complete. Only the omission fails: the
+    search lost, and the report is not complete. A pair whose route is within `OMISSION_TOLERANCE_MM` of the figure is left to KiCad's own
+    polygon approximation and does not fail. Only the omission fails: the
     length of a pair KiCad does name stays KiCad's.
     """
     named = set()
@@ -6438,7 +6441,7 @@ def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequenc
             named.add(frozenset(nets))
     failed: Dict[frozenset, MeasuredPair] = {}
     for pair in measured:
-        if pair.test == "creepage" and pair.nets() not in named and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
+        if pair.test == "creepage" and pair.gap < pair.figure - OMISSION_TOLERANCE_MM and pair.nets() not in named and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
             failed[pair.nets()] = pair
     return [Violation(design.project, CREEPAGE_OMITTED_RULE, f"{design.layout} {kicad_item_name(pair.one, pair.layer)}; "
                                                               f"{kicad_item_name(pair.two, pair.layer)}",

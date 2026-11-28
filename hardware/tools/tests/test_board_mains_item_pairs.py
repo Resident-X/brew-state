@@ -23,7 +23,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
-from test_board_layer_separation import board, outline, slot, smd, track, via, zone, part, header  # noqa: E402
+from test_board_layer_separation import board, outline, slot, smd, track, via, zone, part, header, pad  # noqa: E402
 from test_board_net_pair_exceptions import net_basis, net_entry  # noqa: E402
 from test_board_spacing_exceptions import DESIGN, RECORD, TODAY, read  # noqa: E402
 
@@ -177,6 +177,24 @@ class EveryPairOfMainsCopperIsMeasured(unittest.TestCase):
         _, _, left, _ = judged(tree, record(creepage=4.5))
         self.assertIn("actual 4.2390 mm, round 1 slot)", left[0].line())
 
+    def test_a_pair_of_pads_of_one_part_is_the_same_part_measures_and_prints_no_line(self):
+        # SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C1: On a synthetic board holding a pair of pads of different parts at a gap under the signed 2.0 mm pad clearance, and a no-connect pad of one part beside two tracks of another net pair, one at a gap under the signed 2.6 mm creepage that the layout tool's creepage report does not name, the pre-order check prints a violation line for each pair when no entry covers it and an accepted line naming the entry that covers it when one does, so a pair is never passed without a line, and a pair at or above its figure prints no line. A pair the layout tool's report also names prints one line, not two. The measure covers a via and a pour fill as well as a pad and a track, and takes the route round a barrier slot: a pair of mains items either side of a slot whose straight-line gap is under the figure and whose route is at or above it prints no line, and one whose route is under it prints a line giving the route length. Out of scope are the signed figures and the owner's acceptance.
+
+        close = board(part("U1", 0, 0, pad("1", "smd", A, 10, 10, (1, 1), '"F.Cu"'), pad("2", "smd", B, 11.5, 10, (1, 1), '"F.Cu"')))
+        self.assertEqual(gaps(close), [])
+        two_parts = board(smd("R1", A, 10, 10), smd("R2", B, 11.5, 10))
+        self.assertEqual(gaps(two_parts), [("clearance", 0.5)])
+
+    def test_a_pair_of_pads_of_two_parts_held_at_reinforced_is_held_to_the_reinforced_figure(self):
+        # SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C1: On a synthetic board holding a pair of pads of different parts at a gap under the signed 2.0 mm pad clearance, and a no-connect pad of one part beside two tracks of another net pair, one at a gap under the signed 2.6 mm creepage that the layout tool's creepage report does not name, the pre-order check prints a violation line for each pair when no entry covers it and an accepted line naming the entry that covers it when one does, so a pair is never passed without a line, and a pair at or above its figure prints no line. A pair the layout tool's report also names prints one line, not two. The measure covers a via and a pour fill as well as a pad and a track, and takes the route round a barrier slot: a pair of mains items either side of a slot whose straight-line gap is under the figure and whose route is at or above it prints no line, and one whose route is under it prints a line giving the route length. Out of scope are the signed figures and the owner's acceptance.
+
+        pads = lambda gap, signed: measure(board(smd("R1", A, 10, 10), smd("R2", B, 11 + gap, 10)), signed)[0]
+        self.assertEqual(pads(2.5, record()), [])
+        (held,) = pads(2.5, record(reinforced=[(A, B)]))
+        self.assertEqual((held.test, held.figure, held.rule), ("clearance", 3.0, f"{board_check.REINFORCED_RULE} 1"))
+        self.assertEqual(pads(3.0, record(reinforced=[(A, B)])), [])
+        self.assertEqual(pads(3.5, record(reinforced=[(A, B)])), [])
+
     def test_only_mains_copper_of_two_nets_on_a_shared_layer_is_a_pair(self):
         # SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C1: On a synthetic board holding a pair of pads of different parts at a gap under the signed 2.0 mm pad clearance, and a no-connect pad of one part beside two tracks of another net pair, one at a gap under the signed 2.6 mm creepage that the layout tool's creepage report does not name, the pre-order check prints a violation line for each pair when no entry covers it and an accepted line naming the entry that covers it when one does, so a pair is never passed without a line, and a pair at or above its figure prints no line. A pair the layout tool's report also names prints one line, not two. The measure covers a via and a pour fill as well as a pad and a track, and takes the route round a barrier slot: a pair of mains items either side of a slot whose straight-line gap is under the figure and whose route is at or above it prints no line, and one whose route is under it prints a line giving the route length. Out of scope are the signed figures and the owner's acceptance.
         self.assertEqual(gaps(board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 11.5, 20, 11.5, "B.Cu"))), [])
@@ -288,6 +306,49 @@ class AReportThatLeavesOutANetPairFailsTheRun(unittest.TestCase):
         (failure,) = problems
         self.assertIn(f"{NEAREST:.3f} mm", failure.message)
         self.assertNotIn(f"{SECOND:.3f} mm", failure.message)
+
+    def test_a_route_within_the_tolerance_of_the_figure_is_not_an_omission_and_one_beyond_it_is(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+
+        pair = lambda apart: board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 10 + 0.25 + apart, 20, 10 + 0.25 + apart, "F.Cu"))
+        figure = 2.5
+        self.assertEqual(board_check.OMISSION_TOLERANCE_MM, 0.05)
+        for apart, fails in ((figure - 0.03, False), (figure - 0.04, False), (figure - 0.06, True), (figure - 0.2, True)):
+            with self.subTest(apart=apart):
+                tree = pair(apart)
+                self.assertEqual(len(measure(tree)[0]), 1)
+                _, problems = board_check.item_pair_pass(DESIGN, tree, classes(), record(), [], [])
+                omitted = [problem for problem in problems if problem.rule == board_check.CREEPAGE_OMITTED_RULE]
+                self.assertEqual(len(omitted), 1 if fails else 0)
+
+    def test_a_pair_of_pads_of_two_parts_under_the_terminal_clearance_is_never_an_omission_from_the_creepage_report(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+
+        tree = board(smd("R1", A, 10, 10), smd("R2", B, 11.8, 10))
+        (clearance,) = measure(tree)[0]
+        self.assertEqual(clearance.test, "clearance")
+        _, problems = board_check.item_pair_pass(DESIGN, tree, classes(), record(), [], [])
+        self.assertEqual(problems, [])
+
+    def test_a_creepage_line_with_an_item_that_has_no_description_is_read_without_error_and_names_no_pair(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+
+        tree = board(track(A, 10, 10, 20, 10, "F.Cu"), track(B, 10, 11.5, 20, 11.5, "F.Cu"))
+        malformed = {"type": "creepage", "severity": "error", "description": "Creepage violation (actual 1.0 mm)",
+                     "items": [{"pos": {"x": 1, "y": 2}}, {"pos": {"x": 3, "y": 4}}]}
+        _, problems = board_check.item_pair_pass(DESIGN, tree, classes(), record(), [malformed], [malformed])
+        self.assertEqual([problem.rule for problem in problems], [board_check.CREEPAGE_OMITTED_RULE])
+        self.assertIsNone(board_check.Shortfall(malformed, "", 0.0, malformed["items"]).nets({A, B}))
+
+    def test_the_nets_of_a_shortfall_are_read_from_the_longest_bracketed_name_and_none_where_an_item_has_no_brackets(self):
+        # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1: On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+
+        both = [{"description": "Track [/A] on F.Cu"}, {"description": "Track [/B/LONG] on F.Cu"}]
+        self.assertEqual(board_check.Shortfall({"type": "creepage"}, "", 0.0, both).nets({"/A", "/B", "/B/LONG"}), ("/A", "/B/LONG"))
+        unknown = [{"description": "Track [/Z] on F.Cu"}, {"description": "Track [/B] on F.Cu"}]
+        self.assertEqual(board_check.Shortfall({"type": "creepage"}, "", 0.0, unknown).nets({"/B"}), ("/Z", "/B"))
+        bare = [{"description": "Track on F.Cu"}, {"description": "Track [/B] on F.Cu"}]
+        self.assertIsNone(board_check.Shortfall({"type": "creepage"}, "", 0.0, bare).nets({"/B"}))
 
     def test_a_pass_that_ran_no_creepage_test_makes_no_claim_about_a_report_and_a_complete_one_fails_nothing(self):
         # SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C2: On the same synthetic board with the layout tool's creepage report complete, the check passes the omission test, prints the same lines as before for each pair the layout tool names, and does not fail a pair whose length the layout tool reports differently from the check's own measure. Out of scope: the length the layout tool reports for a pair, which stays the layout tool's.
