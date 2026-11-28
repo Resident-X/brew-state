@@ -315,6 +315,103 @@ def minimums(project=None, rules=None, limits=None, tree=None, weight=1):
                                       tree if tree is not None else tree_of(), limits or limits_of(**STANDARD), weight)
 
 
+TOOLING_SECTION = "Tooling holes for Economic assembly"
+
+
+def tooling_figure(key: str, value, limit: str) -> dict:
+    return {key: value, "citation": {"section": TOOLING_SECTION, "limit": limit, "condition": "Boards under Economic assembly"}}
+
+
+TOOLING = {"read_on": datetime.date(2026, 10, 5), "source": "https://example.invalid/tooling",
+           "diameter_mm": tooling_figure("mm", 1.152, "Tooling hole diameter"),
+           "mask_expansion_mm": tooling_figure("mm", 0.148, "Tooling hole solder-mask expansion"),
+           "min_count": tooling_figure("count", 2, "Tooling holes per board, fewest"),
+           "max_count": tooling_figure("count", 3, "Tooling holes per board, most")}
+
+
+def with_tooling(**edits) -> dict:
+    """The complete record carrying the tooling-hole mapping with the keys given replaced, a key set to Ellipsis removed."""
+    mapping = copy.deepcopy(TOOLING)
+    for key, value in edits.items():
+        if value is Ellipsis:
+            del mapping[key]
+        else:
+            mapping[key] = value
+    return changed(assembly_tooling_holes=mapping)
+
+
+class TheToolingHoleFiguresAreRead(Tree):
+    def test_a_record_may_leave_the_mapping_out_and_one_with_every_figure_is_read_into_the_limits(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        limits, problems = self.load(COMPLETE)
+        self.assertEqual((problems, limits.tooling), ([], None))
+        limits, problems = self.load(with_tooling())
+        self.assertEqual(problems, [])
+        self.assertEqual(limits.tooling, board_check.ToolingFigures(datetime.date(2026, 10, 5), "https://example.invalid/tooling",
+                                                                    1.152, 0.148, 2, 3, RECORD))
+
+    def test_a_mapping_lacking_a_key_or_holding_a_misspelt_one_fails_naming_it(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for key in board_check.TOOLING_LIMIT_KEYS:
+            with self.subTest(missing=key):
+                self.assertFails(with_tooling(**{key: ...}), f"assembly_tooling_holes.{key}", f"lacks {key}")
+        self.assertFails(with_tooling(diameter=1.152), "assembly_tooling_holes.diameter", "holds the key 'diameter'")
+        for value in ("none", [1.152], True):
+            with self.subTest(value=value):
+                self.assertFails(changed(assembly_tooling_holes=value), "manufacturer-limits.yaml assembly_tooling_holes", "not a mapping")
+
+    def test_a_figure_that_is_not_positive_or_a_count_that_is_not_whole_fails_and_so_does_one_with_no_citation(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for key, limit in (("diameter_mm", "Tooling hole diameter"), ("mask_expansion_mm", "Tooling hole solder-mask expansion")):
+            for bad in (0, -1, "1.152", True, None):
+                with self.subTest(key=key, mm=bad):
+                    self.assertFails(with_tooling(**{key: tooling_figure("mm", bad, limit)}), f"assembly_tooling_holes.{key}.mm",
+                                     "not a positive number of millimetres")
+        for key, limit in (("min_count", "Tooling holes per board, fewest"), ("max_count", "Tooling holes per board, most")):
+            for bad in (0, 2.5, "2", True, None, 65):
+                with self.subTest(key=key, count=bad):
+                    self.assertFails(with_tooling(**{key: tooling_figure("count", bad, limit)}), f"assembly_tooling_holes.{key}.count",
+                                     "where it is a whole number from 1 to 64")
+        self.assertFails(with_tooling(diameter_mm={"mm": 1.152}), "assembly_tooling_holes.diameter_mm.citation", "lacks citation")
+        self.assertFails(with_tooling(diameter_mm=tooling_figure("count", 1, "x")), "assembly_tooling_holes.diameter_mm.count",
+                         "holds the key 'count'")
+        figure_ = tooling_figure("mm", 1.152, "Tooling hole diameter")
+        figure_["citation"]["limit"] = " "
+        self.assertFails(with_tooling(diameter_mm=figure_), "assembly_tooling_holes.diameter_mm.citation.limit", "non-empty string")
+
+    def test_a_blank_source_or_a_bad_date_fails_and_the_fewest_may_not_exceed_the_most(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        self.assertFails(with_tooling(source=" "), "assembly_tooling_holes.source", "non-empty string")
+        for bad in ("2026-02-30", "soon", 20261005, None):
+            with self.subTest(read_on=bad):
+                self.assertFails(with_tooling(read_on=bad), "assembly_tooling_holes.read_on", "not a valid calendar date")
+        self.assertFails(with_tooling(min_count=tooling_figure("count", 4, "Tooling holes per board, fewest")),
+                         "assembly_tooling_holes.min_count", "above max_count")
+        self.assertEqual(self.problems(with_tooling(min_count=tooling_figure("count", 3, "Tooling holes per board, fewest"))), [])
+
+    def test_a_mapping_not_in_its_form_returns_no_limits_so_no_minimum_is_judged_against_it(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        limits, problems = self.load(with_tooling(diameter_mm=tooling_figure("mm", 0, "Tooling hole diameter")))
+        self.assertIsNone(limits)
+        self.assertTrue(problems)
+
+    def test_the_mappings_date_is_aged_by_the_records_own_max_age_days_whatever_the_records_own_date(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        self.assertEqual(self.problems(with_tooling(read_on=datetime.date(2026, 9, 12))), [], "30 days before today, the limit")
+        limits, problems = self.load(with_tooling(read_on=datetime.date(2026, 9, 11)))
+        self.assertEqual([(v.rule, v.location) for v in problems], [("manufacturer_limits_record", f"{RECORD} assembly_tooling_holes.read_on")])
+        self.assertIn("the tooling-hole figures were read on 2026-09-11, 31 days before today (2026-10-12), past the 30 days the record "
+                      "allows itself", problems[0].message)
+        self.assertIsNotNone(limits, "a stale mapping is still read, so the holes are judged beside the failure")
+        self.assertEqual(limits.tooling.read_on, datetime.date(2026, 9, 11))
+
+    def test_a_mapping_dated_later_than_today_fails_so_it_cannot_stay_fresh_for_ever(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        problems = self.problems(with_tooling(read_on=datetime.date(2026, 10, 13)))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("the tooling-hole figures are dated 2026-10-13, later than today (2026-10-12)", problems[0].message)
+
+
 class TheBoardIsHeldToTheLimitsOfItsProcess(unittest.TestCase):
     def test_a_board_at_or_above_every_limit_passes_and_a_figure_exactly_at_a_limit_is_not_looser(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: A manufacturer limits record, found by the nearest-folder rule and marked synthetic in a proof design, states the date read, its source, a max_age_days and per process the limits (minimum track width, clearance, drill, annular ring, hole-to-hole and every other board-setup or rule key it bounds) each with the citation of the published entry it was read from. The design's process is its copper layer count, derived from its own layer stack, and its finished outer copper weight, declared in the board rules record's fabrication mapping because no layout file carries it. The rule fails a board whose board-setup minimums, each net class's clearance and track width, or any minimum a custom rule sets, is looser than its process's limit; a board whose process the record does not list; a board-setup minimum the record bounds that the project file does not state; a design that declares no outer copper weight; a design with no usable record; and a synthetic record applied to an orderable board. A record older than its own max_age_days is not failed for its age. A test holds each recorded figure of a record not marked synthetic to the matching entry of the dated prose manufacturer record it cites (SOL-HW-MANUFACTURER-BOUNDS-DATED.C1), each citation naming the entry's section, limit and condition, so the record cannot drift from its source. Out of scope: choosing the real manufacturer figures and the copper weight for a real board, and any minimum the record does not state.
@@ -528,6 +625,15 @@ PROSE = """\
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
 | Minimum track width and spacing | 9.99 mm | 1- and 2-layer boards, 1 oz finished copper | published | https://example.invalid/c | 2026-10-13 |
+
+### Tooling holes for Economic assembly
+
+| Limit | Value | Condition | Grade | Source | Read |
+|---|---|---|---|---|---|
+| Tooling hole diameter | 1.152 mm (45.4 mil), round, non-plated | Boards under Economic assembly | published | https://example.invalid/t | 2026-11-29 |
+| Tooling hole solder-mask expansion | 0.148 mm | Boards under Economic assembly | published | https://example.invalid/t | 2026-11-29 |
+| Tooling holes per board, fewest | 2 | Boards under Economic assembly | published | https://example.invalid/t | 2026-11-29 |
+| Tooling holes per board, most | 3 | Boards under Economic assembly | published | https://example.invalid/t | 2026-11-29 |
 """
 
 
@@ -750,6 +856,21 @@ def drift(record: dict, prose: str) -> list:
             shown = [float(n) for n in re.findall(r"[0-9]+(?:\.[0-9]+)?", re.sub(r"\([^)]*\)", "", row[0][3]))]
             if "mm" not in row[0][3] or held["mm"] not in shown:
                 found.append(f"{name}: the record states {held['mm']:g} mm and the entry's value is '{row[0][3]}'")
+    mapping = record.get("assembly_tooling_holes")
+    for name in (list(mapping) if isinstance(mapping, dict) else []):
+        held = mapping[name]
+        if not isinstance(held, dict) or "citation" not in held:
+            continue
+        cite = held["citation"]
+        row = [e for e in entries if e[0] == cite["section"] and e[1] == cite["limit"] and e[2] == cite["condition"]]
+        if not row:
+            found.append(f"{name}: no entry in section '{cite['section']}' has the limit '{cite['limit']}' under the condition "
+                         f"'{cite['condition']}'")
+            continue
+        shown = [float(n) for n in re.findall(r"[0-9]+(?:\.[0-9]+)?", re.sub(r"\([^)]*\)", "", row[0][3]))]
+        stated = held["mm"] if "mm" in held else held["count"]
+        if ("mm" in held and "mm" not in row[0][3]) or stated not in shown:
+            found.append(f"{name}: the record states {stated:g} and the entry's value is '{row[0][3]}'")
     return found
 
 
@@ -831,6 +952,55 @@ class TheRecordCannotDriftFromTheDatedProseItCites(unittest.TestCase):
         record["processes"][0]["limits"]["min_track_width"]["mm"] = 0.12
         self.assertNotEqual(drift(record, PROSE), [])
         self.assertTrue(COMPLETE["synthetic"] is True)
+
+
+class TheToolingFiguresCannotDriftFromTheDatedProseEither(unittest.TestCase):
+    def mirrored_tooling(self, **edits) -> dict:
+        record = mirrored()
+        record["assembly_tooling_holes"] = {key: value for key, value in TOOLING.items() if key not in ("read_on", "source")}
+        record["assembly_tooling_holes"].update(edits)
+        return record
+
+    def test_a_mapping_whose_every_figure_matches_the_row_it_cites_has_no_difference(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        self.assertEqual(drift(self.mirrored_tooling(), PROSE), [])
+
+    def test_a_length_or_a_count_that_differs_from_its_row_is_a_difference_naming_the_figure_and_the_row_value(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for key, limit, kind, wrong in (("diameter_mm", "Tooling hole diameter", "mm", 1.2), ("mask_expansion_mm", "Tooling hole solder-mask expansion", "mm", 0.15),
+                                        ("min_count", "Tooling holes per board, fewest", "count", 3), ("max_count", "Tooling holes per board, most", "count", 2)):
+            with self.subTest(key=key):
+                found = drift(self.mirrored_tooling(**{key: tooling_figure(kind, wrong, limit)}), PROSE)
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith(f"{key}: the record states {wrong:g} and the entry's value is"), found)
+
+    def test_a_citation_that_names_no_row_is_a_difference(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for part, wrong in (("section", "Assembly limits"), ("limit", "Tooling hole size"), ("condition", "Standard assembly")):
+            with self.subTest(part=part):
+                figure_ = tooling_figure("mm", 1.152, "Tooling hole diameter")
+                figure_["citation"][part] = wrong
+                found = drift(self.mirrored_tooling(diameter_mm=figure_), PROSE)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("diameter_mm: no entry in section", found[0])
+
+    def test_every_tracked_record_that_states_the_mapping_is_held_to_the_prose_record_its_source_names(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        yaml = board_check.require_yaml()
+        records = [path for path in board_check.tracked_files("git", REPO) if os.path.basename(path) == board_check.MANUFACTURER_LIMITS_NAME]
+        stated = 0
+        for path in records:
+            with open(os.path.join(REPO, path), encoding="utf-8") as handle:
+                data = yaml.safe_load(handle)
+            if data.get("synthetic") is True or "assembly_tooling_holes" not in data:
+                continue
+            stated += 1
+            with self.subTest(record=path):
+                self.assertEqual(sorted(data["assembly_tooling_holes"]), sorted(board_check.TOOLING_LIMIT_KEYS))
+                with open(os.path.join(REPO, "docs", "board-manufacturer-jlcpcb.md"), encoding="utf-8") as handle:
+                    self.assertEqual(drift({"processes": [], "assembly_tooling_holes": data["assembly_tooling_holes"]}, handle.read()), [])
+                self.assertEqual(data["assembly_tooling_holes"]["diameter_mm"]["mm"], 1.152)
+        self.assertEqual(stated, 2, "the main board and the heater wall board state the assembler's tooling-hole figures")
 
 
 class WhatTheRoundReads(Tree):

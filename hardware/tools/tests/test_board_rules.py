@@ -35,7 +35,8 @@ GROUND_RETURNS = {"ground_classes": ["Ground"], "non_signal_classes": ["Power", 
                   "signal_classes": [{"class": "Default", "signal_pins_per_return": 2, "source": SOURCE},
                                      {"class": "Sensing", "signal_pins_per_return": 1, "source": SOURCE}]}
 FABRICATION = {"outer_copper_oz": 1, "source": SOURCE}
-COMPLETE = {"sensing": SENSING, "ground_returns": GROUND_RETURNS, "fabrication": FABRICATION, "synthetic": True}
+ASSEMBLY = {"service": "economic", "source": SOURCE}
+COMPLETE = {"sensing": SENSING, "ground_returns": GROUND_RETURNS, "fabrication": FABRICATION, "assembly": ASSEMBLY, "synthetic": True}
 
 
 def changed(**edits) -> dict:
@@ -732,6 +733,106 @@ class TheAssemblerFiducialsStatementIsRead(Tree):
         for value in ("none", ["assembler"], True):
             with self.subTest(value=value):
                 self.assertFails(changed(assembler_fiducials=value), "board-rules.yaml assembler_fiducials", "not a mapping")
+
+
+def with_assembly(**edits) -> dict:
+    assembly = copy.deepcopy(ASSEMBLY)
+    for key, value in edits.items():
+        if value is Ellipsis:
+            del assembly[key]
+        else:
+            assembly[key] = value
+    return changed(assembly=assembly)
+
+
+class TheAssemblyDeclarationIsRead(Tree):
+    def test_a_record_silent_on_assembly_fails_naming_the_key_since_the_service_is_an_order_option_no_layout_file_carries(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        self.assertFails(changed(assembly=...), "board-rules.yaml assembly", "lacks assembly")
+        self.assertFails(changed(assembly=..., sensing="none", ground_returns="none"), "board-rules.yaml assembly", "lacks assembly")
+
+    def test_each_of_the_three_services_is_accepted_and_returned(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C1: Each board's board rules record declares the assembly service its order uses (economic, standard or none, with where the choice is recorded). Each board declared for the assembler's economy assembly service either carries two or three tooling holes that meet that service's published tooling-hole specification (round, unplated, of the published diameter, with the published solder-mask expansion and no copper ring, wholly inside the outline, in corner regions with two in diagonally opposite corners, in empty board space), or carries a statement signed by the owner that the order relies on the assembler adding the holes itself. The specification's figures, its source page and the date it was read are recorded in the board's manufacturer limits record, each figure citing its row of the dated prose manufacturer record, the pre-order check prints a FIGURE line for the item stating the figures, their source and the date read, the board's layout plan records its verdict on the practice item showing which of the two a board takes, the layout practice catalogue of docs/board-design-method.md holds that item (MFG-13), and hardware/README.md states the two rules, both new mappings and the assembly key. Out of scope: the assembler's standard service, panel rails and process edges, and any charge for holes the assembler adds.
+        for service in ("economic", "standard", "none"):
+            with self.subTest(service=service):
+                data, problems = self.load(with_assembly(service=service))
+                self.assertEqual(problems, [])
+                self.assertEqual(data["assembly"]["service"], service)
+
+    def test_a_service_the_decisions_do_not_name_or_a_blank_source_fails_naming_the_key(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for service in ("Economic", "assembler", "", None, True, ["economic"]):
+            with self.subTest(service=service):
+                self.assertFails(with_assembly(service=service), "assembly.service", "where it is economic or standard or none")
+        for source in ("", "  ", 3, None):
+            with self.subTest(source=source):
+                self.assertFails(with_assembly(source=source), "assembly.source", "non-empty string")
+
+    def test_the_declaration_lacking_a_key_holding_a_misspelt_one_or_not_a_mapping_fails(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2: On a synthetic design declared for the assembler's economy service, the pre-order check fails a board that has no tooling holes (footprints whose library item name marks them as tooling holes, as the solution states), one whose holes differ from the specification in diameter, plating, copper ring, solder-mask expansion or placement (outside a corner region, no two in diagonally opposite corners, or not wholly inside the outline), one that has fewer than two or more than three, and one whose manufacturer limits record holds no tooling-hole figures, and that carries no signed reliance statement; it passes a board whose holes meet the specification, and a board with a signed statement and no holes. It fails a board rules record with no assembly declaration, and one declaring no assembly service while its parts specification gives a fitted part to the assembler. Each failure names the board and what it lacks, in the check's text report, its only form. Out of scope: the assembler's own check of holes it adds, and boards declared for no assembly or for the standard service, whose holes are judged only by the clearance criterion.
+        for key in ("service", "source"):
+            with self.subTest(missing=key):
+                self.assertFails(with_assembly(**{key: ...}), f"assembly.{key}", f"lacks {key}")
+        self.assertFails(with_assembly(servce="economic"), "assembly.servce", "holds the key 'servce'")
+        for value in ("economic", ["economic"], True):
+            with self.subTest(value=value):
+                self.assertFails(changed(assembly=value), "board-rules.yaml assembly", "not a mapping of the keys service, source")
+
+
+TOOLING_STATEMENT = {"reason": "the assembler adds the holes for its economic process", "source": "none -- a synthetic source",
+                     "accepted_by": "Test Owner", "accepted_on": "2026-01-02"}
+
+
+def with_tooling_statement(**edits) -> dict:
+    statement = copy.deepcopy(TOOLING_STATEMENT)
+    for key, value in edits.items():
+        if value is Ellipsis:
+            del statement[key]
+        else:
+            statement[key] = value
+    return changed(assembler_tooling_holes=statement)
+
+
+class TheAssemblerToolingHolesStatementIsRead(Tree):
+    def test_a_record_may_leave_the_statement_out_and_one_with_every_key_is_accepted_and_returned(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C4: A statement that the order relies on the assembler adding tooling holes is the board rules record's mapping assembler_tooling_holes, of exactly reason, source (the assembler's published words it rests on, with the page and the date read), accepted_by and accepted_on; the pre-order check rejects a statement with any of these missing or blank, one signed by a placeholder, one signed for a date later than the run, one on a board whose holes already meet the specification, and one on a board not declared for the economy service, and accepts one complete on an economy-service board that has no conforming set of holes, reporting it as an accepted line with its reason, source and signature. An accepted statement never excuses a tooling hole that is malformed or too near copper. Out of scope: the content of the assembler's own pages beyond the words the statement quotes.
+        self.assertEqual(self.problems(COMPLETE), [])
+        data, problems = self.load(changed(assembler_tooling_holes=TOOLING_STATEMENT))
+        self.assertEqual(problems, [])
+        self.assertEqual(data["assembler_tooling_holes"], TOOLING_STATEMENT)
+
+    def test_a_statement_lacking_a_key_or_holding_a_misspelt_one_fails_naming_it(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C4: A statement that the order relies on the assembler adding tooling holes is the board rules record's mapping assembler_tooling_holes, of exactly reason, source (the assembler's published words it rests on, with the page and the date read), accepted_by and accepted_on; the pre-order check rejects a statement with any of these missing or blank, one signed by a placeholder, one signed for a date later than the run, one on a board whose holes already meet the specification, and one on a board not declared for the economy service, and accepts one complete on an economy-service board that has no conforming set of holes, reporting it as an accepted line with its reason, source and signature. An accepted statement never excuses a tooling hole that is malformed or too near copper. Out of scope: the content of the assembler's own pages beyond the words the statement quotes.
+        for key in ("reason", "source", "accepted_by", "accepted_on"):
+            with self.subTest(missing=key):
+                self.assertFails(with_tooling_statement(**{key: ...}), f"assembler_tooling_holes.{key}", f"lacks {key}")
+        self.assertFails(with_tooling_statement(acepted_by="Test Owner"), "assembler_tooling_holes.acepted_by", "holds the key 'acepted_by'")
+
+    def test_a_blank_text_an_undated_signature_or_a_statement_that_is_not_a_mapping_fails(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C4: A statement that the order relies on the assembler adding tooling holes is the board rules record's mapping assembler_tooling_holes, of exactly reason, source (the assembler's published words it rests on, with the page and the date read), accepted_by and accepted_on; the pre-order check rejects a statement with any of these missing or blank, one signed by a placeholder, one signed for a date later than the run, one on a board whose holes already meet the specification, and one on a board not declared for the economy service, and accepts one complete on an economy-service board that has no conforming set of holes, reporting it as an accepted line with its reason, source and signature. An accepted statement never excuses a tooling hole that is malformed or too near copper. Out of scope: the content of the assembler's own pages beyond the words the statement quotes.
+        for key in ("reason", "source", "accepted_by"):
+            with self.subTest(blank=key):
+                self.assertFails(with_tooling_statement(**{key: " "}), f"assembler_tooling_holes.{key}", "non-empty string")
+        for day in ("2026-13-01", "yesterday", 20260102):
+            with self.subTest(day=day):
+                self.assertFails(with_tooling_statement(accepted_on=day), "assembler_tooling_holes.accepted_on", "not a valid calendar date")
+        for value in ("none", ["assembler"], True):
+            with self.subTest(value=value):
+                self.assertFails(changed(assembler_tooling_holes=value), "board-rules.yaml assembler_tooling_holes", "not a mapping")
+
+
+class EveryTrackedBoardRulesRecordDeclaresItsAssembly(unittest.TestCase):
+    def test_every_tracked_record_declares_a_service_and_the_two_ordered_boards_declare_economic_while_the_proof_designs_declare_none(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C1: Each board's board rules record declares the assembly service its order uses (economic, standard or none, with where the choice is recorded). Each board declared for the assembler's economy assembly service either carries two or three tooling holes that meet that service's published tooling-hole specification (round, unplated, of the published diameter, with the published solder-mask expansion and no copper ring, wholly inside the outline, in corner regions with two in diagonally opposite corners, in empty board space), or carries a statement signed by the owner that the order relies on the assembler adding the holes itself. The specification's figures, its source page and the date it was read are recorded in the board's manufacturer limits record, each figure citing its row of the dated prose manufacturer record, the pre-order check prints a FIGURE line for the item stating the figures, their source and the date read, the board's layout plan records its verdict on the practice item showing which of the two a board takes, the layout practice catalogue of docs/board-design-method.md holds that item (MFG-13), and hardware/README.md states the two rules, both new mappings and the assembly key. Out of scope: the assembler's standard service, panel rails and process edges, and any charge for holes the assembler adds.
+        yaml = board_check.require_yaml()
+        tracked = [path for path in board_check.tracked_files("git", REPO) if os.path.basename(path) == board_check.BOARD_RULES_NAME]
+        self.assertEqual(len(tracked), 7)
+        for path in tracked:
+            with self.subTest(record=path):
+                with open(os.path.join(REPO, path), encoding="utf-8") as handle:
+                    data = yaml.safe_load(handle)
+                self.assertIn(data["assembly"]["service"], ("none",) if data.get("synthetic") else ("economic",))
+                self.assertTrue(data["assembly"]["source"].strip())
 
 
 if __name__ == "__main__":

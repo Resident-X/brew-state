@@ -3520,12 +3520,21 @@ def voltage_rules(design: Design, yaml, root: str, repository: Repository, not_f
 
 BOARD_RULES_NAME = "board-rules.yaml"
 #: The keys of the board rules record, of the sensing mapping, of the ground-return mapping and of each signal class in it.
-BOARD_RULES_KEYS = ("sensing", "ground_returns", "fabrication", "assembler_fiducials", "synthetic")
+BOARD_RULES_KEYS = ("sensing", "ground_returns", "fabrication", "assembly", "assembler_fiducials", "assembler_tooling_holes",
+                    "synthetic")
 #: The keys the board rules record may leave out.
-BOARD_RULES_OPTIONAL = ("synthetic", "assembler_fiducials")
+BOARD_RULES_OPTIONAL = ("synthetic", "assembler_fiducials", "assembler_tooling_holes")
+#: The keys of the assembly mapping, both required: the assembly service the order uses and where the order's choice is recorded.
+ASSEMBLY_KEYS = ("service", "source")
+#: The values of the assembly mapping's service: the assembler's economic and standard services, and none for a board no
+#: assembler fits a part to.
+ASSEMBLY_SERVICES = ("economic", "standard", "none")
 #: The keys of the assembler_fiducials mapping, every one required: the owner's signed statement that the assembler's
 #: own process supplies the fiducial marks the board's assembled sides lack, why, on what published source, by whom and when.
 ASSEMBLER_FIDUCIAL_KEYS = ("reason", "source", "accepted_by", "accepted_on")
+#: The keys of the assembler_tooling_holes mapping, every one required, as the assembler_fiducials mapping's are: the
+#: owner's signed statement that the order relies on the assembler adding the tooling holes the board lacks.
+ASSEMBLER_TOOLING_KEYS = ASSEMBLER_FIDUCIAL_KEYS
 #: The keys of the fabrication mapping: the finished outer copper weight the order must select, and why that weight was chosen.
 FABRICATION_KEYS = ("outer_copper_oz", "source")
 SENSING_KEYS = ("classes", "noisy_classes", "clearance_mm", "source")
@@ -3565,6 +3574,10 @@ def load_board_rules(yaml, root: str, repository: Repository, design: Design, no
         return None, reading.found
     if "assembler_fiducials" in data:
         read_assembler_fiducials(reading, data["assembler_fiducials"])
+    if "assembler_tooling_holes" in data:
+        read_assembler_tooling_holes(reading, data["assembler_tooling_holes"])
+    if "assembly" in data:
+        read_assembly(reading, data["assembly"])
     for key, read in (("sensing", read_sensing), ("ground_returns", read_ground_returns)):
         if key not in data or data[key] == NOTHING:
             continue
@@ -3611,6 +3624,38 @@ def read_assembler_fiducials(reading: Reading, statement) -> None:
             reading.text(f"assembler_fiducials.{key}", statement[key])
     if "accepted_on" in statement:
         reading.date("assembler_fiducials.accepted_on", statement["accepted_on"])
+
+
+def read_assembler_tooling_holes(reading: Reading, statement) -> None:
+    """The assembler_tooling_holes mapping's form: a reason, the assembler's published words it rests on, and the owner's signature.
+
+    It is the one way a board that declares the economic assembly service may lack tooling holes to the assembler's
+    published specification: the owner states, on the assembler's own published word, that the order relies on the
+    assembler adding them. Whether the signature is a signature, and whether the statement excuses anything, is judged
+    with the layout.
+    """
+    if not reading.mapping("assembler_tooling_holes", statement, ASSEMBLER_TOOLING_KEYS, ASSEMBLER_TOOLING_KEYS,
+                           "an assembler tooling holes statement"):
+        return
+    for key in ("reason", "source", "accepted_by"):
+        if key in statement:
+            reading.text(f"assembler_tooling_holes.{key}", statement[key])
+    if "accepted_on" in statement:
+        reading.date("assembler_tooling_holes.accepted_on", statement["accepted_on"])
+
+
+def read_assembly(reading: Reading, assembly) -> None:
+    """The assembly mapping's form: the assembly service the order uses, and the source that says where that choice is recorded.
+
+    The service is an order option no layout file carries, so a record that omits the mapping fails, as one that omits
+    the finished copper weight does; the word none is a service, for a board no assembler fits a part to.
+    """
+    if not reading.mapping("assembly", assembly, ASSEMBLY_KEYS, ASSEMBLY_KEYS, "an assembly declaration"):
+        return
+    if "service" in assembly:
+        reading.one_of("assembly.service", assembly["service"], ASSEMBLY_SERVICES)
+    if "source" in assembly:
+        reading.text("assembly.source", assembly["source"])
 
 
 def class_names(reading: Reading, path: str, names, empty: bool = False) -> List[str]:
@@ -4058,7 +4103,17 @@ def mains_rule(design: Design, rules: Optional[List[list]], signed: Optional[Tup
 
 MANUFACTURER_LIMITS_NAME = "manufacturer-limits.yaml"
 #: The keys of the manufacturer limits record, of each process in it, and of the figure and citation of each limit.
-MANUFACTURER_LIMITS_KEYS = ("read_on", "source", "max_age_days", "processes", "synthetic")
+MANUFACTURER_LIMITS_KEYS = ("read_on", "source", "max_age_days", "processes", "assembly_tooling_holes", "synthetic")
+#: The keys the manufacturer limits record may leave out: the tooling-hole figures are required only of a board that
+#: declares the economic assembly service, which the record alone cannot tell.
+MANUFACTURER_LIMITS_OPTIONAL = ("synthetic", "assembly_tooling_holes")
+#: The keys of the assembly_tooling_holes mapping, every one required: the date and address of the assembler's page the
+#: figures were read from, the published diameter and solder-mask expansion in millimetres, and the fewest and most holes asked for.
+TOOLING_LIMIT_KEYS = ("read_on", "source", "diameter_mm", "mask_expansion_mm", "min_count", "max_count")
+#: The figures of that mapping that are lengths (stated as `mm`) and the ones that are counts (stated as `count`), each with the
+#: citation of the entry of the dated prose manufacturer record it was read into.
+TOOLING_LENGTH_FIGURES = ("diameter_mm", "mask_expansion_mm")
+TOOLING_COUNT_FIGURES = ("min_count", "max_count")
 PROCESS_KEYS = ("copper_layers", "outer_copper_oz", "limits")
 #: A process may also list the minimums a board takes below the maker's recommended figure, each with what forces it.
 PROCESS_OPTIONAL_KEYS = ("below_recommended",)
@@ -4106,6 +4161,60 @@ class Limits(NamedTuple):
     #: Each process's entries for a minimum taken below its recommended figure, by the minimum: the figure taken, what
     #: forces it and the item it rests on, the last two as the record wrote them (empty where it wrote none).
     accepted: Dict[Tuple[int, float], Dict[str, Tuple[float, str, str]]] = {}
+    #: The assembler's tooling-hole figures where the record states them.
+    tooling: Optional["ToolingFigures"] = None
+
+
+class ToolingFigures(NamedTuple):
+    """The assembler's published tooling-hole specification as the manufacturer limits record states it."""
+
+    read_on: datetime.date
+    source: str
+    diameter: float
+    mask_expansion: float
+    min_count: int
+    max_count: int
+    record: str
+
+
+def read_tooling_figures(reading: Reading, mapping) -> Optional[ToolingFigures]:
+    """The assembly_tooling_holes mapping's form, and its figures where the form holds: the page's date and address, the two
+    lengths and the two counts, each figure with the citation naming its entry of the dated prose manufacturer record."""
+    path = "assembly_tooling_holes"
+    before = len(reading.found)
+    if not reading.mapping(path, mapping, TOOLING_LIMIT_KEYS, TOOLING_LIMIT_KEYS, "an assembly tooling holes mapping"):
+        return None
+    if "read_on" in mapping:
+        reading.date(f"{path}.read_on", mapping["read_on"])
+    if "source" in mapping:
+        reading.text(f"{path}.source", mapping["source"])
+    held: Dict[str, float] = {}
+    for name in TOOLING_LENGTH_FIGURES + TOOLING_COUNT_FIGURES:
+        if name not in mapping:
+            continue
+        at = f"{path}.{name}"
+        unit = "mm" if name in TOOLING_LENGTH_FIGURES else "count"
+        if not reading.mapping(at, mapping[name], (unit, "citation"), (unit, "citation"), "a tooling hole figure"):
+            continue
+        figure = mapping[name]
+        if unit in figure:
+            ok = (reading.positive(f"{at}.mm", figure["mm"], " of millimetres") if unit == "mm"
+                  else reading.whole(f"{at}.count", figure["count"], 1, 64))
+            if ok:
+                held[name] = float(figure[unit])
+        if "citation" in figure and reading.mapping(f"{at}.citation", figure["citation"], LIMIT_CITATION_KEYS,
+                                                    LIMIT_CITATION_KEYS, "a citation"):
+            for part in LIMIT_CITATION_KEYS:
+                if part in figure["citation"]:
+                    reading.text(f"{at}.citation.{part}", figure["citation"][part])
+    if "min_count" in held and "max_count" in held and held["min_count"] > held["max_count"]:
+        reading.bad(f"{path}.min_count", f"{path}.min_count is {held['min_count']:g}, above max_count {held['max_count']:g}; "
+                                         "the fewest holes asked for cannot be more than the most")
+    day = iso_date(mapping.get("read_on"))
+    if len(reading.found) > before or day is None or len(held) != len(TOOLING_LENGTH_FIGURES + TOOLING_COUNT_FIGURES):
+        return None
+    return ToolingFigures(day, mapping["source"].strip(), held["diameter_mm"], held["mask_expansion_mm"],
+                          int(held["min_count"]), int(held["max_count"]), reading.record)
 
 
 def load_manufacturer_limits(yaml, root: str, repository: Repository, design: Design, today: datetime.date,
@@ -4127,10 +4236,11 @@ def load_manufacturer_limits(yaml, root: str, repository: Repository, design: De
                                 "board's minimums have no manufacturer limits to be held to; add the record, stating what "
                                 "the manufacturer makes with the date it was read")]
     data, reading = read_optional(yaml, root, repository, design, MANUFACTURER_LIMITS_NAME, rule, what,
-                                  MANUFACTURER_LIMITS_KEYS, not_for_manufacture)
+                                  MANUFACTURER_LIMITS_KEYS, not_for_manufacture, MANUFACTURER_LIMITS_OPTIONAL)
     if data is None:
         return None, reading.found
     record = reading.record
+    tooling = (read_tooling_figures(reading, data["assembly_tooling_holes"]) if "assembly_tooling_holes" in data else None)
     read_on = iso_date(data.get("read_on")) if "read_on" in data else None
     if "read_on" in data:
         reading.date("read_on", data["read_on"])
@@ -4224,7 +4334,15 @@ def load_manufacturer_limits(yaml, root: str, repository: Repository, design: De
                                "cannot be trusted"))
     elif aged is not None and read_on is not None and isinstance(limit, int) and (today - read_on).days > limit:
         aged.append(aged_line(design, rule, f"{record} read_on", read_on, today, limit, "it allows itself"))
-    return Limits(processes, record, recommended_all, accepted_all), found
+    if tooling is not None:
+        if tooling.read_on > today:
+            found.append(Violation(design.project, rule, f"{record} assembly_tooling_holes.read_on",
+                                   f"the tooling-hole figures are dated {tooling.read_on.isoformat()}, later than today "
+                                   f"({today.isoformat()}), so their date cannot be trusted"))
+        elif aged is not None and isinstance(limit, int) and (today - tooling.read_on).days > limit:
+            aged.append(aged_line(design, rule, f"{record} assembly_tooling_holes.read_on", tooling.read_on, today,
+                                  limit, "the record allows itself"))
+    return Limits(processes, record, recommended_all, accepted_all, tooling), found
 
 
 def rule_length_mm(text) -> Optional[float]:
@@ -8327,6 +8445,293 @@ def judge_fiducials(design: Design, tree: list, record: str, statement: Optional
     return []
 
 
+# --- Assembly tooling holes ---------------------------------------------------------
+
+#: The rules the tooling-hole judgements are reported under: the declaration, count, form, placement and statement; and the
+#: copper near a hole on a layer.
+TOOLING_RULE = "tooling_holes"
+TOOLING_CLEARANCE_RULE = "tooling_hole_clearance"
+#: A footprint is a tooling hole when its library item name contains this, as a mounting hole is recognised by its name; no
+#: other footprint is one, whatever its hole.
+TOOLING_NAME = "Tooling"
+#: How far a tooling hole's figure may differ from the published one, in mm.
+TOOLING_TOLERANCE = 0.0005
+#: The four corners of the board outline's box, each as the side of its width and the side of its height.
+CORNERS = {("west", "north"): "north-west", ("east", "north"): "north-east", ("west", "south"): "south-west",
+           ("east", "south"): "south-east"}
+#: The corner pairs that are diagonally opposite.
+DIAGONALS = (frozenset({"north-west", "south-east"}), frozenset({"north-east", "south-west"}))
+
+
+class ToolingHole(NamedTuple):
+    """One tooling-hole footprint of a layout: its reference, where its hole is, its drill and what is wrong with its form."""
+
+    reference: str
+    centre: Tuple[float, float]
+    drill: Optional[float]
+    defects: List[str]
+
+
+def tooling_footprints(tree: list) -> List[list]:
+    """Every footprint of the layout whose library item name contains TOOLING_NAME, in the layout's order."""
+    return [footprint for footprint in sexpr.children(tree, "footprint")
+            if len(footprint) > 1 and TOOLING_NAME in str(footprint[1]).split(":")[-1]]
+
+
+def effective_mask_expansion(tree: list, footprint: list, pad: list) -> float:
+    """The solder-mask expansion KiCad applies to a pad: its own margin, else its footprint's, else the board setup's."""
+    for node, what in ((pad, "a pad"), (footprint, "a footprint")):
+        margin = sexpr.child(node, "solder_mask_margin")
+        if margin is not None and len(margin) > 1:
+            return board_geometry.number(margin, 1, f"the solder-mask margin of {what} of a tooling hole")
+    setup = sexpr.child(tree, "setup")
+    margin = sexpr.child(setup, "pad_to_mask_clearance") if setup is not None else None
+    return board_geometry.number(margin, 1, "the board setup's pad-to-mask clearance") if margin is not None and len(margin) > 1 else 0.0
+
+
+def tooling_hole(tree: list, footprint: list, figures: Optional[ToolingFigures]) -> ToolingHole:
+    """A tooling-hole footprint read: where its hole is and every way its form misses the specification.
+
+    It conforms when it has exactly one pad, non-plated (np_thru_hole), circular with a round drill, the pad's size the drill's
+    so it carries no copper ring, the drill the published diameter and the solder-mask expansion the published figure, each
+    within TOOLING_TOLERANCE. Where `figures` is None only what needs no published figure is judged.
+    """
+    name = board_geometry.reference(footprint) or "?"
+    what = f"the tooling hole {name}"
+    at = board_geometry.placement(footprint, what)
+    pads = sexpr.children(footprint, "pad")
+    if len(pads) != 1:
+        return ToolingHole(name, (at[0], at[1]), None,
+                           [f"it has {len(pads)} pads where a tooling hole has exactly one"])
+    pad = pads[0]
+    centre = board_geometry.placed(board_geometry.xy(sexpr.child(pad, "at"), what), at)
+    defects: List[str] = []
+    if len(pad) < 4 or str(pad[2]) != "np_thru_hole":
+        defects.append(f"its pad is {pad[2] if len(pad) > 2 else 'of no type'}, where a tooling hole's is non-plated (np_thru_hole)")
+    if len(pad) < 4 or str(pad[3]) != "circle":
+        defects.append(f"its pad is {pad[3] if len(pad) > 3 else 'of no shape'}, where a tooling hole's is circular")
+    drill_node = sexpr.child(pad, "drill")
+    drill: Optional[float] = None
+    if drill_node is None:
+        defects.append("its pad has no drill")
+    else:
+        sizes = [item for item in drill_node[1:] if not isinstance(item, list)]
+        if "oval" in map(str, sizes) or len(sizes) != 1:
+            defects.append("its drill is oval, where a tooling hole's is round")
+        else:
+            drill = board_geometry.number(drill_node, 1, what)
+        if sexpr.child(drill_node, "offset") is not None:
+            defects.append("its drill is offset from the pad, where a tooling hole's is centred in it")
+    size = sexpr.child(pad, "size")
+    if size is None or len(size) < 3:
+        defects.append("its pad has no size")
+    elif drill is not None:
+        width, height = board_geometry.number(size, 1, what), board_geometry.number(size, 2, what)
+        if abs(width - drill) > TOOLING_TOLERANCE or abs(height - drill) > TOOLING_TOLERANCE:
+            defects.append(f"its pad is {width:g} by {height:g} mm round a {drill:g} mm drill, where a tooling hole's pad is the "
+                           "drill's size, so that no copper ring is left")
+    if figures is not None:
+        if drill is not None and abs(drill - figures.diameter) > TOOLING_TOLERANCE:
+            defects.append(f"its drill is {drill:g} mm, where the assembler publishes {figures.diameter:g} mm")
+        expansion = effective_mask_expansion(tree, footprint, pad)
+        if abs(expansion - figures.mask_expansion) > TOOLING_TOLERANCE:
+            defects.append(f"its solder-mask expansion is {expansion:g} mm, where the assembler publishes {figures.mask_expansion:g} mm "
+                           "(read as KiCad applies it: the pad's margin, else the footprint's, else the board setup's)")
+    return ToolingHole(name, centre, drill, defects)
+
+
+def board_outline(tree: list) -> Optional[board_geometry.Loop]:
+    """The closed line of the outline layer that encloses the most area, or None where the layout draws none."""
+    loops = board_geometry.edge_loops(tree)
+    return max(loops, key=board_geometry.Loop.area) if loops else None
+
+
+def tooling_corner(centre: Tuple[float, float], bounds: Tuple[float, float, float, float]) -> Optional[str]:
+    """The corner of the outline's box a hole is in the region of, or None. The corner is the one nearest the hole's centre, and
+    the region is within a quarter of the box's width across and a quarter of its height up or down from it."""
+    left, top, right, bottom = bounds
+    side = ("west" if centre[0] <= (left + right) / 2 else "east", "north" if centre[1] <= (top + bottom) / 2 else "south")
+    corner_x = left if side[0] == "west" else right
+    corner_y = top if side[1] == "north" else bottom
+    if abs(centre[0] - corner_x) <= (right - left) / 4 and abs(centre[1] - corner_y) <= (bottom - top) / 4:
+        return CORNERS[side]
+    return None
+
+
+def inside_outline(hole: ToolingHole, outline: board_geometry.Loop) -> bool:
+    """Whether a tooling hole's whole drill lies inside the board outline, or on it."""
+    return hole.drill is not None and all(board_geometry.on_or_within(point, outline.points)
+                                          for point in board_geometry.disc(hole.centre, hole.drill / 2))
+
+
+def tooling_hole_clearance(design: Design, tree: list, fills, project: dict, figures: Optional[ToolingFigures]) -> List[Violation]:
+    """Every tooling hole whose edge stands nearer than the clearance to copper of any net, on any copper layer.
+
+    The clearance is the larger of the board setup's copper-to-hole clearance (min_hole_clearance) and the assembler's published
+    solder-mask expansion; the copper is every pad, track, via and pour fill (as KiCad has refilled it) of the layout, measured
+    from the hole's edge, the hole's own pad left out. A breach on an inner layer is the assembler's missing isolation ring; a
+    board with no inner layer is judged on its outer ones. It applies to every tooling-hole footprint of every board, whatever
+    assembly service the board declares, since a drilled hole is drilled whatever the service.
+    """
+    footprints = tooling_footprints(tree)
+    if not footprints:
+        return []
+    stack = copper_layers(tree)
+    held = {board_geometry.reference(footprint) for footprint in footprints}
+    pieces = copper_pieces(tree, stack, [pad for pad in board_geometry.pads(tree) if pad.reference not in held], fills)
+    setting_value = setting(project, "board", "design_settings", "rules", "min_hole_clearance")
+    base = float(setting_value) if isinstance(setting_value, (int, float)) and not isinstance(setting_value, bool) else 0.0
+    found = []
+    for footprint in footprints:
+        hole = tooling_hole(tree, footprint, figures)
+        if hole.drill is None:
+            continue
+        mask = figures.mask_expansion if figures is not None else max(
+            effective_mask_expansion(tree, footprint, sexpr.children(footprint, "pad")[0]), 0.0)
+        required = max(base, mask)
+        edge = board_geometry.disc(hole.centre, hole.drill / 2)
+        nearest: Dict[Tuple[str, str, str], Tuple[float, Piece]] = {}
+        for piece in pieces:
+            left, top, right, bottom = piece.bounds
+            if (left > hole.centre[0] + hole.drill / 2 + required or right < hole.centre[0] - hole.drill / 2 - required
+                    or top > hole.centre[1] + hole.drill / 2 + required or bottom < hole.centre[1] - hole.drill / 2 - required):
+                continue
+            gap = min(board_geometry.polygon_distance(edge, other) for other in piece.polygons)
+            if gap >= required - ROUNDING:
+                continue
+            for layer in (name for name in piece.layers if name in stack):
+                key = (layer, piece.net, piece.kind)
+                if key not in nearest or gap < nearest[key][0]:
+                    nearest[key] = (gap, piece)
+        for (layer, net, kind), (gap, piece) in sorted(nearest.items()):
+            inner = layer not in ("F.Cu", "B.Cu")
+            found.append(Violation(
+                design.project, TOOLING_CLEARANCE_RULE, f"{design.layout} {hole.reference}; {kind} of {net or NO_NET} on {layer}",
+                f"the tooling hole {hole.reference} has a {kind} of net {net or NO_NET} {gap:.3f} mm from its edge on {layer}, inside "
+                f"the {required:g} mm that is the larger of the board setup's copper-to-hole clearance and the assembler's solder-mask "
+                f"expansion" + (f"; {layer} is an inner layer, so the hole is missing its isolation ring there" if inner else "")
+                + "; clear the copper from the hole on every layer, or move the hole"))
+    return found
+
+
+def tooling_lacks(holes: Sequence[ToolingHole], outline: board_geometry.Loop, figures: ToolingFigures) -> List[str]:
+    """What the tooling holes lack of the specification's count and placement, one line each; empty for a conforming set.
+
+    A hole is counted when its form conforms and it lies inside the outline; it must also be in a corner region. More holes than
+    the page's most fails, and so does a set without two in diagonally opposite corners.
+    """
+    lacks: List[str] = []
+    counted: List[ToolingHole] = []
+    corners: Set[str] = set()
+    for hole in holes:
+        if hole.defects or not inside_outline(hole, outline):
+            continue
+        corner = tooling_corner(hole.centre, outline.bounds)
+        if corner is None:
+            lacks.append(f"the tooling hole {hole.reference} at ({coordinate(hole.centre[0])}, {coordinate(hole.centre[1])}) mm is "
+                         "in no corner region of the board: its centre is not within a quarter of the outline's width and a "
+                         "quarter of its height of a corner")
+            continue
+        counted.append(hole)
+        corners.add(corner)
+    if len(holes) > figures.max_count:
+        lacks.append(f"the board carries {len(holes)} tooling holes, more than the {figures.max_count} the assembler asks for")
+    if len(counted) < figures.min_count:
+        lacks.append(f"the board carries {len(counted)} conforming tooling holes in corner regions, fewer than the "
+                     f"{figures.min_count} the assembler asks for")
+    elif not any(pair <= corners for pair in DIAGONALS):
+        lacks.append("no two of the board's tooling holes are in diagonally opposite corners"
+                     + (f" (they are in the {', '.join(sorted(corners))} corner{'s' if len(corners) != 1 else ''})" if corners else ""))
+    return lacks
+
+
+def judge_tooling_holes(design: Design, tree: list, record: str, service: str, limits: Optional[Limits],
+                        statement: Optional[dict], today: datetime.date, accepted: Optional[List[str]] = None,
+                        read: Optional[List[Tuple[str, str, str]]] = None) -> List[Violation]:
+    """The tooling-hole declaration, count, form, placement and signed statement of one design.
+
+    Only a board declaring the economic assembly service is held to the assembler's specification: its manufacturer limits
+    record must state the published figures; it must carry two or three tooling holes, each conforming and inside the outline,
+    each in a corner region and two in diagonally opposite corners; and its holes' lack is taken only by a signed
+    assembler_tooling_holes statement, which is then reported as ACCEPTED. A statement on a board whose holes conform, or on
+    one that does not declare the economic service, fails. A hole whose form is wrong is never excused.
+    """
+    where = f"{record} assembler_tooling_holes"
+    if service != "economic":
+        if statement is None:
+            return []
+        return [Violation(design.project, TOOLING_RULE, where,
+                          f"{where} states that the order relies on the assembler adding tooling holes, but the board declares the "
+                          f"assembly service {service}, where only the economic service asks for them, so the statement is "
+                          "misplaced; remove it")]
+    figures = limits.tooling if limits is not None else None
+    found: List[Violation] = []
+    if limits is not None and figures is None:
+        found.append(Violation(design.project, TOOLING_RULE, limits.record,
+                               f"the board declares the economic assembly service and {limits.record} states no assembly_tooling_holes, "
+                               "the assembler's published diameter, solder-mask expansion and count; add the mapping, each figure "
+                               "with its citation of the dated prose manufacturer record"))
+    if figures is None:
+        return found
+    if read is not None:
+        read.append(("MFG-13 tooling holes", f"{limits.record} assembly_tooling_holes",
+                     f"{figures.min_count} or {figures.max_count} non-plated holes of {figures.diameter:g} mm with a "
+                     f"{figures.mask_expansion:g} mm solder-mask expansion, in opposite corners; source {figures.source}, read on "
+                     f"{figures.read_on.isoformat()}"))
+    holes = [tooling_hole(tree, footprint, figures) for footprint in tooling_footprints(tree)]
+    outline = board_outline(tree)
+    if outline is None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"the layout draws no board outline on {board_geometry.OUTLINE_LAYER}, so the tooling holes' "
+                                  "place in the board cannot be judged; draw the outline")]
+    for hole in holes:
+        for defect in hole.defects:
+            found.append(Violation(design.project, TOOLING_RULE, f"{design.layout} {hole.reference}",
+                                   f"the tooling hole {hole.reference} is malformed: {defect}; no statement excuses a malformed hole"))
+        if not hole.defects and not inside_outline(hole, outline):
+            found.append(Violation(design.project, TOOLING_RULE, f"{design.layout} {hole.reference}",
+                                   f"the tooling hole {hole.reference} is not wholly inside the board outline; move it in"))
+    lacks = tooling_lacks(holes, outline, figures)
+    if not lacks:
+        if statement is not None:
+            found.append(Violation(design.project, TOOLING_RULE, where,
+                                   f"{where} states that the order relies on the assembler adding tooling holes, but the board "
+                                   "carries a conforming set, so the statement excuses nothing and is stale; remove it"))
+        return found
+    if statement is None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"MFG-13 {lack}; add tooling holes to the assembler's specification, or have the owner sign an "
+                                  "assembler_tooling_holes statement in the board rules record") for lack in lacks]
+    unsigned = entry_unsigned(statement, None, today)
+    if unsigned is not None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"MFG-13 {lack}; {where} excuses nothing, {unsigned}; the owner signs the statement")
+                        for lack in lacks]
+    if accepted is not None:
+        accepted.append("ACCEPTED | " + " | ".join(clean(field) for field in (
+            design.project, TOOLING_RULE, where,
+            f"{'; '.join(lacks)}; the owner accepts that the assembler adds the tooling holes: {statement['reason'].strip()} "
+            f"(source {statement['source'].strip()}; accepted by {statement['accepted_by'].strip()} on "
+            f"{iso_date(statement['accepted_on']).isoformat()})")))
+    return found
+
+
+def assembly_scope(design: Design, record: str, service: str, positions: Optional[Dict[str, Dict[str, str]]]) -> List[Violation]:
+    """A board declaring the assembly service none that its parts specification has the assembler fit a part to.
+
+    The declaration cannot leave the tooling-hole rules' scope while the specification gives a fitted position fitted_by
+    assembler, so each such position fails, named.
+    """
+    if service != "none" or not positions:
+        return []
+    return [Violation(design.project, TOOLING_RULE, f"{record} assembly.service",
+                      f"the board declares the assembly service none but its parts specification gives the position {reference} "
+                      "fitted_by assembler, so an assembler fits it; declare the service the order uses, or have the owner "
+                      "fit the part")
+            for reference, entry in sorted(positions.items())
+            if entry.get("fitted_by") == "assembler" and entry.get("fitted") != NOT_FITTED]
+
+
 def schematic_parts(netlist: list) -> Dict[str, Tuple[str, List[str]]]:
     """Each part of KiCad's netlist by reference: the library item name of its symbol, and the name of each pin it has."""
     symbols: Dict[str, str] = {}
@@ -9812,6 +10217,13 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
         found += designators_astray(design, tree)
         found += judge_fiducials(design, tree, rules_record,
                                  board_rules.get("assembler_fiducials") if board_rules is not None else None, today, accepted)
+        if board_rules is not None:
+            service = board_rules["assembly"]["service"]
+            positions = read_specification(yaml, root, repository, design, not_for_manufacture)[0]
+            found += assembly_scope(design, rules_record, service, positions)
+            found += judge_tooling_holes(design, tree, rules_record, service, limits, board_rules.get("assembler_tooling_holes"),
+                                         today, accepted, read)
+        found += tooling_hole_clearance(design, tree, fills, project, limits.tooling if limits is not None else None)
         found += unmarked_pins(design, tree, parts)
         if board_rules is not None and board_rules["ground_returns"] != NOTHING:
             found += ground_returns(design, tree, rules_record, board_rules["ground_returns"], members)
