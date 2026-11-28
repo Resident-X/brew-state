@@ -41,6 +41,11 @@
 # where the design declares a mains entry. held_at_reinforced is empty: this board has no relay contact whose bridge
 # would defeat a safety function, and none of /LINE, /LINE1, /LINE_IN.
 #
+# On 2026-11-29 the owner signed the further pairs of mains copper on two different nets that the check measures under the 2.6 mm creepage and above the 1.5 mm
+# clearance: the gate-resistor tracks across R911, R912, R921 and R922 (2.1125 and 2.425 mm), pad 5 of U911 and U921 against the tracks and the OUT_C and OUT_S pours
+# (1.54 to 2.0379 mm, 1.94 and 1.56 mm), the triac pad row of T911 and T921 against the heater-lead and neutral pours and the pours against each other (1.5005 and
+# 1.6294 mm), and the gate tracks against pin 2 of T911 and T921 (2.19 mm). Each entry is accepted_on 2026-11-29, with accepted_mm 0.01 mm under the least gap it covers.
+#
 # The accepted pad pairs. Each is a pair of pads of one part whose gap the part's own land pattern or the owner-
 # accepted oval triac pads leave under the 2.0 mm terminal clearance and the 2.6 mm creepage. Each pair has two
 # entries, one of clearance and one of creepage, as the check reports each. accepted_mm is set 0.01 mm under the gap
@@ -352,12 +357,15 @@ table_rows:
     clearance_mm: 1.5
 # Signature of the record: the owner's, in his own words, 2026-11-19 (owner-sign-off.md W-12).
 accepted_by: David Baker (owner)
-accepted_on: 2026-11-19
+accepted_on: 2026-11-29
+# accepted_on moved from 2026-11-19 to 2026-11-29 because the entries the owner signed on 2026-11-29 (the gate-resistor, floating-pad, triac-row and gate-track pairs
+# below) may not be dated after the record; the 24 pad-pair entries keep 2026-11-19 and no figure, pair, distance, reason or bound of them changed.
 # The pre-order check admits no key beyond those above, so the re-signature of the mains-to-earthed-plate barrier text is
 # recorded here and in owner-sign-off.md W-19, not as a field: re-signed 2026-11-27 by Claude, on behalf of David Baker
 # (owner), under his standing instruction of 2026-11-07, for that text only. accepted_by and accepted_on above are his own.
 
-# The accepted pad pairs, one entry for each constraint of each pair (24 entries). See the header for where each
+# The accepted pad pairs, one entry for each constraint of each pair (24 entries), then the entries for the mains copper pairs of 2026-11-29
+# (creepage only, each written with between and covering every pair of its two items the check measures). See the header for where each
 # reason and bound comes from.
 accepted_exceptions:
 - pair: mains_to_mains
@@ -872,3 +880,131 @@ accepted_exceptions:
     circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied.'
   accepted_by: David Baker (owner)
   accepted_on: 2026-11-19
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R911.2", "/Coffee heater switch/HEAT_C_OPTO_MT"]
+  accepted_mm: 2.1
+  reason: "Pad 2 of R911 stands 2.1125 mm from the HEAT_C_OPTO_MT track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R911.1", "/Coffee heater switch/HEAT_C_GATE_R"]
+  accepted_mm: 2.1
+  reason: "Pad 1 of R911 stands 2.1125 mm from the HEAT_C_GATE_R track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R912.2", "/Coffee heater switch/HEAT_C_GATE_R"]
+  accepted_mm: 2.1
+  reason: "Pad 2 of R912 stands 2.1125 mm from the HEAT_C_GATE_R track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R912.1", "/Coffee heater switch/HEAT_C_TRIAC_G"]
+  accepted_mm: 2.1
+  reason: "Pad 1 of R912 stands 2.1125 mm from the HEAT_C_TRIAC_G track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["/Coffee heater switch/HEAT_C_GATE_R", "/Coffee heater switch/HEAT_C_OPTO_MT"]
+  accepted_mm: 2.41
+  reason: "The HEAT_C_GATE_R track stands 2.425 mm from the HEAT_C_OPTO_MT track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.41 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["/Coffee heater switch/HEAT_C_GATE_R", "/Coffee heater switch/HEAT_C_TRIAC_G"]
+  accepted_mm: 2.41
+  reason: "The HEAT_C_GATE_R track stands 2.425 mm from the HEAT_C_TRIAC_G track on the front layer. The pair sits across a series gate resistor of the coffee heater's gate network (R911 and R912, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.41 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R921.2", "/Steam heater switch/HEAT_S_OPTO_MT"]
+  accepted_mm: 2.1
+  reason: "Pad 2 of R921 stands 2.1125 mm from the HEAT_S_OPTO_MT track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R921.1", "/Steam heater switch/HEAT_S_GATE_R"]
+  accepted_mm: 2.1
+  reason: "Pad 1 of R921 stands 2.1125 mm from the HEAT_S_GATE_R track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R922.2", "/Steam heater switch/HEAT_S_GATE_R"]
+  accepted_mm: 2.1
+  reason: "Pad 2 of R922 stands 2.1125 mm from the HEAT_S_GATE_R track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["R922.1", "/Steam heater switch/HEAT_S_TRIAC_G"]
+  accepted_mm: 2.1
+  reason: "Pad 1 of R922 stands 2.1125 mm from the HEAT_S_TRIAC_G track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.1 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["/Steam heater switch/HEAT_S_GATE_R", "/Steam heater switch/HEAT_S_OPTO_MT"]
+  accepted_mm: 2.41
+  reason: "The HEAT_S_GATE_R track stands 2.425 mm from the HEAT_S_OPTO_MT track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.41 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["/Steam heater switch/HEAT_S_GATE_R", "/Steam heater switch/HEAT_S_TRIAC_G"]
+  accepted_mm: 2.41
+  reason: "The HEAT_S_GATE_R track stands 2.425 mm from the HEAT_S_TRIAC_G track on the front layer. The pair sits across a series gate resistor of the steam heater's gate network (R921 and R922, 200 ohm), which normally carries less than 18 V; the circuit proof gives 178.9 Vrms across the gate network in the false-trigger case. The gap is under the 2.6 mm creepage figure and above the 1.5 mm clearance. The parts and tracks are not changed, and the entry excuses only this pair, measured on the committed board; accepted down to 2.41 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["U911.5", "/Coffee heater switch/HEAT_C_OPTO_MT"]
+  accepted_mm: 1.53
+  reason: "U911 (onsemi MOC3083SVM, surface-mount, six-pin) pin 5, which the maker gives no connection and the board leaves unconnected, is the output side's substrate and carries no potential of its own; its net is named in the Mains class so that the check holds it to the mains figures. It stands 1.54 mm, 1.7405 mm, 2.0379 mm from the HEAT_C_OPTO_MT track on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the signed entries of pin 5 against pins 4 and 6 at 1.03 mm already accept a closer approach. The part and the tracks are not changed, and the entry excuses only this pad against copper of that net, measured on the committed board; accepted down to 1.53 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["U911.5", "/Coffee heater switch/OUT_C"]
+  accepted_mm: 1.93
+  reason: "U911 (onsemi MOC3083SVM, surface-mount, six-pin) pin 5, which the maker gives no connection and the board leaves unconnected, is the output side's substrate and carries no potential of its own; its net is named in the Mains class so that the check holds it to the mains figures. It stands 1.94 mm from the OUT_C pour on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the signed entries of pin 5 against pins 4 and 6 at 1.03 mm already accept a closer approach. The part and the pour are not changed, and the entry excuses only this pad against copper of that net, measured on the committed board; accepted down to 1.93 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["U921.5", "/Steam heater switch/HEAT_S_OPTO_MT"]
+  accepted_mm: 1.53
+  reason: "U921 (onsemi MOC3083SVM, surface-mount, six-pin) pin 5, which the maker gives no connection and the board leaves unconnected, is the output side's substrate and carries no potential of its own; its net is named in the Mains class so that the check holds it to the mains figures. It stands 1.54 mm from the HEAT_S_OPTO_MT track on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the signed entries of pin 5 against pins 4 and 6 at 1.03 mm already accept a closer approach. The part and the tracks are not changed, and the entry excuses only this pad against copper of that net, measured on the committed board; accepted down to 1.53 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
+- pair: mains_to_mains
+  constraint: creepage
+  between: ["U921.5", "/Steam heater switch/OUT_S"]
+  accepted_mm: 1.55
+  reason: "U921 (onsemi MOC3083SVM, surface-mount, six-pin) pin 5, which the maker gives no connection and the board leaves unconnected, is the output side's substrate and carries no potential of its own; its net is named in the Mains class so that the check holds it to the mains figures. It stands 1.56 mm from the OUT_S pour on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the signed entries of pin 5 against pins 4 and 6 at 1.03 mm already accept a closer approach. The part and the pour are not changed, and the entry excuses only this pad against copper of that net, measured on the committed board; accepted down to 1.55 mm. Signed by the owner on 2026-11-29."
+  bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
+  accepted_by: "David Baker (owner), decision of 2026-11-29 entered by Claude on his written instruction in the working session"
+  accepted_on: "2026-11-29"
