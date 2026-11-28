@@ -2,11 +2,11 @@ id: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1
 type: criterion
 title: A run fails, naming the pair, when the creepage report leaves out a net pair the check's own measure found short
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
+  On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass, unless a signed net-pair creepage entry of the separation basis covers both nets and the gap is at or above the distance that entry accepts; a pair under that distance, or covered by no such entry, fails. Out of scope: how long the runs take, and any pair the layout tool's report names.
 links:
   - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN
     type: criterion-of
