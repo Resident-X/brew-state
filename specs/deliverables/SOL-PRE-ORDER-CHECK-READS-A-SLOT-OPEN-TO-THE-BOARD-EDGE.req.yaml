@@ -32,3 +32,7 @@ links:
     type: depends-on
   - target: SOL-PRE-ORDER-CHECK-HOLDS-MAINS-APART-FROM-LOW-VOLTAGE-COPPER-ON-EVERY-LAYER
     type: depends-on
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 4dab763d734941ab74d0ff069ec5101f14ee1f3fca2203f4515fea8a83681bd7
+  gating_profile: ""
