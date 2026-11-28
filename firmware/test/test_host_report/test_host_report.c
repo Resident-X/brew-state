@@ -8,6 +8,10 @@
  * reordered either would be caught by the comparison and by nothing the writer
  * says about itself.
  */
+
+/* The captures below use POSIX file descriptors (fileno), which a strict C standard hides unless asked for. */
+#define _POSIX_C_SOURCE 200809L
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
