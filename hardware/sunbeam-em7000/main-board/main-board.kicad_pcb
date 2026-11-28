@@ -83310,7 +83310,7 @@
 		(descr "Assembly tooling hole, non-plated 1.152 mm round, no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), to the assembler's published tooling-hole specification (fabrication-notes.md, Tooling holes)")
 		(tags "tooling hole assembly non-plated")
 		(property "Reference" "H6"
-			(at 0 -1.826 0)
+			(at -1.6 -0.4 0)
 			(layer "F.SilkS")
 			(uuid "a57643e8-437f-4945-91a9-e65a9e9ee835")
 			(effects
