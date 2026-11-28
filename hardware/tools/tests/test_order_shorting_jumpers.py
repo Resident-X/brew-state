@@ -8,6 +8,7 @@ committed records to the same rule.
 from __future__ import annotations
 
 import datetime
+import io
 import itertools
 import json
 import os
@@ -41,6 +42,8 @@ class Order(sets_base.Synthetic):
         self.schematic = os.path.join(self.work, "b.kicad_sch")
         self.catalogue = os.path.join(self.work, "catalogue-extract.yaml")
         sets_base.write(self.catalogue, sets_base.catalogue_text(COMMENTS))
+        self.limits = os.path.join(self.work, "manufacturer-limits.yaml")
+        sets_base.write(self.limits, sets_base.limits_text())
         self.symbols = [("U1", "tri", "C0001", ""), ("R1", "10k", "C0002", ""), ("C1", "100n", "C0003", ""),
                         ("J1", "hdr", "C0004", ""), ("X1", "10k", "C0002", ""), ("M1", "shield", "none", "")]
 
@@ -52,7 +55,7 @@ class Order(sets_base.Synthetic):
         folder = os.path.join(self.work, out)
         return sets_base.run(["parts-list", "--schematic", self.schematic, "--board", self.board, "--fitting", self.record,
                               "--catalogue", self.catalogue, "--out", folder, "--format", fmt,
-                              "--unavailable", self.none_unavailable()]) + (folder,)
+                              "--limits", self.limits, "--unavailable", self.none_unavailable()]) + (folder,)
 
     def refused_by(self, runner, because, fmt):
         status, lines, folder = runner(fmt)
@@ -306,13 +309,16 @@ class TheRealBoards(unittest.TestCase):
         none = os.path.join(out, "unavailable.yaml")
         with open(none, "w", encoding="utf-8") as handle:
             handle.write("source: test\nread_on: 2030-01-02\nunavailable: []\n")
-        status, lines = sets_base.run(["parts-list", "--unavailable", none,
-                                       "--schematic", os.path.join(folder, f"{board}.kicad_sch"),
-                                       "--board", os.path.join(folder, f"{board}.kicad_pcb"),
-                                       "--fitting", os.path.join(folder, "parts-specification.yaml"),
-                                       "--catalogue", os.path.join(folder, "catalogue-extract.yaml"),
-                                       "--out", os.path.join(out, "list"), "--format", "json"])
-        self.assertEqual(status, 0, lines)
+        with open(os.path.join(folder, "catalogue-extract.yaml"), encoding="utf-8") as handle:
+            read_on = board_check.require_yaml().safe_load(handle)["read_on"]
+        stream = io.StringIO()
+        # judged on the day the extract was read, so the committed records are checked as they stood and never by the calendar
+        status = production_files.parts_list(
+            os.path.join(folder, f"{board}.kicad_sch"), os.path.join(folder, f"{board}.kicad_pcb"),
+            os.path.join(folder, "parts-specification.yaml"), os.path.join(folder, "catalogue-extract.yaml"),
+            os.path.join(out, "list"), none, "json", stream,
+            limits=os.path.join(folder, "manufacturer-limits.yaml"), today=read_on)
+        self.assertEqual(status, 0, stream.getvalue())
         return os.path.join(out, "list")
 
     def test_every_jumper_line_of_the_main_board_declares_the_header_it_is_named_for(self):
