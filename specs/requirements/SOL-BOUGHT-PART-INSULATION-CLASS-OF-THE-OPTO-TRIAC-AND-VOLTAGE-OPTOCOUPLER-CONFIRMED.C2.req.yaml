@@ -2,11 +2,11 @@ id: SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-C
 type: criterion
 title: The scope of VDE approval 094722 for the LTV-814S is obtained and recorded, or the optocoupler is replaced by one with a published reinforced class and creepage
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  The record states the scope of VDE approval 094722 as the certifying body or the maker gives it, including whether it covers the surface-mount LTV-814S variant bought and reinforced insulation; where it does not, or the scope cannot be obtained, the voltage-reading optocoupler is replaced by a part with a published reinforced insulation class and a published creepage, the replacement recorded with its source. Out of scope is the choice among replacement parts beyond those two published figures.
+text: |
+  The record states, from the maker's published documents, that VDE No. 094722 belongs to the -V option specification (DIN VDE 0884:1992-06) and does not cover the plain LTV-814S-TA1-A bought, and records that part as unsourced for class and owner-accepted, with the owner's decision of 2026-11-29, the exposure accepted (the barrier between mains and the touchable low-voltage side rests on the part's 5 kV test figure with no stated class or creepage) and its mitigation; neither the certifying body nor the maker is asked and the part is not replaced. Out of scope is the choice among replacement parts.
 links:
   - target: SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED
     type: criterion-of
