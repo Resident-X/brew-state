@@ -34,5 +34,5 @@ links:
     type: depends-on
 brief_confirmation:
   confirmer: claude-sonnet-5-5 independent brief reviewer
-  fingerprint: 4dab763d734941ab74d0ff069ec5101f14ee1f3fca2203f4515fea8a83681bd7
+  fingerprint: 9c344940c3aaa5a5d0805fcebd1ffcd07bfb973b7e58e6966da1ce968179a7f8
   gating_profile: ""
