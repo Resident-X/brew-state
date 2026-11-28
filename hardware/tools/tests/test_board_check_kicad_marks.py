@@ -279,7 +279,7 @@ TOOLING_STATEMENT = (
     "  reason: \"the assembler adds the holes for its economic process\"\n"
     "  source: \"none -- a synthetic source\"\n"
     "  accepted_by: \"Test Owner\"\n"
-    "  accepted_on: \"2026-11-30\"\n"
+    "  accepted_on: \"2026-11-28\"\n"
     "synthetic: true")
 
 
@@ -343,7 +343,7 @@ class TheCheckReadsTheAssemblyDeclarationAndRunsTheToolingHoleRules(unittest.Tes
         self.assertEqual([line for line in self.tooling(lines) if line.startswith("VIOLATION")], [], lines)
         accepted = [line for line in self.tooling(lines) if line.startswith("ACCEPTED")]
         self.assertEqual(len(accepted), 1, lines)
-        self.assertIn("accepted by Test Owner on 2026-11-30", accepted[0])
+        self.assertIn("accepted by Test Owner on 2026-11-28", accepted[0])
         status, lines = self.run_check(statement)
         found = self.tooling(lines)
         self.assertEqual(len(found), 1, lines)
