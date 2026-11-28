@@ -25,3 +25,7 @@ links:
     type: targets
   - target: DEC-BOARD-PRE-ORDER-RULE-READINGS
     type: justified-by
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: ae663794557b6a8a37cddc7fce1c24ac0d361de95dcbc2cc7adeeb707ef4c00a
+  gating_profile: ""
