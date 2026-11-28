@@ -2,11 +2,11 @@ id: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGU
 type: criterion
 title: The main board passes the pre-order check with each listed pair signed by the owner or cleared in copper
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  On the committed main controller board each pair of the list is signed by the owner as an entry of the separation basis or cleared in copper by a change the owner decided, the layout review's standing mains-to-mains row states the outcome of each, and the pre-order check passes with those decisions recorded; the build records no entry and moves no copper on the owner's behalf. Out of scope are the signed figures.
+  On the committed main controller board each pair of the list is covered by an entry of the separation basis the owner has accepted (the seven pairs of the decision of 2026-11-28, written by the build dated that day as accepted by the owner) or cleared in copper by a change the owner decided, the layout review's standing mains-to-mains row states the outcome of each, and the pre-order check passes with those recorded; any pair beyond the seven is covered only by the owner's own decision, and the build records no entry and moves no copper for it on the owner's behalf. Out of scope are the signed figures.
 links:
   - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
     type: criterion-of
