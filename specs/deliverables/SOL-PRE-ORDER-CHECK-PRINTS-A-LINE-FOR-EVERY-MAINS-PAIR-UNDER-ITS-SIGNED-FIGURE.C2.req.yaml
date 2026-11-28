@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C2
+type: criterion
+title: The build lists every same-layer mains pair under its signed figure on the main board and shows the list to the owner before any decision
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  On the committed main controller board the check measures every same-layer mains item pair and the build produces the list of the pairs under their signed figure, each with its two items, layers, gap and figure, and the list is shown to the owner before any entry is recorded or any copper changed. Out of scope is any decision on a listed pair, which the owner keeps.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
+    type: criterion-of

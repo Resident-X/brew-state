@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C5
+type: criterion
+title: A through-hole pad marked to remove its unused inner-layer copper is judged on the layers where something connects to it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  On a synthetic board with an edge-open slot and a through-hole pad nearer its wall than the pull-back distance, a pad marked to remove its unused inner-layer copper is judged on the inner layers where a track, a via or a pour of its net connects and on no other, so it passes when nothing connects on a layer within the distance; the same pad with a track, a via or a same-net pour connecting on an inner layer within the distance fails the pull-back naming that layer; and a pad not so marked is judged on every layer as before. Out of scope is the pull-back distance.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE
+    type: criterion-of

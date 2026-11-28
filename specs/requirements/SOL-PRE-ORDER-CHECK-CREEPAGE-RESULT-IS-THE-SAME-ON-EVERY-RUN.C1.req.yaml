@@ -1,12 +1,12 @@
 id: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1
 type: criterion
-title: A creepage shortfall present in a design is reported on every run of the check, including a run made while other KiCad runs load the machine
+title: A run fails, naming the pair, when the creepage report leaves out a net pair the check's own measure found short
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  A test runs the check repeatedly on a design that carries a creepage shortfall, with other KiCad runs started beside it, and every run reports the shortfall. Out of scope: how long the runs take.
+text: |
+  On a synthetic board whose mains pair stands under its signed creepage on one layer, the check is run with the layout tool's creepage report having an entry for that net pair removed, and the run fails naming the omitted net pair, the two items and the gap, and does not pass. Out of scope: how long the runs take, and any pair the layout tool's report names.
 links:
   - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN
     type: criterion-of

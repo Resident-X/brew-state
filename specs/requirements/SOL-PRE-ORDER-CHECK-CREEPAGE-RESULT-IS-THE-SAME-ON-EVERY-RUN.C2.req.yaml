@@ -1,12 +1,12 @@
 id: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C2
 type: criterion
-title: A run of the check that cannot show its creepage result is complete fails, naming why
+title: A run whose creepage report is complete passes and its lines are unchanged
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  A test makes the creepage result of a run incomplete in the way the cause was found to do, and the check fails that run with a line that says why, and does not pass it. Out of scope: other ways a KiCad run can fail, which the check already fails.
+  On the same synthetic board with the layout tool's creepage report complete, the check passes the omission test, prints the same lines as before for each pair the layout tool names, and does not fail a pair whose length the layout tool reports differently from the check's own measure. Out of scope: the length the layout tool reports for a pair, which stays the layout tool's.
 links:
   - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN
     type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C7
+type: criterion
+title: The main board's fabrication notes state how the maker treats a plated hole with no inner-layer copper
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The main board's fabrication notes state how the board maker treats a plated hole with no copper on an inner layer, either from the maker's published statement with the day it was read, or as an assumption together with the owner's acceptance of it, and the build records neither on the owner's behalf. Out of scope is the maker's other processes.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE
+    type: criterion-of
