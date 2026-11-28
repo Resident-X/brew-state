@@ -14,7 +14,7 @@ The files are generated from the committed design with the method's ordering ste
 | Assembler's footprints fetched (`fetch-footprints`, outside the repository) | **pending**: run on the order date |
 | Order-date availability record, `availability-record.yaml` beside this file (written from the assembler's catalogue search service on the order date; both commands refuse to run without it) | **pending**: not written; the order date is not yet set |
 | Placement file, both sets, each part in the assembler's footprint frame | **pending**: run `placement --unavailable availability-record.yaml`; a part it refuses is recorded as an override with its reason |
-| Parts list, both sets | **pending**: run `parts-list --catalogue catalogue-extract.yaml --unavailable availability-record.yaml`; each row's comment is the one the catalogue extract holds for its number, and a number with no entry or no comment, or held twice, fails it |
+| Parts list, both sets | **pending**: run `parts-list --catalogue catalogue-extract.yaml --limits manufacturer-limits.yaml --unavailable availability-record.yaml`; each row's comment is the one the catalogue extract holds for its number, and a number with no entry or no comment, or held twice, fails it |
 | Assembler's preview, each side, and its placement preview | **OWNER ACT, not done**: upload the archive, the placement file and the parts list to the manufacturer's order page and go no further than its preview; save the images with the date |
 | Every placed part's row compared with the preview; every layer row | **pending the preview** |
 | Rotation direction and origin convention the preview shows | **pending the first real preview**; recorded with that board's check in `production-files-check.md` |
