@@ -2,11 +2,11 @@ id: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8
 type: criterion
 title: The hardware notes and the division record state the slot reading and SL_LINK as the board has them
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge, state the width bound of that reading and that a pad marked to remove its unused layers is judged on its connected layers only, and the division record states SL_LINK at its drawn width and reach. Out of scope is any record not naming a barrier slot or SL_LINK.
+  The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; the division record states SL_LINK at its drawn width and reach; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot or SL_LINK.
 links:
   - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE
     type: criterion-of

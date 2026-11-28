@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: test
 text: |
-  On a synthetic board holding a pair of pads of different parts at a gap under the signed 2.0 mm pad clearance, and a no-connect pad of one part beside two tracks of another net pair, one at a gap under the signed 2.6 mm creepage that the layout tool's creepage report does not name, the pre-order check prints a violation line for each pair when no entry covers it and an accepted line naming the entry that covers it when one does, so a pair is never passed without a line, and a pair at or above its figure prints no line. Out of scope are the signed figures and the owner's acceptance.
+  On a synthetic board holding a pair of pads of different parts at a gap under the signed 2.0 mm pad clearance, and a no-connect pad of one part beside two tracks of another net pair, one at a gap under the signed 2.6 mm creepage that the layout tool's creepage report does not name, the pre-order check prints a violation line for each pair when no entry covers it and an accepted line naming the entry that covers it when one does, so a pair is never passed without a line, and a pair at or above its figure prints no line. A pair the layout tool's report also names prints one line, not two. The measure covers a via and a pour fill as well as a pad and a track, and takes the route round a barrier slot: a pair of mains items either side of a slot whose straight-line gap is under the figure and whose route is at or above it prints no line, and one whose route is under it prints a line giving the route length. Out of scope are the signed figures and the owner's acceptance.
 links:
   - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
     type: criterion-of
