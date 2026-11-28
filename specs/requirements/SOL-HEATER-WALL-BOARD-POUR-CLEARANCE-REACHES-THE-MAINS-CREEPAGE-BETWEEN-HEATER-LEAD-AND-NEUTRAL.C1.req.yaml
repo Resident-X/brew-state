@@ -2,11 +2,11 @@ id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEAT
 type: criterion
 title: No same-layer pair of different mains nets on the heater wall board stands under its creepage figure without a signed entry
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  On the committed heater wall board no same-layer pair of items at different mains potentials stands under the signed 2.6 mm creepage figure unless an entry of the board's separation basis covers that pair, and the pre-order check prints a line for each pair that stands under it. Out of scope are the pairs the owner signed and the main board.
+  On the committed heater wall board no same-layer pair of items at different mains potentials stands under the signed 2.6 mm creepage figure unless an entry of the board's separation basis, signed by the owner, covers that pair, and the pre-order check prints a line for each pair that stands under it and reports no entry as unused. Out of scope are the pairs of the gate resistors and floating pads, which their own item carries, and the main board.
 links:
   - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
     type: criterion-of
