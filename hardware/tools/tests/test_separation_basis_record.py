@@ -1245,7 +1245,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         return " ".join(" ".join(line.strip().lstrip("#").split()) for line in text.splitlines() if line.strip().startswith("#"))
 
     def test_the_record_and_every_exception_carry_the_re_signing_day_and_the_header_states_it(self):
-        # SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C4: The committed record's top-level accepted_on and the accepted_on of each of its 42 accepted_exceptions entries read 2026-11-18, the day the owner accepted the whole record in the working session, and the accepted_by of the record and of every entry names the owner's acceptance of that day in the session and quotes its words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18 in the working session, that Claude entered the acceptance in the record and in each of the 42 entries, and that no figure, pair, distance, reason or bound changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record or an entry now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptance and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
+        # SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C6: The committed record's top-level accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record, the accepted_on of each of its accepted_exceptions entries reads 2026-11-18 on the 42 entries of the finished layout and 2026-11-28 on the item-pair entries that cover the seven further pairs (the day-count item pins the counts), and the accepted_by of the record and of every entry names the owner's acceptance of its day in the session and quotes his words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18, that on 2026-11-28 he accepted the seven further pairs and the record was re-signed, that Claude entered each acceptance, that no figure, pair, distance, reason or bound of the 42 earlier entries changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every earlier entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptances and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
         _, data = committed()
         self.assertEqual(len(data["accepted_exceptions"]), EXCEPTION_COUNT)
         self.day_and_signer_hold(self, data)
@@ -1259,6 +1259,16 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
                        "no figure, pair, distance, reason or bound changed with the date",
                        "are history, each superseded on every entry by the acceptance of 2026-11-18"):
             self.assertIn(phrase, header, phrase)
+        # the header states the 2026-11-28 acceptance of the seven further pairs and the re-signing, and that the 42 earlier entries keep 2026-11-18
+        for phrase in ("On 2026-11-28 the owner accepted seven further item pairs in the working session",
+                       '"Agree 7 pairs as signed"',
+                       "chose to re-sign the record that day",
+                       "and Claude entered them and re-signed the record that day",
+                       "the record's own accepted_on reads 2026-11-28 and its 42 earlier entries keep 2026-11-18",
+                       "each entry carries accepted_on 2026-11-28",
+                       "No figure, pair, distance, reason or bound of the 42 earlier entries changed"):
+            self.assertIn(phrase, header, phrase)
+        self.assertLess(header.index("2026-11-18 the owner accepted the whole record"), header.index("On 2026-11-28 the owner accepted seven further item pairs"))
         # the earlier acceptances stay in the header as history
         self.assertIn("The owner accepted it on 2026-11-05 by telling Claude, in writing in the working session, to enter the owner's acceptance on the owner's behalf", header)
         self.assertLess(header.index("The owner accepted it on 2026-11-05"), header.index("2026-11-18 the owner accepted the whole record"))
