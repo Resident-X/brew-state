@@ -30,3 +30,7 @@ links:
     type: depends-on
   - target: SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 1b8ce77d68b87ff9ee4c4df841546918a97966d771a7d2617ec5a507fd8b8f86
+  gating_profile: ""
