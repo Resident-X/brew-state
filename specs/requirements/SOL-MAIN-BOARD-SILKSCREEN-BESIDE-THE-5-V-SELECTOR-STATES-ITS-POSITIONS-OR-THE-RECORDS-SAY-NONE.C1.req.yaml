@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C1
+type: criterion
+title: The board's silkscreen beside JP301 states both positions and which is mains-powered, or the records say what it carries
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The silkscreen of the committed main board beside the 5 V source selector JP301 states its two positions, pins 1 and 2 as the module and pins 2 and 3 as the cable, and which of them is powered from mains, and the pre-order check's silkscreen rules pass on it; or, where the board carries no such text, no record states that it does. Out of scope is any silkscreen other than that beside JP301 and any copper, mask or drill change.
+links:
+  - target: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C3
+type: criterion
+title: The committed record holds 49 exceptions, 42 reading 2026-11-18 and 7 reading 2026-11-28, and its own day reads 2026-11-28
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The committed separation basis record holds 49 accepted_exceptions entries, 42 reading accepted_on 2026-11-18 and 7 reading accepted_on 2026-11-28, and the record's own accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record; no entry reads a day later than the record. A test of the record reads the committed record and fails on any other count, on any entry reading a day other than those two, on a different number of entries for either day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
+links:
+  - target: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD
+    type: criterion-of
+  - target: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C2
+    type: supersedes

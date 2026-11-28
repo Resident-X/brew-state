@@ -1,0 +1,14 @@
+id: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C6
+type: criterion
+title: The record and its entries carry the acceptances of 2026-11-18 and 2026-11-28 and the header states them
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The committed record's top-level accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record, the accepted_on of each of its 49 accepted_exceptions entries reads 2026-11-18 on the 42 of the finished layout and 2026-11-28 on the 7 further pairs, and the accepted_by of the record and of every entry names the owner's acceptance of its day in the session and quotes his words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18, that on 2026-11-28 he accepted the seven further pairs and the record was re-signed, that Claude entered each acceptance, that no figure, pair, distance, reason or bound of the 42 earlier entries changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every earlier entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptances and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
+links:
+  - target: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING
+    type: criterion-of
+  - target: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C4
+    type: supersedes

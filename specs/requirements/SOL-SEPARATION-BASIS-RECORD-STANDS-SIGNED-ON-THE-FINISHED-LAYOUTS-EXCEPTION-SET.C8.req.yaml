@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C8
 type: criterion
 title: The main-board records, the machine-record documents and the pull request text state the basis and the derating policy as signed
-status: active
+status: deprecated
 version: 4
 measurement_type: binary
 verification: inspection

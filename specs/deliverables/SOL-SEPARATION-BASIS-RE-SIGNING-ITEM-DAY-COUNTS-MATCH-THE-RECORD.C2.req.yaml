@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C2
 type: criterion
 title: The committed record and all 42 of its exception entries read accepted_on 2026-11-18
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

@@ -1,0 +1,22 @@
+id: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE
+type: deliverable
+category: solution
+title: The main board's silkscreen beside the 5 V selector states its positions, or the records say it carries none
+status: active
+version: 1
+text: |
+  Brings the main board's silkscreen beside the 5 V source selector JP301 and the records that describe it into agreement. The bring-up record's row for the cable-power rail (row 20 of its rail table) and the schematic specification both say the board's silkscreen beside JP301 reads "1-2 MODULE (MAINS), 2-3 USB ONLY (MAINS OFF)". The committed board file has no such text: no silkscreen text on it reads MODULE or MAINS OFF, and the silkscreen table that rebuilds the board's silkscreen lists JP301 only as a header whose pin 1 is marked. The footprint's own silkscreen was not read for this item; the build reads it first. A person fitting the jumper or switching between the module and the cable reads the board, and the position that powers the board from mains is the one that matters: the record promises a warning the board does not carry.
+
+  Settled for the build:
+  - Locus: the main board's silkscreen table (the fixed text list, and the legends), the script that rebuilds the whole silkscreen from that table and writes it only if nothing but silkscreen changed, the records that state the text (the bring-up record row, the schematic specification note, the silkscreen inventory and the layout plan's silkscreen rows), and the board file the script writes.
+  - The owner's choice of outcome is the build's to make on the evidence of what the footprint prints, and the criterion holds either: the board's silkscreen beside JP301 states both positions and which of them is mains-powered, drawn as fixed text by the silkscreen script from its table (sized and placed as the table's other text is, clear of pads, inside the board, at least the board's minimum text height and stroke), or the records are corrected to say what the board carries. The first is the default, because the text is a safety statement for a mains-referenced board and costs a line of silkscreen; the second is taken only if the board has no room, and the build then says why in the records.
+  - A silkscreen edit goes through the silkscreen script, whose proof shows the board differs from its input in silkscreen alone, so no copper, mask or drill changes, and the pre-order check's silkscreen rules (text height, stroke, clearance from pads) pass on the result.
+  - The records that restate the text are corrected together: the bring-up row, the schematic note, the silkscreen inventory and the fabrication notes' silkscreen line, so no record states text the board lacks.
+  - Out of scope: the jumper's presence and the position the board ships in (the sibling item for the bill), and any silkscreen other than that beside JP301.
+rationale: |-
+  Workmanship of the board, which REQ-BOARD-LAYOUT-PRACTICE-001 names in its scope: a record that promises a mains warning beside a selector the board does not carry misleads the person fitting the jumper. The text is made true on the board, or the record is made true to the board, before the order is paid for.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
+    type: targets

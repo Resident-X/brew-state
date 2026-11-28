@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE.C2
+type: criterion
+title: Every record that states the text beside JP301 states what the board carries
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The bring-up record's row for the cable-power rail, the schematic specification's note on the selector, the silkscreen inventory and the fabrication notes' silkscreen line each state the text beside JP301 exactly as the committed board carries it, or state that it carries none. Out of scope is any record that does not name the text beside JP301.
+links:
+  - target: SOL-MAIN-BOARD-SILKSCREEN-BESIDE-THE-5-V-SELECTOR-STATES-ITS-POSITIONS-OR-THE-RECORDS-SAY-NONE
+    type: criterion-of

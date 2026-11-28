@@ -1,0 +1,14 @@
+id: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C11
+type: criterion
+title: The record's exception set is the 42 of the finished layout and the 7 item-pair creepage entries of 2026-11-28
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The committed record's accepted_exceptions holds 49 entries: the 42 of the finished layout (4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries) and 7 item-pair creepage entries of 2026-11-28 against the signed 2.6 mm creepage, 6 of them for pad 5 of U701 and of U711 (not connected) against a track or a via of another net on the front layer and 1 for pad 2 of R704 against a PUMP_C_MT2 track, each stating an accepted distance at or under the gap the check measures for its pair. The test states why the count is 49: the 42 are those a shortfall of the finished layout uses, as before, and the 7 are the pairs the check's own measure found that the layout tool's report does not name. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, each between entry names two pads of one part, and each of the 7 names its two items. Out of scope is any figure not named here.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET
+    type: criterion-of
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2
+    type: supersedes

@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C4
 type: criterion
 title: The record and every exception carry the owner's acceptance of 2026-11-18, and the header states it and keeps the earlier days as history
-status: active
+status: deprecated
 version: 2
 measurement_type: binary
 verification: test

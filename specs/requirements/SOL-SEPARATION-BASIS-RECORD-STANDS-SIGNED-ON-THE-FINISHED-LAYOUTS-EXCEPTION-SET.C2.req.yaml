@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2
 type: criterion
 title: The record holds exactly the 42 exceptions of the finished layout and states which forms make them up
-status: active
+status: deprecated
 version: 3
 measurement_type: binary
 verification: test
