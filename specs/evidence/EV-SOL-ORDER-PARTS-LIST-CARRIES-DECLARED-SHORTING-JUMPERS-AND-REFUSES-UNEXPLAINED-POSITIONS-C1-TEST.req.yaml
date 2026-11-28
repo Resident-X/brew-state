@@ -1,0 +1,18 @@
+id: EV-SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS-C1-TEST
+type: evidence
+title: Parts list writer carries a declared shorting jumper as a full-list row (C1)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_order_shorting_jumpers.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_order_shorting_jumpers: Ran 16 tests, OK, in the gate run at 3d05bc0e and again after the merge of main at 63d31ae9 (log 2026-11-28T21:02:56Z). Tests carrying the C1 trace and passing: test_declared_jumpers_are_rows_of_the_full_list_only_sharing_a_row_by_number (a declared jumper is a row of the full parts list with its catalogue number and the extract's comment, sharing a row with any other position of the same number, and not in the surface-mount list), test_a_declared_jumper_has_no_placement_row_and_is_listed_omitted_in_text_and_json and test_a_shunt_number_the_extract_holds_no_entry_for_is_refused_and_an_owner_fitted_shunt_is_in_no_list. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C1
+    type: satisfies

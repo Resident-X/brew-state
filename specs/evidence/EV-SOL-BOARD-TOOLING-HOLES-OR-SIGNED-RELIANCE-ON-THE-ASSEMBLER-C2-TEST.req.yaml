@@ -1,0 +1,18 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C2-TEST
+type: evidence
+title: Tooling-hole rules and assembly declaration fail and pass as specified (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:05:52Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_tooling_holes.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Tests carrying the C2 trace and passing: test_board_tooling_holes (Ran 40 tests, OK, run after the merge of main at 63d31ae9, log 2026-11-28T21:05:52Z; 22 tests carry the trace) on the hole rules; test_board_rules (71 tests, OK) on the assembly declaration, with test_every_tracked_record_declares_a_service_and_the_two_ordered_boards_declare_economic_while_the_proof_designs_declare_none; test_board_minimums (71 tests, OK; ten tests on the recorded figures, their citation, date and form); and in test_board_check_kicad_marks (Ran 12 tests, OK, gate log 2026-11-28T19:58:09Z) the four tests that run the real check in KiCad on a copy: an economic board with the figures and no hole fails and names it, an economic board whose limits record states no tooling figures fails, a board declaring no assembly service is held to no assembly too, and a board declaring none whose parts specification gives a fitted part to the assembler fails. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2
+    type: satisfies

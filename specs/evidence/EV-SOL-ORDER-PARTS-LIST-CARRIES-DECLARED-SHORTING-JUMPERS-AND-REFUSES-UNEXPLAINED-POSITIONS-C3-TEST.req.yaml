@@ -1,0 +1,18 @@
+id: EV-SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS-C3-TEST
+type: evidence
+title: Committed boards write both parts lists with each jumper line on its number row (C3)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_order_shorting_jumpers.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_order_shorting_jumpers: Ran 16 tests, OK, in the gate run at 3d05bc0e and again after the merge of main at 63d31ae9 (log 2026-11-28T21:02:56Z). Tests carrying the C3 trace and passing: test_the_main_boards_full_list_carries_every_jumper_on_its_number_row_and_the_smd_list_none, test_every_jumper_line_of_the_main_board_declares_the_header_it_is_named_for and test_the_heater_wall_list_writes_and_the_parts_rule_passes_each_board_but_for_the_extracts_age (both committed boards write both lists; the parts rule is run on the two real designs and every line except the age lines is empty). The ordering records test, test_ordering_records, also ran OK in the gate and again at 63d31ae9. By that merge the committed extracts carry max_age_days 36500, so the parts rule gives no age line on them. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C3
+    type: satisfies

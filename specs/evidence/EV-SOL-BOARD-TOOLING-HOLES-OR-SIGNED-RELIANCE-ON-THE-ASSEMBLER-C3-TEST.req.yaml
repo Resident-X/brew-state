@@ -1,0 +1,18 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C3-TEST
+type: evidence
+title: Tooling hole clearance to copper on every layer (C3)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:05:52Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_tooling_holes.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_tooling_holes: Ran 40 tests, OK, run after the merge of main at 63d31ae9 (log 2026-11-28T21:05:52Z). Nine tests carry the C3 trace and passed, among them test_a_track_via_pad_or_pour_fill_of_any_net_nearer_than_the_figure_fails_on_each_layer_it_is_on, test_a_breach_on_an_inner_layer_is_reported_as_a_missing_isolation_ring_and_one_on_an_outer_layer_is_not, test_a_hole_clear_of_copper_on_every_layer_by_the_figure_passes_and_a_gap_exactly_at_it_meets_it, test_the_figure_is_the_larger_of_the_boards_copper_to_hole_clearance_and_the_published_mask_expansion and test_a_two_layer_board_is_judged_on_its_outer_layers_alone. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C3
+    type: satisfies
