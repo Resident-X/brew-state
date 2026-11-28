@@ -1,5 +1,13 @@
 # Parts specification of the Sunbeam EM7000 main controller board: one position for every part
 # schematic-spec.yaml lists (448), in sheet order, the sheet named above each group.
+# Each shorting jumper is a position of its own, named <header>_JUMPER, placed after the header it
+# serves (JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821: 11 positions,
+# one jumper each, quantity 1 per position, 11 in all). It carries the assembler's catalogue number
+# C100114 and its fitted_by like any part. The schematic draws no symbol for a jumper (it is a cap on a
+# header's pins, not a board position), so these 11 are the positions beyond the schematic's 448. A
+# header line's number is the bare header; no header line's number or rating stands for the jumper.
+# A header whose drawn Rating field still names a jumper states no rating here, since the check holds
+# a stated rating to the drawn field.
 #
 # Form: the keys board_check.py reads of a position (reference, value, package, rating, lcsc, class)
 # and no others, since it fails any other key. So the figures the schema has no key for sit in the
@@ -637,11 +645,19 @@ positions:
     class: none
     fitted_by: none
   # JP301: maker XFCN; MPN PZ254V-11-03P; catalogue class extended
+  # JP301 ships with its one shorting jumper on pins 1 and 2 (the module position, 5 V from U301); the jumper is the separate position JP301_JUMPER, supplied and fitted by the assembler.
+  # Header function: pin 1 the module rail, pin 2 the common rail, pin 3 the cable path (the fuse output); 3 A. The drawn Rating field names the jumper too, so this line states no rating.
   - reference: JP301
     value: SEL_5V
     package: PinHeader_1x03_P2.54mm_Vertical
-    rating: '1x3 2.54 mm header with one shorting jumper, 3 A: pin 1 the module rail, pin 2 the common rail, pin 3 the cable path (the fuse output)'
     lcsc: C2937625
+    class: none
+    fitted_by: assembler
+  # JP301_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP301, shipped on pins 1 and 2
+  - reference: JP301_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # C303: maker Samsung Electro-Mechanics; MPN CL10A106KP8NNNC; catalogue class basic
@@ -685,11 +701,18 @@ positions:
     class: none
     fitted_by: none
   # JP302: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # JP302: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP302_JUMPER.
   - reference: JP302
     value: LINK_3V3
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with shorting jumper
     lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # JP302_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP302
+  - reference: JP302_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # FB301: maker TAI-TECH; MPN FCM1608KF-601T05; catalogue class extended
@@ -959,11 +982,18 @@ positions:
     class: none
     fitted_by: assembler
   # JP401: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # JP401: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP401_JUMPER.
   - reference: JP401
     value: BOOT0_HI
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with shorting jumper
     lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # JP401_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP401
+  - reference: JP401_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # J401: maker hanxia; MPN PZ1.27-2x5P TP; catalogue class extended
@@ -991,11 +1021,18 @@ positions:
     class: none
     fitted_by: assembler
   # JP402: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # JP402: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP402_JUMPER.
   - reference: JP402
     value: LINK_VTREF
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with shorting jumper
     lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # JP402_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP402
+  - reference: JP402_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # TP406: maker -; MPN -; catalogue class none
@@ -2360,20 +2397,34 @@ positions:
     lcsc: C5258885
     class: relay and connector
     fitted_by: assembler
-  # J622: maker XFCN + BOOMELE; MPN PZ254V-11-02P + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # J622: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J622: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J622_JUMPER.
   - reference: J622
     value: PT1_2W_P
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with jumper cap
     lcsc: C492401
     class: none
     fitted_by: assembler
-  # J623: maker XFCN + BOOMELE; MPN PZ254V-11-02P + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # J622_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J622
+  - reference: J622_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
+    fitted_by: assembler
+  # J623: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J623: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J623_JUMPER.
   - reference: J623
     value: PT1_23W_N
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with jumper cap
     lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # J623_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J623
+  - reference: J623_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # J625: maker ZHOURI (JST XH family); MPN XH-4PA; catalogue class extended
@@ -2384,20 +2435,34 @@ positions:
     lcsc: C5258885
     class: relay and connector
     fitted_by: assembler
-  # J627: maker XFCN + BOOMELE; MPN PZ254V-11-02P + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # J627: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J627: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J627_JUMPER.
   - reference: J627
     value: PT2_2W_P
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with jumper cap
     lcsc: C492401
     class: none
     fitted_by: assembler
-  # J628: maker XFCN + BOOMELE; MPN PZ254V-11-02P + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # J627_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J627
+  - reference: J627_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
+    class: none
+    fitted_by: assembler
+  # J628: maker XFCN; MPN PZ254V-11-02P; catalogue class extended
+  # J628: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position J628_JUMPER.
   - reference: J628
     value: PT2_23W_N
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header with jumper cap
     lcsc: C492401
+    class: none
+    fitted_by: assembler
+  # J628_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of J628
+  - reference: J628_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # R640: maker Panasonic; MPN ERA3AEB4021V; catalogue class extended
@@ -2999,12 +3064,19 @@ positions:
     lcsc: C57369
     class: none
     fitted_by: assembler
-  # JP761: maker JXTCONN + BOOMELE; MPN PH2.54-1X2P-H25 + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # JP761: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
+  # JP761: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP761_JUMPER.
   - reference: JP761
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header + shunt jumper, 3 A, not mains
     lcsc: C42431798
+    class: none
+    fitted_by: assembler
+  # JP761_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP761
+  - reference: JP761_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # TP761: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
@@ -3153,12 +3225,19 @@ positions:
     lcsc: C4747957
     class: capacitor
     fitted_by: assembler
-  # JP791: maker JXTCONN + BOOMELE; MPN PH2.54-1X2P-H25 + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # JP791: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
+  # JP791: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP791_JUMPER.
   - reference: JP791
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header + shunt jumper, 3 A, not mains
     lcsc: C42431798
+    class: none
+    fitted_by: assembler
+  # JP791_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP791
+  - reference: JP791_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # TP791: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
@@ -3411,12 +3490,19 @@ positions:
     lcsc: C31850
     class: resistor
     fitted_by: assembler
-  # JP821: maker JXTCONN + BOOMELE; MPN PH2.54-1X2P-H25 + 2.54 Short Circuit Cap Closed; catalogue class extended
+  # JP821: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
+  # JP821: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP821_JUMPER.
   - reference: JP821
     value: LINK
     package: PinHeader_1x02_P2.54mm_Vertical
-    rating: 1x2 2.54 mm header + shunt jumper, 3 A, not mains
     lcsc: C42431798
+    class: none
+    fitted_by: assembler
+  # JP821_JUMPER: maker BOOMELE; MPN 2.54Short Circuit Cap Closed; catalogue class extended; quantity 1, the one shorting jumper of JP821
+  - reference: JP821_JUMPER
+    value: JUMPER
+    rating: 2.54 mm shorting jumper, quantity 1
+    lcsc: C100114
     class: none
     fitted_by: assembler
   # TP821: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty

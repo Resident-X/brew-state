@@ -64,6 +64,11 @@
 #   same search service (extended; stock 774881; 0.019 USD, the price its first tier lists): the four J62x positions were on C2337, a 40-pin strip (BOOMELE
 #   2.54-1*40P), a pin count the 1x2 footprint does not take, and move to this 1x2 part. C2337 has no position now, so its entry is removed and
 #   the extract holds 98 numbers.
+# C100114 (BOOMELE 2.54Short Circuit Cap Closed, the shorting jumper of the jumpered headers JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821) was read on 2026-11-29 through the same
+#   search service and exact match (library class expand, so extended; component category Shunts, Jumpers; stock 332855; 0.0096 USD, the price its first tier lists, 1 to 499 pieces; least patch number 20),
+#   and on LCSC's own page (stock 330050, minimum buy 50 at 0.0097 USD). It joins the extract, so the extract holds 99 numbers. Its entry carries its own lifecycle read_on; the extract's own read_on is unchanged.
+#   C42431798 (JXTCONN PH2.54-1X2P-H25, positions JP761, JP791 and JP821) is the bare 1x2 header: the same search record and the LCSC page list a pin header with no cap (category Pin Headers), so its
+#   comment, which had said it carried a closed shorting cap, now states the header alone, and each of those three positions has its cap as a jumper line of its own on C100114.
 # Every one of the 98 numbers was read again on 2026-11-14 (about 16:09 to 16:12 local time) through the same search service, one
 #   keyword search for each number, every number matched exactly: library_class, stock and unit_price are that day's figures (the price the
 #   first tier lists, so the entries first read from the local copy of the parts library, C133937, C2775980, C78606, C7486 and C22962, now
@@ -81,6 +86,15 @@ read_on: 2026-11-14
 max_age_days: 14
 source: JLCPCB parts library search service (jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/smtGood/selectSmtComponentList/v2), read 2026-11-14 (every number re-read; 2026-10-29 for the first reading)
 entries:
+  - lcsc: C100114
+    comment: "BOOMELE 2.54Short Circuit Cap Closed - 2.54 mm pitch shorting jumper (shunt) for a 1x2 or 1x3 pin header"
+    library_class: extended
+    stock: 332855
+    unit_price: 0.0096
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-11-29
   - lcsc: C1523
     comment: "FH 0402B102K500NT - capacitor 1 nF 0402"
     library_class: basic
@@ -957,7 +971,7 @@ entries:
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
   - lcsc: C42431798
-    comment: "JXTCONN + BOOMELE PH2.54-1X2P-H25 + 2.54 Short Circuit Cap Closed - 2.54 mm pitch 1x2 pin header with closed shorting cap (link)"
+    comment: "JXTCONN PH2.54-1X2P-H25 - 2.54 mm pitch 1x2 pin header"
     library_class: extended
     stock: 27233
     unit_price: 0.016
