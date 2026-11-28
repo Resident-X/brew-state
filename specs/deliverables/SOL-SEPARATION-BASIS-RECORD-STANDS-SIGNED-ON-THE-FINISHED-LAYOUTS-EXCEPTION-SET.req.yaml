@@ -44,6 +44,6 @@ links:
   - target: SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD
     type: depends-on
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 reviewer executor
-  fingerprint: 2a2c36f9298ce1db06934ba47fad76a4365fe61881da1e463cf900a4e03d1add
+  confirmer: claude-sonnet-5-5 blind brief reviewer
+  fingerprint: 63ac8d383204b8b601e144b1f182ff755ad2512241a9550a01f5a6b86d7208f6
   gating_profile: ""
