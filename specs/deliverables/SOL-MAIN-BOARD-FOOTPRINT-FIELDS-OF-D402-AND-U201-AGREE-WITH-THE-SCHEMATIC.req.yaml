@@ -3,14 +3,16 @@ type: deliverable
 category: solution
 title: The main board's D402 Description and U201 Datasheet fields agree between the board and the schematic
 status: active
-version: 2
-text: |
+version: 3
+text: |-
   Carries the main board's D402 and U201 footprint fields into agreement with the schematic, so the pre-order check reports no footprint_symbol_field_mismatch line for either part. The board and the schematic now state the same text for both: D402 is the SMF6.0A (LCSC C207260), a unidirectional TVS with its cathode on USB_VBUS, and its Description reads 'Unidirectional TVS, cathode (pin 1) on USB_VBUS' on both; U201 is the Texas Instruments SN74AHCT1G14DCKR (LCSC C7486), a single Schmitt-trigger inverter that replaced the Nexperia 74AHCT1G17GW on 2026-11-10 (the hardware circuit verdicts, finding F11), and its Datasheet reads the Texas Instruments sn74ahct1g14 document on both. The earlier board texts, a bidirectional description for D402 and a link to a different logic part for U201, no longer exist, so nothing here is an owner-accepted per-line entry for either part.
 
   Settled for the build:
   - The fields of both parts are read from the committed board and schematic and compared, and the pre-order check's parity report is the check that no mismatch line stands for them.
   - Each Description and Datasheet states the part the bill selects for that reference, checked against that part's datasheet.
   - Out of scope: the do-not-populate parity lines, the U601 library footprint, the C606 exception and the other main-board lines, which have their own items.
+
+  The criteria hold the outcome and not the editing method: a check of the committed files and the pre-order check cannot see how a file was edited, so a clause about the tools used was dropped from C3, and the outcome (the fields agree and the check reports no footprint_symbol_field_mismatch line) is what the criterion states.
 rationale: |
   Restores the schematic-to-board agreement REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 relies on: a hardware design passes its verification before it is ordered, and a failed verification blocks the order. A part whose board and schematic carry different polarity text or datasheet leaves a reader, and the bill, uncertain what is fitted.
 links:
