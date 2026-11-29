@@ -1,0 +1,23 @@
+id: EV-SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:45:40Z"
+artifact:
+  kind: external
+  reference: docs/staging-from-wall-board-session/README.md
+  artifact_version: 0605b665a1a7af805156734e6276dfaf215796ac
+text: |
+  Verified commit 0605b665a1a7af805156734e6276dfaf215796ac. Inspection of the working tree against each clause of C2.
+
+  1. "The folder docs/staging-from-wall-board-session/layout-agent-briefing/ is absent": the path does not exist in the tree (the commit deletes its README by git rm).
+  2. "the staging folder's README no longer lists it": docs/staging-from-wall-board-session/README.md has no row for layout-agent-briefing/; its rows for the other subfolders and the review-dispatch note are unchanged. A search of the repository outside specs/ finds no other reference to the deleted path.
+  3. "the rulings it held are found in the method's subsection": see the C1 evidence for the ruling-by-ruling check.
+
+  Does not cover: the other staging subfolders, which other leaves own.
+links:
+  - target: SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C2
+    type: satisfies

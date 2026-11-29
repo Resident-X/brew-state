@@ -21,3 +21,7 @@ links:
     type: targets
   - target: PER-ADOPTER-001.C3
     type: targets
+brief_confirmation:
+  confirmer: reviewer-sonnet (claude-sonnet-5-5)
+  fingerprint: 254cf3cf5998d054f43df6107baebc2aa8b9062c5757873ab804d7611f46bc2c
+  gating_profile: ""
