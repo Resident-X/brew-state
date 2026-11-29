@@ -159,6 +159,21 @@ def areas(review: str) -> List[Tuple[str, str, List[str]]]:
 own_items = review_catalogue.own_items
 
 
+def layout_round(review: str) -> Dict[str, Any]:
+    """The round's own fields from the round file, which must be the layout review's and no other review's folder's: a round
+    file whose fields another review's folder is written with is refused naming that review."""
+    round_ = review_folder.read_round(review)
+    if list(round_["fields"]) != list(review_folder.LAYOUT_FIELDS):
+        written_for = review_folder.review_of_fields(round_["fields"])
+        command = {name: how for name, _, how in review_folder.FIELDS_OF_REVIEW}
+        raise ReviewFolderProblem(
+            f"the review folder {review} was written for {written_for or 'no review the layout caller serves'}, not the "
+            f"layout review: its round file has the fields {', '.join(round_['fields'])}, not the layout review's "
+            f"{', '.join(review_folder.LAYOUT_FIELDS)}; write the folder with "
+            f"{command['the layout review']}")
+    return round_
+
+
 def checklist(review: str) -> List[str]:
     """The checklist: the catalogue's items in the method's order, then the board's own items, then the comparison with the
     plan and the free pass, which findings of no item are raised against. A narrow round's checklist is the listed items of
@@ -174,7 +189,7 @@ def checklist(review: str) -> List[str]:
 def unit_items(review: str, round_: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
     """Each unit of the round and the items it judges, in the order the units run."""
     given, own = areas(review), own_items(review)
-    round_ = round_ or review_folder.read_round(review)
+    round_ = round_ or layout_round(review)
     known = {item for _, _, ids in given for item in ids} | set(own)
     if round_["kind"] == "narrow":
         listed = [entry["item"] for entry in round_["items"]]
@@ -442,7 +457,7 @@ def coupled_to(unit: str, units: Dict[str, List[str]]) -> List[str]:
 
 
 def build_declaration(review: str) -> Dict[str, Any]:
-    round_ = review_folder.read_round(review)
+    round_ = layout_round(review)
     method = read_text(review, METHOD, "method")
     for heading in review_folder.METHOD_SECTIONS:
         if review_folder.method_section(method, heading) is None:
@@ -560,7 +575,7 @@ def place(row: Dict[str, Any]) -> Optional[str]:
 
 
 def round_label(review: str) -> str:
-    return str(review_folder.read_round(review)["number"])
+    return str(layout_round(review)["number"])
 
 
 def earlier_findings(review: str) -> List[Tuple[str, int]]:
@@ -595,7 +610,7 @@ def render(review: str, tables: Dict[str, Any]) -> Dict[str, str]:
     """The merged round as the method gives it, written as round-<n>.md: the round heading, the opening fields, the Verdicts
     table, the Plan and free pass section and the Findings table or the line saying no finding was raised."""
     try:
-        round_ = review_folder.read_round(review)
+        round_ = layout_round(review)
         resolutions = review_folder.read_resolutions(review)
         order = {item: index for index, item in enumerate(checklist(review))}
     except ReviewFolderProblem as error:

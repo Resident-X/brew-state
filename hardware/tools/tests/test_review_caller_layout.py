@@ -1298,6 +1298,76 @@ class TheCommandEndToEnd(Folder):
                          "as shipped the caller lists both folders")
 
 
+class TheFolderOfAnotherReview(Folder):
+    """A folder written for a review other than the layout review is refused before any session starts, naming that review."""
+
+    def other_folders(self):
+        import production_fixtures
+        import schematic_fixtures
+        return [("the critical-routing check", fx.write_critical_folder(os.path.join(self.root, "critical"))),
+                ("the production-files check", production_fixtures.write_folder(os.path.join(self.root, "production"))),
+                ("a schematic review", schematic_fixtures.write_review_folder(os.path.join(self.root, "schematic")))]
+
+    def refused_by_command(self, name, folder, fmt):
+        run = Command(self, folder=folder, out="out-" + name.replace(" ", "-"))
+        run.scenario()
+        status, text, err = run.go("--format", fmt)
+        self.assertEqual(status, 1, text + err)
+        self.assertNotIn("Traceback", text + err)
+        self.assertNotIn("KeyError", text + err)
+        self.assertEqual(run.calls(), [], "no session was started")
+        self.assertFalse(os.path.exists(run.out), "no output folder was written")
+        return text, run
+
+    def test_a_folder_of_each_other_review_is_refused_in_json_naming_the_review_and_the_folder(self):
+        # SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1: Over a folder written for another review, the layout caller refuses it before any session starts, naming the review the folder is for
+        for name, folder in self.other_folders():
+            with self.subTest(review=name):
+                text, _ = self.refused_by_command(name, folder, "json")
+                causes = json.loads(text)["refusals"]
+                self.assertEqual(len(causes), 1, causes)
+                self.assertIn(f"was written for {name}, not the layout review", causes[0])
+                self.assertIn(folder, causes[0])
+                self.assertIn(", ".join(review_folder.LAYOUT_FIELDS), causes[0], "the layout set it lacks")
+                self.assertIn("write the folder with", causes[0])
+
+    def test_a_folder_of_each_other_review_is_refused_in_text_naming_the_review_and_the_folder(self):
+        # SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1: Over a folder written for another review, the layout caller refuses it before any session starts, naming the review the folder is for
+        for name, folder in self.other_folders():
+            with self.subTest(review=name):
+                text, _ = self.refused_by_command(name, folder, "text")
+                self.assertIn(f"was written for {name}, not the layout review", text)
+                self.assertIn(folder, text)
+
+    def test_a_round_file_of_fields_no_review_has_is_refused_naming_no_review(self):
+        # SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1: Over a folder written for another review, the layout caller refuses it before any session starts, naming the review the folder is for
+        fx.set_round(self.folder, fields=["number", "commit"], kind=None, views=None, check=None)
+        text, _ = self.refused_by_command("unknown", self.folder, "json")
+        cause = json.loads(text)["refusals"][0]
+        self.assertIn("no review the layout caller serves", cause)
+        self.assertIn("number, commit", cause)
+
+    def test_a_full_and_a_narrow_layout_folder_are_still_started(self):
+        # SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1: Over a folder written for another review, the layout caller refuses it before any session starts, naming the review the folder is for
+        for label, narrow in (("full", False), ("narrow", True)):
+            with self.subTest(kind=label):
+                root = os.path.join(self.root, label)
+                os.makedirs(root)
+                folder = self.write_folder(root, narrow=narrow)
+                run = Command(self, folder=folder, out="out-" + label)
+                run.scenario()
+                status, text, err = run.go("--format", "json")
+                self.assertEqual(status, 0, text + err)
+                self.assertEqual(json.loads(text)["result"], "WRITTEN")
+
+    def test_the_helper_names_each_review_by_its_one_set_of_fields(self):
+        # SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1: Over a folder written for another review, the layout caller refuses it before any session starts, naming the review the folder is for
+        named = {review_folder.review_of_fields(fields) for fields in (
+            review_folder.LAYOUT_FIELDS, review_folder.CRITICAL_FIELDS, review_folder.PRODUCTION_FIELDS, review_folder.SCHEMATIC_FIELDS)}
+        self.assertEqual(len(named), 4)
+        self.assertEqual(review_folder.review_of_fields(["kind"]), "")
+
+
 class TheBoundOnReviewersAtOnce(Folder):
     def test_the_layout_caller_declares_the_bound_the_live_runs_support(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C8: the layout caller's bound on groups at once is set from the live runs

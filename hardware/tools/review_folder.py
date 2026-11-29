@@ -166,6 +166,27 @@ PRODUCTION_FIELDS = ("commit", "tools", "commands", "preview")
 #: The schematic review's round fields, in the order its round file gives them: the round's number, the commit judged, the
 #: command the netlist was exported with and the records the round reads.
 SCHEMATIC_FIELDS = ("number", "commit", "netlist", "records")
+#: The review a round file's fields were written for, as it is named to whoever started a round on the wrong folder, and the
+#: command that writes that review's folder; the layout review is the one the layout caller serves.
+FIELDS_OF_REVIEW = (
+    ("the production-files check", PRODUCTION_FIELDS, "the production-files folder command"),
+    ("a schematic review", SCHEMATIC_FIELDS, "schematic_review_folder.py (task hw:schematic-review-folder)"),
+    ("the critical-routing check", CRITICAL_FIELDS, "the folder command's --review critical-routing"),
+    ("the layout review", LAYOUT_FIELDS, "the folder command"),
+)
+
+
+def review_of_fields(fields: Sequence[str]) -> str:
+    """The review whose folder a round file with these fields was written for, named for whoever started a round on it: the
+    production-files check, a schematic review, the critical-routing check or the layout review, each by the one set of fields
+    its folder is written with, or an empty string for any other set. A layout folder written with the critical-routing
+    check's fields is the critical-routing check's folder, the two being one set."""
+    for name, owned, _ in FIELDS_OF_REVIEW:
+        if list(fields) == list(owned):
+            return name
+    return ""
+
+
 #: The names only the production-files check's round file takes and the names only a schematic review's does; a round file that
 #: holds one of them holds that review's whole set and no other.
 PRODUCTION_ONLY = ("tools", "commands", "preview")
