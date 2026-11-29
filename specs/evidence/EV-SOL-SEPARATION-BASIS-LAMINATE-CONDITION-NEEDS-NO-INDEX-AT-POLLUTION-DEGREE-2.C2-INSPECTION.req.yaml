@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C2-INSPECTION
+type: evidence
+title: Header limits the index of 175 to the pollution degree 3 fallback and the printed-wiring column
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:01:40Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml header condition 3 at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, read against each clause (lines 78-89, 189-192)
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  Inspection of the committed header of hardware/sunbeam-em7000/separation-basis.yaml at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, condition 3. Lines 82-83: a comparative tracking index of at least 175 (material group IIIa) is needed only for the pollution degree 3 fallback of condition 5 or the printed-wiring column; condition 5 (lines 93-95) is the humidity condition whose failure falls back to pollution degree 3 and 4.1 mm, so the fallback named is the bring-up condition's. Line 81-82: the record does not use the printed-wiring column. Lines 83-85: the main board's fabrication notes (SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT, criterion C16) still specify families that print 175 or more as the preferred laminate, as margin and not as a precondition. Lines 189-192 repeat it: group IIIa is the fabrication notes' preferred group as margin and is not relied on. Both limits and the margin statement are present. Not shown by this record: a test that fails when either is absent; none exists (the tests pin only 'comparative tracking index' and 'at least 175', test_separation_basis_record.py lines 647 and 907). The claim is the header's content, by inspection.
+links:
+  - target: SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C2
+    type: satisfies
