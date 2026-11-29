@@ -1,0 +1,12 @@
+id: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C1
+type: criterion
+title: A copperless tooling hole's pad is no copper item of the mains compare, text and JSON
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On a synthetic board whose low-voltage side holds a copperless tooling hole (a footprint whose library item name contains Tooling, one non-plated pad whose size equals its drill, no net) within the stated distance of Mains-class copper, the mains compare reports no NEAR line for it and exits successfully, in text and in JSON, and the Mains-class item counts are unchanged by its presence. Out of scope is the hole's own form and clearance, which the pre-order check's tooling-hole rules hold.
+links:
+  - target: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE
+    type: criterion-of

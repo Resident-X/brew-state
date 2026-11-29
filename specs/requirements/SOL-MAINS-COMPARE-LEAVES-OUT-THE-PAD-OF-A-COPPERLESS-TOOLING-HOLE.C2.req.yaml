@@ -1,0 +1,12 @@
+id: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C2
+type: criterion
+title: Every other pad beside Mains-class copper is still held, a mounting hole and a tooling-named part with copper included
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On the same synthetic board, a plain mounting hole with a plated pad on a low-voltage net, a footprint named as a tooling hole whose pad is plated on a low-voltage net, a footprint named as a tooling hole whose pad has a copper ring, and a plain mounting hole with an empty non-plated pad each still raise one NEAR line naming the pad when within the stated distance, in text and in JSON, and the command exits with failure. The tests are shown to fail when the exclusion is widened to every fixing and when it is widened to every footprint named as a tooling hole, and (for C1) when it is removed.  Out of scope is any pad that carries no copper layer, which the compare already leaves out.
+links:
+  - target: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE
+    type: criterion-of

@@ -975,9 +975,17 @@ PAD_PROPERTIES = ("net", "layers", "at", "size", "angle", "shape")
 
 
 def pad_items(layout: list) -> List[dict]:
-    """Every pad of the layout as an item of kind pad, with the properties it is compared by."""
+    """Every pad of the layout as an item of kind pad, with the properties it is compared by.
+
+    The pad of a copperless tooling hole holds no copper, so it is no item here; the recogniser is the board check's
+    own (board_check.tooling_references), the one set its measures leave out. A fixing's pad, and a tooling-named
+    footprint with a plated or ringed pad, stay items.
+    """
     found = []
+    empty_holes = set(board_check.tooling_references(layout))
     for pad in board_geometry.pads(layout):
+        if pad.reference in empty_holes:
+            continue
         if not any(layer.endswith(".Cu") for layer in pad.layers):
             continue
         found.append({"kind": "pad", "pad": pad, "net": pad.net, "uuid": "", "locked": True,
