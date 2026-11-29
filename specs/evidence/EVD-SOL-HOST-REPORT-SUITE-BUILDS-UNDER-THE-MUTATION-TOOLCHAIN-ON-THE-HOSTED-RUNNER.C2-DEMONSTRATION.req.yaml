@@ -1,0 +1,18 @@
+id: EVD-SOL-HOST-REPORT-SUITE-BUILDS-UNDER-THE-MUTATION-TOOLCHAIN-ON-THE-HOSTED-RUNNER.C2-DEMONSTRATION
+type: evidence
+title: 'Nightly verification run 46226644927: the full sweep''s judging job ran to the end and judged 508 mutants'
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-11-29T08:26:08Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: https://github.com/Resident-X/brew-state/actions/runs/46226644927
+  artifact_version: fd8108d751dcc960d5aee56e22208f2c268f3e57
+text: |-
+  Same run (Nightly verification on main at fd8108d7, hosted Ubuntu runner). The job 'The full mutation sweep / Judge the combined population against the triage record' was not skipped, concluded success and logged: 'mull_sweep: 508 mutants, 483 killed by the tests, 25 survived (95% killed)' and 'mull_sweep: every surviving mutant is accounted for with a reason -- 20 that cannot change what the program does, 5 that only the sanitized build could notice -- so nothing here is a gap in what the tests catch'. It also noted 2 judgements in mutation_triage.yaml no longer load-bearing on this host, which cost nothing. Not covered: whether the 25 survivors' judgements are correct beyond the sweep's own route (out of scope per the criterion); the unrelated failure of the job 'Every gate but the sweep'; the run's aggregate gate verdict, which is failure for that unrelated reason.
+links:
+  - target: SOL-HOST-REPORT-SUITE-BUILDS-UNDER-THE-MUTATION-TOOLCHAIN-ON-THE-HOSTED-RUNNER.C2
+    type: satisfies

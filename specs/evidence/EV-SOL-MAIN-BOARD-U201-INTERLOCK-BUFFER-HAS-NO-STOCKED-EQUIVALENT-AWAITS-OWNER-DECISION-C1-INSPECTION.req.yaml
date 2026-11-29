@@ -1,0 +1,33 @@
+id: EV-SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION.C1, read clause by clause
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T05:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-verdicts.md::F11, U201 and U203 rows; hardware/sunbeam-em7000/main-board/circuit-proof.md; hardware/sunbeam-em7000/main-board/circuit-proof/A_pol_series.log; hardware/sunbeam-em7000/main-board/sheets/102-interlock.yaml; hardware/sunbeam-em7000/main-board/schematic-spec.yaml; hardware/sunbeam-em7000/main-board/catalogue-extract.yaml; hardware/sunbeam-em7000/main-board/main-board.kicad_pcb
+  artifact_version: 7ae24019ae40076a489c821f0558991722190262
+text: |
+  Inspection of the criterion clause by clause, against the main board's sheets, parts specification, layout, verdict record and circuit proof (hardware/sunbeam-em7000/main-board/), read at the commit named in the artifact version.
+
+  Clause "the owner's decision ... is made". circuit-verdicts.md, finding F11 ('Closed by the part change'), and the U201 row quote the owner's decision of 2026-11-09 ("We can reprove SN74AHCT1G14DCKR as the minimum order stops us here in the original") and the owner's instruction of 2026-11-10, which chose two gates in series. Matches: the course chosen is the re-proved swap, not the hand-fitted extras.
+
+  Clause "the chosen course is on the board". sheets/102-interlock.yaml lists U201 and U203 as SN74AHCT1G14DCKR (LCSC C7486, SOT-353 SC-70-5), with R208 and C206; schematic-spec.yaml carries the same two parts; catalogue-extract.yaml carries C7486 with its stock read and notes that C554579 has no position now. The committed main-board.kicad_pcb places U201 and U203 each with value SN74AHCT1G14, LCSC C7486 and MPN SN74AHCT1G14DCKR on footprint Package_TO_SOT_SMD:SOT-353_SC-70-5, and contains neither C554579 nor 74AHCT1G17. Matches.
+
+  Clause "the circuit verdicts and circuit proof carry the re-proof".
+    - VT+ and VT- against 2.680 V and 0.4 V: circuit-proof/A_pol_series.log, PASS input high 2.680 V against VT+ max 2.0 V (margin 0.68 V) and input low at most 0.4 V against VT- min 0.5 V; the gate's figures are the maker's at VCC 4.5-5.5 V and -40 to 85 C. Recorded.
+    - Output levels: the interstage net and U203's input (at least 4.746 V high, at most 0.0001 V low), the 110 mA edge peak (A_buffer_peak.log, A_buffer_peak_sheet.log) and the single-gate faults. Recorded. The U203 verdict row states that output within 0.1 V of the rail at 1 mA is not stated by the maker's sheet and is 'not met as stated' (a convexity bound of 77.5 mV is given as an argument, not a read figure); that open point is carried by the verdict row, not closed here.
+    - Input with +5V absent: A_pol_series.log, clamp current at most 2.93 mA against 20 mA with R207; verdict row F2b closed. Recorded.
+    - Removal-time decks re-run with the pair: circuit-proof.md row 'Interlock removal time' names XU201 and XU203 as the series gates, and the A_removal_*, A_rest_*, A_fault_* decks and logs are in circuit-proof/. Recorded. The removal row's own open point (coil inductance in no source, holds for L at most 4.73 H) predates the swap and is carried by that row.
+    - Verdict rows: U201, U203, POL_IN, POL_INV, +5V and F11 in circuit-verdicts.md state the gate, its figures and the swap. Recorded.
+
+  Not covered: that the pre-order check or any gate was run at this commit, the bench behaviour of the built board, and the open points the verdict rows themselves carry (the 1 mA output level, the coil inductance).
+
+  Result: every clause of the criterion is met by the record as read.
+links:
+  - target: SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION.C1
+    type: satisfies
