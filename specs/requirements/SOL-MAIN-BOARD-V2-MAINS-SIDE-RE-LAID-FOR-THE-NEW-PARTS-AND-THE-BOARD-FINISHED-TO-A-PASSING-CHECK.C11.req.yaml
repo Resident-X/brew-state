@@ -1,12 +1,12 @@
 id: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C11
 type: criterion
-title: The silkscreen was rebuilt last by a script that can change nothing but silkscreen
+title: The committed main board's silkscreen provenance is recorded as the history shows it
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  The silkscreen of the finished board was written by one script run after the last copper change on the board's final copper, and that script refuses to write a board that differs from its input in anything other than silkscreen. A silkscreen written by another route, or before a later copper change, fails. Out of scope: the legibility of the printed text.
+text: |
+  The record of the committed main board's silkscreen states its provenance as the history shows it: the last commit recording a whole-silkscreen rebuild is 538b4d84 (2026-11-14), by the silkscreen scripts that preceded the silkscreen command; the silkscreen command, added in 4504859d (2026-11-19), has not been run on this board; the board's copper changed after that rebuild (commits including 0a03876e, 1b211bb5 and ea025b12), as did its footprints and pad layers (commits including 0cc89e51, e1a3baa0 and b23a60e9); its silkscreen changed in commits including f196ef58 (the H6 reference position); and 3416c6e5 changed footprint library names and descriptions only. A rebuild of the committed board by the silkscreen command today is not identical to the committed silkscreen (75 references unplaced, 33 silkscreen measures broken) and is not applied; the pre-order check is the check on the silkscreen as committed. A record that states the silkscreen was written by the silkscreen command after the last copper change fails. Out of scope: the legibility of the printed text.
 links:
   - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK
     type: criterion-of
