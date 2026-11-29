@@ -9,7 +9,7 @@ text: |
 
   Settled for the build:
     - The owner's decision is made and the swap is on the board, so the item closes; the earlier course of keeping the part with hand-fitted extras was not taken.
-    - The re-proof of the swap is recorded in the main board's circuit verdicts and circuit proof: the thresholds against 2.680 V and 0.4 V, the output levels at the interstage and at the channels, the input with +5V absent, the interlock removal-time decks re-run with the pair, and the U201, U203, POL_IN, POL_INV and F11 verdict rows and the parts specification updated.
+    - The re-proof of the swap is recorded in the main board's circuit verdicts and circuit proof: the thresholds against 2.680 V and 0.4 V, the output levels at the interstage and at the channels, the input with +5V absent, the interlock removal-time decks re-run with the pair, and the U201, U203, POL_IN, POL_INV, POL_BUF and F11 verdict rows and the parts specification updated.
     - Out of scope: the ferrite beads and zero-cross resistors (a sibling item), Y601, and every other part of the bill.
 links:
   - target: DEL-MAINTENANCE.C1

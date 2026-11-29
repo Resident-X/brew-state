@@ -1,12 +1,12 @@
 id: SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION.C1
 type: criterion
-title: The item stays open until the owner decides between keeping U201 with hand-fitted extras and a re-proved swap
+title: The item closes when the owner's decision between keeping U201 with hand-fitted extras and a re-proved swap is made and the chosen course is on the board
 status: active
 version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  The item closes when the owner's decision between keeping U201 with hand-fitted extras and a re-proved swap is made and the chosen course is on the board. The record of the item states the decision and its dates; the board's parts specification and layout carry the chosen part at U201 and U203 and no longer the replaced part; and the circuit verdicts and circuit proof carry the swap's re-proof: VT+ and VT- against 2.680 V and 0.4 V, output levels, input behaviour with +5V absent, the interlock removal-time decks re-run with the new parts, and the U201, POL_IN, POL_BUF and F11 verdict rows updated. Out of scope: the ferrite beads, the zero-cross resistors and every other part of the bill.
+  The item closes when the owner's decision between keeping U201 with hand-fitted extras and a re-proved swap is made and the chosen course is on the board. The record of the item states the decision and its dates; the board's parts specification and layout carry the chosen part at U201 and U203 and no longer the replaced part; and the circuit verdicts and circuit proof carry the swap's re-proof: VT+ and VT- against 2.680 V and 0.4 V, output levels, input behaviour with +5V absent, the interlock removal-time decks re-run with the new parts, and the U201, U203, POL_IN, POL_INV, POL_BUF and F11 verdict rows updated. Out of scope: the ferrite beads, the zero-cross resistors and every other part of the bill.
 links:
   - target: SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION
     type: criterion-of
