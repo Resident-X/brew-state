@@ -1805,5 +1805,66 @@ class EveryEntryStatesItsGroundAndBound(unittest.TestCase):
         self.assertEqual(entries_lacking_ground_or_bound(entries[:3] + [dict(good, reason="")]), [3])
 
 
+def laminate_condition(text):
+    """Condition 3 of the header's numbered block of six, whitespace-normalised."""
+    start = text.index("The credit of pollution degree 2 on a board its enclosure protects rests on six conditions")
+    block = text[start:text.index("The tables are those of IEC 60664-1")]
+    items = re.split(r"\s(?=[1-6]\. [A-Z][a-z]+:)", block)[1:]
+    return items, items[2]
+
+
+def assert_laminate_needs_no_index(case, text):
+    """The header states that no comparative tracking index is a precondition at pollution degree 2 and limits the index of 175."""
+    _, laminate = laminate_condition(text)
+    for phrase in ("the creepage figures use the material group III column at pollution degree 2",
+                   "covers groups IIIa and IIIb alike", "a CTI is not a precondition at pollution degree 2",
+                   "a laminate under 175 changes none of the figures"):
+        case.assertIn(phrase, laminate, phrase)
+    case.assertNotIn("required by the main board's fabrication notes", laminate)
+    for phrase in ("is needed only for the pollution degree 3 fallback of condition 5 or the printed-wiring column",
+                   "The printed-wiring column, which excludes IIIb, is not used",
+                   "as the preferred laminate, as margin and not as a precondition"):
+        case.assertIn(phrase, laminate, phrase)
+
+
+class LaminateConditionAtPollutionDegree2(unittest.TestCase):
+    """The header's laminate condition: no index is a precondition at pollution degree 2."""
+
+    def test_the_header_states_that_no_comparative_tracking_index_is_a_precondition_at_pollution_degree_2(self):
+        # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C1: The header comment of the committed record states, in its third condition, that the creepage figures use the material group III column at pollution degree 2, which covers groups IIIa and IIIb alike, and that a comparative tracking index is not a precondition at pollution degree 2 because a laminate index under 175 changes none of the figures. The test fails on a header whose condition 3 states an index of at least 175 as required of the laminate without limiting it to the fallback and the printed-wiring column.
+        assert_laminate_needs_no_index(self, comment_text())
+
+    def test_the_header_limits_the_index_of_175_to_the_fallback_and_the_printed_wiring_column_and_states_the_margin(self):
+        # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C2: The header's third condition states that a comparative tracking index of at least 175 (material group IIIa) is needed only for the pollution degree 3 fallback named in the bring-up condition or for the printed-wiring column, which the record does not use, and that the main board's fabrication notes prefer families printing 175 or more as margin and not as a precondition. The test fails if either limit or the margin statement is absent.
+        assert_laminate_needs_no_index(self, comment_text())
+        _, laminate = laminate_condition(comment_text())
+        self.assertIn("A comparative tracking index (CTI) of at least 175 (material group IIIa) is needed only", laminate)
+        self.assertIn("families that print 175 or more", laminate)
+
+    def test_a_header_that_loses_either_statement_fails(self):
+        # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C1: The header comment of the committed record states, in its third condition, that the creepage figures use the material group III column at pollution degree 2, which covers groups IIIa and IIIb alike, and that a comparative tracking index is not a precondition at pollution degree 2 because a laminate index under 175 changes none of the figures. The test fails on a header whose condition 3 states an index of at least 175 as required of the laminate without limiting it to the fallback and the printed-wiring column.
+        # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C2: The header's third condition states that a comparative tracking index of at least 175 (material group IIIa) is needed only for the pollution degree 3 fallback named in the bring-up condition or for the printed-wiring column, which the record does not use, and that the main board's fabrication notes prefer families printing 175 or more as margin and not as a precondition. The test fails if either limit or the margin statement is absent.
+        original = comment_text()
+        for old, new in (("so a CTI is not a precondition at pollution degree 2: ", "so a CTI of at least 175 is required: "),
+                         ("is needed only for the pollution degree 3 fallback of condition 5 or the printed-wiring column", "is needed of the laminate"),
+                         ("as the preferred laminate, as margin and not as a precondition", "as the required laminate"),
+                         ("The printed-wiring column, which excludes IIIb, is not used. ", "")):
+            self.assertIn(old, original, old)
+            with self.assertRaises(AssertionError, msg=old):
+                assert_laminate_needs_no_index(self, original.replace(old, new))
+
+    def test_the_header_still_holds_six_conditions_and_the_record_stays_signed_on_2026_11_28_and_reads_clean(self):
+        # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3: After the change the header holds the numbered block of six conditions in the order the sealed solution's third criterion gives, the figures of the record are unchanged and its signature state is the owner's re-signing of 2026-11-28 (the record's accepted_on reads 2026-11-28 and the 42 earlier entries 2026-11-18), and the check's reader finds no problem the change introduced.
+        items, _ = laminate_condition(comment_text())
+        self.assertEqual([item[3:item.index(":")] for item in items], ["Enclosure", "Degree", "Laminate", "Slots", "Humidity", "Signature"])
+        _, data = committed()
+        self.assertEqual(str(data["accepted_on"]), "2026-11-28")
+        earlier = [entry for entry in data["accepted_exceptions"] if str(entry["accepted_on"]) == "2026-11-18"]
+        self.assertEqual(len(earlier), EARLIER_EXCEPTIONS)
+        self.assertEqual(data["mains_to_low_voltage"]["creepage_mm"], 10.0)
+        _, problems = reading()
+        assert_reads_clean(self, problems)
+
+
 if __name__ == "__main__":
     unittest.main()
