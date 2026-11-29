@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C10
+type: criterion
+title: Every finding is verified by a second independent reviewer and given one severity
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  A second reviewer, independent of the first, checks each finding against the datasheet and the netlist, and each confirmed finding takes one severity: respin, bodge, bring-up check or note. Out of scope is fixing the findings.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

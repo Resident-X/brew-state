@@ -1,0 +1,12 @@
+id: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C5
+type: criterion
+title: A design review's ability to find errors is measured on errors deliberately introduced before the review is relied on
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Realistic errors of the kinds a design suffers are introduced into a copy of part of the design, the reviewers work on it without being told where they are, and the fraction found is recorded with the review. A review whose ability to find errors has not been measured is not evidence that the design is free of them.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001
+    type: criterion-of

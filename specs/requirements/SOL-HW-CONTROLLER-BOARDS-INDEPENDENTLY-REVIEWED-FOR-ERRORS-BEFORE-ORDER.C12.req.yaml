@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C12
+type: criterion
+title: A respin or safety finding is recorded as blocking the order until it is fixed and its area re-reviewed
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  A confirmed respin or safety finding is recorded as blocking the order and stays so until the design is fixed and the changed area is reviewed again, with the second review recorded. Bodge, bring-up and note findings are not blocking and are out of scope here.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

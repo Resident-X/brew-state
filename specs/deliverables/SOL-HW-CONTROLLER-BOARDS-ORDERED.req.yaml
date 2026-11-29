@@ -42,6 +42,8 @@ links:
     type: depends-on
   - target: SOL-HW-CONTROLLER-BOARDS-ORDERED-AND-RECEIVED
     type: supersedes
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: depends-on
 brief_confirmation:
   confirmer: claude-sonnet-5-5 (independent brief reviewer)
   fingerprint: 79dfcb9b935f20511bbf1fa648eba55b4a58cf810175b5ffb54f9d2df2106b93

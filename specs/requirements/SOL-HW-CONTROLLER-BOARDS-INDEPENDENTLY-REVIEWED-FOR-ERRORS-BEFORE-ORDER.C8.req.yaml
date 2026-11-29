@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C8
+type: criterion
+title: Physical fit is checked against the machine
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Check connector orientation against the harness it mates with, the mounting, and the heights of the parts against the space they occupy. Out of scope is the enclosure's own design.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

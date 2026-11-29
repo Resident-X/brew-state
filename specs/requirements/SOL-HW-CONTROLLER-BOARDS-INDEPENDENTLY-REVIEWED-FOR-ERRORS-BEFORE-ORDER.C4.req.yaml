@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C4
+type: criterion
+title: Every IC, transistor, diode and connector is traced from symbol pin function to the ordered catalogue part's package
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  For each such part, check the symbol's pin function against the footprint's pad number, the footprint against the maker's package drawing, and the drawing against the package of the ordered catalogue part, recording a verdict per part. Passive parts are out of scope of this pass.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C7
+type: criterion
+title: The production files are checked as the assembler will build them
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Check the generated parts list and placement file for rotation, polarity and substitutions against the assembler's own preview of the build, for every part it places. Out of scope is correcting the placement file, which the ordering leaf owns.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of
