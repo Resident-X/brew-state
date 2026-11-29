@@ -2,7 +2,7 @@ id: SOL-HW-REVIEW-KIT-SHARED-DOCUMENTS-HELD-AS-EXTRACTS
 type: deliverable
 category: solution
 title: A review root holds each shared document as the extract its units need, so the shared text of a full-size board fits the budget
-status: active
+status: deprecated
 version: 1
 text: |
   Corrects the review kit so that the text every session holds is sized to the units it serves. The kit's budget check counts the shared documents of a review once, whole, in every root. On the six-layer main controller board the layout caller's plan-only run refuses every one of its six groups: the shared documents come to 4,950,717 tokens (one token to a character) against a 400,000-token budget. The largest are the rendered view index (1.73 million), the review record of earlier rounds (0.88 million), the last round's structured record (0.63 million), the layout facts (0.55 million) and the layout plan (0.45 million); dropping the three largest still leaves about 1.7 million. No declaration of views or groups can bring a root under the budget, because the overrun is in text every unit is handed whole whether or not the unit judges anything in it. The check report already reaches a root as the extract of the rules its units judge; the other shared documents do not.
@@ -24,3 +24,5 @@ links:
     type: targets
   - target: SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES
     type: depends-on
+attributes:
+  deprecation_reason: 'Not needed now: it would have saved review-kit session cost on a kit-judged layout review, and the main board''s review was closed by hand with owner decisions and the wall board''s by owner acceptance, so nothing is left for it to serve; closed on the owner''s instruction of 2026-11-29 ("Close out any maintenance solutions that aren''t needed anymore (confirm that)"); can be authored again if a kit-judged review is wanted.'

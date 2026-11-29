@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C3
 type: criterion
 title: The cost model prices cache writes for each lifetime and predicts a plan at its own lifetime's price
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C5
 type: criterion
 title: The contract smoke run live at five minutes shows writes at five minutes and every fork reading its parent's prefix from the cache
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: demonstration

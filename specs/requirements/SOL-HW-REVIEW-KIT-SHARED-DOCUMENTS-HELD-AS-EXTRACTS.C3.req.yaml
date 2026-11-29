@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-SHARED-DOCUMENTS-HELD-AS-EXTRACTS.C3
 type: criterion
 title: A shared document that no unit of a root declares an extract of is not held by that root
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

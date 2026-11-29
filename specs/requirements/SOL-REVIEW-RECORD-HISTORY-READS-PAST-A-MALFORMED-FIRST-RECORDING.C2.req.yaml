@@ -1,7 +1,7 @@
 id: SOL-REVIEW-RECORD-HISTORY-READS-PAST-A-MALFORMED-FIRST-RECORDING.C2
 type: criterion
 title: The method's layout review step states what a reviewer does with a malformed recorded round without rewriting history
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: inspection
