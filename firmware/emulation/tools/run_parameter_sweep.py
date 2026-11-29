@@ -279,6 +279,11 @@ class SweepError(RuntimeError):
     """The sweep could not be run, or could not be run over everything it covers."""
 
 
+class SteamDrawRefused(SweepError, cross_tier.ControlPathRefused):
+    """A steam draw the control path refused by name: a SweepError to the
+    callers that stop on one, and the shared refusal to those that record it."""
+
+
 def float32_neighbour(value, above):
     """The single-precision number next to `value`, above it or below it.
 
@@ -662,7 +667,11 @@ def steam_draw(executable, description, limits, declaration, initial_c, course, 
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr
     if not findings["completed"]:
-        raise SweepError(cross_tier.not_finished("the steam draw", completed))
+        message = cross_tier.not_finished("the steam draw", completed)
+        refusal = cross_tier.refusal_of(completed, message)
+        if refusal is not None:
+            raise SteamDrawRefused(message, refusal.reason, refusal.line)
+        raise SweepError(message)
 
     steam_bar = closed_loop.QUANTITY_KEYS.index("steam-bar")
     findings["delivered"] = [reported["quantities"][steam_bar]
@@ -1123,7 +1132,7 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
                     else:
                         run_findings = steam_draw(executable, written, limits, declaration,
                                                   ready_c, steam, label)
-                except (SweepError, cross_tier.CrossTierError) as refusal:
+                except cross_tier.ControlPathRefused as refusal:
                     # A corner the structure will not admit as a machine is a
                     # finding about the description's own declared error rather
                     # than a failure of the sweep, so it is recorded and the
@@ -1132,6 +1141,11 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
                     # coefficient nothing perturbed has not been ranked.
                     entry["refused"].append((corner, side, str(refusal).splitlines()[0]))
                     continue
+                except (SweepError, cross_tier.CrossTierError, OSError) as failure:
+                    raise SweepError(
+                        "the %s side of %s at its %s corner did not finish and the control path "
+                        "did not refuse it by name, so the corner is not recorded as refused: %s"
+                        % (side, name, corner, failure)) from failure
                 entry["reaches"].update(reached_quantities(reference[side], run_findings))
                 if delivery_moved(reference[side]["delivered"], run_findings["delivered"]):
                     entry["moves_banded"].add(side)
