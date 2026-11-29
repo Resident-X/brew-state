@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C2
 type: criterion
 title: A recorded session whose cache writes landed at another lifetime than its specification's fails the run naming the session
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

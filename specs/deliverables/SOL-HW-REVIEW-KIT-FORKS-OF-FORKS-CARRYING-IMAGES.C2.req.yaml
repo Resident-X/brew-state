@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-FORKS-OF-FORKS-CARRYING-IMAGES.C2
 type: criterion
 title: The nested plan is chosen only when it writes fewer tokens than the flat groups
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

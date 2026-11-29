@@ -1,0 +1,23 @@
+id: EV-SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:13:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb:29772
+  artifact_version: ae459b4962656e35f975026c1e817d3ec555ac14
+text: |
+  Verified commit ae459b4962656e35f975026c1e817d3ec555ac14. Inspection of the committed hardware/sunbeam-em7000/main-board/main-board.kicad_pcb and 31-controller.kicad_sch, read as text (no kicad-cli or pre-order check was run), against the criterion's clauses about the field text:
+
+  1. Same text on both: the board footprint D402 carries (property "Description" "Unidirectional TVS, cathode (pin 1) on USB_VBUS") at main-board.kicad_pcb:29772, and the schematic symbol D402 carries the identical string at 31-controller.kicad_sch:11376. The two strings are byte-identical.
+  2. States the polarity of the part the bill selects: both files give Value SMF6.0A (main-board.kicad_pcb:29748), MPN SMF6.0A and LCSC C207260 (main-board.kicad_pcb:29783 and :29795), and the board's Rating property reads 'unidirectional TVS 200 W, VR 6.0 V ...' (main-board.kicad_pcb:29819), so a unidirectional description matches the part.
+
+  Not covered by this inspection: the clause that the pre-order check reports no footprint_symbol_field_mismatch line for D402 is a check run, which this record does not make; and the part's published datasheet was not re-read here (the Datasheet field is empty on both sides, main-board.kicad_pcb:29761).
+links:
+  - target: SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C1
+    type: satisfies

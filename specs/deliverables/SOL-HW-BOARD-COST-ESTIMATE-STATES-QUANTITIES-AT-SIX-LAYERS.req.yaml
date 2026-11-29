@@ -2,10 +2,10 @@ id: SOL-HW-BOARD-COST-ESTIMATE-STATES-QUANTITIES-AT-SIX-LAYERS
 type: deliverable
 category: solution
 title: The board cost estimate states the quantity each total prices and prices the main board at six layers
-status: active
-version: 1
+status: deprecated
+version: 2
 text: |
-  Restates the board cost estimate at the six copper layers the main board now has, and states the unit counts every total prices. The estimate was satisfied at four layers; the board's layout is six layers at a finish the maker offers only at six, and the division record's embedded script still prices four. The leaf's own text already settles the count the declared spend takes (the owner's minimum order, with the cost per machine beside it); this item makes the estimate say which count each figure prices and keeps its two sources in step.
+  Restates the board cost estimate at the six copper layers the main board now has, and states the unit counts every total prices. The estimate was satisfied at four layers; the board's layout is six layers at a finish the maker offers only at six. What exists now: docs/sunbeam-em7000/controller-board-cost-estimate.md carries an amendment (section Amendment: the main board is now six layers, with an ENIG finish) that states the count it assumes, 5 boards fabricated and 2 assembled, and gives the six-layer ENIG change as a range (about +15 to +35 USD for the layers, about +17 USD for the finish, so the order at about 67 to 87 USD of fabrication and the main board at about 173 to 193 USD), while its weighing and its table of totals (141.39 and 149.68 USD) still price four layers at leaded HASL and carry no fabricated and assembled count beside each total. The division record (docs/sunbeam-em7000/controller-board-division.md) still prices four layers in its board maker assumptions row and in its division comparison table, each dated 2026-10-26. The remaining gap is those two: the estimate's totals restated at six layers with the counts beside each, and the division record brought to the same figures; the amendment's range and the six-layer layout record are not redone. The leaf's own text already settles the count the declared spend takes (the owner's minimum order, with the cost per machine beside it); this item makes the estimate say which count each figure prices and keeps its two sources in step.
 
   Settled for the build:
   - The main board is priced at six layers, ENIG, at its outline, with the board count fabricated and the count assembled stated beside each total, and each total marked as an estimate with its basis; the maker's quote is the only figure that is not an estimate, and recording it is the order leaf's.
@@ -20,3 +20,5 @@ links:
     type: targets
   - target: REQ-COST-DISCIPLINE-001.C6
     type: targets
+attributes:
+  deprecation_reason: Board cost estimate probably isn't useful as we already have the board designed and can directly quote it.

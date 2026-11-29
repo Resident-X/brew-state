@@ -2,7 +2,7 @@ id: SOL-REVIEW-RECORD-HISTORY-READS-PAST-A-MALFORMED-FIRST-RECORDING
 type: deliverable
 category: solution
 title: The review record history command and the method handle a round whose first recording was malformed, with no rewrite of history
-status: active
+status: deprecated
 version: 1
 text: |
   Why this exists. The layout review record history command (SOL-BOARD-REVIEW-RECORD-HISTORY-CHECK) reads every version of a board's review record and holds each round to what its end-of-round commit first recorded. The heater wall board's round 1 was first recorded (hardware/sunbeam-em7000/heater-wall-board/layout-review.md, commit 3a018946) with a blank line after each table's separator row, which cuts the table, so the command cannot read that version's Verdicts and Findings tables. The command reports the cut tables as a structure fault in that version and in every later version that still holds them, and reports every verdict row and finding as added against the unreadable first recording. The record was repaired in the next version, but the command cannot be satisfied by any later commit: the fault is in history, and the only way to clear it is to rewrite the commits the record's rounds cite by hash, which the method forbids. A board's review can therefore never close under the command, whatever its later rounds say. The command's intent is that a round cannot be quietly changed after it is recorded; it was not meant to hold a review hostage to a table-shape slip in the first recording that every later version has repaired.
@@ -23,3 +23,5 @@ links:
     type: justified-by
   - target: SOL-BOARD-REVIEW-RECORD-HISTORY-CHECK
     type: depends-on
+attributes:
+  deprecation_reason: 'Not needed now: it would have let a board''s review close past a malformed first recording of a round, and both boards'' reviews are already closed (the wall board by owner acceptance of that record as it stands), with the history check an on-demand command in neither gate; closed on the owner''s instruction of 2026-11-29 ("Close out any maintenance solutions that aren''t needed anymore (confirm that)"); can be authored again if a kit-judged review is wanted.'

@@ -1,0 +1,17 @@
+id: EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C3-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C3
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T06:40:00Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb; hardware/sunbeam-em7000/separation-basis.yaml lines 319-321; pre-order check log of hw:verify (uncommitted, session scratchpad)
+  artifact_version: 6d5211808173447ac944bb02767156566661257b
+text: |
+  Analysis of the pre-order check's output on the main board, read from the log of the run of task hw:verify (python3 hardware/tools/board_check.py --root . --kicad-cli kicad-cli, KiCad 10.0.7) held in the session scratchpad and not committed; the log does not print a commit, and the session that ran it stated it ran at b6a0a336. That commit's main-board.kicad_pcb has sha256 959331230f2a7504bd6f9001318f26b300f791697b09656afd8699d1193b6d7d, the same as the committed board file, and git diff b6a0a336 HEAD shows no change to hardware/tools/board_check.py or hardware/sunbeam-em7000/separation-basis.yaml; hardware/tools/locked_copper.py did change between them and was not examined for effect on this check. Readings: (1) the log's line 'DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 265 warnings' and 'RESULT | PASS | all 7 designs passed'; the log holds 0 lines beginning VIOLATION and 0 beginning ERROR. (2) The 265 WARNING lines of the main board are of seven rules only: designator_astray 96, reference_off_silkscreen 70, test_point_courtyard 64, ground_return 17, silk_edge_clearance 13, silk_overlap 3, track_width 2; 96+70+64+17+13+3+2 = 265. None is a clearance, creepage or layer-separation line. (3) The main board's 71 ACCEPTED spacing_exception lines are 12 mains_to_mains clearance, 25 mains_to_mains creepage, 2 net pair mains_to_mains clearance, 5 net pair mains_to_mains creepage and 27 plated-hole spacing of J791 and J821 connectors; 12+25+2+5+27 = 71. None is a mains-to-low-voltage pair. (4) hardware/sunbeam-em7000/separation-basis.yaml states mains_to_low_voltage clearance_mm 3.0 and creepage_mm 10.0 (lines 319 to 321), the figures the criterion names. What this does not claim: no distance was measured by a second tool, and the least straight distance and least path of the mains-to-low-voltage pairs are not stated here; the claim is that the check, which holds the pairs to 3.0 mm and 10.0 mm, reported none under them and none accepted. The check's line for a mains-to-low-voltage shortfall is taken from the check's design, not seen in the log, since the log shows none.
+links:
+  - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C3
+    type: satisfies

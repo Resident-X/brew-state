@@ -1,0 +1,17 @@
+id: EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C8-TEST
+type: evidence
+title: test evidence for SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C8
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T06:40:00Z"
+artifact:
+  kind: external
+  reference: python3 hardware/tools/locked_copper.py record and compare on hardware/sunbeam-em7000/main-board/main-board.kicad_pcb (uncommitted output, session scratchpad)
+  artifact_version: 6d5211808173447ac944bb02767156566661257b
+text: |
+  Test run on the committed main board (sha256 959331230f2a7504bd6f9001318f26b300f791697b09656afd8699d1193b6d7d), KiCad 10.0.x kicad-cli, run under nice from hardware/sunbeam-em7000/main-board with the nine critical classes the layout chain's lock step names (Fast, Ground, Mains, MainsBranch, MainsTrunk, Mains_Entry, Sense, Supply3V3, Supply5V): 'python3 hardware/tools/locked_copper.py record ... --class <each> --board main-board.kicad_pcb --project main-board.kicad_pro --record main.record.json' printed 'RESULT | RECORDED | 1669 locked items on 128 critical-class nets'; 'locked_copper.py compare --board main-board.kicad_pcb --project main-board.kicad_pro --record main.record.json' printed 'RESULT | PASS | all 1669 recorded items present, locked and unchanged, and none added, in Fast, Ground, Mains, MainsBranch, MainsTrunk, Mains_Entry, Sense, Supply3V3, Supply5V'. The record was taken from this same board just before the compare, so the compare shows the board is self-consistent and its critical items are present and locked, not that the copper is unchanged since an earlier export; the record and the run output are in the session scratchpad and are not committed. Because a record lists only locked items, an unlocked critical item would be missing from it; so the count was also taken without the lock test: a text count of the board file's segments, vias, arcs and zones whose net is one of the record's 128 nets is 1669 (1280 tracks, 358 vias, 31 zones, 0 arcs), of which 1669 carry the locked flag and 0 do not, equal to the record's 1669 items (1280 track, 358 via, 31 zone entries, all locked: true). Count history: the 1664 of the earlier text is the board of 2026-11-14 (commit e9721cfb); commit 1b211bb5 added 4 locked vias on net GND and commit ea025b12 added 1 locked F.Cu track on net /Pump drives/PUMP_C_MT2, both critical-class nets of the record; 1664 + 4 + 1 = 1669. The commit 1b211bb5 and ea025b12 additions were counted from the diffs (4 via blocks with locked yes, net GND; 1 segment with locked yes), and no other change to the locked count between the two boards was examined; the arithmetic agrees with the measured 1669. What this does not claim: the compare against a record taken before the routing round trip's export, which no committed record exists for.
+links:
+  - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C8
+    type: satisfies
