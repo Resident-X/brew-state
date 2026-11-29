@@ -21,3 +21,7 @@ links:
     type: justified-by
   - target: SOL-HW-REVIEW-FAN-OUT-LAYOUT
     type: depends-on
+brief_confirmation:
+  confirmer: independent-reviewer (claude-sonnet-5-5)
+  fingerprint: f879e338fe7c92bb4667850c88388c61535e431977ca6de13a50ecc3f487e133
+  gating_profile: ""

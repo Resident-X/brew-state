@@ -1,0 +1,25 @@
+id: EV-SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1-TEST
+type: evidence
+title: 'Test: the layout caller refuses a folder written for another review before any session, naming the review'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T11:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests (SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER) at ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656, run not committed
+  artifact_version: ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656
+text: |
+  At ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656 (graph edits of this branch uncommitted), from hardware/tools with KICAD_CLI set: python3 -m unittest tests.test_review_caller_layout tests.test_review_caller_critical_routing tests.test_review_folder tests.test_production_review_folder tests.test_review_caller_production_files tests.test_trace_comments ran OK; Tailored gate: task hw:test:round (the board tooling tests without the seeded-fault proof) was started on this branch and stopped by hand at 81 of the 139 test files with none failed, the slow KiCad board-check files not yet reached; the remaining files read none of the changed files (the five that read the hardware notes or the method, run apart, passed). check:round and hw:verify were not run.
+
+  Clause 'Over a folder written for another review': class TheFolderOfAnotherReview in tests/test_review_caller_layout.py takes a critical-routing folder (layout_fixtures.write_critical_folder), a production-files folder (production_fixtures.write_folder) and a schematic folder (schematic_fixtures.write_review_folder) and runs the caller's command on each.
+  Clause 'the layout caller refuses it before any session starts': for each, in text and in JSON, the status is 1, the one refusal in JSON refusals is present, no Traceback or KeyError appears, the stub agent's calls() is empty and the output folder does not exist.
+  Clause 'naming the review the folder is for': the refusal reads 'was written for <review>, not the layout review' with the folder path, the layout fields it lacks and the command that writes the layout folder; the three reviews are named as the critical-routing check, the production-files check and a schematic review. A round file whose fields no review has is refused naming no review the layout caller serves.
+  Unchanged behaviour: a full and a narrow layout folder are still started and write their round (test_a_full_and_a_narrow_layout_folder_are_still_started), and the whole of tests.test_review_caller_layout (the real-method budget tests included) passes.
+  Mutation shown on a scratch copy of the tree: with the layout_round check disabled (the condition replaced by False) the class fails; restored, it passes.
+  Not covered: a layout folder written with only the critical-routing round fields is the same set as a critical-routing folder, so it is refused as that review's (stated in the hardware notes); the other three callers' refusals are unchanged and not re-tested here.
+links:
+  - target: SOL-LAYOUT-CALLER-REFUSES-OTHER-REVIEW-FOLDER.C1
+    type: satisfies
