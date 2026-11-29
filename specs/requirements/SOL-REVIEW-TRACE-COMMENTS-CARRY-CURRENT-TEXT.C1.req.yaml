@@ -2,11 +2,11 @@ id: SOL-REVIEW-TRACE-COMMENTS-CARRY-CURRENT-TEXT.C1
 type: criterion
 title: Every trace comment on a test of the layout caller or the review kit carries the full current text of its criterion, and a stale one fails the check
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |-
-  Over the board tooling's tests of the layout caller and of the review kit, every trace comment citing a criterion carries that criterion's full current text, and the check fails, naming the file, test and criterion, on a synthetic test file whose comment holds an abbreviated text, an older text, or a criterion id that does not exist. The check is a test of the board tooling's test set, so it runs in the nightly and in every build round that runs the board tier. It passes over the files as delivered. Out of scope: tests of other reviews' callers.
+  Over the test files test_review_caller_layout.py, test_review_folder.py, test_layout_review_proof.py and test_review_kit_*.py, every trace comment citing a criterion carries the text of that criterion as the requirement graph's file for it holds it now, compared with whitespace collapsed, whichever solution the criterion belongs to, and the check fails, naming the file, test and criterion, on a synthetic test file whose comment holds an abbreviated text, an older text, or a criterion id that does not exist or names a deprecated or superseded criterion. Over the same synthetic file, the write mode rewrites the stale comment to the criterion's full text on one line, changes no other line of the file, leaves a comment whose criterion does not exist or is not active unrewritten and names it, and the check passes on the file it rewrote. The check reads the graph's files and needs no requirement engine. The check is a test of the board tooling's test set, so it runs in the nightly and in every build round that runs the board tier. It passes over the files as delivered. Out of scope: test files outside that set.
 links:
   - target: SOL-REVIEW-TRACE-COMMENTS-CARRY-CURRENT-TEXT
     type: criterion-of

@@ -53,6 +53,18 @@ WORK_FILES = (production_seed.PLACEMENT_FILE, production_seed.PARTS_FILE)
 WORK_FOLDERS = (production_seed.GERBERS, production_seed.LAYERS, production_seed.FOOTPRINTS)
 INDEXED = (production_seed.LAYERS, production_seed.FOOTPRINTS)
 RECORD = production_seed.RECORD
+#: The image kinds the review reads, as the production-files caller's.
+IMAGES = (".png", ".jpg", ".jpeg")
+#: The files besides images each supplied folder is meant to hold, by the name the command that writes the folder gives them: the
+#: views folder's indexes and facts, the placement view's indexes and measures, the layer and footprint images' indexes, and
+#: nothing beside the images in the assembler's preview folder.
+PERMITTED = {
+    "views": ("index.txt", "index.json", "facts.txt", "facts.json"),
+    "placement-view": ("index.txt", "index.json", "measures.txt", "measures.json"),
+    production_seed.LAYERS: ("index.txt", "index.json"),
+    production_seed.FOOTPRINTS: ("index.txt", "index.json"),
+    PREVIEW: (),
+}
 
 
 def links_in(path: str) -> List[str]:
@@ -133,6 +145,16 @@ def input_refusals(args: argparse.Namespace, work: str) -> List[str]:
         for held in files_in(path) if os.path.isdir(path) else []:
             if os.path.basename(held).casefold() == CHECK_RECORD.casefold():
                 found.append(f"{held} is a check record, which the review folder must not hold; leave it out of the folders given")
+    for name, path in (("views", args.views), ("placement-view", args.placement), (PREVIEW, args.preview),
+                       (production_seed.LAYERS, os.path.join(work, production_seed.LAYERS)),
+                       (production_seed.FOOTPRINTS, os.path.join(work, production_seed.FOOTPRINTS))):
+        for held in sorted(files_in(path)) if os.path.isdir(path) else []:
+            base = os.path.basename(held)
+            if (base.casefold().endswith(IMAGES) or base in PERMITTED[name]
+                    or base.casefold() == CHECK_RECORD.casefold() or os.path.islink(held)):
+                continue
+            found.append(f"{held} is not a file the {name} folder is meant to hold (images, {', '.join(PERMITTED[name]) or 'and nothing else'}"
+                         "), and a file left in it would reach the reviewers; leave it out of the folder given")
     return found
 
 

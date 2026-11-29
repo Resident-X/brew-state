@@ -1,0 +1,24 @@
+id: EV-SOL-REVIEW-TRACE-COMMENTS-CARRY-CURRENT-TEXT.C1-TEST
+type: evidence
+title: 'Test: the trace-comment check fails a stale, unknown or retired citation and passes the delivered files'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T11:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests (SOL-REVIEW-TRACE-COMMENTS-CARRY-CURRENT-TEXT) at ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656, run not committed
+  artifact_version: ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656
+text: |
+  At ab3f3ff4e7f8b6d793061d4ecb45c98b7ea5e656 (graph edits of this branch uncommitted), from hardware/tools: python3 -m unittest tests.test_trace_comments ran OK (8 tests), and python3 hardware/tools/trace_comments.py check over the 24 delivered files prints RESULT | PASS after the write mode rewrote the 568 stale comments mechanically (only comment lines changed; every changed file compiles and the review tooling test modules pass).
+  Tailored gate: task hw:test:round (the board tooling tests without the seeded-fault proof) was started on this branch and stopped by hand at 81 of the 139 test files with none failed, the slow KiCad board-check files not yet reached; the remaining files read none of the changed files (the five that read the hardware notes or the method, run apart, passed). check:round and hw:verify were not run.
+  Clause 'every trace comment citing a criterion carries the text of that criterion as the requirement graph's file for it holds it now': test_the_files_as_delivered_pass_over_the_repositorys_graph checks the delivered files named by the criterion against specs/**/<ID>.req.yaml read as YAML, no engine involved; test_the_default_files_are_the_review_tooling_tests_and_no_others holds the file set to the four patterns and out of test_review_callers_budget.py.
+  Clause 'fails, naming the file, test and criterion, on ... an abbreviated text, an older text, or a criterion id that does not exist or names a deprecated or superseded criterion': test_an_abbreviated_text_an_older_text_and_an_unknown_criterion_each_fail_naming_the_file_the_test_and_the_criterion and test_a_deprecated_or_a_superseded_criterion_fails_like_a_missing_one run synthetic files against a synthetic graph and check each FAIL line's file, test and criterion and the exit status 1; test_a_comment_in_a_nested_function_or_outside_any_function_is_named_by_where_it_stands holds the enclosing-test naming.
+  Clause on the write mode: test_write_rewrites_a_stale_comment_to_the_full_text_on_one_line_and_leaves_the_rest_of_the_file_alone and test_write_names_a_comment_it_cannot_rewrite_and_leaves_it, with the check passing on the rewritten file.
+  Clause 'runs in the nightly and in every build round that runs the board tier': tests/test_trace_comments.py is found by run_tool_tests.py's test*.py discovery of hardware/tools/tests, which hw:test:round runs; no Taskfile change was needed. Mutation shown on a scratch copy: with the text comparison disabled four of the eight tests fail (the scratch copy lacked the delivered-files graph, so the delivered-files test also fails there); restored they pass.
+  Not covered: a branch that changes only a criterion's text does not switch the board tier on (stated in the leaf); a comment spread over more than one line is not read as a trace comment; test_review_callers_budget.py is outside the set by judgement because it tests the other reviews' callers as well.
+links:
+  - target: SOL-REVIEW-TRACE-COMMENTS-CARRY-CURRENT-TEXT.C1
+    type: satisfies
