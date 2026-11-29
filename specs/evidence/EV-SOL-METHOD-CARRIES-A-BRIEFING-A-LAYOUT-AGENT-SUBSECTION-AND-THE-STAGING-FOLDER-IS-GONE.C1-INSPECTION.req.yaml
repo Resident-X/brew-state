@@ -1,0 +1,25 @@
+id: EV-SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:45:40Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md::Briefing-a-layout-agent
+  artifact_version: 0605b665a1a7af805156734e6276dfaf215796ac
+text: |
+  Verified commit 0605b665a1a7af805156734e6276dfaf215796ac. Inspection of the subsection "### Briefing a layout agent" at the end of docs/board-design-method.md against each clause of C1, with the staged README (docs/staging-from-wall-board-session/layout-agent-briefing/README.md at the parent of the deleting commit, retrievable by git show) as the source of the rulings.
+
+  1. "a subsection headed Briefing a layout agent": the heading is present, unnumbered, after "### 12. The next board"; the section intro now links to it and says step 12 gives the order for the next board.
+  2. "states each ruling the staging README marks as new": checked one by one. (a) the agent does not wait for the relaying session, which verifies independently and imports: bullet "Who decides". (b) the keep-strict list belongs in the brief: bullet "The ranking, the bar and the relaxations". (c) revised estimates honestly and a stop checkpoint: bullet "The stop-loss". (d) ownership statement, low-voltage freedoms, mains proposals only, never locks or commits, hands placement changes over for commit before unlocked copper: bullet "Ownership and its limits"; the staged draft's contradiction between never committing and committing placement changes is resolved there by making the importing session lock and commit. (e) poll in steps shorter than the cache life, a lapse is not a restart: bullet "Polling". (f) no re-reading of known files: "Known files". (g) report by message without ending the turn with context size and state captured: "Reporting". (h) delegate reading, rendering and counting; helpers use the system clock and never kill by name: "Delegation". (i) plain-language reports for the owner's discipline with a picture per judgement: "Plain language".
+  3. "refers to the existing step for each ruling it marks as covered": owner decides, ranking, bar and relaxations point to step 1; neatness and the picture to step 5; stop-loss to step 4; heavy-process cap, handover file and detached runs to step 8.
+  4. "repeats none of the existing text": no bullet restates a step's sentence; each states only the addition or points to the step.
+  5. "names no machine, board or person" and self-sufficient: a text search of the subsection finds no machine, board name, person, model or tool name, no graph identifier and no pointer to the staging folder. Run tests: test_method_names_tracked_tools, test_board_placement, test_review_caller_layout, test_review_folder, test_review_caller_schematic, 233 tests, all passed on the content of this commit's parent; the only later change is the subsection's wording.
+
+  Does not cover: whether a layout agent behaves as briefed; that is judged only by use. The subsection's wording was reviewed by an independent brief review (passing on its second run).
+links:
+  - target: SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE.C1
+    type: satisfies

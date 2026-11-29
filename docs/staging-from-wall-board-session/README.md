@@ -8,7 +8,6 @@ Nothing here is part of the design record, the tooling or the verification. Noth
 | --- | --- | --- | --- |
 | `wall-board-layout-scripts/` | The text-edit and silk scripts that produced the wall board's routing passes and silk changes, and the change logs of each pass | `hardware/sunbeam-em7000/heater-wall-board/` (board-specific edit scripts) and `hardware/tools/` (the generic ones), reconciled with the scripted-layout-tools leaf | SOL-WALL-BOARD-LAYOUT-SCRIPTS-ARE-TRACKED-AT-THEIR-HOME-AND-THE-STAGING-FOLDER-IS-GONE |
 | `brew-state-artifact/` | The generators of the Brew State web page, the verified 3D placement corrections, the main board hero render settings | `hardware/tools/` plus the machine-record folder, regenerable from tracked board files | SOL-BREW-STATE-ARTIFACT-IS-REGENERABLE-FROM-TRACKED-FILES-AND-THE-STAGING-FOLDER-IS-GONE |
-| `layout-agent-briefing/` | The owner's standing rulings to a layout agent, written generically, and which parts the method already carries | `docs/board-design-method.md`, as `### Briefing a layout agent` | SOL-METHOD-CARRIES-A-BRIEFING-A-LAYOUT-AGENT-SUBSECTION-AND-THE-STAGING-FOLDER-IS-GONE |
 | `review-dispatch-note.md` | How a pending workflow interrupt is run headless | The memory-only decision is recorded in this file's own section below | none (see below) |
 
 ## What was scrubbed
