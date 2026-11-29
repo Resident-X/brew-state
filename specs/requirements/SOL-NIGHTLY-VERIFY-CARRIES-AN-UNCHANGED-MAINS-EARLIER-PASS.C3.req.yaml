@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3
+type: criterion
+title: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the newest completed run succeeded and its jobs show it was carried, check:daily prints green, the commit and the link of the full pass that was carried, and a line saying the night was carried and naming the carrying run's link; the JSON form carries the same, with the carried flag and the carrying run's link. A run that was not carried prints exactly what it printed before. When the history holds no full pass for a carried night, or its jobs cannot be read, the result is unknown with the reason, never none and never an unqualified green. Tests drive it with the stand-in for the code host's tool, in text and JSON, and cover a carried night, a carried chain, a carried night whose pass lies beyond the history read, and unreadable jobs. A test holds the job names the reader and the decision tool recognise equal to the names the nightly workflow declares. Out of scope: how the workflow decides, which the first two criteria cover.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+    type: criterion-of

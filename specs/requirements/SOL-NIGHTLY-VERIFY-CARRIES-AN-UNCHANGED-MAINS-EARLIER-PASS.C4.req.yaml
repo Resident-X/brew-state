@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C4
+type: criterion
+title: The nightly workflow skips every heavy job on a carried night and still runs them when its decision job fails
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A declaration test over the nightly workflow holds that: a decision job runs first, with read access to workflow runs and to contents and no more, and its failure does not fail the run; the gates job, the host build job and the sweep each depend on it and run unless it answered skip, including when it failed; a carry job runs only on a skip and writes a line naming the carried run; the workflow's cron and manual start remain; and the workflow linter reports nothing on it. Out of scope: running the workflow.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+    type: criterion-of

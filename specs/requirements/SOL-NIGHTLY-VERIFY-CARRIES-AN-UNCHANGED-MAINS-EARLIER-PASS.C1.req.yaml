@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C1
+type: criterion
+title: A scheduled run is carried only when main's head is the commit the last full pass verified and that pass is at most seven days old, and every other run runs in full
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A decision tool, given main's head commit, the workflow's run history as the code host's command-line tool lists it, the event that started the run and the time now, answers run or skip with a reason. It answers skip only for a scheduled run when the newest completed run succeeded, the newest full pass verified the head commit and that pass began at most seven days before now; a skip names the carried run's id, commit and date. It answers run for a manual start whatever the history holds, for a different head commit, for a full pass more than seven days old, for a newest completed run that failed, was cancelled or timed out, for a history with no full pass, and for a history that is empty, of the wrong shape or missing a field it needs, the reason naming which. Tests drive it with synthetic histories, one per case, and cover a pass exactly seven days old, a pass a second older, and a run in progress or the current run ignored as history. Out of scope: the content of the gates.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+    type: criterion-of

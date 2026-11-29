@@ -1,0 +1,17 @@
+id: EV-SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS-C2-TEST
+type: evidence
+title: test evidence for SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T07:54:02Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_nightly_carry.py::TheAgeThatCountsIsTheFullPassesOwn
+  artifact_version: a1fd9fc97fd7c5a74890573c985a1e8a22e07235
+text: |-
+  A chain of carried nights across the seven-day boundary runs in full; inside it names the original full pass; a pass recorded before the carry job existed counts; job kinds read from jobs alone. Run 2026-11-29 on a macOS arm64 development machine against the commit named, by python3 -m unittest from firmware/tools/tests. Not run: the round gate (task check:round) and the full host tier, which the owner authorised leaving out for a tailored run; no hosted run.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C2
+    type: satisfies

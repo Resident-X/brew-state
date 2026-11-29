@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C2
+type: criterion
+title: The age that counts is the original full pass's, so carried nights never extend the seven days
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A full pass is a run whose gates job concluded success; a run that succeeded with that job skipped and the carry job succeeded is carried and is not a full pass. Given a history of one full pass followed by carried nights on the same commit, the decision tool judges the pass by the full pass's own start, so the first scheduled night after that pass is more than seven days old runs in full however recently a carried night succeeded. Given a pass recorded before the carry job existed, whose gates job succeeded, it is a full pass. Tests drive it with a synthetic history of a pass and a chain of carried nights across the seven-day boundary, and cover a job list that cannot be read, which answers run. Out of scope: the decision's other answers, which the first criterion's tests cover.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+    type: criterion-of

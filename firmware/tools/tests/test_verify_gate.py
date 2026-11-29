@@ -742,15 +742,41 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         # A job or step allowed to fail reports success when it fails, and one
         # with a condition can be skipped, which also reads as success. Neither
         # has a place in a run whose result is the night's verdict, in the
-        # nightly or in the sweep it calls.
-        for workflow, declared in (("nightly", self.nightly), ("sweep", self.sweep)):
-            for _, key, value in workflow_declarations.entries(declared):
-                with self.subTest(workflow=workflow, key=key):
-                    self.assertNotIn(key, ("continue-on-error", "if"),
-                                     f"{workflow} declares {key}: {value}")
+        # nightly or in the sweep it calls -- except the one decision the night
+        # makes about itself: whether an unchanged main's earlier full pass is
+        # carried. That decision job may fail without failing the night, because
+        # a decision that could not be made is a night that runs, and the gates,
+        # the host build and the sweep are skipped on one condition only, the
+        # decision saying skip. The carry job runs on the opposite condition.
+        for key, value in ((key, value) for _, key, value in workflow_declarations.entries(self.sweep)):
+            with self.subTest(workflow="sweep", key=key):
+                self.assertNotIn(key, ("continue-on-error", "if"), f"sweep declares {key}: {value}")
         self.assertEqual(
-            ["gates", "host-build-macos", "sweep"], workflow_declarations.keys(self.nightly, "jobs")
+            ["decide", "carry", "gates", "host-build-macos", "sweep"],
+            workflow_declarations.keys(self.nightly, "jobs"),
         )
+        self.assertEqual("true", workflow_declarations.find(self.nightly, "jobs", "decide", "continue-on-error")[0])
+        ran_unless_skipped = "${{ !cancelled() && needs.decide.outputs.action != 'skip' }}"
+        for job in ("gates", "host-build-macos", "sweep"):
+            with self.subTest(job=job):
+                self.assertEqual(ran_unless_skipped, workflow_declarations.find(self.nightly, "jobs", job, "if")[0])
+                self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
+        self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
+                         workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
+        declared = [(key, value) for _, key, value in workflow_declarations.entries(self.nightly)
+                    if key in ("continue-on-error", "if")]
+        self.assertEqual(
+            [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}")]
+            + [("if", ran_unless_skipped)] * 3,
+            declared,
+        )
+
+    def with_gates_budget(self, minutes: int) -> str:
+        """The nightly with only the gates job's timeout-minutes changed."""
+        job = self.job_text("gates")
+        changed = re.sub(r"(?m)^(    timeout-minutes: )\d+", lambda m: f"{m.group(1)}{minutes}", job, count=1)
+        self.assertNotEqual(job, changed)
+        return self.nightly.replace(job, changed, 1)
 
     def job_text(self, name: str) -> str:
         """One job's lines of the nightly, from its key to the next job's."""
@@ -793,19 +819,12 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             budget_meets_floor(self.nightly, raised),
             "raising the one-run limit to 14400 s with the budget unchanged must fail the floor",
         )
-        lowered = re.sub(
-            r"(?m)^(    timeout-minutes: )\d+", lambda m: f"{m.group(1)}{limit // 60 + 59}",
-            self.nightly, count=1,
-        )
-        self.assertNotEqual(self.nightly, lowered)
+        lowered = self.with_gates_budget(limit // 60 + 59)
         self.assertFalse(
             budget_meets_floor(lowered, board_check),
             "a budget one minute under the floor must fail it",
         )
-        at_floor = re.sub(
-            r"(?m)^(    timeout-minutes: )\d+", lambda m: f"{m.group(1)}{limit // 60 + 60}",
-            self.nightly, count=1,
-        )
+        at_floor = self.with_gates_budget(limit // 60 + 60)
         self.assertTrue(budget_meets_floor(at_floor, board_check), "the floor itself is met")
 
     def test_the_macos_job_ends_on_the_bare_build_task_that_builds_every_host_environment(self):
@@ -916,7 +935,19 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             workflow_declarations.find(text, "permissions")
             grants = workflow_declarations.permissions(text)
             self.assertTrue(grants)
-            self.assertEqual({("contents", "read")}, set(grants))
+            if text is self.nightly:
+                # The one addition: the decision job lists the workflow's own
+                # earlier runs and their jobs, and no other job grants anything.
+                # A grant's trailing comment says why it is there; it is not the access.
+                self.assertEqual({("contents", "read"), ("actions", "read")},
+                                 {(scope, access.split(" #")[0]) for scope, access in grants})
+                _, decide = workflow_declarations.find(text, "jobs", "decide", "permissions")
+                self.assertEqual([("contents", "read"), ("actions", "read")],
+                                 [(key, value.split(" #")[0]) for _, key, value in decide])
+                self.assertEqual([("contents", "read")],
+                                 [(key, value) for _, key, value in workflow_declarations.find(text, "permissions")[1]])
+            else:
+                self.assertEqual({("contents", "read")}, set(grants))
 
     def test_a_broad_or_writing_grant_anywhere_is_seen(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C2: A scheduled workflow runs the daily verification against main on hosted runners

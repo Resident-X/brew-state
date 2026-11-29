@@ -1,0 +1,17 @@
+id: EV-SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS-C3-TEST
+type: evidence
+title: test evidence for SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T07:54:02Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_daily_status.py::TheReaderReadsACarriedNightAsThePassItCarried,TheTaskAsksForTheWorkflowTheNightlyDeclares
+  artifact_version: a1fd9fc97fd7c5a74890573c985a1e8a22e07235
+text: |-
+  Daily reader tests with a stand-in for the code host's tool: a carried night and a carried chain read green with the carried commit and link and a carried line in text and JSON; an ordinary night prints as before; a missing carried pass or unreadable jobs read unknown; job names equal the workflow's. 25 tests in test_daily_status passed. Run 2026-11-29 on a macOS arm64 development machine against the commit named, by python3 -m unittest from firmware/tools/tests. Not run: the round gate (task check:round) and the full host tier, which the owner authorised leaving out for a tailored run; no hosted run.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3
+    type: satisfies
