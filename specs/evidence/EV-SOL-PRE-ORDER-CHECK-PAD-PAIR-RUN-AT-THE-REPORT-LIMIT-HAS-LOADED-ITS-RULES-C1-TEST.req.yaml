@@ -1,0 +1,17 @@
+id: EV-SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES-C1-TEST
+type: evidence
+title: test evidence for SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_measured_spacing.py::test_a_run_whose_report_is_full_of_assertions_shows_its_rules_loaded_though_the_marker_was_dropped,hardware/tools/tests/test_board_check_kicad_report.py::test_a_design_rule_failing_on_more_items_than_the_limit_fails_saying_the_report_was_cut_short
+  artifact_version: 1c270dc870bb9b9d5d29cdd4e92a5843401c4408
+text: |-
+  Two tests pass. On a synthetic pad-pair run report holding 199 assertion failures of the design's own rule and no marker, the pass raises no finding and returns its clearance lines; one failure under the limit with no marker, and 199 clearance lines with no marker, each still fail as rules not loaded (fails before the change, passes after). On the proof design with a design rule failing on more items than the limit, the check's output holds one line saying KiCad's report was cut short and none saying KiCad did not load rules: the test module passed on macOS (KiCad on the maintainer's machine, 14 tests) and, on the unfixed code, on the hosted Ubuntu runner (KiCad 10.0.8, 14 tests and three direct runs). The nightly's failure was not reproduced in 112 local runs and 4 hosted runs, so the failing case is established by the synthetic report, not by a reproduced hosted run.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES.C1
+    type: satisfies

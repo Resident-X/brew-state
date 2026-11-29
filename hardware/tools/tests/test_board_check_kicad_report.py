@@ -316,6 +316,7 @@ class AReportCutShortFailsTheCheck(unittest.TestCase):
 
     def test_a_design_rule_failing_on_more_items_than_the_limit_fails_saying_the_report_was_cut_short(self):
         # SOL-HW-BOARD-CLASS-READ-ANY-SIZE.C1: A net class's membership is read completely and identically on every run, on a board of any size
+        # SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES.C1: A pad-pair run whose report holds as many assertion failures as KiCad reports counts as having loaded its rules
         with tempfile.TemporaryDirectory(prefix="board-test-") as scratch:
             seed = board_prove.prepare(scratch)
             seed.write(".kicad_dru", seed.read(".kicad_dru") + '(rule "no tracks"\n\t(condition "A.Type == \'Track\'")\n'

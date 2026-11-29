@@ -1,0 +1,17 @@
+id: SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES
+type: deliverable
+category: solution
+title: A pad-pair run whose report is cut at the limit is read as having loaded its rules
+status: active
+version: 2
+text: |
+  The pre-order check reads a pad-pair run's report as the rules having loaded when that report is full of assertion failures, whether or not the check's marker is among them. The check proves KiCad loaded the rules it appended by finding the marker's assertion in the report; KiCad reports at most a fixed number of assertion failures of one kind and drops the rest at random, so on a design whose own assertion rules fail on more items than the limit the marker can be among those dropped. The first run already reads a report at the limit as proof that the rules loaded, since assertions come only from a rules file, and fails the design saying KiCad's report was cut short. The pad-pair run, which carries the same rules, read only the marker, so a design whose report is full could fail it with "KiCad did not load the rules the check hands its pad-pair pass", a second and false account alongside the true one. The first nightly verification of main failed one test this way on the hosted Linux runner (KiCad 10.0.8). The failure was not reproduced afterwards, in four hosted runs and 112 local ones, so the fix is defensive: the pad-pair run's marker dropped from a full report is the only path in the code that prints that line beside the cut-short line, and the cause of the nightly's failure is not confirmed.
+
+  Settled for the build: a pad-pair run's report at the assertion limit counts as proof the rules loaded; one below the limit with no marker still fails as before; lines of any other kind at the limit prove nothing about the rules file. The design still fails once, as cut short, from the first run.
+rationale: |
+  Restores the behaviour SOL-HW-BOARD-CLASS-READ-ANY-SIZE.C1 requires: a design whose own assertion rules fail on more items than the report limit fails the pre-order check saying the report was cut short, and no other account of the cause is given. The pad-pair run dropped its marker at the limit and so read as unloaded rules, which no criterion required.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
