@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T10:36:58Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md at commit 83ad36ee6c94273821ba763693784cf50bbf3993, item WORK-11 (heading '#### WORK-11. A zone outline carries no step under 1 mm other than a chamfer at a corner or neck', after WORK-10 and before the schematic drawing convention)
+  artifact_version: 83ad36ee6c94273821ba763693784cf50bbf3993
+text: |-
+  Inspection at commit 83ad36ee6c94273821ba763693784cf50bbf3993 of docs/board-design-method.md against each clause of C2. Clause 'holds the item WORK-11 in the workmanship area': the heading follows WORK-10 in the workmanship items. Clause 'in the catalogue's item form': Applies when, Asks, Passes, Fails as the views show it, Judged on, Kind and Severity, Source. Clause 'judgement kind, cosmetic severity': '**Kind:** judgement. **Severity:** cosmetic.' Clause 'asking that a zone outline carry no offset or step under 1 mm other than a 45-degree chamfer at a corner or a neck': Asks and Passes say so, Passes allowing one chamfer at about 45 degrees at a corner or neck, of any length, judged by eye. Clause 'Its Source names the heater wall board's layout review, round 7, finding 7.2': Source cites that file, round 7, finding 7.2. Clause 'Out of scope, a measured rule and any board file': no check line is added and no board file changes. Not covered: whether a reviewer applies the item blind, which the seed in C4 exists to show and the maintenance item SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST has yet to run.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+    type: satisfies

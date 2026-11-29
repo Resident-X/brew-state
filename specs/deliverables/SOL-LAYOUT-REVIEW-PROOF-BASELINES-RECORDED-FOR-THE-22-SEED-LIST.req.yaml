@@ -1,0 +1,20 @@
+id: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
+type: deliverable
+category: solution
+title: The layout review's blind proof has single-reviewer baselines for the 22-seed list and is re-run on it
+status: active
+version: 1
+text: |
+  Why this exists. The layout review's blind proof compares a fanned-out review with single-reviewer runs recorded for the seed list it was run on, keyed by a hash of that list, and refuses any other list. The seeding script's list now holds a twenty-second seed, the one that covers WORK-11, so the recorded baselines, made for the twenty-one earlier seeds, no longer match and the proof cannot run until baselines are recorded for the new list. Until it runs, the sealed criterion that a blind review reports every seeded workmanship defect has its evidence for the earlier list only, and the new seed has not been shown to be found.
+
+  Settled for the build:
+  - Five single-reviewer runs of the layout review are recorded for the twenty-two-seed list, on the mid-tier model, as the baselines the proof loads, with the layout proof gaining the path to record them that the other review proofs have, so no run is hand-written into the baselines file.
+  - The proof is then run once on the new list through its command and judged by the kit's pooled criterion; the evidence states what the run found for each seed, the WORK-11 seed included, and its cost.
+  - Out of scope: the catalogue's items, the seeding script's other seeds, and any file of the proof design.
+rationale: |-
+  Restores the evidence behind SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4: its seeded blind proof ran on 21 seeds, and the WORK-11 seed added by the catalogue leaf for the round 7 proposals makes the recorded baselines' key stale, so the proof refuses to run until the baselines exist.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
+    type: targets

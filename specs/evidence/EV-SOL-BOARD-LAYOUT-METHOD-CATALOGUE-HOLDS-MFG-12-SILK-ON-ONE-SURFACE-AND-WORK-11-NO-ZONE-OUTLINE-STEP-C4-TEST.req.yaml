@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C4-TEST
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T10:36:58Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_review_seed.py::test_every_workmanship_item_is_seeded_and_the_subtle_measured_defects_are_proven_by_the_checks_faults and the TheSeededReviewFolder class, which seeds the copy with all 22 seeds and requires the pre-order check to pass it
+  artifact_version: 83ad36ee6c94273821ba763693784cf50bbf3993
+text: |-
+  At commit 83ad36ee6c94273821ba763693784cf50bbf3993, with KICAD_CLI set, python3 -m unittest test_review_seed test_method_names_tracked_tools ran 35 tests, OK. The workmanship test counts eleven WORK items and a seed for each, S22 covering WORK-11; the folder class runs the seeding command, which refuses a copy the pre-order check fails, and it wrote 22 seeds. A render of layer-B.Cu of the seeded copy shows the added +3V3 area with its right edge stepping 0.8 mm inward. Also run green: test_board_placement, test_review_caller_layout, test_board_rules, test_review_folder, test_review_caller_schematic, test_board_check.TheCatalogueCarriesTheTestPadCourtyardRule, and task hw:verify (all 7 designs passed). Not covered: a blind reviewer finding the seed, which needs the layout proof's baselines recorded for the 22-seed list; the proof refused to start (its recorded baselines are keyed to the 21-seed list), so no session ran and no cost was spent.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C4
+    type: satisfies
