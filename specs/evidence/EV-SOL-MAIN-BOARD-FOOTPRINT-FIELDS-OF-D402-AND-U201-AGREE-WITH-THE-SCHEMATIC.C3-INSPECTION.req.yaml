@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C3-INSPECTION
+type: evidence
+title: D402 and U201 fields agree between board and schematic and the check reports no footprint_symbol_field_mismatch
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:04:42Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: main-board.kicad_pcb, 31-controller.kicad_sch, 102-interlock.kicad_sch and the pre-order check run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (log not committed)
+  artifact_version: 1eca80ed7d249360aa411feaa92e2bfb9b5c5713
+text: |
+  Inspection plus check run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (hardware files unchanged since; later commits touch only specs/). Board footprint properties (main-board.kicad_pcb, read by script) and schematic symbol properties (31-controller.kicad_sch for D402, 102-interlock.kicad_sch for U201) are equal field for field: D402 Description 'Unidirectional TVS, cathode (pin 1) on USB_VBUS' and Datasheet '' in both; U201 Description 'Single Schmitt-trigger inverter gate, AHCT (TTL-compatible input)' and Datasheet 'https://www.ti.com/lit/ds/symlink/sn74ahct1g14.pdf' in both. The pre-order check on the committed designs ended RESULT | PASS | all 7 designs passed, exit 0, and the log holds no footprint_symbol_field_mismatch line (grep -c = 0 over the whole log, which holds every design); it also holds no courtyards_overlap or items_not_allowed line. Claims: the outcome, at this commit. Does not claim how the fields were edited, which no file shows; the old process wording was replaced by this outcome. Log not committed.
+links:
+  - target: SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C3
+    type: satisfies
