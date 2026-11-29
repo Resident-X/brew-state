@@ -64,7 +64,7 @@ class Case(unittest.TestCase):
 
 
 class Loading(Case):
-    # SOL-HW-REVIEW-KIT.C13: a module missing a required attribute is refused at load naming it
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_module_missing_a_required_attribute_is_refused_at_load_naming_it_and_the_caller(self):
         for attribute in caller.REQUIRED:
             write_caller(self.callers, drop=(attribute,))
@@ -98,7 +98,7 @@ class Loading(Case):
         self.assertIn("not a lower-case name", self.refused(caller.load, "../x", self.callers))
         self.assertIn("not a lower-case name", self.refused(caller.load, "Demo", self.callers))
 
-    # SOL-HW-REVIEW-KIT.C13: a caller name with a trailing line break is not a lower-case name and is refused
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_caller_name_with_a_trailing_line_break_is_refused(self):
         with open(os.path.join(self.callers, "review_caller_a.py"), "w") as handle:
             handle.write("raise RuntimeError('boom')\n")
@@ -142,7 +142,7 @@ class Loading(Case):
 
 
 class Defaults(Case):
-    # SOL-HW-REVIEW-KIT.C13: a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_caller_defining_none_behaves_as_one_defining_the_defaults(self):
         bare = self.load().prepare(self.review)
         explicit = self.load("""
@@ -167,7 +167,7 @@ class Defaults(Case):
         raw["units"]["u4"]["items"] = ["i1", "m1"]
         self.assertEqual(self.load(declaration=raw).prepare(self.review).checklist, ("i1", "i2", "j1", "k1", "k2", "m1"))
 
-    # SOL-HW-REVIEW-KIT.C13: optional attributes behave as defaults, retrieval grant
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_retrieval_grant_adds_the_one_retrieval_tool_to_the_read_tools_and_no_other(self):
         self.assertEqual(self.load("retrieval = True").prepare(self.review).tools, ("Read", "Glob", "Grep", "WebFetch"))
         self.assertEqual(self.load("retrieval = ['WebFetch', 'Grep', 'Read']").prepare(self.review).tools, ("Read", "Grep", "WebFetch"))
@@ -177,7 +177,7 @@ class Defaults(Case):
             text = self.refused(lambda t=tool: self.load(f"retrieval = ['Read', {t!r}]"))
             self.assertIn("grant some of Read, Glob, Grep and, to fetch a published document, WebFetch, and no other tool", text)
 
-    # SOL-HW-REVIEW-KIT.C13: the review folder passed to the prompt function with the unit
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_the_prompt_function_is_given_the_unit_and_the_review_folder_when_it_takes_both_and_the_unit_alone_when_it_takes_one(self):
         both = self.load("def prompt(unit, review_folder):\n    return f'both {unit} {review_folder}'\n").prepare(self.review)
         self.assertEqual(both.unit_text("u1"), f"both u1 {self.review}")
@@ -221,7 +221,7 @@ class Checklist(Case):
         return ['i1', 'i2', 'j1', 'k1', 'k2', 'm1']
     """
 
-    # SOL-HW-REVIEW-KIT.C13: a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_checklist_function_is_resolved_once_in_prepare_and_never_again_by_the_merge_or_the_prompts(self):
         loaded = self.load(self.COUNTING)
         self.assertEqual(loaded.module.CALLS, [])
@@ -291,14 +291,14 @@ class Names(Case):
     def problems(self, out, names, earlier=()):
         return caller.rendered_problems("demo", out, {name: "x" for name in names}, list(earlier))
 
-    # SOL-HW-REVIEW-KIT.C13: a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name ... is refused
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_a_name_that_is_not_one_plain_ascii_component_is_refused(self):
         out = self.folder()
         for name in ("a/b.md", "../x.md", "a\\b.md", "a b.md", "café.md", ".hidden.md", "-x.md", "_x.md", "a$.md", "", "a\0b", ".", "..",
                      "x\n.md", "a:b.md"):
             self.assertTrue(self.problems(out, [name]), repr(name))
 
-    # SOL-HW-REVIEW-KIT.C13: a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name ... is refused
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_every_code_point_to_0x2ff_and_the_lookalikes_at_the_start_middle_and_end_of_a_name_agree_with_an_independent_oracle(self):
         out = self.folder()
         allowed = set(string.ascii_letters + string.digits + "._-")
@@ -364,7 +364,7 @@ class Names(Case):
         os.symlink(os.path.join(out, "nowhere"), os.path.join(out, "dangling.md"))
         self.assertTrue(self.problems(out, ["dangling.md"]))
 
-    # SOL-HW-REVIEW-KIT.C13: the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content
+    # SOL-HW-REVIEW-KIT.C13: Over synthetic callers, the rendered record's files are written into the output folder after the merge and named in the record and the report in text and JSON with the same content; a name that is not one plain component of ASCII letters, digits, full stops, underscores and hyphens, begins with a letter or digit, ends with a full stop, is over sixty-four characters, is a reserved device name, equals without regard to case a name the kit uses or another rendered name, or is already in the output folder and was not written by the earlier merge or has since become a link or a folder, is refused; a caller defining none of the retrieval grant, the checklist function and the review folder in the prompt behaves as one defining their defaults; a checklist function is resolved once before any session starts and a function that raises or returns a list with a repeated name fails the run naming the caller; and a module missing a required attribute is refused at load naming it. Out of scope: any real caller.
     def test_the_rendered_files_are_written_and_named_in_a_summary_whose_text_and_json_say_the_same(self):
         out = self.folder()
         summary = caller.write_rendered("demo", out, {"round-2.md": "a | b\n", "notes.txt": "n"}, [])

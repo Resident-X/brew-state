@@ -38,7 +38,7 @@ def failing_g2():
 
 class RerunTests(unittest.TestCase):
     def test_only_the_named_units_run_along_the_recorded_path_with_identical_bytes(self):
-        # SOL-HW-REVIEW-KIT.C7: given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, script=failing_g2())
         first = harness.fresh()
         first_root = harness.executor.calls[0]
@@ -53,7 +53,7 @@ class RerunTests(unittest.TestCase):
         self.assertEqual([n["id"] for n in again["nodes"] if n["group"] == "G1"], [n["id"] for n in first["nodes"] if n["group"] == "G1"])
 
     def test_rerun_forks_carry_the_same_bytes_as_the_first_run(self):
-        # SOL-HW-REVIEW-KIT.C7: a rerun rebuilds the recorded path with identical bytes
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, script=failing_g2())
         harness.fresh()
         first = {c.label: c.message for c in harness.executor.calls}
@@ -62,7 +62,7 @@ class RerunTests(unittest.TestCase):
         self.assertEqual(harness.executor.calls[1].message, first["G2.r1.a1"])
 
     def test_results_of_the_named_units_are_replaced_and_the_others_kept(self):
-        # SOL-HW-REVIEW-KIT.C7: the scheduler replaces their results
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, script=failing_g2())
         first = harness.fresh()
         self.assertTrue(first["units"]["u2"]["failed"])
@@ -80,7 +80,7 @@ class RerunTests(unittest.TestCase):
         self.assertEqual(on_disk, json.loads(json.dumps(again)))
 
     def test_every_replica_of_a_named_units_group_runs_again(self):
-        # SOL-HW-REVIEW-KIT.C7: the scheduler runs only those units
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, replicas=2)
         harness.fresh()
         harness.new_stub()
@@ -88,7 +88,7 @@ class RerunTests(unittest.TestCase):
         self.assertEqual([c.label for c in harness.executor.calls], ["root", "G3.r1.a1", "G3.r2.a1"])
 
     def test_record_says_which_units_were_run_again_when_and_whether_a_new_shared_context_was_started(self):
-        # SOL-HW-REVIEW-KIT.C7: records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self)
         first = harness.fresh()
         self.assertEqual(first["runs"], [{"kind": "fresh", "at": "1970-01-01T00:16:40Z", "units": ["u1", "u2", "u3", "u4"],
@@ -112,7 +112,7 @@ class RerunTests(unittest.TestCase):
         self.assertEqual(lapsed["shared_context"]["prefix_sha"], harness.formed.shared.prefix_sha)
 
     def test_a_rerun_that_fails_again_is_recorded_as_failed(self):
-        # SOL-HW-REVIEW-KIT.C7: the scheduler replaces their results
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, script=failing_g2())
         harness.fresh()
         harness.new_stub(failing_g2())
@@ -135,41 +135,41 @@ class RefusalTests(unittest.TestCase):
         return str(raised.exception)
 
     def test_a_name_that_is_not_a_unit_of_the_review_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: it refuses a name that is not a unit of the review
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         text = self.refused(["u2", "u3", "u9"], store.UnknownUnit)
         self.assertIn("'u9'", text)
         self.assertIn("['u1', 'u2', 'u3', 'u4']", text)
 
     def test_a_run_that_leaves_out_a_unit_whose_last_run_failed_is_refused_naming_it(self):
-        # SOL-HW-REVIEW-KIT.C7: it refuses a run that leaves out a unit whose last run failed, naming it
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         text = self.refused(["u1"], store.FailedUnitLeftOut)
         self.assertIn("unit u2 failed", text)
         self.assertIn("u3", text)
 
     def test_a_failed_unit_that_runs_with_its_group_is_not_left_out(self):
-        # SOL-HW-REVIEW-KIT.C7: it refuses a run that leaves out a unit whose last run failed
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         self.harness.again(["u2"])  # u3 is not named, but its group runs again and so does it
         self.assertEqual([c.label for c in self.harness.executor.calls], ["root", "G2.r1.a1"])
 
     def test_a_review_folder_whose_hash_differs_from_the_recorded_one_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: it refuses a review folder whose hash differs from the recorded one
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         fx.write(self.harness.review, "docs/guide.md", "changed\n")
         text = self.refused(["u2", "u3"], store.FolderChanged)
         self.assertIn(self.first["review_hash"][:12], text)
         self.assertIn("differs", text)
 
     def test_a_file_added_to_the_review_folder_changes_its_hash_too(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one is refused
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         fx.write(self.harness.review, "docs/extra.md", "new\n")
         self.refused(["u2", "u3"], store.FolderChanged)
 
     def test_an_empty_directory_added_to_the_review_folder_changes_its_hash_and_the_rerun_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one is refused
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         os.mkdir(os.path.join(self.harness.review, "docs", "empty"))
         self.refused(["u2", "u3"], store.FolderChanged)
 
     def test_a_file_replaced_by_a_link_to_the_same_bytes_changes_the_hash_and_the_rerun_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one is refused
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         path = os.path.join(self.harness.review, "docs", "guide.md")
         elsewhere = os.path.join(self.harness.base, "guide-copy.md")
         with open(path, "rb") as handle, open(elsewhere, "wb") as copy:
@@ -179,11 +179,11 @@ class RefusalTests(unittest.TestCase):
         self.refused(["u2", "u3"], store.FolderChanged)
 
     def test_no_names_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: given the names of units to run again
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         self.assertIn("no unit is named", self.refused([], store.NothingToRerun))
 
     def test_a_declaration_that_no_longer_gives_the_recorded_path_is_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: a rerun rebuilds the recorded path
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         raw = fx.declaration_dict()
         raw["schema"]["tables"][0]["verdicts"].append("n/a")
         other = fx.Harness(self, raw=raw, base=self.harness.base)
@@ -193,7 +193,7 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual(other.executor.calls, [])
 
     def test_a_missing_or_damaged_record_is_refused_naming_the_file(self):
-        # SOL-HW-REVIEW-KIT.C7: a rerun reads the recorded path
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         path = os.path.join(self.harness.out, store.RECORD_NAME)
         for content, why in (("{", "cannot be read"), ("[]", "is not an object"),
                              (json.dumps({"version": 1}), "lacks `review_hash`")):
@@ -213,7 +213,7 @@ class RefusalTests(unittest.TestCase):
 
 class FreshRunAndLockTests(unittest.TestCase):
     def test_a_fresh_run_refuses_an_output_folder_that_already_holds_a_record(self):
-        # SOL-HW-REVIEW-KIT.C7: a fresh run refuses an output folder that already holds a record
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self)
         harness.fresh()
         before = read(os.path.join(harness.out, store.RECORD_NAME))
@@ -227,7 +227,7 @@ class FreshRunAndLockTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(harness.out, store.LOCK_NAME)))
 
     def test_the_output_folder_holds_a_lock_while_a_run_is_in_it(self):
-        # SOL-HW-REVIEW-KIT.C7: the output folder holds a lock while a run is in it
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         seen = {}
 
         class Watching(ex.StubExecutor):
@@ -250,7 +250,7 @@ class FreshRunAndLockTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(harness.out, store.LOCK_NAME)))
 
     def test_a_second_run_in_a_locked_folder_is_refused_without_starting_a_session(self):
-        # SOL-HW-REVIEW-KIT.C7: the output folder holds a lock while a run is in it
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self)
         with store.RunLock(harness.out):
             with self.assertRaises(store.OutputInUse):
@@ -262,7 +262,7 @@ class FreshRunAndLockTests(unittest.TestCase):
             self.assertEqual(harness.executor.calls, [])
 
     def test_the_lock_is_released_when_a_run_fails(self):
-        # SOL-HW-REVIEW-KIT.C7: the output folder holds a lock while a run is in it
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         harness = fx.Harness(self, root=ex.Reply(exit_code=1, is_error=True, text="boom"))
         with self.assertRaises(scheduler.RootFailed):
             harness.fresh()
@@ -273,7 +273,7 @@ class FreshRunAndLockTests(unittest.TestCase):
         self.assertTrue(store.holds_record(harness.out))
 
     def test_the_plan_is_written_before_the_first_session_and_the_record_after_the_last(self):
-        # SOL-HW-REVIEW-KIT.C7: the output folder holds the plan record and the run record
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         order = []
 
         class Watching(ex.StubExecutor):
@@ -296,7 +296,7 @@ class StoreTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
 
     def test_atomic_write_leaves_the_old_file_and_no_partial_when_it_fails(self):
-        # SOL-HW-REVIEW-KIT.C7: the record is written whole or not at all
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         path = os.path.join(self.tmp.name, "sub", "record.json")
         store.atomic_write_json(path, {"a": 1})
         with self.assertRaises(TypeError):
@@ -309,7 +309,7 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(json.load(handle), {"é": "ü"})
 
     def test_folder_hash_follows_content_names_and_additions_only(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         folder = fx.review_folder(os.path.join(self.tmp.name, "r"))
         same = store.folder_hash(folder)
         self.assertEqual(store.folder_hash(folder), same)
@@ -322,7 +322,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(store.folder_hash(copy), same)
 
     def test_folder_hash_holds_directories_and_links_to_directories(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         folder = fx.review_folder(os.path.join(self.tmp.name, "r"))
         plain = store.folder_hash(folder)
         os.mkdir(os.path.join(folder, "empty"))
@@ -338,7 +338,7 @@ class StoreTests(unittest.TestCase):
         self.assertNotEqual(store.folder_hash(folder), linked)
 
     def test_a_stale_lock_is_refused_with_what_to_do(self):
-        # SOL-HW-REVIEW-KIT.C7: the output folder holds a lock while a run is in it
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         out = os.path.join(self.tmp.name, "out")
         os.makedirs(out)
         with open(os.path.join(out, store.LOCK_NAME), "w") as handle:
@@ -369,7 +369,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         return str(raised.exception)
 
     def test_a_file_added_under_a_listed_path_is_accepted_and_the_rerun_runs(self):
-        # SOL-HW-REVIEW-KIT.C7: a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         fx.write(self.harness.review, "round/notes/finding.txt", "added during the round\n")
         again = self.harness.again(["u2", "u3"])
         self.assertEqual([c.label for c in self.harness.executor.calls], ["root", "G2.r1.a1"])
@@ -377,7 +377,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         self.assertEqual(again["plan"]["added_during_round"], ["round/*"])
 
     def test_the_same_file_added_outside_the_listed_paths_is_refused_naming_it(self):
-        # SOL-HW-REVIEW-KIT.C7: a change to anything else in the review folder is still refused, naming the first differing path
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         fx.write(self.harness.review, "outside/finding.txt", "added outside\n")
         text = self.refused(store.FolderChanged)
         self.assertIn("'outside'", text)  # the new directory is the first path that differs
@@ -388,7 +388,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         self.assertIn("'late.txt'", self.refused(store.FolderChanged))
 
     def test_a_change_to_a_shared_context_artefact_or_a_deleted_file_is_refused_naming_it(self):
-        # SOL-HW-REVIEW-KIT.C7: a change to a shared-context artefact or a deleted file is refused, naming the first differing path
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         guide = os.path.join(self.harness.review, "docs", "guide.md")
         kept = read(guide)
         fx.write(self.harness.review, "docs/guide.md", "changed\n")
@@ -399,7 +399,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         self.assertIn("'extracts/facts.txt'", self.refused(store.FolderChanged))
 
     def test_a_link_replacing_a_file_and_a_changed_directory_entry_are_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: a symlink replacing a file and a changed directory entry are still refused
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         guide = os.path.join(self.harness.review, "docs", "guide.md")
         kept = read(guide)
         elsewhere = os.path.join(self.harness.base, "elsewhere.md")
@@ -415,7 +415,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         self.assertIn("'views/emptied'", self.refused(store.FolderChanged))
 
     def test_patterns_changed_between_run_and_rerun_are_refused(self):
-        # SOL-HW-REVIEW-KIT.C7: a rerun with different added-during-round patterns from the recorded ones is refused
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         for patterns in (["other/*"], ["round/*", "more/*"], []):
             with self.subTest(patterns=patterns):
                 raw = fx.declaration_dict(added_during_round=patterns)
@@ -426,7 +426,7 @@ class AddedDuringRoundTests(unittest.TestCase):
                 self.assertEqual(changed.executor.calls, [])
 
     def test_the_folder_hash_leaves_out_listed_paths_whatever_their_case(self):
-        # SOL-HW-REVIEW-KIT.C7: the patterns being matched with case folded, so the hash leaves out what the load-time check counts as covered
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         folder = self.harness.review
         listed = store.folder_hash(folder, ["ROUND/*"])
         fx.write(folder, "Round/A.txt", "one")
@@ -434,7 +434,7 @@ class AddedDuringRoundTests(unittest.TestCase):
         self.assertNotEqual(store.folder_hash(folder, []), listed)
 
     def test_the_folder_hash_is_unchanged_when_only_listed_paths_change(self):
-        # SOL-HW-REVIEW-KIT.C7: the hash leaves out the listed paths, and only them
+        # SOL-HW-REVIEW-KIT.C7: Given the names of units to run again, the scheduler runs only those along the recorded path with identical bytes, replaces their results and records which units were run again, when, and that a new shared context was started if the first one's cache had lapsed; it refuses a name that is not a unit of the review, a run that leaves out a unit whose last run failed, naming it, and a review folder whose hash differs from the recorded one, except for a change confined to paths the caller's declaration lists as added during the round, none of which may be an artefact of the shared context, the patterns being matched against the paths as they resolve on disk, with links followed and case folded, and not against the paths as declared. A fresh run refuses an output folder that already holds a record, and the output folder holds a lock while a run is in it. Out of scope: deciding which units to run again.
         folder = self.harness.review
         plain, listed = store.folder_hash(folder), store.folder_hash(folder, ["round/*"])
         fx.write(folder, "round/a/b.txt", "one")

@@ -52,7 +52,7 @@ class SameStartTests(unittest.TestCase):
                                           parent=root.session.id, fork=True, label="adjudication"))
         return stub, root, fork, repair, adjudication
 
-    # SOL-HW-REVIEW-KIT.C1: the root, a fork, a repair turn and an adjudication turn are each started with the same
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     # system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and
     # the resume and fork arguments
     def test_four_kinds_of_session_share_every_argument_but_resume_and_fork(self):
@@ -71,7 +71,7 @@ class SameStartTests(unittest.TestCase):
             self.assertEqual(flag_value(arguments, "--output-format"), "stream-json")
             self.assertIn("-p", arguments)
 
-    # SOL-HW-REVIEW-KIT.C1: differ only in the message and the resume and fork arguments
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_resume_and_fork_arguments_follow_the_kind_of_session(self):
         stub, root, fork, repair, adjudication = self.play()
         root_args, fork_args, repair_args, adjudication_args = stub.arguments
@@ -86,7 +86,7 @@ class SameStartTests(unittest.TestCase):
         self.assertNotEqual(root.session.id, fork.session.id)
         self.assertEqual(repair.session.id, fork.session.id)  # a repair turn is a turn of the unit's own session
 
-    # SOL-HW-REVIEW-KIT.C1: the message is the one thing that differs, and it is not an argument
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_the_message_is_on_standard_input_not_in_the_arguments(self):
         stub = self.play()[0]
         for call, arguments in zip(stub.calls, stub.arguments):
@@ -94,7 +94,7 @@ class SameStartTests(unittest.TestCase):
             self.assertFalse(any("hold this" in argument or "unit one" in argument for argument in arguments))
         self.assertEqual(len({call.message for call in stub.calls}), 4)
 
-    # SOL-HW-REVIEW-KIT.C1: the agent command line's arguments are built from the specification alone
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_arguments_are_a_function_of_the_specification_alone(self):
         self.assertEqual(sess.arguments(SPEC), sess.arguments(replace(SPEC)))
         self.assertEqual(sess.Call(SPEC, "one").arguments, sess.Call(SPEC, "another message").arguments)
@@ -102,7 +102,7 @@ class SameStartTests(unittest.TestCase):
                                ("append_system", "another"), ("json_schema", '{"type": "array"}')):
             self.assertNotEqual(sess.arguments(replace(SPEC, **{field: changed})), sess.arguments(SPEC), field)
 
-    # SOL-HW-REVIEW-KIT.C1: a flag the specification does not give is not passed, so no setup-only prompt exists
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_a_flag_without_a_value_is_left_out(self):
         bare = sess.SessionSpec(("Read",), "/work")
         arguments = sess.arguments(bare)
@@ -110,7 +110,7 @@ class SameStartTests(unittest.TestCase):
             self.assertNotIn(flag, arguments)
         self.assertEqual(flag_value(arguments, "--tools"), "Read")
 
-    # SOL-HW-REVIEW-KIT.C1: no MCP server and none of the instruction sources the command line can exclude
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_the_quiet_flags_are_always_passed(self):
         arguments = sess.arguments(SPEC, "parent", True)
         for flag in ("--strict-mcp-config", "--disable-slash-commands", "--exclude-dynamic-system-prompt-sections"):
@@ -118,7 +118,7 @@ class SameStartTests(unittest.TestCase):
         self.assertEqual(flag_value(arguments, "--setting-sources"), "")
         self.assertEqual(flag_value(arguments, "--permission-mode"), "dontAsk")
 
-    # SOL-HW-REVIEW-KIT.C1: a fork needs a parent
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_a_fork_with_no_parent_is_refused(self):
         with self.assertRaises(ValueError):
             sess.Call(SPEC, MESSAGE, fork=True)
@@ -135,7 +135,7 @@ class ChangedSpecTests(unittest.TestCase):
     CHANGES = {"tools": ("Read",), "cwd": "/elsewhere", "model": "claude-haiku-5-5", "system": "a setup-only rule",
                "append_system": "another", "json_schema": '{"type": "array"}'}
 
-    # SOL-HW-REVIEW-KIT.C1: a specification that changes after the first session of a review has started is refused naming the field
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_each_changed_field_is_refused_naming_it(self):
         self.assertEqual({field.name for field in fields(sess.SessionSpec)}, set(self.CHANGES))
         for field, changed in self.CHANGES.items():
@@ -148,14 +148,14 @@ class ChangedSpecTests(unittest.TestCase):
                 self.assertIn(field, str(caught.exception))
                 self.assertEqual(len(stub.calls), 1, "no session was started with the changed specification")
 
-    # SOL-HW-REVIEW-KIT.C1: the first session's specification is the review's; the same specification passes again
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_the_same_specification_is_accepted_again_and_the_first_is_not_refused(self):
         stub = ex.StubExecutor()
         stub.run(sess.Call(SPEC, MESSAGE, label="root"))
         stub.run(sess.Call(replace(SPEC), MESSAGE + " ", label="again"))
         self.assertEqual(len(stub.calls), 2)
 
-    # SOL-HW-REVIEW-KIT.C1: two executors of one review share the one specification when they share a guard
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_a_shared_guard_holds_the_specification_across_executors(self):
         guard = sess.SpecGuard()
         ex.StubExecutor(guard=guard).run(sess.Call(SPEC, MESSAGE, label="root"))
@@ -187,12 +187,12 @@ class StartReportTests(unittest.TestCase):
     def problems(self, report, spec=SPEC):
         return ex.start_problems(session_with(report), "unit-b", spec)
 
-    # SOL-HW-REVIEW-KIT.C1: over recorded start reports, a well-behaved session shows nothing
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_a_start_report_matching_the_specification_has_no_problem(self):
         self.assertEqual(self.problems(start()), [])
         self.assertEqual(self.problems(start(tools=["Read", "Glob"]), replace(SPEC, json_schema=None)), [])
 
-    # SOL-HW-REVIEW-KIT.C1: a session that reports other tools than the specification grants fails the run naming the session
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_other_tools_than_the_grant_are_named(self):
         for tools in (["Read", "Glob", "StructuredOutput", "Bash"], ["Read", "StructuredOutput"], ["Read", "Glob"]):
             with self.subTest(tools=tools):
@@ -203,7 +203,7 @@ class StartReportTests(unittest.TestCase):
         self.assertTrue(self.problems(start(tools=["Read", "Glob", "StructuredOutput"]), replace(SPEC, json_schema=None)),
                         "the schema's tool is granted only to a specification with a schema")
 
-    # SOL-HW-REVIEW-KIT.C1: another model fails the run naming the session
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_another_model_is_named(self):
         found = self.problems(start(model="claude-haiku-5-5"))
         self.assertEqual(len(found), 1)
@@ -211,14 +211,14 @@ class StartReportTests(unittest.TestCase):
         self.assertIn("claude-haiku-5-5", found[0])
         self.assertEqual(self.problems(start(model="anything"), replace(SPEC, model=None)), [])
 
-    # SOL-HW-REVIEW-KIT.C1: any MCP server fails the run naming the session
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_any_mcp_server_is_named(self):
         found = self.problems(start(mcp_servers=[{"name": "konnect", "status": "connected"}]))
         self.assertEqual(len(found), 1)
         self.assertIn("session unit-b", found[0])
         self.assertIn("MCP", found[0])
 
-    # SOL-HW-REVIEW-KIT.C1: an instruction source the command line was asked to exclude fails the run naming the session
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_an_excluded_instruction_source_is_named(self):
         cases = {"skills": ["repo-board-design"], "slash_commands": ["/init"],
                  "plugins": [{"name": "user-plugin", "path": "/home/someone/plugin"}]}
@@ -230,14 +230,14 @@ class StartReportTests(unittest.TestCase):
                 self.assertIn("asked to exclude", found[0])
         self.assertEqual(self.problems(start(plugins=[{"name": "a", "path": "builtin"}, {"name": "b", "path": "builtin"}])), [])
 
-    # SOL-HW-REVIEW-KIT.C1: another working directory fails the run naming the session
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_another_working_directory_is_named(self):
         found = self.problems(start(cwd="/somewhere/else"))
         self.assertEqual(len(found), 1)
         self.assertIn("session unit-b", found[0])
         self.assertIn("/somewhere/else", found[0])
 
-    # SOL-HW-REVIEW-KIT.C1: a field the command relies on that is absent or mistyped is a problem naming it, never a default
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_missing_and_mistyped_fields_are_named(self):
         report = start()
         for key in ("tools", "model", "cwd", "mcp_servers", "skills", "slash_commands", "plugins", "session_id"):
@@ -248,7 +248,7 @@ class StartReportTests(unittest.TestCase):
             self.assertTrue(any(key in why for why in mistyped), (key, mistyped))
         self.assertTrue(any("no start report" in why for why in ex.start_problems(session_with(None), "unit-b", SPEC)))
 
-    # SOL-HW-REVIEW-KIT.C1: the run fails, not just reports: the executor raises naming the session, after keeping the stream
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_the_executor_fails_the_run_naming_the_session_and_keeps_its_stream(self):
         import tempfile
         with tempfile.TemporaryDirectory() as out:
@@ -261,7 +261,7 @@ class StartReportTests(unittest.TestCase):
             self.assertIn("session unit-b", str(caught.exception))
             self.assertEqual(len([name for name in os.listdir(out) if name.endswith(".jsonl")]), 2)
 
-    # SOL-HW-REVIEW-KIT.C1: a result report missing its figures is named too, since cost and answer cannot be told
+    # SOL-HW-REVIEW-KIT.C1: Against the stub executor, the root, a fork, a repair turn and an adjudication turn of one review are each started with the same system prompt, appended system prompt, tool list, model and schema arguments, and differ only in the message and the resume and fork arguments; a specification that changes after the first session of a review has started is refused naming the field. The agent command line's arguments are built from the specification alone. Over recorded start reports, a session that reports other tools than the specification grants, another model, any MCP server, an instruction source the command line was asked to exclude or another working directory fails the run naming the session. Out of scope: the checks of a session's recorded stream, which the stream criterion covers.
     def test_a_result_report_without_figures_is_named(self):
         import json
         usage = {"input_tokens": 2, "cache_creation_input_tokens": 5, "cache_read_input_tokens": 0, "output_tokens": 3}

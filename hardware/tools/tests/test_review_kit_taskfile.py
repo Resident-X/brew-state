@@ -105,7 +105,7 @@ def section(text: str, heading: str) -> str:
 
 
 class TaskfileParse(unittest.TestCase):
-    # SOL-HW-REVIEW-KIT.C11: a test parses the task runner's file and finds each review task's description
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     def test_every_review_task_has_a_description_that_is_valid_yaml(self):
         found = descriptions(read(TASKFILE))
         reviews = sorted(name for name in found if name.startswith("hw:review-"))
@@ -119,7 +119,7 @@ class TaskfileParse(unittest.TestCase):
         for name in ("hw:test", "hw:test:round"):
             self.assertIn(name, found, "and the board tooling's test tasks are read the same way")
 
-    # SOL-HW-REVIEW-KIT.C11: a description holding a colon followed by a space once made the file invalid
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     def test_a_description_with_a_colon_and_a_space_or_a_comment_or_a_bad_start_is_found_invalid(self):
         good = "tasks:\n  hw:review-x:\n    desc: Run a review on demand, in neither gate\n    cmds:\n      - echo\n"
         self.assertEqual(descriptions(good), {"hw:review-x": "Run a review on demand, in neither gate"})
@@ -172,7 +172,7 @@ class CommandClauses(unittest.TestCase):
             with self.subTest(where=where, clause=meaning):
                 self.assertIn(needle, flat, f"{where} does not say {meaning}")
 
-    # SOL-HW-REVIEW-KIT.C11: the task runner's description of the command says what it is, what it needs, that it is on demand,
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     # the environment variable, what the report records and what a start report cannot show or exclude
     def test_the_task_runners_description_of_the_command_holds_each_clause(self):
         desc = descriptions(read(TASKFILE))["hw:review-run"]
@@ -192,7 +192,7 @@ class CommandClauses(unittest.TestCase):
                                                                   ex.AGENT_ENV)])
         self.assertIn("whenever the installed agent command line's version changes", desc)
 
-    # SOL-HW-REVIEW-KIT.C11: the hardware notes' section on the command holds the same clauses
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     def test_the_hardware_notes_section_holds_each_clause(self):
         text = section(read(README), "## The review kit command")
         self.assertClauses(text, "the hardware notes' section on the review kit command",
@@ -203,7 +203,7 @@ class CommandClauses(unittest.TestCase):
                        "A lock left by a killed run", "no longer exists"):
             self.assertIn(needle, " ".join(text.split()))
 
-    # SOL-HW-REVIEW-KIT.C11: the hardware notes' section states where the deny is enforced, what a session can read by path and what to do after a failed record write
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     def test_the_hardware_notes_state_the_deny_scope_the_read_by_path_limit_and_the_failed_record_write(self):
         text = " ".join(section(read(README), "## The review kit command").split())
         for needle in ("it is enforced when artefacts are admitted", "refuses the run before any session starts",
@@ -212,7 +212,7 @@ class CommandClauses(unittest.TestCase):
             self.assertIn(needle, text)
         self.assertNotIn("no session may read", text)
 
-    # SOL-HW-REVIEW-KIT.C11: the descriptions of the board tooling's tests and the list of tested tools name the kit's tests
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     def test_the_tests_descriptions_and_the_notes_list_name_the_kits_tests(self):
         found = descriptions(read(TASKFILE))
         for name in ("hw:test", "hw:test:round"):
@@ -259,7 +259,7 @@ def refusal_literals(source: str):
 
 
 class RefusalNotes(unittest.TestCase):
-    # SOL-HW-REVIEW-KIT.C11: a session holding only the hardware notes' section and the command's refusal lines can state the
+    # SOL-HW-REVIEW-KIT.C11: The task runner's description of the command and the hardware notes' section on it say that it runs a declared review as forks of one shared context, that it is on demand and in neither the build round nor the nightly, that it needs the agent command line on the path and logged in, that the command line's name is read from one environment variable, what the report records, what a start report cannot show or exclude, and that the model flag takes a full model id; the descriptions of the board tooling's tests and the list of tested tools name the kit's tests. A test parses the task runner's file and finds each review task's description. A test reads each place for these clauses, and a session holding only the hardware notes' section and the command's refusal lines can state the command's inputs, its outputs and the cause of each refusal. Out of scope: the earlier driver's removal, which the layout solution's last criterion makes when the last caller has moved, and the callers.
     # command's inputs, its outputs and the cause of each refusal: the structural half
     def test_every_cause_and_its_action_is_in_the_notes_section_in_one_row(self):
         text = section(read(README), "## The review kit command")
