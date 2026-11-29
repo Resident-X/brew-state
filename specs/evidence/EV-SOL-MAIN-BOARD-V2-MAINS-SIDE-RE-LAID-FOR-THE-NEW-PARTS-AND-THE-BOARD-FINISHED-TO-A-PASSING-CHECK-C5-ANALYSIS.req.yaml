@@ -1,0 +1,17 @@
+id: EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C5-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C5
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T06:40:00Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb read with a scratchpad script using shapely 2.2.0 (uncommitted)
+  artifact_version: 6d5211808173447ac944bb02767156566661257b
+text: |
+  Analysis computed from the committed board file main-board.kicad_pcb (sha256 959331230f2a7504bd6f9001318f26b300f791697b09656afd8699d1193b6d7d), with shapely 2.2.0 in the silkscreen environment, by a throwaway script in the session scratchpad, not committed. Method: every segment and arc whose layer is In3.Cu was listed with its net, and set against the 41 nets of the Mains class (read from the board's class listing printed by locked_copper.py confirm earlier in the same session: HOTVALVE, ZC_LED_A, LINE, LINE1, NEUTRAL, the supply-measurement AMC_ and VMEAS_ nets and the rest). Result: In3.Cu carries 5 HOTVALVE segments and 3 ZC_LED_A segments of the Mains class, 0 arcs, and no other Mains-class net; no zone has a filled polygon on In3.Cu. The HOTVALVE segments, each buffered by half its width with round ends, form 13.243 mm2 of copper on In3.Cu; its intersection with the filled polygon of the NEUTRAL pour on In2.Cu (one polygon, 1250.399 mm2) is 4.029 mm2, which is not above the 5 mm2 allowance (5 - 4.029 = 0.971 mm2 to spare). For reference the ZC_LED_A copper is 14.178 mm2 with 13.142 mm2 over that pour; the criterion sets no bound on it. What this does not claim: the recorded 3.952 mm2 figure of the earlier text is not reproduced (this method gives 4.029 mm2, 0.077 mm2 more, the difference not traced), the neutral copper counted is the NEUTRAL pour only and no neutral track on In2.Cu, and the crossing of another In2.Cu mains net that the earlier text stated is not measured here.
+links:
+  - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C5
+    type: satisfies

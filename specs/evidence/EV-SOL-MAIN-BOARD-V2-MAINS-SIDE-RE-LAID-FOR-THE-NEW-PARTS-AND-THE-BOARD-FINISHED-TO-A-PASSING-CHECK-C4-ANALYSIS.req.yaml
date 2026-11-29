@@ -1,0 +1,17 @@
+id: EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C4-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C4
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T06:40:00Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml lines 328-341; pre-order check log of hw:verify (uncommitted, session scratchpad)
+  artifact_version: 6d5211808173447ac944bb02767156566661257b
+text: |
+  Analysis of the same pre-order check output and the signed separation basis, as in the evidence for C3 (same log, same pins). Readings: (1) hardware/sunbeam-em7000/separation-basis.yaml lines 339 to 341 list held_at_reinforced as the pairs /LINE with /LINE1 and /Mains entry and load feed/LINE_IN with /LINE1, and its comment at lines 328 to 331 states these pairs, across the open contact of the interlock relay, are held at the mains_to_low_voltage figures of 3.0 mm and 10.0 mm with no credit for the relay's own contact gap. (2) The check's log prints 'FIGURE | ... | MAINS-5 barrier copper | BARRIER_COPPER_MM2 | 0 mm2 of copper at most between the pad rows of a part that bridges the barrier' and the main board's DESIGN line is PASS with 0 VIOLATION lines. (3) Of the main board's 71 ACCEPTED spacing_exception lines, the 4 whose pair text names /LINE are R101 pad 1 against R101 pad 2 (DISCH_A), R103 pad 1 against R103 pad 2 (DISCH_B), and two net-pair entries of DISCH_A and DISCH_B against LINE and NEUTRAL, and ZC_N1 against LINE, NEUTRAL and ZC_LED_A: none names K201 or LINE1, so no accepted exception covers the LINE or LINE_IN against LINE1 pair. What this does not claim: the log prints no line per part when a part passes, so it does not show K201 by name; no distance from K201's LINE pad to the LINE1 copper was measured and the earlier figures of 3.02 mm straight and 10.79 mm by path are not repeated; the barrier copper figure is the rule's limit as the check prints it, not a per-layer measurement of the strip under K201.
+links:
+  - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C4
+    type: satisfies
