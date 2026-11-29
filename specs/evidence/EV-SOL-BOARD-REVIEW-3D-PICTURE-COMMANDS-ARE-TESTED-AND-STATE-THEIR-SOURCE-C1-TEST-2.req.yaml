@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE-C1-TEST-2
+type: evidence
+title: test evidence for SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1 (addendum)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T12:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'Addendum to EV-SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE-C1-TEST, at a79790a0d042a4b671aa1bb7c1029c8738cfc84b. The Simplifier tests make their tool environment from PyPI; setUpClass now catches a failed environment or pip install and stops with a ''CANNOT RUN | ...'' line naming the need (a Python with venv, network access to PyPI, numpy 2.5.4, trimesh 5.2.1, fast-simplification 0.2.0 and pillow 13.0.0), raising board_check.CannotRun, as the other external-dependency tests do. Shown by running the class with rb.tool_python made to fail: the line was written and the class stopped in setUpClass with no traceback of pip. tests.test_board_models_3d, tests.test_trace_comments and tests.test_method_names_tracked_tools pass (55 tests) with the environment buildable. hardware/README.md states the prerequisite beside GERBONARA_PYTHON and SILKSCREEN_PYTHON. Taskfile.yml was deliberately left unedited, so no task description or task names this environment: editing it switches the emulation tier on. Not covered: the hosted nightly, and a real offline host (the failure was simulated).'
+  artifact_version: a79790a0d042a4b671aa1bb7c1029c8738cfc84b
+links:
+  - target: SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1
+    type: satisfies

@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE-C1-TEST
+type: evidence
+title: test evidence for SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T12:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At ae8e3c7a76172f21e544b3e34c82ee506461d034, from hardware/tools: python3 -m unittest tests.test_board_models_3d (39 tests, of which the new Simplifier class runs 6 in about 10 s) and tests.test_trace_comments and tests.test_method_names_tracked_tools, all pass; trace_comments.py check on test_board_models_3d.py prints RESULT | PASS. Each of the six modules (fetch_3d_models, render_board_3d, render_fallback_models, board_models_3d, board_collisions_3d, glb_simplify) is imported by the module''s tests and has a function run by one. glb_simplify.py, which needs numpy, trimesh, fast-simplification and pillow, is run in the virtual environment render_board_3d.tool_python builds from PyPI in a temporary folder: its main over a synthetic GLB (the mask drawn opaque with the board body folded in, one mesh per colour, every triangle kept, positions within two 16-bit steps of the source, the three preview pictures written), --keep-translucent, decimation with and without a floor, weld and chunking past 65535 vertices, and the environment marker. Two mutants (the mask not made opaque; decimation disabled) each made three of the six tests fail. The criterion-verifying tests carry the trace comments of this item (12) and of SOL-BOARD-REVIEW-RENDER-VIEWS.C1 (2, the part drawn without its model). Not covered: the first run needs network access to PyPI to make the environment, and a host without it fails these tests; the hosted nightly was not run.'
+  artifact_version: ae8e3c7a76172f21e544b3e34c82ee506461d034
+links:
+  - target: SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1
+    type: satisfies

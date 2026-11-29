@@ -120,7 +120,7 @@ class Tree(unittest.TestCase):
 class TheManufacturerLimitsRecordIsRead(Tree):
     def test_a_complete_synthetic_record_is_accepted_for_a_design_not_for_manufacture_and_its_processes_returned(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: A manufacturer limits record, found by the nearest-folder rule and marked synthetic in a proof design, states the date read, its source, a max_age_days and per process the limits (minimum track width, clearance, drill, annular ring, hole-to-hole and every other board-setup or rule key it bounds) each with the citation of the published entry it was read from. The design's process is its copper layer count, derived from its own layer stack, and its finished outer copper weight, declared in the board rules record's fabrication mapping because no layout file carries it. The rule fails a board whose board-setup minimums, each net class's clearance and track width, or any minimum a custom rule sets, is looser than its process's limit; a board whose process the record does not list; a board-setup minimum the record bounds that the project file does not state; a design that declares no outer copper weight; a design with no usable record; and a synthetic record applied to an orderable board. A record older than its own max_age_days is not failed for its age. A test holds each recorded figure of a record not marked synthetic to the matching entry of the dated prose manufacturer record it cites (SOL-HW-MANUFACTURER-BOUNDS-DATED.C1), each citation naming the entry's section, limit and condition, so the record cannot drift from its source. Out of scope: choosing the real manufacturer figures and the copper weight for a real board, and any minimum the record does not state.
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: This leaf extends the check's record reader to accept the manufacturer limits record
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: The board-minimums rule and the lifecycle rule are added to the existing pre-order check as further rules, run by the same one task-runner command, each reading only the design's files and the records the design is held to. This leaf extends the check's record reader to accept the manufacturer limits record, the board rules record's fabrication mapping and the required lifecycle mapping on every catalogue entry, and the reader still fails a key the decisions do not define. Out of scope: a second tool, a parallel reader, any read of firmware source, and applying the rules to a real board's own records, which is that board's design task.
         limits, problems = self.load(COMPLETE)
         self.assertEqual(problems, [])
         self.assertEqual(sorted(limits.processes), [(2, 1.0), (4, 1.0)])
@@ -130,7 +130,7 @@ class TheManufacturerLimitsRecordIsRead(Tree):
 
     def test_a_design_whose_folders_hold_no_record_fails_naming_where_one_belongs(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: A manufacturer limits record, found by the nearest-folder rule and marked synthetic in a proof design, states the date read, its source, a max_age_days and per process the limits (minimum track width, clearance, drill, annular ring, hole-to-hole and every other board-setup or rule key it bounds) each with the citation of the published entry it was read from. The design's process is its copper layer count, derived from its own layer stack, and its finished outer copper weight, declared in the board rules record's fabrication mapping because no layout file carries it. The rule fails a board whose board-setup minimums, each net class's clearance and track width, or any minimum a custom rule sets, is looser than its process's limit; a board whose process the record does not list; a board-setup minimum the record bounds that the project file does not state; a design that declares no outer copper weight; a design with no usable record; and a synthetic record applied to an orderable board. A record older than its own max_age_days is not failed for its age. A test holds each recorded figure of a record not marked synthetic to the matching entry of the dated prose manufacturer record it cites (SOL-HW-MANUFACTURER-BOUNDS-DATED.C1), each citation naming the entry's section, limit and condition, so the record cannot drift from its source. Out of scope: choosing the real manufacturer figures and the copper weight for a real board, and any minimum the record does not state.
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: A failure of any rule in this leaf is reported with the rule's name, the design, and the offending item
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: A failure of any rule in this leaf is reported with the rule's name, the design, and the offending item (net, pin, part reference, record key or figure) in terms a builder can act on, in the same report as the existing checks. Out of scope: the wording of passing output and the report of rules outside this leaf.
         limits, problems = self.load(None)
         self.assertIsNone(limits)
         self.assertEqual([(v.design, v.rule, v.location) for v in problems],
@@ -258,7 +258,7 @@ class TheManufacturerLimitsRecordIsRead(Tree):
                          "limits.min_track_width.citation", "not a mapping of the keys section, limit, condition")
 
     def test_a_key_the_decisions_do_not_define_fails_at_every_depth_naming_it(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: the reader still fails a key the decisions do not define
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: The board-minimums rule and the lifecycle rule are added to the existing pre-order check as further rules, run by the same one task-runner command, each reading only the design's files and the records the design is held to. This leaf extends the check's record reader to accept the manufacturer limits record, the board rules record's fabrication mapping and the required lifecycle mapping on every catalogue entry, and the reader still fails a key the decisions do not define. Out of scope: a second tool, a parallel reader, any read of firmware source, and applying the rules to a real board's own records, which is that board's design task.
         cases = [
             (dict(COMPLETE, max_age=30), "manufacturer-limits.yaml max_age", "holds the key 'max_age'"),
             (with_process(outer_copper_ounces=1), "processes[0].outer_copper_ounces", "holds the key 'outer_copper_ounces'"),
@@ -270,7 +270,7 @@ class TheManufacturerLimitsRecordIsRead(Tree):
                 self.assertFails(record, where, words)
 
     def test_a_key_given_twice_or_a_merge_key_fails_because_the_shared_reader_refuses_both(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: The rules extend the existing pre-order check and its record reader
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C3: The board-minimums rule and the lifecycle rule are added to the existing pre-order check as further rules, run by the same one task-runner command, each reading only the design's files and the records the design is held to. This leaf extends the check's record reader to accept the manufacturer limits record, the board rules record's fabrication mapping and the required lifecycle mapping on every catalogue entry, and the reader still fails a key the decisions do not define. Out of scope: a second tool, a parallel reader, any read of firmware source, and applying the rules to a real board's own records, which is that board's design task.
         self.assertIn("more than once", self.problems("read_on: 2026-10-01\nread_on: 2026-10-02\n")[0].message)
         self.assertIn("merge key", self.problems("base: &b {x: 1}\nsource: a\n<<: *b\n")[0].message)
         problems = self.problems("- not a mapping\n")
@@ -429,7 +429,7 @@ class TheBoardIsHeldToTheLimitsOfItsProcess(unittest.TestCase):
 
     def test_a_board_setup_minimum_looser_than_its_limit_fails_naming_the_key_the_figure_and_the_limit_cited(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: A manufacturer limits record, found by the nearest-folder rule and marked synthetic in a proof design, states the date read, its source, a max_age_days and per process the limits (minimum track width, clearance, drill, annular ring, hole-to-hole and every other board-setup or rule key it bounds) each with the citation of the published entry it was read from. The design's process is its copper layer count, derived from its own layer stack, and its finished outer copper weight, declared in the board rules record's fabrication mapping because no layout file carries it. The rule fails a board whose board-setup minimums, each net class's clearance and track width, or any minimum a custom rule sets, is looser than its process's limit; a board whose process the record does not list; a board-setup minimum the record bounds that the project file does not state; a design that declares no outer copper weight; a design with no usable record; and a synthetic record applied to an orderable board. A record older than its own max_age_days is not failed for its age. A test holds each recorded figure of a record not marked synthetic to the matching entry of the dated prose manufacturer record it cites (SOL-HW-MANUFACTURER-BOUNDS-DATED.C1), each citation naming the entry's section, limit and condition, so the record cannot drift from its source. Out of scope: choosing the real manufacturer figures and the copper weight for a real board, and any minimum the record does not state.
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: Every failure names the rule, the design, and the offending item (record key or figure)
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: A failure of any rule in this leaf is reported with the rule's name, the design, and the offending item (net, pin, part reference, record key or figure) in terms a builder can act on, in the same report as the existing checks. Out of scope: the wording of passing output and the report of rules outside this leaf.
         found = minimums(project_of({"min_track_width": 0.05, "min_clearance": 0.1, "min_through_hole_diameter": 0.2}))
         self.assertEqual(len(found), 1, found)
         self.assertEqual((found[0].design, found[0].rule),
@@ -571,7 +571,7 @@ class TheBoardIsHeldToTheLimitsOfItsProcess(unittest.TestCase):
         self.assertEqual(len(minimums(self.everything_project(), rules_of(both), self.everything_limits())), 1)
 
     def test_every_loose_rule_is_reported_each_at_its_own_line_and_a_design_with_no_rules_file_is_not_failed(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: Every failure names the rule, the design, and the offending item
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: A failure of any rule in this leaf is reported with the rule's name, the design, and the offending item (net, pin, part reference, record key or figure) in terms a builder can act on, in the same report as the existing checks. Out of scope: the wording of passing output and the report of rules outside this leaf.
         text = ('(rule "first"\n\t(constraint clearance (min 0.1mm)))\n(rule "ok"\n\t(constraint clearance (min 0.3mm)))\n'
                 '(rule "second"\n\t(constraint edge_clearance (min 0.1mm)))\n')
         found = minimums(self.everything_project(), rules_of(text), self.everything_limits())
@@ -626,6 +626,8 @@ PROSE = """\
 | Limit | Value | Condition | Grade | Source | Read |
 |---|---|---|---|---|---|
 | Minimum via hole / via diameter | 0.15 mm / 0.25 mm | 2-layer and multilayer boards | published | https://example.invalid/b | 2026-10-13 |
+| PTH annular ring | 0.25 mm recommended, 0.18 mm absolute minimum | 2-layer boards, 1 oz | published | https://example.invalid/b | 2026-10-13 |
+| Plated hole to track | 0.28 mm minimum | Any board | published | https://example.invalid/b | 2026-10-13 |
 
 ## Assembly limits
 
@@ -672,7 +674,7 @@ def below(project, limits):
 
 class ABoardSetupMinimumBelowTheRecommendedFigureFails(unittest.TestCase):
     def test_a_minimum_below_its_recommended_figure_with_no_entry_fails_naming_the_setting_and_both_figures(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: The pre-order check fails a Board Setup minimum below the maker's recommended figure unless the record states what forces it
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         found = below(rules_project(annular=0.2), recommended_limits())
         self.assertEqual(len(found), 1, found)
         self.assertEqual(found[0].location, "hw/machine/board/board.kicad_pro board.design_settings.rules.min_via_annular_width")
@@ -683,29 +685,29 @@ class ABoardSetupMinimumBelowTheRecommendedFigureFails(unittest.TestCase):
                          "a figure above the stated minimum is not looser than it")
 
     def test_a_minimum_at_or_above_its_recommended_figure_passes_and_float_rounding_below_it_is_not_below(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: below the maker's recommended figure fails
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         for annular in (0.25, 0.3, 0.25 - 1e-12):
             with self.subTest(annular=annular):
                 self.assertEqual(minimums(rules_project(annular=annular), limits=recommended_limits()), [])
 
     def test_every_setting_below_its_figure_is_reported_each_at_its_own_key(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: for each limit the record gives a recommended figure for
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         found = below(rules_project(annular=0.2, clearance=0.28), recommended_limits())
         self.assertEqual(sorted(v.location.rsplit(".", 1)[1] for v in found), ["min_hole_clearance", "min_via_annular_width"])
 
     def test_a_limit_the_record_gives_no_recommended_figure_for_is_held_to_its_stated_limit_alone(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: for each limit the record gives a recommended figure for
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits = recommended_limits(recommended={"min_hole_clearance": 0.35})
         self.assertEqual(minimums(rules_project(annular=0.18), limits=limits), [])
         self.assertEqual(len(below(rules_project(annular=0.18, clearance=0.3), limits)), 1)
 
     def test_an_entry_stating_the_figure_its_cause_and_its_item_lets_a_setting_at_that_figure_pass(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: unless the record's below_recommended list has an entry for that setting stating figure_mm, forced_by and item
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits = recommended_limits(accepted={"min_via_annular_width": (0.2, CAUSE["forced_by"], CAUSE["item"])})
         self.assertEqual(minimums(rules_project(annular=0.2), limits=limits), [])
 
     def test_an_entry_does_not_excuse_a_setting_smaller_than_the_figure_it_states_or_a_different_setting(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: an entry for that setting
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits = recommended_limits(accepted={"min_via_annular_width": (0.2, CAUSE["forced_by"], CAUSE["item"])})
         smaller = below(rules_project(annular=0.19), limits)
         self.assertEqual(len(smaller), 1, smaller)
@@ -714,7 +716,7 @@ class ABoardSetupMinimumBelowTheRecommendedFigureFails(unittest.TestCase):
         self.assertEqual([v.location.rsplit(".", 1)[1] for v in other], ["min_hole_clearance"])
 
     def test_an_entry_that_names_no_cause_fails_saying_so_whichever_of_cause_or_item_is_empty(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: forced_by (non-empty text) and item
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         for forced_by, item, lacking in (("", "BOARD-1", "forced_by"), ("the pads", "", "item")):
             with self.subTest(lacking=lacking):
                 limits = recommended_limits(accepted={"min_via_annular_width": (0.2, forced_by, item)})
@@ -724,7 +726,7 @@ class ABoardSetupMinimumBelowTheRecommendedFigureFails(unittest.TestCase):
                 self.assertIn(f"its {lacking} is empty", found[0].message)
 
     def test_a_process_the_record_gives_no_recommended_figure_for_at_all_is_not_judged_by_the_new_rule(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A record with no recommended_mm for a minimum holds it to the stated minimum as before
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits = board_check.Limits(*limits_of(**STANDARD))
         self.assertEqual(minimums(limits=limits), [])
 
@@ -744,7 +746,7 @@ def entry(**edits) -> dict:
 
 class TheRecommendedFigureAndTheEntriesBelowItAreRead(Tree):
     def test_a_recommended_figure_and_an_entry_below_it_are_read_into_the_limits(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: The record keys are recommended_mm per limit and a below_recommended list
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits, problems = self.load(recommending(below_recommended=[entry()]))
         self.assertEqual(problems, [])
         self.assertEqual(limits.recommended[PROCESS_KEY], {"min_via_annular_width": 0.25})
@@ -753,7 +755,7 @@ class TheRecommendedFigureAndTheEntriesBelowItAreRead(Tree):
                          "the stated limit is unchanged by the recommended figure")
 
     def test_an_entry_with_a_blank_cause_is_read_so_the_rule_can_fail_it_and_the_record_is_not_refused(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: an entry that names no cause fails under the same rule
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         limits, problems = self.load(recommending(below_recommended=[entry(forced_by="  ", item=3)]))
         self.assertEqual(problems, [])
         self.assertEqual(limits.accepted[PROCESS_KEY]["min_via_annular_width"], (0.2, "", ""))
@@ -763,7 +765,7 @@ class TheRecommendedFigureAndTheEntriesBelowItAreRead(Tree):
         self.assertEqual(limits.accepted[PROCESS_KEY]["min_via_annular_width"], (0.2, CAUSE["forced_by"], ""))
 
     def test_a_malformed_recommended_figure_or_entry_fails_the_record_naming_the_key(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: The record keys are recommended_mm per limit and a below_recommended list
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C3: A design whose Board Setup minimum is below the recommended_mm the manufacturer limits record gives fails, naming the setting and both figures, and a design whose record carries a below_recommended entry stating the figure, what forces it and the item it rests on passes; an entry that names no cause fails. Tests cover each case with synthetic designs and records, and the proof design's copy carries a seeded fault for the failure and one for the entry with no cause. Out of scope - limits the record gives no recommended figure for.
         cases = (
             ("limits.min_via_annular_width.recommended_mm", "is 'big'", recommending(limits={"min_via_annular_width": dict(figure(0.18), recommended_mm="big")})),
             ("limits.min_via_annular_width.recommended_mm", "below the stated minimum", recommending(limits={"min_via_annular_width": dict(figure(0.18), recommended_mm=0.1)})),
@@ -779,9 +781,27 @@ class TheRecommendedFigureAndTheEntriesBelowItAreRead(Tree):
                 self.assertFails(record, where, words)
 
 
+def process_of(record: dict, layers: int, weight: float, project: str) -> dict:
+    """The process of a limits record that a board of `layers` copper layers and a finished outer copper weight of `weight` is
+    ordered to, as the check selects it: both together. A record listing none or more than one fails with a message naming the project."""
+    held = [p for p in record["processes"] if p["copper_layers"] == layers and float(p["outer_copper_oz"]) == float(weight)]
+    if len(held) != 1:
+        raise AssertionError(f"{project}: the limits record lists {len(held)} processes of {layers} copper layers at {weight:g} oz, "
+                             "where the check selects exactly one")
+    return held[0]
+
+
+def board_setup_minimum(rules: dict, name: str, project: str) -> float:
+    """The Board Setup minimum `name` the project file states; one it does not state fails with a message naming the project and the setting."""
+    if name not in rules:
+        raise AssertionError(f"{project}: the project file's board setup states no {name}")
+    return rules[name]
+
+
 class EveryTrackedDesignPassesTheRecommendedFigureRule(unittest.TestCase):
     def test_every_tracked_record_that_states_a_recommended_figure_has_an_entry_for_each_board_setting_below_it(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C4: Every tracked design passes the recommended-figure rule
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C4: The main board's and the heater wall board's manufacturer limits records carry recommended_mm for each limit that has one and a below_recommended entry for each minimum their design settings hold below it, each naming its cause, so that no tracked design fails the rule, and hardware/README.md states the new keys and the check's line. Out of scope - the board designs themselves.
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2: The test that walks the tracked designs picks each design's process by its copper layer count and its declared outer copper weight together, as the check does, and reads each Board Setup minimum so that a project file lacking one fails the test with a message naming the project and the setting instead of raising a key error. A test over a synthetic project lacking a minimum and one over a record with two weights for the same layer count shows both. Out of scope: the check's own reading of those keys, which the recommended-figure criteria already hold.
         yaml = board_check.require_yaml()
         tracked = board_check.tracked_files("git", REPO)
         records = [path for path in tracked if os.path.basename(path) == board_check.MANUFACTURER_LIMITS_NAME]
@@ -798,26 +818,76 @@ class EveryTrackedDesignPassesTheRecommendedFigureRule(unittest.TestCase):
                     rules = json.load(handle)["board"]["design_settings"]["rules"]
                 with open(os.path.join(REPO, project.replace(".kicad_pro", ".kicad_pcb")), encoding="utf-8") as handle:
                     layers = len(board_check.copper_layers(sexpr.parse_one(handle.read())))
-                process = next(p for p in data["processes"] if p["copper_layers"] == layers)
+                board_rules = board_check.find_record(REPO, folder, set(tracked), board_check.BOARD_RULES_NAME)
+                self.assertIsNotNone(board_rules, f"{project}: no {board_check.BOARD_RULES_NAME} at or above its folder")
+                with open(os.path.join(REPO, board_rules), encoding="utf-8") as handle:
+                    weight = yaml.safe_load(handle)["fabrication"]["outer_copper_oz"]
+                process = process_of(data, layers, weight, project)
                 accepted = {e["setting"]: e for e in process.get("below_recommended", [])}
                 for name, held in process["limits"].items():
-                    if "recommended_mm" in held and rules[name] < held["recommended_mm"] - 1e-9:
+                    if "recommended_mm" not in held:
+                        continue
+                    minimum = board_setup_minimum(rules, name, project)
+                    if minimum < held["recommended_mm"] - 1e-9:
                         with self.subTest(project=project, setting=name):
                             self.assertIn(name, accepted)
-                            self.assertLessEqual(accepted[name]["figure_mm"], rules[name] + 1e-9)
+                            self.assertLessEqual(accepted[name]["figure_mm"], minimum + 1e-9)
                         checked += 1
         self.assertGreater(checked, 0, "a tracked board takes a minimum below its recommended figure, so an entry is exercised")
 
 
+class TheTrackedDesignTestSelectsItsProcessAndReadsItsMinimumsWithAMessage(unittest.TestCase):
+    PROJECT = "hw/synthetic/board.kicad_pro"
+
+    def record(self) -> dict:
+        return {"processes": [{"copper_layers": 2, "outer_copper_oz": 1, "limits": {"min_track_width": {"mm": 0.1}}},
+                              {"copper_layers": 2, "outer_copper_oz": 2, "limits": {"min_track_width": {"mm": 0.16}}},
+                              {"copper_layers": 4, "outer_copper_oz": 1, "limits": {"min_track_width": {"mm": 0.09}}}]}
+
+    def test_a_record_with_two_weights_for_one_layer_count_gives_the_process_of_the_declared_weight(self):
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2: The test that walks the tracked designs picks each design's process by its copper layer count and its declared outer copper weight together, as the check does, and reads each Board Setup minimum so that a project file lacking one fails the test with a message naming the project and the setting instead of raising a key error. A test over a synthetic project lacking a minimum and one over a record with two weights for the same layer count shows both. Out of scope: the check's own reading of those keys, which the recommended-figure criteria already hold.
+        record = self.record()
+        self.assertEqual(process_of(record, 2, 1, self.PROJECT)["limits"]["min_track_width"]["mm"], 0.1)
+        self.assertEqual(process_of(record, 2, 2.0, self.PROJECT)["limits"]["min_track_width"]["mm"], 0.16)
+        self.assertEqual(process_of(record, 4, 1, self.PROJECT)["limits"]["min_track_width"]["mm"], 0.09)
+
+    def test_a_layer_count_and_weight_the_record_does_not_list_fails_naming_the_project_and_not_with_a_key_error(self):
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2: The test that walks the tracked designs picks each design's process by its copper layer count and its declared outer copper weight together, as the check does, and reads each Board Setup minimum so that a project file lacking one fails the test with a message naming the project and the setting instead of raising a key error. A test over a synthetic project lacking a minimum and one over a record with two weights for the same layer count shows both. Out of scope: the check's own reading of those keys, which the recommended-figure criteria already hold.
+        for layers, weight in ((4, 2), (6, 1)):
+            with self.subTest(layers=layers, weight=weight):
+                with self.assertRaises(AssertionError) as raised:
+                    process_of(self.record(), layers, weight, self.PROJECT)
+                self.assertIn(self.PROJECT, str(raised.exception))
+                self.assertIn(f"{layers} copper layers at {weight:g} oz", str(raised.exception))
+
+    def test_a_process_listed_twice_fails_since_the_check_selects_exactly_one(self):
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2: The test that walks the tracked designs picks each design's process by its copper layer count and its declared outer copper weight together, as the check does, and reads each Board Setup minimum so that a project file lacking one fails the test with a message naming the project and the setting instead of raising a key error. A test over a synthetic project lacking a minimum and one over a record with two weights for the same layer count shows both. Out of scope: the check's own reading of those keys, which the recommended-figure criteria already hold.
+        record = self.record()
+        record["processes"].append(dict(record["processes"][0]))
+        with self.assertRaises(AssertionError) as raised:
+            process_of(record, 2, 1, self.PROJECT)
+        self.assertIn("lists 2 processes", str(raised.exception))
+
+    def test_a_project_file_lacking_a_minimum_fails_naming_the_project_and_the_setting_not_with_a_key_error(self):
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2: The test that walks the tracked designs picks each design's process by its copper layer count and its declared outer copper weight together, as the check does, and reads each Board Setup minimum so that a project file lacking one fails the test with a message naming the project and the setting instead of raising a key error. A test over a synthetic project lacking a minimum and one over a record with two weights for the same layer count shows both. Out of scope: the check's own reading of those keys, which the recommended-figure criteria already hold.
+        rules = {"min_track_width": 0.1}
+        self.assertEqual(board_setup_minimum(rules, "min_track_width", self.PROJECT), 0.1)
+        with self.assertRaises(AssertionError) as raised:
+            board_setup_minimum(rules, "min_hole_clearance", self.PROJECT)
+        self.assertIn(self.PROJECT, str(raised.exception))
+        self.assertIn("min_hole_clearance", str(raised.exception))
+        self.assertNotIsInstance(raised.exception, KeyError)
+
+
 class TheHardwareNotesStateTheRecommendedFigureKeysAndLine(unittest.TestCase):
     def test_the_notes_state_recommended_mm_below_recommended_its_four_keys_and_the_reported_name(self):
-        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C4: the hardware notes state its keys and line
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK.C4: The main board's and the heater wall board's manufacturer limits records carry recommended_mm for each limit that has one and a below_recommended entry for each minimum their design settings hold below it, each naming its cause, so that no tracked design fails the rule, and hardware/README.md states the new keys and the check's line. Out of scope - the board designs themselves.
         with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
             text = handle.read()
         for phrase in ("`recommended_mm`", "`below_recommended`", "`setting`", "`figure_mm`", "`forced_by`", "`item`"):
             self.assertIn(phrase, text)
         row = next(line for line in text.splitlines() if line.startswith("| `minimum_below_recommended` |"))
-        for phrase in ("`recommended_mm`", "`below_recommended`", "names no cause", "no `recommended_mm` is exempt"[:0] or "exempt"):
+        for phrase in ("`recommended_mm`", "`below_recommended`", "names no cause", "exempt"):
             self.assertIn(phrase, row)
 
 
@@ -848,7 +918,8 @@ def drift(record: dict, prose: str) -> list:
     """What differs between each limit of a manufacturer limits record and the entry of the prose record it cites.
 
     A limit is held to the table row under the section it names whose limit and condition cells equal the citation's, and its
-    figure must be among the millimetre figures of that row's value cell. A citation that names no such row is a difference.
+    figure must be among the millimetre figures of that row's value cell, and a recommended_mm must be a figure that cell gives as
+    "<figure> mm recommended". A citation that names no such row is a difference.
     """
     entries = prose_entries(prose)
     found = []
@@ -863,6 +934,10 @@ def drift(record: dict, prose: str) -> list:
             shown = [float(n) for n in re.findall(r"[0-9]+(?:\.[0-9]+)?", re.sub(r"\([^)]*\)", "", row[0][3]))]
             if "mm" not in row[0][3] or held["mm"] not in shown:
                 found.append(f"{name}: the record states {held['mm']:g} mm and the entry's value is '{row[0][3]}'")
+            said = [float(n) for n in re.findall(r"([0-9]+(?:\.[0-9]+)?) mm recommended", row[0][3])]
+            if "recommended_mm" in held and held["recommended_mm"] not in said:
+                found.append(f"{name}: the record recommends {held['recommended_mm']:g} mm and the entry's value, '{row[0][3]}', "
+                             "does not state that figure as recommended")
     mapping = record.get("assembly_tooling_holes")
     for name in (list(mapping) if isinstance(mapping, dict) else []):
         held = mapping[name]
@@ -916,6 +991,27 @@ class TheRecordCannotDriftFromTheDatedProseItCites(unittest.TestCase):
                     self.assertIn("the entry's value is '9.99 mm'", found[0], "the other section's row has the limit and condition")
                 else:
                     self.assertIn("no entry in section", found[0])
+
+    def test_a_recommended_figure_must_be_one_the_cited_row_states_as_recommended_and_not_merely_a_figure_of_the_row(self):
+        # SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C4: Every recommended_mm in the main board's and the heater wall board's manufacturer limits records carries, as a comment on its own line, the row of docs/board-manufacturer-jlcpcb.md it equals (the two-layer annular ring 0.25 mm, the multilayer annular ring 0.20 mm and the plated hole to track 0.35 mm) with that row's read date, and a test holds each figure among the figures of the row its record cites and requires that row to say recommended. Out of scope: figures with no recommended value, and a new key in the limits record's form.
+        ring = {"mm": 0.18, "recommended_mm": 0.25, "citation": {"section": "Drills, vias and annular rings", "limit": "PTH annular ring",
+                                                                  "condition": "2-layer boards, 1 oz"}}
+        record = mirrored()
+        record["processes"][0]["limits"]["min_via_annular_width"] = ring
+        self.assertEqual(drift(record, PROSE), [])
+        ring["recommended_mm"] = 0.3
+        found = drift(record, PROSE)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("min_via_annular_width: the record recommends 0.3 mm", found[0])
+        ring["recommended_mm"] = 0.18
+        self.assertEqual(len(drift(record, PROSE)), 1, "the row's minimum is a figure of the row but is not said to be recommended")
+        record["processes"][0]["limits"]["min_hole_clearance"] = {
+            "mm": 0.28, "recommended_mm": 0.28, "citation": {"section": "Drills, vias and annular rings", "limit": "Plated hole to track",
+                                                              "condition": "Any board"}}
+        ring["recommended_mm"] = 0.25
+        found = drift(record, PROSE)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("min_hole_clearance: the record recommends 0.28 mm", found[0], "a row that names no recommended figure supports none")
 
     def test_the_section_is_part_of_the_entry_so_the_same_limit_and_condition_in_another_section_is_another_entry(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6: A manufacturer limits record, found by the nearest-folder rule and marked synthetic in a proof design, states the date read, its source, a max_age_days and per process the limits (minimum track width, clearance, drill, annular ring, hole-to-hole and every other board-setup or rule key it bounds) each with the citation of the published entry it was read from. The design's process is its copper layer count, derived from its own layer stack, and its finished outer copper weight, declared in the board rules record's fabrication mapping because no layout file carries it. The rule fails a board whose board-setup minimums, each net class's clearance and track width, or any minimum a custom rule sets, is looser than its process's limit; a board whose process the record does not list; a board-setup minimum the record bounds that the project file does not state; a design that declares no outer copper weight; a design with no usable record; and a synthetic record applied to an orderable board. A record older than its own max_age_days is not failed for its age. A test holds each recorded figure of a record not marked synthetic to the matching entry of the dated prose manufacturer record it cites (SOL-HW-MANUFACTURER-BOUNDS-DATED.C1), each citation naming the entry's section, limit and condition, so the record cannot drift from its source. Out of scope: choosing the real manufacturer figures and the copper weight for a real board, and any minimum the record does not state.
@@ -1012,7 +1108,7 @@ class TheToolingFiguresCannotDriftFromTheDatedProseEither(unittest.TestCase):
 
 class WhatTheRoundReads(Tree):
     def test_a_designs_reads_include_its_manufacturer_limits_record_wherever_it_sits(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: A change to a design's board files or to any record these rules read re-runs the board tier of the build round
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: Every design git tracks passes the board-minimums rule and the lifecycle rule, carrying the records they read, synthetic where the design is not for manufacture. A change to a design's board files or to any record these rules read re-runs the board tier of the build round, and the nightly run of main runs the rules whatever changed, through the board gate the pre-order check already uses. The board-reads listing's description names every record a design is held to, including the manufacturer limits record this leaf adds. Out of scope: a new gate, a new tool, the full seeded-fault proof, which stays on demand, and any real board's records.
         self.write("hw/machine/board/board.kicad_pro", "{}")
         self.write("hw/machine/board/board.kicad_pcb", "")
         self.write("hw/machine/board/board.kicad_sch", "")
@@ -1032,7 +1128,7 @@ class TheHardwareNotesCarryAnEntryForEachRule(unittest.TestCase):
         self.rows = {line.split("|")[1].strip().strip("`"): line.split("|")[2] for line in table.splitlines()[2:]}
 
     def test_each_rule_has_a_row_naming_what_fails_it_what_exempts_a_design_and_the_name_it_is_reported_under(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C7: The hardware notes' table of the pre-order check's rules carries one entry for each of the board-minimums rule and the lifecycle rule, naming what fails it, what exempts a design, and the name its failure is reported under
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C7: The hardware notes' table of the pre-order check's rules carries one entry for each of the board-minimums rule and the lifecycle rule, naming what fails it, what exempts a design, and the name its failure is reported under, and the notes state the form of the manufacturer limits record and of the board rules record's fabrication mapping, and that the copper weight declared there is the weight the order must select. Out of scope: the design method's convention and the rules owned by other leaves of this task.
         for name, words in (("board_minimums", ("not one the manufacturer limits record lists", "smaller than the limit of its process",
                                                  "not stated by the project file", "are exempt")),
                             ("parts_lifecycle", ("holds no `lifecycle` mapping", "`end of life`, `obsolete` or `not recommended for new designs`",
@@ -1045,7 +1141,7 @@ class TheHardwareNotesCarryAnEntryForEachRule(unittest.TestCase):
         self.assertIn("declares no `fabrication.outer_copper_oz`", self.rows["board_rules_record"])
 
     def test_the_notes_state_the_form_of_the_limits_record_and_of_the_fabrication_mapping_and_that_the_declared_weight_is_the_one_ordered(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C7: the notes state the form of the manufacturer limits record and of the board rules record's fabrication mapping, and that the copper weight declared there is the weight the order must select
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C7: The hardware notes' table of the pre-order check's rules carries one entry for each of the board-minimums rule and the lifecycle rule, naming what fails it, what exempts a design, and the name its failure is reported under, and the notes state the form of the manufacturer limits record and of the board rules record's fabrication mapping, and that the copper weight declared there is the weight the order must select. Out of scope: the design method's convention and the rules owned by other leaves of this task.
         section = self.text[self.text.index("## The board-minimums and lifecycle rules"):]
         section = section[:section.index("\n## ")]
         for phrase in ("`read_on`", "`source`", "`max_age_days`", "`processes`", "`copper_layers`", "`outer_copper_oz`", "`limits`",
@@ -1059,7 +1155,7 @@ class TheHardwareNotesCarryAnEntryForEachRule(unittest.TestCase):
         self.assertIn("`fabrication` a mapping of exactly `outer_copper_oz`", form)
 
     def test_the_reads_listing_and_the_gate_description_name_the_manufacturer_limits_record(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: The board-reads listing's description names every record a design is held to, including the manufacturer limits record this leaf adds
+        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: Every design git tracks passes the board-minimums rule and the lifecycle rule, carrying the records they read, synthetic where the design is not for manufacture. A change to a design's board files or to any record these rules read re-runs the board tier of the build round, and the nightly run of main runs the rules whatever changed, through the board gate the pre-order check already uses. The board-reads listing's description names every record a design is held to, including the manufacturer limits record this leaf adds. Out of scope: a new gate, a new tool, the full seeded-fault proof, which stays on demand, and any real board's records.
         self.assertEqual(self.text.count("board rules and manufacturer limits records it is held to"), 2)
 
 
