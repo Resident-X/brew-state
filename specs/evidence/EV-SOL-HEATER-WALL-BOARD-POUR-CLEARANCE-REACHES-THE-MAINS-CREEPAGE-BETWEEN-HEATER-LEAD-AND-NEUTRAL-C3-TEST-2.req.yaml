@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C3-TEST-2
+type: evidence
+title: 'Wall board: the refill repeats and the rule check reports only the signed pad-pair findings, at the final commit (C3)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tool runs at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 on the committed heater wall board (hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb, sha256 a88b321ba67caa28d6bce021ca375ffbb2004aee0f6e44858e0495fea13b46aa), KiCad 10.0.7, run by me on 2026-11-29 in the worktree of that commit. Refill: python3 hardware/tools/zone_refill.py (KICAD_PYTHON set) run twice on copies of the board folder: the two refilled files are byte-identical to each other (sha256 82f64795e1e0ea02ca51985dc381cda40d138d67ccc3edd15ca0cbfbb48526f8), so the refill repeats. The refilled file is not byte-identical to the committed one: its sorted lines equal the committed file's sorted lines (a comparison of the two files' line multisets finds no difference), so it differs in the order of two footprint blocks (the tooling holes H2 and H3, which the committed file holds ahead of where KiCad saves them) and nothing else; the earlier node's claim that the refill leaves the board byte-identical no longer holds for that reason and is not claimed here. Design rule check (kicad-cli pcb drc --format json --severity-all): the before board (d81534f5~1) reports 12 violations, all type clearance, and 0 unconnected items; the committed board reports 12 clearance and 0 unconnected; the refilled board reports 12 clearance and 0 unconnected; the three findings sets (type, description and item descriptions) are equal. Each is "actual 1.0400 mm" against 1.5 mm in netclass Mains, MainsBranch or MainsTrunk, between two pads of one part: T911 and T921 (pad 2 against pads 1 and 3) and U911 and U921 (pad 5 against pads 4 and 6); none involves a zone or a track. The 1.04 mm gaps are the lands' own, each held by a signed entry of heater-wall-board/separation-basis.yaml (that the entries cover them is the check's result, below). Pre-order check: the final gate's hw:verify reports the board DESIGN PASS with 55 ACCEPTED spacing_exception lines and no VIOLATION line. Result: met, the criterion's clauses (repeat, no clearance violation other than the signed pad-pair findings, none with a zone or track, same findings and unconnected count as before). Re-pins the earlier EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C3-TEST (pinned to 56036cf3), left as it was, because the board gained the tooling holes after it. Out of scope as the criterion states: violations of other kinds present before. A first DRC run on a copy of the board folder without its footprint library reported nine extra lib_footprint_issues; they were my copy missing the library folder, and are not in the runs reported above, which had the library present. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C3
+    type: satisfies
