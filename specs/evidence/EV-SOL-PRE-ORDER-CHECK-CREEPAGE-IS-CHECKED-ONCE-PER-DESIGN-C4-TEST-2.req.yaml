@@ -1,0 +1,28 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C4-TEST-2
+type: evidence
+title: The seeded-fault proof reports every fault caught, run standalone on the final commit (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T03:41:13Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_procedure.py::TheSeededFaultProof::test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Two tests carry the C4 trace. (1) TheSeededFaultProof.test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree in test_board_check_kicad_procedure runs board_prove.main on the committed proof design and asserts exit status 0, a CLEAN first line, a CAUGHT line for every entry of board_prove.FAULTS (count equal to len(FAULTS)) and the committed design's tree digest unchanged; it is ok in the standalone run of the module on this commit (proofrun4/procedure.log: test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree ... ok, module Ran 10 tests in 2418 s, OK). The mounting-hole, sensing and creepage faults are among FAULTS. (2) TheCreepageHoleAndSensingFaultsAreStillCaught in test_board_check_kicad_creepage_once, ok in the final gate (test_board_check_kicad_creepage_once (Ran 6 tests in 385.7 s, OK, exit 0, log finished 12:03 AEDT)); it covers those three faults only.
+
+  The procedure module test_board_check_kicad_procedure failed in the final gate (Ran 10 tests in 6732 s, FAILED failures=1) only at TheSeededFaultProof.test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree, where the tree digest of the committed design differed after the run. That is a race: other modules were running kicad-cli on the same design folder in the same tree while the test hashed it. Run alone on the same commit (proofrun4/procedure.log, 2026-11-29 14:00:55 to 14:41:13 AEDT, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set) the module ran 10 tests in 2418 s, OK, and the worktree was clean afterwards, and that test is ok in that run.
+
+  Re-pins the earlier evidence node EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C4-TEST (pinned to 4a766f6d), which is left as it was: since then board_check.py changed in 304bff75 (a tooling hole is not a fixing: the mounting-hole distance to Mains and KiCad's mounting-hole and creepage lines leave it out, and the layer measures take the copperless holes as no copper item) and in 792ee475 (only a footprint named as a tooling hole whose every pad is an empty hole is left out; one named so with a plated pad or a copper ring stays measured), so that run no longer describes the code and records at b6a0a336.
+
+  The main-board comparison of the two passes' findings is outside the criterion and not claimed. board_prove.py and the tests of both modules are unchanged between 4a766f6d and b6a0a336 (git diff 4a766f6d b6a0a336 on them is empty); board_check.py is not.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C4
+    type: satisfies

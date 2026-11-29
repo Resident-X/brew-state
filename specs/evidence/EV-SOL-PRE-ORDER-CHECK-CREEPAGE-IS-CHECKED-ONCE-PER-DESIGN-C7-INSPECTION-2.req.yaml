@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C7-INSPECTION-2
+type: evidence
+title: The notes and the hw:verify description state the creepage is computed once per design in a pass of its own, at the final commit (C7)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/README.md and Taskfile.yml (task hw:verify desc)
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Inspection of the delivered artefacts at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66. hardware/README.md (line 552 of that file): "no KiCad pass of the check is handed a creepage constraint: the first pass, which refills the zones and saves the board, and the mounting-hole and sensing passes read the rules with every creepage constraint taken out. The creepage is judged once per design, by a pass of its own run after them, which hands KiCad only the creepage constraints of the same rules, under the same rule names, over the layout the first pass saved, less the ground pours that cannot matter." Taskfile.yml, the desc of task hw:verify (line 516): "KiCad's creepage test, the slowest of them on a board with poured planes, runs once per design, in a pass of its own over the refilled layout less the ground pours that cannot matter; the first, mounting-hole and sensing passes hold no creepage constraint." Both state that the signed creepage is computed once per design check, in a pass of its own, and that the first, mounting-hole and sensing passes hold no creepage constraint: met. Re-pins the earlier node EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C7-INSPECTION (pinned to 4a766f6d, which stays as it was), because README.md changed after it (304bff75 and 792ee475). The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C7
+    type: satisfies
