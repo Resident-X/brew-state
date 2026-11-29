@@ -1,0 +1,32 @@
+id: EV-SOL-METHOD-FAULT-RULE-ADMITS-BOUNDED-OUTCOME-C1-INSPECTION
+type: evidence
+title: 'FAULT-1 inspected: names all three outcomes, requires the bounding element named, independent and its latent exposure stated, fails an element that names none or can be defeated (SOL-METHOD-FAULT-RULE-ADMITS-BOUNDED-OUTCOME.C1)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:29:14Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'docs/board-design-method.md: FAULT-1, commit a4f19271'
+  artifact_version: a4f19271b6054da5d917e3fe08d2da605873820d
+text: |
+  Inspection of docs/board-design-method.md, rule FAULT-1 (Single-fault analysis), at commit a4f19271 (the working tree matched it when inspected). Each clause of C1 against the delivered text:
+
+  - Heading and question name all three outcomes. Heading: "Every component fault in a protective chain leaves the protected output safe, leaves its hazard bounded by a named independent element, or is detected". Asks: "is the protected output left safe, is the hazard still bounded by a named element of the chain that does not depend on the failed part or on the controller, or is the fault detected before it can matter?"
+  - Passes admit the bounded outcome: "For each mode it gives the effect on the protected output and one of three outcomes." The second is "the hazard the part guarded against stays bounded by a named element of the chain, such as a series thermostat or a non-restoring protective device, that is independent of the failed part and of the controller".
+  - Named, shown independent, hazard stated, latent recorded: "the record names the element, shows from the schematic that the failed part cannot defeat it, and states the hazard it leaves bounded and what then remains unprotected, so a latent fault that waits on a second one is recorded as latent."
+  - Pass condition reworded: "No single fault leaves the output unsafe, unbounded and undetected."
+  - Exclusion sentence and showing test reworded: "A fault that leaves the chain looking healthy while no independent element still bounds the hazard it guarded against is the case this item exists to exclude: for each part whose fault is neither safe nor bounded, the record names the test that would show it."
+  - Fails on a bounded outcome with no element or a defeatable one: "A part of the chain missing from the list, or a mode with none of the three outcomes, fails; so does a bounded outcome that names no element, or names one the failed part or the controller can defeat." Failing examples: "a bounded outcome that names no element, or whose element the failed part or the controller can defeat, such as one that shares the failed part's drive or the controller".
+  - Existing failing examples kept: the switching device with no failed-short mode, the detection that depends on the failed part, and the output left energised after a failed-short mode whose only diagnostic is the controller are all still listed. Detection by the chain's own means, never the controller, and the held-until-a-person-attends clause are unchanged.
+  - Own terms: the rule text names no graph node.
+  - Out of scope respected: no other rule changed (the change touches only FAULT-1), the schematic review baseline file is untouched, no board record changed.
+
+  Checked against the decision this leaf is justified by: the element is named, independent of the failed part and of the controller, and detection and removal remain acceptable outcomes.
+
+  Not covered: no model review was run on a seeded fault, so no run shows a reviewer applying the reworded rule. The schematic review baseline (hardware/tools/tests/fixtures/review_baselines/schematic_single_runs.json) is not refreshed; it is keyed by seed list, design, model and prompt, nothing in a test or gate reads the rule's wording from it, and it records itself under its new key at the schematic review proof's next run. The existing method tests (test_method_names_tracked_tools, test_schematic_review_folder, test_review_caller_schematic, test_review_folder, test_review_seed) pass with the change.
+links:
+  - target: SOL-METHOD-FAULT-RULE-ADMITS-BOUNDED-OUTCOME.C1
+    type: satisfies
