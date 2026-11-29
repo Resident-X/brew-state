@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C1-ANALYSIS-4
+type: evidence
+title: 'Touch current: the budget is itemised, with the sourced estimate 0.236 mA and the 0.34 mA kept as the pessimistic case, re-pinned after the owner''s decision on the bond (C1)'
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T04:20:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-proof.md
+  artifact_version: 465976e748622d3b895c3ad6340e187b661bd844
+text: |-
+  Read and run by me on 2026-11-29 at commit 465976e748622d3b895c3ad6340e187b661bd844: test_main_board_touch_current_and_class_records, 5 tests, OK; test_separation_basis_record, 55 tests, OK; test_schematic_review_folder, 41 tests, OK. Mutation check: removing the owner's quoted sentence ("I think we don't need it, we confirmed ...") from circuit-proof.md failed the record test. Re-pin of the -3 node (pinned to 98602171), left as it was, because commit 465976e748622d3b895c3ad6340e187b661bd844 restates the owner's item 2 in F5 of circuit-proof.md, the opening entry and row M24 of open-items.md and the solution text: the protective-earth bond of the module's 0 V is no longer 'a noted option, not decided' but the owner's decision not to pursue it (his words of 2026-11-29 quoted verbatim), the low-voltage side staying floating for the sensing. The estimate stays an analysis from the maker's maximum, not a measurement; his word 'confirmed' is quoted as his own. The itemised tables of F5 are unchanged by that edit: the sourced estimate 0.2283 + 0.0080 = 0.236 mA at 253 V, 0.228 mA at 244 V, 0.215 mA at 230 V, and the pessimistic 0.339 mA (0.2283 x 1.2 x 1.2 + 0.0095), recomputed as in the -3 node. What is not proven: both figures rest on the maker's maximum; no touch current of the built machine is measured (DEL-HW-BRING-UP.C20 is future).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C1
+    type: satisfies

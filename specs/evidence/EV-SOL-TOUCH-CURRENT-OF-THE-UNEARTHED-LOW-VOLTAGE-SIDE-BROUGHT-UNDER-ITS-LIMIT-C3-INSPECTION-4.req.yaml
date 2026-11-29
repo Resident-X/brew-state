@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C3-INSPECTION-4
+type: evidence
+title: 'Touch current: the board folder judges it against 0.25 mA, unverified, with the owner''s decision on the bond restated, re-pinned (C3)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T04:20:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/open-items.md
+  artifact_version: 465976e748622d3b895c3ad6340e187b661bd844
+text: |-
+  Read and run by me on 2026-11-29 at commit 465976e748622d3b895c3ad6340e187b661bd844: test_main_board_touch_current_and_class_records, 5 tests, OK; test_separation_basis_record, 55 tests, OK; test_schematic_review_folder, 41 tests, OK. Mutation check: removing the owner's quoted sentence ("I think we don't need it, we confirmed ...") from circuit-proof.md failed the record test. Re-pin of the -3 node (pinned to 98602171), left as it was, because commit 465976e748622d3b895c3ad6340e187b661bd844 restates the owner's item 2 in F5 of circuit-proof.md, the opening entry and row M24 of open-items.md and the solution text: the protective-earth bond of the module's 0 V is no longer 'a noted option, not decided' but the owner's decision not to pursue it (his words of 2026-11-29 quoted verbatim), the low-voltage side staying floating for the sensing. The estimate stays an analysis from the maker's maximum, not a measurement; his word 'confirmed' is quoted as his own. Inspection of the board folder at this commit: row M24 and the opening entry of open-items.md and F5 of circuit-proof.md judge against the adopted 0.25 mA, say it is unverified, and state the bond decision in the same words; the remaining 0.75 mA mentions are as in the -3 node. What is not proven: the 0.25 mA figure against the standard; the built machine's touch current (bring-up, future).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C3
+    type: satisfies
