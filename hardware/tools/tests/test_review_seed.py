@@ -252,7 +252,7 @@ class TheSeeds(unittest.TestCase):
 
     def test_every_workmanship_item_is_seeded_and_the_subtle_measured_defects_are_proven_by_the_checks_faults(self):
         # SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4: Following the review step blind on a seeded copy reports every seeded workmanship defect
-        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C2: The catalogue holds WORK-11, a judgement item that a zone outline carries no offset or step under 1 mm except a 45-degree chamfer
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C4: The seeding script's list holds a seed for WORK-11 that the pre-order check passes
         work = [item for item in catalogue_items() if item.startswith("WORK-")]
         self.assertEqual(len(work), 11, work)
         self.assertEqual(set(work) - {seed[1] for seed in review_seed.SEEDS}, set())
