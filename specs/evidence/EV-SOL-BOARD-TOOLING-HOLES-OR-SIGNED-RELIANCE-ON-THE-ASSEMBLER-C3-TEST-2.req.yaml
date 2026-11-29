@@ -1,0 +1,26 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C3-TEST-2
+type: evidence
+title: Tooling-hole copper clearance, inner-layer isolation and the tooling hole not being a fixing hold, at the final commit (C3)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:02:18Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_tooling_holes.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C3 trace, by module: test_board_tooling_holes (Ran 45 tests in 0.2 s, OK, exit 0, log finished 13:02 AEDT; 14 of its test functions carry the trace).
+
+  Fourteen tests carry the C3 trace, among them the five tests the two later commits added (all five carry the C3 trace): test_a_tooling_hole_8_mm_from_mains_copper_is_no_fixing_and_passes_while_a_plain_mounting_hole_there_fails, test_a_tooling_name_is_matched_as_the_tooling_rules_match_it_so_a_lower_case_name_stays_a_fixing, test_kicads_lines_for_a_tooling_holes_pad_are_left_out_and_those_of_any_other_pad_are_kept, test_a_tooling_named_footprint_with_a_plated_pad_on_mains_or_a_ringed_hole_is_still_measured_on_a_board_that_declares_no_service and test_a_tooling_holes_pad_is_no_copper_item_of_the_cross_layer_measure_and_another_footprints_pad_is_one. On the real boards the same rules ran inside task hw:verify of that gate (see C1's node for its result): the final gate's hw:verify prints no VIOLATION line, where, by the handover record, the gate at 3d05bc0e failed the main board on seven mounting_hole and three creepage lines at H5.
+
+  Re-pins the earlier evidence node EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C3-TEST (pinned to 3d05bc0e), which is left as it was: since then board_check.py changed in 304bff75 (a tooling hole is not a fixing: the mounting-hole distance to Mains and KiCad's mounting-hole and creepage lines leave it out, and the layer measures take the copperless holes as no copper item) and in 792ee475 (only a footprint named as a tooling hole whose every pad is an empty hole is left out; one named so with a plated pad or a copper ring stays measured), so that run no longer describes the code and records at b6a0a336.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C3
+    type: satisfies

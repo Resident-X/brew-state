@@ -1,0 +1,28 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C1-INSPECTION
+type: evidence
+title: Both ordered boards declare the economy service and carry conforming tooling holes; the check's figure line, plan verdicts, catalogue item and notes state them (C1)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/board-rules.yaml and heater-wall-board/board-rules.yaml (assembly), both boards' manufacturer-limits.yaml, layout-plan.md, docs/board-design-method.md MFG-13, hardware/README.md
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Inspection of the delivered artefacts at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 (read in the detached worktree /Users/david/repos/coffee-wt-final, which holds exactly that tree), against each clause of the criterion; the pre-order check's result is from the final gate's task hw:verify (log finished 13:35 AEDT, KiCad 10.0.7, exit 0, line RESULT | PASS | all 7 designs passed, no VIOLATION line).
+
+  Clause: each board's board rules record declares the assembly service (economic, standard or none, with where the choice is recorded). main-board/board-rules.yaml: assembly service economic, source naming ordering-record.md; heater-wall-board/board-rules.yaml: assembly service economic, source naming ordering-record.md. The five proof designs declare none (the tracked-records test, test_board_rules, passed in the gate).
+  Clause: each economy board carries two or three conforming tooling holes, or a signed reliance statement. Both real boards carry holes and neither carries a statement. Main board: footprints H5 at (3, 118) and H6 at (130, 10); heater wall board: H2 at (21.5, 22.5) and H3 at (57, 94.5), each footprint MountingHole_1.152mm_Tooling (read from each .kicad_pcb: each footprint has one np_thru_hole circle pad of size 1.152 equal to its drill 1.152, solder_mask_margin 0.148, no net). That each hole conforms in every respect the clause lists (diameter, mask expansion, no copper ring, wholly inside the outline, corner regions with two diagonally opposite, empty board space) is shown by the check passing both designs: the rules tooling_holes and tooling_hole_clearance fail an economy board that does not conform (the tests of C2 and C3 show that on synthetic boards), and the final hw:verify reports DESIGN PASS for both with no VIOLATION line. The log holds no separate line saying the holes conform; the pass is the evidence. I did not measure the corner geometry independently of the check.
+  Clause: the figures, source page and date read are in the board's manufacturer limits record, each figure citing its row of the dated prose record. Both boards' manufacturer-limits.yaml hold assembly_tooling_holes with read_on 2026-11-29, source https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order and the figures; the diameter carries citation section "Tooling holes for Economic assembly", which docs/board-manufacturer-jlcpcb.md holds at its heading "Tooling holes for Economic assembly" (line 214); test_board_minimums (71 tests, OK in the gate) holds each recorded figure to its cited row.
+  Clause: the pre-order check prints a FIGURE line stating the figures, source and date read. The gate's hw:verify log holds one FIGURE line "MFG-13 tooling holes" for each of the two boards: 2 or 3 non-plated holes of 1.152 mm with a 0.148 mm solder-mask expansion, in opposite corners, source URL, read on 2026-11-29.
+  Clause: the layout plan records its verdict on the practice item. main-board/layout-plan.md row MFG-13 (line 196) and heater-wall-board/layout-plan.md row MFG-13 (line 99) each state the item applies and that the board carries two tooling holes (the wall board's row amended 2026-11-29).
+  Clause: the layout practice catalogue holds the item. docs/board-design-method.md holds the heading MFG-13, "A board ordered with the assembler's economy assembly carries tooling holes to its published specification" (line 1816), with its applies, asks, passes, fails and judged-on lines.
+  Clause: hardware/README.md states the two rules, both new mappings and the assembly key. It states the assembly declaration, the assembler tooling holes statement (assembler_tooling_holes) and the published figures mapping (assembly_tooling_holes) at lines 658, 660 and 662, and names the rules tooling_holes and tooling_hole_clearance (the latter three times); the README's table of the board rules record keys lists assembly and assembler_tooling_holes.
+
+  Result: each clause is met at b6a0a336 except that the conformity of the holes to the specification is shown through the check's pass and the tests of C2 and C3, not by a separate measurement. Out of scope as the criterion states: the standard service, panel rails, process edges and any charge. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C1
+    type: satisfies

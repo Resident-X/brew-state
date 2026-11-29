@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN-C3-INSPECTION-2
+type: evidence
+title: The hardware notes state what was observed, that the cause is not found and how the check guards its creepage result (C3)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/README.md
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Inspection of hardware/README.md at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 (the paragraph beginning "Mains item pairs and KiCad's creepage report", line 546), against each clause of C3. Its texts: (1) what was observed: "Observed on 2026-11-15: one run of the check on the main board, started beside three other runs that were also using KiCad, did not report the creepage shortfall between pads 1 and 2 of the coffee pump triac that every other run reported (the check failed that run only because an accepted exception no reported shortfall uses fails)." (2) that the cause is not found: "The cause is not found and cannot be found from this repository ... the run was not reproduced; a result lost inside KiCad's creepage search under load is the suspicion." (3) how the check now fails such a run: "after the creepage pass it compares the net pairs its own measure found under their signed creepage with the net pairs KiCad's creepage report names, and a net pair the measure found short that the report leaves out fails the run as creepage_result_incomplete, naming the net pair, the two items and the gap", with the 0.05 mm band (OMISSION_TOLERANCE_MM), the exemption for a pair a signed net-pair entry covers at or above its distance, and that the length of a pair KiCad does name stays KiCad's. Re-pins the earlier evidence node EV-SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN-C3-INSPECTION (pinned to 1b156914), which stays as it was: README.md changed after it (304bff75, 792ee475, the second stating the omission band), and the band is now part of the stated guard. Result: each of the three clauses is stated; out of scope as stated is the history of the runs. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C3
+    type: satisfies
