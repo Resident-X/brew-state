@@ -1,0 +1,28 @@
+id: EV-SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE-C3-INSPECTION
+type: evidence
+title: Both mains designs pass the check with every listed pair signed or cleared in copper; group 3 is 11 + 2 + 2 (C3)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md
+  artifact_version: 5f6e09ba722194c96e9bbc2e78dc5e5076b1415b
+text: |
+  Inspection at commit 5f6e09ba722194c96e9bbc2e78dc5e5076b1415b of the records and of the real hw:verify output of the final tailored gate run (2026-11-29, tree b6a0a3365ad2fa7f8d6c527158067456cdb71d66, KiCad 10.0.7; log kept outside the repository, not committed). Since b6a0a336 no design file, entry figure or pair changed; the heater wall board's separation-basis.yaml changed in prose only.
+
+  Clause: the pre-order check passes each design. hw-verify.log reports "DESIGN | ...heater-wall-board.kicad_pro | PASS" and "DESIGN | ...main-board.kicad_pro | PASS | 265 warnings", with no VIOLATION line for either.
+
+  Clause, main board: each of the seven pairs of 2026-11-28 is covered by an accepted entry. The log prints 7 pair lines under accepted_exceptions[42] to [46] (2 + 2 + 1 + 1 + 1 = 7), each at its measured gap against the signed 2.6 mm. The record's header quotes the owner's words "Agree 7 pairs as signed" (2026-11-28 08:55 UTC). The layout review's standing mains-to-mains row (finding 1.80, BOARD-9, main-board/layout-review.md) states each of the seven with items, gap and the owner's signing on 2026-11-28, and that the measure finds no other uncovered pair.
+
+  Clause, wall board groups 1 and 2: 12 pairs (entries [24] to [35], one line each) and 6 pairs ([36] three lines, [37], [38], [39] one each = 6) are covered by accepted entries, dated 2026-11-29, which owner-sign-off.md W-20 records with his words "Sign groups 1-2, fix group 3 in copper (Recommended)".
+
+  Clause, wall board group 3, 15 pairs: 11 are covered by accepted entries signed in the owner's words, "I agree, sign the 11." (W-21): entries [40] 2 lines, [41] 2, [42] 1, [43] 1, [44] 2, [45] 1, [46] 1, [47] 1 = 11 lines at 1.5005 and 1.6294 mm. 2 are the gate-track pairs against pin 2 of T911 and T921 (entries [48], [49], 2.19 mm after the track was moved from 1.54 mm), accepted entries first signed by the operator session on his conditional words "If those two are low risk on safety, sign them", and carried by his approval of the list the session put to him ("I agreed to your list, approve and we just try and confirm exact status on power up."), a sentence that does not name them (W-22). 2 are the gate tracks against the OUT_C and OUT_S pours (2.0005 mm before): the log prints no line and no entry covers them, and the run reports no unused entry and no violation, so they stand at or above the 2.6 mm figure on the committed copper (the sibling item records the reroute as commit d81534f5, to 2.651 mm). 11 + 2 + 2 = 15.
+
+  Not covered: the groups 1 and 2 and the 11 triac-row pairs and the 2 gate-track pad pairs rest on the owner's signature records, quoted above, not on any measurement; the gate-track pad pair entries rest on his approval of a list that does not name them. The gaps are those of the run at b6a0a336, not a fresh run at this commit. Power-up measurements, which the owner said would confirm exact status, are separate and not shown here. No pair beyond these lists was found, so none awaits an owner decision.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C3
+    type: satisfies
