@@ -1,12 +1,12 @@
 id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C1
 type: criterion
-title: The review's inputs are the pinned commit's generated production files, schematic and netlist, fresh datasheets and a per-board brief, with the design's own review records withheld
+title: The review's inputs are the pinned commit's generated production files, layout file, schematic and netlist, fresh datasheets and a per-board brief
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  Generate the production files from one pinned commit with the repository's own export, never from committed copies, and give the reviewers those files, the schematic and netlist at that commit, datasheets fetched fresh from the makers, and a short brief of what each board must do drawn from the machine record (loads, voltages, currents, sensors). The design's own review and verdict records are not given to the reviewers. Out of scope is writing the brief's source material.
+  Generate the production files from one pinned commit with the repository's own export, never from committed copies, and give the reviewers those files, the board's layout file, the schematic and netlist at that commit, datasheets fetched fresh from the makers, and a short brief of what each board must do drawn from the machine record (loads, voltages, currents, sensors). Out of scope is writing the brief's source material.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

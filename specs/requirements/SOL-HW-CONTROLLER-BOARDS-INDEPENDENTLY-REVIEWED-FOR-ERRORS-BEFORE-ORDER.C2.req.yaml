@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  The files uploaded to the manufacturer are generated from the same commit the review pinned, and a design change after the pin is re-reviewed for the area it changes before the order. Out of scope is the order's placement and payment, which the ordering leaf owns.
+  The files uploaded to the manufacturer are generated from the same commit the review pinned. A design change after the pin is re-reviewed before the order, and the re-review covers everything that touches the changed nets and parts, on both boards where the board-to-board interface is involved. Out of scope is the order's placement and payment, which the ordering leaf owns; if the ordering work later changes the generator, the placement file it changes is covered by this re-review.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

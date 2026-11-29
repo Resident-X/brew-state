@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  Realistic errors of the kinds a design suffers are introduced into a copy of part of the design, the reviewers work on it without being told where they are, and the fraction found is recorded with the review. A review whose ability to find errors has not been measured is not evidence that the design is free of them.
+  Realistic errors of the kinds a design suffers, written by people other than the reviewers, are introduced into a copy of part of the design that includes both its hazardous and its controlling circuitry. The reviewers work on it without being told where the errors are, and the review is relied on only if it found nearly all of them, and every one that endangers safety. A review that falls short is repeated after the reviewers are re-briefed, and its result is recorded with the review. A review whose ability to find errors has not been measured is not evidence that the design is free of them.
 links:
   - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001
     type: criterion-of

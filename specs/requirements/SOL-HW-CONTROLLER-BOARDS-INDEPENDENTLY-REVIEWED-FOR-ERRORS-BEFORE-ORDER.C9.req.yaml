@@ -1,12 +1,12 @@
 id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C9
 type: criterion
-title: The review's catch rate is measured on seeded errors
+title: Seeded errors span the error classes and the hazardous and controlling circuits and are written by people other than the reviewers
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  Seed realistic errors into a scratch copy of at least one block, run the reviewers on it without telling them where the errors are, and record the fraction found with each board's record. Out of scope is changing the real design's files, which stay untouched by the seeding.
+  Seed realistic errors into a scratch copy of the design, spanning the classes the cross-block pass hunts plus pinout and footprint, value, rating and polarity errors, written by people other than the reviewers, and including at least one mains block and one controller block as well as an easy block. Run the reviewers on it without telling them where the errors are, and record each error and whether it was found with each board's record. Out of scope is changing the real design's files, which the seeding leaves untouched.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

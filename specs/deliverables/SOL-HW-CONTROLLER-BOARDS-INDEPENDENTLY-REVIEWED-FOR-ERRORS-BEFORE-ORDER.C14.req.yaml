@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C14
+type: criterion
+title: A cross-block, system-level error hunt reads every net at both ends
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Hunt for errors that only appear across blocks, reading every net at both ends: reset and boot default pin states and every load-driving output while the controller is in reset or high impedance; power-up sequencing, inrush and brown-out with the drives defaulting off; logic levels and drive types across voltage domains and sensor input ranges; the interface between the main board and the wall board, with the connector read from both boards together for pinout, direction, levels, ground and interlock path; dissipation of each dissipating part at the enclosure's assumed air temperature; sensing references and ground returns, including the mains-referred sensing; and high-current loops with track and via capacity in the actual loop. Out of scope is the firmware pin map, which the ordering leaf owns as SOL-HW-CONTROLLER-BOARDS-ORDERED.C9.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

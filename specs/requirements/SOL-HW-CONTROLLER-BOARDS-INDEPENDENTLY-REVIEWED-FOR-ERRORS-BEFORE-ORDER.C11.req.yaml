@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  Each board has a record holding the pinned commit, the hash of each input, the measured catch rate, and every finding with its severity and disposition. Out of scope is the disposition work itself, which a defect, a bring-up item or a note takes to its own place.
+  Each board has a record holding the pinned commit, the hash of each input, the provenance of the function brief, the measured catch rate, and every finding with its severity and disposition. Out of scope is the disposition work itself, which a defect, a bring-up item or a note takes to its own place.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of
