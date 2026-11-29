@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C3-ANALYSIS
+type: evidence
+title: Mains pads of U602, U701 and U711 keep net, position and size across the pad renumbering
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T09:04:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: git show 0a03876e^ and 0a03876e board text plus locked_copper.py mains-compare (log not committed)
+  artifact_version: 1eca80ed7d249360aa411feaa92e2bfb9b5c5713
+text: |
+  Analysis at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d of main-board-v2/main-board.kicad_pcb at 0a03876e^ (before) and 0a03876e (after the correction), pad positions computed from each footprint's placement and rotation (script reading the board text; x' = X + x cos a + y sin a, y' = Y - x sin a + y cos a). Mains-side pads, net -> (x, y) mm, size unchanged: U602 NEUTRAL (51.7, 23.128): before pad 2, after pad 1; U602 ZC_LED_A (51.7, 25.668): before pad 1, after pad 2. U701 PUMP_C_TRIAC_G (55.24, 33.986): before pad 4, after pad 6; U701 PUMP_C_OPTO_MT (55.24, 28.906): before pad 6, after pad 4; U701 pad 5 unconnected net (55.24, 31.446): pad 5 both. U711 PUMP_S_TRIAC_G (55.24, 19.892): pad 4 before, pad 6 after; U711 PUMP_S_OPTO_MT (55.24, 14.812): pad 6 before, pad 4 after; U711 pad 5 (55.24, 17.352) both. Each mains net keeps its position; only the pad number changed. Low-voltage side pads differ by design (U602 GND and ZC_IN exchange positions (60.7, 23.128) and (60.7, 25.668); U701 and U711 LED anode and pad 3 exchange positions): these are the low-voltage copper laid again, out of scope of this criterion. The second tool, locked_copper.py mains-compare --distance 3.0 between the two boards, reported exactly six findings, all CHANGED pad lines for these six mains pads (pad-number swaps) and no missing, added, resized or moved other mains item and no low-voltage item within 3.0 mm that did not stand so before; its FAIL verdict is by pad-number keying, which the amended criterion no longer counts. Not covered: the tool does not print an item count (the 266 of the earlier text is not reproduced here); size of the six pads is taken from the tool reporting no size change beyond net and position; this does not re-prove that 266 count. Logs not committed.
+links:
+  - target: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C3
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C3-INSPECTION
+type: evidence
+title: Zero-cross stress and delay proofs re-run at 59 kohm, margins hold, exception records follow without a figure moving
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:02:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-proof/E_zc_stress.py and E_zc_delay_* re-run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, git show 43d74d20
+  artifact_version: 75ff5fab519fcc4adea0456330ec9e57dbd2f408
+text: |
+  Inspection plus re-run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d. Re-run: python3 E_zc_stress.py in hardware/sunbeam-em7000/main-board/circuit-proof reproduces the committed E_zc_stress.log byte for byte (diff empty): R630 = R631 = 59 kohm, 58147 to 59858 ohm over 1 % and 100 ppm/K x 45 K; each resistor 126.5 V rms = 42.2 % of 300 V; worst power 275 mW = 13.8 % of 2 W (22.9 % of the policy's 1.2 W); LED peak current 2.540 mA (216 V, resistors high, VF 1.4 V) = 2.54 times the 1 mA needed, 3.066 mA at 253 V (resistors low, VF 1.2 V) = 6.1 % of the 50 mA maximum. Arithmetic checked: 126.5^2 / 58147 = 275 mW; (216 x 1.41421 - 1.4) / (2 x 59858) = 2.54 mA; (253 x 1.41421 - 1.2) / (2 x 58147) = 3.07 mA. Delay: E_zc_delay_gen.py then ngspice -b E_zc_delay.cir regenerated the committed E_zc_delay.cir, .map and .log with git status clean, and E_zc_delay_report.py prints assert delay 0.0675 to 0.7639 ms and a 12.54 degree spread, the figures circuit-proof.md row E2.1 states; the shift against 60.4 kohm parts (every case 0.9 to 17.4 us earlier) is stated in that row and was not re-computed here at 60.4 kohm. Mains-pair records: git show 43d74d20 on separation-basis.yaml changes no accepted_mm, between, pair or constraint line, only the reason text and the single-fault table rows 5, 10 and 11 (current 4.19 to 4.29 mA = 253 V / 59 kohm = 4.288 mA; 2.09 to 2.14 mA = 253 V / 118 kohm = 2.144 mA); the owner accepted the change on 2026-11-07 (header line 29). Claims: the margins hold at 59 kohm and the exception records follow the new value without moving any figure. Does not claim: that the delay chain's modelled spread meets a declared accuracy figure; row E2.1 itself records 'no' for that, a separate matter.
+links:
+  - target: SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C3
+    type: satisfies

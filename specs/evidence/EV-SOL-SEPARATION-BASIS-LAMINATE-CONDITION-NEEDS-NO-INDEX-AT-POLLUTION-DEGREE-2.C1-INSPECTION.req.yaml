@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C1-INSPECTION
+type: evidence
+title: Header condition 3 states a CTI is not a precondition at pollution degree 2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:01:40Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml header condition 3 at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, read against each clause (lines 78-89)
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  Inspection of the committed header of hardware/sunbeam-em7000/separation-basis.yaml at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, condition 3 (lines 78-89), read clause by clause. (1) Lines 78-79: the creepage figures use the material group III column at pollution degree 2, which covers groups IIIa and IIIb alike. (2) Lines 80-81: a CTI is not a precondition at pollution degree 2, and a laminate under 175 changes none of the figures. (3) Line 81-82: the printed-wiring column, which excludes IIIb, is not used. Condition 3 nowhere states an index of at least 175 as required of the laminate without a limit; the other 175 mentions in the file (lines 82-84, 183, 192) are the limited statements of C2 and the 'prefer as margin' remark. Not shown by this record: the test this criterion's text names. No test in hardware/tools/tests pins 'not a precondition' or the pollution degree 2 wording: test_separation_basis_record.py lines 647 and 907 pin only the phrases 'comparative tracking index' and 'at least 175', which the new wording still contains, so a regression to the old wording (index required) would not fail them. The claim is the header's content, by inspection.
+links:
+  - target: SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C1
+    type: satisfies

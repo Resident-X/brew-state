@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3-INSPECTION
+type: evidence
+title: Header still holds six numbered conditions with figures and signature unchanged by the rewrite
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:01:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml header condition 3 at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, read against each clause, git show 9a2a3268, and the pre-order check run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (log not committed)
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  Inspection at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d. (1) Six numbered conditions: the header block at lines 64-96 of hardware/sunbeam-em7000/separation-basis.yaml holds exactly conditions 1 Enclosure (line 64), 2 Degree (75), 3 Laminate (78), 4 Slots (90), 5 Humidity (93) and 6 Signature (96), in the order the sealed solution's third criterion gives (coat/enclosure, degree, laminate, slots, humidity, signature); the earlier 'readings' list at lines 33-57 is a separate list numbered 1 to 5 under the heading of readings the drafter made, not a seventh condition. (2) Figures and signature unchanged by the change: the commit that rewrote condition 3 (9a2a3268, main-board: record CTI research ...) changes only comment lines in separation-basis.yaml; git show 9a2a3268 filtered to non-comment lines of that file prints nothing, so no figure, exception entry, accepted_by or accepted_on was touched by it. The criterion's 'signed by the owner on 2026-11-06' describes the record at that change; the record has since been accepted again on 2026-11-18 and re-signed on 2026-11-28 (accepted_on at line 563), by later commits other than this change. (3) No problem the change introduced: the pre-order check, which reads this record, ran at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on all seven designs and ended RESULT | PASS (log not committed, exit 0). Not shown: a test that fails on the header; none pins condition 3's pollution degree 2 wording (test_separation_basis_record.py lines 647 and 907 pin only 'comparative tracking index' and 'at least 175'). The claim is by inspection of the record and the one commit.
+links:
+  - target: SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3
+    type: satisfies

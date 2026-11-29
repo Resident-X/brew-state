@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C4-TEST
+type: evidence
+title: Pre-order check at 746ab543 reports no silk_over_copper line on the main board
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:01:28Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: The pre-order check (python3 hardware/tools/board_check.py --root . --kicad-cli kicad-cli) run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on the committed designs; log not committed (kept at /private/tmp/claude-501/-Users-david-repos-coffee/212c888d-0972-418f-b38e-688fed783afe/scratchpad/evround/hw-verify.log), exit 0, RESULT PASS all 7 designs passed
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  At 746ab5435ce7ce83fb13ce4ced28febd8d34c36d the pre-order check ended PASS for all seven designs (log not committed); no line of the log names silk_over_copper (grep -c = 0 over the whole log) and workmanship-acceptance.yaml holds no silk_over_copper entry (grep -c = 0). The main board's remaining silkscreen lines in the log are silk_overlap (3), silk_edge_clearance (13) and reference_off_silkscreen (70), all WARNING lines under the owner's severity policy and not this criterion's rule; the log holds no courtyards_overlap or items_not_allowed line for the main board. Claims: no silk_over_copper line at this commit.
+links:
+  - target: SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C4
+    type: satisfies
