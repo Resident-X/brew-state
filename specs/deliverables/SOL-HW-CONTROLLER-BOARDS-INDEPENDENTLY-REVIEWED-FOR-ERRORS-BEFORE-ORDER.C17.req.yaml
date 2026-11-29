@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  The bar is at least 80 percent of the seeded errors found overall and every seeded safety-class error found. Below the bar the reviewers are re-briefed and both the review and the calibration are re-run, and the outcome of each run is recorded. Out of scope is lowering the bar.
+  The bar is at least 80 percent of the seeded errors found overall, out of at least 10 seeded, and every seeded safety-class error found. Below the bar the reviewers are re-briefed and both the review and the calibration are re-run, and the outcome of each run is recorded. Out of scope is lowering the bar.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of
