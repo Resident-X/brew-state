@@ -1,0 +1,37 @@
+id: DEC-INTERLOCK-BUFFER-IS-TWO-SCHMITT-INVERTERS-BEHIND-A-SERIES-RESISTOR
+type: decision
+category: strategic
+title: The interlock buffer is two Schmitt inverters behind a series resistor, restating the earlier decisions' statements of one buffer with none
+status: active
+version: 1
+decided_by: david (judgement made by the operator session on his instruction of 2026-11-29, not individually re-accepted)
+text: |
+  Two earlier owner decisions state facts about the interlock buffer that the design no longer has. This decision records the current facts for those statements only. It changes no acceptance, carry, bound or return condition of either earlier decision, and no item outside those named below is touched.
+
+  Current facts, read from the committed records on 2026-11-29: the interlock buffer is two Texas Instruments SN74AHCT1G14DCKR Schmitt-trigger inverters (LCSC C7486) in series, U201 first and U203 second, replacing the Nexperia 74AHCT1G17GW (C554579, out of stock), by the owner's decision of 2026-11-09 and instruction of 2026-11-10 (hardware/sunbeam-em7000/main-board/circuit-verdicts.md, rows U201, U203 and F11). R207, 1 kohm, is the series resistor between the controller's POL_OUT and U201 pin 2, and finding F2b is closed by it (rows R207, POL_OUT and F2b: at most 2.93 mA into the unpowered input against a 20 mA clamp rating, 83.2 ns of added edge delay). F11 is closed by the part change. U203 drives both coupling capacitors, and its finding F16 (peak output current about 110 mA for microseconds against 25 mA continuous) is still a recorded finding, which is the finding accepted under item (w) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER.
+
+  Statements restated:
+  1. DEC-SCHEMATIC-REVIEW-FINDINGS-CARRIED-BY-OWNER item 5.5 says /POL_OUT drives U201 pin 2 with no series resistor. It does have one, R207. The maker still states no figure for the input at VCC = 0 V, so the carry to DEL-HW-BRING-UP.C14 (whose rest states include the controller unpowered) stands unchanged as a confirming measurement, and the finding's return condition stands; the circuit-verdicts record no longer needs that measurement to close F2b.
+  2. DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER item (b) names U201 and U791 against a 7.0 V absolute maximum, and items (w) and (z6) cite the 74AHC1G17 and 74AHCT1G17 datasheets and describe one buffer. The parts are now U201 and U203, each with an absolute maximum VCC and VI of 7 V and a recommended VCC minimum of 4.5 V (SN74AHCT1G14, SCLS322P), so (b) reads on U201, U203 and U791, and the 4.5 V minimum of (z6) is the same figure. In item (w) the buffer that drives C202 and C204 is U203; its peak current, its fail-safe direction (a failed gate leaves a level and the relay opens, circuit-verdicts row U203) and its revisit condition are as accepted. The 330 ohm series resistors that (w) names as the right fix are still not drawn.
+  3. In DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER, the item (z12) note that the fitted part of U201 is the 74AHCT1G17, and the closing statement that the U201 interlock buffer (74AHCT1G17, LCSC C554579) is not decided and stays open under SOL-MAIN-BOARD-U201-INTERLOCK-BUFFER-HAS-NO-STOCKED-EQUIVALENT-AWAITS-OWNER-DECISION, describe the replaced part and a question the owner has since decided (2026-11-09 and 2026-11-10). They are history, not a current fact or an open item.
+
+  The safety case is not weakened. R207 is present, the part is a Schmitt inverter pair, F11 and F2b are closed, and each earlier bound holds: a failed buffer leaves the relay open, the series overheat thermostats and the one-shot cutoff bound a stuck relay, and the cable position stays a mains-off bench state.
+
+  Not individually re-accepted by the owner. The operator session authored this decision on the owner's instruction of 2026-11-29 to make the judgement from the graph (his words: 'Stop asking me if you can do things, do you homework in the graph, check surrounding intent of the linked items and make the appropriate judgement call.'). It is on the list of things done on his behalf; he may reverse it.
+rationale: |
+  Context: the part change of 2026-11-09 and 2026-11-10 was carried through the circuit-verdicts record, the sheet and the parts specification, but the two owner decisions that cite the replaced part and its missing series resistor were not amended, so the graph contradicted the records the owner had already decided on. A reader of item 5.5 or of items (b), (w) and (z6) would take the buffer to be one 74AHC(T)1G17 with no series resistor.
+
+  Trade-offs: rewriting the two decisions in place would alter text the owner accepted and lose what he accepted as worded. Leaving them stale would keep a false statement in the safety case. A restating decision changes nothing the owner accepted, states each corrected fact beside the record that carries it, and costs one more node a reader must read with the two it restates. It does not claim a new acceptance: each earlier acceptance applies to the corrected fact on the same ground, which is a judgement of the operator session and is stated as one.
+options_considered:
+  - option: Restate the stale facts in a new decision and leave the owner's accepted wording of both earlier decisions unchanged
+    reason_rejected: ""
+  - option: Rewrite the two earlier decisions in place
+    reason_rejected: alters text the owner accepted as worded
+  - option: Leave the stale statements as they stand
+    reason_rejected: keeps a false statement in the safety case against the committed records
+chosen: Restate the stale facts in a new decision and leave the owner's accepted wording of both earlier decisions unchanged
+links:
+  - target: DEC-SCHEMATIC-REVIEW-FINDINGS-CARRIED-BY-OWNER
+    type: addresses
+  - target: DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER
+    type: addresses
