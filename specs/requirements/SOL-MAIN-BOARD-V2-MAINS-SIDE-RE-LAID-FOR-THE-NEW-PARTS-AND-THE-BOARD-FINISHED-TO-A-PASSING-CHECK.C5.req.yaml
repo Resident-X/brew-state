@@ -1,6 +1,6 @@
 id: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C5
 type: criterion
-title: HOTVALVE and ZC_LED_A are the only mains nets on In3 and lie under neutral copper within the recorded areas
+title: HOTVALVE and ZC_LED_A are the only mains nets on In3 and HOTVALVE lies over no more than 5 mm2 of neutral copper
 status: active
 version: 2
 measurement_type: binary

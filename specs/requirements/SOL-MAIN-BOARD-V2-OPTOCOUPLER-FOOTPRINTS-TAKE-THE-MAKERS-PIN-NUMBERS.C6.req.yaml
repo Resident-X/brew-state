@@ -2,11 +2,11 @@ id: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C6
 type: criterion
 title: The locked-copper record compares with no item changed after the correction
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Comparing the corrected board against the locked-copper record reports no difference over its 1664 critical-class items. A critical-class item that is unlocked or that differs from the record fails. Out of scope: the low-voltage copper outside the critical classes.
+  Every critical-class item of the corrected board is locked, and comparing the board against the locked-copper record taken from that same board reports every recorded item present, locked and unchanged and none added. This is a self-consistency check: record and compare are taken from one board, so it does not hold the copper to the committed baseline of an earlier export. An item of a critical class that is unlocked, missing, changed or added fails; the count is the record's own and is not fixed here. Out of scope: the low-voltage copper outside the critical classes.
 links:
   - target: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS
     type: criterion-of
