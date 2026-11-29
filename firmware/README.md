@@ -379,8 +379,8 @@ name, and a name that is not one of its gates is refused:
 task fw:verify -- --leave-out fw:sweep   # every gate but the sweep; the closing lines say it was left out
 ```
 
-`.github/workflows/nightly-verify.yml` runs it on hosted runners every night
-and on manual dispatch, installing KiCad, the rasteriser and a monospaced font
+`.github/workflows/nightly-verify.yml` runs it on hosted runners every night on a
+changed `main` and at least weekly (below), and on manual dispatch, installing KiCad, the rasteriser and a monospaced font
 first for the board gates, and leaving the sweep out of that job and running it as the
 sharded sweep workflow in the same run instead. The night fails if any gate or
 any shard does, and its run history is the record of what `main` last verified.

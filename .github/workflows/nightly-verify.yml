@@ -1,4 +1,6 @@
-# The complete verification, run against main every night on hosted runners.
+# The complete verification, run against main on hosted runners every night main
+# has changed and at least weekly (a night that would repeat a verdict ends early,
+# below).
 #
 # A build round's gate is targeted: it runs the host tier only when a branch
 # touches what the host tier reads, the emulation tier only when a branch
