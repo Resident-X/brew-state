@@ -1,0 +1,26 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C2-TEST-2
+type: evidence
+title: The parts list writer refuses an aged extract, an aged lifecycle reading and an aged limits record, and writes inside the limits, at the final commit (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:23:25Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_production_files_sets.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C2 trace, by module: test_production_files_sets (Ran 71 tests in 0.7 s, OK, exit 0, log finished 13:23 AEDT; 3 of its test functions carry the trace).
+
+  Two of the three C2 tests are new since the earlier node: test_a_lifecycle_reading_older_than_the_limit_on_a_declared_shunts_number_is_refused_naming_it (shunt lifecycle age, from 792ee475) and test_tooling_figures_read_longer_ago_than_the_limits_record_allows_are_refused_naming_date_age_and_limit (the tooling-hole figures' own date). The criterion's text names the lifecycle reading 'on the entry of a catalogue number the lists carry', which the shunt's number is; the tooling-hole figures' date is not in C2's text: it is the order refusing a dated figure of the limits record on its own date, an addition beyond the stated clauses, shown by that test and not claimed to be required by C2.
+
+  Re-pins the earlier evidence node EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C2-TEST (pinned to 3d05bc0e), which is left as it was: since then board_check.py changed in 304bff75 (a tooling hole is not a fixing: the mounting-hole distance to Mains and KiCad's mounting-hole and creepage lines leave it out, and the layer measures take the copperless holes as no copper item) and in 792ee475 (only a footprint named as a tooling hole whose every pad is an empty hole is left out; one named so with a plated pad or a copper ring stays measured); and production_files.py changed in 792ee475 (the order's age check also reads the lifecycle of a declared shunt's catalogue number and the date of the manufacturer limits record's tooling-hole figures), so that run no longer describes the code and records at b6a0a336.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C2
+    type: satisfies

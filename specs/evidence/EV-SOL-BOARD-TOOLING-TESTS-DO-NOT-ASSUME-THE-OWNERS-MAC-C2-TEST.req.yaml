@@ -1,0 +1,26 @@
+id: EV-SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC-C2-TEST
+type: evidence
+title: The full pre-order check of the committed main board runs clean on a host with no library tables and leaves the environment as it was (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:25:34Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_clamp_and_side.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Three tests carry the C2 trace, all in test_main_board_clamp_and_side (test_main_board_clamp_and_side (Ran 11 tests in 847.5 s, OK, exit 0, log finished 13:25 AEDT; 3 of its test functions carry the trace)): the full-check test, test_the_full_pre_order_check_of_the_committed_main_board_has_no_violation_line_beyond_its_accepted_ones, which runs inside empty_user_configuration() (KICAD_CONFIG_HOME pointed at an empty folder, so a host with no library tables of its own) and asserts that no line of the check's output starts with VIOLATION, that every accepted line is an ACCEPTED line and that the tiers ran; test_the_check_runs_in_the_isolated_environment_and_it_is_put_back_after_a_return, which asserts the check's own configuration, not the caller's, is the one the run sees and that the environment is as before after a return; and test_the_environment_the_module_held_before_is_put_back_after_a_raise, the same after a raise. The module's OK includes all three.
+
+  What this shows and does not show of the clauses. Shown: the full check of the committed main board ran with the caller's KiCad configuration emptied of library tables (the owner's Mac holds fp-lib-table and sym-lib-table in its KiCad 10.0 user folder, so the emptying is real here) and printed no VIOLATION line; the environment is restored after a return and after a raise. Not asserted by a separate check: the test has no assertion on the text 'does not include a footprint or symbol library'; a line saying so would be a violation line, which the VIOLATION assertion rejects, and I searched the final gate's logs (hw-verify.log and test_main_board_clamp_and_side.log) for that text and found none; but the absence of a library-table line is shown by that search and by the VIOLATION assertion, not by a dedicated assertion. The criterion's host (no library tables) is this Mac with the configuration emptied, not a host that lacks them.
+
+  Out of scope as the criterion states: the board's accepted lines and any other check. Earlier, at 3d05bc0e, the same test failed on 13 VIOLATION lines (the H5 hole, two footprint attribute mismatches and a severity-policy count); at b6a0a336 it passes, those lines having been cleared by the later board and record commits.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C2
+    type: satisfies

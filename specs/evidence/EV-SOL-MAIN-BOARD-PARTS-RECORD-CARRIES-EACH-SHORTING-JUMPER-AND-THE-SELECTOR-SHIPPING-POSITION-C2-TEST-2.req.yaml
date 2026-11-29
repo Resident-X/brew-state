@@ -1,0 +1,26 @@
+id: EV-SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION-C2-TEST-2
+type: evidence
+title: The main board's records state the shipping position consistently, at the final commit (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:17:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_shorting_jumpers.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C2 trace, by module: test_main_board_shorting_jumpers (Ran 7 tests in 1.2 s, OK, exit 0, log finished 13:17 AEDT; 4 of its test functions carry the trace).
+
+  The criterion's verification kind is inspection; as with the earlier node, the traced tests read the committed records and layout and assert each clause, and they are the stated check. They also read the main board's catalogue extract and fabrication notes (and, for the legend, its layout file), which changed after the earlier node.
+
+  Re-pins the earlier evidence node EV-SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION-C2-TEST (pinned to 3d05bc0e), which is left as it was: since then the main board's catalogue extract, fabrication notes and circuit proof, which the tests read, changed (catalogue-extract.yaml and fabrication-notes.md by later record commits), so that run no longer describes the code and records at b6a0a336.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION.C2
+    type: satisfies
