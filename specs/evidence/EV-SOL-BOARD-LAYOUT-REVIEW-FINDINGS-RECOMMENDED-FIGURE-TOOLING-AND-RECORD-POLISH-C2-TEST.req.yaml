@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C2-TEST
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T12:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c, from hardware/tools: python3 -m unittest tests.test_board_minimums (76 tests, all pass). The class TheTrackedDesignTestSelectsItsProcessAndReadsItsMinimumsWithAMessage holds four tests on synthetic records: a record with a two-layer 1 oz, a two-layer 2 oz and a four-layer 1 oz process gives the process of the declared weight; a layer count and weight the record lacks fails naming the project and the layers and weight; a process listed twice fails; a project file lacking min_hole_clearance fails with a message naming the project and the setting and not a KeyError. EveryTrackedDesignPassesTheRecommendedFigureRule now selects the process by the layout''s copper layer count and the outer_copper_oz of the nearest board-rules.yaml and reads each minimum through the same helpers, and passes over both tracked records. Also run and passing: test_board_placement, test_review_caller_layout, test_trace_comments, test_method_names_tracked_tools. Not run: the full hw:test:round and hw:verify, because another job held the machine.'
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C2
+    type: satisfies
