@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C2-INSPECTION
+type: evidence
+title: Records follow the new parts; extract holds C133937 and C2775980 as re-read on 2026-11-14
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:02:43Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board files and git history read at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d; maker catalogue fetched by curl from datasheet.lcsc.com (not committed)
+  artifact_version: 75ff5fab519fcc4adea0456330ec9e57dbd2f408
+text: |
+  Inspection at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (grep over hardware/ and docs/). C141723, C5126066 and the 60.4 kohm value for R630 and R631 appear only as the history of the replacement: in catalogue-extract.yaml (line 33 comment 'They replace C141723, C5126066 ...', no entry), circuit-verdicts.md (lines 151, 180, 623: 'replaced on 2026-11-07'), circuit-proof.md (lines 373-374: 'against 60.4 kohm parts, every case is 0.9 to 17.4 us earlier' and 'replaced the 60.4 kohm FRC2512F6042TS ... on 2026-11-07'), and the dated review history schematic-review.md (which is not among the records the criterion lists). They do not appear in parts-specification.yaml, schematic-spec.yaml, sheets/*.yaml (E1 and E2 sheets hold 600R@100MHz / 59k), traceability.md (M11 'R630/R631 59k') or any .kicad_sch or the board file (the 60.4 matches in the board file are coordinates). The extract holds an entry for each new number: C133937 (library_class extended, stock 313916, unit_price 0.0102, lifecycle read_on 2026-11-14, lines 676-684) and C2775980 (extended, stock 3854, unit_price 0.0612, read_on 2026-11-14, lines 830-838); the extract's own read_on is 2026-11-14 (line 86) and its header (lines 72-77) states every number was re-read that day, with the figures of the 2026-11-07 first read from the local parts-library copy (stock 234,652 and 3,933 in the leaf's text) superseded by it. Not shown: a test that scans these records (none found in hardware/tools/tests for C141723); the check is the grep stated here.
+links:
+  - target: SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C2
+    type: satisfies

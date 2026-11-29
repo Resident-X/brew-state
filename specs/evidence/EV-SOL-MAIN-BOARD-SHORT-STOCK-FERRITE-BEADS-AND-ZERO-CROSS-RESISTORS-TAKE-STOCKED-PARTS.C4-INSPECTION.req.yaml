@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C4-INSPECTION
+type: evidence
+title: R630 and R631 keep the 2512 land and pad gap and the part's terminals land on it
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:02:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board files and git history read at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d; maker catalogue fetched by curl from datasheet.lcsc.com (not committed)
+  artifact_version: 75ff5fab519fcc4adea0456330ec9e57dbd2f408
+text: |
+  Inspection at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d of main-board.kicad_pcb, git history, and the maker's sheet. Maker's sheet: the Uni-Royal chip resistor catalogue linked from LCSC's page for C2775980 (datasheet.lcsc.com pdf 72ec9a36..., fetched with curl and read with pdftotext) gives, for HP12 (2512), body L 6.35 +-0.10 mm, W 3.20 +-0.20 mm, H 0.55 +-0.10 mm, terminal lengths A 0.60 +-0.25 mm and B 0.50 +-0.20 mm; it prints no recommended land pattern (grep for land, footprint, recommended finds none). So the comparison is of the board's land against the part's body and terminals. Board footprint of R630 and R631: Resistor_SMD:R_2512_6332Metric, pads 1.225 x 3.35 mm at +-2.9625 mm from the centre, so the pad gap is 2 x (2.9625 - 0.6125) = 4.70 mm and the land spans 7.15 mm. Part terminals: outer edge at 6.35/2 = 3.175 mm (3.125 to 3.225 over the tolerance), inner edge at 3.175 - 0.60 = 2.575 mm (worst range 2.275 to 2.875 mm with the tolerances of L and A). The pad covers 2.35 to 3.575 mm, so it contains the terminal's outer edge with 0.35 mm of toe at the largest body and reaches 0.225 mm inside the terminal's nominal inner edge; over the tolerance range the terminal (0.35 to 0.85 mm long: A 0.60 +-0.25) lies on the pad for at least 0.35 mm in every combination (thin terminal, wholly inside the pad's 2.35 to 3.575 mm span), and in the extreme thick-terminal case (inner edge 2.275 mm) only its inner 0.075 mm lies in the gap. Unchanged by the part change: the commit that changed the part (a04f1b4e) leaves R630 (at 24, 40) and R631 (at 19.5, 31.6, 180) on the same footprint name with the same pad positions and sizes as its parent, with only the LCSC field differing (extracted from the board file by script at a04f1b4e^ and a04f1b4e); the same footprint and pad geometry are on the committed board at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (positions differ there from later re-lays, not from this part change). Claims: the 2512 land the board uses is the 2512 land the old part used and the new part's terminals land on its pads over the whole tolerance range. Does not claim: conformity to a maker-recommended land pattern, which the maker's sheet does not print.
+links:
+  - target: SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C4
+    type: satisfies
