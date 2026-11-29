@@ -7,10 +7,13 @@ version: 1
 text: |
   Why this exists. The heater wall board's layout review, round 7 (hardware/sunbeam-em7000/heater-wall-board/layout-review.md), finding 7.2: the right edge of a front zone stepped 0.3 mm inward by a 0.424 mm 45-degree run, the same kind of offset WORK-5 forbids in tracks, here in a zone outline. A measurement could not state it, and the round proposed a judgement item, WORK-11, for the method's catalogue (docs/board-design-method.md), so the next board is held to it without anyone remembering.
 
+  The item, its seed and the baselines for the seed list land together, because a test pins one seed for each WORK item and another pins the proof's recorded baselines to the seed list: an item without its seed, or a seed without baselines recorded for the new list, fails the board tooling's round tests.
+
   Settled for the build:
   - WORK-11 is a judgement-kind, cosmetic item of the workmanship area, in the catalogue's item form, titled "A zone outline carries no step under 1 mm other than a chamfer at a corner or neck". Applies when: always. Judged on every copper layer's view. Passes allows one chamfer at about 45 degrees, judged by eye, at a corner or a neck, of any length, so the short chamfers that ease a zone into a narrow neck pass; an offset of a few tenths of a millimetre that leaves two parallel stretches in one edge fails. Its Source names the review, round 7, finding 7.2.
   - It is not a measured rule and says so: WORK-5's 1 mm is a track figure with no published source, and applied to outlines it would flag the accepted short neck chamfers; a published guide on the edge steps of a copper pour, giving a figure, would turn it into a rule. The item adds no check line.
-  - The workmanship items' test pins one seed for each WORK item, so WORK-11 takes a seed in the seeding script's list: a +3V3 copper area added on B.Cu of the layout review proof design's copy, its right edge from (40.5, 16) stepping to (39.7, 16.8) and down to (39.7, 20), so the copy still passes the pre-order check; the test's count of workmanship items becomes eleven. The seed list's hash is part of the recorded single-reviewer baselines' key and a test pins the recorded baselines to the list, so the change waits on the baselines recorded for the twenty-two-seed list, which SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST builds.
+  - The seed, S22, is a +3V3 copper area added on B.Cu of the layout review proof design's copy, its right edge from (40.5, 16) stepping to (39.7, 16.8) and down to (39.7, 20), so the copy still passes the pre-order check; the test's count of workmanship items becomes eleven.
+  - Single-reviewer runs are recorded for the twenty-two-seed list, through the path SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST adds to the layout proof, which this leaf depends on, and the proof is run once on the new list; its cost is stated in the evidence.
   - Out of scope: any change to a board's design files, the pre-order check, and the catalogue's other items.
 rationale: |-
   Restores the behaviour REQ-BOARD-LAYOUT-PRACTICE-001.C1 asks of the practice: an item that a review found missing and recorded as proposed is not an item until the catalogue holds it. Split from the MFG-12 leaf because WORK-11's seed changes the seed list that the layout review proof's recorded baselines are keyed to.
@@ -22,6 +25,6 @@ links:
   - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
     type: depends-on
 brief_confirmation:
-  confirmer: claude-sonnet-5-5-brief-reviewer
-  fingerprint: 10a748c1a2af009855e9a07a7b863a4faee5b23c652a0ddcd5819d91ba105129
+  confirmer: claude-sonnet-5-5 brief reviewer
+  fingerprint: c6545d62c01defd1c304897cf5a8c83e5c1bcabf5cf1548ce3c979a74d467cb8
   gating_profile: ""
