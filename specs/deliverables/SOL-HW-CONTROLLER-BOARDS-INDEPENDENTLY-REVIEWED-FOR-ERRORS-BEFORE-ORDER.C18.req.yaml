@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C18
+type: criterion
+title: Every pass brief tells its reviewer the design contains errors and that the output is the defects found
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Every pass brief, for the pinout, block, power and mains, production-files, physical-fit and cross-block passes alike, tells its reviewer that the design contains errors and that the output is the defects found, and that confirming a part, block or net is correct is not a result. The per-position and per-part rows the passes fill are the coverage record of what was read, not the pass's result. Out of scope is the wording of each brief beyond that framing.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of
