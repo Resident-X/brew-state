@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C4-INSPECTION-2
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C4 (addendum)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T12:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'Addendum to EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C4-TEST, at 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c. The criterion''s clause that each recommended_mm carries a comment on its own line naming the maker''s row and read date is verified by inspection of the six lines in hardware/sunbeam-em7000/heater-wall-board/manufacturer-limits.yaml and main-board/manufacturer-limits.yaml, not by a test: the figure-versus-row test reads the records as parsed YAML, which drops comments, so it cannot see them, and a comment removed or edited would not fail it. The line numbers the comments give (docs/board-manufacturer-jlcpcb.md lines 90, 91 and 102) go stale if rows are added above them; the comment also names the row''s limit and condition, which still find it.'
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C4
+    type: satisfies

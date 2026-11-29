@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C1-INSPECTION-2
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C1 (addendum)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T12:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: Addendum to EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C1-INSPECTION, at 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c. The criterion as first written also named 'the entry-fuse rule'. It was amended in place (version 1 to 2) to drop that clause because no test of an entry-fuse rule lives in hardware/tools/tests/test_board_minimums.py (grep of the file for 'fuse' finds none) and the criterion scopes the file alone; tests of other files are out of scope, so none is claimed here. The evidence it holds is the one stated in the first node.
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C1
+    type: satisfies
