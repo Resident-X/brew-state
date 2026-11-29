@@ -1,0 +1,35 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+type: deliverable
+category: solution
+title: The nightly verification carries main's earlier full pass instead of repeating it when main has not changed
+status: active
+version: 1
+text: |
+  Restores the nightly verification's economy without weakening what it is for. Every scheduled night runs the complete verification on hosted runners, including the mutation sweep's shards and the KiCad install, over a main that has often not changed since the night before. A second full run over the same commit repeats a verdict already held, and spends hours of hosted time and a morning's attention on a result that cannot differ except through the date or the runner's tool versions. The decision for the two cadences now says a night ends early when nothing it could find has changed; this is the work that makes the workflow do it.
+
+  Locus: the workflow .github/workflows/nightly-verify.yml, a new decision tool beside the daily status reader in firmware/tools (nightly_carry.py), the daily status reader (daily_status.py) and their tests.
+
+  Settled for the build:
+  - The rule. A scheduled run is carried, not run, only when all of these hold: the newest completed run of the workflow on main concluded success; the newest run whose gates job concluded success (a full pass) verified the commit main's head is now; and that full pass began at most seven days ago. Every other scheduled run runs in full: a different head, a pass older than seven days, a newest completed run that failed, was cancelled or timed out, no full pass in the history read, and a history that cannot be read or is of the wrong shape (the decision fails towards running). A run started by hand always runs in full, because a hand start is how a change to the selection or the workflow is proven.
+  - What a full pass is. A run whose gates job concluded success. A carried night is a run that succeeded with the gates job skipped and a carry job that succeeded; it is not a full pass, so the age that counts is the original pass's and a chain of carried nights cannot keep one pass in force beyond the seven days. A run recorded before the carry job existed has its gates job concluded, and counts as it did.
+  - Why seven days. A check can change its answer with no change to main: a record's age is judged against the date and turns into a reported age line with time, and the tools a hosted runner installs can drift. Seven days is the age the round gives a recorded pass, so one figure answers both questions.
+  - Why the head is compared and not a diff. A full pass verified exactly the commit it ran on; any other commit, however small the change, is not what it verified.
+  - The decision tool takes main's head, the run history the code host's command-line tool lists, the event that started the run and now, and answers run or skip with the reason and, for a skip, the carried run's id, commit and date. It reads whether a past run was a full pass from that run's jobs, one call each, newest first, until the first full pass. It never exits non-zero for a history it cannot read: that is a run, with the reason.
+  - The workflow. A first job decides, with only the read access to runs it needs and with its own failure not failing the night. The gates job, the macOS host build and the sweep each run unless the decision is skip, and still run when the decision job itself failed. A carry job runs only on a skip and writes a summary line naming the carried run.
+  - The daily status reader. When the newest completed run is green and was carried, it reads green with the commit and link of the full pass that was carried, says it was carried and by which run, in text and in JSON. When the carried pass cannot be found in the history read, the result is unknown with that reason, never none or an unqualified green.
+  - The hosted behaviour of the skip cannot be shown by a hand-started run, which always runs in full; it is shown by the first scheduled night after a full pass of an unchanged main, and that criterion stays open until then.
+
+  Out of scope: the content of the gates, the sweep's sharding, and carrying a pass across a changed main.
+rationale: |
+  Restores OBL-VERIFICATION-DISCIPLINE-001.C7, that verification runs to completion without the machine present, by keeping the nightly a record the owner can trust rather than a daily cost: a night that repeats an unchanged verdict spends the hosted runners' budget and buries a real red night among identical green ones. A maintenance item and not a new requirement: the nightly's behaviour changes, the criterion it serves does not. It states what DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL now says about the nightly. The owner's instruction was that a nightly whose previous run passed and whose main did not change should not run again; the seven-day bound is the judgement made from the graph, because some checks depend on the date or the runner and a pass cannot be carried indefinitely. Authored on 2026-11-29 so the rule is in the graph and not only in a pull request.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C7
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+  - target: SOL-VERIFY-NIGHTLY-FULL-ON-MAIN
+    type: depends-on

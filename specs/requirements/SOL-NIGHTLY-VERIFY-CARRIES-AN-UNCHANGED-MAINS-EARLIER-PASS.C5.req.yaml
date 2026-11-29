@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C5
+type: criterion
+title: A scheduled night after a full pass of an unchanged main ends carried and reads green
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  On a hosted run, the first scheduled night after a successful full run of the nightly on the commit main still holds, within seven days, ends success with the gates job, the host build job and the sweep skipped and the carry job naming the earlier run, and check:daily then reads green with that earlier run's commit and link and says it was carried. A hand-started run in the same state runs in full. The record names both runs. Out of scope: a night after main changed, which the first criterion's tests cover.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS
+    type: criterion-of
