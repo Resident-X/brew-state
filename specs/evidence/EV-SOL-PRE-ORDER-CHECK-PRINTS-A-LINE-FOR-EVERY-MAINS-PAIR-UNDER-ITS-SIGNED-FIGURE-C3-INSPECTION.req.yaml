@@ -10,9 +10,9 @@ valid_until: until-superseded
 artifact:
   kind: external
   reference: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md
-  artifact_version: 5f6e09ba722194c96e9bbc2e78dc5e5076b1415b
+  artifact_version: fd8108d751dcc960d5aee56e22208f2c268f3e57
 text: |
-  Inspection at commit 5f6e09ba722194c96e9bbc2e78dc5e5076b1415b of the records and of the real hw:verify output of the final tailored gate run (2026-11-29, tree b6a0a3365ad2fa7f8d6c527158067456cdb71d66, KiCad 10.0.7; log kept outside the repository, not committed). Since b6a0a336 no design file, entry figure or pair changed; the heater wall board's separation-basis.yaml changed in prose only.
+  Inspection at commit fd8108d751dcc960d5aee56e22208f2c268f3e57 of the records and of the real hw:verify output of the final tailored gate run (2026-11-29, commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66, KiCad 10.0.7; log kept outside the repository, not committed). Since b6a0a336 the diff of hardware/ changes: the heater wall board's owner-sign-off.md, and in its separation-basis.yaml the header comment and the reason and accepted_by text of two entries (no figure, pair, accepted_mm or date); six main-board records and hardware/README.md (prose); hardware/tools/locked_copper.py and two tests. None touches a main-board separation-basis entry or figure, and no KiCad file changed.
 
   Clause: the pre-order check passes each design. hw-verify.log reports "DESIGN | ...heater-wall-board.kicad_pro | PASS" and "DESIGN | ...main-board.kicad_pro | PASS | 265 warnings", with no VIOLATION line for either.
 
