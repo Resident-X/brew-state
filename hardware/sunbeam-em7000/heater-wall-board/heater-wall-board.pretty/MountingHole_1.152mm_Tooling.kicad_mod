@@ -1,0 +1,85 @@
+(footprint "MountingHole_1.152mm_Tooling"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Assembly tooling hole, non-plated 1.152 mm round, no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), to the assembler's published tooling-hole specification (fabrication-notes.md, Tooling holes)")
+	(tags "tooling hole assembly non-plated")
+	(property "Reference" "REF**"
+		(at 0 -1.826 0)
+		(layer "F.SilkS")
+		(uuid "32a7da28-899d-47c4-9769-4ebeca19274b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "MountingHole_1.152mm_Tooling"
+		(at 0 1.826 0)
+		(layer "F.Fab")
+		(uuid "00ffade4-09dd-42b5-8286-48608e76cd4d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fe862c5d-9cc3-43ff-8cc5-0fcb251c1a36")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bd31f914-9cfe-439c-a0c6-c8322be3c704")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -0.826 -0.826)
+		(end 0.826 0.826)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "3784de56-2fce-42b5-9c89-885d33862140")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 0.724 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "224ada15-ab65-474b-95a8-56d640c7db2e")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 1.152 1.152)
+		(drill 1.152)
+		(layers "*.Cu" "*.Mask")
+		(solder_mask_margin 0.148)
+		(uuid "123e552d-7426-413a-ae0b-ac0463ffd093")
+	)
+	(embedded_fonts no)
+)

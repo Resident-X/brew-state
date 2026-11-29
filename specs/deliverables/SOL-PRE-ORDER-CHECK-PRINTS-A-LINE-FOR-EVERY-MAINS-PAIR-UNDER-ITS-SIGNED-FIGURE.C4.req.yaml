@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C4
+type: criterion
+title: A net-pair entry's accepted line names each item pair it covers
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  On a synthetic board where a net-pair entry covers two item pairs of the same two nets, its accepted line names both item pairs with their gaps, and an entry that covers no measured pair fails as an unused entry. Out of scope is any entry the owner has not signed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
+    type: criterion-of

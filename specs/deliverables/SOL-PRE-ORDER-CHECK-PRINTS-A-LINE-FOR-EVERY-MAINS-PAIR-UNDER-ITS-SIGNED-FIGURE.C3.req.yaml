@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C3
+type: criterion
+title: Each design holding a Mains class passes the pre-order check with each listed pair signed by the owner or cleared in copper
+status: active
+version: 4
+measurement_type: binary
+verification: inspection
+text: |
+  On each committed design that holds a Mains class, every pair of its list is decided before the design is ordered: covered by an entry of that design's separation basis the owner has accepted, written under the leaf that owns that record (on the main board the seven pairs of the decision of 2026-11-28, each covered by an accepted entry; on the heater wall board the pairs of groups 1 and 2 of the decision of 2026-11-29, each covered by an accepted entry), or cleared in copper by the owner's decision (the 15 pairs of group 3 of the wall board), the layout review's standing mains-to-mains row states the outcome of each main-board pair, and the pre-order check passes on that design with those recorded; any further pair is covered only by the owner's own decision, and this item records no entry and moves no copper for it. Out of scope are the signed figures and the writing of the entries, which the owning leaves hold.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE
+    type: criterion-of

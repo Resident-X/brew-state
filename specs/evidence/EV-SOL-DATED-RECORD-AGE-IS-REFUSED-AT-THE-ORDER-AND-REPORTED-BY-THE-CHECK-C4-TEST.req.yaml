@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C4-TEST
+type: evidence
+title: The extract is judged for presence, stock, date and form, not age; never fetched (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:49Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_parts.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). In test_board_parts (90 tests, OK) tests carrying the C4 trace and passing: test_a_number_absent_from_the_extract_fails_naming_the_position, test_a_part_with_no_stock_fails, test_a_stock_that_is_not_a_whole_number_of_zero_or_more_is_a_malformed_extract, test_two_entries_carrying_one_catalogue_number_are_a_malformed_extract_naming_the_number, test_an_extract_dated_later_than_today_fails, test_an_entry_showing_zero_stock_fails_only_the_part_using_it, test_an_entry_showing_zero_stock_that_no_part_uses_passes, test_an_extract_past_its_own_age_limit_fails (no violation on age alone) and test_the_catalogue_is_never_fetched (any network connection attempt raises). Run again after the merge of main at commit 63d31ae9 in the branch worktree (modules test_board_parts, test_board_minimums, test_board_rules, test_production_files_sets: all OK, 90, 71, 71 and 69 tests, 2026-11-28T21:02Z), which is the state that holds the later README edit. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4
+    type: satisfies

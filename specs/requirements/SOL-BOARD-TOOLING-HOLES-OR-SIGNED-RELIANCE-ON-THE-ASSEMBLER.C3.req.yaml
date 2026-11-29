@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C3
+type: criterion
+title: A tooling hole keeps the board's copper clearance and is isolated from every inner layer's copper
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  On a synthetic multilayer design, the pre-order check fails a tooling hole whose edge stands closer to a pad, track, via or pour fill of any net, on any copper layer, than the larger of the board setup's copper-to-hole clearance and the published solder-mask expansion, reporting a breach on an inner layer as a missing isolation ring; it passes a hole clear of copper on every layer by that figure. On a synthetic two-layer design the same figure is held on the two outer layers and no inner-layer judgement is made. Out of scope: holes that are not tooling holes, whose clearance other rules judge.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER
+    type: criterion-of

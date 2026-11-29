@@ -1,0 +1,12 @@
+id: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C1
+type: criterion
+title: The parts list for the order carries each declared shorting jumper as an assembler-fitted row in the full set only
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Over a synthetic design with a header the schematic draws and a parts specification position declared as a shorting jumper on that header, fitted by the assembler and with no schematic symbol, the parts list writer succeeds. The full parts list holds a row for the jumper with its catalogue number, the one comment the catalogue extract holds for that number, and its designator, on one line with any other position of the same number. The surface-mount-only parts list holds no row for it, and the placement files hold no row for it. Out of scope: the jumper's footprint, and any position a header carries that is not declared as a shunt.
+links:
+  - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS
+    type: criterion-of

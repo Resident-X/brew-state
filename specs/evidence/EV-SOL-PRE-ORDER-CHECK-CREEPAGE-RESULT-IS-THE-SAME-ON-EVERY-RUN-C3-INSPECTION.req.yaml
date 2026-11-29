@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN-C3-INSPECTION
+type: evidence
+title: Hardware notes state the observed miss, the unfound cause and the guard (C3)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T21:25:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/README.md
+  artifact_version: 1b156914fb06281abaddf8fbab9e15718035a5ee
+text: |-
+  Inspection of hardware/README.md at commit 1b156914fb06281abaddf8fbab9e15718035a5ee, the paragraph headed Mains item pairs and KiCad's creepage report, against each clause. (1) What was observed: it states that on 2026-11-15 one run of the check on the main board, started beside three other runs using KiCad, did not report the creepage shortfall between pads 1 and 2 of the coffee pump triac that every other run reported. (2) The cause is not found: it states that the cause is not found and cannot be found from this repository, that the run was not reproduced, and that a result lost inside KiCad's creepage search under load is the suspicion. (3) How the check guards: it states that after the creepage pass the check compares the net pairs its own measure found under their signed creepage with the net pairs KiCad's report names, and that a net pair the measure found short that the report leaves out fails the run as creepage_result_incomplete, naming the net pair, the two items and the gap; it also states the covered-by-a-signed-entry exception and the 0.05 mm borderline tolerance. All three clauses are present.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C3
+    type: satisfies

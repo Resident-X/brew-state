@@ -1,0 +1,16 @@
+id: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C11
+type: criterion
+title: The record's exception set is the 42 of the finished layout and the item-pair creepage entries of 2026-11-28 that cover the owner's 7 pairs
+status: deprecated
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The committed record's accepted_exceptions holds, besides the entries of the finished layout (4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries), the item-pair creepage entries dated 2026-11-28 against the signed 2.6 mm creepage, which cover the owner's seven pairs: four entries for pad 5 of U701 and of U711 (not connected) against a track or a via of another net on the front layer, which between them cover six pairs, and one entry for pad 2 of R704 against a PUMP_C_MT2 track, covering one. Each entry names its two items, covers the pairs of them that the check measures, and states an accepted distance below the 2.6 mm figure and at or under the least measured gap it covers. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, and each between entry names two pads of one part. The test asserts the presence and content of these entries and no total count. Out of scope are the count of entries and the days they carry, which the day-count item pins, and any figure not named here.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET
+    type: criterion-of
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2
+    type: supersedes
+attributes:
+  deprecation_reason: 'Superseded by C13: the between clause said each entry names two pads of one part, which the five item-pair entries (a pad and a net) cannot meet'

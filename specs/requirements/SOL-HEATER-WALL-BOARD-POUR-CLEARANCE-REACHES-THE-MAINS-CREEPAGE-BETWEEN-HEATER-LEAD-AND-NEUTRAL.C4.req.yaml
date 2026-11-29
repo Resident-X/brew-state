@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4
+type: criterion
+title: The heater wall board passes the whole pre-order check and its Mains-class copper changes only by the rerouted gate tracks
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The pre-order check of the committed heater wall board passes as a whole, and the locked copper comparison of the board's Mains-class copper against the board before the change reports exactly the intended changes, the rerouted gate tracks of the two triacs, and no other change to Mains-class copper and no low-voltage copper nearer to it than before. Out of scope is any other board.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
+    type: criterion-of

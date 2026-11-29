@@ -1,0 +1,20 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C4-TEST-2
+type: evidence
+title: 'Wall board: the pre-order check passes and Mains-class copper changes only by the rerouted gate tracks, at the final commit (C4)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/locked_copper.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Part one, the pre-order check of the committed board at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66: the final gate's task hw:verify (KiCad 10.0.7, exit 0) prints for hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro DESIGN PASS, with 55 ACCEPTED spacing_exception lines, 4 derating_exception, 1 side_fiducials, a FIGURE line for MFG-13 tooling holes, and no VIOLATION line; the whole run ends RESULT | PASS | all 7 designs passed (the earlier node's run at 56036cf3 ended FAIL on the main board; this one does not).
+  Part two, the locked copper comparison, run by me on 2026-11-29: python3 hardware/tools/locked_copper.py mains-compare --before-board <d81534f5~1 heater-wall-board.kicad_pcb> --before-project <d81534f5~1 heater-wall-board.kicad_pro> --board <b6a0a336 heater-wall-board.kicad_pcb> --project <b6a0a336 heater-wall-board.kicad_pro> --distance 7.0. Its output: CHANGED track HEAT_C_TRIAC_G (62,25.12)-(62,27.04) start to (62,24.47); CHANGED track HEAT_C_TRIAC_G (59.74,22.86)-(62,25.12) start to (60.39,22.86) and end to (62,24.47); CHANGED track HEAT_S_TRIAC_G (35.14,23.58)-(38.6,27.04) start to (38.6,25.67); ADDED track HEAT_S_TRIAC_G (35.79,22.86)-(38.6,25.67); and a fifth line, NEAR: pad H2 (unnumbered) at (21.5, 22.5) mm, size 1.152 x 1.152 mm on *.Cu, 1.5524 mm from zone RET on F.Cu, nearer than 7 mm; RESULT FAIL, 5 findings. The four track lines are exactly the intended change, the rerouted gate tracks of the two triacs (3 changed, 1 added, nets HEAT_C_TRIAC_G and HEAT_S_TRIAC_G only), the same as at 56036cf3; no other Mains-class item differs. The before board compared with itself gives PASS (52 Mains-class items, no low-voltage copper nearer than 7 mm).
+  The fifth line is the tool taking the tooling hole's pad for low-voltage copper. The footprint at H2 (read from the board file) has one pad, np_thru_hole, size 1.152 equal to its drill 1.152, no net: an empty hole with no copper (the same construction the check's tooling rules require, and the check leaves such holes out of its copper measures since 304bff75 and 792ee475). The tool, locked_copper.py, was not changed by those commits and still reads that pad as an item on *.Cu; so literally the tool's verdict is FAIL with a finding the criterion's clause 'no low-voltage copper nearer to it than before' does not intend. H3 at (57, 94.5) raised no finding. Reading of the criterion: the check passes as a whole (part one) and the Mains-class copper changes are exactly the four gate-track differences (part two); the one extra line names a hole with no copper, so no low-voltage copper stands nearer. That reading is mine from the footprint and the tool's text, not a clean tool result; the tool's treatment of a tooling hole is a gap in the tool, reported to the caller for the graph (locked_copper.py mains-compare is not told to leave out an empty tooling-hole pad). Re-pins the earlier EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C4-TEST (pinned to 56036cf3), left as it was. Out of scope: any other board. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4
+    type: satisfies

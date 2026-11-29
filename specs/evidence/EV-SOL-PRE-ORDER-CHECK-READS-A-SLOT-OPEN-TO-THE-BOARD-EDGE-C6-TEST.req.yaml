@@ -1,0 +1,30 @@
+id: EV-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE-C6-TEST
+type: evidence
+title: The main board's design rule check is unchanged by the ringless pads and the pre-order run passes (C6)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T03:56:40Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb
+  artifact_version: e1a3baa07bc8aace56eda9fd430637d37313f84f
+text: |
+  Run on 2026-11-29 in detached worktrees (commits e1a3baa07bc8aace56eda9fd430637d37313f84f and its parent 1c16ecabd759373e9aad20d1f6865304b3c12649, plus b6a0a3365ad2fa7f8d6c527158067456cdb71d66), KiCad 10.0.7, one process at a time.
+
+  Layout tool's design rule check, the invocation the pre-order check uses for the main board's first pass (board_check.py): kicad-cli pcb drc --format json --severity-all --units mm --schematic-parity --refill-zones --save-board --all-track-errors main-board.kicad_pcb, run in the design folder with the committed rules file (main-board.kicad_dru) passed through the check's own without_creepage, so the creepage constraint is out as in that pass. Not reproduced: the signed-rule and marker rules the check appends to that file, which add exemptions and markers and are the same text on both sides of the comparison.
+
+  Counts (error and warning, by type) and the unconnected and schematic-parity lines, compared as sets of type, severity, description, item descriptions and item positions:
+  - Before (1c16ecab): 550 violations, 0 unconnected items, 0 schematic parity issues: clearance 464, track_angle 14, track_width 2, track_segment_length 20, starved_thermal 6, silk_edge_clearance 13, hole_to_hole 27, lib_footprint_mismatch 1 (Y402), silk_overlap 3.
+  - After the pad edit (e1a3baa0): 552 violations, 0 and 0. Identical to before except two added lib_footprint_mismatch warnings naming the footprints K201 (Relay_HF115F-I_1HS3A) and J102 (Tab_TE_63849-1), whose copies in the main-board library still held the pads with their unused inner rings. No other line differs.
+  - At the final gate commit (b6a0a336), after commit 3416c6e5 gave the library footprints the ringless pads: 550 violations, 0 and 0, and the set is identical to the before set, line for line, positions included. That commit also added the library footprint MountingHole_1.152mm_Tooling, which the board's H5 and H6 use and which no DRC line concerns.
+  So the count of violations and of unconnected items after the work is the same as before. The cross-layer pull-back rule is a rule of the pre-order check and not of the layout tool's DRC; its result is the pre-order run below.
+
+  Earlier recorded results this node relies on (not rerun here): the complete textual diff of e1a3baa0~1 to e1a3baa0 is six pad edits, each changing (remove_unused_layers no) to (remove_unused_layers yes) with (keep_end_layers yes) and an empty (zone_layer_connections), 18 insertions and 6 deletions in main-board.kicad_pcb and nothing else, so every other pad, track, via and zone is unchanged; locked_copper.py mains-compare of the main board, e1a3baa0~1 against e1a3baa0, at 7 mm, shows 0 CHANGED, 0 ADDED, 0 REMOVED and the same 16 NEAR lines as the before board compared with itself; the traced tests and hw:verify (all 7 designs, whole pre-order run of the main board including the cross-layer rule) passed in the final tailored gate run at b6a0a336.
+
+  The six pads are K201 pads 13 and 14 and J102 pad 1, two copies each, the through-hole pads beside the edge notch.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C6
+    type: satisfies

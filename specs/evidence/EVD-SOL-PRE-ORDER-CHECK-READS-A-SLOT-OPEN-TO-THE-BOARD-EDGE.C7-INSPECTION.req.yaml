@@ -1,0 +1,26 @@
+id: EVD-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C7-INSPECTION
+type: evidence
+title: The fabrication notes' plated-hole line rests on the owner's recorded acceptance and says the maker's treatment is unconfirmed (SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C7)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T00:00:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/fabrication-notes.md
+  artifact_version: 68323d784526639ce9ef391bcae09d4b74cd1cdf
+text: |
+  Checked by reading the section "Plated holes with no inner-layer copper" of the main board's fabrication notes against each clause of the criterion.
+
+  The line exists: the section states how the board maker treats a plated hole with no inner-layer copper, and names the six pads concerned (the two numbered 13 and the two numbered 14 of K201, the two numbered 1 of J102).
+
+  It is written from the owner's acceptance recorded as such by the owner, and from no assumption of the build: the section quotes the owner's own sentence of 2026-11-29 verbatim ("I agreed to your list, approve and we just try and confirm exact status on power up.") and, dated 2026-11-29, his later confirmation, in answer to the operator's question whether the line stands as his own record or the criterion should be amended, that it is his own record: he chose the option worded "You confirm the line as your own record. Your sentence is already quoted in it", answering verbatim "1.".
+
+  It states that the maker's treatment is unconfirmed: the maker's help pages and both of its design-for-manufacture reports say nothing about plated holes with no inner-layer copper. No maker statement is cited, so none is claimed.
+
+  Not shown: no statement of the maker's treatment exists or has been read; the line rests on the owner's acceptance alone. The inspection of the six pads on the delivered board, named in the section as the check at power-up (the inspection of the arrived board, DEL-HW-BRING-UP.C10), is future and has not happened.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C7
+    type: satisfies

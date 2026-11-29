@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING-C7-INSPECTION-2
+type: evidence
+title: Separation basis days and counts stated alike across the folders, re-checked at the current commit (C7)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Re-do of the stated check of C7 (earlier node pinned to 56036cf3, left as it was) at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3, by me on 2026-11-29. Scope: the 95 tracked .md, .yaml and .csv files under hardware/sunbeam-em7000/main-board/ and docs/sunbeam-em7000/ (git ls-files), excluding main-board/layout-review.md and main-board/schematic-review.md; the file list of this run is the same 95 as then. Change since 56036cf3 in that scope: circuit-proof.md (touch current and jurisdiction), fabrication-notes.md (a new section on plated holes with no inner-layer copper), open-items.md (touch-current rows) and ordering-record.md (F101 lead forming); I read their added lines (git diff 56036cf3..HEAD) and none states a signing day of the separation basis, an entry count or the coat; their only dated statements are owner confirmations of 2026-11-29 about other items. Pattern scans over all 95 files, reading each hit: (b) 'now carries / now reads / the day the record / the record now' hits (about two dozen, from my scan) include the ones about the basis are controller-board-design-constraints.md line 430 ('the record now carries 2026-11-28, the day the owner accepted seven further pairs and the record was re-signed'; acceptance of 2026-11-18 stands), fabrication-notes.md line 3, open-items.md lines 7 and 14: all say 2026-11-28, and the rest are unrelated (pins, prices, rows). (a) every statement of 2026-11-05, 06, 07 or 14 names the day that acceptance was made and says it is superseded on every earlier entry by the acceptance of 2026-11-18, as in the earlier node. (c) the coat before energisation or before mains is first connected: no hit. The record itself: hardware/sunbeam-em7000/separation-basis.yaml has accepted_on 2026-11-28 and 47 accepted_exceptions, 42 dated 2026-11-18 and 5 dated 2026-11-28, counted by me from the file; its three new comment lines (a time-zone note: 2026-11-28 is the day the owner named, the UTC times in the entries fall on 2026-11-29 local) are consistent with that and sit outside the scoped folders. The derating policy keeps 2026-11-05. The wall board's record, outside this criterion, counts 50 entries (24 dated 2026-11-19, 26 dated 2026-11-29) and owner-sign-off.md of that board says 25 entries and the same 24 and 26, which agree. Not covered: a statement worded outside the patterns, since the files were not each read in full; any file outside the two folders.
+links:
+  - target: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C7
+    type: satisfies

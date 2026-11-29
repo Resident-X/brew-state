@@ -1,0 +1,26 @@
+id: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION
+type: deliverable
+category: solution
+title: The main board's parts record carries each shorting jumper as its own line and states the position the 5 V selector ships in
+status: active
+version: 1
+text: |
+  Gives each jumpered header of the main board its shorting jumper as a line of its own in the parts record, so the order carries the jumper, and states in a record the position the board ships in. The parts specification lists the 5 V source selector JP301 (LCSC C2937625, fitted by the assembler) as one header line whose rating text says "header with one shorting jumper"; JP302, JP401 and JP402 (LINK_VTREF, C492401) are one line each whose rating text says "header with shorting jumper" and whose catalogue number C492401 is the 1x2 header itself. No line anywhere in the record is a shorting jumper: it carries no part number and no quantity for JP301, JP302, JP401 or JP402, and for the seven headers whose comment names a BOOMELE "2.54 Short Circuit Cap Closed" (J622, J623, J627, J628, JP761, JP791, JP821) the cap is named only in a comment on the header's line, again with no line, part number or quantity of its own. Nothing states which position JP301 ships in or whether its jumper is fitted, loose or absent. The selector's pin 2 is the +5V rail and is open to both sources unless the one jumper joins it to pin 1 (the module) or pin 3 (the cable), so a board that arrives without the jumper has no 5 V and the first-power steps of the bring-up record cannot start.
+
+  Settled for the build:
+  - Locus: the main board's parts specification record (the header lines of every jumpered header: JP301, JP302, JP401, JP402 and the seven headers above are the known members, and the build finds the members by the rule: every header whose parts specification rating or any record says it ships with a shorting jumper), its fabrication notes (the shipped-position statement) and the production files the ordering step writes (the parts list and the production-files check record, which is a pending record until the ordering step completes it).
+  - Each header whose records say it ships with a shorting jumper has the jumper as its own line in the parts record, with the part number from the assembler's catalogue as the extract of the catalogue records it (read again through the catalogue on the day of the change if the extract lacks it, the day stated), the quantity, and its fitted-by. A line for a header and a line for its jumper are two lines, so the parts list the order is generated from has both. The parts specification states the position JP301 ships in as pins 1 and 2 (the module), as the records name the default. Division of the work: this item owns that the parts specification carries each jumper line and states that position; the ordered assembly's fitting of the jumper, the recorded choice of who fits each part and the parts list written for the order belong to SOL-HW-CONTROLLER-BOARDS-ORDERED, whose criteria read the parts specification, so the new lines flow through them and the order follows the record. Who fits each jumper is recorded in the specification as for every part.
+  - The JP302, JP401 and JP402 lines, whose rating text mentions a jumper while their part number is the header, are corrected so each line states only what its number is, and the seven comment-only headers are brought to the same form.
+  - Verification is by inspection: of the parts specification record, line by line for each jumpered header, and of the production files the ordering step writes from the committed design (the parts list holds each jumper line with its number and quantity, and the production-files check record has a row for each). No other board file changes.
+  - Out of scope: the footprint, the schematic, the silkscreen beside JP301 (the sibling item for that), and the choice of jumper part beyond what the catalogue lists.
+rationale: |-
+  Restores the behaviour REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 asks: a design passes its verification before it is ordered, and the order is one shot with no hand-swapping at bring-up. A bill that lists a header but not the jumper that makes the selector work orders a board with no 5 V; the record must name the part and the shipped position before the order is paid for.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: 1288cc691df46f7dc63f315e31068ea5f99c2d9b5e22520f3a1009ae6a8ebc01
+  gating_profile: ""

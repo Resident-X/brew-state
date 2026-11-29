@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE-C8-TEST
+type: evidence
+title: Hardware notes, division record and lessons state the slot reading (C8)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:38:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_edge_open_slot.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_edge_open_slot: Ran 42 tests, OK (log finished 2026-11-28T20:38:56Z). Eight tests in test_board_edge_open_slot carry the C8 trace and none failed; each reads the delivered record and asserts the clause: test_the_hardware_notes_define_a_barrier_slot_to_include_a_notch_and_state_the_width_bound, test_the_hardware_notes_state_that_a_pad_marked_to_remove_its_unused_layers_is_judged_on_its_connected_layers_only, test_the_division_record_states_the_link_slot_at_its_drawn_width_and_reach, test_every_statement_of_the_link_slots_size_in_the_division_paragraphs_gives_1_2_mm_and_the_drawn_reach, test_the_floorplan_block_is_stated_to_be_the_floorplan_frame_wherever_it_carries_another_rectangle_for_the_link_slot, test_the_wall_boards_plan_states_each_notch_with_its_closed_end_at_x_51_0_and_straight_walls_from_x_51_75_to_65_0, test_the_lessons_record_no_longer_lists_the_defect_as_open and test_the_finished_item_that_defines_a_barrier_slot_as_a_closed_cut_out_points_to_the_amended_definition. test_board_layer_separation (49 tests, OK) carries a further C8 test on the paragraph stating that KiCad compares one layer only. The later commits changed hardware/README.md (one paragraph on catalogue extracts, not the slot or pad statements), one wall-board layout-plan line and the sign-off; the README statements the C8 tests read are not in that paragraph. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8
+    type: satisfies

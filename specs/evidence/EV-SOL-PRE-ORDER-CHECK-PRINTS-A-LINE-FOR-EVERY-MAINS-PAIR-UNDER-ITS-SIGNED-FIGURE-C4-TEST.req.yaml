@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE-C4-TEST
+type: evidence
+title: Net-pair entry accepted line names each item pair it covers (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:42:54Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_mains_item_pairs.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_mains_item_pairs: Ran 29 tests, OK (log finished 2026-11-28T20:42:54Z). Three tests carry the C4 trace and none failed: test_the_accepted_line_names_both_item_pairs_with_their_gaps, test_an_entry_that_covers_no_measured_pair_fails_as_an_unused_entry and test_a_pair_the_entry_accepts_less_than_fails_naming_the_gap_and_a_pair_over_it_is_covered. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PRINTS-A-LINE-FOR-EVERY-MAINS-PAIR-UNDER-ITS-SIGNED-FIGURE.C4
+    type: satisfies

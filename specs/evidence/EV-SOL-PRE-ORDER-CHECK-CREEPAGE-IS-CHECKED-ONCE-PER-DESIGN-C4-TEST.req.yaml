@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C4-TEST
+type: evidence
+title: Seeded-fault proof still catches every fault it seeds (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:17:21Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_procedure.py::TheSeededFaultProof::test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  Two tests carry the C4 trace comment and both are ok. (1) TheSeededFaultProof.test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree in test_board_check_kicad_procedure.py runs board_prove.main on the committed proof design and asserts exit status 0, a CLEAN first line, a CAUGHT line for every entry of board_prove.FAULTS (count equals len(FAULTS)), and the committed design tree digest unchanged. It is ok in the procedure log (proofrun3/procedure.log, 2026-11-29 06:21:27 to 07:17:21 AEDT; module 10 tests, 9 ok, 1 FAIL). This one test is what covers 'every fault it seeds is caught, none missed, none newly failing'; the mounting-hole, sensing and creepage faults are among FAULTS and so are covered by it. (2) TheCreepageHoleAndSensingFaultsAreStillCaught.test_the_creepage_the_mounting_hole_and_the_sensing_faults_are_each_caught_with_the_creepage_in_a_pass_of_its_own in test_board_check_kicad_creepage_once.py asserts those three named faults are caught; ok in test_board_check_kicad_creepage_once.log of the earlier run (6 tests, OK, 235 s, started 2026-11-29 05:42:31 AEDT). It covers only those three faults, not the whole set. The main-board comparison is out of the criterion's scope and not claimed. Command: nice -n 10 python3 -m unittest discover -s hardware/tools/tests -p test_board_check_kicad_procedure.py -v (and -p test_board_check_kicad_creepage_once.py), KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, on commit 4a766f6d1473c68348f4c330342591b243611345, an ancestor of this branch; no later commit changes board_check.py or board_prove.py. One test in the procedure module FAILED and is unrelated to C4: OneCommand.test_the_task_runs_the_whole_check_on_the_repository, which runs the whole pre-order check on the real repository and exits 201 because the main board carries its known findings (mounting-hole 7, creepage 3, footprint_symbol_mismatch 2, severity_policy 1) pending owner approvals; it does not run the seeded-fault proof. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C4
+    type: satisfies

@@ -57,3 +57,7 @@ assembler_fiducials:
   source: "JLCPCB PCB Assembly Capabilities, rows Fiducials (Economic PCBA: Not necessary; Standard PCBA: Necessary) and Assembly Types (Economic PCBA: Single sided placement), https://jlcpcb.com/capabilities/pcb-assembly-capabilities; JLCPCB PCB Assembly FAQs, item 12 ('Do I need to add fiducial marks myself? No, you don't have to. We'll add fiducial marks for SMT assembly.'), https://jlcpcb.com/help/article/pcb-assembly-faqs; both read 2026-11-23"
   accepted_by: "Claude, on behalf of David Baker (owner), under his standing instruction of 2026-11-07"
   accepted_on: "2026-11-23"
+# The wall board is ordered with JLCPCB Economic assembly (ordering-record.md), so the assembler's tooling-hole page applies to it.
+assembly:
+  service: economic
+  source: "ordering-record.md, Fitting choice taken: the owner's order of 2026-11-23 is JLCPCB Economic assembly of all fourteen numbered parts"

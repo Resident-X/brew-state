@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C5
+type: criterion
+title: The gate tracks of the heater wall board's triacs stand the signed creepage from the heater-lead and neutral pours
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On the committed heater wall board the gate track of each of the triacs T911 and T921 stands at least the signed 2.6 mm creepage from the copper pours of the heater-lead and neutral nets on its layer, and the pre-order check prints no line for a gate track against a pour. Out of scope are the gate tracks against the triac main-terminal pads, which stand at their signed entries, and the position of any part or pad.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL
+    type: criterion-of

@@ -1,0 +1,18 @@
+id: EV-SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS-C2-TEST
+type: evidence
+title: Unexplained positions and bad jumper declarations are refused by list and check (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_order_shorting_jumpers.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_order_shorting_jumpers: Ran 16 tests, OK, in the gate run at 3d05bc0e and again after the merge of main at 63d31ae9 (log 2026-11-28T21:02:56Z). Tests carrying the C2 trace and passing: test_each_unexplained_position_is_refused_by_the_parts_list_in_text_and_json_naming_it, test_the_placement_step_refuses_the_same_records_and_names_the_export_when_nothing_explains_the_position, test_each_unexplained_position_fails_as_parts_part_at_its_position_naming_the_design, test_a_declaration_on_a_listed_header_the_design_does_not_draw_fails, test_a_declared_jumper_is_held_to_the_extracts_listing_stock_and_lifecycle, test_a_valid_declaration_passes_and_a_header_may_carry_more_than_one, test_an_owner_fitted_or_not_fitted_position_with_no_symbol_is_judged_as_before, test_a_position_with_no_symbol_fitted_by_the_owner_none_or_not_fitted_is_not_failed, test_an_owner_fitted_declared_jumper_is_not_held_to_the_extract and test_the_record_reader_accepts_jumper_on_as_text_and_refuses_it_as_anything_else. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C2
+    type: satisfies

@@ -1,0 +1,24 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN-C4-TEST
+type: evidence
+title: A run fails naming the omitted pair when it is short by more than 0.05 mm, and a pair within the band is judged as a measured line (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:01:25Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_mains_item_pairs.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C4 trace, by module: test_board_mains_item_pairs (Ran 30 tests in 0.4 s, OK, exit 0, log finished 13:01 AEDT; 12 of its test functions carry the trace).
+
+  The twelve tests carrying the C4 trace, among them the two that state the band: test_a_route_within_the_tolerance_of_the_figure_is_not_an_omission_and_one_beyond_it_is and test_a_pair_inside_the_tolerance_band_that_kicad_does_not_name_is_still_a_measured_line_judged_against_the_figure; and the omission tests: test_dropping_the_entry_for_a_net_pair_fails_the_run_naming_the_pair_the_items_and_the_gap, test_an_item_pair_of_the_dropped_net_pair_that_is_not_the_nearest_is_named_for_the_nearest, test_a_route_within_the_tolerance_of_the_figure_is_not_an_omission_and_one_beyond_it_is, test_a_pair_inside_the_tolerance_band_that_kicad_does_not_name_is_still_a_measured_line_judged_against_the_figure, test_a_pair_a_signed_net_pair_entry_covers_at_or_above_its_figure_is_not_an_omission, test_a_pair_under_the_figure_of_the_entry_that_covers_it_still_fails, test_a_pair_no_net_pair_entry_covers_still_fails, test_a_pair_covered_only_by_an_item_pair_entry_still_fails, test_an_entry_that_is_unsigned_or_refused_by_the_record_holds_no_pair, test_a_pair_of_pads_of_two_parts_under_the_terminal_clearance_is_never_an_omission_from_the_creepage_report, test_a_creepage_line_with_an_item_that_has_no_description_is_read_without_error_and_names_no_pair, test_the_nets_of_a_shortfall_are_read_from_the_longest_bracketed_name_and_none_where_an_item_has_no_brackets. The band, OMISSION_TOLERANCE_MM at 0.05 mm, came with 792ee475; this is the first evidence for C4.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C4
+    type: satisfies

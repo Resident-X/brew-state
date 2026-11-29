@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C6
+type: criterion
+title: The main controller board's three through-hole pads at SL_LINK carry no inner-layer copper and the board's checks hold
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  On the committed main controller board the through-hole pads K201 13, K201 14 and J102 1 carry no copper on any inner layer, every other pad and every track, via and zone of the board is unchanged, the locked mains copper comparison gives the same result before and after, the layout tool's design rule check of the board reports the same number of violations and of unconnected items as before the edit, the cross-layer rule reports no pull-back finding, and the whole pre-order run of the main board's design passes. Out of scope is any other change to the board and the locked entry zones.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE
+    type: criterion-of

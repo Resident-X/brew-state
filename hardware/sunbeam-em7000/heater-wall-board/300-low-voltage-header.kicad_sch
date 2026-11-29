@@ -600,15 +600,6 @@
 				)
 			)
 		)
-		(instances
-			(project "heater-wall-board"
-				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
-					(reference "H1")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 127 130.81 0)
 			(hide yes)
@@ -620,6 +611,173 @@
 		)
 		(property "Rating" "M3 screw, 3.2 mm non-plated hole"
 			(at 127 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "heater-wall-board"
+				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
+					(reference "H1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 137.16 130.81 0)
+		(unit 1)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "7e979c99-4efe-4d33-b879-24a78ecbfcff")
+		(property "Reference" "H2"
+			(at 137.16 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 137.16 127.635 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "heater-wall-board:MountingHole_1.152mm_Tooling"
+			(at 137.16 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 137.16 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "heater-wall-board"
+				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "none"
+			(at 137.16 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 137.16 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 147.32 130.81 0)
+		(unit 1)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "bd32e8c9-c275-4fc3-a975-98767e3817fc")
+		(property "Reference" "H3"
+			(at 147.32 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ToolingHole"
+			(at 147.32 127.635 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "heater-wall-board:MountingHole_1.152mm_Tooling"
+			(at 147.32 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 147.32 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 147.32 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "heater-wall-board"
+				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "none"
+			(at 147.32 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+			(at 147.32 130.81 0)
 			(hide yes)
 			(effects
 				(font

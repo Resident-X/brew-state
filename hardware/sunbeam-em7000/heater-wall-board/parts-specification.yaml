@@ -14,10 +14,10 @@
 # derating-policy.yaml), integrated circuit (the two opto-triacs, as the main board classes its
 # MOC3052SVM), resistor (the four 1206 gate resistors), varistor (the two 07D471K). The three blade
 # terminals and the three-way header state no voltage in their rating, so they take none; their current
-# ratings are not stated by the maker's drawing (unsourced), see open-items.md. The one case-screw hole (H1, the board's single mounting hole; the printed case retains the board with a ledge and fingers or ribs, and the hole is held to the mounting_hole distance from Mains copper whatever the screw) states no voltage and takes none; it is not in the bill of materials or the position file (set on the placed footprint at layout, open-items.md). The board carries no fiducials (layout decision of 2026-11-19); since the owner's decision of 2026-11-23 the six surface-mount parts are assembled, and the board is ordered without fiducials under the signed exception board-rules.yaml assembler_fiducials (JLCPCB adds its own for Economic assembly).
+# ratings are not stated by the maker's drawing (unsourced), see open-items.md. The one case-screw hole (H1, the board's single mounting hole; the printed case retains the board with a ledge and fingers or ribs, and the hole is held to the mounting_hole distance from Mains copper whatever the screw) states no voltage and takes none; it is not in the bill of materials or the position file (set on the placed footprint at layout, open-items.md). The board carries no fiducials (layout decision of 2026-11-19); since the owner's decision of 2026-11-23 the six surface-mount parts are assembled, and the board is ordered without fiducials under the signed exception board-rules.yaml assembler_fiducials (JLCPCB adds its own for Economic assembly). The two assembly tooling holes H2 and H3 (added 2026-11-29, fabrication-notes.md, Tooling holes) state no voltage and take none; they hold nothing, are fitted_by none and are not in the bill of materials or the position file.
 #
 # Who fits each part is its fitted_by key. Owner decision of 2026-11-23: JLCPCB fits all 14 numbered parts in its
-# Economic assembly mode, so every numbered position is fitted_by assembler and H1 (a hole) fitted_by none; this replaces
+# Economic assembly mode, so every numbered position is fitted_by assembler and H1 (a hole) fitted_by none (as are the tooling holes H2 and H3, added 2026-11-29); this replaces
 # the bare-PCB order of 2026-11-19, under which the owner fitted every part by hand and the six surface-mount parts were
 # excluded from the position file (they no longer are; assembler-fitting-record.md). U911 and U921 are placed through the
 # recorded overrides of placement-overrides.yaml. The four 1206 gate resistors R911, R912, R921 and R922 keep their catalogue numbers (C18002) and are compared like any other position. The triacs T911 and T921 take the board's own footprint heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads (oval pads 1.5 x 2.5, drill 1.1, tab face 2.86 mm behind the pad row), so their package is that footprint's item name.
@@ -174,6 +174,22 @@ positions:
     value: "MountingHole"
     package: MountingHole_3.2mm_M3
     rating: "M3 screw, 3.2 mm non-plated hole"
+    lcsc: none
+    class: none
+    fitted_by: none
+  # H2: maker none; MPN none (a hole in the board); catalogue class none; assembly tooling hole 1 of 2, north-west corner; holds nothing, so not a fixing and held to the tooling-hole rules, not the mounting_hole distance (owner decision of 2026-11-29); not in the bill of materials or the position file
+  - reference: H2
+    value: "ToolingHole"
+    package: MountingHole_1.152mm_Tooling
+    rating: "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
+    lcsc: none
+    class: none
+    fitted_by: none
+  # H3: maker none; MPN none (a hole in the board); catalogue class none; assembly tooling hole 2 of 2, south-east corner beside H1; holds nothing, so not a fixing and held to the tooling-hole rules, not the mounting_hole distance (owner decision of 2026-11-29); not in the bill of materials or the position file
+  - reference: H3
+    value: "ToolingHole"
+    package: MountingHole_1.152mm_Tooling
+    rating: "assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion"
     lcsc: none
     class: none
     fitted_by: none

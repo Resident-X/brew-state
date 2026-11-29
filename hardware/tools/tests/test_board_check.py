@@ -4314,7 +4314,7 @@ class TheReportStatesEachFigureRead(Tree):
         for path in ("a/a.kicad_pro", "a/a.kicad_sch", "a/a.kicad_pcb"):
             self.write(path, schematic() if path.endswith("sch") else "")
 
-        def check(design, repository, kicad_cli, yaml, today, already, read=None, accepted=None, warnings=None):
+        def check(design, repository, kicad_cli, yaml, today, already, read=None, accepted=None, warnings=None, aged=None):
             read.append(("WORK-8 narrowing", "WORK_NECK_MM", "1 mm off its net's pads"))
             return [board_check.Violation(design.project, "workmanship_width", "here", "a neck")]
 
@@ -4328,6 +4328,25 @@ class TheReportStatesEachFigureRead(Tree):
             "FIGURE | a/a.kicad_pro | WORK-8 narrowing | WORK_NECK_MM | 1 mm off its net's pads",
             "VIOLATION | a/a.kicad_pro | workmanship_width | here | a neck",
             "RESULT | FAIL | 1 of 1 designs failed"])
+
+
+class TheReportPrintsAgedLinesWithoutCountingThem(Tree):
+    # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+    def test_an_aged_line_is_printed_under_its_design_and_neither_fails_it_nor_enters_the_verdict_lines(self):
+        for path in ("a/a.kicad_pro", "a/a.kicad_sch", "a/a.kicad_pcb"):
+            self.write(path, schematic() if path.endswith("sch") else "")
+        line = "AGED | a/a.kicad_pro | parts_catalogue | a/catalogue-extract.yaml read_on | read on 2026-01-01, 40 days before today (2026-02-10), past the 30 days it allows itself"
+
+        def check(design, repository, kicad_cli, yaml, today, already, read=None, accepted=None, warnings=None, aged=None):
+            aged.append(line)
+            return []
+
+        out = io.StringIO()
+        with mock.patch.object(board_check, "tracked_files", return_value=["a/a.kicad_pro", "a/a.kicad_sch", "a/a.kicad_pcb"]), \
+                mock.patch.object(board_check, "check_design", side_effect=check):
+            status = board_check.report(self.root, "kicad-cli", "git", "10.0.7", TODAY, None, out)
+        self.assertEqual(status, 0)
+        self.assertEqual(out.getvalue().splitlines()[1:], ["DESIGN | a/a.kicad_pro | PASS", line, "RESULT | PASS | all 1 designs passed"])
 
 
 class EachViolationIsOneLine(unittest.TestCase):

@@ -1,0 +1,18 @@
+id: EV-SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED-C1-INSPECTION-2
+type: evidence
+title: MOC3052SVM class recorded unsourced from the maker's document, re-pinned (C1)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/controller-board-division.md
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Re-pin of the earlier evidence (pinned to fc64b9bf), left as it was; the records this concerns (docs/sunbeam-em7000/controller-board-division.md, the section on the insulation class of the pump opto-triacs and the voltage-reading optocoupler) are unchanged between that pin and 10137bb1e0531141b9ee6587ac9ba015ddd16da3 (git log of the file is empty over the range), and the owner's 2026-11-29 acceptances were recorded there and in open-items.md already at the earlier pin; the later edits of 803526ae touched other items of open-items.md and circuit-proof.md. Inspection by me on 2026-11-29 at 10137bb1e0531141b9ee6587ac9ba015ddd16da3, with test_main_board_touch_current_and_class_records run again (5 tests, OK, my own log). Clause 1: for U701 and U711 (MOC3052SVM) the row cites onsemi MOC3052M/D Rev. 4, September 2022: isolation 4170 Vrms for one minute (UL1577), DIN EN/IEC 60747-5-5 with VIORM 850 V pk and VIOTM 6000 V pk, external creepage and clearance at least 7 mm. Clause 2: the document states no insulation class; revision and date are given. Clause 3: the class is recorded 'Unsourced' and an unsourced class counts as absent, owner-accepted on 2026-11-29. Not proven: that the part is rated for reinforced insulation (the record says the opposite: unsourced); I read the record and did not re-read the onsemi datasheet, so its figures are as the record cites them; creepage and clearance of the part are out of scope; no measurement is made.
+links:
+  - target: SOL-BOUGHT-PART-INSULATION-CLASS-OF-THE-OPTO-TRIAC-AND-VOLTAGE-OPTOCOUPLER-CONFIRMED.C1
+    type: satisfies

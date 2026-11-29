@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 DESIGN = board_check.Design(os.path.join("hardware", "sunbeam-em7000", "board", "board.kicad_pro"))
 #: The day the reader is told it is: the day the record was signed. A date after it reads as unsigned.
-TODAY = datetime.date(2026, 11, 18)
+TODAY = datetime.date(2026, 11, 28)
 #: How many entries the record holds before its net-pair and same-part entries: the four triac creepage entries and the five connector entries.
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
@@ -33,7 +33,11 @@ SAME_PART_CLEARANCE_COUNT = len(DISCHARGE_RESISTOR_REFS) + len(GATE_RESISTOR_REF
 #: Every entry the record holds, and how the count came about: 98 were drafted before the layout was finished; the signed run of the layout rule check on the finished board found 29 used by a shortfall and 69 used by none and
 #: removed, and reported the four gate-resistor pairs short with no entry, which were added (33); the C606 pad-pair entry was then removed (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED, 32); the re-laid mains side
 #: of 2026-11-14 removed the two R105 creepage entries it no longer reports short (30) and added the twelve same-part clearance entries it reports (42).
-EXCEPTION_COUNT = 42
+EARLIER_EXCEPTIONS = 42
+#: The item-pair entries of 2026-11-28: the pairs of pad 5 of U701 and U711 against a track or a via of another net, and of R704 pad 2 against a PUMP_C_MT2 track,
+#: written with between, so that an entry covers every pair of its two items the check measures: seven pairs stand in five entries.
+ITEM_PAIR_ENTRIES = 5
+EXCEPTION_COUNT = EARLIER_EXCEPTIONS + ITEM_PAIR_ENTRIES
 KINGHELM_HEADERS = ("J630", "J635")
 DRAFTED_EXCEPTIONS, USED_BY_A_SHORTFALL, REMOVED_AS_USED_BY_NONE = 98, 29, 69
 C606_REMOVED, R105_STALE_REMOVED = 1, 2
@@ -112,14 +116,14 @@ class SeparationBasisRecord(unittest.TestCase):
         for broken, what in ((dict((k, v) for k, v in data.items() if k != "accepted_by"), "accepted_by"),
                              (dict((k, v) for k, v in data.items() if k != "accepted_on"), "accepted_on"),
                              (dict(data, accepted_by="tbd"), "accepted_by"), (dict(data, accepted_by="<owner>"), "accepted_by"),
-                             (dict(data, accepted_on="2026-11-19"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
+                             (dict(data, accepted_on="2026-11-29"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
             found, problems = reading(broken)
             self.assertIsNone(found, (what, broken.get(what)))
             self.assertTrue(any(p.location.endswith(what) and "unsigned" in p.message for p in problems), (what, broken.get(what)))
         # an exception signed later than the record is no acceptance the record covers
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-11-19"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 19)))
+        late[0]["accepted_on"] = "2026-11-29"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 29)))
         for field, value in (("accepted_by", ""), ("accepted_by", "TBD"), ("accepted_on", "2099-01-01"), ("accepted_on", "")):
             self.assertIsNotNone(board_check.entry_unsigned(dict(data["accepted_exceptions"][0], **{field: value}), board_check.iso_date(data["accepted_on"]), TODAY), (field, value))
 
@@ -428,7 +432,7 @@ class MainsToMainsRecord(unittest.TestCase):
                 self.assertIn("falls short of the 2.0 mm pad-to-pad terminal clearance", entry["reason"])
                 self.assertIn("The part is not changed, and the entry excuses only this pair of pads", entry["reason"])
                 self.assertTrue(entry["reason"].strip() and entry["bounded_by"].strip())
-                self.assertEqual(entry["accepted_on"], data["accepted_on"])
+                self.assertEqual(entry["accepted_on"], "2026-11-18")
         # the triacs' two-lead land has no middle-lead pad, so no entry names the pair of lead pads, and the tab pad is excused at 2.0 mm of creepage
         creepage = [e for e in data["accepted_exceptions"][:ORIGINAL_ENTRIES] if e["pair"] == "mains_to_mains"]
         self.assertEqual({(tuple(e["between"]), e["accepted_mm"]) for e in creepage},
@@ -1173,15 +1177,24 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
     #: The day the owner accepted the whole record in the working session, and the words the record and each of its 42 entries carry as accepted_by.
     ACCEPTED = "2026-11-18"
     ACCEPTED_BY = 'David Baker (owner), accepted in session 2026-11-18, words "I accept the separation basis record as signed."'
+    #: The day the owner accepted the seven item pairs and the record was re-signed: the record's own day and that of the item-pair entries.
+    RESIGNED_FOR_ITEM_PAIRS = "2026-11-28"
 
     @classmethod
     def day_and_signer_hold(cls, case, data):
         """The record and each of its entries read the owner's acceptance of 2026-11-18, day and signer; the three entries that name R630 and R631 still state the 59 kohm feed."""
-        case.assertEqual((data["accepted_on"], data["accepted_by"]), (cls.ACCEPTED, cls.ACCEPTED_BY))
+        case.assertEqual(data["accepted_on"], cls.RESIGNED_FOR_ITEM_PAIRS)
+        case.assertTrue(data["accepted_by"].startswith(cls.ACCEPTED_BY[:-1]), data["accepted_by"])
+        case.assertIn("2026-11-28", data["accepted_by"])
         entries = data["accepted_exceptions"]
         case.assertEqual(len([e for e in entries if "R630" in e["reason"]]), 3)
         for position, entry in enumerate(entries):
-            case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (cls.ACCEPTED, cls.ACCEPTED_BY), position)
+            if position < EARLIER_EXCEPTIONS:
+                case.assertEqual((entry["accepted_on"], entry["accepted_by"]), (cls.ACCEPTED, cls.ACCEPTED_BY), position)
+            else:
+                case.assertEqual(entry["accepted_on"], cls.RESIGNED_FOR_ITEM_PAIRS, position)
+                case.assertIn("2026-11-28", entry["accepted_by"], position)
+                case.assertIn("David Baker (owner)", entry["accepted_by"], position)
             if "R630" in entry["reason"]:
                 case.assertIn("59 kohm" if "nets_a" in entry and "ZC_N1" in " ".join(entry["nets_a"]) else "118 kohm", entry["reason"])
                 case.assertNotIn("60.4 kohm", entry["reason"])
@@ -1232,7 +1245,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         return " ".join(" ".join(line.strip().lstrip("#").split()) for line in text.splitlines() if line.strip().startswith("#"))
 
     def test_the_record_and_every_exception_carry_the_re_signing_day_and_the_header_states_it(self):
-        # SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C4: The committed record's top-level accepted_on and the accepted_on of each of its 42 accepted_exceptions entries read 2026-11-18, the day the owner accepted the whole record in the working session, and the accepted_by of the record and of every entry names the owner's acceptance of that day in the session and quotes its words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18 in the working session, that Claude entered the acceptance in the record and in each of the 42 entries, and that no figure, pair, distance, reason or bound changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record or an entry now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptance and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
+        # SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C6: The committed record's top-level accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record, the accepted_on of each of its accepted_exceptions entries reads 2026-11-18 on the 42 entries of the finished layout and 2026-11-28 on the item-pair entries that cover the seven further pairs (the day-count item pins the counts), and the accepted_by of the record and of every entry names the owner's acceptance of its day in the session and quotes his words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18, that on 2026-11-28 he accepted the seven further pairs and the record was re-signed, that Claude entered each acceptance, that no figure, pair, distance, reason or bound of the 42 earlier entries changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every earlier entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptances and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
         _, data = committed()
         self.assertEqual(len(data["accepted_exceptions"]), EXCEPTION_COUNT)
         self.day_and_signer_hold(self, data)
@@ -1246,6 +1259,16 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
                        "no figure, pair, distance, reason or bound changed with the date",
                        "are history, each superseded on every entry by the acceptance of 2026-11-18"):
             self.assertIn(phrase, header, phrase)
+        # the header states the 2026-11-28 acceptance of the seven further pairs and the re-signing, and that the 42 earlier entries keep 2026-11-18
+        for phrase in ("On 2026-11-28 the owner accepted seven further item pairs in the working session",
+                       '"Agree 7 pairs as signed"',
+                       "chose to re-sign the record that day",
+                       "and Claude entered them and re-signed the record that day",
+                       "the record's own accepted_on reads 2026-11-28 and its 42 earlier entries keep 2026-11-18",
+                       "each entry carries accepted_on 2026-11-28",
+                       "No figure, pair, distance, reason or bound of the 42 earlier entries changed"):
+            self.assertIn(phrase, header, phrase)
+        self.assertLess(header.index("2026-11-18 the owner accepted the whole record"), header.index("On 2026-11-28 the owner accepted seven further item pairs"))
         # the earlier acceptances stay in the header as history
         self.assertIn("The owner accepted it on 2026-11-05 by telling Claude, in writing in the working session, to enter the owner's acceptance on the owner's behalf", header)
         self.assertLess(header.index("The owner accepted it on 2026-11-05"), header.index("2026-11-18 the owner accepted the whole record"))
@@ -1275,8 +1298,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         assert_reads_clean(self, problems)
         # a record dated before its exceptions, or an exception dated after the record, is not signed
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-11-19"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 19)))
+        late[0]["accepted_on"] = "2026-11-29"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 29)))
         # the check is real: an entry on any earlier day, with another signer, or a record on an earlier day is caught
         for position in range(len(data["accepted_exceptions"])):
             for day in (self.RESIGNED, self.ZERO_CROSS_DAY, self.RELAID):
@@ -1295,21 +1318,23 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
 
     @staticmethod
     def day_split_holds(case, data):
-        """The record's accepted_exceptions number 42 and every one of them reads accepted_on 2026-11-18, the record's own day; any other count or day on any entry fails."""
+        """The record's accepted_exceptions number 47, the 42 of the finished layout reading accepted_on 2026-11-18 and the five item-pair entries 2026-11-28, and the record's own day reads 2026-11-28; any other count or day on any entry fails."""
         import collections
         entries = data["accepted_exceptions"]
-        case.assertEqual(len(entries), 42)
+        case.assertEqual(len(entries), EXCEPTION_COUNT)
         days = collections.Counter(str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries)
-        case.assertEqual(days, collections.Counter({"2026-11-18": 42}))
-        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-11-18")
+        case.assertEqual(days, collections.Counter({"2026-11-18": EARLIER_EXCEPTIONS, "2026-11-28": ITEM_PAIR_ENTRIES}))
+        case.assertEqual([str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries[:EARLIER_EXCEPTIONS]], ["2026-11-18"] * EARLIER_EXCEPTIONS)
+        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-11-28")
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
-        # SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C2: The committed separation basis record holds 42 accepted_exceptions entries, each reading accepted_on 2026-11-18, and the record's own accepted_on reads 2026-11-18, the day the owner accepted the whole record in the working session. A test of the record reads the committed record and fails on any other count, on any entry reading another day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
+        # SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C3: The committed separation basis record holds 47 accepted_exceptions entries, 42 reading accepted_on 2026-11-18 and 5 reading accepted_on 2026-11-28 (the five cover the seven pairs the owner accepted), and the record's own accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record; no entry reads a day later than the record. A test of the record reads the committed record and fails on any other count, on any entry reading a day other than those two, on a different number of entries for either day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
+
         import copy
         _, data = committed()
         self.day_split_holds(self, data)
         faulty = {}
-        for day in ("2026-11-06", "2026-11-07", "2026-11-14", "2026-11-05", "2026-11-19"):
+        for day in ("2026-11-06", "2026-11-07", "2026-11-14", "2026-11-05", "2026-11-29"):
             moved = copy.deepcopy(data)
             moved["accepted_exceptions"][0]["accepted_on"] = day
             faulty[f"one entry on {day}"] = moved
@@ -1646,12 +1671,12 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C1: The committed separation-basis.yaml holds accepted_by and accepted_on at its top level, accepted_by non-empty, naming the owner and not a placeholder, accepted_on a calendar date written YYYY-MM-DD no later than the day the check runs; every entry of accepted_exceptions holds the same two fields under the same tests and dated no later than the record; and the check's own reader reads the record with no problem of any kind and returns it signed. The signed figures equal those the criteria it carries name: mains_to_mains clearance_mm 1.5, terminal_clearance_mm 2.0, creepage_mm 2.6, creepage_ahead_of_fuse_mm 2.6 and entry_fuse F101, mains_to_low_voltage clearance_mm 3.0 and creepage_mm 10.0, pollution degree 2, material group IIIa. A record with its acceptance removed, a placeholder or a future date is read as unsigned by the same reader. Out of scope is the owner's instruction itself.
         _, data = committed()
         assert_signed(self, data)
-        entries = data["accepted_exceptions"]
+        entries = data["accepted_exceptions"][:EARLIER_EXCEPTIONS]
         # 98 were drafted; 29 are used by a shortfall of the finished layout and 69 are removed, the four gate-resistor pairs the layout reports short are added (33), the C606 entry is removed (32), the re-laid mains side removes two R105 entries (30) and adds twelve clearance entries (42)
         self.assertEqual(DRAFTED_EXCEPTIONS - REMOVED_AS_USED_BY_NONE, USED_BY_A_SHORTFALL)
         self.assertEqual(ORIGINAL_ENTRIES + 7 + 9 + 4, USED_BY_A_SHORTFALL)
-        self.assertEqual(USED_BY_A_SHORTFALL + len(GATE_RESISTOR_REFS) - C606_REMOVED - R105_STALE_REMOVED + SAME_PART_CLEARANCE_COUNT, EXCEPTION_COUNT)
-        self.assertEqual(len(entries), EXCEPTION_COUNT)
+        self.assertEqual(USED_BY_A_SHORTFALL + len(GATE_RESISTOR_REFS) - C606_REMOVED - R105_STALE_REMOVED + SAME_PART_CLEARANCE_COUNT, EARLIER_EXCEPTIONS)
+        self.assertEqual(len(entries), EARLIER_EXCEPTIONS)
         self.assertEqual(len(entries), ORIGINAL_ENTRIES + 7 + KEPT_SAME_PART_COUNT + 4 + len(GATE_RESISTOR_REFS) + SAME_PART_CLEARANCE_COUNT)
         self.assertEqual({(e["pair"], e["constraint"]) for e in entries},
                          {("mains_to_mains", "creepage"), ("mains_to_mains", "clearance"), ("same_connector_pins", "hole_to_hole")})
@@ -1677,9 +1702,9 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                     + [("same_connector_pins", "hole_to_hole", (), connector, 1.15 if connector in KINGHELM_HEADERS else 1.25) for connector in ("J630", "J635", "J791", "J821", "J861")])
         self.assertEqual(earlier, expected)
         # the count can fail: an entry dropped or added is a different record from the one the reader signs
-        self.assertNotEqual(len(entries[:-1]), EXCEPTION_COUNT)
-        self.assertNotEqual(len(entries + [entries[-1]]), EXCEPTION_COUNT)
-        self.assertNotEqual(len([e for e in entries if not (e.get("constraint") == "clearance" and "between" in e)]), EXCEPTION_COUNT)
+        self.assertNotEqual(len(entries[:-1]), EARLIER_EXCEPTIONS)
+        self.assertNotEqual(len(entries + [entries[-1]]), EARLIER_EXCEPTIONS)
+        self.assertNotEqual(len([e for e in entries if not (e.get("constraint") == "clearance" and "between" in e)]), EARLIER_EXCEPTIONS)
 
     def test_each_gate_resistor_has_one_signed_creepage_entry_and_one_clearance_entry_at_1_8_mm_bounded_by_the_interlock_relay(self):
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C5: The committed record holds, for each of R704, R705, R714 and R715, one entry of pair mains_to_mains and constraint creepage, between pad 1 and pad 2 of that resistor, accepted_mm 1.8, below the signed creepage of 2.6 mm, signed as the record is, and one entry of pair mains_to_mains and constraint clearance for the same two pads, accepted_mm 1.8, below the signed terminal clearance of 2.0 mm, signed as the record is. Each entry's reason states that the gap is the package's own, that the part is not changed, and that the entry excuses only that pair; its bounded_by names the interlock relay K201 as not independent of the controller and states the consequence as a pump that runs on. The check's own reader reads each as well formed, and an entry with its between, accepted_mm, reason or bounded_by removed is refused. Out of scope is the gap itself.
@@ -1688,7 +1713,7 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         held = data["mains_to_mains"]
         for ref in GATE_RESISTOR_REFS:
             with self.subTest(ref=ref):
-                found = [e for e in data["accepted_exceptions"] if "between" in e and e["between"][0].split(".")[0] == ref]
+                found = [e for e in data["accepted_exceptions"] if "between" in e and e["between"][0].split(".")[0] == ref and e["between"][1].startswith(ref + ".")]
                 self.assertEqual(sorted(e["constraint"] for e in found), ["clearance", "creepage"])
                 entry = next(e for e in found if e["constraint"] == "creepage")
                 clearance = next(e for e in found if e["constraint"] == "clearance")
@@ -1698,11 +1723,11 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                 self.assertLess(entry["accepted_mm"], held["creepage_mm"])
                 self.assertLess(clearance["accepted_mm"], held["terminal_clearance_mm"])
                 self.assertIn(OWNER, clearance["accepted_by"])
-                self.assertEqual(clearance["accepted_on"], data["accepted_on"])
+                self.assertEqual(clearance["accepted_on"], "2026-11-18")
                 self.assertEqual(clearance["bounded_by"], entry["bounded_by"])
                 self.assertIn("excuses only this pair of pads, at 1.8 mm of clearance", clearance["reason"])
                 self.assertIn(OWNER, entry["accepted_by"])
-                self.assertEqual(entry["accepted_on"], data["accepted_on"])
+                self.assertEqual(entry["accepted_on"], "2026-11-18")
                 for phrase in (ref, "1.80 mm apart edge to edge", "the 1206 package's own pad gap and not a layout choice", "The part is not changed",
                                "excuses only this pair of pads, at 1.8 mm of creepage"):
                     self.assertIn(phrase, entry["reason"])

@@ -1,7 +1,7 @@
 id: SOL-HW-PARTS-CHECK.C2
 type: criterion
 title: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
-status: active
+status: deprecated
 version: 3
 measurement_type: binary
 verification: test
@@ -10,3 +10,5 @@ text: |
 links:
   - target: SOL-HW-PARTS-CHECK
     type: criterion-of
+attributes:
+  deprecation_reason: 'superseded by SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: the age of a dated record is reported by the pre-order check and refused at the order''s parts list'

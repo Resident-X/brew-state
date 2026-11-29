@@ -315,6 +315,43 @@ class MainsCompare(unittest.TestCase):
         self.assertEqual(self.compare(distance=1, second=second)[0], 0)
         self.assertEqual(self.compare(distance=1.001, second=second)[0], 1)
 
+    def test_a_copperless_tooling_hole_is_no_copper_and_is_never_near_but_other_pads_beside_mains_still_are(self):
+        # SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C1: On a synthetic board whose low-voltage side holds a copperless tooling hole (a footprint whose library item name contains Tooling, one non-plated pad whose size equals its drill, no net) within the stated distance of Mains-class copper, the mains compare reports no NEAR line for it and exits successfully, in text and in JSON, and the Mains-class item counts are unchanged by its presence.
+        # SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C2: On the same synthetic board, a plain mounting hole with a plated pad on a low-voltage net, a footprint named as a tooling hole whose pad is plated on a low-voltage net, a footprint named as a tooling hole whose pad has a copper ring, and a plain mounting hole with an empty non-plated pad each still raise one NEAR line naming the pad when within the stated distance, in text and in JSON, and the command exits with failure.
+        def hole(library, reference, kind, size, drill, net=""):
+            net_text = f' (net "{net}")' if net else ""
+            return (f'(footprint "{library}" (layer "F.Cu") (uuid "00000000-0000-4000-8000-{zlib.crc32(reference.encode()) % 10**12:012d}") '
+                    f'(at 8 0) (property "Reference" "{reference}" (at 0 -2 0) (layer "F.SilkS") '
+                    f'(uuid "00000000-0000-4000-8000-{zlib.crc32(reference.encode()) % 10**12 + 1:012d}") (effects (font (size 1 1) (thickness 0.15)))) '
+                    f'(pad "" {kind} circle (at 0 0) (size {size} {size}) (drill {drill}) (layers "*.Cu" "*.Mask"){net_text} '
+                    f'(uuid "00000000-0000-4000-8000-{zlib.crc32(reference.encode()) % 10**12 + 2:012d}")))')
+        # The /AC track ends at x 5; each hole is centred 3 mm beyond it, so its copper (if it has any) is under 7 mm away.
+        cases = [
+            ("a copperless tooling hole", hole("JLC:JLCPCB_Tooling_Hole_1.152mm", "H2", "np_thru_hole", 1.152, 1.152), 0),
+            ("a second copperless tooling hole, named Tooling_Hole and 2 mm", hole("JLC:Tooling_Hole", "H3", "np_thru_hole", 2, 2), 0),
+            ("a plain mounting hole with a plated pad on a low-voltage net",
+             hole("MountingHole:MountingHole_3.2mm_M3_Pad", "H4", "thru_hole", 5, 3.2, "/LV"), 1),
+            ("a tooling-named footprint with a plated pad on a low-voltage net",
+             hole("JLC:JLCPCB_Tooling_Hole_1.152mm", "H5", "thru_hole", 2, 1.152, "/LV"), 1),
+            ("a tooling-named footprint whose pad has a copper ring", hole("JLC:JLCPCB_Tooling_Hole_1.152mm", "H6", "np_thru_hole", 2.5, 1.152), 1),
+            ("a plain mounting hole with an empty non-plated pad", hole("MountingHole:MountingHole_3.2mm_M3", "H7", "np_thru_hole", 3.2, 3.2), 1),
+        ]
+        for name, footprint, near in cases:
+            with self.subTest(case=name):
+                second = self.make("second", base("lv") + [footprint])
+                for fmt in (None, "json"):
+                    status, report = self.compare(distance=7, second=second, fmt=fmt)
+                    found = ([line for line in (l.split(" | ") for l in report) if line[0] == "NEAR"] if fmt is None
+                             else [[f["finding"], f["item"], f["detail"]] for f in report["findings"] if f["finding"] == "NEAR"])
+                    self.assertEqual(len(found), near, report)
+                    self.assertEqual(status, 1 if near else 0, report)
+                    if near:
+                        self.assertIn(" pad ", found[0][1])
+                    elif fmt is None:
+                        self.assertTrue(report[-1].startswith("RESULT | PASS | all 4 Mains-class items identical"), report)
+                    else:
+                        self.assertEqual((report["result"], report["mains_items_first"], report["mains_items_second"]), ("PASS", 4, 4))
+
     def test_a_through_hole_pad_is_on_every_layer_and_a_surface_pad_only_on_its_own(self):
         # SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C1: Run over two synthetic boards, the command exits successfully only when every Mains-class item is identical in both and no low-voltage copper in the second board lies nearer to Mains-class copper than the stated distance. It exits with failure, naming the item or the copper, when a Mains-class item is added, removed or changed, and when low-voltage copper is nearer than the stated distance. Tests cover identical boards, each kind of change, copper exactly at the distance and an empty board, and the report in text and in JSON. This does not cover a board's choice of which distance to state.
         in2 = ('(segment (start 0 30) (end 5 30) (width 0.5) (locked yes) (layer "In2.Cu") (net "/AC") '

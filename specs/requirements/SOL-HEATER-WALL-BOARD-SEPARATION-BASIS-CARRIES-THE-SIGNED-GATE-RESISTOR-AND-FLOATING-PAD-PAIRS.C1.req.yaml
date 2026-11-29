@@ -1,0 +1,12 @@
+id: SOL-HEATER-WALL-BOARD-SEPARATION-BASIS-CARRIES-THE-SIGNED-GATE-RESISTOR-AND-FLOATING-PAD-PAIRS.C1
+type: criterion
+title: The heater wall board's separation basis holds an owner-accepted entry for each gate-resistor and floating-pad pair
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The committed separation basis of the heater wall board holds accepted entries that together cover each of 18 pairs: the 12 gate-resistor pairs of group 1 (the HEAT_C_GATE_R and HEAT_S_GATE_R tracks against the HEAT_C_OPTO_MT, HEAT_C_TRIAC_G, HEAT_S_OPTO_MT and HEAT_S_TRIAC_G tracks, and against pads 1 and 2 of R911, R912, R921 and R922) and the 6 floating-pad pairs of group 2 (pin 5 of U911 against its HEAT_C_OPTO_MT tracks and the OUT_C pour, pin 5 of U921 against its HEAT_S_OPTO_MT track and the OUT_S pour), each entry naming its two items, an accepted distance at or under the gap the check measures, the owner's ground and the bounding element, dated by the owner's decision of 2026-11-29, and the pre-order check on the board reports each pair as accepted by that entry and reports no entry as unused. Out of scope are the 15 pairs fixed in copper (the triac lands and gate tracks against the pours, and pour against pour) and any pair the owner has not decided.
+links:
+  - target: SOL-HEATER-WALL-BOARD-SEPARATION-BASIS-CARRIES-THE-SIGNED-GATE-RESISTOR-AND-FLOATING-PAD-PAIRS
+    type: criterion-of

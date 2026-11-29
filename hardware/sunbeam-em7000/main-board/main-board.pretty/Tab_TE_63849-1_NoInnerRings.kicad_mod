@@ -1,0 +1,128 @@
+(footprint "Tab_TE_63849-1_NoInnerRings"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "TE Connectivity 63849-1 Faston .250 PC tab with no unused inner-layer rings (beside the board-edge notch), two 1.40 mm plated holes 5.08 mm apart, both pads one terminal; blade 6.35 x 0.8 stands up, wide face along X")
+	(property "Reference" "REF**"
+		(at 0 -2.9 0)
+		(layer "F.SilkS")
+		(uuid "06085de4-9079-4f2b-adf7-9065c855900a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Tab_TE_63849-1_NoInnerRings"
+		(at 0 2.9 0)
+		(layer "F.Fab")
+		(uuid "30e54dd9-0a9f-44c7-a3ca-075b232d8c4b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0de97e7e-878b-4f4c-b803-0de49e7b52ae")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a08efa95-ca00-4482-be8d-c4a1c103c7f4")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -4.5 -1.9)
+		(end 4.5 1.9)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "8bab11a8-4e24-440b-8aba-2c469aa6c325")
+	)
+	(fp_circle
+		(center -5 0)
+		(end -4.85 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "69411241-414f-4f8c-afcf-2f691747a5da")
+	)
+	(fp_rect
+		(start -4.29 -1.75)
+		(end 4.29 1.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "f9a0e689-3aff-464a-859f-aadd9740cd9a")
+	)
+	(fp_rect
+		(start -3.96 -0.4)
+		(end 3.96 0.4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "126a81dc-962f-4cf3-85be-92fb06f65ff1")
+	)
+	(fp_poly
+		(pts
+			(xy -3.175 -0.1) (xy -2.875 -0.4) (xy 3.175 -0.4) (xy 3.175 0.4) (xy -3.175 0.4)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "f5d68d24-c37e-43c7-8085-c567323d6836")
+	)
+	(pad "1" thru_hole circle
+		(at -2.54 0)
+		(size 3 3)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers yes)
+		(keep_end_layers yes)
+		(uuid "d5750a96-cf25-48f1-8295-3346973a0b15")
+	)
+	(pad "1" thru_hole circle
+		(at 2.54 0)
+		(size 3 3)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers yes)
+		(keep_end_layers yes)
+		(uuid "3529132a-c65e-4024-9bf0-a2b1805ac677")
+	)
+	(embedded_fonts no)
+)

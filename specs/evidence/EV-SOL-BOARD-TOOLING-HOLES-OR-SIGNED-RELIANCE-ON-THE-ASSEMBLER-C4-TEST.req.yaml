@@ -1,0 +1,18 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C4-TEST
+type: evidence
+title: Signed reliance statement for the assembler adding tooling holes (C4)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:05:52Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_tooling_holes.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Tests carrying the C4 trace and passing: in test_board_tooling_holes (Ran 40 tests, OK, run at 63d31ae9, log 2026-11-28T21:05:52Z) test_a_signed_statement_passes_a_board_with_no_hole_and_reports_it_as_accepted_with_reason_source_and_signature, test_a_statement_that_is_blank_a_placeholder_or_dated_after_the_run_excuses_nothing_and_the_lack_fails_with_that_said, test_a_signed_statement_on_a_board_whose_holes_conform_fails_as_stale, test_a_statement_on_a_board_not_declared_economic_fails_as_misplaced_whatever_its_signature, test_a_signed_statement_never_excuses_a_malformed_hole_or_one_outside_the_outline and test_a_signed_statement_never_excuses_copper_too_near_a_hole_which_the_clearance_rule_judges_apart; in test_board_rules (71 tests, OK) the statement's keys and form tests; in test_board_check_kicad_marks (Ran 12 tests, OK, gate log 2026-11-28T19:58:09Z) test_a_signed_statement_takes_the_lack_and_is_reported_as_accepted_and_one_on_a_board_declaring_none_is_misplaced. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C4
+    type: satisfies

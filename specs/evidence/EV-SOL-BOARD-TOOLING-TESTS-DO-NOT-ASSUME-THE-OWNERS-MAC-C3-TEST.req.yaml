@@ -1,0 +1,18 @@
+id: EV-SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC-C3-TEST
+type: evidence
+title: Layout-chain tests resolve a bare tool name and still refuse a missing one (C3)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:53:59Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_layout_chain.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_main_board_layout_chain: Ran 24 tests, OK (log 2026-11-28T20:53:59Z). Tests carrying the C3 trace and passing: test_a_bare_tool_name_on_the_search_path_and_a_path_both_resolve_to_the_absolute_path, test_a_name_that_resolves_to_nothing_and_an_unset_variable_stop_naming_the_variable and test_a_file_that_is_not_executable_is_refused. The later commits (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py, test_real_catalogue_extract_window.py). This is run on the owner's Mac, the host the tests were failing to avoid assuming; the hosted Ubuntu run (C4 of this leaf) has not been made. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C3
+    type: satisfies

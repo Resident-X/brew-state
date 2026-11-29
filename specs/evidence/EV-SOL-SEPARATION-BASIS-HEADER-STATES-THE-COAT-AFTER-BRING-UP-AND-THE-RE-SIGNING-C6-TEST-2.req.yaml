@@ -1,0 +1,26 @@
+id: EV-SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING-C6-TEST-2
+type: evidence
+title: The record and every exception carry the re-signing day and the header states it, at the final commit (C6)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:29:30Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_record.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C6 trace, by module: test_separation_basis_record (Ran 55 tests in 88.6 s, OK, exit 0, log finished 13:29 AEDT; 1 of its test functions carry the trace).
+
+  Re-pins the earlier evidence node EV-SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING-C6-TEST (pinned to 56036cf3), which is left as it was: since then the main record's header gained the time-zones paragraph, so that run no longer describes the code and records at b6a0a336.
+
+  Commits after b6a0a336 (803526ae, 68323d78, d9fa11b2) change records only (the owner's 2026-11-29 acceptances, the main board's fabrication notes line on the plated-hole treatment, circuit-proof F5, open items M24, one sentence of DEL-HW-BRING-UP.C10); their authors reran the tests that read those records (test_heater_wall_*, test_separation_basis_record, test_main_board_touch_current_and_class_records, test_board_edge_open_slot, test_ordering_records) and those passed. That rerun is not in the gate logs cited here.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C6
+    type: satisfies

@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION.C1
+type: criterion
+title: Every jumpered header's shorting jumper is a line of its own in the main board's parts record, with its part number and quantity
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The main board's parts specification holds, for every header whose parts specification rating or any record says it ships with a shorting jumper, a line for the jumper separate from the header's line, with the assembler's catalogue part number, the quantity and who fits it, and no header line's rating text or part number stands for both parts. A header named as jumpered by any record that has no jumper line fails the criterion. Out of scope are the footprint, the schematic, the parts list written for the order and the choice of jumper part beyond what the catalogue lists.
+links:
+  - target: SOL-MAIN-BOARD-PARTS-RECORD-CARRIES-EACH-SHORTING-JUMPER-AND-THE-SELECTOR-SHIPPING-POSITION
+    type: criterion-of

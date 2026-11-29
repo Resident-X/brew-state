@@ -1,0 +1,14 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4
+type: criterion
+title: A part the catalogue extract does not show in stock fails the check, and an extract past its age limit is not failed for its age
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+    type: criterion-of
+  - target: SOL-HW-PARTS-CHECK.C2
+    type: supersedes

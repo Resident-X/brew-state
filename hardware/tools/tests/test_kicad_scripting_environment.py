@@ -20,7 +20,7 @@ import chain_runner  # noqa: E402
 import kicad_scripting  # noqa: E402
 import zone_fill_diff  # noqa: E402
 import zone_refill  # noqa: E402
-from layout_tool_fixtures import TOOLS, Work, board_text, require_kicad_python, square, zone  # noqa: E402
+from layout_tool_fixtures import TOOLS, Work, board_text, require_kicad_python, square, write_interpreter_without_pcbnew, zone  # noqa: E402
 
 #: Every tracked layout tool this set holds that needs KiCad's scripting interface or sits beside one that does, and the shared helper.
 TOOL_FILES = ("kicad_scripting.py", "zone_refill.py", "zone_fill_diff.py", "chain_runner.py", "locked_copper.py")
@@ -89,9 +89,11 @@ class TheInterpreterIsNamedByTheVariableOrAnArgument(Work):
 
     def test_an_interpreter_that_cannot_import_pcbnew_stops_each_tool_naming_the_variable(self):
         # SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C12: Each tracked layout tool that needs KiCad's scripting interface runs it in the interpreter named by a documented environment variable, and the tool and its tests fail naming that variable when it is unset or names nothing runnable. The silkscreen command names the missing package when numpy, shapely or Pillow is not installed. No tool holds a path fixed to one machine: every tool, interpreter and board path is an argument or an environment variable. Tests cover the variable unset, the variable naming a missing file, a missing package and a path given as an argument, in text and in JSON.
+        # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C1: Each test of a layout tool's refusal to run under an interpreter that cannot import the layout editor's board module, the scripting-environment test and the silkscreen command's environment test, gives the tool an interpreter that cannot import it and asserts the refusal, and passes on a host where the interpreter running the tests can import the module. Out of scope are the tools' behaviour under an interpreter that can import it.
+        without_pcbnew = write_interpreter_without_pcbnew(self.work)
         for tool in self.tools():
             with self.subTest(tool=tool):
-                self.assertCannotRun(tool, sys.executable, "which cannot import pcbnew")
+                self.assertCannotRun(tool, without_pcbnew, "which cannot import pcbnew")
 
     def test_a_path_given_as_an_argument_is_used_when_the_variable_is_unset_and_wins_over_a_bad_variable(self):
         # SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C12: Each tracked layout tool that needs KiCad's scripting interface runs it in the interpreter named by a documented environment variable, and the tool and its tests fail naming that variable when it is unset or names nothing runnable. The silkscreen command names the missing package when numpy, shapely or Pillow is not installed. No tool holds a path fixed to one machine: every tool, interpreter and board path is an argument or an environment variable. Tests cover the variable unset, the variable naming a missing file, a missing package and a path given as an argument, in text and in JSON.

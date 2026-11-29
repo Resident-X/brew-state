@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C8-TEST
+type: evidence
+title: Seeded-fault proof for the minimums and lifecycle rules (C8)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:17:21Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_procedure.py
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  Proof run at commit 4a766f6d1473c68348f4c330342591b243611345 (worktree held at that commit, 2026-11-29 06:21:27 to 07:17:21 AEDT, KiCad.app paths set, no BOARD_TESTS_WITHOUT_PROOF; log finished 2026-11-28T20:17:21Z), module test_board_check_kicad_procedure: test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree passed. It runs board_prove.main, requires the first line to be CLEAN, a CAUGHT line for every entry of board_prove.FAULTS (equal in count) and the committed proof design's tree digest unchanged. board_prove.FAULTS holds the faults this criterion lists: a board-setup track width looser than the manufacturer's limit for its process, a design whose layers and weight the record does not list, a board rules record declaring no outer copper weight, a part whose lifecycle status is end of life and a part whose entry lacks its lifecycle mapping (each with its rule: board_minimums, board_rules_record, parts_lifecycle). test_every_rule_the_check_reports_of_its_own_has_a_seeded_fault also passed in that run. Not shown by this run: that module also holds a failing test, test_the_task_runs_the_whole_check_on_the_repository (OneCommand), which fails on the main board's known H5 tooling-hole, attribute-parity and severity-policy lines and is not cited. board_check.py and board_prove.py are unchanged between 4a766f6d and the branch tip. The log is outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C8
+    type: satisfies

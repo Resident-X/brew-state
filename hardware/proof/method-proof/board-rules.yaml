@@ -10,4 +10,7 @@ ground_returns: none
 fabrication:
   outer_copper_oz: 1
   source: none -- synthetic weight, the manufacturer's standard one, chosen to exercise the check
+assembly:
+  service: none
+  source: none -- synthetic design, never ordered, so no assembly service is chosen
 synthetic: true

@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C1-TEST
+type: evidence
+title: Aged records are reported as AGED lines and do not fail the design (C1)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:02:49Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_parts.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Tests carrying the C1 trace and passing: in test_board_check (Ran 508 tests, OK, log 2026-11-28T19:15:02Z) test_an_aged_line_is_printed_under_its_design_and_neither_fails_it_nor_enters_the_verdict_lines (the report prints DESIGN PASS, the AGED line, RESULT PASS and exits 0); in test_board_parts (90 tests, OK) test_an_extract_past_its_own_age_limit_fails (one AGED line for the extract naming the rule, record, date read, 31 days and the 30-day limit, and no violation), test_an_extract_exactly_at_its_age_limit_passes, test_a_reading_older_than_the_extracts_max_age_days_fails_and_one_at_the_limit_passes (one AGED line for the lifecycle reading, naming the catalogue numbers, none at the limit) and test_an_end_of_life_part_with_a_stale_reading_fails_for_both; in test_board_minimums (71 tests, OK) test_a_record_read_longer_ago_than_its_max_age_days_fails_and_one_at_the_limit_passes (one AGED line for the manufacturer limits record, none at the limit, the record still read) and test_the_mappings_date_is_aged_by_the_records_own_max_age_days_whatever_the_records_own_date; test_a_reading_dated_later_than_today_fails, test_an_extract_dated_later_than_today_fails and the end-of-life tests show the other faults still fail. Run again after the merge of main at commit 63d31ae9 in the branch worktree (modules test_board_parts, test_board_minimums, test_board_rules, test_production_files_sets: all OK, 90, 71, 71 and 69 tests, 2026-11-28T21:02Z), which is the state that holds the later README edit. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1
+    type: satisfies

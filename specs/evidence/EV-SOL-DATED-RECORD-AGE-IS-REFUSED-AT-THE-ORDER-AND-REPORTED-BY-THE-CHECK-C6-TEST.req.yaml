@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C6-TEST
+type: evidence
+title: 'Manufacturer limits rule: minimums, process, weight, synthetic, age not failed (C6)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:19:21Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_minimums.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). test_board_minimums (71 tests, OK; the gate run and the 63d31ae9 run, 2026-11-28T21:02:50Z) carries the C6 trace on about forty tests: looser board-setup minimums, net-class figures and custom-rule minimums fail naming key and figure, an unlisted process fails, a missing board-setup key fails, a synthetic record on an orderable board fails, a missing record fails, a record read longer ago than its limit is reported and still read, and test_every_tracked_record_not_marked_synthetic_is_held_to_the_prose_record_its_source_names holds each recorded figure to its cited entry. test_board_rules (71 tests, OK) tests carrying the trace: a fabrication mapping without the weight or its source fails naming the key, and a record silent on fabrication fails. In test_board_check_kicad_minimums (Ran 10 tests; log 2026-11-28T20:19:21Z; one failure, test_no_design_the_repository_tracks_fails_either_rule_and_each_carries_the_records_they_read, which fails on the main board's H5 tooling-hole lines and is not cited) the tests that ran the real check in KiCad on a copy and carry the C6 trace passed: test_a_custom_rule_that_sets_a_minimum_looser_than_the_limit_fails_naming_the_rule_and_its_line, test_a_net_class_looser_than_the_limit_fails_naming_the_class_and_the_figure, test_a_board_setup_minimum_the_record_bounds_that_the_project_does_not_state_fails_naming_the_key, test_a_synthetic_limits_record_applied_to_an_orderable_board_fails and test_a_design_with_no_limits_record_in_any_folder_above_it_fails. Run again after the merge of main at commit 63d31ae9 in the branch worktree (modules test_board_parts, test_board_minimums, test_board_rules, test_production_files_sets: all OK, 90, 71, 71 and 69 tests, 2026-11-28T21:02Z), which is the state that holds the later README edit. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C6
+    type: satisfies

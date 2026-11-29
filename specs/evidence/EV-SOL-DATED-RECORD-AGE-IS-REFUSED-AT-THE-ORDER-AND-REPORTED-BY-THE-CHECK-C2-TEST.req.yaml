@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C2-TEST
+type: evidence
+title: The parts list writer refuses aged records and writes nothing (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:58:35Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_production_files_sets.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Class TheOrderRefusesAgedRecords of test_production_files_sets (Ran 69 tests, OK; log 2026-11-28T20:58:35Z, again OK at 63d31ae9 on 2026-11-28T21:02:57Z) carries the C2 trace; its tests pass: an extract read 31 days ago against a 30-day limit is refused in text and JSON naming the record, the date read, the age and the limit, and nothing is written, while one read 30 days ago writes the lists; a lifecycle reading older than the limit on a number the lists carry is refused naming it, and one at the limit writes; a lifecycle reading of a number no row carries is not judged; a limits record 45 days old against 44 is refused and one at 44 writes; all aged records are refused in one report; a missing --limits and an unreadable or non-mapping limits record are refused; an absent, malformed or non-positive read_on or max_age_days is refused in both formats. The tests compute days relative to the day they run, so they hold on any calendar day. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C2
+    type: satisfies

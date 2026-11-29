@@ -76,11 +76,11 @@ sheets_order:
 - Knob, tank-level and reed inputs
 totals:
   sheets: 17
-  parts: 446
+  parts: 448
   nets: 230
   parts_by_catalogue_class:
     extended: 142
-    none: 95
+    none: 97
     basic: 202
     preferred: 7
   hand_fitted_refs:
@@ -598,6 +598,11 @@ departures_from_the_division_record:
 - The buffer U_PL is two inverting SN74AHCT1G14 gates in series, U201 and U203 (C7486), with R208 (100 kohm) from the net between them to ground and C206 beside U203, not the record's one non-inverting buffer, because the
   non-inverting part has no stock; the polarity, the pull-downs R201 R202 and the pump edge are the record's (circuit-proof.md A, rows "input network" and "supply ramps"; the single-inverter alternative was rejected).
 - The record's controller current budget (480 MHz, 439 mA) has no stable junction temperature at 70 degC air; the rail skeleton is drawn to 200 MHz at the lowest power scale until the firmware clock is declared (open-items.md).
+- 'The jumper headers'' drawn schematic fields still name the header and its short-circuit cap as one part (JP301''s Rating field "1x3 2.54 mm header with one shorting jumper"; JP302''s "1x2 2.54 mm header with shorting jumper"
+  and function "jumper cap C100114"; J622, J623, J627 and J628''s MPN "PZ254V-11-02P + 2.54 Short Circuit Cap Closed" and maker "XFCN + BOOMELE"; JP761, JP791 and JP821''s Rating "1x2 2.54 mm header + shunt jumper"), under
+  one catalogue number, the header''s, and with hand: true; the parts specification (parts-specification.yaml) lists each as two positions, the bare header and a position named <header>_JUMPER (BOOMELE shorting jumper, C100114,
+  quantity 1), both supplied and fitted by the assembler (fabrication-notes.md, Shorting jumpers and the position JP301 ships in). The parts specification governs the order; the drawn fields are left as they are because the
+  schematic is drawn from this file and is not changed for a record-only fact.'
 circuit_verdicts:
   file: circuit-verdicts.md
   covers: every part and every net of every sheet, and each sheet against the drawing convention; a FINDING names its closing action or its owner
@@ -624,7 +629,7 @@ sheets:
     lib_id: Connector_Generic:Conn_01x01
     value: TAB2_LINE_IN
     rating: 6.3 x 0.8 mm blade, retained brown lead (live in from the plug)
-    footprint: Tab_TE_63849-1
+    footprint: Tab_TE_63849-1_NoInnerRings
     mpn: 63849-1
     maker: TE Connectivity
     lcsc: C86469
@@ -985,6 +990,32 @@ sheets:
     function: Lid-screw mounting hole 4 of 4; not in the bill of materials, not in the position file
     mains: false
     sim_exclude: true
+  - ref: H5
+    lib_id: Mechanical:MountingHole
+    value: ToolingHole
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    footprint: MountingHole_1.152mm_Tooling
+    mpn: ''
+    maker: ''
+    lcsc: none
+    class: none
+    hand: false
+    function: Assembly tooling hole 1 of 2 (south-west, north of H1, diagonally opposite H6), for the assembler's economy assembly; not in the bill of materials, not in the position file
+    mains: false
+    sim_exclude: true
+  - ref: H6
+    lib_id: Mechanical:MountingHole
+    value: ToolingHole
+    rating: assembly tooling hole, 1.152 mm non-plated, 0.148 mm solder-mask expansion
+    footprint: MountingHole_1.152mm_Tooling
+    mpn: ''
+    maker: ''
+    lcsc: none
+    class: none
+    hand: false
+    function: Assembly tooling hole 2 of 2 (north-east, south of H4, diagonally opposite H5), for the assembler's economy assembly; not in the bill of materials, not in the position file
+    mains: false
+    sim_exclude: true
   - ref: FID1
     lib_id: Mechanical:Fiducial
     value: Fiducial
@@ -1112,6 +1143,12 @@ sheets:
     detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the
       pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating
       (the maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+  - name: Tab_TE_63849-1_NoInnerRings
+    from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
+      shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
+    detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the
+      pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating
+      (the maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
   - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
     from: SETfuse SCT520(P) datasheet, https://datasheet.lcsc.com/datasheet/pdf/c399a71412fc2cbf24b5ddba60b5c909.pdf, page 1 (dimensions) and page 5 (lead bending); read 2026-11-13. Body diameter 5.2 x length 20.0 +-0.5, lead
       diameter 0.80 +-0.05 for above 6.3 A to 10 A.
@@ -1136,6 +1173,11 @@ sheets:
   - name: MountingHole_3.4mm_Lid
     from: 'Own design for the machine''s four lid-screw points (layout-plan.md BOARD-7: four holes of 3.1 mm, a part-free circle of 3.5 mm radius).'
     detail: One non-plated hole, drill 3.4 mm, pad number empty, no copper; courtyard 7.0 mm square about the centre. Footprint attributes exclude_from_bom and exclude_from_pos_files.
+  - name: MountingHole_1.152mm_Tooling
+    from: 'JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29: two or three round non-plated holes of 1.152 mm with 0.148
+      mm solder-mask expansion, in opposite corners as far apart as practical, in empty space, with isolation rings in the inner layers where they stand in copper.'
+    detail: One non-plated hole, drill 1.152 mm, pad 1.152 mm round (no copper), pad number empty, pad solder-mask expansion 0.148 mm (opening 1.448 mm); courtyard 1.652 mm square about the centre; no silkscreen. Footprint
+      attributes exclude_from_bom and exclude_from_pos_files.
   power_flags: []
   drawing_notes: 'Placement and drawing notes. (1) The whole sheet is mains: draw it as the left, mains-referenced region of the board with the plug-side tabs at the left edge and signal flow left to right: J102 (LINE_IN)
     -> TP101 -> F101 -> TP102 -> JP101 -> LINE bus; the LINE bus carries RV101, C101, the R101-R102 / R103-R104 discharge strings (drawn as two parallel strings across C101, each of two resistors in series, DISCH_A and DISCH_B
@@ -1145,7 +1187,7 @@ sheets:
     strings R101..R104 directly across C101''s two leads, so that the discharge path exists whenever the capacitor is on the board; keep the 4 resistors off the shunt copper. (4) Values are written for SPICE: the resistor
     value 1Meg is mega (an M alone is milli in SPICE and KiCad''s simulator). (5) Tabs 4 and 5 are not fitted on this board (heater leads go to the wall-board joiners). (6) The 6.3 mm blade tab, F101, RV101, C101 and JP101
     are through-hole parts the owner hand-fits and leaves off the manufacturer''s order (hand: true). (7) No choke and no Y capacitor, by the record''s decision. (8) TP107 and TP108 are the second pad on NEUTRAL_IN and on
-    NEUTRAL beside R105, so the voltage across the shunt is read apart from the pads TP105 and TP106 that carry the current; drawn under TP105 and TP106 on the same nets. (9) H1 to H4 (lid-screw holes) and FID1 to FID3 (fiducials)
+    NEUTRAL beside R105, so the voltage across the shunt is read apart from the pads TP105 and TP106 that carry the current; drawn under TP105 and TP106 on the same nets. (9) H1 to H4 (lid-screw holes), H5 and H6 (assembly tooling holes) and FID1 to FID3 (fiducials)
     are mechanical symbols with in_bom no and on_board yes, drawn in a row at the foot of the sheet; they are on no net and carry the LCSC field none.
 
     '
@@ -1855,7 +1897,7 @@ sheets:
     class: extended
     hand: true
     function: 'selector for the 5 V rail''s source: the one shorting jumper (C100114) sits on pins 1-2 for the module (as drawn, in service) or on pins 2-3 for cable power; a shorting jumper spans two adjacent pins and pin
-      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: 1-2 MODULE (MAINS), 2-3 USB ONLY (MAINS OFF). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
+      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the board carries no text stating the positions beside JP301, only its pin-1 mark. The front has no free place for the two-line legend at the minimum text height of the board (0.8 mm): the nearest free place the silkscreen command found was 15 mm from JP301, among other parts, and it could not draw even the name text of JP301. The positions are read from this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
     mains: false
     sim_exclude: false
   - ref: C303
@@ -9533,6 +9575,13 @@ custom_footprints:
     plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the
     maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
   sheet: Mains entry and load feed
+- name: Tab_TE_63849-1_NoInnerRings
+  from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
+    shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
+  detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the pads
+    plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the
+    maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+  sheet: Mains entry and load feed
 - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
   from: SETfuse SCT520(P) datasheet, https://datasheet.lcsc.com/datasheet/pdf/c399a71412fc2cbf24b5ddba60b5c909.pdf, page 1 (dimensions) and page 5 (lead bending); read 2026-11-13. Body diameter 5.2 x length 20.0 +-0.5, lead
     diameter 0.80 +-0.05 for above 6.3 A to 10 A.
@@ -9560,6 +9609,12 @@ custom_footprints:
 - name: MountingHole_3.4mm_Lid
   from: 'Own design for the machine''s four lid-screw points (layout-plan.md BOARD-7: four holes of 3.1 mm, a part-free circle of 3.5 mm radius).'
   detail: One non-plated hole, drill 3.4 mm, pad number empty, no copper; courtyard 7.0 mm square about the centre. Footprint attributes exclude_from_bom and exclude_from_pos_files.
+  sheet: Mains entry and load feed
+- name: MountingHole_1.152mm_Tooling
+  from: 'JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29: two or three round non-plated holes of 1.152 mm with 0.148
+    mm solder-mask expansion, in opposite corners as far apart as practical, in empty space, with isolation rings in the inner layers where they stand in copper.'
+  detail: One non-plated hole, drill 1.152 mm, pad 1.152 mm round (no copper), pad number empty, pad solder-mask expansion 0.148 mm (opening 1.448 mm); courtyard 1.652 mm square about the centre; no silkscreen. Footprint attributes
+    exclude_from_bom and exclude_from_pos_files.
   sheet: Mains entry and load feed
 - name: Relay_HF115F-I_1HS3A
   from: Hongfa HF115F-I datasheet, page 202 (PCB layout, bottom view), https://datasheet.lcsc.com/datasheet/pdf/0ebe0ad433a21202e9ed2b99eb26b6ee.pdf; HF115F-S sheet page 214 gives the same pattern; read 2026-11-13

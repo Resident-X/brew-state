@@ -1,0 +1,12 @@
+id: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C3
+type: criterion
+title: Every tracked design's dated-record rules pass on the committed records whatever the day, and the hardware notes state where age is judged
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  With every tracked design's catalogue extract and manufacturer limits record left as committed, the main board's and the heater wall board's included, the pre-order check's parts rule, lifecycle rule and manufacturer limits reading of each design, run on a day after every one of those records' limits, report no violation and give the AGED lines of the aged records; a test drives those rules directly with that day, so it needs no KiCad and passes whatever the calendar day. The hardware notes state, for each of the three aged records (the extract, its lifecycle readings and the manufacturer limits record), that its age is reported by the check and refused at the order's parts list step. Out of scope: the proof designs' other seeded faults, and the rules of the check that do not read a dated record.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK
+    type: criterion-of

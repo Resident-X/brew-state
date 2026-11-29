@@ -379,6 +379,7 @@ PARTS = {
     "MOC3052SVM_SMD-6": moc3052svm,
     "TS1187A_5.1x5.1mm_SMD": ts1187a,
     "Tab_TE_63849-1": tab_te_63849,
+    "Tab_TE_63849-1_NoInnerRings": tab_te_63849,
     "R_WSK2512_4T": r_wsk2512,
     "REED_PADS_P20.00mm": reed_pads,
 }

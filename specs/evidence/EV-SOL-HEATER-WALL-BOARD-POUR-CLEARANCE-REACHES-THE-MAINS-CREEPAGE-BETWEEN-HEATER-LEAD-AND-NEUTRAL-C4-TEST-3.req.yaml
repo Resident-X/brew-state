@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C4-TEST-3
+type: evidence
+title: 'Wall board: the compare reports exactly the four gate-track findings and no tooling-hole line, at the fixed tool (C4)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/locked_copper.py
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Locked copper comparison of the heater wall board re-run by me on 2026-11-29 with the tool as fixed at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3 (the board files are those of commit 385e1956, unchanged in the wall board's folder since b6a0a336's evidence): python3 hardware/tools/locked_copper.py --kicad-cli <kicad-cli 10.0.7> mains-compare --before-board <d81534f5~1 heater-wall-board.kicad_pcb> --before-project <d81534f5~1 heater-wall-board.kicad_pro> --board <heater-wall-board.kicad_pcb at 385e1956> --project <its .kicad_pro> --distance 7.0. Output, exactly four lines and no other: CHANGED track HEAT_C_TRIAC_G (62,25.12)-(62,27.04) start to (62,24.47); CHANGED track HEAT_C_TRIAC_G (59.74,22.86)-(62,25.12) start to (60.39,22.86) and end to (62,24.47); CHANGED track HEAT_S_TRIAC_G (35.14,23.58)-(38.6,27.04) start to (38.6,25.67); ADDED track HEAT_S_TRIAC_G (35.79,22.86)-(38.6,25.67); then RESULT | FAIL | 4 findings, exit 1. The tool's pass rule is that it passes only when it has no finding at all, so the intended gate-track reroute is itself reported as findings and the tool's verdict is FAIL by design; the criterion asks that the comparison report exactly the intended changes, which it now does: the fifth line of the earlier evidence (NEAR pad H2, 1.5524 mm from zone RET) is gone, because the tool no longer reads the empty tooling-hole pad as low-voltage copper (the maintenance leaf SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE, whose tests are the evidence of that). The 3 changed and 1 added tracks are the rerouted gate tracks of the two triacs, nets HEAT_C_TRIAC_G and HEAT_S_TRIAC_G only, and no other Mains-class item differs and no low-voltage copper is nearer than before. The pre-order check of the board (part one) is as the earlier node EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C4-TEST-2 records it at b6a0a336 (hw:verify, all designs PASS) and was not re-run for this node: the board's design files are unchanged since. Supersedes in force the earlier nodes' reading of the fifth line; they are left as they were. Logs kept outside the repository.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4
+    type: satisfies

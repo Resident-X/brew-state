@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C2-INSPECTION-2
+type: evidence
+title: 'Wall board: no part and no pad moved since before the gate-track reroute; two tooling holes added (C2)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T03:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Inspection by program of the committed heater wall board against the board before the gate-track reroute. Boards: hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 (sha256 a88b321ba67caa28d6bce021ca375ffbb2004aee0f6e44858e0495fea13b46aa) and the same file at d81534f5~1, the commit before the reroute. Method: both files read with the tooling's own s-expression reader (hardware/tools/sexpr.py, board_geometry.reference), each footprint's reference, its position and, for every pad, its number, position and size compared. Result: the before board holds 15 footprints and the final one 17; the only references in the final board and not the before board are H2 and H3, the two tooling holes added later; no footprint of the 15 has a different position or any pad a different position or size. So no part and no pad of the board is moved. The gate tracks are the only copper changed (see C4's node, which reports the same four track differences from the locked-copper tool). The pad-pair gaps with signed entries follow: they are the lands' own, unchanged, and the check at the final gate reports the heater wall board DESIGN PASS with the entries used (55 ACCEPTED spacing_exception lines, none unused). The measurement was a one-off script run, not a committed test; its inputs are the two commits named. Re-pins the earlier EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C2-INSPECTION (pinned to d81534f5), left as it was, because the board gained two footprints after it. The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C2
+    type: satisfies

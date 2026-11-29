@@ -121,6 +121,8 @@ Two states are judged for each connector. **In service with the case off** is th
 | J931 | WB_LV3, XFCN PZ254V-11-03P (C2937625), 1x3 2.54 mm header: `+5V_WB`, `HEAT_C_LED_K`, `HEAT_S_LED_K` | reachable | reachable (plugging the cable) | not reachable; depends on the unbuilt case | none declared | none; absence accepted | none; a clamp on the header's low-voltage lines is a design change that would reopen the proven board | W-5b |
 | J941 | TAB_RET, TE 63849-1 blade (C86469), return wire, mains | reachable | reachable (fitting the push-on) | not reachable; depends on the unbuilt case | none declared | none; absence accepted | none, as J911 | W-5b |
 | H1 | M3 mounting hole | excluded: not a connector | | | | | | |
+| H2 | assembly tooling hole, north-west | excluded: not a connector | | | | | | |
+| H3 | assembly tooling hole, south-east | excluded: not a connector | | | | | | |
 
 **No level is declared and no clamp is added.** The route is the recorded absence the criterion allows: the owner's dated acceptance is `owner-sign-off.md` W-5b. Where a level has to be named, the level is the owner's declaration of IEC 61000-4-2 level 4 (8 kV contact, 15 kV air) that the main board declares for its own connectors; it is an owner declaration and not a level a household-appliance product standard sets, and no record of this project cites such a standard or a free derivation of its level. The harness and element leads are inside the machine and no list of the separation basis names these connectors as touchable. Handle with ESD care when fitting. The physical discharge test is out of this record's scope and is carried by the verification of the assembled machine. The open item stays owner-held (`open-items.md`, "ESD level at J931 and the blades").
 

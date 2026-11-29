@@ -1387,7 +1387,10 @@ def hole_footprints(tree: list) -> List[str]:
     mark of a fixing by being the footprint's only pad; the net is the one the
     layout gives the pad, read as the copper measure reads it, so a net written
     twice or malformed raises Unreadable. A non-plated hole in any other
-    footprint is held by the hole rules.
+    footprint is held by the hole rules. A copperless tooling hole (is_copperless_tooling) is never a
+    fixing: it is an empty hole that holds nothing and bridges nothing to a
+    chassis, so the mounting-hole distance to Mains does not apply to it; the
+    tooling-hole rules hold it.
     """
     table = board_geometry.net_table(tree)
     found = []
@@ -1396,6 +1399,8 @@ def hole_footprints(tree: list) -> List[str]:
         if not pads or not all(drilled(pad) for pad in pads):
             continue
         name = str(footprint[1]).split(":")[-1] if len(footprint) > 1 else ""
+        if is_copperless_tooling(footprint):
+            continue
         if (all(str(pad[2]) == "np_thru_hole" for pad in pads) or "exclude_from_bom" in (sexpr.child(footprint, "attr") or [])
                 or name.startswith("MountingHole")
                 or (len(pads) == 1 and not board_geometry.item_net(pads[0], table, f"a pad of the footprint {reference}"))):
@@ -1695,7 +1700,7 @@ def mounting_holes(kicad_cli: str, design: Design, copy: str, layout: str, rules
     found = list(measured)
     seen = set()
     ours = tuple(f"(rule '{name}" for name in (HOLE_RULE, PLATED_RULE))
-    for entry in report.get("violations") or []:
+    for entry in without_tooling_lines(tree, report.get("violations") or []):
         description = entry.get("description", "")
         if not any(mark in description for mark in ours):
             continue
@@ -2159,7 +2164,7 @@ CATALOGUE_NAME = "catalogue-extract.yaml"
 
 #: The keys a position of the specification record holds; reference and lcsc are required, and class is
 #: required of every position by the derated-voltage rule, which reports a position without it.
-POSITION_KEYS = ("reference", "value", "package", "rating", "lcsc", "class", "fitted", "fitted_by")
+POSITION_KEYS = ("reference", "value", "package", "rating", "lcsc", "class", "fitted", "fitted_by", "jumper_on")
 #: The one value of a position's optional `fitted` key: the position is not fitted (do not populate). A position with
 #: no `fitted` key is fitted.
 NOT_FITTED = "no"
@@ -2203,6 +2208,50 @@ def fitter_problem(fitter: object, number: object) -> Optional[str]:
         return ("fitted_by is assembler but it has no catalogue number, which the assembler needs to place a part: write owner "
                 f"for a real part the owner supplies and fits, or {NOT_A_PART} for a position that is not a part")
     return None
+def is_assembler_fitted(entry: object) -> bool:
+    """Whether a record position is fitted by the assembler and not marked not fitted."""
+    return (isinstance(entry, dict) and entry.get("fitted_by") == "assembler"
+            and entry.get("fitted") != NOT_FITTED)
+
+
+def jumper_judgement(positions: Dict[str, dict], drawn, absence: str = "the design draws no such part"
+                     ) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
+    """Tell a record position with no symbol that is explained from one that is not. `positions` holds the record's
+    positions by reference and `drawn` the references the design draws; `absence` says, for a failure message, how the
+    caller finds a position absent. Returns the valid shorting-jumper declarations
+    (the position's reference to the header it sits on) and the failures, each a pair of the position's reference and
+    the message. A position states `jumper_on` to say it is a loose shunt on that header; the declaration is valid when the
+    position is not itself drawn and the header is drawn, listed, fitted by the assembler and not marked not fitted. An
+    assembler-fitted position that is not drawn and has no valid declaration is a failure, and so is a declaration that is
+    not valid."""
+    drawn = set(drawn)
+    valid: Dict[str, str] = {}
+    failures: List[Tuple[str, str]] = []
+    for reference, entry in positions.items():
+        if "jumper_on" in entry:
+            header = entry["jumper_on"]
+            if reference in drawn:
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but the design draws {reference}; "
+                                            "a drawn position is not a loose shunt, so remove the declaration"))
+            elif not isinstance(header, str) or not header.strip():
+                failures.append((reference, f"the position {reference} declares jumper_on {header!r}, where it is the reference "
+                                            "of the header the shunt sits on"))
+            elif header not in drawn or header not in positions:
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but the design draws no "
+                                            f"position {header} that the record lists; name the header the shunt sits on"))
+            elif not is_assembler_fitted(positions[header]):
+                failures.append((reference, f"the position {reference} declares jumper_on {header}, but {header} is not fitted "
+                                            "by the assembler (it is fitted by the owner or none, or marked not fitted), so "
+                                            "no shunt rides on it at assembly; declare a header the assembler fits"))
+            else:
+                valid[reference] = header
+        elif is_assembler_fitted(entry) and reference not in drawn:
+            failures.append((reference, f"{reference} is marked for the assembler but {absence}, and no jumper_on declaration "
+                                        "explains it; draw it, declare it a shorting jumper on its header with jumper_on, "
+                                        "or remove the line"))
+    return valid, failures
+
+
 #: The keys an entry of the catalogue extract holds, every one required.
 ENTRY_KEYS = ("lcsc", "library_class", "stock", "unit_price")
 #: The keys an entry may hold beside them: a lifecycle mapping, which holds all three of LIFECYCLE_KEYS when present and
@@ -2414,13 +2463,28 @@ class Extract(NamedTuple):
     lifecycle: Dict[str, Optional[Dict[str, object]]]
     max_age_days: Optional[int]
     category: Optional[Dict[str, Optional[str]]] = None
+    record: Optional[str] = None
+
+
+def aged_line(design: Design, rule: str, field: str, read_on: datetime.date, today: datetime.date, limit: int,
+              allows: str, who: str = "") -> str:
+    """The AGED report line of a dated record read longer ago than its limit: reported, never a violation.
+
+    `allows` says whose limit it is, and `who` any catalogue numbers the reading covers.
+    """
+    return "AGED | " + " | ".join(clean(part) for part in (
+        design.project, rule, field,
+        f"read on {read_on.isoformat()}, {(today - read_on).days} days before today ({today.isoformat()}), past the "
+        f"{limit} days {allows}{who}; reported, not failed: the order's parts list refuses it until it is read again"))
 
 
 def read_extract(yaml, root: str, repository: Repository, design: Design, today: datetime.date,
-                 not_for_manufacture: bool) -> Tuple[Optional[Extract], List[Violation]]:
+                 not_for_manufacture: bool, aged: Optional[List[str]] = None
+                 ) -> Tuple[Optional[Extract], List[Violation]]:
     """The catalogue extract's entries by catalogue number, or what stops it being usable.
 
-    An extract that states itself too old or dated later than today is still read, and the violation says so.
+    An extract dated later than today is still read, and the violation says so. One read longer ago than its own
+    max_age_days is read too and is not a violation: `aged` receives its AGED report line.
     """
     what = "catalogue extract"
     data, record, problems = load_yaml_record(yaml, root, repository, design, CATALOGUE_NAME, "parts_record", what)
@@ -2452,10 +2516,9 @@ def read_extract(yaml, root: str, repository: Repository, design: Design, today:
     limit = data.get("max_age_days")
     if "max_age_days" in data and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):
         bad("max_age_days", f"max_age_days is {limit!r}, where it is a whole number of days above zero")
-    elif read_on is not None and isinstance(limit, int) and read_on <= today and (today - read_on).days > limit:
-        bad("read_on", f"the extract was read on {read_on.isoformat()}, {(today - read_on).days} days before today "
-                       f"({today.isoformat()}), past the {limit} days it allows itself; read the catalogue again and "
-                       "date the extract", "parts_catalogue")
+    elif (aged is not None and read_on is not None and isinstance(limit, int) and read_on <= today
+          and (today - read_on).days > limit):
+        aged.append(aged_line(design, "parts_catalogue", f"{record} read_on", read_on, today, limit, "it allows itself"))
     entries = data.get("entries")
     found: Dict[str, object] = {}
     lifecycles: Dict[str, Optional[Dict[str, object]]] = {}
@@ -2527,7 +2590,7 @@ def read_extract(yaml, root: str, repository: Repository, design: Design, today:
                     lifecycles[key] = life if isinstance(life, dict) else None
                     categories[key] = category if isinstance(category, str) else None
     return (Extract(found, lifecycles, limit if isinstance(limit, int) and not isinstance(limit, bool) else None,
-                    categories)
+                    categories, record)
             if usable else None), problems
 
 
@@ -2934,10 +2997,14 @@ def placed_positions(root: str, design: Design, repository: Repository
 
 
 def check_parts(yaml, root: str, design: Design, repository: Repository, today: datetime.date,
-                not_for_manufacture: bool) -> List[Violation]:
-    """The design's placed parts held to its specification record and to the catalogue extract. Reads files only."""
+                not_for_manufacture: bool, aged: Optional[List[str]] = None) -> List[Violation]:
+    """The design's placed parts held to its specification record and to the catalogue extract. Reads files only.
+
+    `aged` receives the AGED report line of an extract, and of each distinct lifecycle read date, past its age limit.
+    """
     stated, found = read_specification(yaml, root, repository, design, not_for_manufacture)
-    catalogue, listed = read_extract(yaml, root, repository, design, today, not_for_manufacture)
+    catalogue, listed = read_extract(yaml, root, repository, design, today, not_for_manufacture, aged)
+    old: Dict[datetime.date, List[str]] = {}
     found += listed
     placed, repeated, disagreements = placed_positions(root, design, repository)
     for reference, name, first, other in sorted(disagreements):
@@ -2963,30 +3030,49 @@ def check_parts(yaml, root: str, design: Design, repository: Repository, today: 
                             design.project, "parts_part", f"{reference} {key}",
                             f"the position {reference} {key} differs: the record states '{record[key]}' and the design "
                             f"has '{part[key] if part[key] is not None else ABSENT}'"))
-        number = part["lcsc"]
-        if not is_numbered(number):
-            continue
-        if catalogue is not None:
-            if number.strip() not in catalogue.stock:
-                found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
-                                       f"the position {reference} has the catalogue number {number}, which the "
-                                       "catalogue extract does not list"))
-            else:
-                if catalogue.stock[number.strip()] == 0:
-                    found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
-                                           f"the position {reference} has the catalogue number {number}, which the "
-                                           "catalogue extract shows with no stock"))
-                found += part_lifecycle(design, reference, number.strip(), catalogue, today)
+        found += catalogue_judgement(design, reference, part["lcsc"], catalogue, today, old)
+    if stated is not None:
+        declared, unexplained = jumper_judgement(stated, placed)
+        for reference, message in unexplained:
+            found.append(Violation(design.project, "parts_part", f"{reference} position", message))
+        for reference in sorted(declared):
+            if is_assembler_fitted(stated[reference]):
+                found += catalogue_judgement(design, reference, stated[reference].get("lcsc"), catalogue, today, old)
+    if aged is not None and catalogue is not None and catalogue.max_age_days is not None:
+        for read_on in sorted(old):
+            aged.append(aged_line(design, "parts_lifecycle", f"{catalogue.record} lifecycle read_on", read_on, today,
+                                  catalogue.max_age_days, "the extract allows",
+                                  f" (catalogue numbers {', '.join(sorted(set(old[read_on])))})"))
     return found
 
 
-def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extract, today: datetime.date
-                   ) -> List[Violation]:
+def catalogue_judgement(design: Design, reference: str, number: object, catalogue: Optional[Extract],
+                        today: datetime.date,
+                        old: Optional[Dict[datetime.date, List[str]]] = None) -> List[Violation]:
+    """A numbered position held to the catalogue extract: listed, in stock, and its lifecycle."""
+    found: List[Violation] = []
+    if not is_numbered(number) or catalogue is None:
+        return found
+    if number.strip() not in catalogue.stock:
+        found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
+                               f"the position {reference} has the catalogue number {number}, which the "
+                               "catalogue extract does not list"))
+    else:
+        if catalogue.stock[number.strip()] == 0:
+            found.append(Violation(design.project, "parts_catalogue", f"{reference} lcsc",
+                                   f"the position {reference} has the catalogue number {number}, which the "
+                                   "catalogue extract shows with no stock"))
+        found += part_lifecycle(design, reference, number.strip(), catalogue, today, old)
+    return found
+
+
+def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extract, today: datetime.date,
+                   old: Optional[Dict[datetime.date, List[str]]] = None) -> List[Violation]:
     """What is wrong with the lifecycle the catalogue extract states for a placed part, if anything.
 
     The mapping is required on the entry of every part the design places. A status of end of life, obsolete or not
-    recommended for new designs fails; so does a reading older than the age the extract allows itself, or dated later
-    than today. A status stating that no source publishes one is not failed for that: the mapping's source names the
+    recommended for new designs fails; so does a reading dated later than today. A reading older than the age the
+    extract allows is not a violation: `old` receives its catalogue number under its read date. A status stating that no source publishes one is not failed for that: the mapping's source names the
     sources that were looked at.
     """
     def fail(message: str) -> List[Violation]:
@@ -3009,10 +3095,8 @@ def part_lifecycle(design: Design, reference: str, number: str, catalogue: Extra
     if read_on > today:
         found += fail(f"the lifecycle of {reference}, catalogue number {number}, is dated {read_on.isoformat()}, later "
                       f"than today ({today.isoformat()}), so its date cannot be trusted")
-    elif catalogue.max_age_days is not None and (today - read_on).days > catalogue.max_age_days:
-        found += fail(f"the lifecycle of {reference}, catalogue number {number}, was read on {read_on.isoformat()}, "
-                      f"{(today - read_on).days} days before today ({today.isoformat()}), past the "
-                      f"{catalogue.max_age_days} days the extract allows; read the part's lifecycle again and date it")
+    elif old is not None and catalogue.max_age_days is not None and (today - read_on).days > catalogue.max_age_days:
+        old.setdefault(read_on, []).append(number)
     return found
 
 
@@ -3441,12 +3525,21 @@ def voltage_rules(design: Design, yaml, root: str, repository: Repository, not_f
 
 BOARD_RULES_NAME = "board-rules.yaml"
 #: The keys of the board rules record, of the sensing mapping, of the ground-return mapping and of each signal class in it.
-BOARD_RULES_KEYS = ("sensing", "ground_returns", "fabrication", "assembler_fiducials", "synthetic")
+BOARD_RULES_KEYS = ("sensing", "ground_returns", "fabrication", "assembly", "assembler_fiducials", "assembler_tooling_holes",
+                    "synthetic")
 #: The keys the board rules record may leave out.
-BOARD_RULES_OPTIONAL = ("synthetic", "assembler_fiducials")
+BOARD_RULES_OPTIONAL = ("synthetic", "assembler_fiducials", "assembler_tooling_holes")
+#: The keys of the assembly mapping, both required: the assembly service the order uses and where the order's choice is recorded.
+ASSEMBLY_KEYS = ("service", "source")
+#: The values of the assembly mapping's service: the assembler's economic and standard services, and none for a board no
+#: assembler fits a part to.
+ASSEMBLY_SERVICES = ("economic", "standard", "none")
 #: The keys of the assembler_fiducials mapping, every one required: the owner's signed statement that the assembler's
 #: own process supplies the fiducial marks the board's assembled sides lack, why, on what published source, by whom and when.
 ASSEMBLER_FIDUCIAL_KEYS = ("reason", "source", "accepted_by", "accepted_on")
+#: The keys of the assembler_tooling_holes mapping, every one required, as the assembler_fiducials mapping's are: the
+#: owner's signed statement that the order relies on the assembler adding the tooling holes the board lacks.
+ASSEMBLER_TOOLING_KEYS = ASSEMBLER_FIDUCIAL_KEYS
 #: The keys of the fabrication mapping: the finished outer copper weight the order must select, and why that weight was chosen.
 FABRICATION_KEYS = ("outer_copper_oz", "source")
 SENSING_KEYS = ("classes", "noisy_classes", "clearance_mm", "source")
@@ -3486,6 +3579,10 @@ def load_board_rules(yaml, root: str, repository: Repository, design: Design, no
         return None, reading.found
     if "assembler_fiducials" in data:
         read_assembler_fiducials(reading, data["assembler_fiducials"])
+    if "assembler_tooling_holes" in data:
+        read_assembler_tooling_holes(reading, data["assembler_tooling_holes"])
+    if "assembly" in data:
+        read_assembly(reading, data["assembly"])
     for key, read in (("sensing", read_sensing), ("ground_returns", read_ground_returns)):
         if key not in data or data[key] == NOTHING:
             continue
@@ -3532,6 +3629,38 @@ def read_assembler_fiducials(reading: Reading, statement) -> None:
             reading.text(f"assembler_fiducials.{key}", statement[key])
     if "accepted_on" in statement:
         reading.date("assembler_fiducials.accepted_on", statement["accepted_on"])
+
+
+def read_assembler_tooling_holes(reading: Reading, statement) -> None:
+    """The assembler_tooling_holes mapping's form: a reason, the assembler's published words it rests on, and the owner's signature.
+
+    It is the one way a board that declares the economic assembly service may lack tooling holes to the assembler's
+    published specification: the owner states, on the assembler's own published word, that the order relies on the
+    assembler adding them. Whether the signature is a signature, and whether the statement excuses anything, is judged
+    with the layout.
+    """
+    if not reading.mapping("assembler_tooling_holes", statement, ASSEMBLER_TOOLING_KEYS, ASSEMBLER_TOOLING_KEYS,
+                           "an assembler tooling holes statement"):
+        return
+    for key in ("reason", "source", "accepted_by"):
+        if key in statement:
+            reading.text(f"assembler_tooling_holes.{key}", statement[key])
+    if "accepted_on" in statement:
+        reading.date("assembler_tooling_holes.accepted_on", statement["accepted_on"])
+
+
+def read_assembly(reading: Reading, assembly) -> None:
+    """The assembly mapping's form: the assembly service the order uses, and the source that says where that choice is recorded.
+
+    The service is an order option no layout file carries, so a record that omits the mapping fails, as one that omits
+    the finished copper weight does; the word none is a service, for a board no assembler fits a part to.
+    """
+    if not reading.mapping("assembly", assembly, ASSEMBLY_KEYS, ASSEMBLY_KEYS, "an assembly declaration"):
+        return
+    if "service" in assembly:
+        reading.one_of("assembly.service", assembly["service"], ASSEMBLY_SERVICES)
+    if "source" in assembly:
+        reading.text("assembly.source", assembly["source"])
 
 
 def class_names(reading: Reading, path: str, names, empty: bool = False) -> List[str]:
@@ -3979,7 +4108,17 @@ def mains_rule(design: Design, rules: Optional[List[list]], signed: Optional[Tup
 
 MANUFACTURER_LIMITS_NAME = "manufacturer-limits.yaml"
 #: The keys of the manufacturer limits record, of each process in it, and of the figure and citation of each limit.
-MANUFACTURER_LIMITS_KEYS = ("read_on", "source", "max_age_days", "processes", "synthetic")
+MANUFACTURER_LIMITS_KEYS = ("read_on", "source", "max_age_days", "processes", "assembly_tooling_holes", "synthetic")
+#: The keys the manufacturer limits record may leave out: the tooling-hole figures are required only of a board that
+#: declares the economic assembly service, which the record alone cannot tell.
+MANUFACTURER_LIMITS_OPTIONAL = ("synthetic", "assembly_tooling_holes")
+#: The keys of the assembly_tooling_holes mapping, every one required: the date and address of the assembler's page the
+#: figures were read from, the published diameter and solder-mask expansion in millimetres, and the fewest and most holes asked for.
+TOOLING_LIMIT_KEYS = ("read_on", "source", "diameter_mm", "mask_expansion_mm", "min_count", "max_count")
+#: The figures of that mapping that are lengths (stated as `mm`) and the ones that are counts (stated as `count`), each with the
+#: citation of the entry of the dated prose manufacturer record it was read into.
+TOOLING_LENGTH_FIGURES = ("diameter_mm", "mask_expansion_mm")
+TOOLING_COUNT_FIGURES = ("min_count", "max_count")
 PROCESS_KEYS = ("copper_layers", "outer_copper_oz", "limits")
 #: A process may also list the minimums a board takes below the maker's recommended figure, each with what forces it.
 PROCESS_OPTIONAL_KEYS = ("below_recommended",)
@@ -4027,16 +4166,72 @@ class Limits(NamedTuple):
     #: Each process's entries for a minimum taken below its recommended figure, by the minimum: the figure taken, what
     #: forces it and the item it rests on, the last two as the record wrote them (empty where it wrote none).
     accepted: Dict[Tuple[int, float], Dict[str, Tuple[float, str, str]]] = {}
+    #: The assembler's tooling-hole figures where the record states them.
+    tooling: Optional["ToolingFigures"] = None
+
+
+class ToolingFigures(NamedTuple):
+    """The assembler's published tooling-hole specification as the manufacturer limits record states it."""
+
+    read_on: datetime.date
+    source: str
+    diameter: float
+    mask_expansion: float
+    min_count: int
+    max_count: int
+    record: str
+
+
+def read_tooling_figures(reading: Reading, mapping) -> Optional[ToolingFigures]:
+    """The assembly_tooling_holes mapping's form, and its figures where the form holds: the page's date and address, the two
+    lengths and the two counts, each figure with the citation naming its entry of the dated prose manufacturer record."""
+    path = "assembly_tooling_holes"
+    before = len(reading.found)
+    if not reading.mapping(path, mapping, TOOLING_LIMIT_KEYS, TOOLING_LIMIT_KEYS, "an assembly tooling holes mapping"):
+        return None
+    if "read_on" in mapping:
+        reading.date(f"{path}.read_on", mapping["read_on"])
+    if "source" in mapping:
+        reading.text(f"{path}.source", mapping["source"])
+    held: Dict[str, float] = {}
+    for name in TOOLING_LENGTH_FIGURES + TOOLING_COUNT_FIGURES:
+        if name not in mapping:
+            continue
+        at = f"{path}.{name}"
+        unit = "mm" if name in TOOLING_LENGTH_FIGURES else "count"
+        if not reading.mapping(at, mapping[name], (unit, "citation"), (unit, "citation"), "a tooling hole figure"):
+            continue
+        figure = mapping[name]
+        if unit in figure:
+            ok = (reading.positive(f"{at}.mm", figure["mm"], " of millimetres") if unit == "mm"
+                  else reading.whole(f"{at}.count", figure["count"], 1, 64))
+            if ok:
+                held[name] = float(figure[unit])
+        if "citation" in figure and reading.mapping(f"{at}.citation", figure["citation"], LIMIT_CITATION_KEYS,
+                                                    LIMIT_CITATION_KEYS, "a citation"):
+            for part in LIMIT_CITATION_KEYS:
+                if part in figure["citation"]:
+                    reading.text(f"{at}.citation.{part}", figure["citation"][part])
+    if "min_count" in held and "max_count" in held and held["min_count"] > held["max_count"]:
+        reading.bad(f"{path}.min_count", f"{path}.min_count is {held['min_count']:g}, above max_count {held['max_count']:g}; "
+                                         "the fewest holes asked for cannot be more than the most")
+    day = iso_date(mapping.get("read_on"))
+    if len(reading.found) > before or day is None or len(held) != len(TOOLING_LENGTH_FIGURES + TOOLING_COUNT_FIGURES):
+        return None
+    return ToolingFigures(day, mapping["source"].strip(), held["diameter_mm"], held["mask_expansion_mm"],
+                          int(held["min_count"]), int(held["max_count"]), reading.record)
 
 
 def load_manufacturer_limits(yaml, root: str, repository: Repository, design: Design, today: datetime.date,
-                             not_for_manufacture: bool) -> Tuple[Optional[Limits], List[Violation]]:
-    """The manufacturer limits record the design is held to, and the violations of its form, its age and its use.
+                             not_for_manufacture: bool, aged: Optional[List[str]] = None
+                             ) -> Tuple[Optional[Limits], List[Violation]]:
+    """The manufacturer limits record the design is held to, and the violations of its form, its date and its use.
 
     The record is found as the separation basis record is: the nearest at or above the design's folder. A design whose
-    folders hold none fails, and so does one whose record is not in its form, is synthetic on an orderable board, is
-    read longer ago than its own max_age_days or is dated later than today. A record too old or dated later is still
-    returned, so the minimums are judged beside the failure; one not in its form is not.
+    folders hold none fails, and so does one whose record is not in its form, is synthetic on an orderable board or is
+    dated later than today. A record dated later is still returned, so the minimums are judged beside the failure; one
+    not in its form is not. A record read longer ago than its own max_age_days is returned and is not a violation:
+    `aged` receives its AGED report line.
     """
     what = "manufacturer limits record"
     rule = "manufacturer_limits_record"
@@ -4046,10 +4241,11 @@ def load_manufacturer_limits(yaml, root: str, repository: Repository, design: De
                                 "board's minimums have no manufacturer limits to be held to; add the record, stating what "
                                 "the manufacturer makes with the date it was read")]
     data, reading = read_optional(yaml, root, repository, design, MANUFACTURER_LIMITS_NAME, rule, what,
-                                  MANUFACTURER_LIMITS_KEYS, not_for_manufacture)
+                                  MANUFACTURER_LIMITS_KEYS, not_for_manufacture, MANUFACTURER_LIMITS_OPTIONAL)
     if data is None:
         return None, reading.found
     record = reading.record
+    tooling = (read_tooling_figures(reading, data["assembly_tooling_holes"]) if "assembly_tooling_holes" in data else None)
     read_on = iso_date(data.get("read_on")) if "read_on" in data else None
     if "read_on" in data:
         reading.date("read_on", data["read_on"])
@@ -4141,12 +4337,17 @@ def load_manufacturer_limits(yaml, root: str, repository: Repository, design: De
         found.append(Violation(design.project, rule, f"{record} read_on",
                                f"the record is dated {read_on.isoformat()}, later than today ({today.isoformat()}), so its date "
                                "cannot be trusted"))
-    elif read_on is not None and isinstance(limit, int) and (today - read_on).days > limit:
-        found.append(Violation(design.project, rule, f"{record} read_on",
-                               f"the record was read on {read_on.isoformat()}, {(today - read_on).days} days before today "
-                               f"({today.isoformat()}), past the {limit} days it allows itself; read the manufacturer's "
-                               "limits again and date the record"))
-    return Limits(processes, record, recommended_all, accepted_all), found
+    elif aged is not None and read_on is not None and isinstance(limit, int) and (today - read_on).days > limit:
+        aged.append(aged_line(design, rule, f"{record} read_on", read_on, today, limit, "it allows itself"))
+    if tooling is not None:
+        if tooling.read_on > today:
+            found.append(Violation(design.project, rule, f"{record} assembly_tooling_holes.read_on",
+                                   f"the tooling-hole figures are dated {tooling.read_on.isoformat()}, later than today "
+                                   f"({today.isoformat()}), so their date cannot be trusted"))
+        elif aged is not None and isinstance(limit, int) and (today - tooling.read_on).days > limit:
+            aged.append(aged_line(design, rule, f"{record} assembly_tooling_holes.read_on", tooling.read_on, today,
+                                  limit, "the record allows itself"))
+    return Limits(processes, record, recommended_all, accepted_all, tooling), found
 
 
 def rule_length_mm(text) -> Optional[float]:
@@ -5512,6 +5713,8 @@ AREA = 1e-6
 #: How much a gap may fall short of the board's minimum clearance, in mm, and
 #: still meet it: the nanometre KiCad rounds a coordinate to.
 ROUNDING = 1e-6
+#: How far under its figure the measure's route may stand before the pair counts as one KiCad's report ought to name: KiCad approximates curved copper by polygons, so a pair at the figure can read a few hundredths under it there.
+OMISSION_TOLERANCE_MM = 0.05
 
 
 def zone_fills(tree: list) -> List[Tuple[str, str, List[board_geometry.Point]]]:
@@ -5933,6 +6136,7 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
     """
     table = board_geometry.net_table(tree)
     found: List[LayerItem] = []
+    marked: List[Tuple[LayerItem, board_geometry.Pad]] = []
     unmeasured: Dict[str, str] = {}
     for copper in Layout(tree).copper:
         if copper.layer in stack:
@@ -5960,6 +6164,8 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
                     "pad", pad.net, stored, stack if through else stored, [pad.outline()],
                     f"{word} pad {pad.number} [{pad.net or NO_NET}] of {name}",
                     f"its copper is {pad.unsized or 'not sized'}, which the layout file does not give" if custom else ""))
+                if through and pad.removes_unused:
+                    marked.append((found[-1], pad))
         for node in footprint[1:]:
             if not isinstance(node, list) or not sexpr.head(node).startswith("fp_"):
                 continue
@@ -5993,7 +6199,36 @@ def layer_items(tree: list, stack: Sequence[str], holes: Sequence[str],
         elif sexpr.head(node) == "gr_curve":
             unmeasured[f"curve on {layer[1]}"] = COPPER_CURVE
     found += pour_items(tree, stack)
+    for item, pad in marked:
+        item.reach = connected_layers(item, pad, found, stack)
     return found, unmeasured
+
+
+#: How near a track, a via or a pour of a pad's net must stand to the pad's copper on a layer to be connected to it there, in mm.
+CONNECTED_MM = 1e-3
+
+
+def connected_layers(item: LayerItem, pad: board_geometry.Pad, items: Sequence[LayerItem], stack: Sequence[str]) -> Tuple[str, ...]:
+    """The copper layers a through-hole pad marked to remove its unused layers keeps its copper on, in stack order.
+
+    The maker removes the pad's copper on each layer where nothing connects to
+    it: no track, via or pour of the pad's net touches it there. The outer
+    layers are kept whether or not anything connects there when the pad is also
+    marked to keep its end layers.
+    """
+    kept = []
+    for layer in stack:
+        if pad.keeps_ends and layer in (stack[0], stack[-1]):
+            kept.append(layer)
+            continue
+        for other in items:
+            if (other is item or not pad.net or other.net != pad.net or other.kind not in ("track", "arc", "via", "zone")
+                    or layer not in other.reach or board_geometry.apart(item.shape, other.shape, CONNECTED_MM)):
+                continue
+            if board_geometry.shape_distance(item.shape, other.shape, CONNECTED_MM) <= CONNECTED_MM:
+                kept.append(layer)
+                break
+    return tuple(kept)
 
 
 def layer_separation(tree: list, mains: Set[str], clearance: float, creepage: float) -> LayerResult:
@@ -6009,7 +6244,7 @@ def layer_separation(tree: list, mains: Set[str], clearance: float, creepage: fl
     figures are. Inner-layer copper of any net stands SLOT_WALL_MM from every slot's wall.
     """
     stack = copper_layers(tree)
-    items, texts = layer_items(tree, stack, hole_footprints(tree), mains)
+    items, texts = layer_items(tree, stack, copperless_holes(tree), mains)
     result = LayerResult()
     result.unmeasured.update(texts)
     slots = board_geometry.barrier_slots(tree)
@@ -6221,6 +6456,257 @@ def with_measured_pad_pairs(reported: Sequence[dict], measured: Sequence[dict]) 
     """
     pairs = {pad_pair_key(entry) for entry in measured}
     return [entry for entry in reported if pad_pair_key(entry) not in pairs] + list(measured)
+
+
+#: What a Mains-class item whose copper cannot be measured from the layout file is reported under.
+ITEM_PAIR_RULE = "mains_item_pair"
+#: What a run is reported under when KiCad's creepage report leaves out a net pair the check's own measure found short.
+CREEPAGE_OMITTED_RULE = "creepage_result_incomplete"
+
+
+class MeasuredPair:
+    """One pair of Mains-class copper on different nets and on one layer, standing under the figure it is held to.
+
+    `test` is "clearance" for a pair of pads of two parts held to the signed
+    terminal clearance, and "creepage" for any other pair, held to the signed
+    creepage as the route round the barrier slots measures it. `gap` is that
+    distance, `figure` the figure the rule KiCad holds the pair to gives, and
+    `rule` its name.
+    """
+
+    def __init__(self, test: str, one: "LayerItem", two: "LayerItem", layer: str, gap: float, figure: float, rule: str, rounds: int = 0):
+        self.test, self.one, self.two, self.layer = test, one, two, layer
+        self.gap, self.figure, self.rule, self.rounds = gap, figure, rule, rounds
+
+    def entry(self) -> dict:
+        """The pair as KiCad's report words a clearance or creepage violation, so the exception judgement reads it as it reads KiCad's own."""
+        round_ = f", round {self.rounds} slot{'s' if self.rounds > 1 else ''}" if self.rounds else ""
+        return {"type": self.test, "severity": "error",
+                "description": f"{self.test.capitalize()} violation (rule '{self.rule}' {self.test} {self.figure:.4f} mm; "
+                               f"actual {self.gap:.4f} mm{round_})",
+                "items": [{"description": kicad_item_name(item, self.layer), "pos": {"x": item.centre()[0], "y": item.centre()[1]}}
+                          for item in (self.one, self.two)]}
+
+    def nets(self) -> frozenset:
+        return frozenset((self.one.net, self.two.net))
+
+
+def kicad_item_name(item: "LayerItem", layer: str) -> str:
+    """A piece of copper as KiCad's report words it: a surface-mount pad as "Pad 2 [/net] of T1 on F.Cu", any other item as its own name."""
+    if item.name.startswith("SMD pad"):
+        return f"Pad{item.name[len('SMD pad'):]} on {layer}"
+    return item.name
+
+
+def reported_item_key(description: str) -> tuple:
+    """What names a piece of copper in a line of KiCad's report: a pad by its part and name, any other item by its words up to a comma or position."""
+    pad = REPORTED_PAD.search(description)
+    if pad is not None:
+        return ("pad", pad.group(2), pad.group(1) or "")
+    return ("item", re.split(r"\s*(?:,|@)", description, maxsplit=1)[0].strip())
+
+
+def pair_key(entry: dict) -> Optional[tuple]:
+    """The kind and the two pieces of copper of a clearance or creepage line of two items, or None where it is of anything else."""
+    items = entry.get("items") or []
+    if entry.get("type") not in ("clearance", "creepage") or len(items) != 2:
+        return None
+    return (entry["type"], frozenset(reported_item_key(item.get("description", "")) for item in items))
+
+
+def mains_item_pairs(design: Design, tree: list, mains: Set[str], entry_nets: Set[str], signed: Signed) -> Tuple[List[MeasuredPair], List[Violation]]:
+    """Every pair of Mains-class copper on two nets and one layer that stands under its signed figure, measured here, and the copper that cannot be measured.
+
+    The pieces are the pads, tracks, arcs, vias and pours of the layout as the
+    cross-layer rule holds them, a pour as the fill the layout stores; the
+    copper a net tie draws is left out, being the copper of every net it ties
+    and no conductor of a net of its own. Two of
+    them are a pair when they stand on different Mains-class nets and have
+    copper on a layer in common. A pair of pads of two parts is held to the
+    signed terminal clearance in a straight line, as KiCad's terminal rule
+    holds it; the pads of one part are the same-part measure's. Every other pair
+    is held to the signed creepage as the shortest way between the two that
+    crosses no barrier slot, as KiCad's creepage rule holds it, the creepage
+    ahead of the fuse where a net is in the Mains_Entry class (`entry_nets`),
+    and the larger reinforced figures for a net pair held at reinforced. A pair
+    at or above its figure is not returned. The second result holds a violation
+    for each piece of Mains-class copper whose size the layout file does not
+    give and that stands within a figure of Mains-class copper of another net.
+    """
+    held = signed.mains_to_mains
+    stack = copper_layers(tree)
+    items, _ = layer_items(tree, stack, copperless_holes(tree), mains)
+    live = [item for item in items if item.net in mains and item.kind != "graphic"]
+    reinforced = [(index + 1, set(pair)) for index, pair in enumerate(held["held_at_reinforced"])]
+    reach = max(held["creepage_mm"], held["creepage_ahead_of_fuse_mm"], held["terminal_clearance_mm"], signed[1], signed[0])
+    ways = board_geometry.Detours(board_geometry.barrier_slots(tree))
+    cells: Dict[Tuple[int, int], List[int]] = {}
+    for index, item in enumerate(live):
+        left, top, right, bottom = item.shape.bounds
+        for column in range(math.floor(left / FIND_CELL_MM), math.floor(right / FIND_CELL_MM) + 1):
+            for row in range(math.floor(top / FIND_CELL_MM), math.floor(bottom / FIND_CELL_MM) + 1):
+                cells.setdefault((column, row), []).append(index)
+    found: List[MeasuredPair] = []
+    unmeasured: Dict[str, str] = {}
+    for index, item in enumerate(live):
+        left, top, right, bottom = item.shape.bounds
+        near: Set[int] = set()
+        for column in range(math.floor((left - reach) / FIND_CELL_MM), math.floor((right + reach) / FIND_CELL_MM) + 1):
+            for row in range(math.floor((top - reach) / FIND_CELL_MM), math.floor((bottom + reach) / FIND_CELL_MM) + 1):
+                near.update(cells.get((column, row), ()))
+        for position in sorted(near):
+            other = live[position]
+            if position <= index or other.net == item.net:
+                continue
+            shared = [layer for layer in stack if layer in item.reach and layer in other.reach]
+            if not shared or board_geometry.apart(item.shape, other.shape, reach):
+                continue
+            if item.unmeasured or other.unmeasured:
+                for piece in (item, other):
+                    if piece.unmeasured:
+                        unmeasured[piece.name] = piece.unmeasured
+                continue
+            nets = {item.net, other.net}
+            gap = board_geometry.shape_distance(item.shape, other.shape, reach)
+            pads = item.kind == "pad" and other.kind == "pad"
+            parts = {REPORTED_PAD.search(piece.name).group(2) for piece in (item, other) if REPORTED_PAD.search(piece.name)}
+            if pads and len(parts) == 2:
+                rule, figure = TERMINAL_RULE, held["terminal_clearance_mm"]
+                for number, pair in reinforced:
+                    if pair == nets:
+                        rule, figure = f"{REINFORCED_RULE} {number}", max(signed[0], held["clearance_mm"])
+                if gap < figure - ROUNDING:
+                    found.append(MeasuredPair("clearance", item, other, shared[0], gap, figure, rule))
+                continue
+            if pads:
+                continue
+            rule, figure = MAINS_TO_MAINS_RULE, held["creepage_mm"]
+            if nets & entry_nets:
+                rule, figure = AHEAD_OF_FUSE_RULE, held["creepage_ahead_of_fuse_mm"]
+            for number, pair in reinforced:
+                if pair == nets:
+                    rule, figure = f"{REINFORCED_RULE} {number}", max(signed[1], held["creepage_mm"])
+            if gap >= figure - ROUNDING:
+                continue
+            length, rounds = board_geometry.route_length(item.shape, other.shape, ways, figure, gap)
+            if length < figure - ROUNDING:
+                found.append(MeasuredPair("creepage", item, other, shared[0], length, figure, rule, rounds))
+    found.sort(key=lambda pair: (pair.test, pair.gap, pair.one.name, pair.two.name))
+    problems = [Violation(design.project, ITEM_PAIR_RULE, f"{design.layout} {name}",
+                          f"{name} stands on a Mains-class net beside Mains-class copper of another net, and {why}, so the "
+                          "gap between them cannot be measured; draw it as copper the layout file sizes")
+                for name, why in sorted(unmeasured.items())]
+    return found, problems
+
+
+def with_measured_item_pairs(reported: Sequence[dict], measured: Sequence[MeasuredPair]) -> List[dict]:
+    """KiCad's lines, and after them the lines of the measured pairs KiCad's report does not name.
+
+    A pair KiCad names is the same finding whichever of the two found it, so
+    it is reported once, as KiCad words it, and its length stays KiCad's. Each
+    KiCad line stands for the nearest measured pair of the same kind between
+    the same two pieces of copper, since KiCad names one path where several
+    pieces share a name; every other measured pair is a line of its own.
+    """
+    named: Dict[tuple, int] = {}
+    for entry in reported:
+        key = pair_key(entry)
+        if key is not None:
+            named[key] = named.get(key, 0) + 1
+    extra = []
+    for pair in sorted(measured, key=lambda found: found.gap):
+        line = pair.entry()
+        key = pair_key(line)
+        if named.get(key):
+            named[key] -= 1
+            continue
+        extra.append(line)
+    return list(reported) + extra
+
+
+def signed_net_pair_creepage(signed: Signed, nets: frozenset, today: datetime.date) -> Optional[float]:
+    """The creepage distance a signed net-pair entry of the record accepts between two nets, or None where none covers both.
+
+    An entry covers the pair when it is a mains_to_mains creepage entry of the net-pair form, is signed as
+    `entry_unsigned` reads it, holds a working voltage and distance the record's band rows allow, and lists one
+    net in each of its two lists (both in the first where the second is omitted). Where several cover it the
+    largest distance is returned, the strictest.
+    """
+    if len(nets) != 2:
+        return None
+    one, other = sorted(nets)
+    record_day = iso_date(signed.basis.get("accepted_on"))
+    found = []
+    for entry in signed.exceptions:
+        if not isinstance(entry, dict) or NET_PAIR_FORM_KEY not in entry:
+            continue
+        if entry.get("pair") != "mains_to_mains" or entry.get("constraint") != "creepage":
+            continue
+        try:
+            if entry_unsigned(entry, record_day, today) is not None or net_pair_entry_problem(entry, signed.basis) is not None:
+                continue
+            accepted = float(entry["accepted_mm"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        first = set(entry["nets_a"])
+        second = set(entry.get("nets_b") or first)
+        if (one in first and other in second) or (other in first and one in second):
+            found.append(accepted)
+    return max(found) if found else None
+
+
+def omitted_creepage(design: Design, creepage: Sequence[dict], measured: Sequence[MeasuredPair], names: Set[str],
+                     signed: Optional[Signed] = None, today: Optional[datetime.date] = None) -> List[Violation]:
+    """A violation for each net pair the check's own measure found under its creepage that KiCad's creepage report does not name.
+
+    KiCad names one creepage path for each pair of nets, so a net pair the
+    measure found short and the report holds no line for is a pair KiCad's
+    search lost, and the report is not complete. A pair whose route is within `OMISSION_TOLERANCE_MM` of the figure is left to KiCad's own
+    polygon approximation and does not fail. A pair a signed net-pair creepage
+    entry of `signed` covers, whose measured gap is at or above the distance
+    that entry accepts, does not fail either: the record holds it. A pair
+    under that distance, or no entry covers, fails. Only the omission fails:
+    the length of a pair KiCad does name stays KiCad's.
+    """
+    day = today if today is not None else datetime.date.today()
+    named = set()
+    for entry in creepage:
+        if entry.get("type") != "creepage" or len(entry.get("items") or []) != 2:
+            continue
+        nets = Shortfall(entry, "", 0.0, entry["items"]).nets(names)
+        if nets is not None:
+            named.add(frozenset(nets))
+    failed: Dict[frozenset, MeasuredPair] = {}
+
+    def held_by_signed_entry(pair: MeasuredPair) -> bool:
+        accepted = signed_net_pair_creepage(signed, pair.nets(), day) if signed is not None else None
+        return accepted is not None and pair.gap >= accepted - ROUNDING
+
+    for pair in measured:
+        if pair.test == "creepage" and pair.gap < pair.figure - OMISSION_TOLERANCE_MM and pair.nets() not in named and not held_by_signed_entry(pair) and (pair.nets() not in failed or pair.gap < failed[pair.nets()].gap):
+            failed[pair.nets()] = pair
+    return [Violation(design.project, CREEPAGE_OMITTED_RULE, f"{design.layout} {kicad_item_name(pair.one, pair.layer)}; "
+                                                              f"{kicad_item_name(pair.two, pair.layer)}",
+                      f"KiCad's creepage result is incomplete: its report names no creepage between the nets {' and '.join(sorted(nets))}, "
+                      f"where the check's own measure finds {kicad_item_name(pair.one, pair.layer)} and {kicad_item_name(pair.two, pair.layer)} "
+                      f"{pair.gap:.3f} mm apart on {pair.layer}, under the {pair.figure:g} mm signed creepage; the run cannot be passed on a "
+                      "report that leaves a short net pair out, so run the check again")
+            for nets, pair in sorted(failed.items(), key=lambda entry: sorted(entry[0]))]
+
+
+def item_pair_pass(design: Design, tree: list, classes: Dict[str, Set[str]], signed: Signed, reported: Sequence[dict],
+                   creepage: Optional[Sequence[dict]]) -> Tuple[List[dict], List[Violation]]:
+    """KiCad's lines with the lines of the pairs of Mains-class copper the check measured and KiCad did not name, and what stops the measure.
+
+    `classes` is the layout's resolved net classes, `creepage` the creepage
+    lines of a creepage pass that ran, or None where none ran. Where one ran,
+    a net pair the measure found under its creepage that those lines leave out
+    is a violation: KiCad's creepage result is incomplete.
+    """
+    measured, problems = mains_item_pairs(design, tree, classes["Mains"], classes["Mains_Entry"], signed)
+    if creepage is not None:
+        problems = problems + omitted_creepage(design, creepage, measured, layout_nets(tree), signed)
+    return with_measured_item_pairs(reported, measured), problems
 
 
 def zone_outline_area(zone: list, what: str) -> float:
@@ -6725,7 +7211,7 @@ def ground_pour_guard(tree: list, rules_text: str, mains: Set[str], grounds: Set
     named = set().union(set(), *(rule.nets() for rule in rules))
     reached = set(mains) | named
     stack = copper_layers(tree)
-    items, _ = layer_items(tree, stack, hole_footprints(tree), mains)
+    items, _ = layer_items(tree, stack, copperless_holes(tree), mains)
     conductors = [item for item in items if item.net in reached]
     table = board_geometry.net_table(tree)
     heads = [node for node in tree[1:] if isinstance(node, list) and sexpr.head(node) == "net"]
@@ -6841,7 +7327,7 @@ def creepage_pass(kicad_cli: str, design: Design, copy: str, layout: str, rules_
         return [], [Violation(design.project, "custom_rules", design.rules,
                               "KiCad did not load the creepage rules the check hands its creepage pass, so no creepage was checked")], guard
     cut = cut_lists(design, report, "creepage pass") if mains else []
-    return [entry for entry in report.get("violations") or [] if entry.get("type") == "creepage"], cut, guard
+    return without_tooling_lines(refilled, [entry for entry in report.get("violations") or [] if entry.get("type") == "creepage"]), cut, guard
 
 
 #: The names of the rules written after the signed one for the spacing between conductors at different mains potentials.
@@ -7964,6 +8450,358 @@ def judge_fiducials(design: Design, tree: list, record: str, statement: Optional
     return []
 
 
+# --- Assembly tooling holes ---------------------------------------------------------
+
+#: The rules the tooling-hole judgements are reported under: the declaration, count, form, placement and statement; and the
+#: copper near a hole on a layer.
+TOOLING_RULE = "tooling_holes"
+TOOLING_CLEARANCE_RULE = "tooling_hole_clearance"
+#: A footprint is a tooling hole when its library item name contains this, as a mounting hole is recognised by its name; no
+#: other footprint is one, whatever its hole.
+TOOLING_NAME = "Tooling"
+#: How far a tooling hole's figure may differ from the published one, in mm.
+TOOLING_TOLERANCE = 0.0005
+#: The four corners of the board outline's box, each as the side of its width and the side of its height.
+CORNERS = {("west", "north"): "north-west", ("east", "north"): "north-east", ("west", "south"): "south-west",
+           ("east", "south"): "south-east"}
+#: The corner pairs that are diagonally opposite.
+DIAGONALS = (frozenset({"north-west", "south-east"}), frozenset({"north-east", "south-west"}))
+
+
+class ToolingHole(NamedTuple):
+    """One tooling-hole footprint of a layout: its reference, where its hole is, its drill and what is wrong with its form."""
+
+    reference: str
+    centre: Tuple[float, float]
+    drill: Optional[float]
+    defects: List[str]
+
+
+def is_tooling(footprint: list) -> bool:
+    """Whether a footprint is a tooling hole: its library item name contains TOOLING_NAME."""
+    return len(footprint) > 1 and TOOLING_NAME in str(footprint[1]).split(":")[-1]
+
+
+def tooling_footprints(tree: list) -> List[list]:
+    """Every footprint of the layout whose library item name contains TOOLING_NAME, in the layout's order."""
+    return [footprint for footprint in sexpr.children(tree, "footprint") if is_tooling(footprint)]
+
+
+def empty_hole_pad(pad: list) -> bool:
+    """Whether a pad is an empty hole: non-plated (np_thru_hole) with a round drill and a pad no larger than it, so no copper ring."""
+    if len(pad) < 4 or str(pad[2]) != "np_thru_hole":
+        return False
+    drill_node, size = sexpr.child(pad, "drill"), sexpr.child(pad, "size")
+    if drill_node is None or size is None or len(size) < 3:
+        return False
+    sizes = [item for item in drill_node[1:] if not isinstance(item, list)]
+    if len(sizes) != 1 or "oval" in map(str, sizes):
+        return False
+    try:
+        drill = float(sizes[0])
+        return all(abs(float(size[index]) - drill) <= TOOLING_TOLERANCE for index in (1, 2))
+    except (TypeError, ValueError):
+        return False
+
+
+def is_copperless_tooling(footprint: list) -> bool:
+    """Whether a footprint named as a tooling hole is one in fact: it has pads and every one is an empty hole (empty_hole_pad).
+
+    Only such a footprint is left out of the copper items, the fixings and KiCad's mounting-hole and creepage lines. A
+    footprint with Tooling in its name and a plated pad, or a pad with a copper ring, is an ordinary part there, so no
+    measure of Mains is blind to it; the tooling-hole form rule still fails it on a board that declares the economic service.
+    """
+    pads = sexpr.children(footprint, "pad")
+    return is_tooling(footprint) and bool(pads) and all(empty_hole_pad(pad) for pad in pads)
+
+
+def tooling_references(tree: list) -> List[str]:
+    """The references of the layout's copperless tooling-hole footprints: the one set every exclusion is drawn from."""
+    return [reference for reference in (board_geometry.reference(footprint) for footprint in tooling_footprints(tree)
+                                        if is_copperless_tooling(footprint)) if reference]
+
+
+def copperless_holes(tree: list) -> List[str]:
+    """The references of the footprints whose pads are not copper items of the layout: the fixings and the tooling holes."""
+    return sorted(set(hole_footprints(tree)) | set(tooling_references(tree)))
+
+
+#: The footprint a KiCad item text names as owning a pad, as "NPTH pad of H5", "NPTH pad 1 [/NET] of H5" or "Pad 1 of H5 on F.Cu".
+PAD_OWNER = re.compile(r"\bpad\b.* of (\S+?)(?: on \S+)?\s*(?:@.*)?$", re.IGNORECASE)
+
+
+def without_tooling_lines(tree: list, entries: Sequence[dict]) -> List[dict]:
+    """KiCad's lines with those that name the pad of a copperless tooling hole (tooling_references) left out.
+
+    A copperless tooling hole is no fixing and carries no copper, so a mounting-hole or
+    creepage test that takes its pad for an item is measuring an empty hole;
+    the tooling-hole rules hold it.
+    """
+    named = set(tooling_references(tree))
+    if not named:
+        return list(entries)
+
+    def of_tooling(item: dict) -> bool:
+        found = PAD_OWNER.search(item.get("description", ""))
+        return found is not None and found.group(1) in named
+
+    return [entry for entry in entries if not any(of_tooling(item) for item in entry.get("items") or [])]
+
+
+def effective_mask_expansion(tree: list, footprint: list, pad: list) -> float:
+    """The solder-mask expansion KiCad applies to a pad: its own margin, else its footprint's, else the board setup's."""
+    for node, what in ((pad, "a pad"), (footprint, "a footprint")):
+        margin = sexpr.child(node, "solder_mask_margin")
+        if margin is not None and len(margin) > 1:
+            return board_geometry.number(margin, 1, f"the solder-mask margin of {what} of a tooling hole")
+    setup = sexpr.child(tree, "setup")
+    margin = sexpr.child(setup, "pad_to_mask_clearance") if setup is not None else None
+    return board_geometry.number(margin, 1, "the board setup's pad-to-mask clearance") if margin is not None and len(margin) > 1 else 0.0
+
+
+def tooling_hole(tree: list, footprint: list, figures: Optional[ToolingFigures]) -> ToolingHole:
+    """A tooling-hole footprint read: where its hole is and every way its form misses the specification.
+
+    It conforms when it has exactly one pad, non-plated (np_thru_hole), circular with a round drill, the pad's size the drill's
+    so it carries no copper ring, the drill the published diameter and the solder-mask expansion the published figure, each
+    within TOOLING_TOLERANCE. Where `figures` is None only what needs no published figure is judged.
+    """
+    name = board_geometry.reference(footprint) or "?"
+    what = f"the tooling hole {name}"
+    at = board_geometry.placement(footprint, what)
+    pads = sexpr.children(footprint, "pad")
+    if len(pads) != 1:
+        return ToolingHole(name, (at[0], at[1]), None,
+                           [f"it has {len(pads)} pads where a tooling hole has exactly one"])
+    pad = pads[0]
+    centre = board_geometry.placed(board_geometry.xy(sexpr.child(pad, "at"), what), at)
+    defects: List[str] = []
+    if len(pad) < 4 or str(pad[2]) != "np_thru_hole":
+        defects.append(f"its pad is {pad[2] if len(pad) > 2 else 'of no type'}, where a tooling hole's is non-plated (np_thru_hole)")
+    if len(pad) < 4 or str(pad[3]) != "circle":
+        defects.append(f"its pad is {pad[3] if len(pad) > 3 else 'of no shape'}, where a tooling hole's is circular")
+    drill_node = sexpr.child(pad, "drill")
+    drill: Optional[float] = None
+    if drill_node is None:
+        defects.append("its pad has no drill")
+    else:
+        sizes = [item for item in drill_node[1:] if not isinstance(item, list)]
+        if "oval" in map(str, sizes) or len(sizes) != 1:
+            defects.append("its drill is oval, where a tooling hole's is round")
+        else:
+            drill = board_geometry.number(drill_node, 1, what)
+        if sexpr.child(drill_node, "offset") is not None:
+            defects.append("its drill is offset from the pad, where a tooling hole's is centred in it")
+    size = sexpr.child(pad, "size")
+    if size is None or len(size) < 3:
+        defects.append("its pad has no size")
+    elif drill is not None:
+        width, height = board_geometry.number(size, 1, what), board_geometry.number(size, 2, what)
+        if abs(width - drill) > TOOLING_TOLERANCE or abs(height - drill) > TOOLING_TOLERANCE:
+            defects.append(f"its pad is {width:g} by {height:g} mm round a {drill:g} mm drill, where a tooling hole's pad is the "
+                           "drill's size, so that no copper ring is left")
+    if figures is not None:
+        if drill is not None and abs(drill - figures.diameter) > TOOLING_TOLERANCE:
+            defects.append(f"its drill is {drill:g} mm, where the assembler publishes {figures.diameter:g} mm")
+        expansion = effective_mask_expansion(tree, footprint, pad)
+        if abs(expansion - figures.mask_expansion) > TOOLING_TOLERANCE:
+            defects.append(f"its solder-mask expansion is {expansion:g} mm, where the assembler publishes {figures.mask_expansion:g} mm "
+                           "(read as KiCad applies it: the pad's margin, else the footprint's, else the board setup's)")
+    return ToolingHole(name, centre, drill, defects)
+
+
+def board_outline(tree: list) -> Optional[board_geometry.Loop]:
+    """The closed line of the outline layer that encloses the most area, or None where the layout draws none."""
+    loops = board_geometry.edge_loops(tree)
+    return max(loops, key=board_geometry.Loop.area) if loops else None
+
+
+def tooling_corner(centre: Tuple[float, float], bounds: Tuple[float, float, float, float]) -> Optional[str]:
+    """The corner of the outline's box a hole is in the region of, or None. The corner is the one nearest the hole's centre, and
+    the region is within a quarter of the box's width across and a quarter of its height up or down from it."""
+    left, top, right, bottom = bounds
+    side = ("west" if centre[0] <= (left + right) / 2 else "east", "north" if centre[1] <= (top + bottom) / 2 else "south")
+    corner_x = left if side[0] == "west" else right
+    corner_y = top if side[1] == "north" else bottom
+    if abs(centre[0] - corner_x) <= (right - left) / 4 and abs(centre[1] - corner_y) <= (bottom - top) / 4:
+        return CORNERS[side]
+    return None
+
+
+def inside_outline(hole: ToolingHole, outline: board_geometry.Loop) -> bool:
+    """Whether a tooling hole's whole drill lies inside the board outline, or on it."""
+    return hole.drill is not None and all(board_geometry.on_or_within(point, outline.points)
+                                          for point in board_geometry.disc(hole.centre, hole.drill / 2))
+
+
+def tooling_hole_clearance(design: Design, tree: list, fills, project: dict, figures: Optional[ToolingFigures]) -> List[Violation]:
+    """Every tooling hole whose edge stands nearer than the clearance to copper of any net, on any copper layer.
+
+    The clearance is the larger of the board setup's copper-to-hole clearance (min_hole_clearance) and the assembler's published
+    solder-mask expansion; the copper is every pad, track, via and pour fill (as KiCad has refilled it) of the layout, measured
+    from the hole's edge, the hole's own pad left out. A breach on an inner layer is the assembler's missing isolation ring; a
+    board with no inner layer is judged on its outer ones. It applies to every tooling-hole footprint of every board, whatever
+    assembly service the board declares, since a drilled hole is drilled whatever the service.
+    """
+    footprints = tooling_footprints(tree)
+    if not footprints:
+        return []
+    stack = copper_layers(tree)
+    held = {board_geometry.reference(footprint) for footprint in footprints}
+    pieces = copper_pieces(tree, stack, [pad for pad in board_geometry.pads(tree) if pad.reference not in held], fills)
+    setting_value = setting(project, "board", "design_settings", "rules", "min_hole_clearance")
+    base = float(setting_value) if isinstance(setting_value, (int, float)) and not isinstance(setting_value, bool) else 0.0
+    found = []
+    for footprint in footprints:
+        hole = tooling_hole(tree, footprint, figures)
+        if hole.drill is None:
+            continue
+        mask = figures.mask_expansion if figures is not None else max(
+            effective_mask_expansion(tree, footprint, sexpr.children(footprint, "pad")[0]), 0.0)
+        required = max(base, mask)
+        edge = board_geometry.disc(hole.centre, hole.drill / 2)
+        nearest: Dict[Tuple[str, str, str], Tuple[float, Piece]] = {}
+        for piece in pieces:
+            left, top, right, bottom = piece.bounds
+            if (left > hole.centre[0] + hole.drill / 2 + required or right < hole.centre[0] - hole.drill / 2 - required
+                    or top > hole.centre[1] + hole.drill / 2 + required or bottom < hole.centre[1] - hole.drill / 2 - required):
+                continue
+            gap = min(board_geometry.polygon_distance(edge, other) for other in piece.polygons)
+            if gap >= required - ROUNDING:
+                continue
+            for layer in (name for name in piece.layers if name in stack):
+                key = (layer, piece.net, piece.kind)
+                if key not in nearest or gap < nearest[key][0]:
+                    nearest[key] = (gap, piece)
+        for (layer, net, kind), (gap, piece) in sorted(nearest.items()):
+            inner = layer not in ("F.Cu", "B.Cu")
+            found.append(Violation(
+                design.project, TOOLING_CLEARANCE_RULE, f"{design.layout} {hole.reference}; {kind} of {net or NO_NET} on {layer}",
+                f"the tooling hole {hole.reference} has a {kind} of net {net or NO_NET} {gap:.3f} mm from its edge on {layer}, inside "
+                f"the {required:g} mm that is the larger of the board setup's copper-to-hole clearance and the assembler's solder-mask "
+                f"expansion" + (f"; {layer} is an inner layer, so the hole is missing its isolation ring there" if inner else "")
+                + "; clear the copper from the hole on every layer, or move the hole"))
+    return found
+
+
+def tooling_lacks(holes: Sequence[ToolingHole], outline: board_geometry.Loop, figures: ToolingFigures) -> List[str]:
+    """What the tooling holes lack of the specification's count and placement, one line each; empty for a conforming set.
+
+    A hole is counted when its form conforms and it lies inside the outline; it must also be in a corner region. More holes than
+    the page's most fails, and so does a set without two in diagonally opposite corners.
+    """
+    lacks: List[str] = []
+    counted: List[ToolingHole] = []
+    corners: Set[str] = set()
+    for hole in holes:
+        if hole.defects or not inside_outline(hole, outline):
+            continue
+        corner = tooling_corner(hole.centre, outline.bounds)
+        if corner is None:
+            lacks.append(f"the tooling hole {hole.reference} at ({coordinate(hole.centre[0])}, {coordinate(hole.centre[1])}) mm is "
+                         "in no corner region of the board: its centre is not within a quarter of the outline's width and a "
+                         "quarter of its height of a corner")
+            continue
+        counted.append(hole)
+        corners.add(corner)
+    if len(holes) > figures.max_count:
+        lacks.append(f"the board carries {len(holes)} tooling holes, more than the {figures.max_count} the assembler asks for")
+    if len(counted) < figures.min_count:
+        lacks.append(f"the board carries {len(counted)} conforming tooling holes in corner regions, fewer than the "
+                     f"{figures.min_count} the assembler asks for")
+    elif not any(pair <= corners for pair in DIAGONALS):
+        lacks.append("no two of the board's tooling holes are in diagonally opposite corners"
+                     + (f" (they are in the {', '.join(sorted(corners))} corner{'s' if len(corners) != 1 else ''})" if corners else ""))
+    return lacks
+
+
+def judge_tooling_holes(design: Design, tree: list, record: str, service: str, limits: Optional[Limits],
+                        statement: Optional[dict], today: datetime.date, accepted: Optional[List[str]] = None,
+                        read: Optional[List[Tuple[str, str, str]]] = None) -> List[Violation]:
+    """The tooling-hole declaration, count, form, placement and signed statement of one design.
+
+    Only a board declaring the economic assembly service is held to the assembler's specification: its manufacturer limits
+    record must state the published figures; it must carry two or three tooling holes, each conforming and inside the outline,
+    each in a corner region and two in diagonally opposite corners; and its holes' lack is taken only by a signed
+    assembler_tooling_holes statement, which is then reported as ACCEPTED. A statement on a board whose holes conform, or on
+    one that does not declare the economic service, fails. A hole whose form is wrong is never excused.
+    """
+    where = f"{record} assembler_tooling_holes"
+    if service != "economic":
+        if statement is None:
+            return []
+        return [Violation(design.project, TOOLING_RULE, where,
+                          f"{where} states that the order relies on the assembler adding tooling holes, but the board declares the "
+                          f"assembly service {service}, where only the economic service asks for them, so the statement is "
+                          "misplaced; remove it")]
+    figures = limits.tooling if limits is not None else None
+    found: List[Violation] = []
+    if limits is not None and figures is None:
+        found.append(Violation(design.project, TOOLING_RULE, limits.record,
+                               f"the board declares the economic assembly service and {limits.record} states no assembly_tooling_holes, "
+                               "the assembler's published diameter, solder-mask expansion and count; add the mapping, each figure "
+                               "with its citation of the dated prose manufacturer record"))
+    if figures is None:
+        return found
+    if read is not None:
+        read.append(("MFG-13 tooling holes", f"{limits.record} assembly_tooling_holes",
+                     f"{figures.min_count} or {figures.max_count} non-plated holes of {figures.diameter:g} mm with a "
+                     f"{figures.mask_expansion:g} mm solder-mask expansion, in opposite corners; source {figures.source}, read on "
+                     f"{figures.read_on.isoformat()}"))
+    holes = [tooling_hole(tree, footprint, figures) for footprint in tooling_footprints(tree)]
+    outline = board_outline(tree)
+    if outline is None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"the layout draws no board outline on {board_geometry.OUTLINE_LAYER}, so the tooling holes' "
+                                  "place in the board cannot be judged; draw the outline")]
+    for hole in holes:
+        for defect in hole.defects:
+            found.append(Violation(design.project, TOOLING_RULE, f"{design.layout} {hole.reference}",
+                                   f"the tooling hole {hole.reference} is malformed: {defect}; no statement excuses a malformed hole"))
+        if not hole.defects and not inside_outline(hole, outline):
+            found.append(Violation(design.project, TOOLING_RULE, f"{design.layout} {hole.reference}",
+                                   f"the tooling hole {hole.reference} is not wholly inside the board outline; move it in"))
+    lacks = tooling_lacks(holes, outline, figures)
+    if not lacks:
+        if statement is not None:
+            found.append(Violation(design.project, TOOLING_RULE, where,
+                                   f"{where} states that the order relies on the assembler adding tooling holes, but the board "
+                                   "carries a conforming set, so the statement excuses nothing and is stale; remove it"))
+        return found
+    if statement is None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"MFG-13 {lack}; add tooling holes to the assembler's specification, or have the owner sign an "
+                                  "assembler_tooling_holes statement in the board rules record") for lack in lacks]
+    unsigned = entry_unsigned(statement, None, today)
+    if unsigned is not None:
+        return found + [Violation(design.project, TOOLING_RULE, design.layout,
+                                  f"MFG-13 {lack}; {where} excuses nothing, {unsigned}; the owner signs the statement")
+                        for lack in lacks]
+    if accepted is not None:
+        accepted.append("ACCEPTED | " + " | ".join(clean(field) for field in (
+            design.project, TOOLING_RULE, where,
+            f"{'; '.join(lacks)}; the owner accepts that the assembler adds the tooling holes: {statement['reason'].strip()} "
+            f"(source {statement['source'].strip()}; accepted by {statement['accepted_by'].strip()} on "
+            f"{iso_date(statement['accepted_on']).isoformat()})")))
+    return found
+
+
+def assembly_scope(design: Design, record: str, service: str, positions: Optional[Dict[str, Dict[str, str]]]) -> List[Violation]:
+    """A board declaring the assembly service none that its parts specification has the assembler fit a part to.
+
+    The declaration cannot leave the tooling-hole rules' scope while the specification gives a fitted position fitted_by
+    assembler, so each such position fails, named.
+    """
+    if service != "none" or not positions:
+        return []
+    return [Violation(design.project, TOOLING_RULE, f"{record} assembly.service",
+                      f"the board declares the assembly service none but its parts specification gives the position {reference} "
+                      "fitted_by assembler, so an assembler fits it; declare the service the order uses, or have the owner "
+                      "fit the part")
+            for reference, entry in sorted(positions.items())
+            if entry.get("fitted_by") == "assembler" and entry.get("fitted") != NOT_FITTED]
+
+
 def schematic_parts(netlist: list) -> Dict[str, Tuple[str, List[str]]]:
     """Each part of KiCad's netlist by reference: the library item name of its symbol, and the name of each pin it has."""
     symbols: Dict[str, str] = {}
@@ -8636,13 +9474,14 @@ def judge_net_pair(judged: Judged, index: int, entry: dict, record: str, design:
                  f"({'; '.join(found.texts)}), below it; move the items apart, or the owner accepts a smaller distance")
     if taken:
         band = band_figure(basis, f"{entry['constraint']}_mm", entry["working_voltage_v"])
+        covers = "; ".join(f"{' and '.join(found.texts)} at {found.measured:g} mm" for found in taken)
         judged.accepted.append(
             "ACCEPTED | " + " | ".join(clean(field) for field in (
                 design.project, "spacing_exception", where,
                 f"accepted exception: net pair mains_to_mains {entry['constraint']} between {nets_text}: {len(taken)} of "
                 f"{len(seen)} shortfalls covered, narrowest {min(found.measured for found in taken):g} mm, accepted down to "
                 f"{accepted:g} mm against the signed {figure:g} mm; working voltage {entry['working_voltage_v']:g} V, band "
-                f"{float(band):g} mm; reason: {entry['reason']}; bounded by: {entry['bounded_by']}")))
+                f"{float(band):g} mm; reason: {entry['reason']}; bounded by: {entry['bounded_by']}; item pairs covered: {covers}")))
 
 
 def judge_same_connector(judged: Judged, index: int, entry: dict, record: str, design: Design, tree: list,
@@ -9021,21 +9860,23 @@ def judge_accepted_workmanship(yaml, repository: Repository, design: Design, tod
 
 def check_design(design: Design, repository: Repository, kicad_cli: str, yaml, today: datetime.date,
                  already: List[Violation], read: Optional[List[Tuple[str, str, str]]] = None,
-                 accepted: Optional[List[str]] = None, warnings: Optional[List[str]] = None) -> List[Violation]:
+                 accepted: Optional[List[str]] = None, warnings: Optional[List[str]] = None,
+                 aged: Optional[List[str]] = None) -> List[Violation]:
     """Every violation of one design, less the lines of a class the owner-signed severity policy marks WARNING, which
     `warnings` receives as report lines, and the workmanship lines an owner-signed entry of the design's workmanship
-    acceptance record covers, which `accepted` receives as report lines.
+    acceptance record covers, which `accepted` receives as report lines. `aged` receives the AGED line of each dated
+    record read longer ago than its limit, which is reported and not a violation.
 
     The lines are judged over whichever way the design's check ends, so the early ends are judged too.
     """
     return judge_accepted_workmanship(yaml, repository, design, today,
-                                      check_design_lines(design, repository, kicad_cli, yaml, today, already, read, accepted),
+                                      check_design_lines(design, repository, kicad_cli, yaml, today, already, read, accepted, aged),
                                       accepted, warnings)
 
 
 def check_design_lines(design: Design, repository: Repository, kicad_cli: str, yaml, today: datetime.date,
                        already: List[Violation], read: Optional[List[Tuple[str, str, str]]] = None,
-                       accepted: Optional[List[str]] = None) -> List[Violation]:
+                       accepted: Optional[List[str]] = None, aged: Optional[List[str]] = None) -> List[Violation]:
     """Every violation of one design, before the workmanship lines the owner accepts are taken out.
     `read`, when given, receives each measured rule's figure as the design sets it,
     as (item and what it measures, the text variable, the figure with its unit); `accepted`, the report line of each
@@ -9132,13 +9973,13 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                                                                                       not_for_manufacture)
     found += controller_problems
 
-    found += check_parts(yaml, root, design, repository, today, not_for_manufacture)
+    found += check_parts(yaml, root, design, repository, today, not_for_manufacture, aged)
     found += read_derating(yaml, root, repository, design, not_for_manufacture)
     found += read_pin_limits(yaml, root, repository, design, not_for_manufacture)
     board_rules, rules_problems = load_board_rules(yaml, root, repository, design, not_for_manufacture)
     rules_record = find_record(root, design.directory, repository.tracked, BOARD_RULES_NAME) or BOARD_RULES_NAME
     found += rules_problems
-    limits, limit_problems = load_manufacturer_limits(yaml, root, repository, design, today, not_for_manufacture)
+    limits, limit_problems = load_manufacturer_limits(yaml, root, repository, design, today, not_for_manufacture, aged)
     found += limit_problems
     sensing = board_rules["sensing"] if board_rules is not None and board_rules["sensing"] != NOTHING else None
     if sensing and read is not None:
@@ -9286,6 +10127,7 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
             return classes_read[0]
 
         poured: List[LayerFinding] = []
+        creepage_named: Optional[List[dict]] = None
         if refilled is not None and markers and not cut_short(drc):
             members_now = layout_classes()[2]
             if members_now is not None:
@@ -9298,6 +10140,8 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                 reported += creepage
                 found += stopped
                 poured = guard.findings
+                if not stopped and creepage_rules(first_rules):
+                    creepage_named = list(creepage)
 
         layered = LayerResult()
         if (signed is not None and tree is not None and refilled is not None and netlist is not None and markers
@@ -9317,6 +10161,8 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
                     measured_pairs, unmeasured_pairs = same_part_pad_pairs(design, refilled, resolved["Mains"], signed)
                     reported = with_measured_pad_pairs(reported, measured_pairs)
                     found += unmeasured_pairs
+                    reported, item_problems = item_pair_pass(design, refilled, resolved, signed, reported, creepage_named)
+                    found += item_problems
                 except board_geometry.Unreadable as unread:
                     found.append(Violation(design.project, "design_unreadable", design.layout,
                                            f"the layout KiCad refilled cannot be read for the pads of one part ({unread})"))
@@ -9441,6 +10287,13 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
         found += designators_astray(design, tree)
         found += judge_fiducials(design, tree, rules_record,
                                  board_rules.get("assembler_fiducials") if board_rules is not None else None, today, accepted)
+        if board_rules is not None:
+            service = board_rules["assembly"]["service"]
+            positions = read_specification(yaml, root, repository, design, not_for_manufacture)[0]
+            found += assembly_scope(design, rules_record, service, positions)
+            found += judge_tooling_holes(design, tree, rules_record, service, limits, board_rules.get("assembler_tooling_holes"),
+                                         today, accepted, read)
+        found += tooling_hole_clearance(design, tree, fills, project, limits.tooling if limits is not None else None)
         found += unmarked_pins(design, tree, parts)
         if board_rules is not None and board_rules["ground_returns"] != NOTHING:
             found += ground_returns(design, tree, rules_record, board_rules["ground_returns"], members)
@@ -9539,12 +10392,15 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
     figures: Dict[str, List[Tuple[str, str, str]]] = {}
     exceptions: Dict[str, List[str]] = {}
     warned: Dict[str, List[str]] = {}
+    old: Dict[str, List[str]] = {}
     for design in designs:
         read: List[Tuple[str, str, str]] = []
         accepted: List[str] = []
         warnings: List[str] = []
+        aged: List[str] = []
         results.append((design.project, check_design(design, repository, kicad_cli, yaml, today, problems[design.project],
-                                                     read, accepted, warnings)))
+                                                     read, accepted, warnings, aged)))
+        old[design.project] = aged
         figures[design.project] = read
         exceptions[design.project] = accepted
         warned[design.project] = warnings
@@ -9568,7 +10424,7 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
             print(f"DESIGN | {clean(name)} | PASS" + (f" | {warning}" if count else ""), file=out)
         for rule, variable, figure in figures.get(name, []):
             print(f"FIGURE | {clean(name)} | {clean(rule)} | {clean(variable)} | {clean(figure)}", file=out)
-        for line in exceptions.get(name, []) + warned.get(name, []):
+        for line in exceptions.get(name, []) + warned.get(name, []) + old.get(name, []):
             print(line, file=out)
         for violation in violations:
             print(violation.line(), file=out)

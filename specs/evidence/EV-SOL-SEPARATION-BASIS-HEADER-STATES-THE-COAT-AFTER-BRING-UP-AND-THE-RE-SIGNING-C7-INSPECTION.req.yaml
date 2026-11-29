@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING-C7-INSPECTION
+type: evidence
+title: 'Separation basis: the records restating the signing days state 2026-11-28 and each entry''s own day (C7)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T22:03:02Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/ and docs/sunbeam-em7000/ (every tracked .md, .yaml and .csv, frozen review rounds excluded)
+  artifact_version: 56036cf30d1a4b709e4579cec6547613c8f3d5be
+text: |
+  Stated check of C7 made at commit 56036cf3 after the fix of the one stale statement. Scope: the 95 tracked .md, .yaml and .csv files under hardware/sunbeam-em7000/main-board/ and docs/sunbeam-em7000/ (git ls-files), excluding the frozen rounds main-board/layout-review.md and main-board/schematic-review.md. Method: pattern scans, then reading each hit, for (a) every line naming a signing day (2026-11-05, 06, 07, 14, 18, 28) with a word about the record, an entry, acceptance or signing, (b) statements that a day is the one the record or an entry "now" carries or reads (now carries, now carry, now reads, the day the record, the record now), (c) the coat applied before the boards are energised or before mains is first connected. Findings: (a) the statements of the record's current day say 2026-11-28 (fabrication-notes.md line 3 "the day the record now carries and its 5 item-pair entries carry"; open-items.md line 7 "it now reads accepted_on 2026-11-28"; open-items.md line 14 and fabrication-notes.md lines 209 and 212 state 47 entries, 42 accepted_on 2026-11-18 and 5 accepted_on 2026-11-28; the wording of the 42 entries as 2026-11-18); every statement of 2026-11-05, 2026-11-06, 2026-11-07 or 2026-11-14 names the day that acceptance was made and says it is superseded on every earlier entry by the acceptance of 2026-11-18 (design-rules.md lines 74, 77, 80, 84; circuit-verdicts.md lines 47, 102, 594, 610; controller-board-division.md lines 192, 209, 368; fabrication-notes.md line 3); statements that read "accepted by the owner on 2026-11-18" state the day of that acceptance, which stands. (b) One statement was stale and is fixed in this change: controller-board-design-constraints.md line 430 said the acceptance of 2026-11-18 was "the day the record now carries"; it now says that acceptance stands and the record now carries 2026-11-28, the day the owner accepted seven further pairs and the record was re-signed. After the fix no line of the scanned files states a day other than 2026-11-28 as the one the record now carries, or other than 2026-11-18 or 2026-11-28 as the one an entry now carries. (c) No scanned file says the coat is applied before the boards are energised or before mains is first connected; the two hits for "before mains is first connected" (open-items.md lines 9 and 215) are about the thermal cutoff and the bench-up order, not the coat. The derating policy's entries keep 2026-11-05 (8 entries; 2 entries, D701 and D711, carry 2026-11-14 as the policy's own entry days, as the earlier check recorded). Not covered: a statement worded outside the patterns, since the files were not each read in full; any file outside the two folders.
+links:
+  - target: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C7
+    type: satisfies

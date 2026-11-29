@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN-C2-TEST
+type: evidence
+title: A complete creepage report passes with its lines unchanged (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T20:42:54Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_mains_item_pairs.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_board_mains_item_pairs: Ran 29 tests, OK (log finished 2026-11-28T20:42:54Z). Three tests carry the C2 trace and none failed: test_a_pass_that_ran_no_creepage_test_makes_no_claim_about_a_report_and_a_complete_one_fails_nothing, test_the_lines_for_the_pairs_kicad_names_are_unchanged_and_a_different_length_of_its_own_fails_nothing and test_a_net_pair_the_report_names_by_a_different_pair_of_items_is_named_not_omitted. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C2
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C1-TEST
+type: evidence
+title: 'Wall board: no same-layer mains pair under 2.6 mm without a signed entry (C1)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T21:03:24Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_item_pair_entries.py
+  artifact_version: 3d05bc0e9e256839862e2b75556f23c8751250ac
+text: |-
+  Tested at commit 3d05bc0e9e256839862e2b75556f23c8751250ac in the tailored gate run (detached worktree, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, BOARD_TESTS_WITHOUT_PROOF=1). Module test_separation_basis_item_pair_entries: Ran 4 tests, OK (gate log finished 2026-11-28T21:03:24Z; 63d31ae9 run 2026-11-28T21:05:52Z). The measure the test runs is the check's own (board_check.mains_item_pairs) on the committed layout and record, no KiCad. Test test_the_entries_of_2026_11_29_cover_every_pair_the_check_measures_on_the_committed_wall_board_and_none_is_left carries the C1 trace: on the committed wall board the check's own measure leaves no creepage line that no entry of the record covers, and no entry is unused; the entries are the owner's of 2026-11-19 and 2026-11-29. The tailored gate's hw:verify (task hw:verify at 3d05bc0e, KiCad 10.0.7) reports the heater wall board DESIGN PASS, with 55 accepted creepage lines and no violation line for it; the same run fails the main board, on lines that name the H5 tooling hole, two footprint attribute mismatches and the severity policy count, and none that names the wall board. Run again at commit 63d31ae9 (the branch after the merge of main, run in the branch worktree): the same module passed again. The commits after it on this branch (faf18c9d, the merge of main 63d31ae9 and 1b156914) change no file under hardware/tools except the tests of two other modules (test_main_board_schematic_records.py and test_real_catalogue_extract_window.py), so the tested check and the tested module are unchanged. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C1
+    type: satisfies

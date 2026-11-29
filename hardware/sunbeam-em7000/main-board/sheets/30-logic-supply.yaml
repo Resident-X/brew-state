@@ -90,7 +90,7 @@ parts:
     lcsc: C2937625
     class: extended
     hand: true
-    function: "selector for the 5 V rail's source: the one shorting jumper (C100114) sits on pins 1-2 for the module (as drawn, in service) or on pins 2-3 for cable power; a shorting jumper spans two adjacent pins and pin 2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: 1-2 MODULE (MAINS), 2-3 USB ONLY (MAINS OFF). First power: a 22 ohm 5 W resistor's leads soldered to pins 1 and 2 in place of the jumper"
+    function: "selector for the 5 V rail's source: the one shorting jumper (C100114) sits on pins 1-2 for the module (as drawn, in service) or on pins 2-3 for cable power; a shorting jumper spans two adjacent pins and pin 2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the board carries no text stating the positions beside JP301, only its pin-1 mark. The front has no free place for the two-line legend at the minimum text height of the board (0.8 mm): the nearest free place the silkscreen command found was 15 mm from JP301, among other parts, and it could not draw even the name text of JP301. The positions are read from this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor's leads soldered to pins 1 and 2 in place of the jumper"
     mains: false
     sim_exclude: false
   - ref: C303

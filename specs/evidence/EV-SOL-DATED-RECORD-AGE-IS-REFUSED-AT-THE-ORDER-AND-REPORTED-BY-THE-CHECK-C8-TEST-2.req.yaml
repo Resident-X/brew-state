@@ -1,0 +1,28 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C8-TEST-2
+type: evidence
+title: The seeded-fault proof catches the minimums and lifecycle faults the criterion lists, at the final commit (C8)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T03:41:13Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_minimums.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C8 trace, by module: test_board_check_kicad_minimums (Ran 10 tests in 610.9 s, OK, exit 0, log finished 12:35 AEDT; 3 of its test functions carry the trace); test_board_rules (Ran 71 tests in 0.5 s, OK, exit 0, log finished 13:02 AEDT; 2 of its test functions carry the trace).
+
+  The C8 trace sits at b6a0a336 on tests in test_board_check_kicad_minimums and test_board_rules; the earlier node cited TheSeededFaultProof.test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree for the same criterion, which also holds board_prove.FAULTS (the minimums and lifecycle faults the criterion lists), and that test is ok in the standalone run on this commit (proofrun4). Traced tests: test_each_minimums_and_lifecycle_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing, test_a_seeded_minimums_or_lifecycle_fault_names_the_fault_and_the_rule_in_the_record_of_the_run, test_the_proof_copy_carries_the_shared_limits_record_so_it_is_held_to_it_as_the_committed_design_is.
+
+  The procedure module test_board_check_kicad_procedure failed in the final gate (Ran 10 tests in 6732 s, FAILED failures=1) only at TheSeededFaultProof.test_the_clean_design_passes_and_every_fault_is_caught_without_touching_the_tree, where the tree digest of the committed design differed after the run. That is a race: other modules were running kicad-cli on the same design folder in the same tree while the test hashed it. Run alone on the same commit (proofrun4/procedure.log, 2026-11-29 14:00:55 to 14:41:13 AEDT, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set) the module ran 10 tests in 2418 s, OK, and the worktree was clean afterwards, and that test is ok in that run.
+
+  Re-pins the earlier evidence node EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C8-TEST (pinned to 4a766f6d), which is left as it was: since then board_check.py changed in 304bff75 (a tooling hole is not a fixing: the mounting-hole distance to Mains and KiCad's mounting-hole and creepage lines leave it out, and the layer measures take the copperless holes as no copper item) and in 792ee475 (only a footprint named as a tooling hole whose every pad is an empty hole is left out; one named so with a plated pad or a copper ring stays measured); and production_files.py changed in 792ee475 (the order's age check also reads the lifecycle of a declared shunt's catalogue number and the date of the manufacturer limits record's tooling-hole figures), so that run no longer describes the code and records at b6a0a336.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C8
+    type: satisfies

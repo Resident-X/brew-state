@@ -1,0 +1,18 @@
+id: EV-SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL-C2-INSPECTION
+type: evidence
+title: 'Wall board: only the triac gate tracks were changed, no part or pad moved (C2)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T21:28:51Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb
+  artifact_version: d81534f543878e0dbe1b68c43e12123afd5885fa
+text: |-
+  Inspection by parsing the heater wall board's layout file with hardware/tools/sexpr.py at the commit before the reroute (d81534f5^) and at the reroute (d81534f5), the only commit on this branch since origin/main that touches heater-wall-board.kicad_pcb. Findings: all 15 footprints (every part and every pad in them) are identical between the two once uuids are ignored and numbers compared as floats; the 14 zones differ only in the filled polygons and in the dropped explicit connect_pads clearance 0 setting (outlines, nets, layers and clearances are otherwise equal); of the segments, those that differ in geometry are the gate tracks of the two triacs, net HEAT_S_TRIAC_G (35.14,23.58 to 38.6,27.04 replaced by 35.79,22.86 to 38.6,25.67 and 38.6,25.67 to 38.6,27.04) and net HEAT_C_TRIAC_G (59.74,22.86 to 62,25.12 and 62,25.12 to 62,27.04 replaced by 60.39,22.86 to 62,24.47 and 62,24.47 to 62,27.04); six other segments (nets +5V_WB, HEAT_S_LED_K, HEAT_C_LED_K) differ only in how the numbers are written (58.100000 against 58.1) and have the same geometry. Since no pad moved, every triac land pair that carries a signed entry keeps its gap. Not shown by this inspection: the refill repeat and design-rule-check clauses of C3.
+links:
+  - target: SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C2
+    type: satisfies

@@ -167,7 +167,7 @@ class ConnectorDischargeRecord(unittest.TestCase):
     def test_connector_list_is_closed_over_the_parts_record(self):
         self.assertEqual(placement_problems(schematic_references(), parts_references()), [])
         self.assertEqual(self.placed, {"J911", "J921", "J931", "J941"})
-        self.assertEqual(self.holes, {"H1"})
+        self.assertEqual(self.holes, {"H1", "H2", "H3"})
         self.assertEqual(list_problems(self.section, self.placed, self.holes), [])
 
     # SOL-HW-HEATER-WALL-BOARD-REACHABLE-CONNECTOR-DISCHARGE-LEVELS-DECLARED.C1: The board's records list every connector the board places, derived from its schematic and parts record, name any non-connector part (such as a mounting hole) that the list leaves out, and state the list as complete; each is classed for use in service with the case off and for normal use with the machine assembled, and is classed reachable if either state lets a person touch it. A connector whose reachability depends on the printed case is classed reachable, and its record names the printed-case design as the work that can relax the class. Out of scope: the case design itself and any physical discharge measurement.
@@ -198,8 +198,8 @@ class ConnectorDischargeRecord(unittest.TestCase):
                       placement_problems(schematic | {"J951"}, parts))
         self.assertIn("connector J941 is in the parts record and not in the schematic",
                       placement_problems(schematic - {"J941"}, parts))
-        self.assertIn("non-connector H2 is in the schematic and not in the parts record",
-                      placement_problems(schematic | {"H2"}, parts))
+        self.assertIn("non-connector H9 is in the schematic and not in the parts record",
+                      placement_problems(schematic | {"H9"}, parts))
         self.assertIn("connector J952 is in the parts record and not in the schematic",
                       placement_problems(schematic, parts | {"J952"}))
 

@@ -153,7 +153,6 @@ class TheRealBoardRecords(unittest.TestCase):
 
     def test_record_check_the_parts_list_of_both_real_boards_writes_with_one_comment_for_each_number(self):
         # SOL-HW-CONTROLLER-BOARDS-ORDERED.C6: Each board's parts list gives one comment for each catalogue number
-        import contextlib
         import csv
         import io
         import json
@@ -166,12 +165,14 @@ class TheRealBoardRecords(unittest.TestCase):
                 none = os.path.join(out, "unavailable.yaml")
                 with open(none, "w", encoding="utf-8") as handle:
                     handle.write("source: test\nread_on: 2030-01-02\nunavailable: []\n")
-                with contextlib.redirect_stdout(stream):
-                    status = production_files.main(["parts-list", "--unavailable", none, "--schematic", os.path.join(folder, f"{board}.kicad_sch"),
-                                                    "--board", os.path.join(folder, f"{board}.kicad_pcb"),
-                                                    "--fitting", os.path.join(folder, "parts-specification.yaml"),
-                                                    "--catalogue", os.path.join(folder, "catalogue-extract.yaml"),
-                                                    "--out", os.path.join(out, "list"), "--format", "json"])
+                with open(os.path.join(folder, "catalogue-extract.yaml"), encoding="utf-8") as handle:
+                    read_on = yaml.safe_load(handle)["read_on"]
+                # judged on the day the extract was read, so the committed records are checked as they stood and never by the calendar
+                status = production_files.parts_list(
+                    os.path.join(folder, f"{board}.kicad_sch"), os.path.join(folder, f"{board}.kicad_pcb"),
+                    os.path.join(folder, "parts-specification.yaml"), os.path.join(folder, "catalogue-extract.yaml"),
+                    os.path.join(out, "list"), none, "json", stream,
+                    limits=os.path.join(folder, "manufacturer-limits.yaml"), today=read_on)
                 document = json.loads(stream.getvalue())
                 self.assertEqual((status, document["result"]), (0, "WRITTEN"), document)
                 for name in production_files.SET_FILES["parts"]:

@@ -1,0 +1,26 @@
+id: EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C2-TEST-2
+type: evidence
+title: Tooling-hole rules and assembly declaration fail and pass as specified, at the final commit (C2)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T02:02:18Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_tooling_holes.py
+  artifact_version: b6a0a3365ad2fa7f8d6c527158067456cdb71d66
+text: |-
+  Tested at commit b6a0a3365ad2fa7f8d6c527158067456cdb71d66 in the final tailored gate run of 2026-11-29, 11:57:27 to 13:59:54 AEDT, in a detached worktree holding exactly that tree (KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, KiCad 10.0.7). Each test module ran in a process of its own; its log holds unittest's dot output and the closing line OK with the test count, so what the logs show is each module passing as a whole (every test function it holds passed), not a line per function.
+
+  Tests carrying the C2 trace, by module: test_board_tooling_holes (Ran 45 tests in 0.2 s, OK, exit 0, log finished 13:02 AEDT; 22 of its test functions carry the trace); test_board_rules (Ran 71 tests in 0.5 s, OK, exit 0, log finished 13:02 AEDT; 3 of its test functions carry the trace); test_board_minimums (Ran 71 tests in 1.4 s, OK, exit 0, log finished 13:01 AEDT; 10 of its test functions carry the trace); test_board_check_kicad_marks (Ran 12 tests in 290.2 s, OK, exit 0, log finished 12:26 AEDT; 4 of its test functions carry the trace).
+
+  The four tests in test_board_check_kicad_marks that run the real check in KiCad on a copy carry the trace: test_a_board_declaring_no_assembly_service_is_held_to_no_tooling_holes_and_prints_no_tooling_figure, test_an_economic_board_whose_limits_record_states_no_tooling_figures_fails_naming_the_record, test_an_economic_board_with_the_figures_and_no_hole_fails_and_prints_the_figure_line, test_a_board_declaring_none_whose_parts_specification_gives_a_part_to_the_assembler_fails_naming_the_position. test_board_rules carries the assembly-declaration tests, including test_every_tracked_record_declares_a_service_and_the_two_ordered_boards_declare_economic_while_the_proof_designs_declare_none, and test_board_minimums the tests on the recorded tooling figures, their citation, date and form.
+
+  Re-pins the earlier evidence node EV-SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER-C2-TEST (pinned to 3d05bc0e), which is left as it was: since then board_check.py changed in 304bff75 (a tooling hole is not a fixing: the mounting-hole distance to Mains and KiCad's mounting-hole and creepage lines leave it out, and the layer measures take the copperless holes as no copper item) and in 792ee475 (only a footprint named as a tooling hole whose every pad is an empty hole is left out; one named so with a plated pad or a copper ring stays measured), so that run no longer describes the code and records at b6a0a336.
+
+  The logs were kept outside the repository and are not committed.
+links:
+  - target: SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C2
+    type: satisfies

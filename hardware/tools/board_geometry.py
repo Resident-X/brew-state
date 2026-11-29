@@ -140,8 +140,13 @@ class Pad:
     """One pad on the board: its net, where its copper is, its shape and size, and the copper layers it is on."""
 
     def __init__(self, reference: str, number: str, net: str, centre: Point, size: Tuple[float, float],
-                 angle: float, shape: str, layers: Sequence[str], rounding: float = ROUNDRECT_RATIO, unsized: str = ""):
+                 angle: float, shape: str, layers: Sequence[str], rounding: float = ROUNDRECT_RATIO, unsized: str = "",
+                 removes_unused: bool = False, keeps_ends: bool = False):
         self.reference = reference
+        #: Whether the pad is marked to remove its copper on the layers where nothing connects to it, and, if so, whether the
+        #: outer layers are kept whether or not anything connects there.
+        self.removes_unused = removes_unused
+        self.keeps_ends = keeps_ends
         self.number = number
         self.net = net
         #: The corner radius of a rounded rectangle, as a share of its shorter side.
@@ -238,7 +243,7 @@ class Pad:
         here becomes the rectangle of its full size.
         """
         return Pad(self.reference, self.number, self.net, self.centre, size, self.angle, shape or self.shape, self.layers,
-                   self.rounding, "" if shape else self.unsized)
+                   self.rounding, "" if shape else self.unsized, self.removes_unused, self.keeps_ends)
 
 
 def footprint_pads(footprint: list, table: Dict[str, str]) -> List[Pad]:
@@ -268,8 +273,15 @@ def footprint_pads(footprint: list, table: Dict[str, str]) -> List[Pad]:
         found.append(Pad(name, str(node[1]) if len(node) > 1 else "", item_net(node, table, what), centre,
                          (width, height), angle, str(node[3]) if len(node) > 3 else "",
                          [str(layer) for layer in (layers or [])[1:]],
-                         number(rratio, 1, what) if rratio is not None else ROUNDRECT_RATIO, unsized_by(node)))
+                         number(rratio, 1, what) if rratio is not None else ROUNDRECT_RATIO, unsized_by(node),
+                         flag_set(node, "remove_unused_layers"), flag_set(node, "keep_end_layers")))
     return found
+
+
+def flag_set(node: list, name: str) -> bool:
+    """Whether a pad's own flag, written `(name yes)`, is set; a flag left out, or written `no`, is not."""
+    flag = sexpr.child(node, name)
+    return flag is not None and len(flag) > 1 and str(flag[1]) == "yes"
 
 
 def unsized_by(pad: list) -> str:
@@ -532,13 +544,21 @@ OUTLINE_LAYER = "Edge.Cuts"
 
 
 class Loop:
-    """One closed line of the outline layer: its corners, and whether it is a round hole."""
+    """One closed line of the outline layer: its corners, and whether it is a round hole.
 
-    def __init__(self, points: Sequence[Point], round_: bool):
+    A notch of the outline is a Loop whose corners are the notch's own, closed by the chord along the line of the edge
+    it opens onto, and whose `sealed` ring is the same notch with its mouth carried far out past the board edge, so that
+    a way round it never goes out through the mouth.
+    """
+
+    def __init__(self, points: Sequence[Point], round_: bool, sealed: Optional[Sequence[Point]] = None):
         self.points = list(points)
         self.round = round_
         xs, ys = [p[0] for p in self.points], [p[1] for p in self.points]
         self.bounds = (min(xs), min(ys), max(xs), max(ys))
+        self.sealed = list(sealed) if sealed else self.points
+        sealed_xs, sealed_ys = [p[0] for p in self.sealed], [p[1] for p in self.sealed]
+        self.sealed_bounds = (min(sealed_xs), min(sealed_ys), max(sealed_xs), max(sealed_ys))
 
     def area(self) -> float:
         return polygon_area(self.points)
@@ -678,21 +698,168 @@ def on_or_within(point: Point, polygon: Sequence[Point]) -> bool:
     return any(distance_to_segment(point, a, b) <= OUTLINE_JOIN for a, b in zip(polygon, list(polygon[1:]) + list(polygon[:1])))
 
 
+#: The widest a parallel-walled notch in the outline may be, in mm, and still be read as a barrier slot. Every slot of the committed boards is
+#: 1.5 mm wide or less; a cut-out of the outline wider than this is the board's shape.
+NOTCH_MAX_WIDTH_MM = 3.0
+
+#: How far a point may lie from the line of the edge a notch opens onto, in mm, and count as on it.
+NOTCH_ON_EDGE = 1e-3
+
+#: How much narrower than its walls' distance a notch may be across, in mm, anywhere along its straight length and have parallel walls.
+NOTCH_WALL_PARALLEL = 0.01
+
+#: How many cross sections along its length a notch's walls are held parallel at.
+NOTCH_SECTIONS = 24
+
+
+def signed_area(polygon: Sequence[Point]) -> float:
+    """The area a closed polygon encloses, positive where it is drawn anticlockwise (y up) and negative where clockwise."""
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(polygon, list(polygon[1:]) + list(polygon[:1]))) / 2
+
+
+def section_length(polygon: Sequence[Point], origin: Point, along: Point, at: float) -> float:
+    """How much of the line across `along` at the distance `at` from `origin` lies inside a polygon, in mm."""
+    normal = (-along[1], along[0])
+    crossings = []
+    for a, b in zip(polygon, list(polygon[1:]) + list(polygon[:1])):
+        one = (a[0] - origin[0]) * along[0] + (a[1] - origin[1]) * along[1] - at
+        two = (b[0] - origin[0]) * along[0] + (b[1] - origin[1]) * along[1] - at
+        if (one > 0) != (two > 0):
+            t = one / (one - two)
+            point = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            crossings.append((point[0] - origin[0]) * normal[0] + (point[1] - origin[1]) * normal[1])
+    crossings.sort()
+    return sum(high - low for low, high in zip(crossings[0::2], crossings[1::2]))
+
+
+#: How far into a notch from its mouth a mouth that is chamfered or flared may reach, in mm; the straight parallel walls begin where it ends.
+NOTCH_MOUTH_ZONE_MM = 1.5
+
+#: How many times as deep as it is wide a notch must be: a slot is routed long, and a feature shallower than this is a recess of the board's shape.
+NOTCH_LENGTH_TO_WIDTH = 2.0
+
+
+def parallel_walled(notch: Sequence[Point]) -> bool:
+    """Whether a closed polygon is a notch of two parallel walls no further apart than NOTCH_MAX_WIDTH_MM, at least NOTCH_LENGTH_TO_WIDTH times as deep as it is wide, closed at one end.
+
+    The notch is the run of the outline closed by the chord along the line of the edge it opens onto. Its depth
+    runs from the chord at right angles to it, to the closed end, and its width is the gap between the walls across
+    that: its cross section parallel to the chord, read three quarters of the way to the closed end, where the
+    walls are straight. The walls are parallel when every cross section from the mouth zone to half a width short
+    of the closed end, where an arc or a square end may fall away, is that width; inside the mouth zone, the first
+    NOTCH_MOUTH_ZONE_MM, a chamfered or flared mouth may be wider, by no more than the zone's depth on each side.
+    """
+    start, end = notch[0], notch[-1]
+    chord = math.dist(start, end)
+    if chord <= OUTLINE_JOIN:
+        return False
+    along = ((end[0] - start[0]) / chord, (end[1] - start[1]) / chord)
+    normal = (-along[1], along[0])
+    centre = (sum(p[0] for p in notch) / len(notch), sum(p[1] for p in notch) / len(notch))
+    if (centre[0] - start[0]) * normal[0] + (centre[1] - start[1]) * normal[1] < 0:
+        normal = (-normal[0], -normal[1])
+    depths = [(p[0] - start[0]) * normal[0] + (p[1] - start[1]) * normal[1] for p in notch]
+    depth = max(depths)
+    if depth <= OUTLINE_JOIN:
+        return False
+    width = section_length(notch, start, normal, 0.75 * depth)
+    if width <= OUTLINE_JOIN or width > NOTCH_MAX_WIDTH_MM or depth < NOTCH_LENGTH_TO_WIDTH * width - NOTCH_WALL_PARALLEL:
+        return False
+    last = depth - width / 2
+    held = [last * step / NOTCH_SECTIONS for step in range(1, NOTCH_SECTIONS + 1)]
+    for at in depths:
+        held += [min(max(at + shift, OUTLINE_JOIN), last) for shift in (-OUTLINE_JOIN, OUTLINE_JOIN)]
+    for at in held:
+        gap = section_length(notch, start, normal, at)
+        if at < NOTCH_MOUTH_ZONE_MM:
+            if not width - NOTCH_WALL_PARALLEL <= gap <= width + 2 * NOTCH_MOUTH_ZONE_MM + NOTCH_WALL_PARALLEL:
+                return False
+        elif abs(gap - width) > NOTCH_WALL_PARALLEL:
+            return False
+    return True
+
+
+def edge_notches(outline: Sequence[Point]) -> List[Loop]:
+    """The notches of a closed outline that are barrier slots: parallel-walled, narrow, cut in from an edge, the outline drawn either way.
+
+    A notch is a run of the outline that leaves the line of an edge, goes round,
+    and comes back onto that line further along it, the edge going on in the same
+    direction on both sides; it cuts material away, which is to say the run and the
+    chord between its ends enclose their area the opposite way round to the outline.
+    Its walls must be parallel and no further apart than NOTCH_MAX_WIDTH_MM, so a
+    recess that is the board's own shape, an L-shaped corner, a stepped edge, a
+    cut wider than that or a tab standing out of the edge, is no slot. The Loop is
+    the notch closed by the chord, its closed end the end inside the board; its
+    sealed ring carries the mouth out past the board far enough that no way round
+    goes through it.
+    """
+    points = list(outline)
+    count = len(points)
+    found: List[Loop] = []
+    if count < 4:
+        return found
+    turning = signed_area(points)
+    span = max(max(p[0] for p in points) - min(p[0] for p in points), max(p[1] for p in points) - min(p[1] for p in points))
+    reach = 4 * span
+    for first in range(count):
+        before, here, after = points[first - 1], points[first], points[(first + 1) % count]
+        run = math.dist(before, here)
+        if run <= OUTLINE_JOIN:
+            continue
+        heading = ((here[0] - before[0]) / run, (here[1] - before[1]) / run)
+        if distance_to_line(after, here, heading) <= NOTCH_ON_EDGE:
+            continue
+        for step in range(2, count):
+            last = points[(first + step) % count]
+            if distance_to_line(last, here, heading) > NOTCH_ON_EDGE:
+                continue
+            ahead = points[(first + step + 1) % count]
+            if ((last[0] - here[0]) * heading[0] + (last[1] - here[1]) * heading[1] <= NOTCH_ON_EDGE
+                    or distance_to_line(ahead, here, heading) > NOTCH_ON_EDGE
+                    or (ahead[0] - last[0]) * heading[0] + (ahead[1] - last[1]) * heading[1] <= 0):
+                break
+            notch = [points[(first + offset) % count] for offset in range(step + 1)]
+            if signed_area(notch) * turning < 0 and parallel_walled(notch):
+                found.append(Loop(notch, False, sealed_notch(notch, reach)))
+            break
+    return found
+
+
+def distance_to_line(point: Point, through: Point, heading: Point) -> float:
+    """How far a point lies from the infinite line through `through` along the unit vector `heading`, in mm."""
+    return abs((point[0] - through[0]) * heading[1] - (point[1] - through[1]) * heading[0])
+
+
+def sealed_notch(notch: Sequence[Point], reach: float) -> List[Point]:
+    """A notch's corners with its mouth carried `reach` mm out from the chord, away from the notch."""
+    start, end = notch[0], notch[-1]
+    chord = math.dist(start, end)
+    normal = (-(end[1] - start[1]) / chord, (end[0] - start[0]) / chord)
+    centre = (sum(p[0] for p in notch) / len(notch), sum(p[1] for p in notch) / len(notch))
+    if (centre[0] - start[0]) * normal[0] + (centre[1] - start[1]) * normal[1] > 0:
+        normal = (-normal[0], -normal[1])
+    return list(notch) + [(end[0] + normal[0] * reach, end[1] + normal[1] * reach),
+                          (start[0] + normal[0] * reach, start[1] + normal[1] * reach)]
+
+
 def barrier_slots(tree: list) -> List[Loop]:
-    """The closed cut-outs inside the board's outline that are not round holes.
+    """The slots of the board's outline that stop a creepage path: closed cut-outs, and notches cut in from an edge.
 
     The outline is the closed line enclosing the most area. A closed line is a
     slot when every one of its corners lies inside the outline or on it, so a
-    slot drawn flush against the edge is one whichever corner is written first;
-    a notch drawn into the outline's own line is part of the outline and is not
-    a slot.
+    slot drawn flush against the edge is one whichever corner is written first,
+    unless it is a round hole. A parallel-walled notch drawn into the outline's
+    own line, no wider than NOTCH_MAX_WIDTH_MM, is a slot too, its mouth closed by
+    the chord along the line of the edge it opens onto; a recess of the outline's
+    own shape is not.
     """
     loops = edge_loops(tree)
-    if len(loops) < 2:
+    if not loops:
         return []
     outline = max(loops, key=Loop.area)
-    return [loop for loop in loops if loop is not outline and not loop.round
-            and all(on_or_within(point, outline.points) for point in loop.points)]
+    return ([loop for loop in loops if loop is not outline and not loop.round
+             and all(on_or_within(point, outline.points) for point in loop.points)]
+            + edge_notches(outline.points))
 
 
 # --- Nearness of large polygons ---------------------------------------------------------
@@ -1040,15 +1207,15 @@ class Detours:
 
     def __init__(self, slots: Sequence[Loop]):
         self.slots = list(slots)
-        self.rings = [slot.points for slot in self.slots]
-        self.corners: List[Tuple[int, Point]] = [(index, corner) for index, ring in enumerate(self.rings) for corner in ring]
+        self.rings = [slot.sealed for slot in self.slots]
+        self.corners: List[Tuple[int, Point]] = [(index, corner) for index, slot in enumerate(self.slots) for corner in slot.points]
         self.sight: Dict[Tuple[int, int], bool] = {}
         self.walls = [[(c, d, (min(c[0], d[0]), min(c[1], d[1]), max(c[0], d[0]), max(c[1], d[1])))
                        for c, d in zip(ring, ring[1:] + ring[:1])] for ring in self.rings]
         self.recent: List[Tuple[Point, Point]] = []
         self.joined: Set[int] = {position for position, (index, corner) in enumerate(self.corners)
-                                 if any(other != index and self.slots[other].bounds[0] - ON_WALL <= corner[0] <= self.slots[other].bounds[2] + ON_WALL
-                                        and self.slots[other].bounds[1] - ON_WALL <= corner[1] <= self.slots[other].bounds[3] + ON_WALL
+                                 if any(other != index and self.slots[other].sealed_bounds[0] - ON_WALL <= corner[0] <= self.slots[other].sealed_bounds[2] + ON_WALL
+                                        and self.slots[other].sealed_bounds[1] - ON_WALL <= corner[1] <= self.slots[other].sealed_bounds[3] + ON_WALL
                                         and on_outline(corner, self.rings[other]) for other in range(len(self.slots)))}
 
     def sees(self, one: int, other: int) -> bool:
@@ -1106,7 +1273,7 @@ class Detours:
         cuts = [0.0, 1.0]
         reached = []
         for ring, slot, walls in zip(self.rings, self.slots, self.walls):
-            if slot.bounds[0] > high_x or slot.bounds[2] < low_x or slot.bounds[1] > high_y or slot.bounds[3] < low_y:
+            if slot.sealed_bounds[0] > high_x or slot.sealed_bounds[2] < low_x or slot.sealed_bounds[1] > high_y or slot.sealed_bounds[3] < low_y:
                 continue
             reached.append((ring, walls))
             for c, d, box in walls:
@@ -1155,8 +1322,8 @@ def route_length(first: Shape, second: Shape, slots, reach: float, straight: Opt
     detours = slots if isinstance(slots, Detours) else Detours(slots)
     box = (min(first.bounds[0], second.bounds[0]) - reach, min(first.bounds[1], second.bounds[1]) - reach,
            max(first.bounds[2], second.bounds[2]) + reach, max(first.bounds[3], second.bounds[3]) + reach)
-    near = {index for index, slot in enumerate(detours.slots) if slot.bounds[0] <= box[2] and slot.bounds[2] >= box[0]
-            and slot.bounds[1] <= box[3] and slot.bounds[3] >= box[1]}
+    near = {index for index, slot in enumerate(detours.slots) if slot.sealed_bounds[0] <= box[2] and slot.sealed_bounds[2] >= box[0]
+            and slot.sealed_bounds[1] <= box[3] and slot.sealed_bounds[3] >= box[1]}
     straight = shape_distance(first, second, reach) if straight is None else straight
     if not near or straight >= reach:
         return straight, 0

@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C7-INSPECTION
+type: evidence
+title: Hardware notes and hw:verify description state creepage is computed once (C7)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-28T19:18:57Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/README.md and Taskfile.yml (task hw:verify desc)
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  Inspection of the delivered artefact at commit 4a766f6d1473c68348f4c330342591b243611345 (an ancestor of this branch; hardware/README.md and Taskfile.yml are byte-identical at the branch tip). Clause 1, hardware/README.md states that the signed creepage is computed once per design check, in a pass of its own: the paragraph on KiCad's creepage search says 'The creepage is judged once per design, by a pass of its own' run after the first pass. Clause 2, hardware/README.md states that the first pass, the mounting-hole pass and the sensing pass hold no creepage constraint: the same paragraph says 'no KiCad pass of the check is handed a creepage constraint: the first pass ... and the mounting-hole and sensing passes read the rules with every creepage constraint taken out', and a second README paragraph says the mounting-hole and sensing passes hold no creepage constraint. Clause 3, the desc of the hw:verify task in Taskfile.yml states it once and in a pass of its own: 'KiCad's creepage test ... runs once per design, in a pass of its own over the refilled layout less the ground pours that cannot matter'. Clause 4, that desc states the other passes hold none: 'the first, mounting-hole and sensing passes hold no creepage constraint'. The out-of-scope history of the three runs is not restated in either place. Both documents agree with the code the tests in the sibling criteria verify.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C7
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN-C5-TEST
+type: evidence
+title: Ground pour guard clears only where safe (C5)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T19:18:57Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_creepage_pass.py
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  test_board_creepage_pass.log (25 tests, OK) holds the tests carrying C5: test_a_pour_inside_the_limit_of_mains_copper_alone_is_judged_here_on_the_layers_it_shares_and_left_out_of_kicads, test_a_barrier_slot_between_the_pour_and_the_mains_copper_lengthens_the_path_so_the_pour_is_no_shortfall, test_the_limit_is_the_largest_creepage_figure_of_the_rules_and_the_pour_exactly_at_it_passes, test_a_pour_of_a_net_that_is_not_ground_a_keepout_and_a_pour_on_a_net_a_rule_names_are_never_candidates, test_rules_the_guard_cannot_read_leave_every_pour_in_and_say_why, test_a_pour_inside_the_limit_stays_in_the_layout_and_a_failed_run_names_it_and_its_distance, test_a_run_that_did_not_load_the_creepage_rules_fails_the_design_and_a_rules_text_with_no_creepage_runs_nothing. Recorded proof run on commit 4a766f6d1473c68348f4c330342591b243611345 (tree held in a detached worktree), 2026-11-29 05:42:31 to 06:18:57 AEDT, command: nice -n 10 python3 -m unittest discover -s hardware/tools/tests -p <module>.py -v, with KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths. The commit is an ancestor of this branch; no later commit changes hardware/tools/board_check.py, board_prove.py or the tested modules, only five unrelated layout-tool test files. The log was kept outside the repository and is not committed.
+links:
+  - target: SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C5
+    type: satisfies

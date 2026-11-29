@@ -1,7 +1,7 @@
 id: SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C5
 type: criterion
 title: The records that restate the basis's signature day or the coat's timing agree with the record
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: inspection

@@ -32,3 +32,6 @@ ground_returns:
 fabrication:
   outer_copper_oz: 1
   source: "1 oz finished outer copper, the weight JLCPCB's standard multilayer order (four layers or six) carries without a surcharge, as manufacturer-limits.yaml lists the six-layer process and layout-plan.md states for the board"
+assembly:
+  service: economic
+  source: "ordering-record.md: the board is ordered with JLCPCB Economic assembly, the service whose published tooling-hole page asks for the two assembly tooling holes H5 and H6 the board carries (fabrication-notes.md, Tooling holes)"

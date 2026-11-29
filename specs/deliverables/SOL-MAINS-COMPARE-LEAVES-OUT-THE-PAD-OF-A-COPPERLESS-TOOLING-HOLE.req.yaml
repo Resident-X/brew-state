@@ -1,0 +1,28 @@
+id: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE
+type: deliverable
+category: solution
+title: The mains-copper compare treats the pad of a copperless tooling hole as no copper, so the wall board's comparison reports only its intended changes
+status: active
+version: 1
+text: |
+  Closes a defect found running the mains-copper compare (hardware/tools/locked_copper.py mains-compare) on the heater wall board, d81534f5~1 against HEAD, distance 7.0: besides the four intended gate-track lines it printed a fifth, NEAR pad H2 1.55 mm from zone RET, and RESULT FAIL. H2 is a JLCPCB tooling hole (library item name contains Tooling, one np_thru_hole pad, size equal to its drill, no net): an empty hole with no copper. The pre-order check has left such holes out of its copper measures since the tooling-hole rules (SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER), through board_check.tooling_references; the compare's pad reader (locked_copper.pad_items) was not told. Owner decision 2026-11-29: a tooling hole is not a fixing and holds no copper.
+
+  Settled for the build:
+  - Reuse, no second copy. pad_items skips every pad whose footprint reference is in board_check.tooling_references(layout), the check's own recogniser (library item name contains Tooling, at least one pad, every pad an empty hole: non-plated, round drill, size equal to the drill within tolerance). locked_copper already imports board_check, so nothing moves. It applies to both boards, so a hole added, moved or removed between them is no Mains-class change either (a tooling hole has no net, so it was never one) and no near finding.
+  - Narrow. Only that recogniser's footprints are left out. A plain MountingHole footprint, a Tooling-named footprint with a plated pad or a copper ring, and any other pad stay copper items, so a fixing or a part beside Mains copper is still caught.
+  - Tests in hardware/tools/tests/test_mains_compare_command.py on synthetic boards against the real kicad-cli; mutation-checked by removing the exclusion and by widening it to every np_thru_hole pad. hardware/README.md's description of the compare states that the pad of a copperless tooling hole is no copper.
+  - Demonstration on the heater wall board is recorded on that leaf's own criterion, not here.
+  - Out of scope: the tooling-hole rules, and the locked-copper record, which holds no pads.
+rationale: |-
+  Restores the behaviour of SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C1 in the case a later rule created: the compare's low-voltage copper is copper, and an empty tooling hole holds none. Maintenance, because the defect is in already-built tooling that the heater wall board's comparison (SOL-HEATER-WALL-BOARD-POUR-CLEARANCE-REACHES-THE-MAINS-CREEPAGE-BETWEEN-HEATER-LEAD-AND-NEUTRAL.C4) now meets.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
+  - target: SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C1
+    type: targets
+brief_confirmation:
+  confirmer: brief reviewer (Sonnet 5.5)
+  fingerprint: 750739dd920f6def31d4e1d56f96c7cffc6d33b5814d9ab44062e7a1268635f6
+  gating_profile: ""

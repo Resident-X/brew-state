@@ -1,0 +1,18 @@
+id: EV-SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE-C2-TEST
+type: evidence
+title: 'Mains compare: every other pad beside Mains-class copper is still held (C2)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_mains_compare_command.py
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Test run by me on 2026-11-29 at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3, the same run as the evidence for C1: python3 -m unittest test_mains_compare_command, 20 tests OK. The same test, test_a_copperless_tooling_hole_is_no_copper_and_is_never_near_but_other_pads_beside_mains_still_are, holds four more footprints at the same place with --distance 7, in text and JSON: a MountingHole:MountingHole_3.2mm_M3_Pad with a plated pad on /LV, a JLC:JLCPCB_Tooling_Hole_1.152mm whose pad is plated on /LV, a tooling-named footprint whose np_thru_hole pad is 2.5 mm over a 1.152 mm drill (a copper ring), and a MountingHole:MountingHole_3.2mm_M3 with an empty np_thru_hole pad of size equal to drill: each yields exactly one NEAR line naming the pad ('pad ... ') and exit 1. Mutations, by me, one at a time on the same single test: widening the exclusion to every fixing (board_check.copperless_holes in place of tooling_references) fails 3 subtests (the plated mounting hole, the ringed tooling-named hole and the empty mounting hole); widening it to every footprint named as a tooling hole (name only) fails 2 (the plated and the ringed tooling-named ones); the unmutated code passes. Logs kept outside the repository.
+links:
+  - target: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C2
+    type: satisfies

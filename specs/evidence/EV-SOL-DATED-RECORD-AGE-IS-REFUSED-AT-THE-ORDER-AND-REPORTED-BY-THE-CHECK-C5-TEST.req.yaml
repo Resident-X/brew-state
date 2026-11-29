@@ -1,0 +1,18 @@
+id: EV-SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK-C5-TEST
+type: evidence
+title: Seeded-fault proof for the parts rule (C5)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-28T19:18:57Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_records.py
+  artifact_version: 4a766f6d1473c68348f4c330342591b243611345
+text: |-
+  Proof run, on demand and outside the gate, at commit 4a766f6d1473c68348f4c330342591b243611345 (detached worktree, 2026-11-29 05:42 to 06:18 AEDT, KICAD_CLI, KICAD_PYTHON and KICAD_FOOTPRINTS set to the KiCad.app paths, no BOARD_TESTS_WITHOUT_PROOF): module test_board_check_kicad_records Ran 27 tests in 2186 s, OK, exit 0 (log finished 2026-11-28T19:18:57Z). Tests carrying the C5 trace and passing in it: test_every_parts_failure_fails_and_is_named (each seeded parts fault is made on a copy of the throwaway design and the check must fail and name it) and test_the_unmodified_throwaway_design_passes_the_parts_check. Between that commit and the branch tip no file under hardware/tools other than tests of other modules changed (git diff 4a766f6d..HEAD on hardware/tools lists layout_tool_fixtures.py and six other test files, none of which this module reads for the check), so board_check.py and board_prove.py are the tested ones. The log is outside the repository and is not committed.
+links:
+  - target: SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C5
+    type: satisfies

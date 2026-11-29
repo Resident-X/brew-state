@@ -161,3 +161,32 @@ processes:
         figure_mm: 0.15
         forced_by: "the ordinary via of 0.6 mm diameter over a 0.3 mm drill, annular width (0.6 - 0.3) / 2 = 0.15 mm, that every net class but the Mains classes uses, 466 vias on the board of 2026-11-15 (the 0.3 mm drill is what a via in a soldered land may be)"
         item: MFG-3
+assembly_tooling_holes:
+  # The assembler's published tooling-hole specification, held to docs/board-manufacturer-jlcpcb.md, Tooling holes for Economic
+  # assembly. It binds a board whose board rules record declares the economic assembly service; its age is max_age_days above.
+  read_on: 2026-11-29
+  source: https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order
+  diameter_mm:
+    mm: 1.152
+    citation:
+      section: "Tooling holes for Economic assembly"
+      limit: "Tooling hole diameter"
+      condition: "Boards under Economic assembly"
+  mask_expansion_mm:
+    mm: 0.148
+    citation:
+      section: "Tooling holes for Economic assembly"
+      limit: "Tooling hole solder-mask expansion"
+      condition: "Boards under Economic assembly"
+  min_count:
+    count: 2
+    citation:
+      section: "Tooling holes for Economic assembly"
+      limit: "Tooling holes per board, fewest"
+      condition: "Boards under Economic assembly"
+  max_count:
+    count: 3
+    citation:
+      section: "Tooling holes for Economic assembly"
+      limit: "Tooling holes per board, most"
+      condition: "Boards under Economic assembly"

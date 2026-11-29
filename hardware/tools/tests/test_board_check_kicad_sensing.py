@@ -153,7 +153,7 @@ class TheSensingRulesRunDirectly(SensingCopy):
         with tempfile.TemporaryDirectory(prefix="board-test-") as scratch:
             seed = board_prove.prepare(scratch, "hardware/proof/method-proof", "method-proof")
             seed.write("board-rules.yaml", "sensing:\n  classes:\n    - Supply\n  noisy_classes:\n    - Power\n  clearance_mm: 0.15\n"
-                                           "  source: none -- synthetic\nground_returns: none\nfabrication:\n  outer_copper_oz: 1\n  source: none -- synthetic\nsynthetic: true\n")
+                                           "  source: none -- synthetic\nground_returns: none\nfabrication:\n  outer_copper_oz: 1\n  source: none -- synthetic\nassembly:\n  service: none\n  source: none -- synthetic\nsynthetic: true\n")
 
             def override(tree):
                 target = next(pad for footprint in sexpr.children(tree, "footprint") for pad in sexpr.children(footprint, "pad")

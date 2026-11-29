@@ -121,11 +121,11 @@ class Design(unittest.TestCase):
     def remove(self, path):
         os.remove(os.path.join(self.root, path))
 
-    def run_check(self, not_for_manufacture=True, today=TODAY):
+    def run_check(self, not_for_manufacture=True, today=TODAY, aged=None):
         files = [os.path.relpath(os.path.join(d, n), self.root).replace(os.sep, "/")
                  for d, _, names in os.walk(self.root) for n in names]
         repository = board_check.Repository(self.root, files)
-        return board_check.check_parts(self.yaml, self.root, self.design, repository, today, not_for_manufacture)
+        return board_check.check_parts(self.yaml, self.root, self.design, repository, today, not_for_manufacture, aged)
 
     def lines(self, **more):
         return [v.line() for v in self.run_check(**more)]
@@ -406,7 +406,7 @@ class PartsWithoutCatalogueNumber(Design):
 
 class PartsAgainstTheExtract(Design):
     def test_a_number_absent_from_the_extract_fails_naming_the_position(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         self.schematic(GOOD.replace('"C200"', '"C999"'))
         self.write("hw/machine/parts-specification.yaml", RECORD.replace("C200", "C999") + "synthetic: true\n")
         line = self.only()
@@ -414,12 +414,12 @@ class PartsAgainstTheExtract(Design):
                                "the catalogue number C999, which the catalogue extract does not list")
 
     def test_a_part_with_no_stock_fails(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         self.write("hw/machine/catalogue-extract.yaml", EXTRACT.replace("stock: 3", "stock: 0") + "synthetic: true\n")
         self.assertIn("U1 has the catalogue number C200, which the catalogue extract shows with no stock", self.only())
 
     def test_a_stock_that_is_not_a_whole_number_of_zero_or_more_is_a_malformed_extract(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         for stock in ("-2", "2.5", "many", "true", "null"):
             with self.subTest(stock=stock):
                 self.write("hw/machine/catalogue-extract.yaml", EXTRACT.replace("stock: 3", f"stock: {stock}") + "synthetic: true\n")
@@ -429,12 +429,12 @@ class PartsAgainstTheExtract(Design):
                 self.assertIn("not a whole number of zero or more", found[0].message)
 
     def test_an_entry_showing_zero_stock_that_no_part_uses_passes(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         self.write("hw/machine/catalogue-extract.yaml", EXTRACT + "  - lcsc: C300\n    library_class: basic\n    stock: 0\n    unit_price: 1\nsynthetic: true\n")
         self.assertEqual(self.lines(), [])
 
     def test_an_entry_showing_zero_stock_fails_only_the_part_using_it(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         self.write("hw/machine/catalogue-extract.yaml", EXTRACT.replace("stock: 500", "stock: 0") + "synthetic: true\n")
         found = self.lines()
         self.assertEqual(len(found), 2, found)
@@ -442,7 +442,7 @@ class PartsAgainstTheExtract(Design):
         self.assertEqual({line.split(" | ")[3] for line in found}, {"R1 lcsc", "R2 lcsc"})
 
     def test_two_entries_carrying_one_catalogue_number_are_a_malformed_extract_naming_the_number(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         for stock in (0, 9):
             with self.subTest(stock=stock):
                 self.write("hw/machine/catalogue-extract.yaml", EXTRACT + "  - lcsc: C200\n    library_class: basic\n    stock: %d\n    unit_price: 1\nsynthetic: true\n" % stock)
@@ -452,25 +452,38 @@ class PartsAgainstTheExtract(Design):
                 self.assertIn("C200, which another entry also carries", found[0].message)
 
     def test_an_extract_past_its_own_age_limit_fails(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
-        found = self.without_lifecycle(today=datetime.date(2026, 11, 1))
-        self.assertEqual(len(found), 1, found)
-        line = found[0]
-        self.assertIn("parts_catalogue | " + "hw/machine/catalogue-extract.yaml read_on", line)
-        self.assertIn("31 days before today (2026-11-01), past the 30 days it allows itself", line)
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
+        aged = []
+        self.assertEqual(self.lines(today=datetime.date(2026, 11, 1), aged=aged), [], "no violation on age alone")
+        found = [line for line in aged if " | parts_catalogue | " in line]
+        self.assertEqual(len(found), 1, aged)
+        self.assertTrue(found[0].startswith("AGED | hw/machine/board/board.kicad_pro | parts_catalogue | "
+                                            "hw/machine/catalogue-extract.yaml read_on | read on 2026-10-01, "
+                                            "31 days before today (2026-11-01), past the 30 days it allows itself"), found[0])
+        self.assertIn("reported, not failed: the order's parts list refuses it until it is read again", found[0])
+        self.schematic(GOOD.replace('"C200"', '"C999"'))
+        self.write("hw/machine/parts-specification.yaml", RECORD.replace("lcsc: C200", "lcsc: C999") + "synthetic: true\n")
+        failing = self.lines(today=datetime.date(2026, 11, 1))
+        self.assertEqual(len(failing), 1, failing)
+        self.assertIn("parts_catalogue | U1 lcsc", failing[0], "a part the extract does not list still fails when it is aged")
 
     def test_an_extract_exactly_at_its_age_limit_passes(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
-        self.assertEqual(self.without_lifecycle(today=datetime.date(2026, 10, 31)), [])
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
+        aged = []
+        self.assertEqual(self.lines(today=datetime.date(2026, 10, 31), aged=aged), [])
+        self.assertEqual([line for line in aged if " | parts_catalogue | " in line], [], "at the limit it is not reported either")
+        self.assertEqual(self.lines(today=datetime.date(2026, 11, 1), aged=[]), [])
 
     def test_an_extract_dated_later_than_today_fails(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         found = self.without_lifecycle(today=datetime.date(2026, 9, 30))
         self.assertEqual(len(found), 1, found)
         self.assertIn("is dated 2026-10-01, later than today (2026-09-30)", found[0])
 
     def test_the_catalogue_is_never_fetched(self):
-        # SOL-HW-PARTS-CHECK.C2: A part the catalogue extract does not show in stock fails the check, and so does an extract past its age limit
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C4: A part whose catalogue number is absent from the catalogue extract, or whose extract entry shows no stock, fails the check, and so does an extract dated later than the day of the check, and an entry whose stock is not a whole number of zero or more, or whose catalogue number another entry also carries. An extract older than the maximum age it states for itself is not failed for its age. An entry showing zero stock is a legitimate entry that fails only a part using it. The check compares only with the committed extract and never fetches the catalogue. Out of scope: how a board's design task reads the extract from the manufacturer's catalogue and records its date.
         def refuse(*args, **kwargs):
             raise AssertionError("the parts check opened a network connection")
         with mock.patch.object(socket.socket, "connect", refuse), mock.patch.object(socket, "create_connection", refuse):
@@ -676,20 +689,20 @@ class CatalogueLifecycle(Design):
         self.assertEqual(self.lines(), [])
 
     def test_the_lifecycle_mapping_is_optional_on_an_entry_no_placed_part_uses(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: The catalogue extract's lifecycle mapping is required on the entry of every part the design places
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         self.write("hw/machine/catalogue-extract.yaml",
                    EXTRACT + "  - lcsc: C300\n    library_class: basic\n    stock: 4\n    unit_price: 1\nsynthetic: true\n")
         self.assertEqual(self.lines(), [])
 
     def test_a_status_may_state_that_no_source_publishes_one(self):
         # SOL-PRE-ORDER-CHECK-READS-RECORD-KEYS.C1: The check accepts and reads every key the record decisions define, fails one they do not, and is shown to on a seeded copy
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: a part whose status states that no source publishes one and names the sources looked at is not failed for that
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         self.with_lifecycle(LIFE.replace("active", "no source publishes one").replace("the maker's published status", "the maker's site and the catalogue, neither of which states one"))
         self.assertEqual(self.lines(), [])
 
     def test_a_lifecycle_mapping_missing_any_of_its_three_keys_fails_naming_it(self):
         # SOL-PRE-ORDER-CHECK-READS-RECORD-KEYS.C1: The check accepts and reads every key the record decisions define, fails one they do not, and is shown to on a seeded copy
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: a mapping missing any of the three fields fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         for key in ("status", "source", "read_on"):
             with self.subTest(missing=key):
                 kept = "".join(line + "\n" for line in LIFE.splitlines() if not line.strip().startswith(key + ":"))
@@ -739,7 +752,7 @@ class CatalogueLifecycle(Design):
         self.assertIn("entries[1].lifecycle.read_on", self.only())
 
     def test_a_status_outside_the_closed_vocabulary_fails_naming_it(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         for status in ("discontinued", "Active", "EOL", "end-of-life", "not recommended"):
             with self.subTest(status=status):
                 self.with_lifecycle(LIFE.replace("active", status))
@@ -756,7 +769,7 @@ class LifecycleOfThePlacedParts(Design):
         return self.lines(today=today)
 
     def test_a_placed_part_whose_entry_lacks_the_mapping_fails_naming_each_position_and_its_catalogue_number(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: The catalogue extract's lifecycle mapping is required on the entry of every part the design places; an absent mapping fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C4: A failure is reported with the rule's name, the design, and the offending item (part reference) in terms a builder can act on
         found = self.with_life(first="")
         self.assertEqual(len(found), 2, found)
@@ -769,7 +782,7 @@ class LifecycleOfThePlacedParts(Design):
         self.assertIn("| U1 lifecycle | the position U1, catalogue number C200, has no lifecycle", only_u1[0])
 
     def test_each_of_the_three_unfit_statuses_fails_and_the_others_pass(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: A part whose status is end of life, obsolete or not recommended for new designs fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         for status in ("end of life", "obsolete", "not recommended for new designs"):
             with self.subTest(status=status):
                 found = self.with_life(second=LIFE.replace("active", status))
@@ -782,34 +795,64 @@ class LifecycleOfThePlacedParts(Design):
                 self.assertEqual(self.with_life(second=LIFE.replace("active", status)), [])
 
     def test_an_entry_no_placed_part_uses_is_not_judged_at_end_of_life(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: the rule decides the parts the design places
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         self.write("hw/machine/catalogue-extract.yaml", extract_text() + "  - lcsc: C300\n    library_class: basic\n    stock: 4\n"
                    "    unit_price: 1\n" + LIFE.replace("active", "obsolete") + "synthetic: true\n")
         self.assertEqual(self.lines(), [])
 
     def test_a_reading_older_than_the_extracts_max_age_days_fails_and_one_at_the_limit_passes(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: a read_on older than the extract's max_age_days fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         # the extract is read on 2026-10-01 and allows 30 days; today is 2026-10-12, so a reading on 2026-09-12 is 30 days old
         at_limit = LIFE.replace("2026-09-30", "2026-09-12")
-        self.assertEqual(self.with_life(second=at_limit), [])
-        found = self.with_life(second=LIFE.replace("2026-09-30", "2026-09-11"))
-        self.assertEqual(len(found), 1, found)
-        self.assertIn("| parts_lifecycle | U1 lifecycle |", found[0])
-        self.assertIn("was read on 2026-09-11, 31 days before today (2026-10-12), past the 30 days the extract allows", found[0])
+        self.write("hw/machine/catalogue-extract.yaml", extract_text(LIFE.replace("2026-09-30", "2026-09-12"), at_limit) + "synthetic: true\n")
+        aged = []
+        self.assertEqual(self.lines(aged=aged), [])
+        self.assertEqual(aged, [], "a reading at the limit gives no AGED line")
+        self.write("hw/machine/catalogue-extract.yaml", extract_text(LIFE.replace("2026-09-30", "2026-09-12"),
+                                                                     LIFE.replace("2026-09-30", "2026-09-11")) + "synthetic: true\n")
+        self.assertEqual(self.lines(aged=aged), [], "a reading past the limit is not a violation")
+        self.assertEqual(len(aged), 1, aged)
+        self.assertTrue(aged[0].startswith("AGED | hw/machine/board/board.kicad_pro | parts_lifecycle | "
+                                           "hw/machine/catalogue-extract.yaml lifecycle read_on | read on 2026-09-11, "
+                                           "31 days before today (2026-10-12), past the 30 days the extract allows (catalogue numbers C200)"),
+                        aged[0])
+
+    def test_lifecycle_readings_of_one_date_give_one_aged_line_naming_every_number_read_on_it(self):
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
+        old = LIFE.replace("2026-09-30", "2026-08-01")
+        self.write("hw/machine/catalogue-extract.yaml", extract_text(old, old) + "synthetic: true\n")
+        aged = []
+        self.assertEqual(self.lines(aged=aged), [])
+        self.assertEqual(len(aged), 1, aged)
+        self.assertIn("(catalogue numbers C100, C200)", aged[0])
+        self.write("hw/machine/catalogue-extract.yaml", extract_text(old, LIFE.replace("2026-09-30", "2026-08-02")) + "synthetic: true\n")
+        aged = []
+        self.lines(aged=aged)
+        self.assertEqual([line.split(" | ")[3] for line in aged], ["hw/machine/catalogue-extract.yaml lifecycle read_on"] * 2)
+        self.assertEqual([line.split(" | ")[4][:18] for line in aged], ["read on 2026-08-01", "read on 2026-08-02"])
 
     def test_a_reading_dated_later_than_today_fails(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: a read_on that is not a trustworthy date within the extract's max_age_days fails
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         found = self.with_life(second=LIFE.replace("2026-09-30", "2026-10-13"))
         self.assertEqual(len(found), 1, found)
         self.assertIn("is dated 2026-10-13, later than today (2026-10-12)", found[0])
 
     def test_an_end_of_life_part_with_a_stale_reading_fails_for_both(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: status and read_on are each held
-        found = self.with_life(second=LIFE.replace("active", "obsolete").replace("2026-09-30", "2026-08-01"))
-        self.assertEqual(len(found), 2, found)
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C1: Over a synthetic design whose catalogue extract, lifecycle readings and manufacturer limits record are each read longer ago than their own limit and are otherwise sound, the pre-order check exits as it does for a fresh design, with the same DESIGN and RESULT lines, and prints in its text report, its only report, an AGED line for each aged record naming the rule, the record, the date it was read, its age in days and its limit: one for the extract, one for the manufacturer limits record, and one for each distinct lifecycle read date past the limit naming the catalogue numbers read on it. A record at exactly its limit gives no AGED line. A reading dated later than the day of the check, a malformed record, a part the extract does not list, a part with no stock and a lifecycle status of end of life each still fail the same design. Out of scope: the figures the records hold and reading the catalogue again.
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
+        self.write("hw/machine/catalogue-extract.yaml", extract_text(
+            LIFE, LIFE.replace("active", "obsolete").replace("2026-09-30", "2026-08-01")) + "synthetic: true\n")
+        aged = []
+        found = self.lines(aged=aged)
+        self.assertEqual(len(found), 1, "the status fails; the age alone does not")
+        self.assertIn("| parts_lifecycle | U1 lifecycle |", found[0])
+        self.assertIn("has the lifecycle status 'obsolete'", found[0])
+        self.assertEqual(len(aged), 1, "and the stale reading is reported beside it")
+        self.assertIn("read on 2026-08-01", aged[0])
 
     def test_a_part_the_extract_does_not_list_is_a_catalogue_failure_and_not_a_lifecycle_one(self):
-        # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C2: the rule decides the parts whose entry the extract holds
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C7: The catalogue extract's lifecycle mapping (status, source, read_on) is required on the entry of every part the design places; an absent mapping, a status outside active, not recommended for new designs, end of life, obsolete or no-source-publishes-one, a mapping missing any of the three fields, or a read_on that is not a date or is dated later than the day of the check fails. A read_on older than the extract's max_age_days is not failed for its age. A part whose status is end of life, obsolete or not recommended for new designs fails; a part whose status states that no source publishes one and names the sources looked at is not failed for that. Out of scope: fetching the catalogue, which the check never does, and choosing replacement parts.
         self.schematic(GOOD.replace('"C200"', '"C999"'))
         self.write("hw/machine/parts-specification.yaml", RECORD.replace("lcsc: C200", "lcsc: C999") + "synthetic: true\n")
         self.assertEqual(self.rules(), ["parts_catalogue"])
@@ -849,6 +892,37 @@ class WhatTheRoundReads(Design):
             with self.subTest(design=design.project):
                 self.assertEqual(board_check.read_derating(self.yaml, REPO, repository, design, True), [])
                 self.assertEqual(board_check.read_pin_limits(self.yaml, REPO, repository, design, True), [])
+
+    def test_every_tracked_designs_dated_record_rules_pass_on_a_day_past_every_limit_and_report_the_aged_records(self):
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C3: With every tracked design's catalogue extract and manufacturer limits record left as committed, the main board's and the heater wall board's included, the pre-order check's parts rule, lifecycle rule and manufacturer limits reading of each design, run on a day after every one of those records' limits, report no violation and give the AGED lines of the aged records; a test drives those rules directly with that day, so it needs no KiCad and passes whatever the calendar day. The hardware notes state, for each of the three aged records (the extract, its lifecycle readings and the manufacturer limits record), that its age is reported by the check and refused at the order's parts list step. Out of scope: the proof designs' other seeded faults, and the rules of the check that do not read a dated record.
+        files = board_check.tracked_files("git", REPO)
+        repository = board_check.Repository(REPO, files)
+        designs, _, _ = board_check.discover(REPO, files)
+        later = datetime.date(2999, 1, 1)
+        self.assertGreaterEqual(len(designs), 2)
+        real = 0
+        for design in designs:
+            with self.subTest(design=design.project):
+                aged = []
+                self.assertEqual(board_check.check_parts(self.yaml, REPO, design, repository, later, True, aged), [])
+                limits, problems = board_check.load_manufacturer_limits(self.yaml, REPO, repository, design, later, True, aged)
+                self.assertEqual(problems, [])
+                self.assertIsNotNone(limits)
+                self.assertEqual(sorted({line.split(" | ")[2] for line in aged}),
+                                 ["manufacturer_limits_record", "parts_catalogue", "parts_lifecycle"], aged)
+                self.assertTrue(all(line.startswith(f"AGED | {design.project} | ") for line in aged), aged)
+                real += "sunbeam-em7000" in design.project
+        self.assertEqual(real, 2, "the main board and the heater wall board are both held to it")
+
+    def test_the_hardware_notes_state_where_the_age_of_each_dated_record_is_judged(self):
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C3: With every tracked design's catalogue extract and manufacturer limits record left as committed, the main board's and the heater wall board's included, the pre-order check's parts rule, lifecycle rule and manufacturer limits reading of each design, run on a day after every one of those records' limits, report no violation and give the AGED lines of the aged records; a test drives those rules directly with that day, so it needs no KiCad and passes whatever the calendar day. The hardware notes state, for each of the three aged records (the extract, its lifecycle readings and the manufacturer limits record), that its age is reported by the check and refused at the order's parts list step. Out of scope: the proof designs' other seeded faults, and the rules of the check that do not read a dated record.
+        with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
+            notes = handle.read()
+        section = notes.split("### Where age is judged", 1)[1].split("\n#", 1)[0]
+        for record in ("the catalogue extract", "the lifecycle readings of the extract", "the manufacturer limits record"):
+            self.assertIn(record, section)
+        for words in ("reports its age as an `AGED` line", "parts list step", "refuses it and writes nothing", "`--limits`"):
+            self.assertIn(words, section)
 
 
 if __name__ == "__main__":

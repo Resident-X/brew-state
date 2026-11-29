@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C2-ANALYSIS-3
+type: evidence
+title: 'Touch current: the sourced estimate is under 0.25 mA and the owner''s restated acceptance is quoted, re-pinned (C2)'
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T04:12:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/open-items.md
+  artifact_version: 986021717b930ef80fe34dc824a2fa22c511b940
+text: |
+  Re-pin of the earlier evidence (the -2 node, pinned to 10137bb1), which is left as it was, because the delivered records changed after that pin in commit 98602171: F5 of circuit-proof.md, rows M24 and 4.19 and the opening entry of open-items.md and the amendment of 2026-11-29 in schematic-review.md are restated on a sourced estimate, with the owner's restatement of his acceptance quoted. Read and run by me on 2026-11-29 at commit 986021717b930ef80fe34dc824a2fa22c511b940: test_main_board_touch_current_and_class_records, 5 tests, OK; test_separation_basis_record, 55 tests, OK; test_schematic_review_folder, 41 tests, OK. Mutation check: changing the sourced total 0.236 to 0.237, and removing the owner's restatement sentence, each failed the record test. Analysis of the delivered record against the criterion's two branches (the budget with a chosen fix totals no more than 0.25 mA at the datasheet maxima; or no fix does and the item names the limit as the owner's). The record now satisfies the first branch in the sense that no fix is needed: the sourced estimate totals 0.236 mA at 253 V, 0.228 mA at 244 V and 0.215 mA at 230 V, each under 0.25 mA (by 0.014, 0.022 and 0.035 mA), computed from the maker's maximum at the top of the span plus the assumed barrier-part capacitance, with no module change. It is an analysis from a maker maximum scaled to the supply voltage, not a measurement, and the margin at 253 V is 5.5 percent of the limit. The pessimistic worst case of 0.34 mA (60 Hz, two assumed allowances with no numeric source) stays over 0.25 mA by 0.09 mA, so the second branch is also stated and holds: the limit is the owner's. The record quotes his restatement of 2026-11-29 verbatim ("I'm not sure about item 2 but yes restate my acceptance based on this new understanding of how our analysis is concluded under the 0.25mA"), meaning he proceeds on the sourced estimate being under 0.25 mA with the power-up measurement (DEL-HW-BRING-UP.C20) as the check and a reading above 0.25 mA returning to him as a decision, and keeps his earlier sentence as history. His item 2, a protective-earth bond of the module's 0 V as a fallback, is recorded only as a noted option, not decided, not checked against the isolation design. What is not proven: the 0.25 mA limit against the standard's text (secondary sources only; the Class II-construction reading, tool-only access, the current edition, AS/NZS variations, weighted against unweighted measurement at 50 Hz, the supply condition for a machine with heating and a motor, and whether the maker's 0.25 mA is a maximum, typical or includes tolerance are all listed in the record as not verified); the estimate is not a measurement of the built machine; the bring-up measurement is future.
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C2
+    type: satisfies

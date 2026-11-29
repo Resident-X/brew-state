@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE.C8
+type: criterion
+title: The hardware notes and the division record state the slot reading and SL_LINK as the board has them
+status: active
+version: 3
+measurement_type: binary
+verification: inspection
+text: |
+  The hardware notes define a barrier slot to include a parallel-walled notch open to the board edge and state the width bound of that reading; they state that a pad marked to remove its unused layers is judged on its connected layers only; every statement of SL_LINK's size in the division record (the paragraphs and the table row) states 1.2 mm wide, X 1.0 to 37.8 mm and Y 101.5 to 102.7 mm as drawn, and each embedded floorplan block carrying another rectangle for it is stated to be the floorplan frame; the heater wall board's records state each notch as drawn, a closed end at x = 51.0 mm (the tip of the round end) and straight walls from x = 51.75 mm to the edge at x = 65 mm, at y 49.44 to 50.94 mm and y 65.46 to 66.96 mm; the lessons record no longer lists this defect as open and states the commit that fixes it; and the text of the finished item that defines a barrier slot as a closed cut-out carries a pointer to this item's amended definition. Out of scope is any record not naming a barrier slot, SL_LINK or a wall board notch.
+links:
+  - target: SOL-PRE-ORDER-CHECK-READS-A-SLOT-OPEN-TO-THE-BOARD-EDGE
+    type: criterion-of
