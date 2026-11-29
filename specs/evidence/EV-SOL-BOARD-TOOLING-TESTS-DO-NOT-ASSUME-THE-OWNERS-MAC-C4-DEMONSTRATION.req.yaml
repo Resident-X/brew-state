@@ -1,0 +1,24 @@
+id: EV-SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC-C4-DEMONSTRATION
+type: evidence
+title: Hosted nightly run 46246481719 reaches the end of the board tests with no failing module (C4)
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-11-29T12:50:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: https://github.com/Resident-X/brew-state/actions/runs/46246481719
+  artifact_version: 4e8d3a38373ef48afd13018bd61d7dafdd8549fa
+text: |
+  Hosted run 46246481719 of the nightly verification workflow, dispatched manually (workflow_dispatch) on main at commit 4e8d3a38373ef48afd13018bd61d7dafdd8549fa (main after PR #276), created 2026-11-29T09:15:16Z, finished 2026-11-29T12:48:02Z, conclusion success: https://github.com/Resident-X/brew-state/actions/runs/46246481719
+
+  What the run shows, read from the job log of "Every gate but the sweep" on the hosted Ubuntu runner: the complete verification ran nine gates (fw:build, fw:check, fw:test, fw:run, fw:host-closure, fw:emulate, hw:verify, hw:test:round, hw:history:all) and each printed "passed". The board tooling's test task, hw:test:round, ended with "run_tool_tests: PASSED: 138 modules, 4074 tests, 0 failed, 9688.7s on 4 workers" and "verification: hw:test:round passed". The modules the earlier failures touched each reported ok: test_kicad_scripting_environment (7 tests), test_silkscreen_environment (10 tests), test_main_board_clamp_and_side (11 tests), test_main_board_layout_chain (24 tests, which the earlier runs reported as not run because KICAD_CLI was a bare name), test_board_check_kicad_report (14 tests). The criterion's out-of-scope sweep ran in its own 221 jobs, all success, and is not relied on here.
+
+  Scope of what this shows. The criterion asks that a dispatched nightly reach the end of the board tooling's tests with no failing module, where the three tests failed in runs 46136364038 and 46136374257. This run did so. The test task the nightly runs is hw:test:round, the board tooling's tests without the seeded-fault proof tests (hw:prove and the full hw:test run on demand, in neither gate), so the proof tests were not exercised by this run.
+
+  What it does not show. The earlier nightly of main (run 46226644927 on fd8108d7) failed one hosted-only test, test_board_check_kicad_report, on a false "did not load the rules" line. PR #276 is a defensive fix (SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES) and that failure's cause was never reproduced: a hosted probe of the unfixed code and 112 local runs passed. One green hosted pass after a defensive fix therefore does not prove the cause of that failure was removed, and it does not show the failure cannot recur. This is one run: the scheduled nights of main are the second proof. This evidence is not linked to the pad-pair leaf's criterion, which is already satisfied by its own test evidence and asks for a synthetic-report behaviour this run does not exercise beyond the module passing.
+links:
+  - target: SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C4
+    type: satisfies
