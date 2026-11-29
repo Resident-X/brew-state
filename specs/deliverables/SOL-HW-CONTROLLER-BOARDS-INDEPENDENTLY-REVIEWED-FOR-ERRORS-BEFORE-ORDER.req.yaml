@@ -51,3 +51,7 @@ links:
     type: depends-on
   - target: SOL-HW-HEATER-WALL-BOARD-PROVEN-AND-LAID-OUT
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (fresh executor, run crun-c62fd3f1e910d2e2)
+  fingerprint: 0bb52b5ff790ec3a5c62638e314b85c6e67e1ce193548ebc5a61618e395c14fe
+  gating_profile: ""
