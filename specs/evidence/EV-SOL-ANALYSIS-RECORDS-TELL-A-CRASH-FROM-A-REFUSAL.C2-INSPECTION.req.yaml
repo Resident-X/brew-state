@@ -1,0 +1,13 @@
+id: EV-SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C2-INSPECTION
+type: evidence
+title: 'Inspection: one shared definition of a named refusal read by all four analyses'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29"
+text: |-
+  At commit 9c3228c5, inspection of firmware/emulation/tools: CONTROL_PATH_REFUSAL, control_path_refusal, refusal_of and ControlPathRefused exist once in run_cross_tier_check.py; run_parameter_sweep.py raises SteamDrawRefused from it, run_parameter_stability.py and run_protection_margin.py catch cross_tier.ControlPathRefused, margin.ControlPathRefused subclasses it, and run_casting_peak.py catches margin.ControlPathRefused; REFUSAL_STATEMENT, refusal_reason and REFUSAL_LINE are deleted. test_analysis_refusals checks the identities and that no other tool matches the refusal line. The shared regex accepts the host parameter loader's refusal line and excludes the plant loader's initialisation line. Not run: the host tier (no host test reads firmware/emulation/tools), the mutation sweep, and check:round (tailored gates authorised).
+links:
+  - target: SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C2
+    type: satisfies
