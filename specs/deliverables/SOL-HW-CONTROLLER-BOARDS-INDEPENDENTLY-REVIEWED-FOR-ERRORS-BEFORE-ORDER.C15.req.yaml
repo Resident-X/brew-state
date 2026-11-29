@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C15
 type: criterion
 title: Reviewers share no context with the design sessions, and the function brief is written without the design's own review and verdict records
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  The reviewers share no working context with the sessions that designed the boards, the second reviewer shares none with the first, and the design's own review and verdict records are withheld from them. The function brief is written from the machine record and the requirement graph without those records, and its provenance is recorded in the review record. Out of scope is the choice of reviewers' models.
+  The reviewers share no working context with the sessions that designed the boards, the second reviewer shares none with the first, and the design's own review and verdict records are withheld from them: each board's schematic review, layout review, circuit verdict, circuit proof, pre-order check result and production-files check records, the owner sign-off, the acceptance reasons, the open items and layout hedge notes, and the separation basis record's signed exception entries. The function brief is written from the machine record and the requirement graph without those records, and its provenance is recorded in the review record. Out of scope is the choice of reviewers' models.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

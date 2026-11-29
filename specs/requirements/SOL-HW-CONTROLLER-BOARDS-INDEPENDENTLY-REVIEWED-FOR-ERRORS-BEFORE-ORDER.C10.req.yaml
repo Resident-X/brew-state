@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C10
 type: criterion
 title: Every finding is verified by a second independent reviewer against the datasheet and the netlist
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  A second reviewer who shares no context with the first checks each finding against the datasheet and the netlist and records whether it is confirmed. Out of scope is the severity given to a confirmed finding, which the severity criterion owns, and fixing it.
+  A second reviewer who shares no context with the first is given only the finding's claim and location, the datasheets and the netlist, never the first reviewer's reasoning, and checks each finding against the datasheet and the netlist and records whether it is confirmed. Out of scope is the severity given to a confirmed finding, which the severity criterion owns, and fixing it.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

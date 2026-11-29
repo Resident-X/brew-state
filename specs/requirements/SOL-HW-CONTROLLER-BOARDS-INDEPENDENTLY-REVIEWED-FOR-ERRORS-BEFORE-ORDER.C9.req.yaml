@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C9
 type: criterion
 title: Seeded errors span the error classes and the hazardous and controlling circuits and are written by people other than the reviewers
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  Seed at least 10 realistic errors across the calibration, in a scratch copy of the design, spanning the classes the cross-block pass hunts plus pinout and footprint, value, rating and polarity errors, written by people other than the reviewers. Include at least one mains block and one controller block as well as an easy block, and give every seeded mains block at least one safety-class error. Run the reviewers on it without telling them where the errors are, and record each error and whether it was found with each board's record. Out of scope is changing the real design's files, which the seeding leaves untouched.
+  Seed at least 10 realistic errors across the calibration, in a scratch copy of the design, spanning the classes the cross-block pass hunts plus pinout and footprint, value, rating and polarity errors, written by a separate session that reads the design but never the reviewers' pass briefs, in a copy outside the repository, with the seed list kept where no reviewer session can read it. One calibration serves both boards and runs before the real review. Include at least one mains block and one controller block as well as an easy block, and give every seeded mains block at least one safety-class error. Run the reviewers on it without telling them where the errors are, and record each error and whether it was found with each board's record. Out of scope is changing the real design's files, which the seeding leaves untouched.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of
