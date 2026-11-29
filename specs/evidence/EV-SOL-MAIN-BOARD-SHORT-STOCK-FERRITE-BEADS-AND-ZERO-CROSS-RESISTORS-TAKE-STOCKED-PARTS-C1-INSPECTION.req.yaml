@@ -1,0 +1,16 @@
+id: EV-SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:10:23Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At fd8108d751dcc960d5aee56e22208f2c268f3e57, read against each clause of the criterion. Board: main-board.kicad_pcb (hardware/sunbeam-em7000/main-board/), parsed for the property fields of each footprint: F601, F602 and FB301 carry LCSC C133937, MPN FCM1608KF-601T05, manufacturer TAI-TECH, value 600R@100MHz, footprint Inductor_SMD:L_0603_1608Metric; R630 and R631 carry LCSC C2775980, MPN HP122WF5902T4E, manufacturer UNI-ROYAL, value 59k, footprint Resistor_SMD:R_2512_6332Metric. Schematic: the same refs parsed from the symbol properties of 30-logic-supply.kicad_sch (FB301), E1-supply-voltage-and-current-measurement.kicad_sch (F601, F602) and E2-zero-crossing-detector.kicad_sch (R630, R631); LCSC, MPN, manufacturer, value, description and footprint of each of the five symbols equal the board footprint''s, field for field. Neither C141723 nor C5126066 nor the 60.4k value for R630 and R631 appears in main-board.kicad_pcb, any .kicad_sch, schematic-spec.yaml, parts-specification.yaml or sheets/*.yaml (grep); the old numbers appear in the folder only in schematic-review.md (review history), in replacement notes in circuit-verdicts.md and circuit-proof.md, and in history comments of catalogue-extract.yaml. No exported bill of materials is committed (production-files-check.md is a pending record), so the bill is read as the grouping of the board''s LCSC fields: the five refs form two lines, C133937 (3 refs) and C2775980 (2 refs), one distinct number each. Netlist and footprints: git show a04f1b4e over the *.kicad_sch files has no changed line other than (property ...) lines, and the footprint property of the five symbols is not among them, so connectivity and footprints are unchanged by the part change. Not shown by this record: a kicad-cli netlist export compared before and after. Out of scope: the other parts of the bill.'
+  artifact_version: fd8108d751dcc960d5aee56e22208f2c268f3e57
+links:
+  - target: SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C1
+    type: satisfies
