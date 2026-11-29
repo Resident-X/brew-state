@@ -23,3 +23,7 @@ links:
     type: targets
   - target: REQ-PARAMETER-SENSITIVITY-001.C1
     type: targets
+brief_confirmation:
+  confirmer: reviewer-sonnet (claude-sonnet-5-5)
+  fingerprint: 90c11f5bc06a3bd8ba6907c581e28ea85f7cce15d1fdbe14f78d300565eb9954
+  gating_profile: ""
