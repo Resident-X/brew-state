@@ -22,3 +22,7 @@ links:
     type: targets
   - target: SOL-BOARD-METHOD-SCRIPTED-LAYOUT-TOOLS-ARE-TRACKED-AND-REUSED-BY-THE-NEXT-BOARD.C1
     type: targets
+brief_confirmation:
+  confirmer: brief reviewer (Sonnet 5.5)
+  fingerprint: 750739dd920f6def31d4e1d56f96c7cffc6d33b5814d9ab44062e7a1268635f6
+  gating_profile: ""
