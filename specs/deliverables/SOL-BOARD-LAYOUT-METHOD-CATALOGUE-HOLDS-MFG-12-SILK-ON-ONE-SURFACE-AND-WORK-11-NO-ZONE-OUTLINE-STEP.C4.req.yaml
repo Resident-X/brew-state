@@ -1,0 +1,14 @@
+id: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C4
+type: criterion
+title: The seeding script's list holds a seed for WORK-11 that the pre-order check passes
+status: deprecated
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The seeding script's list holds a seed for WORK-11, a step under 1 mm in a zone outline on the review-proof design's copy, and the copy still passes the pre-order check. The seed is a copper area added on the copy whose right edge steps 0.8 mm inward by a 45-degree run half way down, recorded in the seed list with the item WORK-11 as the one that covers it, and the test that every workmanship item has a seed counts eleven items. Out of scope, a seed for MFG-12, any change to the design's own files, and the blind proof's baselines and its re-run.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP
+    type: criterion-of
+attributes:
+  deprecation_reason: WORK-11 and its seed move to the leaf SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP; this leaf holds MFG-12 alone

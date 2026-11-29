@@ -1,0 +1,27 @@
+id: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
+type: deliverable
+category: solution
+title: The layout review's blind proof can record single-reviewer runs for a seed list through its own command
+status: active
+version: 1
+text: |
+  Why this exists. The layout review's blind proof compares a fanned-out review with single-reviewer runs recorded for the seed list it ran on, keyed by a hash of that list, and refuses any other list. The proof has no way to record single runs, unlike the critical-routing proof, so any seed added to the seeding script's list makes the five recorded runs stale, the proof refuses to start, and test_layout_review_proof, which pins the recorded baselines to the list, fails the board tooling's round tests. This item builds the tooling that removes that dead end; the seed that needs it first, WORK-11's, is carried with its catalogue item and the baselines it requires in SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP, which depends on this item.
+
+  What this restores: SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9 (the proof takes recorded single runs as baselines), SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 (every recorded key stays valid) and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 (a blind review reports every seeded workmanship defect), each of which would otherwise go silently false once the seed list grows.
+
+  Settled for the build:
+  - The layout proof gains a path, through its own command, to run the single reviewer once per recorded run on a seed list and record the runs in the baselines file under that list's key on the mid-tier model, as the critical-routing proof does for its own, so no run is hand-written into the file. A seed list for which runs could be recorded is not refused.
+  - test_layout_review_proof is changed so that its check that the recorded baselines are the baselines for the seed list holds for whichever list the recorded runs were made for, and a list the recorded runs were not made for is still refused.
+  - The recorded five runs for the twenty-one-seed list stay valid for that list.
+  - Out of scope: recording runs for any particular list, running the proof, the catalogue's items, the seeding script's seeds and any file of the proof design.
+rationale: |-
+  Restores the evidence behind SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4: its seeded blind proof ran on 21 seeds, and the WORK-11 seed added by the catalogue leaf for the round 7 proposals makes the recorded baselines' key stale, so the proof refuses to run until the baselines exist.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
+    type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 brief reviewer
+  fingerprint: dbdca33fec3a75f377c3b5ca6d39666dc643d0027fff5dcd85101f7a0058a882
+  gating_profile: ""

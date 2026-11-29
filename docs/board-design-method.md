@@ -1813,6 +1813,16 @@ The ground and return-path items, `GROUND-1` to `GROUND-4` and `EMI-1`, bind the
 - **Kind:** judgement. **Severity:** quality.
 - **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 1, finding 1.10.
 
+#### MFG-12. A silk legend or reference stands wholly on bare laminate or wholly inside one copper feature
+
+- **Applies when:** always.
+- **Asks:** Does every silkscreen legend and reference designator the board draws stand over a single surface, its whole extent on bare laminate or its whole extent inside the outline of one copper feature (a pad, a track, a zone's fill), with no letter straddling an edge of copper?
+- **Passes:** Each silk text, and each silk graphic the board draws itself, lies wholly outside every copper feature on its side, or wholly inside one copper feature with the copper's edge clear of it all round, so that no letter shows the step between mask-covered copper and bare laminate through the mask. A silk outline a library footprint draws for a part body is excepted per part, by a recorded reason, in the board's own items or in the review's closing of the finding, naming the part and why the library's outline stands as drawn; no part is excepted without one.
+- **Fails, as the views show it:** on `layer-F.SilkS` or `layer-B.SilkS` read with `layer-F.Cu` or `layer-B.Cu` of the same side, or on `3d-top` or `3d-bottom`, a text or a drawn mark whose box crosses the edge of a pad, a track or a zone's fill, so that it reads partly on laminate and partly on copper; or a text tangent to a copper edge with no clearance.
+- **Judged on:** `layer-F.SilkS`, `layer-B.SilkS`, `layer-F.Cu`, `layer-B.Cu`, `3d-top`, `3d-bottom`.
+- **Kind:** judgement. **Severity:** cosmetic.
+- **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 7, finding 7.1, which records legends and a reference printed across the edges of the copper under them. Not a measured rule, and the item adds no check line: a silk text's box against the copper's outline is a measurement a check could make, but the maker's capability page, https://jlcpcb.com/capabilities/pcb-capabilities, *Legend*, read 2026-11-29, has Legend rows for minimum line width (0.15 mm), minimum text height (40 mil, 1.0 mm), character width to height ratio (1:6), hollow-carved character ratio (1:6) and pad to silkscreen (0.15 mm), and no silk-to-copper-edge figure for mask-covered copper, so a figure would have no source outside the check. A maker's published figure for silk over mask-covered copper would turn this item into a measured rule. The number 12 is the one finding 7.1's row cites for the item; no item has held it (the area's numbers run 11 then 13), so it is not a reuse.
+
 #### MFG-13. A board ordered with the assembler's economy assembly carries tooling holes to its published specification
 
 - **Applies when:** the board is ordered with the assembler's Economic assembly service, declared as `assembly.service: economic` in the board rules record.

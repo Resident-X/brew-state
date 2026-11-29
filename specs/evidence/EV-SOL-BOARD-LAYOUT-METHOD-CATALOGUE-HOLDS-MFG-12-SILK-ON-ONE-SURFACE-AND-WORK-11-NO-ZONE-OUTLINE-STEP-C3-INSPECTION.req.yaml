@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T10:36:58Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md at commit 83ad36ee6c94273821ba763693784cf50bbf3993, the Source of MFG-12 and of WORK-11; JLCPCB capabilities page read with curl on 2026-11-29
+  artifact_version: 83ad36ee6c94273821ba763693784cf50bbf3993
+text: |-
+  Inspection at commit 83ad36ee6c94273821ba763693784cf50bbf3993 against each clause of C3. Clause 'Each of MFG-12 and WORK-11 states in its text that no published figure exists for it': both Sources open 'Not a measured rule, and the item adds no check line'. Clause 'with the maker's capability page for MFG-12 ... as the reasons': MFG-12's Source cites https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-11-29, listing the four Legend rows and the pad-to-silkscreen row; the page fetched with curl that day holds the Legend section with exactly those rows and no silk-to-copper-edge figure, and no other mention of silk or legend. Clause 'WORK-5's track-only figure for WORK-11': WORK-11's Source says WORK-5's 1 mm is a track figure with no published source and would flag the short neck chamfers. Clause 'names the kind of published guide that would let the check hold it as a rule': MFG-12 names a maker's published silk-over-mask-covered-copper figure, WORK-11 a published guide on the edge steps of a copper pour. Clause 'Neither item adds a check line': neither does. Not covered: whether another maker publishes such a figure.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C3
+    type: satisfies

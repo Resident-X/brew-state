@@ -1,0 +1,12 @@
+id: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C1
+type: criterion
+title: The catalogue holds WORK-11, a judgement item that a zone outline carries no step under 1 mm except a chamfer, and says why it is not a measured rule
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  docs/board-design-method.md holds the item WORK-11 in the workmanship area, in the catalogue's item form, judgement kind, cosmetic severity, asking that a zone outline carry no offset or step under 1 mm other than a chamfer at about 45 degrees at a corner or a neck, of any length. Its Source names the heater wall board's layout review, round 7, finding 7.2, and states that the item is not a measured rule because WORK-5's 1 mm is a track figure with no published source, and that a published guide on the edge steps of a copper pour would make it one. The item adds no check line. Out of scope, the seed and any board file.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1
+type: criterion
+title: The layout review's blind proof records single-reviewer runs for a seed list through its own command
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The layout review's blind proof can record single-reviewer runs for a seed list through its own command, in the baselines file under that list's key, and refuses nothing it could have recorded; a list the recorded runs were not made for is still refused when it is run against them. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, passes for the list the runs were recorded for, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+links:
+  - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
+    type: criterion-of
