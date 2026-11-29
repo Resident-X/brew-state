@@ -2,12 +2,12 @@ id: DEL-HW-BRING-UP.C10
 type: criterion
 title: Arrived boards are inspected before they are first powered
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 closes_by: cascade
-text: |
-  Each rail's resistance to ground is checked and polarised parts are checked for orientation, since assembly errors are cheapest found before power.
+text: |-
+  Each rail's resistance to ground is checked and polarised parts are checked for orientation, since assembly errors are cheapest found before power. On the delivered main board the six through-hole pads set to carry no inner-layer copper (K201 pads 13 and 14, two pads of each number, and J102 pad 1, two pads) are inspected for plating continuity and a sound barrel, the board maker's treatment of such holes being unconfirmed and the owner having decided on 2026-11-29 to proceed on its default handling; a fault returns to the owner as a decision.
 links:
   - target: DEL-HW-BRING-UP
     type: criterion-of
