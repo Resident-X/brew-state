@@ -461,6 +461,20 @@ class ThePadPairRunIsReadOnceAndLeavesTheRestToTheFirst(unittest.TestCase):
         self.assertEqual([v.rule for v in problems], ["report_cut_short"])
         self.assertIn("pad-pair run", problems[0].message)
 
+    def test_a_run_whose_report_is_full_of_assertions_shows_its_rules_loaded_though_the_marker_was_dropped(self):
+        # SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES.C1: A pad-pair run whose report holds as many assertion failures as KiCad reports counts as having loaded its rules
+        design_own = lines_of("assertion_failure", board_check.REPORT_LIMIT, rule="the design's own")
+        (lines, problems), _, _ = self.run_pass({"violations": design_own})
+        self.assertEqual(problems, [], "a report at the assertion limit was read as rules KiCad did not load")
+        self.assertEqual(lines, [])
+        # One under the limit with no marker is still a file KiCad did not load.
+        (lines, problems), _, _ = self.run_pass({"violations": design_own[:-1]})
+        self.assertEqual([v.rule for v in problems], ["custom_rules"])
+        self.assertIn("did not load", problems[0].message)
+        # Lines of another kind at the limit prove nothing about the rules file.
+        (lines, problems), _, _ = self.run_pass({"violations": lines_of("clearance", board_check.REPORT_LIMIT)})
+        self.assertIn("custom_rules", [v.rule for v in problems])
+
     def test_the_two_silencing_rules_split_the_pairs_between_the_runs_and_come_last(self):
         # SOL-PRE-ORDER-CHECK-MEASURES-SAME-PART-MAINS-PAD-PAIRS-AND-MAINS-ZONE-FILL-ITSELF.C6: The mains clearance findings of the first pass are gathered in runs that each stay under the rule engine's cap, and each finding is reported once
         pads = board_check.pad_pairs_silenced()

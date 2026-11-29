@@ -7430,7 +7430,9 @@ def pad_pair_pass(kicad_cli: str, design: Design, copy: str, layout: str, rules_
     if report is None:
         return [], [Violation(design.project, "design_unreadable", design.layout,
                               f"the clearance between pairs of Mains-class pads cannot be checked: {why}")]
-    if not fired(report, marker_rule(nonce)):
+    # Assertions come only from a rules file, so a report full of them shows the
+    # file was loaded even where the marker's own was among those dropped at the cap.
+    if not fired(report, marker_rule(nonce)) and not cut_short(report):
         return [], [Violation(design.project, "custom_rules", design.rules,
                               "KiCad did not load the rules the check hands its pad-pair pass, so no pair of Mains-class pads "
                               "was checked")]

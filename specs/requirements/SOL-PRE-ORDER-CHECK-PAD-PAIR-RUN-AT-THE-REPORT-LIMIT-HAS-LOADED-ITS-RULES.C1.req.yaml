@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES.C1
+type: criterion
+title: A pad-pair run whose report holds as many assertion failures as KiCad reports counts as having loaded its rules
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On a synthetic pad-pair run report holding as many assertion failures as KiCad reports, none of them the check's marker, the pad-pair pass raises no finding that KiCad did not load its rules and returns the clearance lines it reads; on a report one assertion failure under the limit with no marker it still fails the design as not loaded, and on a report of clearance lines alone at the limit it still does. On the proof design with a design rule failing on more items than the limit, the check's output holds one line saying KiCad's report was cut short and none saying KiCad did not load rules, on every run.
+links:
+  - target: SOL-PRE-ORDER-CHECK-PAD-PAIR-RUN-AT-THE-REPORT-LIMIT-HAS-LOADED-ITS-RULES
+    type: criterion-of
