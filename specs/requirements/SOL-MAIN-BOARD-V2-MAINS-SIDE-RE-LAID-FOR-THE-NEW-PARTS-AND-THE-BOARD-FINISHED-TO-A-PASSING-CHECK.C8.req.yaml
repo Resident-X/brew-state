@@ -2,11 +2,11 @@ id: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHE
 type: criterion
 title: Critical-class copper is locked and the locked-copper record compares
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  The critical-class copper of the finished board, 1664 items, is locked, and comparing the board against the locked-copper record reports no difference. A critical-class item that is unlocked or that differs from the record fails. Out of scope: the low-voltage copper outside the critical classes.
+text: |
+  Every critical-class item of the finished board is locked, and comparing the board against the locked-copper record taken from that same board reports every recorded item present, locked and unchanged and none added. This is a self-consistency check: record and compare are taken from one board, so it shows the critical items are present and locked, and does not hold the copper to the committed baseline of an earlier export. An item of a critical class that is unlocked, missing, changed or added fails. The count is the record's own: 1669 items on the board as committed, which is the 1664 of the board of 2026-11-14 plus four locked GND vias and one locked PUMP_C_MT2 track added since. Out of scope: the low-voltage copper outside the critical classes.
 links:
   - target: SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK
     type: criterion-of

@@ -1,4 +1,6 @@
-# The complete verification, run against main every night on hosted runners.
+# The complete verification, run against main on hosted runners every night main
+# has changed and at least weekly (a night that would repeat a verdict ends early,
+# below).
 #
 # A build round's gate is targeted: it runs the host tier only when a branch
 # touches what the host tier reads, the emulation tier only when a branch
@@ -34,7 +36,20 @@
 # its build reports, and a build round never needs a second compiler installed
 # on the machine it runs on.
 #
-# It also runs on manual dispatch, against whichever ref it is started on.
+# A night that would repeat a verdict already held ends early. A first job reads
+# the workflow's own run history (firmware/tools/nightly_carry.py) and, when
+# main's head is the commit the last full pass verified, that pass is at most
+# seven days old and the newest completed run succeeded, skips every other job
+# and reports the earlier pass in a job of its own; a reader of the latest
+# result (task check:daily) then reads the carried pass's commit and link and
+# says the night was carried. Every other night runs in full: a changed main, a
+# pass more than seven days old (some checks answer by the date or by what the
+# runner installs, with no change to main), a newest run that did not succeed,
+# no earlier pass and a history that cannot be read. A carried night is not
+# itself a full pass, so the age that counts is the original pass's.
+#
+# It also runs on manual dispatch, against whichever ref it is started on, and a
+# run started by hand always runs in full.
 
 name: Nightly verification
 
@@ -55,8 +70,72 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decides whether this night runs in full or carries the last full pass. Its
+  # own failure does not fail the night and does not skip it: a decision that
+  # could not be made is a night that runs, so every job below runs unless this
+  # one answered skip.
+  decide:
+    name: Decide whether the night needs a full run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+      # Lists the workflow's earlier runs and their jobs; the only thing this
+      # job adds to the workflow's own read of the repository.
+      actions: read # lists this workflow's earlier runs and their jobs, nothing else
+    outputs:
+      action: ${{ steps.decision.outputs.action }}
+      reason: ${{ steps.decision.outputs.reason }}
+      carried_run: ${{ steps.decision.outputs.carried_run }}
+      carried_commit: ${{ steps.decision.outputs.carried_commit }}
+      carried_url: ${{ steps.decision.outputs.carried_url }}
+      carried_at: ${{ steps.decision.outputs.carried_at }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Decide
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
+          HEAD_COMMIT: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 firmware/tools/nightly_carry.py \
+            --workflow "${WORKFLOW}" --branch main --head "${HEAD_COMMIT}" \
+            --event "${EVENT}" --run-id "${RUN_ID}" | tee -a "${GITHUB_OUTPUT}"
+
+  # Runs only on a night that carried an earlier pass, and says which. Its name
+  # is what the reader of the latest result recognises a carried night by.
+  carry:
+    name: Carried from an earlier full pass
+    needs: decide
+    if: ${{ needs.decide.outputs.action == 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Name the pass that is carried
+        env:
+          REASON: ${{ needs.decide.outputs.reason }}
+          CARRIED_URL: ${{ needs.decide.outputs.carried_url }}
+          CARRIED_COMMIT: ${{ needs.decide.outputs.carried_commit }}
+          CARRIED_AT: ${{ needs.decide.outputs.carried_at }}
+        run: |
+          set -euo pipefail
+          message="Carried, not run again: ${REASON}. The pass is ${CARRIED_URL}, which verified ${CARRIED_COMMIT} and began ${CARRIED_AT}."
+          echo "${message}"
+          echo "${message}" >> "${GITHUB_STEP_SUMMARY}"
+
   gates:
     name: Every gate but the sweep
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
     runs-on: ubuntu-24.04
     # The job runs the whole declaration, board gates included, and each KiCad
     # run in them may take up to KICAD_TIMEOUT_S (hardware/tools/board_check.py)
@@ -290,6 +369,8 @@ jobs:
 
   host-build-macos:
     name: The host build under Apple clang
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
     runs-on: macos-15
     # Builds every environment, the target's included, and nothing else: no
     # test or emulator runs here.
@@ -337,4 +418,6 @@ jobs:
 
   sweep:
     name: The full mutation sweep
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
     uses: $/.github/workflows/mutation-sweep.yml

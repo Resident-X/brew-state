@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C4
 type: criterion
 title: Every task runner task that starts review sessions takes the cache lifetime from one task variable that defaults to five minutes
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

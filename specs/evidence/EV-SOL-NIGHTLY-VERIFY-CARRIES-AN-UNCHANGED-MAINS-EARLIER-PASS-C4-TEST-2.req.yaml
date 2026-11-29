@@ -1,0 +1,17 @@
+id: EV-SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS-C4-TEST-2
+type: evidence
+title: test evidence for SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C4 (second record)
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T07:58:19Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_nightly_carry.py::TheWorkflowCarriesOnTheDecisionAndOnlyOnIt,firmware/tools/tests/test_verify_gate.py::TheNightlyRunsTheSameDeclaration
+  artifact_version: 3dafec81c9b2e3d6b2aa5e1afa12429fabed68b9
+text: |-
+  Supersedes nothing; adds to EV-SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS-C4-TEST. Stated limit: the step-crash path (the decision step's output teed into the step outputs; an empty or missing output is not the answer skip, so every heavy job runs) is covered by reasoning and by the job-graph declaration test, which holds that the heavy jobs skip only on the exact answer skip and run when the decision job fails. It is not covered by an executed test, because a hosted step crash cannot be driven locally. Also run: test_daily_status (27 tests, including the carried pass older than seven days, on another commit, exactly seven days and a time with no zone), test_nightly_carry, test_verify_gate and test_round_gate, 263 tests in all, passed; zizmor clean. No hosted run.
+links:
+  - target: SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C4
+    type: satisfies

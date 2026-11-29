@@ -1,7 +1,7 @@
 id: SOL-MAIN-BOARD-V2-LOW-VOLTAGE-COPPER-REDRAWN-NEAT-AND-SHORTFALLS-RESOLVED.C4
 type: criterion
 title: Each layout practice item the redraw left failing is put right or recorded as a signed relaxation with its reason
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: inspection
@@ -10,3 +10,5 @@ text: |-
 links:
   - target: SOL-MAIN-BOARD-V2-LOW-VOLTAGE-COPPER-REDRAWN-NEAT-AND-SHORTFALLS-RESOLVED
     type: criterion-of
+attributes:
+  deprecation_reason: workmanship figures from an earlier layout state; the pre-order check, the signed separation basis and the locked-copper compare cover the same ground

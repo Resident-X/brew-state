@@ -1,7 +1,7 @@
 id: SOL-HW-BOARD-COST-ESTIMATE-STATES-QUANTITIES-AT-SIX-LAYERS.C2
 type: criterion
 title: The main board's estimate and the division record's script price the same six-layer board
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C12
+type: criterion
+title: A respin or safety finding blocks the order until it is fixed and the fix is re-reviewed
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The criterion holds only when no respin or safety finding stands unfixed and each fix, and the area it changed, has been reviewed again, with that re-review named as closing evidence in the board's record. Until then each such finding is recorded as blocking the order. Bodge, bring-up check and note findings are not blocking and are out of scope here.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

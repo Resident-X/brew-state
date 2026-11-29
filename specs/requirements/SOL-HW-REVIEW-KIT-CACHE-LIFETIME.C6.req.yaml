@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C6
 type: criterion
 title: Every proof record names the cache lifetime of each run it holds
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

@@ -260,7 +260,7 @@ Everything runs from the repository root through the task runner:
 
 ```sh
 task check:round   # a build round's gate: the host tier only if the branch changes what it reads, the emulation tier only if it changes what it reads, the board tier only if it changes a board design or what one reads, the sweep of the changed plant lines
-task check:daily  # the latest nightly verification of main: green, red, none or unknown, then the commit and the run's link (needs gh, signed in)
+task check:daily  # the latest nightly verification of main: green, red, none or unknown, then the commit and the run's link, and whether the night carried an earlier full pass (needs gh, signed in)
 task fw:verify     # the complete verification, run nightly: every environment, check, test and host build, the emulation tier, the board check and its tooling tests, the arithmetic sweep, the placement and critical routing history of every board that records a placement
 task fw:build      # the environments only
 task fw:check      # the build-time checks only
@@ -379,11 +379,27 @@ name, and a name that is not one of its gates is refused:
 task fw:verify -- --leave-out fw:sweep   # every gate but the sweep; the closing lines say it was left out
 ```
 
-`.github/workflows/nightly-verify.yml` runs it on hosted runners every night
-and on manual dispatch, installing KiCad, the rasteriser and a monospaced font
+`.github/workflows/nightly-verify.yml` runs it on hosted runners every night on a
+changed `main` and at least weekly (below), and on manual dispatch, installing KiCad, the rasteriser and a monospaced font
 first for the board gates, and leaving the sweep out of that job and running it as the
 sharded sweep workflow in the same run instead. The night fails if any gate or
 any shard does, and its run history is the record of what `main` last verified.
+
+A night that would repeat a verdict already held ends early. A first job
+(`firmware/tools/nightly_carry.py`) reads the workflow's own run history, and a
+scheduled night is carried, not run, only when the newest completed run
+succeeded, `main`'s head is the commit the newest full pass (a run whose gates
+job succeeded) verified, and that pass began at most seven days ago. The night
+then skips every other job, and a job of its own names the pass it carried.
+Every other night runs in full: a changed `main`, a pass more than seven days
+old, a newest run that failed or was cancelled, no earlier full pass, and a
+history that cannot be read. A run started by hand always runs in full. The
+seven days exist because some checks change their answer with no change to
+`main`: a record's age is judged against the date, and the tools a hosted runner
+installs drift. A carried night is not a full pass, so the age that counts is
+the original pass's. `task check:daily` reads a carried night as green with the
+commit and link of the full pass it carried and says it was carried; a carried
+night whose pass it cannot find is unknown.
 
 The nightly builds the host tier with each compiler a supported host defaults
 to, chosen by no setting: the job running the gates is on Ubuntu and builds with

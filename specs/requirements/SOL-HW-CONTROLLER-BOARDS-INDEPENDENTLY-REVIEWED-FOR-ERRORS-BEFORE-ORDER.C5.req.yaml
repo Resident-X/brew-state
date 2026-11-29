@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C5
+type: criterion
+title: Each block is hunted for errors with its values recomputed from the datasheets
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Give each block to a reviewer who is told the block contains errors and that the output is the defects found, who recomputes every value from the datasheets and argues against the design's own claim of what the block does. Confirming a block is correct is not a result of this pass. Power and mains-safety checks are out of scope of this pass.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

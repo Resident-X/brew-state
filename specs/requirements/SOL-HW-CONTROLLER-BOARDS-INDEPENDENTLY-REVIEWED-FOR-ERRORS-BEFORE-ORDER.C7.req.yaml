@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C7
+type: criterion
+title: The generated production files are checked for rotation, polarity and footprint frame against the layout and the makers' drawings
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Check the production files the review generates for rotation, polarity and footprint frame as the files state them, against the layout and the makers' package drawings, recording a verdict per placed part. Comparing the files with the assembler's own preview, and the placement file's frame conversion, are out of scope: the ordering leaf owns them as SOL-HW-CONTROLLER-BOARDS-ORDERED.C1 and SOL-HW-CONTROLLER-BOARDS-ORDERED.C2.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

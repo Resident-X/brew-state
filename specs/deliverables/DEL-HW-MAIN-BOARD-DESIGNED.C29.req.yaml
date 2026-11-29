@@ -1,0 +1,13 @@
+id: DEL-HW-MAIN-BOARD-DESIGNED.C29
+type: criterion
+title: The finished board design is independently reviewed for errors, and no confirmed respin or safety error stands, before the board is ordered
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |-
+  The board's design has had an independent review aimed at finding errors, with a recorded measure of the review's ability to find them, when each contributing solution criterion closes; no confirmed error that would force a new board or could be unsafe is left unfixed.
+links:
+  - target: DEL-HW-MAIN-BOARD-DESIGNED
+    type: criterion-of

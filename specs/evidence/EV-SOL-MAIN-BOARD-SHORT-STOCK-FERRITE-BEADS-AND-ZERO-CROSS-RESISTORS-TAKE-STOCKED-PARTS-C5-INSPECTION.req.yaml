@@ -1,0 +1,16 @@
+id: EV-SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:10:56Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At fd8108d751dcc960d5aee56e22208f2c268f3e57, read against each clause of the criterion. main-board.kicad_pcb and the symbol properties of the .kicad_sch sheets (hardware/sunbeam-em7000/main-board/), parsed per ref: C605, C611, C612, C641, C642, C646, C647, C670, C672, C673, C675, C677 and C678 each carry LCSC C14663, MPN CC0603KRX7R9BB104, manufacturer YAGEO, value 100n, footprint C_0603_1608Metric on both board and schematic; C607 carries LCSC C97946, MPN GRM31C5C1H104JA01L, manufacturer Murata, value 100n, footprint C_1206_3216Metric on both. Neither C1591 nor C170182 occurs in main-board.kicad_pcb, any .kicad_sch, schematic-spec.yaml, parts-specification.yaml, pin-limits.yaml, traceability.md, circuit-verdicts.md, circuit-proof.md or sheets/*.yaml (grep count 0 in each); in catalogue-extract.yaml they occur only in a history comment and no entry carries either number, and schematic-review.md names them only as review history. The board holds 31 footprints with LCSC C14663 and 3 with C97946, so every listed ref of both pairs moved and neither old line remains: read as the grouping of the board''s LCSC fields (no exported bill is committed; production-files-check.md is a pending record), each pair is one line. Value, footprint, voltage and dielectric are unchanged: git show a04f1b4e over the *.kicad_sch files changes, for these refs, only the Rating text (reworded spacing, same X7R 50 V 10 % 0603), Manufacturer, MPN and LCSC properties, and no line other than property lines, so connectivity is unchanged. Not shown by this record: a kicad-cli netlist export compared before and after. Out of scope: any other line merge and any layout change.'
+  artifact_version: fd8108d751dcc960d5aee56e22208f2c268f3e57
+links:
+  - target: SOL-MAIN-BOARD-SHORT-STOCK-FERRITE-BEADS-AND-ZERO-CROSS-RESISTORS-TAKE-STOCKED-PARTS.C5
+    type: satisfies

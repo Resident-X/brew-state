@@ -16,6 +16,12 @@ without parsing the rest:
 
 Runs that were cancelled, skipped or neutral, and runs still in progress, say
 nothing about main and are passed over in favour of an older completed run.
+
+A night that carried an earlier full pass (nightly_carry.py) succeeded without
+running a gate. It reads as green with the commit and link of the full pass it
+carried, and says it was carried and by which run. A carried night whose full
+pass cannot be found in the history read, or whose jobs cannot be read, is
+unknown: it is never read as none or as a green that was not established.
 The exit status is zero whenever a result was read, red and none included, and
 non-zero only for unknown, so a red result is told from an unreadable one by
 the verdict word and never by the status. Nothing here reports green for a
@@ -30,16 +36,16 @@ import math
 import subprocess
 import sys
 
+import nightly_carry
 import task_gate
 
 PASSED_OVER = ("cancelled", "skipped", "neutral")
-FIELDS = "conclusion,status,headSha,url,createdAt"
+FIELDS = "conclusion,status,headSha,url,createdAt,databaseId"
 HISTORY = "50"
 TIMEOUT_SECONDS = 60
 
 
-class Unreadable(Exception):
-    """The run history could not be read; the message is the reason."""
+Unreadable = nightly_carry.Unreadable
 
 
 def read_runs(gh: str, workflow: str, branch: str, timeout: float = TIMEOUT_SECONDS) -> list[dict]:
@@ -94,12 +100,55 @@ def classify(runs: list[dict]) -> dict:
             raise Unreadable("the latest completed run carries no commit or link")
         return {
             "verdict": "green" if conclusion == "success" else "red",
-            "conclusion": conclusion, "commit": commit, "url": url,
+            "conclusion": conclusion, "commit": commit, "url": url, "id": run.get("databaseId"),
+            "created": run["createdAt"],
         }
     return {"verdict": "none", "reason": "no run of the workflow has completed"}
 
 
+def carried(result: dict, runs: list[dict], gh: str, timeout: float) -> dict:
+    """The result a green night stands for: its own, or the full pass it carried.
+
+    A night is read as carried from its jobs. The pass it carried is the newest
+    older run that succeeded and ran its gates, the one the decision tool
+    judged the night against.
+    """
+    night = result.get("id")
+    if isinstance(night, bool) or not isinstance(night, int):
+        raise Unreadable("the latest completed run carries no usable 'databaseId'")
+    if nightly_carry.kind_of(nightly_carry.read_jobs(gh, night, timeout)) != "carried":
+        return result
+    older = sorted((run for run in runs if run.get("status") == "completed" and run.get("conclusion") == "success"
+                    and run.get("databaseId") != night
+                    and nightly_carry.parse_time(run["createdAt"]) < nightly_carry.parse_time(result["created"])),
+                   key=lambda run: nightly_carry.parse_time(run["createdAt"]), reverse=True)
+    for run in older[:nightly_carry.MAX_LOOKUPS]:
+        identifier = run.get("databaseId")
+        if isinstance(identifier, bool) or not isinstance(identifier, int):
+            raise Unreadable("a run that succeeded carries no usable 'databaseId'")
+        if nightly_carry.kind_of(nightly_carry.read_jobs(gh, identifier, timeout)) == "full":
+            commit, url = run.get("headSha"), run.get("url")
+            if not isinstance(commit, str) or not isinstance(url, str) or not commit or not url:
+                raise Unreadable("the full pass a night carried carries no commit or link")
+            if commit != result["commit"]:
+                raise Unreadable(
+                    f"the night {result['url']} verified {result['commit']} but the full pass it carried, "
+                    f"{url}, verified {commit}")
+            age = nightly_carry.parse_time(result["created"]) - nightly_carry.parse_time(run["createdAt"])
+            if age > nightly_carry.MAX_AGE:
+                raise Unreadable(
+                    f"the night {result['url']} carried the full pass {url}, which began {age.days} days "
+                    f"before it, more than {nightly_carry.MAX_AGE.days}")
+            return {"verdict": "green", "conclusion": "success", "commit": commit, "url": url,
+                    "carried": True, "carried_by": result["url"]}
+    raise Unreadable(
+        f"the night {result['url']} carried an earlier full pass, which is not among the latest "
+        f"runs that succeeded"
+    )
+
+
 def report(result: dict, as_json: bool) -> None:
+    result = {name: value for name, value in result.items() if name not in ("id", "created")}
     if as_json:
         task_gate.say(json.dumps(result))
         return
@@ -110,6 +159,8 @@ def report(result: dict, as_json: bool) -> None:
         task_gate.say(f"conclusion: {result['conclusion']}")
         task_gate.say(f"commit: {result['commit']}")
         task_gate.say(f"run: {result['url']}")
+        if result.get("carried"):
+            task_gate.say(f"carried: yes, by the night {result['carried_by']}, which ran no gate of its own")
 
 
 def main(argv: list[str]) -> int:
@@ -122,7 +173,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of text")
     arguments = parser.parse_args(argv)
     try:
-        result = classify(read_runs(arguments.gh, arguments.workflow, arguments.branch, arguments.timeout))
+        runs = read_runs(arguments.gh, arguments.workflow, arguments.branch, arguments.timeout)
+        result = classify(runs)
+        if result["verdict"] == "green":
+            result = carried(result, runs, arguments.gh, arguments.timeout)
     except Unreadable as reason:
         report({"verdict": "unknown", "reason": str(reason)}, arguments.json)
         return 1

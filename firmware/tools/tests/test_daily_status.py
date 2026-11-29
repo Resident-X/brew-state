@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 from test_round_gate import task_commands  # noqa: E402
+import nightly_carry  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 READER = os.path.join(TOOLS, "daily_status.py")
@@ -32,8 +33,21 @@ WORKFLOW = "Nightly verification"
 
 
 def run(sha: str, conclusion: str | None, status: str, created: str) -> dict:
-    return {"headSha": sha, "conclusion": conclusion, "status": status,
+    return {"headSha": sha, "conclusion": conclusion, "status": status, "databaseId": identifier(sha),
             "createdAt": created, "url": f"https://example.test/runs/{sha}"}
+
+
+def identifier(sha: str) -> int:
+    """A run's id, stable for a name, so a test can say which run's jobs the stand-in answers for."""
+    return 1000 + sum(ord(letter) * 31 ** place for place, letter in enumerate(sha)) % 100000
+
+
+def jobs(*pairs: tuple[str, str]) -> str:
+    return json.dumps({"jobs": [{"name": name, "conclusion": conclusion} for name, conclusion in pairs]})
+
+
+FULL_PASS = jobs((nightly_carry.GATES_JOB, "success"), (nightly_carry.CARRY_JOB, "skipped"))
+CARRIED_NIGHT = jobs((nightly_carry.GATES_JOB, "skipped"), (nightly_carry.CARRY_JOB, "success"))
 
 
 def done(sha: str, conclusion: str, created: str) -> dict:
@@ -47,12 +61,19 @@ class Reader:
         self.directory = directory
         self.argv_log = os.path.join(directory, "argv.log")
 
-    def gh(self, stdout: str = "", status: int = 0, stderr: str = "", delay: int = 0) -> str:
+    def gh(self, stdout: str = "", status: int = 0, stderr: str = "", delay: int = 0,
+           views: dict[int, str] | None = None, view_status: int = 0) -> str:
+        """The stand-in: `run view` answers the jobs given for that run id, a full pass for any other."""
         path = os.path.join(self.directory, "gh")
+        cases = "".join(f"  {run_id}) printf '%s' {shlex.quote(body)};;\n" for run_id, body in (views or {}).items())
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(
                 "#!/bin/sh\n"
-                f'echo "$@" > {shlex.quote(self.argv_log)}\n'
+                f'echo "$@" >> {shlex.quote(self.argv_log)}\n'
+                'if [ "$2" = view ]; then\n'
+                f'  if [ {view_status} -ne 0 ]; then echo "gh: no such run" >&2; exit {view_status}; fi\n'
+                f'  case "$3" in\n{cases}  *) printf \'%s\' {shlex.quote(FULL_PASS)};;\n  esac\n  exit 0\n'
+                "fi\n"
                 + (f"exec sleep {delay}\n" if delay else "")  # exec: no orphan keeps the pipes open after the kill
                 + f"printf '%s' {shlex.quote(stdout)}\n"
                 f"printf '%s' {shlex.quote(stderr)} >&2\n"
@@ -254,6 +275,128 @@ class TheReaderStatesTheLatestNightlyResult(unittest.TestCase):
         for name, (history, field) in cases.items():
             with self.subTest(case=name):
                 self.assertUnknown(self.reader.gh(stdout=json.dumps(history)), field)
+
+
+def night(name: str, sha: str, created: str, conclusion: str = "success") -> dict:
+    """A completed run named by `name`, verifying commit `sha`; two runs may verify one commit."""
+    return {"headSha": sha, "conclusion": conclusion, "status": "completed", "databaseId": identifier(name),
+            "createdAt": created, "url": f"https://example.test/runs/{name}"}
+
+
+class TheReaderReadsACarriedNightAsThePassItCarried(unittest.TestCase):
+    def setUp(self):
+        self._directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self._directory.cleanup)
+        self.reader = Reader(self._directory.name)
+
+    def read(self, history: list[dict], views: dict[str, str], *flags: str, view_status: int = 0):
+        stand_in = self.reader.gh(json.dumps(history), views={identifier(name): body for name, body in views.items()},
+                                  view_status=view_status)
+        return self.reader.read(stand_in, *flags)
+
+    def test_a_carried_night_is_green_with_the_carried_commit_and_says_it_was_carried(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-26T02:00:00Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        views = {"full": FULL_PASS, "carry": CARRIED_NIGHT}
+        text = self.read(history, views)
+        self.assertEqual(text.returncode, 0)
+        self.assertEqual(text.stdout.splitlines(), [
+            "green", "conclusion: success", "commit: aaa111", "run: https://example.test/runs/full",
+            "carried: yes, by the night https://example.test/runs/carry, which ran no gate of its own"])
+        as_json = json.loads(self.read(history, views, "--json").stdout)
+        self.assertEqual(as_json, {
+            "verdict": "green", "conclusion": "success", "commit": "aaa111",
+            "url": "https://example.test/runs/full", "carried": True,
+            "carried_by": "https://example.test/runs/carry"})
+
+    def test_a_chain_of_carried_nights_reads_as_the_one_full_pass_beneath_it(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("old", "zzz000", "2026-11-20T02:00:00Z"), night("full", "aaa111", "2026-11-24T02:00:00Z"),
+                   night("c1", "aaa111", "2026-11-25T02:00:00Z"), night("c2", "aaa111", "2026-11-26T02:00:00Z"),
+                   night("c3", "aaa111", "2026-11-27T02:00:00Z")]
+        views = {"old": FULL_PASS, "full": FULL_PASS, "c1": CARRIED_NIGHT, "c2": CARRIED_NIGHT, "c3": CARRIED_NIGHT}
+        result = json.loads(self.read(history, views, "--json").stdout)
+        self.assertEqual((result["verdict"], result["commit"], result["url"], result["carried_by"]),
+                         ("green", "aaa111", "https://example.test/runs/full", "https://example.test/runs/c3"))
+
+    def test_a_night_that_ran_in_full_prints_exactly_what_it_printed_before(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-27T02:00:00Z")]
+        self.assertEqual(self.read(history, {"full": FULL_PASS}).stdout.splitlines(), [
+            "green", "conclusion: success", "commit: aaa111", "run: https://example.test/runs/full"])
+        self.assertNotIn("carried", self.read(history, {"full": FULL_PASS}, "--json").stdout)
+
+    def test_a_carried_night_whose_pass_is_not_in_the_history_is_unknown_never_none_or_green(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        for name, history, views in (
+            ("no older run", [night("carry", "aaa111", "2026-11-27T02:00:00Z")], {"carry": CARRIED_NIGHT}),
+            ("only carried nights beneath",
+             [night("c1", "aaa111", "2026-11-26T02:00:00Z"), night("c2", "aaa111", "2026-11-27T02:00:00Z")],
+             {"c1": CARRIED_NIGHT, "c2": CARRIED_NIGHT}),
+            ("older runs failed their gates",
+             [night("bad", "aaa111", "2026-11-26T02:00:00Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")],
+             {"bad": jobs((nightly_carry.GATES_JOB, "failure")), "carry": CARRIED_NIGHT}),
+        ):
+            with self.subTest(case=name):
+                outcome = self.read(history, views)
+                lines = outcome.stdout.splitlines()
+                self.assertNotEqual(outcome.returncode, 0)
+                self.assertEqual(lines[0], "unknown")
+                self.assertIn("carried an earlier full pass", lines[1])
+                self.assertNotIn("green", outcome.stdout.replace("unknown", ""))
+                structured = json.loads(self.read(history, views, "--json").stdout)
+                self.assertEqual(structured["verdict"], "unknown")
+
+    def test_jobs_that_cannot_be_read_make_a_green_night_unknown(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-27T02:00:00Z")]
+        failing = self.read(history, {}, view_status=1)
+        self.assertEqual((failing.returncode != 0, failing.stdout.splitlines()[0]), (True, "unknown"))
+        self.assertIn("failed with exit status 1", failing.stdout)
+        stand_in = self.reader.gh(json.dumps(history), views={identifier("full"): "not json"})
+        garbled = self.reader.read(stand_in)
+        self.assertEqual(garbled.stdout.splitlines()[0], "unknown")
+        wrong_shape = self.reader.read(self.reader.gh(json.dumps(history), views={identifier("full"): '{"jobs": 3}'}))
+        self.assertEqual(wrong_shape.stdout.splitlines()[0], "unknown")
+
+    def test_a_carried_pass_older_than_seven_days_or_on_another_commit_is_unknown_and_exactly_seven_days_is_green(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        views = {"full": FULL_PASS, "carry": CARRIED_NIGHT}
+        cases = (
+            ("exactly seven days", "2026-11-20T02:00:00Z", "aaa111", "green"),
+            ("one second over seven days", "2026-11-20T01:59:59Z", "aaa111", "unknown"),
+            ("another commit", "2026-11-26T02:00:00Z", "bbb222", "unknown"),
+        )
+        for name, pass_time, pass_sha, verdict in cases:
+            with self.subTest(case=name):
+                history = [night("full", pass_sha, pass_time), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+                outcome = self.read(history, views)
+                self.assertEqual(outcome.stdout.splitlines()[0], verdict)
+                self.assertEqual(outcome.returncode == 0, verdict == "green")
+        history = [night("full", "aaa111", "2026-11-20T01:59:59Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        self.assertIn("more than 7", self.read(history, views).stdout)
+        history = [night("full", "bbb222", "2026-11-26T02:00:00Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        self.assertIn("verified bbb222", self.read(history, views).stdout)
+
+    def test_a_time_with_no_zone_on_the_carried_pass_is_unknown(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-26T02:00:00"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        outcome = self.read(history, {"full": FULL_PASS, "carry": CARRIED_NIGHT})
+        self.assertEqual(outcome.stdout.splitlines()[0], "unknown")
+        self.assertIn("no time zone", outcome.stdout)
+
+    def test_a_red_night_is_not_resolved_through_its_jobs(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-26T02:00:00Z"), night("bad", "aaa111", "2026-11-27T02:00:00Z", "failure")]
+        outcome = self.read(history, {}, view_status=1)
+        self.assertEqual((outcome.returncode, outcome.stdout.splitlines()[0]), (0, "red"))
+
+    def test_the_job_names_the_reader_recognises_are_the_names_the_nightly_declares(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        with open(os.path.join(REPOSITORY, ".github", "workflows", "nightly-verify.yml"), encoding="utf-8") as handle:
+            declared = handle.read()
+        for job, name in (("gates", nightly_carry.GATES_JOB), ("carry", nightly_carry.CARRY_JOB)):
+            self.assertEqual(workflow_declarations.find(declared, "jobs", job, "name")[0], name)
 
 
 class TheTaskAsksForTheWorkflowTheNightlyDeclares(unittest.TestCase):

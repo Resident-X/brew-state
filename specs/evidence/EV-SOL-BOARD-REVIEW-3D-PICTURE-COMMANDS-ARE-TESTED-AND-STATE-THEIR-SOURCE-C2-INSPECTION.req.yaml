@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:14:55Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At 353efcd887392ab9196f96350b4cf7906b6e6c68, read against each clause of the criterion. hardware/tools/fetch_3d_models.py lines 45 to 49, the comment directly above the endpoint constants COMPONENT_URL, OBJ_URL and STEP_URL (lines 50 to 52), added by commit 04c435e0 (an ancestor of this commit). It states: the endpoints are the unofficial endpoints of a vendor''s web editor, not a documented API (line 45); the opaque path token in STEP_URL and the version string in COMPONENT_URL were observed from the service and can change or stop working at any time (lines 46 to 47), with the service''s answering a plain client''s User-Agent and refusing a browser''s also stated as observed behaviour (lines 45 to 46); the models it returns are the vendor''s property under the service''s own terms, cached in an ignored directory and never committed (lines 47 to 48); and the command is run on demand and whoever runs it answers for the service''s terms (line 49). The cache the command writes, 3d-cache/ beside the board, is ignored by the .gitignore pattern hardware/**/3d-cache/ (line 44), which the comment''s word ignored rests on. No code line of the command is among the lines the commit changed (5 insertions, all comment lines).'
+  artifact_version: 353efcd887392ab9196f96350b4cf7906b6e6c68
+links:
+  - target: SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C2
+    type: satisfies
