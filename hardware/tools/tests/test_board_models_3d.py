@@ -18,6 +18,7 @@ from unittest import mock
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
+import board_check  # noqa: E402
 import board_models_3d as bm  # noqa: E402
 import fetch_3d_models as fm  # noqa: E402
 import render_board_3d as rb  # noqa: E402
@@ -533,7 +534,14 @@ elif mode == "weld_and_chunks":
     @classmethod
     def setUpClass(cls):
         cls.cache = tempfile.mkdtemp(prefix="glb-simplify-test-")
-        cls.python = rb.tool_python(cls.cache)
+        try:
+            cls.python = rb.tool_python(cls.cache)
+        except (subprocess.CalledProcessError, OSError) as error:
+            shutil.rmtree(cls.cache, ignore_errors=True)
+            message = ("the 3D picture tool environment could not be made: it needs a Python that makes a virtual environment and "
+                       "network access to PyPI for " + ", ".join(rb.TOOL_PACKAGES) + f" ({board_check.clean(str(error))})")
+            print(f"CANNOT RUN | {message}", file=sys.stderr, flush=True)
+            raise board_check.CannotRun(message) from error
 
     @classmethod
     def tearDownClass(cls):
