@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C3-TEST
+type: evidence
+title: Pre-order check at 746ab543 passes the main board's 6 starved_thermal lines by accepted entries
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:01:27Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: The pre-order check (python3 hardware/tools/board_check.py --root . --kicad-cli kicad-cli) run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on the committed designs; log not committed (kept at /private/tmp/claude-501/-Users-david-repos-coffee/212c888d-0972-418f-b38e-688fed783afe/scratchpad/evround/hw-verify.log), exit 0, RESULT PASS all 7 designs passed
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  At 746ab5435ce7ce83fb13ce4ced28febd8d34c36d the pre-order check ended PASS for the main board (log not committed). The log holds 6 ACCEPTED workmanship_acceptance lines for starved_thermal on the main board and no starved_thermal line as WARNING or failure; workmanship-acceptance.yaml holds 5 starved_thermal entries, each naming a reference designator; the run passed so none is stale. Each entry's line reads 'zone min spoke count 2; actual 1', so the zone's minimum spoke count (2) and the relief gap are as the rules state; no rule file is changed by this item (git status clean after the run). Claims: every starved_thermal line is passed by an entry naming its reference. Does not claim: that the reliefs reach two spokes.
+links:
+  - target: SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C3
+    type: satisfies

@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3-TEST
+type: evidence
+title: Test pins the header's laminate condition (C3); fails on a mutated header, passes on the committed one
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:09:21Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_separation_basis_record.py::LaminateConditionAtPollutionDegree2 at 6c93918a86e4d8ee30699298ca516aa4f736e045 (run not committed)
+  artifact_version: 6c93918a86e4d8ee30699298ca516aa4f736e045
+text: |
+  At 6c93918a86e4d8ee30699298ca516aa4f736e045, in hardware/tools/tests: python3 -m unittest test_separation_basis_record ran 59 tests, OK (86 s, nice, no KiCad needed). The new class LaminateConditionAtPollutionDegree2 (4 tests, each trace-commented with the criterion id and full text) passes on the committed header. Mutation shown: with condition 3's 'so a CTI is not a precondition at pollution degree 2' replaced in the committed record by 'so a CTI of at least 175 is required', three of the four tests FAIL (the C1 test, the C2 test and the loss-of-statement test); the record was then restored (git checkout) and the tests pass again. In-test mutations also confirm failure when the 175 limit sentence, the margin sentence or the printed-wiring sentence is changed or removed. The C3 test pins the six condition names in order, the record's accepted_on 2026-11-28, 42 entries at 2026-11-18, the unchanged 10.0 mm figure and that the check's reader reports no problem. Claims: the tests catch the loss of the statements the criteria name; the earlier inspection evidence stays. Does not claim: wording equivalent to the phrases pinned is caught.
+links:
+  - target: SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3
+    type: satisfies

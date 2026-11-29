@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C6-TEST
+type: evidence
+title: 'Locked-copper record taken from the main board compares clean: 1669 items present, locked, unchanged'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:03:20Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: python3 hardware/tools/locked_copper.py record then compare on the committed main board at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (logs not committed)
+  artifact_version: b80a543d36eab2d6f39e4ba12cb78d77e9e5c90a
+text: |
+  At 746ab5435ce7ce83fb13ce4ced28febd8d34c36d, with KiCad 10 kicad-cli under nice, on the committed main board (main-board.kicad_pcb, sha256 959331230f2a7504...): python3 hardware/tools/locked_copper.py record --class Mains --class MainsTrunk --class MainsBranch --class Mains_Entry --class Supply5V --class Supply3V3 --class Ground --class Sense --class Fast (the nine critical classes the layout plan's critical routing section names) wrote the record outside every design folder and ended RESULT | RECORDED | 1669 locked items on 128 critical-class nets; the tool refuses to record when any critical-class item is unlocked or a board's lock file shows it open. Then compare of the same board against that record ended RESULT | PASS | all 1669 recorded items present, locked and unchanged, and none added, in Mains, MainsTrunk, MainsBranch, Mains_Entry, Supply5V, Supply3V3, Ground, Sense, Fast. Logs and the record file are not committed (kept in the session scratch folder). Claims: the self-consistency check the criterion states, on the committed board; the count 1669 is the record's own. Does not claim: that the copper equals an earlier export or the baseline before the pin-number correction (the criterion says record and compare are taken from one board); the classes Default and Noisy are not critical classes and are not covered.
+links:
+  - target: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C6
+    type: satisfies

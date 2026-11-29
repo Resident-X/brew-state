@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C7-INSPECTION
+type: evidence
+title: Records naming U602, U701 and U711 pads state the pad numbers the copper carries
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:03:21Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: main-board.kicad_pcb, separation-basis.yaml, pin-limits.yaml, sheets/, schematic-spec.yaml read at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+  artifact_version: b80a543d36eab2d6f39e4ba12cb78d77e9e5c90a
+text: |
+  Inspection at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d of each record the criterion names against the pad nets of the committed main board (pad nets read from main-board.kicad_pcb by script): U701 pads 1 PUMP_C_LED_A, 2 PUMP_C_LED_K, 3 and 5 unconnected, 4 PUMP_C_OPTO_MT, 6 PUMP_C_TRIAC_G; U711 the same with PUMP_S; U602 pad 1 NEUTRAL, 2 ZC_LED_A, 3 GND, 4 ZC_IN. (a) separation-basis.yaml: the eight entries between pin 5 and pins 4 and 6 of U701 and U711 (lines 812-838 and 940-966, two sections of four) name pin 6 'on PUMP_C_TRIAC_G' and pin 4 'on PUMP_C_OPTO_MT' (and PUMP_S for U711), each with accepted_mm 0.76 and accepted_on 2026-11-18, as the board has them; the record's later entries on pad 5 against the TRIAC_G and OPTO_MT nets (lines 972-998) agree. (b) pin-limits.yaml: U602 pin 1 mains_neutral, 2 mains_line, 3 ground (emitter), 4 logic (collector), U701 and U711 pins 4 and 6 mains_line; they agree. (c) sheets/700-pump-drives.yaml nets: PUMP_C_OPTO_MT U701.4, PUMP_C_TRIAC_G U701.6, PUMP_S_OPTO_MT U711.4, PUMP_S_TRIAC_G U711.6, LED nets on pins 1 and 2; sheets/E2-zero-crossing-detector.yaml: ZC_LED_A U602.2, NEUTRAL U602.1, ZC_IN U602.4, GND U602.3. (d) schematic-spec.yaml net membership lines 7464-7538 and 4202-4221 give the same pin numbers; layout-plan.md names U602 pin 2 as ZC_LED_A and pin 3 as ground. No record read names the opposite number. Not shown: a scan of every prose line of every document, only the record kinds the criterion lists and the grep patterns 'U701/U711/U602 pin|pad N' over the main board folder; the criterion's 'eight entries' are the eight between-pin-5-and-4-or-6 entries and the figure and day of each are as before (accepted_mm 0.76, accepted_on 2026-11-18).
+links:
+  - target: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C7
+    type: satisfies

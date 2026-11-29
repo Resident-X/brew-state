@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C5-INSPECTION
+type: evidence
+title: No design file changed and the pre-order check passes the main board at 746ab543
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T09:03:34Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: git diff --name-only 746ab5435ce7ce83fb13ce4ced28febd8d34c36d and the pre-order check run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (log not committed)
+  artifact_version: f1b1ebf04f42775cc9535ff13aaa5d435232657c
+text: |
+  At the close of this session the branch's diff against 746ab5435ce7ce83fb13ce4ced28febd8d34c36d (git diff --name-only 746ab5435ce7ce83fb13ce4ced28febd8d34c36d) lists only files under specs/, so no schematic, board, library, rule or project file of the main board is changed by this item; the working tree was clean (git status) after the pre-order check and the proof scripts ran, so the tools wrote nothing into the designs. The pre-order check run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on the committed designs ended RESULT | PASS | all 7 designs passed, the main board's DESIGN line PASS with 265 warnings (log not committed), with no pour_gap or silk_over_copper line and its 32 decoupling_via and 6 starved_thermal lines each ACCEPTED, as the evidence of C1 to C4 states. No layout review round is owed because no design file changes. Claims: this item's rewritten outcome. Does not claim: anything about the board beyond the check's report.
+links:
+  - target: SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C5
+    type: satisfies
