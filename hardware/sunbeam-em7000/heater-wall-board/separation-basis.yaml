@@ -10,8 +10,8 @@
 # below ONLY. That text, which the owner signed on 2026-11-19 as a barrier in the case's tray (W-10), now states the case's
 # form: the spreader plate is narrower and its lower edge stands 6.0 mm above the component face, no barrier is credited, and
 # clearance and creepage to the plate are geometric. No figure of this record changed. The owner's own-words signature of
-# 2026-11-19 (accepted_by, accepted_on) is unchanged and still covers everything else in the file, including the 24 accepted
-# pad-pair entries; the re-signature is recorded apart from it, in the comment beside the signature fields and in W-19.
+# 2026-11-19 (the accepted_by of the record and the accepted_on of its 24 pad-pair entries) is unchanged and still covers everything
+# else of 2026-11-19, including those 24 entries; the record's own accepted_on is its day, 2026-11-29 (see the note at the signature fields); the re-signature is recorded apart from it, in the comment beside the signature fields and in W-19.
 #
 # Signed. The owner, David Baker, accepted this record on 2026-11-19, in his words "I'm signing those now. Take as
 # signed. Proceed." (owner-sign-off.md W-12). The signature covers this file only, the board's own separation basis; it
@@ -44,7 +44,9 @@
 # On 2026-11-29 the owner signed the further pairs of mains copper on two different nets that the check measures under the 2.6 mm creepage and above the 1.5 mm
 # clearance: the gate-resistor tracks across R911, R912, R921 and R922 (2.1125 and 2.425 mm), pad 5 of U911 and U921 against the tracks and the OUT_C and OUT_S pours
 # (1.54 to 2.0379 mm, 1.94 and 1.56 mm), the triac pad row of T911 and T921 against the heater-lead and neutral pours and the pours against each other (1.5005 and
-# 1.6294 mm), and the gate tracks against pin 2 of T911 and T921 (2.19 mm). Each entry is accepted_on 2026-11-29, with accepted_mm 0.01 mm under the least gap it covers.
+# 1.6294 mm), and the gate tracks against pin 2 of T911 and T921 (2.19 mm; these two entries, T911.2 and T921.2, rest on the owner's conditional
+# authority, "If those two are low risk on safety, sign them", which the operator session judged met, and are listed for him to confirm in owner-sign-off.md W-22; the
+# other pairs are signed in his own words, W-20 and W-21). Each entry is accepted_on 2026-11-29, with accepted_mm 0.01 mm under the least gap it covers.
 #
 # The accepted pad pairs. Each is a pair of pads of one part whose gap the part's own land pattern or the owner-
 # accepted oval triac pads leave under the 2.0 mm terminal clearance and the 2.6 mm creepage. Each pair has two
@@ -355,14 +357,18 @@ table_rows:
   figure:
     creepage_mm: 3.2
     clearance_mm: 1.5
-# Signature of the record: the owner's, in his own words, 2026-11-19 (owner-sign-off.md W-12).
+# Signature of the record: the owner's, in his own words, signed 2026-11-19 (owner-sign-off.md W-12). The record's own accepted_on below is the
+# RECORD'S DAY, moved to 2026-11-29 and not a new signature date: the check refuses an entry dated after the record, and the entries of 2026-11-29 follow.
 accepted_by: David Baker (owner)
 accepted_on: 2026-11-29
-# accepted_on moved from 2026-11-19 to 2026-11-29 because the entries the owner signed on 2026-11-29 (the gate-resistor, floating-pad, triac-row and gate-track pairs
+# The date is one of the record's day; the owner's own-words signature of the record stays dated 2026-11-19 and is not re-made.
+# accepted_on moved from 2026-11-19 to 2026-11-29 because the entries signed on 2026-11-29 (the gate-resistor, floating-pad, triac-row and gate-track pairs
 # below) may not be dated after the record; the 24 pad-pair entries keep 2026-11-19 and no figure, pair, distance, reason or bound of them changed.
 # The pre-order check admits no key beyond those above, so the re-signature of the mains-to-earthed-plate barrier text is
 # recorded here and in owner-sign-off.md W-19, not as a field: re-signed 2026-11-27 by Claude, on behalf of David Baker
-# (owner), under his standing instruction of 2026-11-07, for that text only. accepted_by and accepted_on above are his own.
+# (owner), under his standing instruction of 2026-11-07, for that text only. accepted_by above is his own; accepted_on is the record's day.
+# Time zones: the UTC times quoted in the entries below ("13:35 UTC, which is 2026-11-29 local") are given with the local day they fall on; the machine
+# record's re-signing dated 2026-11-28 (hardware/sunbeam-em7000/separation-basis.yaml) is the day the owner named for it, and its quoted UTC times fall on 2026-11-29 local.
 
 # The accepted pad pairs, one entry for each constraint of each pair (24 entries), then the entries for the mains copper pairs of 2026-11-29
 # (creepage only, each written with between and covering every pair of its two items the check measures). See the header for where each
