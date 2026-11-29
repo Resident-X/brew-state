@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C11
 type: criterion
 title: A review record per board holds the commit, the inputs' hashes, the catch rate and every finding with its disposition
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  Each board has a record holding the pinned commit, the hash of each input, the provenance of the function brief, the measured catch rate, and every finding with its severity and disposition. Out of scope is the disposition work itself, which a defect, a bring-up item or a note takes to its own place.
+  Each board has a record holding the pinned commit, the tool versions and every export command as run, the hash of each input, the datasheet list, the function brief in full with its provenance and the list of withheld records, the pass briefs verbatim, the model and tier each session ran on, the contents of each session's folder, the per-position and per-part coverage tables, the calibration's seed list with each seed's found or missed result per run, the measured catch rate, and every finding with its verification, severity, disposition and the re-review that closed it. Out of scope is the disposition work itself, which a defect, a bring-up item or a note takes to its own place.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of
