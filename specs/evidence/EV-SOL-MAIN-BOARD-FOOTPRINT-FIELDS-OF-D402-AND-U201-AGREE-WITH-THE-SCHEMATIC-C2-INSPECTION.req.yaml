@@ -1,0 +1,23 @@
+id: EV-SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:13:44Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb:45126
+  artifact_version: ae459b4962656e35f975026c1e817d3ec555ac14
+text: |
+  Verified commit ae459b4962656e35f975026c1e817d3ec555ac14. Inspection of the committed hardware/sunbeam-em7000/main-board/main-board.kicad_pcb and 102-interlock.kicad_sch, read as text (no kicad-cli or pre-order check was run), against the criterion's clauses about the field address:
+
+  1. Same address on both: the board footprint U201 carries (property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct1g14.pdf") at main-board.kicad_pcb:45126, and the schematic symbol U201 carries the identical address at 102-interlock.kicad_sch:3322. The two strings are byte-identical.
+  2. The address is the datasheet of the part the bill selects: both files give Value SN74AHCT1G14 (main-board.kicad_pcb:45113; 102-interlock.kicad_sch:3304), MPN SN74AHCT1G14DCKR and LCSC C7486 (main-board.kicad_pcb:45160 and :45172; 102-interlock.kicad_sch:3340 and :3349), and the address names the Texas Instruments sn74ahct1g14 document. The Description on both sides reads 'Single Schmitt-trigger inverter gate, AHCT (TTL-compatible input)' (main-board.kicad_pcb:45137; 102-interlock.kicad_sch:3331). The part change from the 74AHCT1G17 is recorded in hardware/sunbeam-em7000/main-board/circuit-verdicts.md, finding F11 (closed by the part change).
+
+  Not covered by this inspection: the clause that the pre-order check reports no footprint_symbol_field_mismatch line for U201 is a check run, which this record does not make; and the document behind the address was not fetched.
+links:
+  - target: SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C2
+    type: satisfies

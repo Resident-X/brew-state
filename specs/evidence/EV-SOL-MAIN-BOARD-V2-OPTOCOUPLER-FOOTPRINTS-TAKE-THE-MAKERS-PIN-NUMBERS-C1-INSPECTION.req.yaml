@@ -1,0 +1,26 @@
+id: EV-SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T06:14:20Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/main-board.pretty/MOC3052SVM_SMD-6.kicad_mod:7
+  artifact_version: ae459b4962656e35f975026c1e817d3ec555ac14
+text: |
+  Verified commit ae459b4962656e35f975026c1e817d3ec555ac14. Inspection of the two library footprints, read as text (no kicad-cli run), and of the three placed parts' pad nets in hardware/sunbeam-em7000/main-board/main-board.kicad_pcb, against each clause of the criterion. Footprint coordinates are KiCad's, x to the right and y downward, the top view of the footprint.
+
+  1. Counter-clockwise from pin 1 in the top view, MOC3052SVM_SMD-6 (main-board.pretty/MOC3052SVM_SMD-6.kicad_mod:7-12): pad 1 at (2.54, -4.51), pad 2 (0, -4.51), pad 3 (-2.54, -4.51) along the top row from right to left, then pad 4 (-2.54, 4.51), pad 5 (0, 4.51), pad 6 (2.54, 4.51) along the bottom row from left to right. That is a counter-clockwise circuit.
+  2. Counter-clockwise, LTV-814S_SMD-4 (main-board.pretty/LTV-814S_SMD-4.kicad_mod:7-10): pad 1 at (1.27, -4.5), pad 2 (-1.27, -4.5), pad 3 (-1.27, 4.5), pad 4 (1.27, 4.5): top row right to left, then bottom row left to right, counter-clockwise.
+  3. Pin-1 mark at the true pin 1, silk dot: MOC3052SVM_SMD-6 line 16, F.SilkS circle centred (2.54, -3.3), on pad 1's x; LTV-814S_SMD-4 line 14, F.SilkS circle centred (1.27, -5.7), on pad 1's x.
+  4. Pin-1 mark, fabrication chamfer: both footprints draw an F.Fab outline polygon with its cut corner at the +x, -y corner, the pad 1 corner (MOC3052SVM_SMD-6 line 17, vertices (4.255, -2.175) and (3.255, -3.175); LTV-814S_SMD-4 line 13, vertices (2.3, -2.25) and (1.3, -3.25)).
+  5. Pin functions on the placed parts, from the board's pad nets: U701 (main-board.kicad_pcb:65589-65631) pad 1 PUMP_C_LED_A, 2 PUMP_C_LED_K, 3 and 5 unconnected, 4 PUMP_C_OPTO_MT, 6 PUMP_C_TRIAC_G; U711 (main-board.kicad_pcb:85428-85470) the same with PUMP_S_; U602 (main-board.kicad_pcb:46493-46520) pad 1 NEUTRAL, 2 ZC_LED_A, 3 GND, 4 ZC_IN. These match the pin functions the leaf states for the makers' parts (MOC3052SVM: 1 anode, 2 cathode, 3 and 5 no connection, 4 and 6 main terminals; LTV-814S: 1 and 2 LED leads, 3 emitter, 4 collector).
+
+  Not covered: the makers' datasheets were not re-read in this inspection, so the pin functions of clause 5 are checked against the leaf's statement of them, not against the sheets; the assembler's placement rotation is out of scope of the criterion.
+links:
+  - target: SOL-MAIN-BOARD-V2-OPTOCOUPLER-FOOTPRINTS-TAKE-THE-MAKERS-PIN-NUMBERS.C1
+    type: satisfies
