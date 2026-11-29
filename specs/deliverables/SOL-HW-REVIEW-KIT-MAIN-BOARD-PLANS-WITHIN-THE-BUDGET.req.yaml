@@ -2,7 +2,7 @@ id: SOL-HW-REVIEW-KIT-MAIN-BOARD-PLANS-WITHIN-THE-BUDGET
 type: deliverable
 category: solution
 title: The main controller board's layout-review and critical-routing folders plan within the declared budget, shown by a plan-only invocation on the committed board
-status: active
+status: deprecated
 version: 1
 text: |
   Why this exists. SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES bounds what any one session of a review holds and refuses a group over a declared model-context budget before any session starts, and proves that on synthetic designs and on the proof design. The failure it answers happened on the first full-size main controller board: with 1744 views the agent command line refused the stream, and with 560 images the root session ended "Prompt is too long". Whether the callers' declared views and headroom plan every group of that board within the budget can be shown only on that board's own review folders, rendered from the committed board, and the board is delivered by SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT. This item holds those two board demonstrations so that the kit's change does not wait for the board, and the board's review does not run on an unplanned kit.
@@ -21,3 +21,5 @@ links:
     type: depends-on
   - target: DEC-REVIEW-FAN-OUT-FROM-SHARED-CONTEXT-WITH-REPLICAS
     type: justified-by
+attributes:
+  deprecation_reason: 'Not needed now: it would have saved review-kit session cost on a kit-judged layout review, and the main board''s review was closed by hand with owner decisions and the wall board''s by owner acceptance, so nothing is left for it to serve; closed on the owner''s instruction of 2026-11-29 ("Close out any maintenance solutions that aren''t needed anymore (confirm that)"); can be authored again if a kit-judged review is wanted.'

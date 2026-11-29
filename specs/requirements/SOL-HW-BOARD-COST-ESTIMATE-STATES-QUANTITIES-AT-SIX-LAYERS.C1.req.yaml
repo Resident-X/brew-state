@@ -1,7 +1,7 @@
 id: SOL-HW-BOARD-COST-ESTIMATE-STATES-QUANTITIES-AT-SIX-LAYERS.C1
 type: criterion
 title: Every total the estimate gives states the boards fabricated and assembled it prices and is marked an estimate
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: analysis

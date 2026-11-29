@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-SHARED-DOCUMENTS-HELD-AS-EXTRACTS.C5
 type: criterion
 title: The layout caller's plan-only run on the main controller board plans within the budget
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: demonstration

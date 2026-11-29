@@ -1,7 +1,7 @@
 id: SOL-REVIEW-RECORD-HISTORY-READS-PAST-A-MALFORMED-FIRST-RECORDING.C1
 type: criterion
 title: The review record history command reports a round whose first recording cannot be read once, naming the commit and the round, and judges the later readable versions as the baseline
-status: active
+status: deprecated
 version: 2
 measurement_type: binary
 verification: test

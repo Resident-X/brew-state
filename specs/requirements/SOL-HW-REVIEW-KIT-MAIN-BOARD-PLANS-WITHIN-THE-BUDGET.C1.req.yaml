@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-MAIN-BOARD-PLANS-WITHIN-THE-BUDGET.C1
 type: criterion
 title: The critical-routing review folder of the committed main controller board plans within the declared budget
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: demonstration

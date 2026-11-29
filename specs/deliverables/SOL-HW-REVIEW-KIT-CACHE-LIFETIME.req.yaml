@@ -2,7 +2,7 @@ id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME
 type: deliverable
 category: solution
 title: The review kit's sessions write the prompt cache for five minutes unless the run asks for one hour
-status: active
+status: deprecated
 version: 1
 text: |
   Why this exists. The review kit starts every session through the agent command line and leaves the prompt cache's lifetime to the command line, which on a Claude subscription writes for one hour. Every recorded stream that carries the split of cache writes by lifetime (the contract smoke's probes and the validation runs' shared contexts among the committed fixtures, and every transcript of the 24 review-run folders on the recording machine) shows its writes at the one-hour rate and none at the five-minute rate; the stream reducer drops the split, so the other committed fixtures cannot show it. A one-hour write is billed at twice the input price and a five-minute write at one and a quarter times it, and a read restarts either lifetime's timer. Within a run the forks, repair turns, retries and replicas read the shared context back to back, so the root's entry is not expected to sit five minutes idle and the hour buys nothing there; where it does lapse, under a low bound or a long rate-limit wait, the kit's existing cache-miss check (SOL-HW-REVIEW-KIT.C4) flags the fork whose first call reads less than its parent's prefix, so a lapse is reported rather than assumed away. A replica on another model has its own shared context and is checked the same way. At list prices (for the mid-tier model USD 4 per million tokens for a one-hour write, 2.50 for a five-minute write, 0.20 for a read and 10 generated), across the 24 recorded review-run folders, repricing the writes at five minutes takes the mid-tier sessions from about USD 115.7 to 98.6 (about 15 per cent) and the small-tier sessions from about USD 23.3 to 20.3 (about 13 per cent); the shared context's write is the part that moves, about USD 1.06 against 0.66 for one mid-tier root of about 265 thousand tokens.
@@ -27,3 +27,5 @@ links:
     type: depends-on
   - target: OBL-VERIFICATION-DISCIPLINE-001.C9
     type: targets
+attributes:
+  deprecation_reason: 'Not needed now: it would have saved review-kit session cost on a kit-judged layout review, and the main board''s review was closed by hand with owner decisions and the wall board''s by owner acceptance, so nothing is left for it to serve; closed on the owner''s instruction of 2026-11-29 ("Close out any maintenance solutions that aren''t needed anymore (confirm that)"); can be authored again if a kit-judged review is wanted.'

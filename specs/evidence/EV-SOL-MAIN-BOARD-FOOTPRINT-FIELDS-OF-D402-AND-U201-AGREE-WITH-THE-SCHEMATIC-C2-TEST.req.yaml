@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC-C2-TEST
+type: evidence
+title: test evidence for SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T07:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: task hw:verify log of the final-gate worktree at b6a0a336 (uncommitted, session scratchpad)
+  artifact_version: b6a0a336
+text: |
+  Test run of the pre-order check, 'task hw:verify' (python3 hardware/tools/board_check.py --root . with KiCad 10.0.7 kicad-cli) over every board design, started 2026-11-29 11:57 on a worktree at commit b6a0a336, whose output (sha256 of the log 6e457a2324341fc88e0755874e3342621a66411ca77def75de81b91fe33cce76, session scratchpad, not committed) ends 'RESULT | PASS | all 7 designs passed' and prints for the main board 'DESIGN | hardware/sunbeam-em7000/main-board/main-board.kicad_pro | PASS | 265 warnings'. The log holds no line of the rule footprint_symbol_field_mismatch, and no line naming footprint_symbol at all, for any reference of any design, so none for U201. The board and schematic files this check reads for these fields, main-board.kicad_pcb and 102-interlock.kicad_sch, are byte-identical between b6a0a336 and the commit this evidence is recorded on (git diff b6a0a336 HEAD over both files is empty), so the check as run applies to the committed files. What this does not claim: the run was of a worktree since removed, so the bytes it read are inferred from the commit it started at, not re-hashed; and the field identity itself is the inspection evidence recorded for this criterion.
+links:
+  - target: SOL-MAIN-BOARD-FOOTPRINT-FIELDS-OF-D402-AND-U201-AGREE-WITH-THE-SCHEMATIC.C2
+    type: satisfies

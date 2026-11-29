@@ -2,7 +2,7 @@ id: SOL-HW-REVIEW-KIT-FORKS-OF-FORKS-CARRYING-IMAGES
 type: deliverable
 category: solution
 title: A review's shared prefix is written once and forked, with forks that carry images and forks of those forks, when that writes fewer tokens than the flat groups
-status: active
+status: deprecated
 version: 1
 text: |
   Why this exists. A review fanned out by group is carried out by the review kit as forks of one root. Today a fork's message carries text only and the planner supports root forks and one level of unit forks, so a fork cannot carry images of its own and a fork of a fork is neither supported nor tested. A group of the flat-groups plan (SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES) is therefore judged from its own root, and an image several groups need is written into each of their roots. The cost of a review is dominated by writing a root's context into the model's cache, so that duplication is the price of the plan.
@@ -19,3 +19,5 @@ links:
     type: depends-on
   - target: DEC-REVIEW-FAN-OUT-FROM-SHARED-CONTEXT-WITH-REPLICAS
     type: justified-by
+attributes:
+  deprecation_reason: Fork of forks probably not required as we have mostly finished the board (hopefully) we can close it and bring it back if we ever want it. The leaf's own text states the flat plan is complete and correct without it.

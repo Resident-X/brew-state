@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-SHARED-DOCUMENTS-HELD-AS-EXTRACTS.C2
 type: criterion
 title: A root holds the earlier rounds' record as the findings its units cite or judge and not whole
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

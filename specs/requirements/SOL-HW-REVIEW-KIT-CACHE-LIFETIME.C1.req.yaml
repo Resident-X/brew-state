@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-CACHE-LIFETIME.C1
 type: criterion
 title: Every session of a review is started with one cache lifetime, five minutes unless the run asks for one hour
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

@@ -1,7 +1,7 @@
 id: SOL-HW-REVIEW-KIT-FORKS-OF-FORKS-CARRYING-IMAGES.C1
 type: criterion
 title: A fork carries images of its own and a fork of a fork is planned and accepted
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test
