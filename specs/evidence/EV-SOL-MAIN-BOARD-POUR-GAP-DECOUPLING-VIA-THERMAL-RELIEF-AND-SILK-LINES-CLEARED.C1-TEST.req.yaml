@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C1-TEST
+type: evidence
+title: Pre-order check at 746ab543 reports no pour_gap line on the main board
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:01:26Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: The pre-order check (python3 hardware/tools/board_check.py --root . --kicad-cli kicad-cli) run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on the committed designs; log not committed (kept at /private/tmp/claude-501/-Users-david-repos-coffee/212c888d-0972-418f-b38e-688fed783afe/scratchpad/evround/hw-verify.log), exit 0, RESULT PASS all 7 designs passed
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  At 746ab5435ce7ce83fb13ce4ced28febd8d34c36d the pre-order check ran on all seven committed designs and ended RESULT | PASS | all 7 designs passed, exit 0; the main board's DESIGN line reads PASS with 265 warnings. The log holds no pour_gap line for any design (grep -c pour_gap = 0), and the main board's MFG-6 figure line states the rule was applied: 0.09 mm, the narrowest gap a pour may leave. workmanship-acceptance.yaml holds no pour_gap entry (grep -c = 0), so no line is passed by an entry. Claims: the check at this commit reports no pour_gap line on the main board. Does not claim: that the seven places the first draft named were cleared by a layout change; the board was re-laid since, and the check's own report is the reading.
+links:
+  - target: SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C1
+    type: satisfies

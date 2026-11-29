@@ -1,0 +1,18 @@
+id: EV-SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C2-TEST
+type: evidence
+title: Pre-order check at 746ab543 passes the main board's 32 decoupling_via lines by accepted entries
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T09:01:27Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: The pre-order check (python3 hardware/tools/board_check.py --root . --kicad-cli kicad-cli) run at 746ab5435ce7ce83fb13ce4ced28febd8d34c36d on the committed designs; log not committed (kept at /private/tmp/claude-501/-Users-david-repos-coffee/212c888d-0972-418f-b38e-688fed783afe/scratchpad/evround/hw-verify.log), exit 0, RESULT PASS all 7 designs passed
+  artifact_version: 746ab5435ce7ce83fb13ce4ced28febd8d34c36d
+text: |
+  At 746ab5435ce7ce83fb13ce4ced28febd8d34c36d the pre-order check ended PASS for the main board (log not committed). The log holds 32 ACCEPTED workmanship_acceptance lines for decoupling_via on the main board, spread over 12 integrated circuits (U201 2, U301 3, U302 2, U401 2, U402 1, U520 3, U601 6, U620 2, U621 5, U630 3, U631 1, U791 2) and no decoupling_via line reported as WARNING or failure. workmanship-acceptance.yaml holds 12 decoupling_via entries (counts sum with the starved entries to 38 = 32 + 6); the check fails a stale entry (the record's own header), and the run passed, so none is stale. Entries are signed 'owner (signed on behalf, session 2026-11-14)'. Claims: every decoupling_via line the check reports is passed by an entry naming its integrated circuit. Does not claim: that the vias are absent; the main board's DECOUPLE-6 figure line states 39 paths of 13 circuits measured and the entries accept the measured geometry.
+links:
+  - target: SOL-MAIN-BOARD-POUR-GAP-DECOUPLING-VIA-THERMAL-RELIEF-AND-SILK-LINES-CLEARED.C2
+    type: satisfies
