@@ -751,6 +751,43 @@ class TheOrderRefusesAgedRecords(TheParts):
         write(self.catalogue, catalogue_text(COMMENTS + [("C0099", "unused part")], lifecycle_on={"C0099": days_ago(400)}))
         self.written()
 
+    def with_shunt(self, **more):
+        write(self.record, record_text([
+            ("U1", "C0001", {"fitted_by": "assembler"}), ("R1", "C0002", {"fitted_by": "assembler"}), ("C1", "C0003", {"fitted_by": "assembler"}),
+            ("J1", "C0004", {"fitted_by": "assembler"}), ("X1", "C0002", {"fitted_by": "assembler"}), ("M1", "none", {"fitted_by": "owner"}),
+            ("J1_JUMPER", "C0050", {"jumper_on": "J1", "fitted_by": "assembler"})]))
+        write(self.catalogue, catalogue_text(COMMENTS + [("C0050", "shorting jumper")], **more))
+
+    def test_a_lifecycle_reading_older_than_the_limit_on_a_declared_shunts_number_is_refused_naming_it(self):
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C2: Over a synthetic design, the parts list writer refuses an extract read longer ago than its own limit, a lifecycle reading older than the extract's limit on the entry of a catalogue number the lists carry, and a manufacturer limits record, given by the required --limits argument, read longer ago than its own limit, each in text and in JSON output naming the record, the date read, the age in days and the limit, and writes nothing; it refuses as well a missing --limits, an unreadable limits record, and an extract or limits record whose read_on or max_age_days is absent or not in its form. With each record inside its limit, and on the day of its limit, it writes the lists. The day judged is the day the command runs; the command takes no date. Out of scope: the records' other faults, which the pre-order check judges, and the order-date catalogue read itself.
+        for fmt in ("text", "json"):
+            with self.subTest(fmt=fmt):
+                self.with_shunt(lifecycle_on={"C0050": days_ago(31)})
+                status, lines, folder = self.list(self.clean(), fmt=fmt)
+                self.assertEqual(status, 1, lines)
+                self.assertFalse(os.path.exists(folder), "nothing is written")
+                found = "\n".join(lines)
+                for word in ("lifecycle reading of C0050", f"was read on {days_ago(31)}", "31 days", "past the 30 days the extract allows"):
+                    self.assertIn(word, found)
+        self.with_shunt(lifecycle_on={"C0050": days_ago(30)})
+        status, lines, folder = self.list(self.clean(), out="again")
+        self.assertEqual(status, 0, lines)
+
+    def test_tooling_figures_read_longer_ago_than_the_limits_record_allows_are_refused_naming_date_age_and_limit(self):
+        # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C2: Over a synthetic design, the parts list writer refuses an extract read longer ago than its own limit, a lifecycle reading older than the extract's limit on the entry of a catalogue number the lists carry, and a manufacturer limits record, given by the required --limits argument, read longer ago than its own limit, each in text and in JSON output naming the record, the date read, the age in days and the limit, and writes nothing; it refuses as well a missing --limits, an unreadable limits record, and an extract or limits record whose read_on or max_age_days is absent or not in its form. With each record inside its limit, and on the day of its limit, it writes the lists. The day judged is the day the command runs; the command takes no date. Out of scope: the records' other faults, which the pre-order check judges, and the order-date catalogue read itself.
+        body = "assembly_tooling_holes:\n  source: synthetic\n  read_on: {day}\n"
+        for fmt in ("text", "json"):
+            with self.subTest(fmt=fmt):
+                write(self.limits, limits_text(max_age_days=30) + body.format(day=days_ago(31)))
+                found = "\n".join(self.attempt(fmt, out="tooling-" + fmt))
+                for word in (self.limits, "tooling-hole figures", f"were read on {days_ago(31)}", "31 days", "past the 30 days the record allows"):
+                    self.assertIn(word, found)
+        write(self.limits, limits_text(max_age_days=30) + body.format(day=days_ago(30)))
+        self.written()
+        shutil.rmtree(os.path.join(self.work, "again"))
+        write(self.limits, limits_text(max_age_days=30) + body.format(day=days_ago(-5)))
+        self.written()
+
     def test_a_limits_record_read_longer_ago_than_its_own_limit_is_refused_naming_record_date_age_and_limit_and_one_at_the_limit_is_not(self):
         for fmt in ("text", "json"):
             with self.subTest(fmt=fmt):

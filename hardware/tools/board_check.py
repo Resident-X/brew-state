@@ -1387,7 +1387,7 @@ def hole_footprints(tree: list) -> List[str]:
     mark of a fixing by being the footprint's only pad; the net is the one the
     layout gives the pad, read as the copper measure reads it, so a net written
     twice or malformed raises Unreadable. A non-plated hole in any other
-    footprint is held by the hole rules. A tooling hole (is_tooling) is never a
+    footprint is held by the hole rules. A copperless tooling hole (is_copperless_tooling) is never a
     fixing: it is an empty hole that holds nothing and bridges nothing to a
     chassis, so the mounting-hole distance to Mains does not apply to it; the
     tooling-hole rules hold it.
@@ -1399,7 +1399,7 @@ def hole_footprints(tree: list) -> List[str]:
         if not pads or not all(drilled(pad) for pad in pads):
             continue
         name = str(footprint[1]).split(":")[-1] if len(footprint) > 1 else ""
-        if is_tooling(footprint):
+        if is_copperless_tooling(footprint):
             continue
         if (all(str(pad[2]) == "np_thru_hole" for pad in pads) or "exclude_from_bom" in (sexpr.child(footprint, "attr") or [])
                 or name.startswith("MountingHole")
@@ -8487,9 +8487,38 @@ def tooling_footprints(tree: list) -> List[list]:
     return [footprint for footprint in sexpr.children(tree, "footprint") if is_tooling(footprint)]
 
 
+def empty_hole_pad(pad: list) -> bool:
+    """Whether a pad is an empty hole: non-plated (np_thru_hole) with a round drill and a pad no larger than it, so no copper ring."""
+    if len(pad) < 4 or str(pad[2]) != "np_thru_hole":
+        return False
+    drill_node, size = sexpr.child(pad, "drill"), sexpr.child(pad, "size")
+    if drill_node is None or size is None or len(size) < 3:
+        return False
+    sizes = [item for item in drill_node[1:] if not isinstance(item, list)]
+    if len(sizes) != 1 or "oval" in map(str, sizes):
+        return False
+    try:
+        drill = float(sizes[0])
+        return all(abs(float(size[index]) - drill) <= TOOLING_TOLERANCE for index in (1, 2))
+    except (TypeError, ValueError):
+        return False
+
+
+def is_copperless_tooling(footprint: list) -> bool:
+    """Whether a footprint named as a tooling hole is one in fact: it has pads and every one is an empty hole (empty_hole_pad).
+
+    Only such a footprint is left out of the copper items, the fixings and KiCad's mounting-hole and creepage lines. A
+    footprint with Tooling in its name and a plated pad, or a pad with a copper ring, is an ordinary part there, so no
+    measure of Mains is blind to it; the tooling-hole form rule still fails it on a board that declares the economic service.
+    """
+    pads = sexpr.children(footprint, "pad")
+    return is_tooling(footprint) and bool(pads) and all(empty_hole_pad(pad) for pad in pads)
+
+
 def tooling_references(tree: list) -> List[str]:
-    """The references of the layout's tooling-hole footprints."""
-    return [reference for reference in (board_geometry.reference(footprint) for footprint in tooling_footprints(tree)) if reference]
+    """The references of the layout's copperless tooling-hole footprints: the one set every exclusion is drawn from."""
+    return [reference for reference in (board_geometry.reference(footprint) for footprint in tooling_footprints(tree)
+                                        if is_copperless_tooling(footprint)) if reference]
 
 
 def copperless_holes(tree: list) -> List[str]:
@@ -8502,9 +8531,9 @@ PAD_OWNER = re.compile(r"\bpad\b.* of (\S+?)(?: on \S+)?\s*(?:@.*)?$", re.IGNORE
 
 
 def without_tooling_lines(tree: list, entries: Sequence[dict]) -> List[dict]:
-    """KiCad's lines with those that name the pad of a tooling hole left out.
+    """KiCad's lines with those that name the pad of a copperless tooling hole (tooling_references) left out.
 
-    A tooling hole is no fixing and carries no copper, so a mounting-hole or
+    A copperless tooling hole is no fixing and carries no copper, so a mounting-hole or
     creepage test that takes its pad for an item is measuring an empty hole;
     the tooling-hole rules hold it.
     """

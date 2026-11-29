@@ -1,7 +1,7 @@
 id: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN.C1
 type: criterion
 title: A run fails, naming the pair, when the creepage report leaves out a net pair the check's own measure found short
-status: active
+status: deprecated
 version: 3
 measurement_type: binary
 verification: test
@@ -10,3 +10,5 @@ text: |
 links:
   - target: SOL-PRE-ORDER-CHECK-CREEPAGE-RESULT-IS-THE-SAME-ON-EVERY-RUN
     type: criterion-of
+attributes:
+  deprecation_reason: 'Superseded by C4: C1 did not state the 0.05 mm band within which a pair the report leaves out is judged as a measured line and is no omission'

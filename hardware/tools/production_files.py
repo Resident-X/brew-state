@@ -527,13 +527,19 @@ def age_problems(catalogue: str, limits: Optional[str], numbers: List[str], toda
                                 f"{(today - life_on).days} days before {today.isoformat()}, past the {limit} days the extract allows; "
                                 "read the part's lifecycle again and date it")
     try:
-        read_on, age, limit, _ = record_age(limits, "manufacturer limits record", today)
+        read_on, age, limit, limits_data = record_age(limits, "manufacturer limits record", today)
     except Refused as error:
         problems.append(str(error))
     else:
         if age > limit:
             problems.append(f"the manufacturer limits record {limits} was read on {read_on.isoformat()}, {age} days before {today.isoformat()}, "
                             f"past the {limit} days it allows itself; read the manufacturer's limits again and date the record")
+        tooling = limits_data.get("assembly_tooling_holes")
+        tooling_on = board_check.iso_date(tooling.get("read_on")) if isinstance(tooling, dict) else None
+        if tooling_on is not None and (today - tooling_on).days > limit:
+            problems.append(f"the tooling-hole figures in the manufacturer limits record {limits} were read on {tooling_on.isoformat()}, "
+                            f"{(today - tooling_on).days} days before {today.isoformat()}, past the {limit} days the record allows; "
+                            "read the assembler's tooling-hole specification again and date the figures")
     return problems
 
 
@@ -751,7 +757,8 @@ def parts_list(schematic: str, board: str, record: str, catalogue: str, out: str
             if number not in twice and not comments.get(number):
                 problems.append(f"the catalogue extract holds {'no comment' if number in comments else 'no entry'} for the catalogue number "
                                 f"{number}, which the parts list needs one comment for")
-        problems += age_problems(catalogue, limits, [drawn[ref]["LCSC"] for ref, mode in members.items() if mode != "none"], today)
+        problems += age_problems(catalogue, limits, [drawn[ref]["LCSC"] for ref, mode in members.items() if mode != "none"]
+                                 + [str(entries[ref].get("lcsc", "")).strip() for ref in shunts], today)
     except Refused as error:
         problems.append(str(error))
     if problems:

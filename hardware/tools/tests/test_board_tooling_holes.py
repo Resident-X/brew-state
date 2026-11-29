@@ -490,6 +490,29 @@ class AToolingHoleIsNoFixingAndTheMountingHoleDistanceToMainsDoesNotHoldIt(unitt
         plain = tree_of(tooling("H5", 3, 77, name="MountingHole_1.152mm"))
         self.assertEqual(board_check.without_tooling_lines(plain, [tooling_line]), [tooling_line])
 
+    def test_a_tooling_named_footprint_with_a_plated_pad_on_mains_or_a_ringed_hole_is_still_measured_on_a_board_that_declares_no_service(self):
+        # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C3: On a synthetic multilayer design, the pre-order check fails a tooling hole whose edge stands closer to a pad, track, via or pour fill of any net, on any copper layer, than the larger of the board setup's copper-to-hole clearance and the published solder-mask expansion, reporting a breach on an inner layer as a missing isolation ring; it passes a hole clear of copper on every layer by that figure. On a synthetic two-layer design the same figure is held on the two outer layers and no inner-layer judgement is made. Out of scope: holes that are not tooling holes, whose clearance other rules judge.
+        def named(reference, x, y, kind, size, net):
+            return (f'(footprint "Lib:Fixture_Tooling_1.152mm" (layer "F.Cu") (at {x} {y}) (property "Reference" "{reference}" (at 0 -3 0) (layer "F.SilkS")) '
+                    f'(pad "1" {kind} circle (at 0 0) (size {size} {size}) (drill 1.152) (layers "*.Cu" "*.Mask") (net "{net}")))')
+
+        stack = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+        for kind, size in (("thru_hole", "1.152"), ("thru_hole", "1.6")):
+            with self.subTest(kind=kind, size=size):
+                tree = tree_of(tooling("H5", 3, 77), named("H7", 50, 40, kind, size, "/MAINS_L"))
+                self.assertEqual(board_check.copperless_holes(tree), ["H5"])
+                self.assertEqual(board_check.tooling_references(tree), ["H5"])
+                items, _ = board_check.layer_items(tree, stack, board_check.copperless_holes(tree), {"/MAINS_L"})
+                self.assertEqual([i.name for i in items if " of H5" in i.name], [], "the conforming hole is still excluded")
+                self.assertTrue([i.name for i in items if " of H7" in i.name], "the plated pad stays a measured item")
+                kept = {"type": "creepage", "items": [{"description": "Track [/A] on F.Cu"}, {"description": "Pad 1 [/MAINS_L] of H7 on F.Cu"}]}
+                dropped = {"type": "creepage", "items": [{"description": "NPTH pad of H5 @ (3, 77) mm"}]}
+                self.assertEqual(board_check.without_tooling_lines(tree, [kept, dropped]), [kept])
+        plated = tree_of(named("H7", 50, 40, "thru_hole", "1.152", "/MAINS_L"))
+        self.assertEqual(board_check.hole_footprints(plated), [], "a plated pad on a net is a terminal, not a fixing")
+        ringed = tree_of(named("H7", 50, 40, "np_thru_hole", "1.6", ""))
+        self.assertEqual(board_check.hole_footprints(ringed), ["H7"], "a ringed non-plated hole is measured as a fixing")
+
     def test_a_tooling_holes_pad_is_no_copper_item_of_the_cross_layer_measure_and_another_footprints_pad_is_one(self):
         # SOL-BOARD-TOOLING-HOLES-OR-SIGNED-RELIANCE-ON-THE-ASSEMBLER.C3: On a synthetic multilayer design, the pre-order check fails a tooling hole whose edge stands closer to a pad, track, via or pour fill of any net, on any copper layer, than the larger of the board setup's copper-to-hole clearance and the published solder-mask expansion, reporting a breach on an inner layer as a missing isolation ring; it passes a hole clear of copper on every layer by that figure. On a synthetic two-layer design the same figure is held on the two outer layers and no inner-layer judgement is made. Out of scope: holes that are not tooling holes, whose clearance other rules judge.
         tree = tree_of(tooling("H5", 3, 77), tooling("H6", 97, 3, name="Spacer_1.152mm", kind="thru_hole", size="1.6", pads=2))
