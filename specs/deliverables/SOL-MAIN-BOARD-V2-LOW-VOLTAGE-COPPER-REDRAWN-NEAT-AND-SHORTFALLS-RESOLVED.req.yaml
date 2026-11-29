@@ -10,14 +10,13 @@ text: |
   Settled for the build:
   - Mains copper is not touched by the redraw. The mains copper was later revised by SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK, which carries its own proof of the re-laid mains side, so this leaf does not claim the mains copper identical to any earlier board.
   - Two criteria of this leaf were retired by the owner on 2026-11-29 as not required: the low-voltage copper, via, hook and badly-routed-net totals, and the requirement that each layout practice item the redraw left failing is put right or recorded as a signed relaxation. They were workmanship figures from an earlier layout state, and the pre-order check, the signed separation basis and the locked-copper compare cover the same ground. This leaf therefore promises no neatness figure, no form of the +3V3 rail and no resolution of each remaining shortfall.
+  - The layout practice judgement of the main board does not live here. The practice items judged from rendered views, with the verdict on each and the closing full round by a reviewer that did not draw the board, are carried by SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C7 and recorded in hardware/sunbeam-em7000/main-board/layout-review.md, and the finished board's pre-order check by SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK.C10. This leaf therefore does not target the layout practice criterion.
   - Out of scope: the mains-class copper, the schematic, the signal study of the routed board, and the evidence from the full pre-order run, which the evidence nodes carry.
 rationale: |
   The redrawn low-voltage copper must not endanger the mains side and the routed board must connect and pass the checks that read it. The first routing's neatness shortfalls, and the owner's retirement of the criteria that measured them, are stated in the leaf text; the checks that remain are those the pre-order check, the separation basis and the placement history already carry.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
-  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
-    type: targets
   - target: DEC-MAIN-BOARD-3V3-RAIL-IS-A-POUR-ON-IN2
     type: justified-by
   - target: DEC-MAIN-BOARD-ROUTING-RELAXATIONS-SIGNED-FOR-SLOW-NETS-AND-BRING-UP-AIDS
