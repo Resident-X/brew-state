@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  The layout review's blind proof loads five single-reviewer runs recorded for the twenty-two-seed list, then runs once on that list and finds every seed the recorded runs find, the WORK-11 seed included, by the kit's pooled criterion. The baselines are recorded through the proof's own command, on the mid-tier model, and not written by hand. Out of scope, the catalogue's items and any file of the proof design.
+  The layout review's blind proof loads five single-reviewer runs recorded for the twenty-two-seed list, then runs once on that list and finds every seed the recorded runs find, the WORK-11 seed included, by the kit's pooled criterion, so that a blind review still reports every seeded workmanship defect as SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 requires. The baselines are recorded through the proof's own command, on the mid-tier model, and not written by hand, and the test that pins the recorded baselines to the seed list passes on the new list. Out of scope, the catalogue's items and any file of the proof design.
 links:
   - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
     type: criterion-of

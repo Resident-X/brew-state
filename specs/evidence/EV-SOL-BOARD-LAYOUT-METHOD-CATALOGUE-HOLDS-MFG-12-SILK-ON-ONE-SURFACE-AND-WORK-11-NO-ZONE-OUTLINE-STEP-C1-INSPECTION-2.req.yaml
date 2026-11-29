@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C1-INSPECTION-2
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C1 (re-pinned)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T10:55:11Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md at commit 11073a2636bb4077adbb1a97b39c9a320eb8a83c, item MFG-12 (heading '#### MFG-12. A silk legend or reference stands wholly on bare laminate or wholly inside one copper feature', between MFG-11 and MFG-13)
+  artifact_version: 11073a2636bb4077adbb1a97b39c9a320eb8a83c
+text: |-
+  Re-pinned inspection at commit 11073a2636bb4077adbb1a97b39c9a320eb8a83c (replaces the earlier record at 83ad36ee, whose MFG-12 Source wording has since changed and whose leaf also held WORK-11). Against each clause of C1: 'holds the item MFG-12 in the manufacturing area': heading between MFG-11 and MFG-13. 'in the catalogue's item form': Applies when, Asks, Passes, Fails as the views show it, Judged on, Kind and Severity, Source, as MFG-8 and MFG-11 carry them. 'judgement kind, cosmetic severity': '**Kind:** judgement. **Severity:** cosmetic.' 'asking that each silk legend or reference stand wholly on bare laminate or wholly inside one copper feature': Asks and title. 'excepting by recorded reason a part-body outline a library footprint draws': Passes excepts such an outline per part by a recorded reason and names no part. 'Its Source names the heater wall board's layout review, round 7, finding 7.1': Source cites hardware/sunbeam-em7000/heater-wall-board/layout-review.md, round 7, finding 7.1. 'Out of scope, a measured rule and any board file': no check line added; the branch's diff against origin/main under docs and hardware is only the ten MFG-12 lines. Not covered: a blind reviewer applying the item; MFG-12 has no seed. Tests at this commit: test_layout_review_proof, test_review_seed, test_board_placement, test_review_caller_layout, test_board_rules, test_method_names_tracked_tools, test_review_folder, test_review_caller_schematic and the catalogue test class pass; task hw:verify passes all 7 designs.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C1
+    type: satisfies

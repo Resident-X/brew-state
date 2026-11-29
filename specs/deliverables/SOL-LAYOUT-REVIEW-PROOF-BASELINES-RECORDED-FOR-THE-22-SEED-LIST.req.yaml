@@ -5,10 +5,13 @@ title: The layout review's blind proof has single-reviewer baselines for the 22-
 status: active
 version: 1
 text: |
-  Why this exists. The layout review's blind proof compares a fanned-out review with single-reviewer runs recorded for the seed list it was run on, keyed by a hash of that list, and refuses any other list. The seeding script's list now holds a twenty-second seed, the one that covers WORK-11, so the recorded baselines, made for the twenty-one earlier seeds, no longer match and the proof cannot run until baselines are recorded for the new list. Until it runs, the sealed criterion that a blind review reports every seeded workmanship defect has its evidence for the earlier list only, and the new seed has not been shown to be found.
+  Why this exists. The layout review's blind proof compares a fanned-out review with single-reviewer runs recorded for the seed list it ran on, keyed by a hash of that list, and refuses any other list. A seed added to the seeding script's list changes the hash, so the five recorded runs no longer match, the proof cannot run, and a test that pins the recorded baselines to the list fails the board tooling's round tests. The first seed waiting on this is the WORK-11 seed, a twenty-second, carried with its catalogue item in SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP, which depends on this item.
+
+  What this restores: SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9 (the proof takes the five recorded single runs as baselines), SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 (every recorded key stays valid) and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 (a blind review reports every seeded workmanship defect), each of which would otherwise go silently false once the seed list grows. It also removes the coupling that makes a seed-list change fail the proof's own test.
 
   Settled for the build:
   - Five single-reviewer runs of the layout review are recorded for the twenty-two-seed list, on the mid-tier model, as the baselines the proof loads, with the layout proof gaining the path to record them that the other review proofs have, so no run is hand-written into the baselines file.
+  - The test that pins the recorded baselines to the seed list is changed to follow the list the baselines were recorded for, so a list change and its baselines move together.
   - The proof is then run once on the new list through its command and judged by the kit's pooled criterion; the evidence states what the run found for each seed, the WORK-11 seed included, and its cost.
   - Out of scope: the catalogue's items, the seeding script's other seeds, and any file of the proof design.
 rationale: |-
