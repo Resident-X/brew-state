@@ -492,5 +492,72 @@ class TheRoundFileMachinery(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(root, "out")))
 
 
+class TheStrayFiles(Case):
+    """A supplied folder holding a file that is not a kind it is meant to hold is refused, naming the file and its folder."""
+
+    def folders(self):
+        work = self.inputs["work"]
+        return {"views": self.inputs["views"], "placement-view": self.inputs["placement"], "layers": os.path.join(work, "layers"),
+                "footprints": os.path.join(work, "footprints"), "preview": self.inputs["preview"]}
+
+    def test_a_notes_file_a_session_file_or_an_odd_extension_in_any_of_the_five_folders_is_refused_naming_it(self):
+        # SOL-PRODUCTION-REVIEW-FOLDER-REFUSES-STRAY-FILES.C1: Over synthetic supplied folders, the production-files folder command refuses a folder holding a file that is not a kind that folder is meant to hold, reporting every such file with its folder, in text and in JSON with the same content, and writes no review folder. The folders and what each is meant to hold: views, images and index.txt, index.json, facts.txt and facts.json; placement-view, images and index.txt, index.json, measures.txt and measures.json; layers and footprints, images and index.txt and index.json; preview, the images the assembler's preview was saved as. An image is a file whose name ends .png, .jpg or .jpeg. Every file at any depth of a folder is checked, a hidden file such as .DS_Store included. A notes file, a session file, a hidden file or any other file outside those kinds is refused, the message naming the file and its folder. Folders holding only the permitted kinds are assembled as before. Out of scope: judging an image's content.
+        for name, folder in self.folders().items():
+            for stray in ("designer-notes.md", "session.jsonl", "preview.pdf", ".DS_Store", "index.csv"):
+                with self.subTest(folder=name, stray=stray):
+                    path = os.path.join(folder, stray)
+                    fx.write(path, "reasoning\n")
+                    self.addCleanup(lambda path=path: os.path.exists(path) and os.remove(path))
+                    text = self.refused(path, f"not a file the {name} folder is meant to hold")
+                    self.assertEqual(text.count(stray), 1, "one cause for the one file")
+                    os.remove(path)
+
+    def test_a_stray_file_at_depth_is_refused_and_several_are_reported_at_once_in_text_and_json_alike(self):
+        # SOL-PRODUCTION-REVIEW-FOLDER-REFUSES-STRAY-FILES.C1: Over synthetic supplied folders, the production-files folder command refuses a folder holding a file that is not a kind that folder is meant to hold, reporting every such file with its folder, in text and in JSON with the same content, and writes no review folder. The folders and what each is meant to hold: views, images and index.txt, index.json, facts.txt and facts.json; placement-view, images and index.txt, index.json, measures.txt and measures.json; layers and footprints, images and index.txt and index.json; preview, the images the assembler's preview was saved as. An image is a file whose name ends .png, .jpg or .jpeg. Every file at any depth of a folder is checked, a hidden file such as .DS_Store included. A notes file, a session file, a hidden file or any other file outside those kinds is refused, the message naming the file and its folder. Folders holding only the permitted kinds are assembled as before. Out of scope: judging an image's content.
+        folders = self.folders()
+        strays = [os.path.join(folders["views"], "deep", "er", "notes.txt"), os.path.join(folders["preview"], "session.json"),
+                  os.path.join(folders["layers"], "layer-extra.svg"), os.path.join(folders["placement-view"], "index.md"),
+                  os.path.join(folders["footprints"], ".hidden")]
+        for path in strays:
+            fx.write(path, "x\n")
+        text = self.refused(*strays)
+        status, as_json = self.go(extra=["--json"])
+        self.assertEqual(status, 1, as_json)
+        causes = json.loads(as_json)["refusals"]
+        for path in strays:
+            self.assertEqual(len([cause for cause in causes if path in cause]), 1, path)
+        self.assertEqual(len([line for line in text.splitlines() if "is not a file the" in line]), len(strays))
+        for cause in causes:
+            self.assertIn(cause, text, "text and JSON hold the same causes")
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_the_kinds_each_folder_is_meant_to_hold_are_assembled_as_before(self):
+        # SOL-PRODUCTION-REVIEW-FOLDER-REFUSES-STRAY-FILES.C1: Over synthetic supplied folders, the production-files folder command refuses a folder holding a file that is not a kind that folder is meant to hold, reporting every such file with its folder, in text and in JSON with the same content, and writes no review folder. The folders and what each is meant to hold: views, images and index.txt, index.json, facts.txt and facts.json; placement-view, images and index.txt, index.json, measures.txt and measures.json; layers and footprints, images and index.txt and index.json; preview, the images the assembler's preview was saved as. An image is a file whose name ends .png, .jpg or .jpeg. Every file at any depth of a folder is checked, a hidden file such as .DS_Store included. A notes file, a session file, a hidden file or any other file outside those kinds is refused, the message naming the file and its folder. Folders holding only the permitted kinds are assembled as before. Out of scope: judging an image's content.
+        folders = self.folders()
+        for name, kinds in (("views", ("index.txt", "index.json", "facts.txt", "facts.json", "extra.JPG", "more.jpeg")),
+                            ("placement-view", ("index.txt", "index.json", "measures.txt", "measures.json")),
+                            ("layers", ("index.txt", "index.json")), ("footprints", ("index.txt", "index.json"))):
+            for kind in kinds:
+                path = os.path.join(folders[name], kind)
+                if not os.path.exists(path):
+                    fx.write(path, "{}" if kind.endswith("json") else "x\n")
+        status, text = self.go()
+        self.assertEqual(status, 0, text)
+
+    def test_a_kind_one_folder_holds_is_a_stray_in_another(self):
+        # SOL-PRODUCTION-REVIEW-FOLDER-REFUSES-STRAY-FILES.C1: Over synthetic supplied folders, the production-files folder command refuses a folder holding a file that is not a kind that folder is meant to hold, reporting every such file with its folder, in text and in JSON with the same content, and writes no review folder. The folders and what each is meant to hold: views, images and index.txt, index.json, facts.txt and facts.json; placement-view, images and index.txt, index.json, measures.txt and measures.json; layers and footprints, images and index.txt and index.json; preview, the images the assembler's preview was saved as. An image is a file whose name ends .png, .jpg or .jpeg. Every file at any depth of a folder is checked, a hidden file such as .DS_Store included. A notes file, a session file, a hidden file or any other file outside those kinds is refused, the message naming the file and its folder. Folders holding only the permitted kinds are assembled as before. Out of scope: judging an image's content.
+        folders = self.folders()
+        for name, stray in (("layers", "facts.json"), ("footprints", "measures.txt"), ("preview", "index.txt"), ("views", "measures.json")):
+            with self.subTest(folder=name, stray=stray):
+                path = os.path.join(folders[name], stray)
+                existed = os.path.exists(path)
+                fx.write(path, "x\n") if not existed else None
+                if existed:
+                    continue
+                self.addCleanup(lambda path=path: os.path.exists(path) and os.remove(path))
+                self.refused(path, f"not a file the {name} folder is meant to hold")
+                os.remove(path)
+
+
 if __name__ == "__main__":
     unittest.main()
