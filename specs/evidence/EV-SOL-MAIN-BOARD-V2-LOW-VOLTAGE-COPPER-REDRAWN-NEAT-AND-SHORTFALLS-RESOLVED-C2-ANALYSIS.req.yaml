@@ -1,0 +1,17 @@
+id: EV-SOL-MAIN-BOARD-V2-LOW-VOLTAGE-COPPER-REDRAWN-NEAT-AND-SHORTFALLS-RESOLVED-C2-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-MAIN-BOARD-V2-LOW-VOLTAGE-COPPER-REDRAWN-NEAT-AND-SHORTFALLS-RESOLVED.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T07:30:00Z"
+artifact:
+  kind: external
+  reference: pre-order check log of hw:verify and the mains-side leaf's C3 analysis evidence; locked_copper.py mains-compare output (uncommitted, session scratchpad)
+  artifact_version: 61707a8c8fb03476066d341533334f1206761b7d
+text: |
+  Analysis resting on the evidence already recorded for the mains-side leaf, and on one comparison made in this session. (1) The pre-order check of the main board as committed passes with 0 VIOLATION lines and no mains-to-low-voltage clearance, creepage or layer-separation line and no accepted exception for such a pair; the readings, with the pins and the limits of that log, are in EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C3-ANALYSIS, which this evidence cites rather than repeats. The separation basis holds mains-to-low-voltage clearance at 3.0 mm (separation-basis.yaml lines 319 to 321), the 3 mm of the criterion. (2) The barrier strip clause rests on the same check's barrier rule, printed in the log as 'MAINS-5 barrier copper ... 0 mm2 of copper at most between the pad rows of a part that bridges the barrier' with the board passing; the log prints no line naming the logic supply module, so the strip of that module is covered by the rule and the pass, not by a reading of its own. (3) The criterion's earlier clause that the 417 Mains-class items of the baseline are identical is removed from the criterion because it does not hold: locked_copper.py mains-compare of the board as it stood at e9721cfb (2026-11-14) against the committed board, with --distance 3, printed 'RESULT | FAIL | 24 findings' (they include an added PUMP_C_MT2 track, changed zone outline of the NEUTRAL pour, and pad changes at U602, RV101, U701 and U711 after later corrections); the mains copper has been revised since, and its current state is held by the locked-copper record (EV-SOL-MAIN-BOARD-V2-MAINS-SIDE-RE-LAID-FOR-THE-NEW-PARTS-AND-THE-BOARD-FINISHED-TO-A-PASSING-CHECK-C8-TEST). What this does not claim: no distance was measured by a second tool, no least distance is stated, and the same-run compare output is in the session scratchpad and is not committed.
+links:
+  - target: SOL-MAIN-BOARD-V2-LOW-VOLTAGE-COPPER-REDRAWN-NEAT-AND-SHORTFALLS-RESOLVED.C2
+    type: satisfies
