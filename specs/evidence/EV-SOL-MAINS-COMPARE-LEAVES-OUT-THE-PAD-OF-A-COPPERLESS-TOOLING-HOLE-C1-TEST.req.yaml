@@ -1,0 +1,18 @@
+id: EV-SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE-C1-TEST
+type: evidence
+title: 'Mains compare: a copperless tooling hole''s pad is no copper item (C1)'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_mains_compare_command.py
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Test run by me on 2026-11-29 at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3: cd hardware/tools/tests && KICAD_CLI=<kicad-cli 10.0.7> python3 -m unittest test_mains_compare_command, 20 tests, OK, exit 0 (the module's other 19 tests unchanged and passing). The test test_a_copperless_tooling_hole_is_no_copper_and_is_never_near_but_other_pads_beside_mains_still_are builds a synthetic board whose low-voltage side holds, 3 mm beyond the end of a Mains-class track, a footprint JLC:JLCPCB_Tooling_Hole_1.152mm with one np_thru_hole pad, size 1.152 equal to its drill, no net (H2), and a second, JLC:Tooling_Hole, drill and size 2 (H3); with --distance 7 and in both text and JSON the command exits 0, prints no NEAR line, ends RESULT | PASS | all 4 Mains-class items identical, and in JSON reports mains_items_first and mains_items_second 4 and 4 (the hole adds no item). Mutation check, by me, the one test, one mutation at a time: with the exclusion in pad_items disabled (if False) the test fails in 2 subtests (the two holes show as NEAR); the real code passes. Not proven: holes whose footprint carries an oval drill or several pads (the recogniser, board_check.is_copperless_tooling, treats them as not copperless and its own tests cover that). Logs kept outside the repository.
+links:
+  - target: SOL-MAINS-COMPARE-LEAVES-OUT-THE-PAD-OF-A-COPPERLESS-TOOLING-HOLE.C1
+    type: satisfies

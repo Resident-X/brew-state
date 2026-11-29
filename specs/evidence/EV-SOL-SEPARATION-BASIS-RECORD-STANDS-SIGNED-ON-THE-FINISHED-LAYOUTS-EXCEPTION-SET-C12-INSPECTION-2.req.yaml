@@ -1,0 +1,18 @@
+id: EV-SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET-C12-INSPECTION-2
+type: evidence
+title: Separation basis signature state and entry counts stated alike across the folders, re-checked at the current commit (C12)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/separation-basis.yaml
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Re-do of the stated check of C12 (earlier node pinned to 56036cf3, left as it was) at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3, by me on 2026-11-29, over the same 95 tracked .md, .yaml and .csv files, excluding the two frozen review rounds, with the same method as the node for C7 of the header leaf written in this pass (the pattern scans re-run, each hit read, the diff since 56036cf3 read). Signature state: every statement of the basis's signature gives the signing by the owner on his written instruction entered by Claude on 2026-11-05, the re-signing of 2026-11-06, the acceptance in the working session of 2026-11-18 and the re-signing of 2026-11-28 with seven further pairs, with 2026-11-07 and 2026-11-14 as history superseded on every earlier entry by the acceptance of 2026-11-18; the derating policy as signed on 2026-11-05 (8 entries; the 2 entries D701 and D711 dated 2026-11-14 as the policy's own entry days). The statements that the basis is unsigned are as before: pre-order-check-result.md describes the run at commit 200c0ae6 before signing and says so, and controller-board-division.md line 192 says the shortfalls were 'unsigned until the owner accepts the record' in the same sentence that states the acceptance of 2026-11-18 and the re-signing of 2026-11-28. No other file says the basis or policy is a draft. Entries: the documents give 47 in all, 42 dated 2026-11-18 and 5 item-pair entries dated 2026-11-28 covering seven pairs, and ten in the derating policy; the record has accepted_on 2026-11-28 and 47 accepted_exceptions, 42 and 5 as counted by me with a script over the YAML; the commits since 56036cf3 added no statement of these and none of them disagrees. The pull request text does not exist yet and is not covered; the review-history check was not re-run here; a statement outside the patterns is not covered.
+links:
+  - target: SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C12
+    type: satisfies

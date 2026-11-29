@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C3-INSPECTION-2
+type: evidence
+title: 'Touch current: the board folder judges it against 0.25 mA, unverified, re-pinned (C3)'
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/open-items.md
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Re-pin of the earlier evidence (pinned to fc64b9bf), which is left as it was, because the delivered records changed after that pin in commit 803526ae (the owner's 2026-11-29 acceptances quoted in his words, a jurisdiction note on the 0.25 mA figure, the F101 and plated-hole notes). Read and run by me on 2026-11-29 at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3: test_main_board_touch_current_and_class_records, 5 tests, OK, run again now (my own log, outside the repository). Inspection of the main-board folder for '0.75 mA' at this commit: open-items.md (row M24, row 4.19), circuit-proof.md (F5) and schematic-review.md (rounds 4 to 7 and the amendment of 2026-11-29) are the files that name it, as before; the other 0.75 matches (layout-plan.md, fabrication-notes.md, derating-policy.yaml) are not touch current. Clause 1: row M24 now reads 'At most 0.25 mA ... unverified against the standard's text; read on 2026-11-29 from secondary sources only ...', the estimate 0.34 mA 'over this limit by 0.09 mA', and the open-items entry and row 4.19 judge against the adopted 0.25 mA and say it is unverified; circuit-proof.md F5 likewise. Clause 2: every remaining 0.75 mA in open-items.md and circuit-proof.md is marked as the earlier or Class I portable figure. In schematic-review.md rounds 4 and 5 still record, as the dated judgement of those rounds, the comparison against 0.75 mA (three lines), kept by the file's amendment of 2026-11-29 that says the rounds are not rewritten and that the governing limit is 0.25 mA, unverified; I judge those dated round records, with their amendment, not to apply 0.75 mA now, and a reader who requires the round text itself to hold no 0.75 mA would find those three lines. schematic-review.md is unchanged since the earlier node. What is not proven: the 0.25 mA figure against the standard's text; the touch current of the built machine (bring-up, future).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C3
+    type: satisfies

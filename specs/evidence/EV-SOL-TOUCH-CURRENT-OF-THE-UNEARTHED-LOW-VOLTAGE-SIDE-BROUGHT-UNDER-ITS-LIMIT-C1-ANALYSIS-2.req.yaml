@@ -1,0 +1,18 @@
+id: EV-SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT-C1-ANALYSIS-2
+type: evidence
+title: 'Touch current: the budget is itemised and reproduces 0.34 mA, re-pinned after the owner''s confirmation (C1)'
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-11-29T04:05:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/main-board/circuit-proof.md
+  artifact_version: 10137bb1e0531141b9ee6587ac9ba015ddd16da3
+text: |
+  Re-pin of the earlier evidence (pinned to fc64b9bf), which is left as it was, because the delivered records changed after that pin in commit 803526ae (the owner's 2026-11-29 acceptances quoted in his words, a jurisdiction note on the 0.25 mA figure, the F101 and plated-hole notes). Read and run by me on 2026-11-29 at commit 10137bb1e0531141b9ee6587ac9ba015ddd16da3: test_main_board_touch_current_and_class_records, 5 tests, OK, run again now (my own log, outside the repository). Analysis of hardware/sunbeam-em7000/main-board/circuit-proof.md F5 as it stands. Clauses unchanged since the earlier node and re-read: each contribution is listed with its figure, source and arithmetic (U301 IRM-20-5 under 0.25 mA at 277 Vac from the maker's sheet, which gives the leakage only; the mains-side filter parts, none returning current to the low-voltage side by the record's statement; ten barrier parts at an assumed 10 pF; no other path), and the total reads 0.339 mA, the 0.34 mA of the earlier estimate: 0.25 x 253/277 = 0.2283; x 1.2 = 0.2740; x 1.2 = 0.3288; plus 0.0095 = 0.339 mA, which I recomputed. What is not proven: the 0.339 mA is a pessimistic stack, not a datasheet figure: the two factors of 1.2 (60 Hz and ceramic rise) are assumed with no numeric source, and without them the record states 0.238 mA (0.236 at 253 V/50 Hz, 0.228 at 244 V and 0.215 at 230 V on the research of 2026-11-29: with only the ceramic 1.2, 0.256 to 0.282); the 10 pF per barrier part is assumed; the absence of any filter part returning current rests on the record's statement and was not re-derived from the schematic here; and no touch current of the built machine has been measured (the bring-up measurement, DEL-HW-BRING-UP.C20 and open-items.md M24, is future).
+links:
+  - target: SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C1
+    type: satisfies
