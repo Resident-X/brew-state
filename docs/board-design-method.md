@@ -1813,6 +1813,16 @@ The ground and return-path items, `GROUND-1` to `GROUND-4` and `EMI-1`, bind the
 - **Kind:** judgement. **Severity:** quality.
 - **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 1, finding 1.10.
 
+#### MFG-12. A silk legend or reference stands wholly on bare laminate or wholly inside one copper feature
+
+- **Applies when:** always.
+- **Asks:** Does every silkscreen legend and reference designator the board draws stand over a single surface, its whole extent on bare laminate or its whole extent inside the outline of one copper feature (a pad, a track, a zone's fill), with no letter straddling an edge of copper?
+- **Passes:** Each silk text, and each silk graphic the board draws itself, lies wholly outside every copper feature on its side, or wholly inside one copper feature with the copper's edge clear of it all round, so that no letter shows the step between mask-covered copper and bare laminate through the mask. A silk outline a library footprint draws for a part body is excepted per part, by a recorded reason, in the board's own items or in the review's closing of the finding, naming the part and why the library's outline stands as drawn; no part is excepted without one.
+- **Fails, as the views show it:** on `layer-F.SilkS` or `layer-B.SilkS` read with `layer-F.Cu` or `layer-B.Cu` of the same side, or on `3d-top` or `3d-bottom`, a text or a drawn mark whose box crosses the edge of a pad, a track or a zone's fill, so that it reads partly on laminate and partly on copper; or a text tangent to a copper edge with no clearance.
+- **Judged on:** `layer-F.SilkS`, `layer-B.SilkS`, `layer-F.Cu`, `layer-B.Cu`, `3d-top`, `3d-bottom`.
+- **Kind:** judgement. **Severity:** cosmetic.
+- **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 7, finding 7.1, which records legends and a reference printed across the edges of the copper under them. Not a measured rule, and the item adds no check line: a silk text's box against the copper's outline is a measurement a check could make, but the maker's capability page, https://jlcpcb.com/capabilities/pcb-capabilities, *Legend*, read 2026-11-29, gives only a minimum line width (0.15 mm), a minimum text height (40 mil, 1.0 mm), a character width to height ratio (1:6) and a pad-to-silkscreen distance (0.15 mm), and no silk-to-copper-edge figure for mask-covered copper, so a figure would have no source outside the check. A maker's published figure for silk over mask-covered copper would turn this item into a measured rule. The number 12 is the one finding 7.1's row cites for the item; no item has held it (the area's numbers run 11 then 13), so it is not a reuse.
+
 #### MFG-13. A board ordered with the assembler's economy assembly carries tooling holes to its published specification
 
 - **Applies when:** the board is ordered with the assembler's Economic assembly service, declared as `assembly.service: economic` in the board rules record.
@@ -1996,6 +2006,16 @@ Wherever a rule item asks whether a track meets a pad, the pre-order check judge
 - **Judged on:** the pre-order check's report, `design-rules.md`.
 - **Kind:** rule. **Severity:** quality.
 - **Source:** `hardware/proof/review-proof/layout-review.md`, round 1, findings 1.44 to 1.48, which record that board's tracks entering long pads from their sides and at a slant; and, for the figure of 2, Altium, *Altium Designer* documentation, *SMT Rule Types*, *SMD Entry* ("Pads can always be entered from either end (the shorter edge)"; "The longer edge of the pad is considered the side. Note that the side option is only applied if the Side length > 2x End length"; "if the pad is 2mm x 1mm then the side option is ignored (all sides are treated as ends)"), https://www.altium.com/documentation/altium-designer/pcb/design-rule-types/smt, read 2026-10-15, so a pad exactly twice as long as it is wide has only ends.
+
+#### WORK-11. A zone outline carries no step under 1 mm other than a chamfer at a corner or neck
+
+- **Applies when:** always.
+- **Asks:** Seen at the zoom a reviewer works at, does the outline of every copper zone run in straight edges, with no offset or step under 1 mm in an edge, apart from a single chamfer at a corner or at a neck?
+- **Passes:** Each edge of a zone's outline is one straight line from one corner or neck to the next, and where the zone's width changes it changes by one taper of 1 mm or more. One chamfer at about 45 degrees, judged by eye, at a corner of the outline or at a neck, of any length, passes, so the short chamfers that ease a zone into a narrow neck at a part's pad pass, as does a chamfer at a zone's corner. A chamfer that is not at a corner or a neck, an offset of a few tenths of a millimetre that moves an edge sideways and leaves two parallel stretches, or a run under 1 mm between two parallel stretches of one edge, does not.
+- **Fails, as the views show it:** on `layer-F.Cu` or `layer-B.Cu`, a zone edge that kinks sideways by less than 1 mm part-way along its length, so that the strip above and the body below have edges a few tenths of a millimetre apart; the same kink in any other zone outline.
+- **Judged on:** every `layer-<copper layer>`.
+- **Kind:** judgement. **Severity:** cosmetic.
+- **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 7, finding 7.2, which records a zone's edge stepping 0.3 mm inward by a 0.424 mm 45-degree run, the kind of offset `WORK-5` forbids in tracks. Not a measured rule, and the item adds no check line: `WORK-5`'s 1 mm is a track figure with no published source, and applied to zone outlines it would flag the short chamfers at necks that pass, so the figure for an outline has no source outside the check. A published guide on the edge steps of a copper pour, giving a figure, would turn this item into a measured rule.
 
 Out of scope for this section: applying the catalogue to a finished layout, which the [layout review](#layout-review) does, and producing the views it is judged on, which [Layout review views](#layout-review-views) describes.
 
