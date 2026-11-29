@@ -359,6 +359,32 @@ class TheReaderReadsACarriedNightAsThePassItCarried(unittest.TestCase):
         wrong_shape = self.reader.read(self.reader.gh(json.dumps(history), views={identifier("full"): '{"jobs": 3}'}))
         self.assertEqual(wrong_shape.stdout.splitlines()[0], "unknown")
 
+    def test_a_carried_pass_older_than_seven_days_or_on_another_commit_is_unknown_and_exactly_seven_days_is_green(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        views = {"full": FULL_PASS, "carry": CARRIED_NIGHT}
+        cases = (
+            ("exactly seven days", "2026-11-20T02:00:00Z", "aaa111", "green"),
+            ("one second over seven days", "2026-11-20T01:59:59Z", "aaa111", "unknown"),
+            ("another commit", "2026-11-26T02:00:00Z", "bbb222", "unknown"),
+        )
+        for name, pass_time, pass_sha, verdict in cases:
+            with self.subTest(case=name):
+                history = [night("full", pass_sha, pass_time), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+                outcome = self.read(history, views)
+                self.assertEqual(outcome.stdout.splitlines()[0], verdict)
+                self.assertEqual(outcome.returncode == 0, verdict == "green")
+        history = [night("full", "aaa111", "2026-11-20T01:59:59Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        self.assertIn("more than 7", self.read(history, views).stdout)
+        history = [night("full", "bbb222", "2026-11-26T02:00:00Z"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        self.assertIn("verified bbb222", self.read(history, views).stdout)
+
+    def test_a_time_with_no_zone_on_the_carried_pass_is_unknown(self):
+        # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
+        history = [night("full", "aaa111", "2026-11-26T02:00:00"), night("carry", "aaa111", "2026-11-27T02:00:00Z")]
+        outcome = self.read(history, {"full": FULL_PASS, "carry": CARRIED_NIGHT})
+        self.assertEqual(outcome.stdout.splitlines()[0], "unknown")
+        self.assertIn("no time zone", outcome.stdout)
+
     def test_a_red_night_is_not_resolved_through_its_jobs(self):
         # SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS.C3: The daily status reader reads a carried night as green with the carried pass's commit and says it was carried
         history = [night("full", "aaa111", "2026-11-26T02:00:00Z"), night("bad", "aaa111", "2026-11-27T02:00:00Z", "failure")]

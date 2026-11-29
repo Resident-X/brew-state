@@ -119,8 +119,9 @@ def carried(result: dict, runs: list[dict], gh: str, timeout: float) -> dict:
     if nightly_carry.kind_of(nightly_carry.read_jobs(gh, night, timeout)) != "carried":
         return result
     older = sorted((run for run in runs if run.get("status") == "completed" and run.get("conclusion") == "success"
-                    and run.get("databaseId") != night and run["createdAt"] < result["created"]),
-                   key=lambda run: run["createdAt"], reverse=True)
+                    and run.get("databaseId") != night
+                    and nightly_carry.parse_time(run["createdAt"]) < nightly_carry.parse_time(result["created"])),
+                   key=lambda run: nightly_carry.parse_time(run["createdAt"]), reverse=True)
     for run in older[:nightly_carry.MAX_LOOKUPS]:
         identifier = run.get("databaseId")
         if isinstance(identifier, bool) or not isinstance(identifier, int):
@@ -129,6 +130,15 @@ def carried(result: dict, runs: list[dict], gh: str, timeout: float) -> dict:
             commit, url = run.get("headSha"), run.get("url")
             if not isinstance(commit, str) or not isinstance(url, str) or not commit or not url:
                 raise Unreadable("the full pass a night carried carries no commit or link")
+            if commit != result["commit"]:
+                raise Unreadable(
+                    f"the night {result['url']} verified {result['commit']} but the full pass it carried, "
+                    f"{url}, verified {commit}")
+            age = nightly_carry.parse_time(result["created"]) - nightly_carry.parse_time(run["createdAt"])
+            if age > nightly_carry.MAX_AGE:
+                raise Unreadable(
+                    f"the night {result['url']} carried the full pass {url}, which began {age.days} days "
+                    f"before it, more than {nightly_carry.MAX_AGE.days}")
             return {"verdict": "green", "conclusion": "success", "commit": commit, "url": url,
                     "carried": True, "carried_by": result["url"]}
     raise Unreadable(
