@@ -52,14 +52,33 @@ class TouchCurrentBudget(unittest.TestCase):
             with self.subTest(figure=figure):
                 self.assertIn(figure, section)
         self.assertIn("IRM-20-SPEC 2025-11-21", section)
+        for voltage, module_ma, barrier_ma, total in ((253, "0.2283", "0.0080", "0.236"), (244, "0.2202", "0.0077", "0.228"), (230, "0.2076", "0.0072", "0.215")):
+            module_value = 0.25 * voltage / 277
+            barrier_value = 10 * 2 * math.pi * 50 * 10e-12 * voltage * 1000
+            self.assertAlmostEqual(module_value, float(module_ma), places=4)
+            self.assertAlmostEqual(barrier_value, float(barrier_ma), delta=0.0001)
+            self.assertAlmostEqual(module_value + barrier_value, float(total), places=3)
+            self.assertLess(module_value + barrier_value, 0.25)
+            for figure in (module_ma + " mA", barrier_ma + " mA", "**" + total + " mA**"):
+                with self.subTest(voltage=voltage, figure=figure):
+                    self.assertIn(figure, section)
+        self.assertIn("| Sourced: U301 IRM-20-5", section)
+        self.assertIn("| **Sourced total**", section)
+        self.assertIn("pessimistic worst case", section)
 
     def test_the_total_over_the_limit_is_returned_to_the_owner_with_his_decision_and_the_bring_up_check(self):
         # SOL-TOUCH-CURRENT-OF-THE-UNEARTHED-LOW-VOLTAGE-SIDE-BROUGHT-UNDER-ITS-LIMIT.C2: The budget table recomputed with the chosen fix (a lower-leakage module, less Y capacitance, a different filter or another change it names, with the ground for choosing it) totals no more than 0.25 mA using each part's datasheet maximum at the top of the declared supply span; where no fix does, the item states that and names the limit as the owner's to decide. Out of scope is the verification of the 0.25 mA figure against the standard.
         section = touch_section()
         flat = section.replace("\n", " ")
         self.assertIn("0.09 mA over", section)
-        self.assertIn("No fix that brings the total to 0.25 mA or less is chosen", section)
-        self.assertIn("owner's decision of 2026-11-29", section)
+        self.assertIn("each is under it, by 0.014 mA at 253 V", flat)
+        self.assertIn("No fix is chosen and none is needed on the sourced estimate", section)
+        self.assertIn("owner's decisions of 2026-11-29", section)
+        self.assertIn("I'm not sure about item 2 but yes restate my acceptance based on this new understanding of how our analysis is concluded under the 0.25mA", section)
+        self.assertIn("I agreed to your list, approve and we just try and confirm exact status on power up.", section)
+        self.assertIn("a noted option, not decided, not checked against the isolation design", flat)
+        self.assertIn("0.35 mA the North American UL/CSA figure", flat)
+        self.assertIn("whether the maker's 0.25 mA is a maximum, a typical figure or includes tolerance", flat)
         self.assertIn("a reading above 0.25 mA returns to the owner", flat)
         self.assertIn("a measurement of touch current at bring-up", section)
         self.assertNotIn("open owner decision", section)
@@ -72,6 +91,8 @@ class TouchCurrentBudget(unittest.TestCase):
         self.assertIn("At most 0.25 mA", touch)
         self.assertIn("**unverified**", touch)
         self.assertIn("0.34 mA", touch)
+        self.assertIn("0.236 mA at 253 V", touch)
+        self.assertIn("I'm not sure about item 2 but yes restate my acceptance", touch)
         self.assertIn("`DEL-HW-BRING-UP.C20`", touch)
         self.assertIn("2026-11-29", touch)
         self.assertNotIn("before the boards are ordered", touch)
@@ -80,7 +101,7 @@ class TouchCurrentBudget(unittest.TestCase):
         self.assertIn("0.25 mA", superseded)
         self.assertIn("2026-11-29", superseded)
         self.assertNotIn("Open after the fix rounds", items)
-        self.assertRegex(items, r"Touch current of the unearthed low-voltage side, 0\.34 mA estimated against the adopted 0\.25 mA")
+        self.assertRegex(items, r"Touch current of the unearthed low-voltage side, 0\.236 mA sourced estimate at 253 V \(50 Hz\) against the adopted 0\.25 mA; 0\.34 mA pessimistic worst case")
         review = text(os.path.join(BOARD, "schematic-review.md"))
         amendment = review[review.index("## Amendment of 2026-11-29"):]
         self.assertIn("0.25 mA", amendment)
