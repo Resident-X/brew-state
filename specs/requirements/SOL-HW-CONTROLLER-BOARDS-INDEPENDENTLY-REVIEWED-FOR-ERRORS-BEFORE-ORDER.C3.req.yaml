@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C3
+type: criterion
+title: The review covers every schematic position of the finished board whoever fits it
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Review every schematic position, whether the assembler fits it, the owner hand-fits it, it is through-hole or it is a shorting jumper, and record a judgement for each position left unfitted that it is safe to leave empty. Out of scope is judging whether a position should exist at all.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

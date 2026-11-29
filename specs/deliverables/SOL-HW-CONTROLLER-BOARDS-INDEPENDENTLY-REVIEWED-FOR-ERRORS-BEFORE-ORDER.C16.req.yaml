@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C16
+type: criterion
+title: Every non-blocking confirmed finding has its graph node before the leaf closes
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Each confirmed bodge, bring-up check or note-class finding that needs follow-up has its node in the graph before the leaf closes: a defect becomes a maintenance item tracing to the criterion it restores, and a bring-up-only item becomes a criterion of the bring-up work. Notes stay in the review record and are out of scope.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

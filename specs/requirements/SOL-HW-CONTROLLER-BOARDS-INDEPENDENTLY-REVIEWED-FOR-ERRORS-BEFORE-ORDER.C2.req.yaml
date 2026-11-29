@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C2
+type: criterion
+title: The order is uploaded from files generated from the reviewed commit
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The files uploaded to the manufacturer are generated from the same commit the review pinned. A design change made after the pinned commit is re-reviewed before the order, and the re-review covers everything that touches the changed nets and parts, on both boards where the board-to-board interface is involved. Out of scope is the order's placement and payment, which the ordering leaf owns; a later change to the production-files generator is checked by SOL-HW-CONTROLLER-BOARDS-ORDERED.C1's preview comparison before payment.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of

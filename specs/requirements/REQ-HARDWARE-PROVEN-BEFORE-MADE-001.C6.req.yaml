@@ -1,0 +1,12 @@
+id: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6
+type: criterion
+title: A confirmed design error that would force a new board or could be unsafe blocks the order
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Such an error is fixed, and the changed area reviewed again, before the design is ordered; it is not weighed against the cost of delay or judged unimportant. A new board is forced by an error that cannot be corrected on the delivered board by hand work its owner can do. An error that could cause shock, fire or an unsafe machine state blocks whatever its fix costs. An error that only bring-up can settle, and one with no consequence for the board, is recorded and does not block.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001
+    type: criterion-of

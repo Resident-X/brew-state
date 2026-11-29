@@ -1,0 +1,12 @@
+id: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C4
+type: criterion
+title: A hardware design is reviewed for errors by reviewers independent of its designer before it is ordered
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The review is aimed at finding errors, not at confirming the design: reviewers are told the design contains errors and that what they produce is the defects they find, and they work from the maker's published data and the design's own sources rather than from the design's account of itself. They share no working context with those who designed it. It covers the finished hardware, every position on it whoever fits it, not only what an assembler places. This is a judgement layer beside the verification that passes without judgement, and does not replace it.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001
+    type: criterion-of

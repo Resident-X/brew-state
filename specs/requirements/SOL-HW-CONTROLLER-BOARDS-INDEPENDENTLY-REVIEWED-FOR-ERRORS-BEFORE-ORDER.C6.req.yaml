@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C6
+type: criterion
+title: The power distribution and mains-safety arrangements are re-checked independently
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Re-check each rail's source, load and protection, and every mains path's protective, isolating and clearance arrangements, against the datasheets and the brief, independently of the block-level pass. Out of scope is re-deriving the signed separation basis itself.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
+    type: criterion-of
