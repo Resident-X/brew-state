@@ -28,6 +28,6 @@ links:
   - target: DEC-BOARD-PRE-ORDER-RULE-READINGS
     type: justified-by
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 independent brief reviewer
-  fingerprint: 3b404ab35dd6b936b65f2da1c0c836567fb0cbac0f299d728f036d1df2578bbe
+  confirmer: independent reviewer executor (claude-sonnet-5-5)
+  fingerprint: ddd650be28814b5689cf96e4ae7c776461beca7e155ee71a4d304cdcc3cc49b3
   gating_profile: ""
