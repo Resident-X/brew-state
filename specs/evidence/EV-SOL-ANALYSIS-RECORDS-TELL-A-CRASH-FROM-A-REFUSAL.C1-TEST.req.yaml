@@ -1,0 +1,13 @@
+id: EV-SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C1-TEST
+type: evidence
+title: 'Test: a draw that fails without a named refusal stops each analysis, a named refusal is recorded'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29"
+text: |-
+  At commit 9c3228c5, firmware/emulation/tests/test_analysis_refusals.py drives the stability, dominance and protection-margin analyses with a crash (rc -11), a missing executable, the unnamed bring-up line, a refusal line from a killed run and one from a run that exited zero: each stops the analysis with a message naming the corner and what the run did, and a corner refused by name is recorded with its reason while the run carries on. Results: test_analysis_refusals 10 OK, test_parameter_stability 44 OK, test_parameter_sweep 41 OK, test_protection_margin 34 OK, test_casting_peak 58 OK, test_cross_tier 24 OK, and one task fw:emulate run of 310 tests OK (1 skipped) in 1245 s. The shared definition also accepts the host parameter loader's refusal line, which the joint-corner stability test needs; the plant loader's initialisation line is excluded. Not run: the host tier (no host test reads firmware/emulation/tools), the mutation sweep, and check:round (tailored gates authorised).
+links:
+  - target: SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C1
+    type: satisfies

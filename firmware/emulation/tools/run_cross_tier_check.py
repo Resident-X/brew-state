@@ -160,28 +160,70 @@ class CrossTierError(RuntimeError):
     """The draw did not get far enough on one side to have anything to compare."""
 
 
-#: The line a host run writes when a law refuses the description it was handed,
-#: as host_report_refusal states it: the parameter refused, or that no single
-#: parameter is at fault.
-REFUSAL_STATEMENT = re.compile(
-    r"^.*: (?:parameter \S+ is refused \(fault \d+\)|the declared corners cannot all be run "
-    r"together.*)$", re.MULTILINE)
+#: The line a host run writes when it refuses the description it was handed
+#: and names why, in either of the two places it can: its control path could not
+#: be brought up (host_report_refusal states it: the run that stopped, what could
+#: not be done, then the parameter refused or that no single parameter is at
+#: fault), or its parameter loader refused a value in the description file. The
+#: one place a refusal is told from any other way a draw fails; every analysis
+#: reads it from here.
+CONTROL_PATH_REFUSAL = re.compile(
+    r"^(?:[^:\n]+: the (?:steam )?control path could not be brought up: (?P<reason>"
+    r"parameter \S+ is refused \(fault \d+\)"
+    r"|the declared corners cannot all be run together, and no single parameter is at fault "
+    r"\(fault \d+\))"
+    r"|host exercise: (?P<loader>parameter description \S+ refused: \S+ \(fault \d+, line \d+\)))$",
+    re.MULTILINE)
 
 
-def refusal_reason(stderr):
-    """The refusal a host run stated, or None where it stated none.
+def refusal_statement(line):
+    """The reason a refusal line gives: the parameter refused, or that none is at
+    fault."""
+    found = CONTROL_PATH_REFUSAL.search(line)
+    return found.group("reason") or found.group("loader")
 
-    A run that stops without one crashed or failed some other way.
+
+def control_path_refusal(completed):
+    """The bring-up refusal line a finished host run stated, or None.
+
+    A refusal needs the run to have exited with a positive status and to have
+    stated the line: a run killed by a signal, one that exited cleanly, and one
+    that printed the bring-up line with no reason all failed some other way.
     """
-    found = REFUSAL_STATEMENT.search(stderr)
+    if completed.returncode <= 0:
+        return None
+    found = CONTROL_PATH_REFUSAL.search(completed.stderr)
     return found.group(0).strip() if found else None
+
+
+class ControlPathRefused(CrossTierError):
+    """The control path declined to come up against a description, and said why.
+
+    `reason` is the part that names the parameter (or says none is at fault)
+    and `line` the whole statement the run made. Anything else that stops a
+    draw is not this: a crash and a missing executable name no reason.
+    """
+
+    def __init__(self, message, reason, line=None):
+        super().__init__(message)
+        self.reason = reason
+        self.line = line if line is not None else reason
+
+
+def refusal_of(completed, message):
+    """The error to raise for a run that wrote no finished record: a
+    ControlPathRefused when the run stated a refusal, and None otherwise."""
+    line = control_path_refusal(completed)
+    if line is None:
+        return None
+    return ControlPathRefused(message, refusal_statement(line), line)
 
 
 def not_finished(what, completed):
     """The message for a host run that wrote no finished record. It leads with
     the refusal the run stated, when it stated one, so that the first line says
     why, and carries the run's output after it either way."""
-    reason = refusal_reason(completed.stderr)
+    reason = control_path_refusal(completed)
     heading = ("%s was refused: %s\nIts output follows:" % (what, reason) if reason
                else "%s did not finish. Its output follows:" % what)
     return "%s\n%s\n%s" % (heading, completed.stdout[-8000:], completed.stderr[-4000:])
@@ -400,7 +442,8 @@ def host_draw(executable, description, limits, target_c, course, scale, name="dr
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr
     if not findings["completed"]:
-        raise CrossTierError(not_finished("the host draw", completed))
+        message = not_finished("the host draw", completed)
+        raise refusal_of(completed, message) or CrossTierError(message)
     return findings
 
 
