@@ -27,3 +27,7 @@ links:
     type: justified-by
   - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-FROM-THE-HEATER-WALL-BOARD-CLOSE-IN-THE-METHOD-AND-THE-CHECK
     type: depends-on
+brief_confirmation:
+  confirmer: david-review-executor (claude-sonnet-5-5)
+  fingerprint: 2bf2ee333e5ac3911cb5a338c7a480698e52379b5498cbeb17170472bfd33596
+  gating_profile: ""

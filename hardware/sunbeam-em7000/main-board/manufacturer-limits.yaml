@@ -74,7 +74,7 @@ processes:
           condition: "Any board"
       min_via_annular_width:
         mm: 0.15
-        recommended_mm: 0.2
+        recommended_mm: 0.2  # the maker's recommended figure: docs/board-manufacturer-jlcpcb.md line 91, PTH annular ring, multilayer boards 1 oz, read 2026-11-05
         citation:
           section: "Drills, vias and annular rings"
           limit: "PTH annular ring"
@@ -87,7 +87,7 @@ processes:
           condition: "2-layer and multilayer boards"
       min_hole_clearance:
         mm: 0.28
-        recommended_mm: 0.35
+        recommended_mm: 0.35  # the maker's recommended figure: docs/board-manufacturer-jlcpcb.md line 102, plated hole to track, read 2026-11-05
         citation:
           section: "Hole-to-hole and clearances to holes and edges"
           limit: "Plated hole to track"
@@ -132,7 +132,7 @@ processes:
           condition: "Any board"
       min_via_annular_width:
         mm: 0.15
-        recommended_mm: 0.2
+        recommended_mm: 0.2  # the maker's recommended figure: docs/board-manufacturer-jlcpcb.md line 91, PTH annular ring, multilayer boards 1 oz, read 2026-11-05
         citation:
           section: "Drills, vias and annular rings"
           limit: "PTH annular ring"
@@ -145,7 +145,7 @@ processes:
           condition: "2-layer and multilayer boards"
       min_hole_clearance:
         mm: 0.28
-        recommended_mm: 0.35
+        recommended_mm: 0.35  # the maker's recommended figure: docs/board-manufacturer-jlcpcb.md line 102, plated hole to track, read 2026-11-05
         citation:
           section: "Hole-to-hole and clearances to holes and edges"
           limit: "Plated hole to track"

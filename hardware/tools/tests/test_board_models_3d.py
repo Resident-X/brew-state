@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -16,6 +18,7 @@ from unittest import mock
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
+import board_check  # noqa: E402
 import board_models_3d as bm  # noqa: E402
 import fetch_3d_models as fm  # noqa: E402
 import render_board_3d as rb  # noqa: E402
@@ -53,6 +56,7 @@ BOARD = '''(kicad_pcb
 
 class BoardReading(unittest.TestCase):
     def test_reads_lcsc_reference_pads_and_existing_model(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         fps = bm.read_footprints(BOARD)
         self.assertEqual([f.reference for f in fps], ["U1", "R1", "TP1"])
         self.assertEqual([f.lcsc for f in fps], ["C12345", "", ""])
@@ -73,6 +77,7 @@ class BoardReading(unittest.TestCase):
         self.assertEqual(out[fps[1].start:fps[1].end], BOARD[bm.read_footprints(BOARD)[1].start:bm.read_footprints(BOARD)[1].end])
 
     def test_manifest_blocks_skip_stock_and_bodiless_footprints(self):
+        # SOL-BOARD-REVIEW-RENDER-VIEWS.C1: The views are for whoever reviews the layout: a person or an agent session working for the Builder (PER-BUILDER-001) at a bench with freely available software, or an Adopter (PER-ADOPTER-001) running the command on their own board with only what is written, so the images and their index must carry every fact the review needs without the author's context. Build the command among the repository's existing hardware tasks, locating KiCad and the rasteriser and reporting a missing or too-old tool the same way the pre-order check does, each overridable by a path variable as KiCad is, and name it, with the views it produces and the tools it needs with their minimum versions and where to get them, in the method and the hardware readme. The rasteriser is resvg, chosen because it ships as one prebuilt program for each common operating system; the captions also need a monospaced font, which the readme names with where to get it. The command takes the board's layout file, its own project file, each critical class by name, and an output folder; it refuses a board KiCad's lock file shows open in an editor, since the views are drawn from the saved file, and an output folder inside any design's folder or one that already holds files, and resolves class membership by asking KiCad, with the same refusals as the locked-copper check's commands (rules confirmation, copper lock and copper record): an undefined or empty class, or a class list leaving out Mains on a board declaring mains. From those files it writes, as PNG images: an image of each copper, mask, paste, silkscreen and edge layer the board carries, and of every other layer that holds any item, so a keep-out or assembly note drawn on a user layer reaches the review; an assembly view of each side, showing that side's fabrication, silkscreen and courtyard layers over the board edge; for each net in a critical class, that net's copper drawn over a faint image of the whole board, the net's copper taken from a filtered copy of the board holding only that net's tracks, arcs, vias, zones and pads, made from a temporary copy of the whole board whose zones KiCad has refilled and saved first, so a pour is drawn as the whole board's copper leaves it and never refilled into space the filter emptied; a map drawing each critical class in its own colour; a crop around each integrated circuit and the parts on its supply nets; and top, bottom and angled three-dimensional views. An integrated circuit is a footprint whose reference begins with U; its supply nets are the nets on its pads whose pin type is power input or power output; the parts on them are the two-pad parts with both pads on those nets, the decoupling pattern of one rail and one return, each attributed to the one integrated circuit sharing those nets whose nearest pad is closest to the part, so a crop holds a circuit's own decoupling and never another circuit's on a shared rail. An integrated circuit with no pad typed as a power pin still gets its crop, and the index marks that crop as having no supply nets declared; one to which no part is attributed is marked as having no decoupling parts; so a missing decoupling set is never shown as an empty one or as another circuit's. Every image is on a dark background, and every output file has its own name, compared without regard to letter case and including any tile suffix, so no view overwrites another. Nothing the board holds is dropped from a view without a word: each whole-board view is framed on everything its layers hold, the outline and anything beyond it alike; a rule area, which KiCad does not plot, is drawn and named on every two-dimensional view of a layer it is on; a font KiCad substitutes, a fabrication or courtyard layer the board does not carry, and a part drawn in three dimensions without its model are each named in the captions where they bear, in the index and in the command's report. The resolution, tiling and coordinate rules that follow apply to the two-dimensional views; the three-dimensional views are each rendered as one image within the size limit, and their caption states the view direction and the image size instead of a scale and coordinates. The resolution in pixels per millimetre is the stated number of pixels divided by the smaller of the board's own minimum track width and minimum clearance, read from the board's design rules; the method states the formula and that number, three pixels, so that the smallest track and the smallest gap each span at least three pixels; a board whose rules state no minimum track width or no minimum clearance, or state zero or less, fails the command naming the missing figure. Every whole-board view and every crop larger than the size limit is tiled, and every image is kept within the size limit: a long edge of no more than 1568 pixels and no more than 1568 visual patches of 28 by 28 pixels, the standard tier of the vendor's published limits, below which no reviewing model downsamples it; the method states the limit, its source and the date it was read. Each image carries a caption drawn into it stating its layers, its net or class, its scale in pixels per millimetre and the board coordinates in millimetres it covers, and the command writes an index of every image with the same caption fields, and a table of per-net facts: track width range, via count, zones and class; the index and the table are each written as text and as JSON. The board must carry both outer copper layers, both masks, both pastes, both silkscreens and an edge layer holding the outline; a board missing one fails the command with a message naming the layer. Tests on a throwaway proof design built by the tests outside the repository, with an integrated circuit, decoupling parts, two critical classes and a zone whose fill depends on another net's copper, check that every view is written, the three-dimensional views among them within the size limit; that a net's overlay holds that net's copper and no other, its zone drawn with the fill the whole board gives it; that each crop contains its circuit and its decoupling parts and not those of another circuit on the same rail, a circuit with no attributed part is marked, and a circuit with no power-typed pad is marked in the index; that each crop and tile meets the derived resolution and, reduced by the vendor's published rule to the largest size a reviewing model reads without downsampling, is unchanged and so still spans the smallest track width and clearance over at least three pixels; that the index and fact table hold the right facts in both forms; that items beyond the outline, rotated and mirrored items, rule areas, substituted fonts, absent fabrication or courtyard layers, parts without a model and net names differing only in case are each framed, drawn or named as stated; and that an unknown, empty or doubled class, a class list leaving out Mains on a board declaring mains, a missing layer, a board stating no minimum or a zero or non-finite minimum, a board open in an editor, an output folder inside a design's folder or already holding files, a missing or too-old tool and an unreadable board each fail the command with a message naming it. Out of scope: judging the images.
         manifest = {"lib:Part_A|C12345": {"source": "fallback", "file": "fallback/a.step",
                                           "offset": [0, 0, 0], "rotate": [0, 0, 0]},
                     "lib:TestPoint_Pad|": {"source": "none"}}
@@ -93,6 +98,7 @@ class VendorModel(unittest.TestCase):
         self.assertIsNone(fm.extract_model_ref({}))
 
     def test_alignment_finds_the_turn_and_offset_that_put_pins_on_pads(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         pads = [bm.Pad("1", "thru_hole", 0.0, 0.0, 2, 2, 0), bm.Pad("2", "thru_hole", 0.0, 7.6, 2, 2, 0)]
         # model pins stand along x at 100 and 107.6 (model frame, y up), reaching below the board
         verts = []
@@ -172,6 +178,7 @@ class FallbackModels(unittest.TestCase):
             return open(path).read()
 
     def test_every_part_is_a_coloured_vrml_with_muted_low_gloss_materials(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         for name in ff.PARTS:
             text = self.wrl(name)
             self.assertTrue(text.startswith("#VRML V2.0 utf8"), name)
@@ -228,6 +235,7 @@ class FallbackModels(unittest.TestCase):
 
 class FetchRobustness(unittest.TestCase):
     def test_a_transient_failure_is_retried_and_a_404_is_not(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         calls = []
 
         class Answer:
@@ -324,6 +332,7 @@ class ClosePictures(unittest.TestCase):
 
 class UsableModels(unittest.TestCase):
     def test_a_model_line_naming_a_missing_file_is_no_model(self):
+        # SOL-BOARD-REVIEW-RENDER-VIEWS.C1: The views are for whoever reviews the layout: a person or an agent session working for the Builder (PER-BUILDER-001) at a bench with freely available software, or an Adopter (PER-ADOPTER-001) running the command on their own board with only what is written, so the images and their index must carry every fact the review needs without the author's context. Build the command among the repository's existing hardware tasks, locating KiCad and the rasteriser and reporting a missing or too-old tool the same way the pre-order check does, each overridable by a path variable as KiCad is, and name it, with the views it produces and the tools it needs with their minimum versions and where to get them, in the method and the hardware readme. The rasteriser is resvg, chosen because it ships as one prebuilt program for each common operating system; the captions also need a monospaced font, which the readme names with where to get it. The command takes the board's layout file, its own project file, each critical class by name, and an output folder; it refuses a board KiCad's lock file shows open in an editor, since the views are drawn from the saved file, and an output folder inside any design's folder or one that already holds files, and resolves class membership by asking KiCad, with the same refusals as the locked-copper check's commands (rules confirmation, copper lock and copper record): an undefined or empty class, or a class list leaving out Mains on a board declaring mains. From those files it writes, as PNG images: an image of each copper, mask, paste, silkscreen and edge layer the board carries, and of every other layer that holds any item, so a keep-out or assembly note drawn on a user layer reaches the review; an assembly view of each side, showing that side's fabrication, silkscreen and courtyard layers over the board edge; for each net in a critical class, that net's copper drawn over a faint image of the whole board, the net's copper taken from a filtered copy of the board holding only that net's tracks, arcs, vias, zones and pads, made from a temporary copy of the whole board whose zones KiCad has refilled and saved first, so a pour is drawn as the whole board's copper leaves it and never refilled into space the filter emptied; a map drawing each critical class in its own colour; a crop around each integrated circuit and the parts on its supply nets; and top, bottom and angled three-dimensional views. An integrated circuit is a footprint whose reference begins with U; its supply nets are the nets on its pads whose pin type is power input or power output; the parts on them are the two-pad parts with both pads on those nets, the decoupling pattern of one rail and one return, each attributed to the one integrated circuit sharing those nets whose nearest pad is closest to the part, so a crop holds a circuit's own decoupling and never another circuit's on a shared rail. An integrated circuit with no pad typed as a power pin still gets its crop, and the index marks that crop as having no supply nets declared; one to which no part is attributed is marked as having no decoupling parts; so a missing decoupling set is never shown as an empty one or as another circuit's. Every image is on a dark background, and every output file has its own name, compared without regard to letter case and including any tile suffix, so no view overwrites another. Nothing the board holds is dropped from a view without a word: each whole-board view is framed on everything its layers hold, the outline and anything beyond it alike; a rule area, which KiCad does not plot, is drawn and named on every two-dimensional view of a layer it is on; a font KiCad substitutes, a fabrication or courtyard layer the board does not carry, and a part drawn in three dimensions without its model are each named in the captions where they bear, in the index and in the command's report. The resolution, tiling and coordinate rules that follow apply to the two-dimensional views; the three-dimensional views are each rendered as one image within the size limit, and their caption states the view direction and the image size instead of a scale and coordinates. The resolution in pixels per millimetre is the stated number of pixels divided by the smaller of the board's own minimum track width and minimum clearance, read from the board's design rules; the method states the formula and that number, three pixels, so that the smallest track and the smallest gap each span at least three pixels; a board whose rules state no minimum track width or no minimum clearance, or state zero or less, fails the command naming the missing figure. Every whole-board view and every crop larger than the size limit is tiled, and every image is kept within the size limit: a long edge of no more than 1568 pixels and no more than 1568 visual patches of 28 by 28 pixels, the standard tier of the vendor's published limits, below which no reviewing model downsamples it; the method states the limit, its source and the date it was read. Each image carries a caption drawn into it stating its layers, its net or class, its scale in pixels per millimetre and the board coordinates in millimetres it covers, and the command writes an index of every image with the same caption fields, and a table of per-net facts: track width range, via count, zones and class; the index and the table are each written as text and as JSON. The board must carry both outer copper layers, both masks, both pastes, both silkscreens and an edge layer holding the outline; a board missing one fails the command with a message naming the layer. Tests on a throwaway proof design built by the tests outside the repository, with an integrated circuit, decoupling parts, two critical classes and a zone whose fill depends on another net's copper, check that every view is written, the three-dimensional views among them within the size limit; that a net's overlay holds that net's copper and no other, its zone drawn with the fill the whole board gives it; that each crop contains its circuit and its decoupling parts and not those of another circuit on the same rail, a circuit with no attributed part is marked, and a circuit with no power-typed pad is marked in the index; that each crop and tile meets the derived resolution and, reduced by the vendor's published rule to the largest size a reviewing model reads without downsampling, is unchanged and so still spans the smallest track width and clearance over at least three pixels; that the index and fact table hold the right facts in both forms; that items beyond the outline, rotated and mirrored items, rule areas, substituted fonts, absent fabrication or courtyard layers, parts without a model and net names differing only in case are each framed, drawn or named as stated; and that an unknown, empty or doubled class, a class list leaving out Mains on a board declaring mains, a missing layer, a board stating no minimum or a zero or non-finite minimum, a board open in an editor, an output folder inside a design's folder or already holding files, a missing or too-old tool and an unreadable board each fail the command with a message naming it. Out of scope: judging the images.
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, "L.3dshapes"))
             open(os.path.join(tmp, "L.3dshapes", "there.step"), "w").close()
@@ -337,6 +346,7 @@ class UsableModels(unittest.TestCase):
                             .has_usable_model(tmp))
 
     def test_the_picture_gives_such_a_footprint_its_manifest_model(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         board = BOARD.replace('"${KICAD10_3DMODEL_DIR}/x.step"', '"${KICAD10_3DMODEL_DIR}/gone.step"')
         manifest = {"lib:Stock|": {"source": "fallback", "file": "fallback/s.wrl", "offset": [0, 0, 0], "rotate": [0, 0, 0]},
                     "lib:Part_A|C12345": {"source": "none"}, "lib:TestPoint_Pad|": {"source": "none"}}
@@ -417,6 +427,7 @@ class Collisions(unittest.TestCase):
                 (x, y, 3.0), (x + size, y, 3.0), (x + size, y + size, 3.0), (x, y + size, 3.0)]
 
     def test_hull_and_separation_of_convex_outlines(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
         a = bc.hull([(0, 0), (2, 0), (2, 2), (0, 2), (1, 1)])
         self.assertEqual(len(a), 4)
         self.assertAlmostEqual(bc.plan_gap(a, bc.hull([(5, 0), (7, 0), (7, 2), (5, 2)])), 3.0)
@@ -447,6 +458,151 @@ class Collisions(unittest.TestCase):
         text = BOARD.replace("lib:Part_A", "main-board:RELAY_X").replace("lib:Stock", "Fuse:Fuse_1206")
         self.assertEqual(rb.hand_fitted(bm.read_footprints(text)), {"U1": "relay"})
 
+
+class Simplifier(unittest.TestCase):
+    """glb_simplify.py needs numpy, trimesh, fast-simplification and pillow, which the picture command keeps in a virtual
+    environment of its own (rb.tool_python); the tests build that environment the way the command does and run the simplifier in it."""
+
+    SCRIPT = r"""
+import json, math, os, struct, sys
+sys.path.insert(0, sys.argv[1])
+import numpy as np
+import trimesh
+import glb_simplify as gs
+
+work = sys.argv[2]
+mode = sys.argv[3]
+
+
+def box(colour, origin, size=(10.0, 10.0, 1.0)):
+    mesh = trimesh.creation.box(extents=size)
+    mesh.apply_translation(origin)
+    mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
+        baseColorFactor=[c / 255.0 for c in colour]))
+    return mesh
+
+
+def scene_of(*meshes):
+    scene = trimesh.Scene()
+    for i, mesh in enumerate(meshes):
+        scene.add_geometry(mesh, node_name=f"part{i}", geom_name=f"geom{i}")
+    return scene
+
+
+BODY, MASK, RED = (107, 115, 74, 255), (40, 140, 60, 230), (200, 30, 30, 255)
+if mode == "end_to_end":
+    scene_of(box(BODY, (0, 0, 0)), box(MASK, (0, 0, 0.6), (10.0, 10.0, 0.1)), box(RED, (2, 2, 1.5), (2, 2, 2)),
+             box(RED, (-2, -2, 1.5), (2, 2, 2))).export(os.path.join(work, "in.glb"))
+    keep_translucent = len(sys.argv) > 4 and sys.argv[4] == "translucent"
+    argv = [os.path.join(work, "in.glb"), os.path.join(work, "out.glb"), "--preview", os.path.join(work, "pic"), "--zoom-at", "0,0,8"]
+    if keep_translucent:
+        argv.append("--keep-translucent")
+    status = gs.main(argv)
+    back = gs.read_glb(os.path.join(work, "out.glb"))
+    source = gs.load_groups(os.path.join(work, "in.glb"))
+    low = np.vstack([p for parts in source.values() for p, _ in parts]).min(axis=0)
+    high = np.vstack([p for parts in source.values() for p, _ in parts]).max(axis=0)
+    got = np.vstack([p for p, _ in back.values()])
+    print(json.dumps({"status": status, "colours": sorted(list(k) for k in back), "triangles": {str(k): len(f) for k, (p, f) in back.items()},
+                      "source_triangles": sum(len(f) for parts in source.values() for _, f in parts),
+                      "span_error": float(max(abs(got.min(axis=0) - low).max(), abs(got.max(axis=0) - high).max())),
+                      "extent": float((high - low).max()),
+                      "pictures": sorted(f for f in os.listdir(work) if f.endswith(".png")),
+                      "magic": open(os.path.join(work, "out.glb"), "rb").read(4).decode()}))
+elif mode == "decimate":
+    drum = trimesh.creation.cylinder(radius=5, height=3, sections=200)
+    block = trimesh.creation.box(extents=(1, 1, 1))
+    groups = {(10, 20, 30, 255): [(np.asarray(drum.vertices), np.asarray(drum.faces))],
+              (40, 50, 60, 255): [(np.asarray(block.vertices), np.asarray(block.faces))]}
+    count = lambda g: {str(k): len(f) for k, (_, f) in g.items()}
+    print(json.dumps({"full": count(gs.simplify(groups, 1.0)), "quarter": count(gs.simplify(groups, 0.25)),
+                      "floored": count(gs.simplify(groups, 0.25, floor=len(block.faces))),
+                      "drum": len(drum.faces), "block": len(block.faces)}))
+elif mode == "weld_and_chunks":
+    points = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [5, 5, 5]], dtype=float)
+    faces = np.array([[0, 1, 2], [3, 4, 5], [6, 6, 6]])
+    welded_points, welded_faces = gs.weld(points, faces)
+    count = 90000
+    grid = np.arange(count * 9, dtype=float).reshape(-1, 3)
+    big_faces = np.arange(count * 3).reshape(-1, 3)
+    pieces = gs.chunks_of(grid, big_faces)
+    print(json.dumps({"welded_points": len(welded_points), "welded_faces": len(welded_faces),
+                      "pieces": len(pieces), "most_vertices": max(len(p) for p, _ in pieces),
+                      "faces_kept": sum(len(f) for _, f in pieces)}))
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cache = tempfile.mkdtemp(prefix="glb-simplify-test-")
+        try:
+            cls.python = rb.tool_python(cls.cache)
+        except (subprocess.CalledProcessError, OSError) as error:
+            shutil.rmtree(cls.cache, ignore_errors=True)
+            message = ("the 3D picture tool environment could not be made: it needs a Python that makes a virtual environment and "
+                       "network access to PyPI for " + ", ".join(rb.TOOL_PACKAGES) + f" ({board_check.clean(str(error))})")
+            print(f"CANNOT RUN | {message}", file=sys.stderr, flush=True)
+            raise board_check.CannotRun(message) from error
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.cache, ignore_errors=True)
+
+    def run_script(self, *args):
+        work = tempfile.mkdtemp(prefix="work-", dir=self.cache)
+        script = os.path.join(self.cache, "case.py")
+        with open(script, "w", encoding="utf-8") as handle:
+            handle.write(self.SCRIPT)
+        done = subprocess.run([self.python, script, TOOLS, work, *args], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return json.loads(done.stdout.strip().splitlines()[-1]), work
+
+    def test_the_command_makes_one_opaque_mesh_per_colour_keeping_every_triangle_and_the_shape(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        found, work = self.run_script("end_to_end")
+        self.assertEqual(found["status"], 0)
+        self.assertEqual(found["magic"], "glTF")
+        self.assertEqual(found["colours"], [[40, 140, 60, 255], [200, 30, 30, 255]],
+                         "the mask drawn opaque in its own colour, the board body folded into it, the two red parts one mesh")
+        self.assertEqual(found["triangles"]["(200, 30, 30, 255)"], 24, "two boxes of twelve triangles, none decimated")
+        self.assertEqual(sum(found["triangles"].values()), found["source_triangles"], "welding drops no triangle of a closed box")
+        self.assertLess(found["span_error"], found["extent"] / 65535.0 * 2, "the 16 bit positions reach the source's extent")
+
+    def test_the_translucent_option_leaves_the_mask_and_the_body_as_they_are(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        found, _ = self.run_script("end_to_end", "translucent")
+        self.assertEqual(found["colours"], [[40, 140, 60, 230], [107, 115, 74, 255], [200, 30, 30, 255]])
+
+    def test_the_preview_writes_the_top_the_angled_and_the_zoom_pictures_from_the_file_as_written(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        found, work = self.run_script("end_to_end")
+        self.assertEqual(found["pictures"], ["pic-after-angled.png", "pic-after-top.png", "pic-after-zoom.png"])
+        for name in found["pictures"]:
+            self.assertGreater(os.path.getsize(os.path.join(work, name)), 1000, name)
+
+    def test_a_keep_fraction_decimates_a_large_mesh_but_a_mesh_within_the_floor_is_kept_whole(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        found, _ = self.run_script("decimate")
+        drum, block = "(10, 20, 30, 255)", "(40, 50, 60, 255)"
+        full, quarter, floored = ({k: v for k, v in found[name].items()} for name in ("full", "quarter", "floored"))
+        self.assertEqual((full[drum], full[block]), (found["drum"], found["block"]), "a keep of one decimates nothing")
+        self.assertLess(quarter[drum], full[drum])
+        self.assertEqual(floored[block], found["block"], "a mesh of no more than the floor is kept as it is")
+        self.assertLess(floored[drum], full[drum])
+
+    def test_welding_merges_equal_vertices_and_drops_degenerate_faces_and_no_piece_passes_sixteen_bits(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        found, _ = self.run_script("weld_and_chunks")
+        self.assertEqual((found["welded_points"], found["welded_faces"]), (3, 2))
+        self.assertGreater(found["pieces"], 1)
+        self.assertLessEqual(found["most_vertices"], 65535)
+        self.assertEqual(found["faces_kept"], 90000)
+
+    def test_the_tool_environment_is_made_once_and_named_by_its_packages(self):
+        # SOL-BOARD-REVIEW-3D-PICTURE-COMMANDS-ARE-TESTED-AND-STATE-THEIR-SOURCE.C1: Over the fetch, render, fallback-model, model-placement, collision and simplifier modules under hardware/tools, each module is imported by at least one test that runs one of its functions, the simplifier included, and every test that verifies a criterion of this item or of the review-view item opens with that criterion's id and text as a trace comment. Out of scope is any change to what a command does and the pictures and models it produces.
+        again = rb.tool_python(self.cache)
+        self.assertEqual(again, self.python)
+        with open(os.path.join(self.cache, "venv", ".packages"), encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), " ".join(rb.TOOL_PACKAGES))
 
 if __name__ == "__main__":
     unittest.main()

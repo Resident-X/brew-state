@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T12:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c, docs/board-design-method.md, the MFG-11 Source line, read against each clause. It keeps the review finding (layout-review.md, round 1, finding 1.10, which added the item) and cites three documents, each with its section and read date 2026-11-29, fetched with curl and read as text: the JLCPCB blog ''PCB Silkscreen Explained'' (published 24 January 2026, updated 4 February 2026, section Key Elements Included in Effective PCB Silkscreen Design: pin-1 and polarity indicators, board name and revision, high-voltage warnings), the JLCPCB help centre ''Component Polarity & Orientation Identification Guide'' (section VI, terminal blocks and connectors carry directional indicators), and Altium ''PCB Silkscreen Guidelines'' (section What Should Go on PCB Silkscreen?, which lists connector pinouts). No maker document or freely published marking standard stating that a legend names each connector pin or terminal was found; the Source says so and says that part rests on the Altium page, a design-software vendor''s guide. Criterion C3 was amended in place to allow that source kind and to require a source for only part of the item to say which part. No marking standard (IPC, IEC) was read. test_method_names_tracked_tools passes over the edited method.'
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C3
+    type: satisfies

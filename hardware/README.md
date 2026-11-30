@@ -53,6 +53,8 @@ KiCad's own Python is, on each system, usually:
 
 `GERBONARA_PYTHON` is the Python of the virtual environment above. The tasks that draw layers use the variable, which defaults to the Python of the environment `task hw:gerbonara` makes and to `python3` when there is none, so only an environment made by hand needs it set, on the command line (`task hw:production-seed GERBONARA_PYTHON=/path/to/venv/bin/python -- ...`) or in the environment.
 
+The three-dimensional picture commands and their tests need a virtual environment of their own, which `render_board_3d.py` makes in the 3D cache folder (`--cache`) the first time it needs it: a Python with the `venv` module and network access to PyPI for numpy 2.5.4, trimesh 5.2.1, fast-simplification 0.2.0 and pillow 13.0.0, exactly. The tests of `glb_simplify.py` (`tests/test_board_models_3d.py`, class `Simplifier`) make the same environment in a temporary folder and, when it cannot be made (no network, no `venv`), stop with a `CANNOT RUN` line naming the need and the four packages, never with a traceback. No task makes this environment ahead of time.
+
 `resvg` is one program, wherever it was unpacked. The view tasks use the variable `RESVG`, which defaults to the bare name `resvg`. If it is not on your search path, set it to the program's full path, for example `task hw:views RESVG=/path/to/resvg -- ...`.
 
 ## The commands

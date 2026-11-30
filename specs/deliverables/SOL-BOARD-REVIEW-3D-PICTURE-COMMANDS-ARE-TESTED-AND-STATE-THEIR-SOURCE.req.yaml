@@ -18,3 +18,7 @@ links:
     type: derives-from
   - target: REQ-BOARD-LAYOUT-PRACTICE-001.C1
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (david-review-executor)
+  fingerprint: afaf08e46b914034204199dddce36e0639b445045db77cb9be8efdc5e0a317cd
+  gating_profile: ""

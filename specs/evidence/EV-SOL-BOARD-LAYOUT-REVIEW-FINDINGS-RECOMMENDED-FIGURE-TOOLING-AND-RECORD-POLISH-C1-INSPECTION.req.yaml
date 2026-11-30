@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T12:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c, hardware/tools/tests/test_board_minimums.py read against each clause of the criterion. The expression that held a [:0] slice in the phrase test of the hardware notes is now the bare phrase "exempt"; the file holds no [:0]. Every trace comment of the file (81, on tests of the minimums, the tooling figures and the recommended-figure rule) was set by hardware/tools/trace_comments.py write run on the file by name, and trace_comments.py check on it prints RESULT | PASS with no FAIL line, so each comment is the criterion id followed by the criterion''s full current text. python3 -m unittest tests.test_board_minimums passes (76 tests). Not covered: trace comments of other files. test_board_minimums.py is not added to the default file set of trace_comments.py, because the criterion that fixes that set names four test files and none other, so a later stale comment in this file is not caught by the round or the nightly.'
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C1
+    type: satisfies

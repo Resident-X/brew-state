@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH-C4-TEST
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29T12:40:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'At 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c, from hardware/tools: python3 -m unittest tests.test_board_minimums (76 tests, all pass). drift() now requires each recommended_mm to be a figure the cited prose row gives as ''<figure> mm recommended''. In TheRecordCannotDriftFromTheDatedProseItCites, test_a_recommended_figure_must_be_one_the_cited_row_states_as_recommended_and_not_merely_a_figure_of_the_row fails a wrong figure, a figure the row gives only as its minimum and a row naming no recommended figure, and test_every_tracked_record_not_marked_synthetic_is_held_to_the_prose_record_its_source_names holds the six recommended_mm figures of the two tracked records (heater wall board 0.25 and 0.35; main board 0.20 and 0.35 for each of its four- and six-layer processes) to docs/board-manufacturer-jlcpcb.md. Each of the six recommended_mm lines carries a YAML comment naming the row (docs/board-manufacturer-jlcpcb.md line 90, 91 or 102, checked against the file) and its read date (2026-10-13 for the two-layer annular ring, 2026-11-05 for the multilayer annular ring and the plated hole to track). The line numbers go stale if the prose record gains rows above them; the comment also names the row''s limit and condition. Not run: the full hw:test:round and hw:verify, because another job held the machine, so the board tier''s own read of the edited records was not run.'
+  artifact_version: 2a5e1aaf5272335b7ee427fd2da1c01ec95e123c
+links:
+  - target: SOL-BOARD-LAYOUT-REVIEW-FINDINGS-RECOMMENDED-FIGURE-TOOLING-AND-RECORD-POLISH.C4
+    type: satisfies
