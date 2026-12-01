@@ -171,28 +171,18 @@ class MarginError(RuntimeError):
     covers."""
 
 
-class ControlPathRefused(MarginError):
-    """The control path declined to come up against a description, and said why.
+class ControlPathRefused(cross_tier.ControlPathRefused, MarginError):
+    """The margin reading's own instance of the shared refusal: the control
+    path declined to come up against a description, and said why.
 
-    Distinct from a reading that did not finish: a refusal is the control path
-    failing closed on a believed description it cannot establish a margin for,
-    and it names its reason, where a crash or a missing executable names
-    nothing. A caller that can carry on without the machine that description
+    Distinct from a reading that did not finish, as the shared definition
+    states. A caller that can carry on without the machine that description
     builds catches this; every other MarginError still stops it.
     """
 
-    def __init__(self, description, reason):
-        super().__init__("the control path refuses %s: %s" % (description, reason))
+    def __init__(self, description, reason, line=None):
+        super().__init__("the control path refuses %s: %s" % (description, reason), reason, line)
         self.description = description
-        self.reason = reason
-
-
-#: The line the host record mode writes when a law refuses the description it
-#: was handed, as host_report_refusal states it: the run, what could not be
-#: done, then the parameter refused or the statement that none is at fault.
-REFUSAL_LINE = re.compile(
-    r"^protection margin record: the (?:steam )?control path could not be brought up: (.+)$",
-    re.MULTILINE)
 
 
 # --- Reading the mapping back out of the loop ------------------------------
@@ -287,9 +277,9 @@ def margin_record(executable, description, limits, declaration=sweep.STEAM_CONTR
 
     findings = parse_record(completed.stdout)
     if not findings["completed"] or findings["margin"] is None:
-        refusal = REFUSAL_LINE.search(completed.stderr)
-        if refusal and completed.returncode != 0:
-            raise ControlPathRefused(description, refusal.group(1).strip())
+        line = cross_tier.control_path_refusal(completed)
+        if line is not None:
+            raise ControlPathRefused(description, cross_tier.refusal_statement(line), line)
         raise MarginError(
             "the margin reading did not finish against %s. Its output follows:\n%s\n%s"
             % (description, completed.stdout[-4000:], completed.stderr[-4000:]))
@@ -723,9 +713,14 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
             drawn = sweep.brew_draw(executable, written, limits, course, scale,
                                     "margin-corner-%d" % corner["which"],
                                     control_description=description, target_c=target_c)
-        except (MarginError, sweep.SweepError, cross_tier.CrossTierError) as refusal:
+        except cross_tier.ControlPathRefused as refusal:
             refused.append((COFFEE_SIDE, corner, str(refusal).splitlines()[0]))
             continue
+        except (sweep.SweepError, cross_tier.CrossTierError, OSError) as failure:
+            raise MarginError(
+                "the %s side's corner %d (%s) did not finish and the control path did not "
+                "refuse it by name, so the corner is not recorded as refused: %s"
+                % (COFFEE_SIDE, corner["which"], ", ".join(corner["writes"]), failure)) from failure
         departure = worst_departure(drawn["delivered"], target_c, window)
         claimed = not the_end_the_description_does_not_claim(corner)
         verdicts.append({
@@ -760,9 +755,14 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
                                      steam_course, "steam-margin-corner-%d" % corner["which"])
             held, worst, steam_window = steam_verdict(drawn, steam_course, steam_floor,
                                                       steam_ceiling)
-        except (MarginError, sweep.SweepError, cross_tier.CrossTierError) as refusal:
+        except cross_tier.ControlPathRefused as refusal:
             refused.append((STEAM_SIDE, corner, str(refusal).splitlines()[0]))
             continue
+        except (sweep.SweepError, cross_tier.CrossTierError, OSError) as failure:
+            raise MarginError(
+                "the %s side's corner %d (%s) did not finish and the control path did not "
+                "refuse it by name, so the corner is not recorded as refused: %s"
+                % (STEAM_SIDE, corner["which"], ", ".join(corner["writes"]), failure)) from failure
         steam_verdicts.append({
             "corner": corner,
             "claimed": not the_end_the_description_does_not_claim(corner),

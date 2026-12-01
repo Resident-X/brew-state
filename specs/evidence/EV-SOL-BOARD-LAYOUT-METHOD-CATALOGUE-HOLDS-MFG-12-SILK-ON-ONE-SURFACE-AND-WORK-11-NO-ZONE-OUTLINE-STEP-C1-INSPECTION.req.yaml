@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T10:36:58Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md at commit 83ad36ee6c94273821ba763693784cf50bbf3993, item MFG-12 (heading '#### MFG-12. A silk legend or reference stands wholly on bare laminate or wholly inside one copper feature', between MFG-11 and MFG-13)
+  artifact_version: 83ad36ee6c94273821ba763693784cf50bbf3993
+text: |-
+  Inspection at commit 83ad36ee6c94273821ba763693784cf50bbf3993 of docs/board-design-method.md against each clause of C1. Clause 'holds the item MFG-12 in the manufacturing area': the heading sits in the manufacturing area between MFG-11 and MFG-13. Clause 'in the catalogue's item form': Applies when, Asks, Passes, Fails as the views show it, Judged on, Kind and Severity, Source, in the order MFG-8 and MFG-11 use. Clause 'judgement kind, cosmetic severity': the line reads '**Kind:** judgement. **Severity:** cosmetic.' Clause 'asking that each silk legend or reference stand wholly on bare laminate or wholly inside one copper feature': the Asks and the title say so. Clause 'excepting by recorded reason a part-body outline a library footprint draws': Passes excepts such an outline per part by a recorded reason and names no part. Clause 'Its Source names the heater wall board's layout review, round 7, finding 7.1': Source cites hardware/sunbeam-em7000/heater-wall-board/layout-review.md, round 7, finding 7.1. Clause 'Out of scope, a measured rule and any board file': the item adds no check line and the commit changes no board file. Not covered: that a blind reviewer applies the item; the item has no seed.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C1
+    type: satisfies

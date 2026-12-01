@@ -3,13 +3,13 @@ type: deliverable
 category: solution
 title: Every trace comment on a test of the layout caller or the review kit carries its criterion's full current text, and a stale one fails
 status: active
-version: 2
+version: 3
 text: |-
   Why this exists. The project's trace-comment form puts the criterion id and its text at the head of the test that verifies it. A comment that no longer says what the criterion says cannot be trusted as the signal of which test verifies which criterion. The criteria are frozen once evidenced, so a stale comment is corrected in the test, not the criterion. Found in the build of DEL-HW-REVIEW-FAN-OUT on 2026-10-22: many comments on the layout caller's tests (SOL-HW-REVIEW-FAN-OUT-LAYOUT.C3, .C5, .C7, .C8 and .C9) and on the review kit's tests (SOL-HW-REVIEW-KIT.C13) carried older or abbreviated text, and the schematic and production-files work had been checked with throwaway scripts that were not kept.
 
-  What it does. A repository tool reads the trace comments above the tests of the layout caller and of the review kit, reads each cited criterion's current text through the requirement engine, and in a write mode rewrites each comment to the full text; in a check mode it fails, naming the file, test and criterion, on any comment whose text differs or whose criterion does not exist. The check mode is a test in the board tooling's test set. It therefore runs in the nightly in full and in a build round whenever the board tier runs. It reads the requirement graph, so a round whose branch changes only a criterion's text does not switch the board tier on and the check meets that change in the nightly; this is a stated limit, not covered further. The comments are regenerated with the tool in the same change.
+  What it does. A repository tool reads the trace comments (the lines of the form `# <ID>.C<n>: <text>`, each naming the test it stands in) of the test files test_review_caller_layout.py, test_review_folder.py, test_layout_review_proof.py and every test_review_kit_*.py, whichever solution a cited criterion belongs to, reads each cited criterion's current text from the requirement graph's own files (`specs/**/<ID>.req.yaml`, read as YAML), never through the requirement engine, which the hosted nightly runner does not have, and in a write mode rewrites each comment to the full text; in a check mode it fails, naming the file, test and criterion, on any comment whose text differs from the criterion's (compared with whitespace collapsed) and on any comment whose criterion does not exist or is deprecated or superseded. The check mode is a test in the board tooling's test set. It therefore runs in the nightly in full and in a build round whenever the board tier runs. It reads the requirement graph, so a round whose branch changes only a criterion's text does not switch the board tier on and the check meets that change in the nightly; this is a stated limit, not covered further. The comments are regenerated with the tool in the same change.
 
-  Out of scope: tests of other reviews' callers; what any test asserts; criteria of any other solution.
+  Out of scope: test files outside that set, among them the review callers' budget test, which tests the other reviews' callers as well; what any test asserts.
 
   Serves the visibility of the criterion-to-verification mapping that OBL-VERIFICATION-DISCIPLINE-001.C3 requires.
 links:
@@ -21,3 +21,7 @@ links:
     type: depends-on
   - target: SOL-HW-REVIEW-KIT
     type: depends-on
+brief_confirmation:
+  confirmer: independent-reviewer (claude-sonnet-5-5)
+  fingerprint: 5d640750f5272008c3dca405637b67a70191827ff4a0b3eb989ccc223a8aa030
+  gating_profile: ""

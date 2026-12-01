@@ -1,7 +1,7 @@
 id: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C2
 type: criterion
 title: The catalogue holds WORK-11, a judgement item that a zone outline carries no offset or step under 1 mm except a 45-degree chamfer
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: inspection
@@ -10,3 +10,5 @@ text: |-
 links:
   - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP
     type: criterion-of
+attributes:
+  deprecation_reason: WORK-11 and its seed move to the leaf SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP; this leaf holds MFG-12 alone

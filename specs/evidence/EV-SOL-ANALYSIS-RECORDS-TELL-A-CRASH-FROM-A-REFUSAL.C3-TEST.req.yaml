@@ -1,0 +1,13 @@
+id: EV-SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C3-TEST
+type: evidence
+title: 'Test: regenerated records are byte-identical and every refused corner is a named refusal'
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-11-29"
+text: |-
+  At commit 9c3228c5, run_parameter_stability.py, run_parameter_sweep.py and run_protection_margin.py regenerated docs/parameter-stability.md, docs/parameter-dominance.md and docs/protection-margin.md with rc 0, and git diff --exit-code docs/ was empty. test_analysis_refusals checks every refused corner in the three committed records against the shared definition, and the stability record test was updated to the same check. Not run: the host tier (no host test reads firmware/emulation/tools), the mutation sweep, and check:round (tailored gates authorised).
+links:
+  - target: SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C3
+    type: satisfies

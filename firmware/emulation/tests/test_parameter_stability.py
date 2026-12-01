@@ -41,6 +41,7 @@ solution's own text puts a measured model out of scope until one exists.
 
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -825,6 +826,7 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
             stability.growth_floors({sweep.BREW_SIDE: 0.0})
         self.assertIn("no margin", str(refused.exception))
 
+    # SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C3: The stability, parameter-dominance and protection-margin records, regenerated with the analyses of the first criterion, name as refused only corners whose draw the control path refused by name, each with its reason. Regeneration with those analyses either leaves the committed records byte-identical or stops on a corner that had been recorded as refused and was a crash, in which case the crash is corrected and the records regenerated in the same change. Out of scope: any figure of a corner that ran.
     # SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C2: reported -- which a
     # corner the structure will not admit as a machine has to be too, rather than
     # ending the run. It is a finding about the description's declared error: the
@@ -857,10 +859,13 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
                 self.assertEqual(record["sides"], {})
                 self.assertEqual(record["verdict"], stability.CORNER_REFUSED)
                 for side, why in record["refused"].items():
-                    self.assertIn("was refused: ", why, "the %s side records no refusal" % side)
-                    self.assertIn("parameter ", why, "the %s side's refusal names no parameter, "
-                                                      "so the record cannot say what the declared "
-                                                      "error reached" % side)
+                    self.assertIn(" was refused: ", why, "the %s side records no refusal" % side)
+                    statement = why.split(" was refused: ", 1)[1]
+                    self.assertIsNotNone(
+                        cross_tier.control_path_refusal(
+                            subprocess.CompletedProcess([], 1, "", statement)),
+                        "the %s side's recorded refusal is not one the control path stated by "
+                        "name, so the record cannot say what the declared error reached" % side)
 
                 # The corner beside it, at the other end of the same declared error,
                 # is still a machine and still ran: a run that refused everything

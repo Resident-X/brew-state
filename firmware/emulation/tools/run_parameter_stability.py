@@ -1066,8 +1066,13 @@ def _draw_each_side(executable, description, limits, declaration, ready_c, scale
                 runs[side] = sweep.steam_draw(executable, description, limits, declaration,
                                               ready_c, courses[side],
                                               "stability-%s-steam" % label)
-        except (sweep.SweepError, cross_tier.CrossTierError) as refusal:
+        except cross_tier.ControlPathRefused as refusal:
             refused[side] = str(refusal).splitlines()[0]
+        except (sweep.SweepError, cross_tier.CrossTierError, OSError) as failure:
+            raise StabilityError(
+                "the %s side of %s did not finish and the control path did not refuse it by "
+                "name, so the corner is not recorded as refused: %s" % (side, label, failure)
+            ) from failure
     return runs, refused
 
 

@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP-C3-INSPECTION-2
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C3 (re-pinned)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-11-29T10:55:11Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md at commit 11073a2636bb4077adbb1a97b39c9a320eb8a83c, the Source of MFG-12; JLCPCB capabilities page read with curl on 2026-11-29
+  artifact_version: 11073a2636bb4077adbb1a97b39c9a320eb8a83c
+text: |-
+  Re-pinned inspection at commit 11073a2636bb4077adbb1a97b39c9a320eb8a83c against each clause of C3 as it now reads. 'MFG-12 states in its text that no published figure exists for it': the Source opens 'Not a measured rule, and the item adds no check line'. 'with the maker's capability page as the reason': the Source cites https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-11-29, and says the page has Legend rows for minimum line width (0.15 mm), minimum text height (40 mil, 1.0 mm), character width to height ratio (1:6), hollow-carved character ratio (1:6) and pad to silkscreen (0.15 mm), and no silk-to-copper-edge figure; the page fetched with curl that day shows exactly those five rows and no other silk or legend text. 'names the kind of published figure that would let the check hold it as a rule': a maker's published silk-over-mask-covered-copper figure. 'The item adds no check line': none is added. Not covered: whether another maker publishes such a figure.
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-MFG-12-SILK-ON-ONE-SURFACE-AND-WORK-11-NO-ZONE-OUTLINE-STEP.C3
+    type: satisfies

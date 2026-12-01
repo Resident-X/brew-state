@@ -41,7 +41,7 @@ class Case(unittest.TestCase):
 
 
 class Counts(Case):
-    # SOL-HW-REVIEW-KIT.C9: a unit of normal stakes has two replicas and a unit of high stakes three
+    # SOL-HW-REVIEW-KIT.C9: Over a synthetic declaration, a unit of normal stakes has two replicas and a unit of high stakes three, a round flag overrides the declared number, each replica's prompt differs from the others in the declared item order, view order and framing and is byte-identical on a second build, and a replica declared for a model other than the review's has its own shared context and session specification and shares no cache with the others. Out of scope: the content of any declared framing.
     def test_a_unit_of_normal_stakes_has_two_replicas_and_one_of_high_stakes_three(self):
         policy = ensemble.Policy()
         self.assertEqual(ensemble.replica_count(policy, "normal"), 2)
@@ -49,7 +49,7 @@ class Counts(Case):
         self.assertEqual(ensemble.replica_count(policy, "low"), 1)
         self.assertEqual(ensemble.replicas_by_unit(DECLARATION), {"u1": 2, "u2": 2, "u3": 3, "u4": 2})
 
-    # SOL-HW-REVIEW-KIT.C9: a round flag overrides the declared number
+    # SOL-HW-REVIEW-KIT.C9: Over a synthetic declaration, a unit of normal stakes has two replicas and a unit of high stakes three, a round flag overrides the declared number, each replica's prompt differs from the others in the declared item order, view order and framing and is byte-identical on a second build, and a replica declared for a model other than the review's has its own shared context and session specification and shares no cache with the others. Out of scope: the content of any declared framing.
     def test_a_round_flag_overrides_the_number_for_every_stakes(self):
         self.assertEqual(ensemble.replicas_by_unit(DECLARATION, flag=1), {"u1": 1, "u2": 1, "u3": 1, "u4": 1})
         self.assertEqual(ensemble.replicas_by_unit(DECLARATION, flag=5), {"u1": 5, "u2": 5, "u3": 5, "u4": 5})
@@ -111,7 +111,7 @@ class Prompts(Case):
     def group(self, policy, variant, units=("u1",)):
         return ensemble.prompt_for(DECLARATION, policy)(list(units), variant)
 
-    # SOL-HW-REVIEW-KIT.C9: each replica's prompt differs from the others in the declared item order, view order and framing and is byte-identical on a second build
+    # SOL-HW-REVIEW-KIT.C9: Over a synthetic declaration, a unit of normal stakes has two replicas and a unit of high stakes three, a round flag overrides the declared number, each replica's prompt differs from the others in the declared item order, view order and framing and is byte-identical on a second build, and a replica declared for a model other than the review's has its own shared context and session specification and shares no cache with the others. Out of scope: the content of any declared framing.
     def test_each_replicas_prompt_differs_in_item_order_view_order_and_framing(self):
         policy = ensemble.parse_policy({"variants": [
             {"id": "given"},
@@ -185,7 +185,7 @@ class Prompts(Case):
 
 
 class OtherModels(Case):
-    # SOL-HW-REVIEW-KIT.C9: a replica declared for a model other than the review's has its own shared context and session specification and shares no cache with the others
+    # SOL-HW-REVIEW-KIT.C9: Over a synthetic declaration, a unit of normal stakes has two replicas and a unit of high stakes three, a round flag overrides the declared number, each replica's prompt differs from the others in the declared item order, view order and framing and is byte-identical on a second build, and a replica declared for a model other than the review's has its own shared context and session specification and shares no cache with the others. Out of scope: the content of any declared framing.
     def test_a_replica_on_another_model_has_its_own_context_specification_and_cache(self):
         policy = ensemble.parse_policy({"variants": [{"id": "full"}, {"id": "hunt", "terse": True}, {"id": "small", "model": "claude-haiku-4-5"}]})
         shared, spec, _ = self.plan(policy)
@@ -228,7 +228,7 @@ class OtherModels(Case):
             ensemble.contexts(spec, shared, policy, ["zz"])
 
     def test_each_root_has_a_context_for_each_model_its_groups_replicas_use_with_the_root_id_in_its_root(self):
-        # SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C9: a review over several groups whose replica policy places a replica on a model other than the review's gives each root whose groups' replicas run on such a model a root for that model, and a root none of whose groups' replicas runs on it no root for it
+        # SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C9: Over a synthetic review folder of generic units in at least three groups, each unit declaring its own subset of views, the plan gives every group a flat root that holds its views, one root serving several groups when their views fit the budget together, and the stub's record of what each session received shows the groups' sessions started in parallel, replicas of a group each started from the root that holds that group's views and no session started from another session. Each group's results are merged into one pass holding exactly one verdict row per checklist item; a checklist item with no row, with two rows, or with a row from a group that does not hold the item's unit is refused each refused by the merge naming the item, and a fail raised by any replica stands in the merged pass. The plan, a run and the merged record are produced in text and in JSON. A review over several groups whose replica policy places a replica on a model other than the review's gives each root whose groups' replicas run on such a model a root for that model, held to that model's declared context budget, and a root none of whose groups' replicas runs on it no root for it, and each such replica is started from the root of its group's root and model; a root for that model over that model's budget is refused naming the groups, the model, the figures and the budget. Out of scope: any model call, the stub standing in for the model, and the content of any caller's prompts.
         policy = ensemble.parse_policy({"variants": [{"id": "a"}, {"id": "b", "model": "m-two"}]})
         shared, spec, _ = self.plan(policy)
         roots = [types.SimpleNamespace(id=f"root.R{n}", shared=shared) for n in (1, 2, 3)]
