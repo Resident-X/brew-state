@@ -1411,6 +1411,164 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "main-board:Polyfuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at -2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Polyfuse"
+				(at 2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 1.27 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Polyfuse_0_1"
+				(polyline
+					(pts
+						(xy -1.524 2.54)
+						(xy -1.524 1.524)
+						(xy 1.524 -1.524)
+						(xy 1.524 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -0.762 2.54)
+					(end 0.762 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Polyfuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 50.8 50.8)
@@ -1633,6 +1791,13 @@
 		)
 		(uuid "141a5b33-d21d-4b8d-aa9b-1b4f44e4932d")
 	)
+	(wire
+		(pts
+			(xy 182.88 146.05)
+			(xy 182.88 152.4)
+		)
+		(uuid "f1e660b5-1437-4842-86b8-343db4b0eb07")
+	)
 	(label "HEAT_C_G"
 		(at 69.85 50.8 0)
 		(effects
@@ -1713,6 +1878,16 @@
 		)
 		(uuid "0b4814b8-8997-4f99-a70d-3f8e7bd0d952")
 	)
+	(label "+5V_WB_SRC"
+		(at 182.88 148.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7c14f569-72fe-4883-a40f-6a66eee4da56")
+	)
 	(global_label "+5V_WB"
 		(shape bidirectional)
 		(at 320.04 45.72 180)
@@ -1756,6 +1931,17 @@
 			(justify right)
 		)
 		(uuid "8ed561cd-077e-441b-89b4-121bd831fdfd")
+	)
+	(global_label "+5V"
+		(shape input)
+		(at 182.88 138.43 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "184f1a6b-af28-4115-8756-7e431b70beba")
 	)
 	(hierarchical_label "HEAT_C_DRV"
 		(shape bidirectional)
@@ -2280,15 +2466,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "TP762")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 50.8 40.64 0)
 			(hide yes)
@@ -2297,7 +2474,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "TP762")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 63.5 101.6 90)
@@ -2744,15 +2930,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "TP772")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 50.8 91.44 0)
 			(hide yes)
@@ -2761,7 +2938,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "TP772")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x10")
 		(at 330.2 55.88 0)
@@ -3014,15 +3200,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "TP761")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 227.33 152.4 0)
 			(hide yes)
@@ -3031,7 +3208,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "TP761")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 85.09 55.88 0)
@@ -3332,67 +3518,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
 					(reference "#PWR1088")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 182.88 152.4 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "098c58ec-c76e-4970-b40b-7bfae7b67011")
-		(property "Reference" "#PWR1089"
-			(at 182.88 156.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 182.88 148.844 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 182.88 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 182.88 152.4 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "#PWR1089")
 					(unit 1)
 				)
 			)
@@ -3904,4 +4029,100 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 182.88 142.24 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "07c19454-e698-4d00-98f5-040f523c3bc6")
+		(property "Reference" "F761"
+			(at 180.34 142.24 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 185.42 142.24 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "F761")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 182.88 142.24 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 )

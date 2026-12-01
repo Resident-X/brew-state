@@ -14,12 +14,12 @@ Bl202 POL_GATE_B GND I='IL*(v(POL_GATE_B)>0.2 ? 1 : v(POL_GATE_B)/0.2)'
 .control
 alter R205 = 1T
 alter R206 = 1T
-alter R203 = 5.5104Meg
-alter R204 = 5.5104Meg
-alter C203 = 4.4547n
-alter C205 = 4.4547n
-alter C202 = 94.8n
-alter C204 = 94.8n
+alter R203 = 265.68k
+alter R204 = 265.68k
+alter C203 = 94.8n
+alter C205 = 94.8n
+alter C202 = 240n
+alter C204 = 240n
 run
 meas tran vpeakA MAX v(POL_GATE_A) FROM=0.117999000 TO=0.118100000
 meas tran gminA MIN v(POL_GATE_A) FROM=0.112000000 TO=0.117999000

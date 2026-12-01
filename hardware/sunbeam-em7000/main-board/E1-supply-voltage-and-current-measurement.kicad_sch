@@ -1968,26 +1968,6 @@
 		)
 		(uuid "ec8bef2b-90c6-4308-a40e-2db9b928dfaa")
 	)
-	(text "channel 0: supply voltage, gain 1"
-		(at 86.36 69.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3026ad6a-0c92-4069-8fd1-2de47c88ebfc")
-	)
-	(text "channel 1: supply current, gain 32"
-		(at 38.1 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cad27bfa-5928-4f0c-ae6d-5533cd291818")
-	)
 	(label "AMC_DCDC_OUT"
 		(at 135.89 63.5 180)
 		(effects
@@ -2408,46 +2388,6 @@
 		)
 		(uuid "0e6721f1-c72f-404b-9beb-94a72fb9cbf8")
 	)
-	(label "AMC_AIN0P"
-		(at 95.25 76.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c94a8796-ec74-47d6-8f32-45b37ca710bf")
-	)
-	(label "AMC_AIN0N"
-		(at 95.25 92.71 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fea0c486-6070-4930-8d0d-9f422e5ef772")
-	)
-	(label "AMC_AIN1P"
-		(at 57.15 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8a33d291-f441-4ac0-9fcd-7b8ffb58b52a")
-	)
-	(label "AMC_AIN1N"
-		(at 57.15 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3984a2e8-3f90-49e9-96fb-2607f621be47")
-	)
 	(label "AMC_CLK_OUT"
 		(at 340.36 137.16 0)
 		(effects
@@ -2557,6 +2497,46 @@
 			(justify left bottom)
 		)
 		(uuid "e1bb3a61-774a-4f56-8477-6688a426d975")
+	)
+	(label "AMC_AIN1P"
+		(at 95.25 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8801b182-ff90-46c7-8119-56eb8fe68ca4")
+	)
+	(label "AMC_AIN1N"
+		(at 95.25 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5c5832a6-355e-4b6f-8a02-a6a8dec1b433")
+	)
+	(label "AMC_AIN0P"
+		(at 57.15 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6cb9eefd-0477-46f5-8df6-442ec731b8b1")
+	)
+	(label "AMC_AIN0N"
+		(at 57.15 132.08 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fc617d5a-f88d-4597-9203-d57f10fd8cf6")
 	)
 	(hierarchical_label "LINE"
 		(shape input)
@@ -2668,6 +2648,16 @@
 		)
 		(uuid "e1b7d19e-41db-459d-9bc4-33b741694fdd")
 	)
+  (text "channel 1: supply voltage, gain 1"
+    (at 86.36 69.85 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "031bed5f-d412-4662-b4a6-2a3691e1a034")
+  )
+  (text "channel 0 (precision): supply current, gain 32"
+    (at 38.1 106.68 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "216fbb2d-b8c1-4458-ab6b-df9ae9d18157")
+  )
 	(symbol
 		(lib_id "main-board:AMC131M02")
 		(at 266.7 127 0)
@@ -5760,7 +5750,7 @@
 				)
 			)
 		)
-		(property "Value" "TP_AMC_AIN1P"
+		(property "Value" "TP_AMC_AIN0P"
 			(at 69.85 109.22 0)
 			(effects
 				(font

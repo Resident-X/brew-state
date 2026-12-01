@@ -18,11 +18,11 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                4.74585
 pol_buf                             2.6125e-07
-pol_node_a                         5.52728e-19
-pol_gate_a                         3.04575e-27
+pol_node_a                        -1.30078e-18
+pol_gate_a                         -3.4559e-28
 pol_mid                                  2.375
-pol_node_b                         -9.5987e-19
-pol_gate_b                        -5.28927e-27
+pol_node_b                        -5.76587e-19
+pol_gate_b                        -1.53188e-28
 pol_coil_lo                               4.75
 pol_clamp_1                            4.74946
 pol_clamp_2                            4.74946
@@ -30,8 +30,8 @@ vpol#branch                                  0
 vsup#branch                        -4.7468e-05
 
 
-No. of Data Rows : 80719
-vpeaka              =  3.85539e+00 at=  1.18095e-01
-gmina               =  3.00398e+00 at=  1.17997e-01
-tabove_after_edge   =  2.45688e-02 targ=  1.42569e-01 trig=  1.18000e-01
+No. of Data Rows : 80650
+vpeaka              =  3.42252e+00 at=  1.18096e-01
+gmina               =  2.55252e+00 at=  1.17997e-01
+tabove_after_edge   =  2.07944e-02 targ=  1.38794e-01 trig=  1.18000e-01
 Note: Simulation executed from .control section 

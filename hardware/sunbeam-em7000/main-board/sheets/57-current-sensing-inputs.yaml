@@ -225,12 +225,42 @@ parts:
     mains: false
     sim_exclude: false
     dnp: false
+  - ref: F570
+    lib_id: "Device:Polyfuse"
+    value: "MF-NSMF020-2"
+    rating: "PTC 0.20A hold 0.46A trip 24V"
+    footprint: "Fuse:Fuse_1206_3216Metric"
+    mpn: "MF-NSMF020-2"
+    maker: "Bourns"
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: "short-safe 5 V feed of the current sensor 1 header J570: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down"
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: F571
+    lib_id: "Device:Polyfuse"
+    value: "MF-NSMF020-2"
+    rating: "PTC 0.20A hold 0.46A trip 24V"
+    footprint: "Fuse:Fuse_1206_3216Metric"
+    mpn: "MF-NSMF020-2"
+    maker: "Bourns"
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: "short-safe 5 V feed of the current sensor 2 header J571: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down"
+    mains: false
+    sim_exclude: false
+    dnp: false
 nets:
-  "+5V": {scope: power, pins: ["J570.1", "J571.1"]}
+  "+5V": {scope: power, pins: ["F570.1", "F571.1"]}
+  "+5V_CURR1": {scope: local, pins: ["F570.2", "J570.1"]}
   "CURR1_SIG": {scope: local, pins: ["J570.2", "D570.1", "R570.1"]}
   "GND": {scope: power, pins: ["J570.3", "D570.2", "R571.2", "R572.2", "C570.2", "J571.3", "D571.2", "R575.2", "R576.2", "C571.2"]}
   "CURR1_DIV": {scope: local, pins: ["R570.2", "R571.1", "R572.1", "R573.1"]}
   "CURR1_AN": {scope: global, pins: ["R573.2", "C570.1", "TP570.1"]}
+  "+5V_CURR2": {scope: local, pins: ["F571.2", "J571.1"]}
   "CURR2_SIG": {scope: local, pins: ["J571.2", "D571.1", "R574.1"]}
   "CURR2_DIV": {scope: local, pins: ["R574.2", "R575.1", "R576.1", "R577.1"]}
   "CURR2_AN": {scope: global, pins: ["R577.2", "C571.1", "TP571.1"]}
@@ -238,4 +268,4 @@ no_connect: []
 custom_symbols: []
 custom_footprints: []
 power_flags: []
-notes: "Two identical cells, signal left to right: header -> TVS -> divider -> series R -> filter -> label. R572 and R576 are drawn with the value text DNP and marked do-not-populate: they are the burden positions parallel to the bottom resistor. A current-output sensor is served by fitting a burden there, replacing the top resistor with a zero-ohm link and removing the bottom resistor; the values wait for the sensor, which the records leave to the owner."
+notes: "Two identical cells, signal left to right: header -> TVS -> divider -> series R -> filter -> label. R572 and R576 are drawn with the value text DNP and marked do-not-populate: they are the burden positions parallel to the bottom resistor. Each sensor's 5 V supply runs +5V -> PTC (F570, F571; MF-NSMF020-2) -> header pin 1 (nets +5V_CURR1, +5V_CURR2). A current-output sensor is served by fitting a burden there, replacing the top resistor with a zero-ohm link and removing the bottom resistor; the values wait for the sensor, which the records leave to the owner."

@@ -15,12 +15,12 @@ Rmid POL_MID GND 100Meg
 .control
 * sensitivity, not a sheet figure: pump diodes with VF 0.71 V at 1 mA (the limit fit is 0.9 V)
 altermod DSI is=1e-15
-alter R203 = 5.6896Meg
-alter R204 = 5.6896Meg
-alter C203 = 4.9645n
-alter C205 = 4.9645n
-alter C202 = 105.6n
-alter C204 = 105.6n
+alter R203 = 274.32k
+alter R204 = 274.32k
+alter C203 = 105.6n
+alter C205 = 105.6n
+alter C202 = 417n
+alter C204 = 417n
 run
 meas tran vgmaxA MAX v(POL_GATE_A)
 meas tran vgmaxB MAX v(POL_GATE_B)

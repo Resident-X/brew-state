@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: supply voltage channel input network: divider r601-r604 and filter r605 r606 c601 into amc131m02 ain0, 358 v peak line
+Circuit: supply voltage channel input network: divider r601-r604 and filter r605 r606 c601 into amc131m02 ain1, 358 v peak line
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -18,8 +18,8 @@ vmeas_n1                                     0
 vmeas_n2                                     0
 vmeas_div                                    0
 neutral                                      0
-amc_ain0p                                    0
-amc_ain0n                                    0
+amc_ain1p                                    0
+amc_ain1n                                    0
 amc_diff                                     0
 bdiff#branch                                 0
 vline#branch                                 0
@@ -43,8 +43,8 @@ vmeas_n1                                     0
 vmeas_n2                                     0
 vmeas_div                                    0
 neutral                                      0
-amc_ain0p                                    0
-amc_ain0n                                    0
+amc_ain1p                                    0
+amc_ain1n                                    0
 amc_diff                                     0
 bdiff#branch                                 0
 vline#branch                                 0
@@ -67,8 +67,8 @@ vmeas_n1                                     0
 vmeas_n2                                     0
 vmeas_div                                    0
 neutral                                      0
-amc_ain0p                                    0
-amc_ain0n                                    0
+amc_ain1p                                    0
+amc_ain1n                                    0
 amc_diff                                     0
 bdiff#branch                                 0
 vline#branch                                 0

@@ -23,3 +23,16 @@ digital interface:
 rail loads (maxima):
   +5V : analog supply 1.5 mA x 2 = 3.0 mA; excitation at 350 ohm (ASSUMED): 14.6 mA each, 29.3 mA for two
   +3V3: digital supply 0.1 mA x 2 = 0.2 mA; PD_SCK pull-downs: 0 (to GND) ; DOUT is an output
+
+excitation fuse F630 / F635 (Bourns MF-NSMF012-2, Rev. AF 09/26: Rmin 1.35 ohm, R1max 8.5 ohm at 23 degC) and the load-side supply node:
+  350 ohm bridge (the record's assumption): 16.1 mA through the fuse at 5.125 V, drop at R1max 137 mV; AVDD at the lowest rail 4.744 V inside 2.6 to 5.5 V; window AGND+1.2 V to AVDD-1.3 V = 1.200 to 3.444 V, bridge midpoint 2.372 V: inside
+  120 ohm bridge: 44.2 mA through the fuse at 5.125 V, drop at R1max 376 mV; AVDD at the lowest rail 4.517 V inside 2.6 to 5.5 V; window AGND+1.2 V to AVDD-1.3 V = 1.200 to 3.217 V, bridge midpoint 2.258 V: inside
+  AVDD, VSUP and the bridge excitation share the fuse's output node (+5V_WT1, +5V_WT2), so full scale / excitation stays 0.5 / gain whatever the fuse drops and however its resistance moves with temperature;
+  with the fuse in the excitation lead alone the reading would shift by the fuse's drop over 5 V (0.8 % at 350 ohm and 3 ohm, more at R1max) and drift with its resistance.
+
+ESD clamps D630 to D633 (Nexperia PESD5V0F1BL, 14 April 2023: IRM 1 nA typical and 100 nA at most at 5 V, 25 degC) on the four sense leads at the header:
+  maximum, 25 degC, mismatch of the whole 100 nA between the two leads: 27.500 uV offset = 0.1444 % of the +/-19.04 mV full scale; against a 2 mV/V cell at 5 V (10 mV at capacity) 0.2750 % of capacity
+  typical: 0.275 uV offset = 0.0014 % of the +/-19.04 mV full scale; against a 2 mV/V cell at 5 V (10 mV at capacity) 0.0027 % of capacity
+  estimate at 70 degC (the sheet gives no temperature figure): the typical 1 nA taken 20 times higher for 45 K, half of it as mismatch: 2.750 uV offset = 0.0144 % of the +/-19.04 mV full scale; against a 2 mV/V cell at 5 V (10 mV at capacity) 0.0275 % of capacity
+  both leads sit near AVDD/2 = 2.5 V, where the two clamps leak almost equally, so only the mismatch counts; the offset is a tared quantity and never a gain error.
+  clamp level: a surge is held at the clamp's 11 V at 1 A (VCL), the 100 ohm lead resistor R670 or R671 limits the current into the amplifier's input protection; the maker states no input absolute maximum (open item E, unchanged).

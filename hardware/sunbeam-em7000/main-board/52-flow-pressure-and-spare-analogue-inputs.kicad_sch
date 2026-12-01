@@ -1465,7 +1465,10 @@
 			(symbol "BAT54SW_0_1"
 				(polyline
 					(pts
-						(xy -4.445 1.27) (xy -4.445 -1.27) (xy -2.54 0) (xy -4.445 1.27)
+						(xy -4.445 1.27)
+						(xy -4.445 -1.27)
+						(xy -2.54 0)
+						(xy -4.445 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1477,7 +1480,8 @@
 				)
 				(polyline
 					(pts
-						(xy -3.81 0) (xy -1.27 0)
+						(xy -3.81 0)
+						(xy -1.27 0)
 					)
 					(stroke
 						(width 0)
@@ -1489,7 +1493,8 @@
 				)
 				(polyline
 					(pts
-						(xy -3.175 -1.27) (xy -3.175 -1.016)
+						(xy -3.175 -1.27)
+						(xy -3.175 -1.016)
 					)
 					(stroke
 						(width 0)
@@ -1501,7 +1506,8 @@
 				)
 				(polyline
 					(pts
-						(xy -2.54 1.27) (xy -1.905 1.27)
+						(xy -2.54 1.27)
+						(xy -1.905 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1513,7 +1519,8 @@
 				)
 				(polyline
 					(pts
-						(xy -2.54 -1.27) (xy -3.175 -1.27)
+						(xy -2.54 -1.27)
+						(xy -3.175 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -1525,7 +1532,8 @@
 				)
 				(polyline
 					(pts
-						(xy -2.54 -1.27) (xy -2.54 1.27)
+						(xy -2.54 -1.27)
+						(xy -2.54 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1537,7 +1545,8 @@
 				)
 				(polyline
 					(pts
-						(xy -1.905 1.27) (xy -1.905 1.016)
+						(xy -1.905 1.27)
+						(xy -1.905 1.016)
 					)
 					(stroke
 						(width 0)
@@ -1549,7 +1558,8 @@
 				)
 				(polyline
 					(pts
-						(xy -1.905 0) (xy 1.905 0)
+						(xy -1.905 0)
+						(xy 1.905 0)
 					)
 					(stroke
 						(width 0)
@@ -1572,7 +1582,8 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0) (xy 3.81 0)
+						(xy 1.27 0)
+						(xy 3.81 0)
 					)
 					(stroke
 						(width 0)
@@ -1584,7 +1595,10 @@
 				)
 				(polyline
 					(pts
-						(xy 1.905 1.27) (xy 1.905 -1.27) (xy 3.81 0) (xy 1.905 1.27)
+						(xy 1.905 1.27)
+						(xy 1.905 -1.27)
+						(xy 3.81 0)
+						(xy 1.905 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1596,7 +1610,8 @@
 				)
 				(polyline
 					(pts
-						(xy 3.175 -1.27) (xy 3.175 -1.016)
+						(xy 3.175 -1.27)
+						(xy 3.175 -1.016)
 					)
 					(stroke
 						(width 0)
@@ -1608,7 +1623,8 @@
 				)
 				(polyline
 					(pts
-						(xy 3.81 1.27) (xy 4.445 1.27)
+						(xy 3.81 1.27)
+						(xy 4.445 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1620,7 +1636,8 @@
 				)
 				(polyline
 					(pts
-						(xy 3.81 -1.27) (xy 3.175 -1.27)
+						(xy 3.81 -1.27)
+						(xy 3.175 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -1632,7 +1649,8 @@
 				)
 				(polyline
 					(pts
-						(xy 3.81 -1.27) (xy 3.81 1.27)
+						(xy 3.81 -1.27)
+						(xy 3.81 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1644,7 +1662,8 @@
 				)
 				(polyline
 					(pts
-						(xy 4.445 1.27) (xy 4.445 1.016)
+						(xy 4.445 1.27)
+						(xy 4.445 1.016)
 					)
 					(stroke
 						(width 0)
@@ -1712,7 +1731,6 @@
 				)
 			)
 			(embedded_fonts no)
-		
 			(embedded_fonts no)
 		)
 		(symbol "power:GND"
@@ -1825,6 +1843,363 @@
 						)
 					)
 					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Diode:BAS40-04"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0.635 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BAS40-04"
+				(at -6.35 5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at -6.35 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "http://www.vishay.com/docs/85701/bas40v.pdf"
+				(at -3.048 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "40V 0.2A Dual Small Signal Schottky Diodes"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Schottky, Diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BAS40-04_0_1"
+				(polyline
+					(pts
+						(xy -4.445 3.81)
+						(xy -4.445 1.27)
+						(xy -2.54 2.54)
+						(xy -4.445 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 2.54)
+						(xy -1.27 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.175 1.27)
+						(xy -3.175 1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 3.81)
+						(xy -1.905 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 1.27)
+						(xy -3.175 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 1.27)
+						(xy -2.54 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 3.81)
+						(xy -1.905 3.556)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 2.54)
+						(xy 1.905 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 2.54)
+						(xy 3.81 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.905 3.81)
+						(xy 1.905 1.27)
+						(xy 3.81 2.54)
+						(xy 1.905 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.175 1.27)
+						(xy 3.175 1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 3.81)
+						(xy 4.445 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 1.27)
+						(xy 3.175 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 1.27)
+						(xy 3.81 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 4.445 3.81)
+						(xy 4.445 3.556)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BAS40-04_1_1"
+				(pin passive line
+					(at -7.62 2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 5.08)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2602,6 +2977,69 @@
 			(xy 154.94 86.36)
 		)
 		(uuid "90ba1bcb-f7b1-42b0-b3fe-daab0b6aae4f")
+	)
+	(wire
+		(pts
+			(xy 350.52 111.76)
+			(xy 353.06 111.76)
+		)
+		(uuid "b0f24bfe-329b-42bd-9ec9-f70ae40d8e78")
+	)
+	(wire
+		(pts
+			(xy 350.52 213.36)
+			(xy 353.06 213.36)
+		)
+		(uuid "fb8cfc1e-b977-4e9e-bff3-76a6983a0f84")
+	)
+	(wire
+		(pts
+			(xy 350.52 314.96)
+			(xy 353.06 314.96)
+		)
+		(uuid "4096af3a-c36a-46c9-ae8a-758aaa8fed6b")
+	)
+	(wire
+		(pts
+			(xy 342.9 116.84)
+			(xy 342.9 119.38)
+		)
+		(uuid "32e31e9c-d665-44b7-a28a-4bcd48f6a509")
+	)
+	(wire
+		(pts
+			(xy 342.9 218.44)
+			(xy 342.9 220.98)
+		)
+		(uuid "95b670bb-a663-45ba-9b6f-f75d50800679")
+	)
+	(wire
+		(pts
+			(xy 342.9 320.04)
+			(xy 342.9 322.58)
+		)
+		(uuid "500fea40-b831-47df-9513-b560903a09a0")
+	)
+	(wire
+		(pts
+			(xy 332.74 111.76)
+			(xy 335.28 111.76)
+		)
+		(uuid "c817fb0b-7a70-4938-968e-508fe25e8789")
+	)
+	(wire
+		(pts
+			(xy 332.74 213.36)
+			(xy 335.28 213.36)
+		)
+		(uuid "66b870dc-5f34-405b-ad9b-662f861fd99d")
+	)
+	(wire
+		(pts
+			(xy 332.74 314.96)
+			(xy 335.28 314.96)
+		)
+		(uuid "720249c0-bf1c-4a18-bdd6-c05efc542964")
 	)
 	(label "FLOW_RAW"
 		(at 45.72 48.26 0)
@@ -3413,49 +3851,115 @@
 		)
 		(uuid "50fe8b5b-4bc3-45ad-a66c-163024f4e53a")
 	)
-	(global_label "+5V"
-		(shape input)
+	(label "+5V_FLOW"
 		(at 45.72 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "f560a615-a2a6-4b63-8562-8c5e76e7c558")
+		(uuid "2d887de1-ebf9-4bde-9df2-ceabbdb3f25d")
 	)
-	(global_label "+5V"
-		(shape input)
+	(label "+5V_SPAREA"
 		(at 261.62 78.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "f217e42f-8930-473a-979e-1a908b574998")
+		(uuid "03061a7b-55f2-46c8-ab60-1aaab5f98f6d")
 	)
-	(global_label "+5V"
-		(shape input)
+	(label "+5V_BREWA"
 		(at 261.62 180.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "160b9e56-d9fb-4bf8-ab41-05e51c2a3eb9")
+		(uuid "16306024-fb40-4353-a8ba-ebbf54af7231")
 	)
-	(global_label "+5V"
-		(shape input)
+	(label "+5V_SPAN2"
 		(at 261.62 281.94 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "23c156ce-ee97-46ff-b0b2-d08e03350ef1")
+		(uuid "6a112a48-0139-4dce-b342-6a4cd680d754")
+	)
+	(label "+5V_FLOW"
+		(at 50.8 76.2 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2793cbbe-b020-4dc4-9cf4-a6ae95e6c1ee")
+	)
+	(label "+5V_SPAREA"
+		(at 256.54 100.33 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "49343ece-8bc0-40df-9e8f-3eb65cdf0655")
+	)
+	(label "+5V_BREWA"
+		(at 256.54 201.93 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "52f7d42d-485a-4374-af98-30bb879321a7")
+	)
+	(label "+5V_SPAN2"
+		(at 256.54 303.53 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5f38dfdd-0115-47ed-997f-2dc39b6eb56b")
+	)
+	(label "SPAREA_DIV"
+		(at 342.9 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0eceb8de-0c5d-4607-ba6b-6dad20ba2934")
+	)
+	(label "BREWA_DIV"
+		(at 342.9 220.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "35b5fd12-4b50-4465-87d7-1a678df979cc")
+	)
+	(label "SPAN2_DIV"
+		(at 342.9 322.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f9c8a430-8658-45bc-ada4-bb3e044155f3")
 	)
 	(global_label "+3V3"
 		(shape input)
@@ -3633,6 +4137,83 @@
 		)
 		(uuid "c3f1b046-bdc3-4aad-af0a-d7d4b896debc")
 	)
+	(global_label "+5V"
+		(shape input)
+		(at 50.8 68.58 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2cee2a69-2e28-4dee-b721-b62edee1fd7f")
+	)
+	(global_label "+5V"
+		(shape input)
+		(at 256.54 92.71 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5bd8b3c9-9fe8-4e0b-8f64-cdf5379b6ef5")
+	)
+	(global_label "+5V"
+		(shape input)
+		(at 256.54 194.31 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "24142d20-ac21-42fe-8265-8eede170d835")
+	)
+	(global_label "+5V"
+		(shape input)
+		(at 256.54 295.91 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "295f3aca-ef2c-44a7-a9e4-ebcad29cb2f7")
+	)
+	(global_label "+3V3A"
+		(shape input)
+		(at 353.06 111.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a872d085-0898-45e3-9ea4-a02b1463cbe2")
+	)
+	(global_label "+3V3A"
+		(shape input)
+		(at 353.06 213.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "51f3ae28-6e4d-4d89-9dfc-d58de018e87d")
+	)
+	(global_label "+3V3A"
+		(shape input)
+		(at 353.06 314.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1d764bda-bb2f-43f5-8e7d-2e6dedb77e02")
+	)
 	(hierarchical_label "STM_SDA"
 		(shape output)
 		(at 167.64 187.96 0)
@@ -3745,7 +4326,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 			(at 38.1 50.8 0)
 			(hide yes)
 			(effects
@@ -3772,7 +4353,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C49257"
+		(property "LCSC" "C144394"
 			(at 38.1 50.8 0)
 			(hide yes)
 			(effects
@@ -3781,7 +4362,7 @@
 				)
 			)
 		)
-		(property "MPN" "2.54mm 1x3 header"
+		(property "MPN" "B3B-XH-A(LF)(SN)"
 			(at 38.1 50.8 0)
 			(hide yes)
 			(effects
@@ -3790,7 +4371,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "not read"
+		(property "Manufacturer" "JST"
 			(at 38.1 50.8 0)
 			(hide yes)
 			(effects
@@ -3799,7 +4380,7 @@
 				)
 			)
 		)
-		(property "Rating" "2.54mm 0.63mm pins"
+		(property "Rating" "3-way 2.50 mm keyed header JST B3B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-3 housing identifies it)"
 			(at 38.1 50.8 0)
 			(hide yes)
 			(effects
@@ -4361,7 +4942,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7394034"
+		(property "LCSC" "C10425"
 			(at 142.24 76.2 0)
 			(hide yes)
 			(effects
@@ -4370,7 +4951,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN74LVC1G17DCKR(UMW)"
+		(property "MPN" "SN74LVC1G17DCKR"
 			(at 142.24 76.2 0)
 			(hide yes)
 			(effects
@@ -4379,7 +4960,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UMW"
+		(property "Manufacturer" "Texas Instruments"
 			(at 142.24 76.2 0)
 			(hide yes)
 			(effects
@@ -4388,7 +4969,7 @@
 				)
 			)
 		)
-		(property "Rating" "7 V absolute maximum VCC and input, Schmitt buffer, 5.5V inputs"
+		(property "Rating" "6.5 V absolute maximum VCC and input, Schmitt buffer, 5.5V inputs"
 			(at 142.24 76.2 0)
 			(hide yes)
 			(effects
@@ -11412,15 +11993,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
-					(reference "R545")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "C22962"
 			(at 154.94 80.01 0)
 			(hide yes)
@@ -11456,5 +12028,875 @@
 					(size 1.27 1.27)
 				)
 			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "R545")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 50.8 72.39 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4c49dd51-ec45-49fe-99b1-cc15cd9523a9")
+		(property "Reference" "F525"
+			(at 48.26 72.39 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF012-2"
+			(at 53.34 72.39 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "F525")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C163517"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF012-2"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.12A hold 0.29A trip 30V"
+			(at 50.8 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		))
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 256.54 96.52 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b61be592-2238-4e87-b768-9181a43cb256")
+		(property "Reference" "F526"
+			(at 254 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 259.08 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "F526")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 256.54 96.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 256.54 198.12 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "26fa961f-7ca8-4ac5-badd-0255ecb009a6")
+		(property "Reference" "F527"
+			(at 254 198.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 259.08 198.12 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "F527")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 256.54 198.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 256.54 299.72 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "75ad52ae-d3d3-4219-a014-8a38d18f5f92")
+		(property "Reference" "F528"
+			(at 254 299.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 259.08 299.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "F528")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 256.54 299.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Diode:BAS40-04")
+		(at 342.9 114.3 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1a91de56-c17a-4cbd-83fb-70504450fece")
+		(property "Reference" "D532"
+			(at 343.535 115.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BAS70-04LT1G"
+			(at 336.55 108.585 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/85701/bas40v.pdf"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "40V 0.2A Dual Small Signal Schottky Diodes"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "D532")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C150242"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAS70-04LT1G"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "onsemi"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+			(at 342.9 114.3 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Diode:BAS40-04")
+		(at 342.9 215.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fbac443f-84d8-458d-b2bb-cf2b848c8640")
+		(property "Reference" "D533"
+			(at 343.535 217.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BAS70-04LT1G"
+			(at 336.55 210.185 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/85701/bas40v.pdf"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "40V 0.2A Dual Small Signal Schottky Diodes"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "D533")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C150242"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAS70-04LT1G"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "onsemi"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+			(at 342.9 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Diode:BAS40-04")
+		(at 342.9 317.5 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "382099f7-c4b9-4a25-9666-7d502c0eec88")
+		(property "Reference" "D534"
+			(at 343.535 318.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BAS70-04LT1G"
+			(at 336.55 311.785 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/85701/bas40v.pdf"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "40V 0.2A Dual Small Signal Schottky Diodes"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "D534")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C150242"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAS70-04LT1G"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "onsemi"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+			(at 342.9 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "power:GND")
+		(at 332.74 111.76 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3aca0a0d-14b0-4ad9-9f17-f3c45be5189d")
+		(property "Reference" "#PWR01"
+			(at 326.39 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 328.93 111.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 332.74 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 332.74 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 332.74 111.76 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "#PWR01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 332.74 213.36 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1281d22c-585d-4634-9e7a-f6cef1d4f8aa")
+		(property "Reference" "#PWR02"
+			(at 326.39 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 328.93 213.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 332.74 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 332.74 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 332.74 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "#PWR02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 332.74 314.96 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "be347514-e60f-4b75-9815-913cb2983779")
+		(property "Reference" "#PWR03"
+			(at 326.39 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 328.93 314.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 332.74 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 332.74 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 332.74 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/da7d33e1-a5c7-4984-bd6c-b0eb81797478"
+					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

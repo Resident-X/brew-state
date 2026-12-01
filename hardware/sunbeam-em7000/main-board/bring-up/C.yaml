@@ -32,7 +32,7 @@ connector_pins:
   - {pin: "J502.2", net: "GND", class: ground, why: "thermistor return"}
   - {pin: "J503.1", net: "NTC_WAND_SENS", class: signal, why: "steam wand disc thermistor, divider node; the thermistor has no polarity"}
   - {pin: "J503.2", net: "GND", class: ground, why: "thermistor return"}
-  - {pin: "J520.1", net: "+5V", class: power_leaving, why: "5 V supply of the flow meter (record: pin 1 VCC5); unfused; nothing can power the board through it"}
+  - {pin: "J520.1", net: "+5V_FLOW", class: power_leaving, why: "5 V supply of the flow meter (record: pin 1 VCC5) through the PTC F525 (PTC 0.12 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J520.2", net: "GND", class: ground, why: "flow-meter ground"}
   - {pin: "J520.3", net: "FLOW_RAW", class: signal, why: "flow-meter pulse output, up to 5.25 V"}
   - {pin: "J521.1", net: "STMD_3V3", class: power_leaving, why: "3.3 V supply of the digital pressure transducer through the PTC and link; nothing can power the board through it"}
@@ -43,22 +43,22 @@ connector_pins:
   - {pin: "J522.2", net: "GND", class: ground, why: "transducer ground"}
   - {pin: "J522.3", net: "BREW_SCL_X", class: signal, why: "I2C clock"}
   - {pin: "J522.4", net: "BREW_SDA_X", class: signal, why: "I2C data"}
-  - {pin: "J523.1", net: "+5V", class: power_leaving, why: "5 V supply of an analogue sensor; unfused"}
+  - {pin: "J523.1", net: "+5V_SPAREA", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F526 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J523.2", net: "SPAREA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
   - {pin: "J523.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J523.4", net: "SPAREA_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
-  - {pin: "J524.1", net: "+5V", class: power_leaving, why: "5 V supply of an analogue sensor; unfused"}
+  - {pin: "J524.1", net: "+5V_BREWA", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F527 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J524.2", net: "BREWA_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
   - {pin: "J524.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J524.4", net: "BREWA_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
-  - {pin: "J525.1", net: "+5V", class: power_leaving, why: "5 V supply of an analogue sensor; unfused"}
+  - {pin: "J525.1", net: "+5V_SPAN2", class: power_leaving, why: "5 V supply of an analogue sensor through the PTC F528 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J525.2", net: "SPAN2_3V3", class: power_leaving, why: "3.3 V supply of an analogue sensor through the PTC and link"}
   - {pin: "J525.3", net: "GND", class: ground, why: "sensor ground"}
   - {pin: "J525.4", net: "SPAN2_RAW", class: signal, why: "analogue sensor output, up to 5.5 V"}
-  - {pin: "J570.1", net: "+5V", class: power_leaving, why: "5 V supply of the current sensor; unfused"}
+  - {pin: "J570.1", net: "+5V_CURR1", class: power_leaving, why: "5 V supply of the current sensor through the PTC F570 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J570.2", net: "CURR1_SIG", class: signal, why: "current sensor output"}
   - {pin: "J570.3", net: "GND", class: ground, why: "current sensor return"}
-  - {pin: "J571.1", net: "+5V", class: power_leaving, why: "5 V supply of the current sensor; unfused"}
+  - {pin: "J571.1", net: "+5V_CURR2", class: power_leaving, why: "5 V supply of the current sensor through the PTC F571 (PTC 0.20 A hold) from +5V; nothing can power the board through it"}
   - {pin: "J571.2", net: "CURR2_SIG", class: signal, why: "current sensor output"}
   - {pin: "J571.3", net: "GND", class: ground, why: "current sensor return"}
 first_power: []   # no supply input in this work package: every power pin of its headers leaves the board; a sensor with a supply of its own does not power the board through a signal pin
@@ -71,4 +71,4 @@ rail_loads:
   - {rail: "+3V3", current_a: 0.24, condition: "worst case if all three analogue headers' 3.3 V feeds are loaded to the PTC hold current at 70 degC (3 x 0.08 A) when 3.3 V sensors are fitted; the sensors are not chosen, so this is the feed's capacity and not a measured load", source: "Bourns MF-NSMF012 thermal derating chart"}
   - {rail: "+5V", current_a: 0.015, condition: "flow meter, the record's assumption, unread", source: "controller-board-division.md assumption A28 (flow_ma = 15 mA; no sheet read)"}
   - {rail: "+5V", current_a: 0.02, condition: "two current sensors at 10 mA each, the record's assumption, unread", source: "controller-board-division.md assumption A28 (sense_ma = 10 mA; no sheet read)"}
-  - {rail: "+5V", current_a: 0.03, condition: "three analogue-header 5V pins, unfused: if 5 V sensors are fitted, at 10 mA each by the same assumption (the pressure transducer figure of A28)", source: "controller-board-division.md assumption A28 (pressure_ma = 10 mA; no sheet read)"}
+  - {rail: "+5V", current_a: 0.03, condition: "three analogue-header 5V pins, each behind its own PTC (F526 F527 F528, 0.20 A hold): if 5 V sensors are fitted, at 10 mA each by the same assumption (the pressure transducer figure of A28)", source: "controller-board-division.md assumption A28 (pressure_ma = 10 mA; no sheet read)"}

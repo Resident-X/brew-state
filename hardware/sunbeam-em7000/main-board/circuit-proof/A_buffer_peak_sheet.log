@@ -18,11 +18,11 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                5.24593
 pol_buf                             2.8875e-07
-pol_node_a                         1.20469e-68
-pol_gate_a                         -4.5692e-77
+pol_node_a                        -1.73698e-72
+pol_gate_a                          3.1764e-82
 pol_mid                                  2.625
-pol_node_b                         1.20766e-68
-pol_gate_b                        -4.58046e-77
+pol_node_b                        -1.73854e-72
+pol_gate_b                         3.17926e-82
 pol_coil_lo                               5.25
 pol_clamp_1                            5.24958
 pol_clamp_2                            5.24958
@@ -31,5 +31,5 @@ vsup#branch                       -5.24698e-05
 
 
 No. of Data Rows : 60103
-ipeak               =  -1.12723e-01 at=  1.00052e-03
+ipeak               =  -1.07386e-01 at=  1.01217e-03
 Note: Simulation executed from .control section 

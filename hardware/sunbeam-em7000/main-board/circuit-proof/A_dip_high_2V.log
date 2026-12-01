@@ -18,11 +18,11 @@ pol_out                                    3.3
 pol_in                                 3.23529
 pol_inv                            2.88591e-07
 pol_buf                                   5.25
-pol_node_a                         9.95352e-26
-pol_gate_a                         5.65368e-31
+pol_node_a                        -2.25706e-29
+pol_gate_a                        -6.18125e-36
 pol_mid                            0.000524895
-pol_node_b                         9.95352e-26
-pol_gate_b                         5.65368e-31
+pol_node_b                        -2.25706e-29
+pol_gate_b                        -6.18125e-36
 pol_coil_lo                               5.25
 pol_clamp_1                         0.00105079
 pol_clamp_2                         0.00105079
@@ -30,11 +30,14 @@ vpol#branch                       -6.47059e-05
 vsup#branch                       -1.05263e-08
 
 
-No. of Data Rows : 300025
-vgmaxa              =  2.10911e+00 at=  4.16250e-03
-vgmaxb              =  2.10911e+00 at=  4.16250e-03
-vbufmax             =  5.25000e+00 at=  4.00000e-07
-tabove06a           =  3.66429e-02 targ=  4.01411e-02 trig=  3.49826e-03
-tabove073a          =  3.10038e-02 targ=  3.45459e-02 trig=  3.54209e-03
-tabove18a           =  4.88759e-03 targ=  8.79726e-03 trig=  3.90967e-03
+No. of Data Rows : 300029
+vgmaxa              =  1.75144e+00 at=  4.38750e-03
+vgmaxb              =  1.75144e+00 at=  4.38750e-03
+vbufmax             =  5.25000e+00 at=  1.00000e-07
+tabove06a           =  3.33141e-02 targ=  3.68973e-02 trig=  3.58319e-03
+tabove073a          =  2.75734e-02 targ=  3.12074e-02 trig=  3.63407e-03
+
+Error: measure  tabove18a  trig(TRIG) : out of interval
+ meas tran tabove18a trig v(pol_gate_a) val=1.8 rise=1 targ v(pol_gate_a) val=1.8 fall=1 failed!
+
 Note: Simulation executed from .control section 

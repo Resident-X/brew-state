@@ -397,6 +397,32 @@ parts:
   function: test point on PT2_FORCEN_SRC, the source side of the FORCE- link
   mains: false
   sim_exclude: true
+- ref: R649
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: 0603WAF1005T5E
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'broken-lead detection of converter 1: 10 Mohm from RTDIN+ to BIAS, so a broken or disconnected RTDIN+ lead gives a full-scale resistance reading instead of an undefined one (MAX31865 Rev 3, Detecting RTDIN+ Cable Faults)'
+  mains: false
+  sim_exclude: false
+- ref: R650
+  lib_id: Device:R
+  value: 10Meg
+  rating: 1% 100ppm/K 0603 100mW
+  footprint: Resistor_SMD:R_0603_1608Metric
+  mpn: 0603WAF1005T5E
+  maker: UNI-ROYAL
+  lcsc: C7250
+  class: basic
+  hand: false
+  function: 'broken-lead detection of converter 2: 10 Mohm from RTDIN+ to BIAS, so a broken or disconnected RTDIN+ lead gives a full-scale resistance reading instead of an undefined one (MAX31865 Rev 3, Detecting RTDIN+ Cable Faults)'
+  mains: false
+  sim_exclude: false
 nets:
   PT1_BIAS:
     scope: local
@@ -405,6 +431,7 @@ nets:
     - U620.2
     - R640.1
     - TP620.1
+    - R649.2
   PT1_FORCEP:
     scope: local
     pins:
@@ -423,6 +450,7 @@ nets:
     - J620.2
     - J622.2
     - TP621.1
+    - R649.1
   PT1_RTDINN:
     scope: local
     pins:
@@ -454,6 +482,7 @@ nets:
     - U621.2
     - R645.1
     - TP622.1
+    - R650.2
   PT2_FORCEP:
     scope: local
     pins:
@@ -472,6 +501,7 @@ nets:
     - J625.2
     - J627.2
     - TP623.1
+    - R650.1
   PT2_RTDINN:
     scope: local
     pins:

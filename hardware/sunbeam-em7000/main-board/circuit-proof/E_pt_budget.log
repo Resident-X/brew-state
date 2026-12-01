@@ -25,3 +25,11 @@ error contributors in degC (INFORMATION: no sensing-error figure is declared for
   the maker's front-page total accuracy, 0.5 degC (0.05 % of full scale), is stated for the maker's own conditions and is not applied to a PT1000 here
 
 2-wire cable: each ohm in the loop reads as 0.26 degC at 0 degC for a PT1000 (3.85 ohm per degC); 50 ohm per lead is a 25.6 degC error uncorrected
+
+broken-lead resistor R649 / R650 (10 Mohm from RTDIN+ to BIAS, in parallel with the reference resistor from the RTD's point of view):
+  the RTD current rises by V_REF/10 Mohm, so the reading is RRTD x (1 + RREF/10 Mohm) = RRTD x 1.000402 (+0.0402 %); 1 % on the resistor moves that by +/-0.000402 %
+     0 degC: +0.402 ohm = +0.103 degC if the firmware does not divide it out (the factor is constant: divide by 1.000402)
+   100 degC: +0.557 ohm = +0.147 degC if the firmware does not divide it out (the factor is constant: divide by 1.000402)
+   150 degC: +0.632 ohm = +0.169 degC if the firmware does not divide it out (the factor is constant: divide by 1.000402)
+  current in R649 at the full bias, RTDIN+ at the reference's low end: 206 nA; across a 50 ohm lead 10.30 uV: negligible
+  RTDIN+ broken or disconnected: the input floats up to BIAS through 10 Mohm and the converter reads full scale (open RTD high-threshold fault), instead of a layout- and noise-dependent code

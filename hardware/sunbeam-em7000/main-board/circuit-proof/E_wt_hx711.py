@@ -35,3 +35,23 @@ print()
 print("rail loads (maxima):")
 print(f"  +5V : analog supply 1.5 mA x 2 = 3.0 mA; excitation at 350 ohm (ASSUMED): {AVDD_MAX/350*1e3:.1f} mA each, {2*AVDD_MAX/350*1e3:.1f} mA for two")
 print("  +3V3: digital supply 0.1 mA x 2 = 0.2 mA; PD_SCK pull-downs: 0 (to GND) ; DOUT is an output")
+print()
+print("excitation fuse F630 / F635 (Bourns MF-NSMF012-2, Rev. AF 09/26: Rmin 1.35 ohm, R1max 8.5 ohm at 23 degC) and the load-side supply node:")
+I_AMP = 1.5e-3
+for rb, tag in ((350.0, "350 ohm bridge (the record's assumption)"), (120.0, "120 ohm bridge")):
+    i_ch = AVDD_MAX / rb + I_AMP
+    drop = i_ch * 8.5
+    avdd_lo = AVDD_MIN - (AVDD_MIN / rb + I_AMP) * 8.5
+    print(f"  {tag}: {i_ch*1e3:.1f} mA through the fuse at 5.125 V, drop at R1max {drop*1e3:.0f} mV; AVDD at the lowest rail {avdd_lo:.3f} V inside 2.6 to 5.5 V; window AGND+1.2 V to AVDD-1.3 V = 1.200 to {avdd_lo-1.3:.3f} V, bridge midpoint {avdd_lo/2:.3f} V: {'inside' if 1.2 < avdd_lo/2 < avdd_lo-1.3 else 'OUTSIDE'}")
+    assert 2.6 <= avdd_lo and 1.2 < avdd_lo / 2 < avdd_lo - 1.3
+print("  AVDD, VSUP and the bridge excitation share the fuse's output node (+5V_WT1, +5V_WT2), so full scale / excitation stays 0.5 / gain whatever the fuse drops and however its resistance moves with temperature;")
+print("  with the fuse in the excitation lead alone the reading would shift by the fuse's drop over 5 V (0.8 % at 350 ohm and 3 ohm, more at R1max) and drift with its resistance.")
+print()
+print("ESD clamps D630 to D633 (Nexperia PESD5V0F1BL, 14 April 2023: IRM 1 nA typical and 100 nA at most at 5 V, 25 degC) on the four sense leads at the header:")
+R_LEG = 100.0 + 175.0          # R670 or R671 plus half of a 350 ohm bridge as the source resistance of one output
+FS_AVDD = 0.5 * AVDD_MIN / 128
+for i_leak, tag in ((100e-9, "maximum, 25 degC, mismatch of the whole 100 nA between the two leads"), (1e-9, "typical"), (10e-9, "estimate at 70 degC (the sheet gives no temperature figure): the typical 1 nA taken 20 times higher for 45 K, half of it as mismatch")):
+    e = i_leak * R_LEG
+    print(f"  {tag}: {e*1e6:.3f} uV offset = {100*e/FS_AVDD:.4f} % of the +/-{FS_AVDD*1e3:.2f} mV full scale; against a 2 mV/V cell at 5 V (10 mV at capacity) {100*e/10e-3:.4f} % of capacity")
+print("  both leads sit near AVDD/2 = 2.5 V, where the two clamps leak almost equally, so only the mismatch counts; the offset is a tared quantity and never a gain error.")
+print("  clamp level: a surge is held at the clamp's 11 V at 1 A (VCL), the 100 ohm lead resistor R670 or R671 limits the current into the amplifier's input protection; the maker states no input absolute maximum (open item E, unchanged).")

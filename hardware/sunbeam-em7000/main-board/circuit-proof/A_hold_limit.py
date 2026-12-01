@@ -12,8 +12,8 @@ def run(il):
     m = re.search(r"^tabove_after_edge\s*=\s*([-\d.e+]+)", log, re.M)
     t = float(m.group(1)) if m else float("nan")
     return g, t
-lo, hi = 0.0, 1.08e-6
-for _ in range(14):
+lo, hi = 0.0, 2e-5
+for _ in range(18):
     mid = (lo + hi) / 2
     g, t = run(f"{mid:.4e}")
     if g >= 1.8: lo = mid

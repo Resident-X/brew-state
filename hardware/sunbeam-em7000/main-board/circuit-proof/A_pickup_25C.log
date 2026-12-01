@@ -26,8 +26,8 @@ pol_gate_b                                 1.8
 pol_coil_lo                           0.623127
 pol_clamp_1                           0.776968
 pol_clamp_2                           0.776968
-vgb#branch                         -3.2143e-07
-vga#branch                         -3.2143e-07
+vgb#branch                        -6.66667e-06
+vga#branch                        -6.66667e-06
 vsup#branch                         -0.0605588
 
 

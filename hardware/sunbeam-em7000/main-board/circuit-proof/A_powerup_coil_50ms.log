@@ -18,11 +18,11 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                      0
 pol_buf                                      0
-pol_node_a                         2.55285e-29
-pol_gate_a                         1.45004e-34
+pol_node_a                        -5.76279e-33
+pol_gate_a                        -1.57821e-39
 pol_mid                            1.09664e-32
-pol_node_b                         2.54145e-29
-pol_gate_b                         1.44357e-34
+pol_node_b                          -5.763e-33
+pol_gate_b                        -1.57827e-39
 pol_coil_lo                        1.09686e-28
 pol_clamp_1                       -8.04125e-23
 pol_clamp_2                       -8.04125e-23
@@ -31,14 +31,11 @@ vsc#branch                         -1.6083e-30
 vsup#branch                        1.60825e-30
 
 
-No. of Data Rows : 300023
-vgmaxa              =  2.44960e-01 at=  2.00618e-02
-vgmaxb              =  2.44960e-01 at=  2.00618e-02
-vbufmax             =  1.99986e+00 at=  2.00618e-02
-
-Error: measure  tabove06a  trig(TRIG) : out of interval
- meas tran tabove06a trig v(pol_gate_a) val=0.6 rise=1 targ v(pol_gate_a) val=0.6 fall=1 failed!
-
+No. of Data Rows : 300021
+vgmaxa              =  6.51852e-01 at=  2.00659e-02
+vgmaxb              =  6.51852e-01 at=  2.00659e-02
+vbufmax             =  1.99761e+00 at=  2.00618e-02
+tabove06a           =  3.39912e-03 targ=  2.24705e-02 trig=  1.90713e-02
 
 Error: measure  tabove073a  trig(TRIG) : out of interval
  meas tran tabove073a trig v(pol_gate_a) val=0.73 rise=1 targ v(pol_gate_a) val=0.73 fall=1 failed!
@@ -47,7 +44,7 @@ Error: measure  tabove073a  trig(TRIG) : out of interval
 Error: measure  tabove18a  trig(TRIG) : out of interval
  meas tran tabove18a trig v(pol_gate_a) val=1.8 rise=1 targ v(pol_gate_a) val=1.8 fall=1 failed!
 
-icoilmax            =  1.57674e-11 at=  1.50000e+00
+icoilmax            =  3.36083e-04 at=  2.00659e-02
 
 Error: measure  tcoil35  trig(TRIG) : out of interval
  meas tran tcoil35 trig i(vsc) val=0.0513 rise=1 targ i(vsc) val=0.0513 fall=1 failed!

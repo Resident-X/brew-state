@@ -1673,7 +1673,11 @@
 			(symbol "D_TVS_0_1"
 				(polyline
 					(pts
-						(xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)
+						(xy -2.54 1.27)
+						(xy -2.54 -1.27)
+						(xy 2.54 1.27)
+						(xy 2.54 -1.27)
+						(xy -2.54 1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -1685,7 +1689,10 @@
 				)
 				(polyline
 					(pts
-						(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
+						(xy 0.508 1.27)
+						(xy 0 1.27)
+						(xy 0 -1.27)
+						(xy -0.508 -1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -1697,7 +1704,8 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0) (xy -1.27 0)
+						(xy 1.27 0)
+						(xy -1.27 0)
 					)
 					(stroke
 						(width 0)
@@ -1750,24 +1758,24 @@
 		)
 	)
 	(junction
-		(at 233.68 60.96)
+		(at 166.37 78.74)
 		(diameter 0)
-		(uuid "ba4eb8f8-a35c-47f5-b869-60c2e9a8a5b8")
+		(uuid "9dde8849-fec1-4472-be21-d5881dd5fe25")
 	)
 	(junction
-		(at 233.68 151.13)
+		(at 166.37 168.91)
 		(diameter 0)
-		(uuid "e8cc361f-5c4c-47d9-bc8b-17e51170c28a")
+		(uuid "82d07b31-3c19-41af-8edc-73d49f25ad0c")
 	)
 	(junction
-		(at 233.68 60.96)
+		(at 166.37 78.74)
 		(diameter 0)
-		(uuid "55d9f807-92aa-4a2e-8c3c-16a767b04cbe")
+		(uuid "6996b740-a3dd-4137-a71d-742154058d96")
 	)
 	(junction
-		(at 233.68 151.13)
+		(at 166.37 168.91)
 		(diameter 0)
-		(uuid "99b3b274-7bf1-4ec6-bb4d-eb9a4b2e0545")
+		(uuid "40eaf193-9ff0-4c7f-8e97-cd0d95c02bd0")
 	)
 	(no_connect
 		(at 144.78 64.77)
@@ -1913,13 +1921,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 58.42)
-			(xy 180.34 60.96)
-		)
-		(uuid "d746c79e-17f1-49bb-8db2-1b8809b6b3c9")
-	)
-	(wire
-		(pts
 			(xy 157.48 62.23)
 			(xy 160.02 62.23)
 		)
@@ -2025,13 +2026,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 148.59)
-			(xy 180.34 151.13)
-		)
-		(uuid "f9c1e6ad-dc15-483b-a481-f10cea3d13c6")
-	)
-	(wire
-		(pts
 			(xy 157.48 152.4)
 			(xy 160.02 152.4)
 		)
@@ -2078,6 +2072,76 @@
 			(xy 227.33 161.29)
 		)
 		(uuid "7053c9f6-fe0e-41df-8980-5793ecbe08fd")
+	)
+	(wire
+		(pts
+			(xy 180.34 58.42)
+			(xy 180.34 78.74)
+		)
+		(uuid "acb5cfda-e10a-4a46-b993-8459a061b6e3")
+	)
+	(wire
+		(pts
+			(xy 180.34 78.74)
+			(xy 176.53 78.74)
+		)
+		(uuid "1c25bcfc-62a6-4b53-be32-a93ce2e378e7")
+	)
+	(wire
+		(pts
+			(xy 168.91 78.74)
+			(xy 163.83 78.74)
+		)
+		(uuid "1a437992-f277-41be-80f5-bb248d4148d1")
+	)
+	(wire
+		(pts
+			(xy 180.34 148.59)
+			(xy 180.34 168.91)
+		)
+		(uuid "a9dfd020-7c1a-4cd8-bf61-3ca069f50fd0")
+	)
+	(wire
+		(pts
+			(xy 180.34 168.91)
+			(xy 176.53 168.91)
+		)
+		(uuid "c1e4c3fe-cc29-43a5-86f5-289aff6042d7")
+	)
+	(wire
+		(pts
+			(xy 168.91 168.91)
+			(xy 163.83 168.91)
+		)
+		(uuid "150cac4e-4afa-4473-885e-3cb3bb0d7862")
+	)
+	(wire
+		(pts
+			(xy 156.21 78.74)
+			(xy 153.67 78.74)
+		)
+		(uuid "92f4edf6-6e86-4ce7-a7e6-577c99e40053")
+	)
+	(wire
+		(pts
+			(xy 156.21 168.91)
+			(xy 153.67 168.91)
+		)
+		(uuid "dde88f9b-4f67-4c60-aaa0-08e7cc18be4e")
+	)
+	(wire
+		(pts
+			(xy 166.37 78.74)
+			(xy 166.37 81.28)
+		)
+		(uuid "a0455371-590d-4c5a-a281-3a90b25201fd")
+	)
+	(wire
+		(pts
+			(xy 166.37 168.91)
+			(xy 166.37 171.45)
+		)
+		(uuid "28eb36a3-eb37-4618-babe-a934f5ca5620")
 	)
 	(label "PUMP_C_GATE_G"
 		(at 54.61 66.04 0)
@@ -2198,16 +2262,6 @@
 			(justify left bottom)
 		)
 		(uuid "43be94ba-5c0f-4d8c-a92c-cec2020e150f")
-	)
-	(label "PUMP_C_OPTO_MT"
-		(at 180.34 60.96 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a0c96a86-ccc3-4cb9-9c4b-0d6031b4503a")
 	)
 	(label "PUMP_C_OPTO_MT"
 		(at 160.02 62.23 0)
@@ -2360,16 +2414,6 @@
 		(uuid "922366bb-7187-409c-adf1-5b3f439b6f5e")
 	)
 	(label "PUMP_S_OPTO_MT"
-		(at 180.34 151.13 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "27a267fb-aca9-44fe-b293-7f53b25ccc01")
-	)
-	(label "PUMP_S_OPTO_MT"
 		(at 160.02 152.4 0)
 		(effects
 			(font
@@ -2418,6 +2462,66 @@
 			(justify left bottom)
 		)
 		(uuid "be7a2fbf-7ada-4dca-9212-d7ec9c2c7d07")
+	)
+	(label "PUMP_C_OPTO_MT"
+		(at 153.67 78.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "69908e02-14b2-4a33-809d-0e1493a88973")
+	)
+	(label "PUMP_S_OPTO_MT"
+		(at 153.67 168.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7d4ca069-23a0-4d31-b522-1080049b5409")
+	)
+	(label "PUMP_C_GATE_R3"
+		(at 166.37 81.28 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2565c050-00d4-4851-b5b2-f4677ced87c3")
+	)
+	(label "PUMP_S_GATE_R3"
+		(at 166.37 171.45 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6c6114b6-5cad-4129-b54b-3d942e6f27fa")
+	)
+	(label "PUMP_C_GATE_R2"
+		(at 180.34 71.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3a631a5e-f63f-4681-8e6f-b8164859d738")
+	)
+	(label "PUMP_S_GATE_R2"
+		(at 180.34 161.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "69cce275-4e2d-49f4-b94a-daad606bea3e")
 	)
 	(hierarchical_label "PUMP_C_GATE"
 		(shape input)
@@ -2563,15 +2667,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R701")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 54.61 59.69 0)
 			(hide yes)
@@ -2580,7 +2675,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R701")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 80.01 85.09 0)
@@ -2659,15 +2763,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R702")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 80.01 85.09 0)
 			(hide yes)
@@ -2676,7 +2771,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R702")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
 		(at 95.25 74.93 0)
@@ -2757,15 +2861,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "Q701")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "30V 5.7A, RDS(on) <48 mohm at VGS 2.5 V, VGS(th) 0.65-1.45 V"
 			(at 95.25 74.93 0)
 			(hide yes)
@@ -2774,7 +2869,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "Q701")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 124.46 44.45 0)
@@ -2853,15 +2957,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R703")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 250mW 200V 1206"
 			(at 124.46 44.45 0)
 			(hide yes)
@@ -2870,7 +2965,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R703")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:MOC3052M")
 		(at 149.86 64.77 0)
@@ -2888,7 +2992,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MOC3052SVM"
+		(property "Value" "IL4208-X017T"
 			(at 149.86 59.69 0)
 			(effects
 				(font
@@ -2897,7 +3001,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "main-board:MOC3052SVM_SMD-6"
+		(property "Footprint" "main-board:IL4208_SMD-6"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -2924,7 +3028,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C899826"
+		(property "LCSC" "C499503"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -2933,7 +3037,7 @@
 				)
 			)
 		)
-		(property "MPN" "MOC3052SVM"
+		(property "MPN" "IL4208-X017T"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -2942,7 +3046,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "Vishay Semiconductors"
+			(at 149.86 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -2959,16 +3072,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend"
-			(at 149.86 64.77 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 180.34 54.61 0)
@@ -2993,7 +3097,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3020,7 +3124,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C18002"
+		(property "LCSC" "C1383619"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3029,7 +3133,7 @@
 				)
 			)
 		)
-		(property "MPN" "1206W4F2000T5E"
+		(property "MPN" "FMP200JT-52-200R"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3038,7 +3142,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
+			(at 180.34 54.61 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3055,16 +3168,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "1% 250mW 200V 1206"
-			(at 180.34 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 195.58 54.61 0)
@@ -3089,7 +3193,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3116,7 +3220,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C18002"
+		(property "LCSC" "C1383619"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3125,7 +3229,7 @@
 				)
 			)
 		)
-		(property "MPN" "1206W4F2000T5E"
+		(property "MPN" "FMP200JT-52-200R"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3134,7 +3238,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
+			(at 195.58 54.61 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3151,16 +3264,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "1% 250mW 200V 1206"
-			(at 195.58 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "main-board:BT136-600")
 		(at 214.63 69.85 0)
@@ -3241,15 +3345,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "T701")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "800 V 8 A snubberless 3Q triac, ST DS2114 Rev 15 (VDRM 800 V (features p.1, ordering p.19), IT(RMS) 8 A, ITSM 80 A at 20 ms (Table 1 p.2), IGT 35 mA, IH 35 mA, IL 50 mA, (dI/dt)c 4.5 A/ms without snubber (Table 2 p.2), VTM 1.55 V at 11 A, IDRM 1 mA at 125 degC (Table 4 p.3), Rth(j-a) 70 K/W typical at 1 cm2 copper under the tab (Table 5 p.3))"
 			(at 214.63 69.85 0)
 			(hide yes)
@@ -3258,7 +3353,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "T701")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 240.03 54.61 0)
@@ -3283,7 +3387,7 @@
 				)
 			)
 		)
-		(property "Footprint" "main-board:FUSEHOLDER_5x20_XC_BLX-A"
+		(property "Footprint" "main-board:FUSEHOLDER_5x20_SCHURTER_OGN_THR"
 			(at 240.03 54.61 0)
 			(hide yes)
 			(effects
@@ -3310,7 +3414,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3131"
+		(property "LCSC" "C20110600"
 			(at 240.03 54.61 0)
 			(hide yes)
 			(effects
@@ -3328,7 +3432,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record"
+		(property "Manufacturer" "SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)"
+			(at 240.03 54.61 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the coffee pump"
 			(at 240.03 54.61 0)
 			(hide yes)
 			(effects
@@ -3345,16 +3458,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); branch fuse of the coffee pump"
-			(at 240.03 54.61 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 54.61 149.86 0)
@@ -3433,15 +3537,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R711")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 54.61 149.86 0)
 			(hide yes)
@@ -3450,7 +3545,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R711")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 80.01 175.26 0)
@@ -3529,15 +3633,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R712")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 80.01 175.26 0)
 			(hide yes)
@@ -3546,7 +3641,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R712")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
 		(at 95.25 165.1 0)
@@ -3627,15 +3731,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "Q711")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "30V 5.7A, RDS(on) <48 mohm at VGS 2.5 V, VGS(th) 0.65-1.45 V"
 			(at 95.25 165.1 0)
 			(hide yes)
@@ -3644,7 +3739,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "Q711")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 124.46 134.62 0)
@@ -3723,15 +3827,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R713")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 250mW 200V 1206"
 			(at 124.46 134.62 0)
 			(hide yes)
@@ -3740,7 +3835,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R713")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:MOC3052M")
 		(at 149.86 154.94 0)
@@ -3758,7 +3862,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MOC3052SVM"
+		(property "Value" "IL4208-X017T"
 			(at 149.86 149.86 0)
 			(effects
 				(font
@@ -3767,7 +3871,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "main-board:MOC3052SVM_SMD-6"
+		(property "Footprint" "main-board:IL4208_SMD-6"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3794,7 +3898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C899826"
+		(property "LCSC" "C499503"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3803,7 +3907,7 @@
 				)
 			)
 		)
-		(property "MPN" "MOC3052SVM"
+		(property "MPN" "IL4208-X017T"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3812,7 +3916,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "Vishay Semiconductors"
+			(at 149.86 154.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3829,16 +3942,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend"
-			(at 149.86 154.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 180.34 144.78 0)
@@ -3863,7 +3967,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -3890,7 +3994,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C18002"
+		(property "LCSC" "C1383619"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -3899,7 +4003,7 @@
 				)
 			)
 		)
-		(property "MPN" "1206W4F2000T5E"
+		(property "MPN" "FMP200JT-52-200R"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -3908,7 +4012,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
+			(at 180.34 144.78 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -3925,16 +4038,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "1% 250mW 200V 1206"
-			(at 180.34 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 195.58 144.78 0)
@@ -3959,7 +4063,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -3986,7 +4090,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C18002"
+		(property "LCSC" "C1383619"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -3995,7 +4099,7 @@
 				)
 			)
 		)
-		(property "MPN" "1206W4F2000T5E"
+		(property "MPN" "FMP200JT-52-200R"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4004,7 +4108,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "YAGEO"
+			(at 195.58 144.78 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4021,16 +4134,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "1% 250mW 200V 1206"
-			(at 195.58 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "main-board:BT136-600")
 		(at 214.63 160.02 0)
@@ -4111,15 +4215,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "T711")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "800 V 8 A snubberless 3Q triac, ST DS2114 Rev 15 (VDRM 800 V (features p.1, ordering p.19), IT(RMS) 8 A, ITSM 80 A at 20 ms (Table 1 p.2), IGT 35 mA, IH 35 mA, IL 50 mA, (dI/dt)c 4.5 A/ms without snubber (Table 2 p.2), VTM 1.55 V at 11 A, IDRM 1 mA at 125 degC (Table 4 p.3), Rth(j-a) 70 K/W typical at 1 cm2 copper under the tab (Table 5 p.3))"
 			(at 214.63 160.02 0)
 			(hide yes)
@@ -4128,7 +4223,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "T711")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 240.03 144.78 0)
@@ -4153,7 +4257,7 @@
 				)
 			)
 		)
-		(property "Footprint" "main-board:FUSEHOLDER_5x20_XC_BLX-A"
+		(property "Footprint" "main-board:FUSEHOLDER_5x20_SCHURTER_OGN_THR"
 			(at 240.03 144.78 0)
 			(hide yes)
 			(effects
@@ -4180,7 +4284,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3131"
+		(property "LCSC" "C20110600"
 			(at 240.03 144.78 0)
 			(hide yes)
 			(effects
@@ -4198,7 +4302,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record"
+		(property "Manufacturer" "SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)"
+			(at 240.03 144.78 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the steam pump"
 			(at 240.03 144.78 0)
 			(hide yes)
 			(effects
@@ -4215,16 +4328,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); branch fuse of the steam pump"
-			(at 240.03 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "power:+5V")
 		(at 124.46 40.64 0)
@@ -4592,198 +4696,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 233.68 60.96 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "fe857ffc-ea23-41c2-8f31-8677c56a23ec")
-		(property "Reference" "TP702"
-			(at 233.68 54.102 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_PUMP_C_MT2"
-			(at 233.68 55.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "TP702")
-					(unit 1)
-				)
-			)
-		)
-	
-		(property "Rating" "mains copper"
-			(at 233.68 60.96 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 233.68 151.13 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f40c03a4-cd0e-4d42-af43-1987dace1960")
-		(property "Reference" "TP712"
-			(at 233.68 144.272 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_PUMP_S_MT2"
-			(at 233.68 146.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "TP712")
-					(unit 1)
-				)
-			)
-		)
-	
-		(property "Rating" "mains copper"
-			(at 233.68 151.13 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
-	(symbol
 		(lib_id "Device:D_TVS")
 		(at 227.33 64.77 270)
 		(unit 1)
@@ -4970,6 +4882,390 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
 					(reference "D711")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 172.72 78.74 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c7692918-2721-4239-854d-4a7220d7237b")
+		(property "Reference" "R707"
+			(at 172.72 76.2 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "200"
+			(at 172.72 81.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1383619"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "FMP200JT-52-200R"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+			(at 172.72 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R707")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 160.02 78.74 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f5211f5a-f8b9-4dd3-8d4f-0f177d8db14c")
+		(property "Reference" "R708"
+			(at 160.02 76.2 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "200"
+			(at 160.02 81.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1383619"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "FMP200JT-52-200R"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+			(at 160.02 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R708")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 172.72 168.91 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1daac769-26d3-41f5-aeb7-092dd6f28ab1")
+		(property "Reference" "R717"
+			(at 172.72 166.37 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "200"
+			(at 172.72 171.45 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1383619"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "FMP200JT-52-200R"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+			(at 172.72 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R717")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 160.02 168.91 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "44fb08b6-af30-49d1-b2cd-f0e2fc6330c9")
+		(property "Reference" "R718"
+			(at 160.02 166.37 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "200"
+			(at 160.02 171.45 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1383619"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "FMP200JT-52-200R"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+			(at 160.02 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
+					(reference "R718")
 					(unit 1)
 				)
 			)

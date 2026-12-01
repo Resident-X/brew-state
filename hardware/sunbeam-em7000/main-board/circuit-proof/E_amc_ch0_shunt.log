@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: supply current channel input network: shunt sense r607 r608 c602 into amc131m02 ain1, 15 a rms through a 1 mohm shunt
+Circuit: supply current channel input network: shunt sense r607 r608 c602 into amc131m02 ain0, 15 a rms through a 1 mohm shunt
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -14,9 +14,9 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 shunt_sense_in                               0
-amc_ain1p                                    0
+amc_ain0p                                    0
 shunt_sense_neutral                          0
-amc_ain1n                                    0
+amc_ain0n                                    0
 amc_diff                                     0
 neutral                                      0
 bdiff#branch                                 0

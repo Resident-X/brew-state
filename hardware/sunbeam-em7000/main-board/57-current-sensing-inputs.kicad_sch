@@ -906,6 +906,164 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "main-board:Polyfuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at -2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Polyfuse"
+				(at 2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 1.27 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Polyfuse_0_1"
+				(polyline
+					(pts
+						(xy -1.524 2.54)
+						(xy -1.524 1.524)
+						(xy 1.524 -1.524)
+						(xy 1.524 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -0.762 2.54)
+					(end 0.762 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Polyfuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 63.5 60.96)
@@ -1131,27 +1289,47 @@
 		)
 		(uuid "519eb0a2-0023-4ab5-ba1c-5716a24a390d")
 	)
-	(global_label "+5V"
-		(shape input)
+	(label "+5V_CURR1"
 		(at 38.1 58.42 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "8120d5ac-40b9-4931-9c1b-4c4adc54e1f1")
+		(uuid "0876a50c-f8e5-430f-be13-68b5764dda18")
+	)
+	(label "+5V_CURR2"
+		(at 38.1 134.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "617a2d9a-a258-4252-8060-fe646131e7fc")
 	)
 	(global_label "+5V"
 		(shape input)
-		(at 38.1 134.62 0)
+		(at 38.1 41.91 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "d309eefd-f13a-4f4d-bf2d-9efa518d985c")
+		(uuid "bb03a91b-0e23-4f96-801e-8eb5b98c70a0")
+	)
+	(global_label "+5V"
+		(shape input)
+		(at 38.1 118.11 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "419bc160-b770-460b-9f9f-8951aad5e3d8")
 	)
 	(hierarchical_label "CURR1_AN"
 		(shape output)
@@ -1175,6 +1353,18 @@
 		)
 		(uuid "fc470f6d-3ee1-42a8-a696-83cb8487147d")
 	)
+  (label "+5V_CURR1"
+    (at 38.1 49.53 270)
+    (fields_autoplaced yes)
+    (effects (font (size 1.27 1.27)) (justify right bottom))
+    (uuid "1e09a385-4736-4482-8f9e-ffe0b8cac1e0")
+  )
+  (label "+5V_CURR2"
+    (at 38.1 125.73 270)
+    (fields_autoplaced yes)
+    (effects (font (size 1.27 1.27)) (justify right bottom))
+    (uuid "94f82426-83d1-434d-8102-f17ecd24452b")
+  )
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
 		(at 30.48 60.96 0)
@@ -1254,15 +1444,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "J570")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "2.54mm 0.63mm pins"
 			(at 30.48 60.96 0)
 			(hide yes)
@@ -1271,7 +1452,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "J570")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:D_TVS")
 		(at 43.18 66.04 270)
@@ -1350,15 +1540,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "D570")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "bidirectional 5.5V standoff, 0.55pF max"
 			(at 43.18 66.04 0)
 			(hide yes)
@@ -1367,7 +1548,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "D570")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 53.34 60.96 90)
@@ -1446,15 +1636,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R570")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 53.34 60.96 0)
 			(hide yes)
@@ -1463,7 +1644,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R570")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 63.5 66.04 0)
@@ -1542,15 +1732,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R571")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 63.5 66.04 0)
 			(hide yes)
@@ -1559,7 +1740,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R571")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 68.58 66.04 0)
@@ -1638,15 +1828,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R572")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "dnp" "true"
 			(at 68.58 66.04 0)
 			(hide yes)
@@ -1664,7 +1845,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R572")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 78.74 60.96 90)
@@ -1743,15 +1933,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R573")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 78.74 60.96 0)
 			(hide yes)
@@ -1760,7 +1941,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R573")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:C")
 		(at 88.9 66.04 0)
@@ -1841,15 +2031,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "C570")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "10% X7R 50V 0603"
 			(at 88.9 66.04 0)
 			(hide yes)
@@ -1858,7 +2039,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "C570")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 88.9 55.88 0)
@@ -1910,15 +2100,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "TP570")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "pad 1.5mm"
 			(at 88.9 55.88 0)
 			(hide yes)
@@ -1936,7 +2117,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "TP570")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
 		(at 30.48 137.16 0)
@@ -2016,15 +2206,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "J571")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "2.54mm 0.63mm pins"
 			(at 30.48 137.16 0)
 			(hide yes)
@@ -2033,7 +2214,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "J571")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:D_TVS")
 		(at 43.18 142.24 270)
@@ -2112,15 +2302,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "D571")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "bidirectional 5.5V standoff, 0.55pF max"
 			(at 43.18 142.24 0)
 			(hide yes)
@@ -2129,7 +2310,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "D571")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 53.34 137.16 90)
@@ -2208,15 +2398,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R574")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 53.34 137.16 0)
 			(hide yes)
@@ -2225,7 +2406,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R574")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 63.5 142.24 0)
@@ -2304,15 +2494,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R575")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 63.5 142.24 0)
 			(hide yes)
@@ -2321,7 +2502,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R575")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 68.58 142.24 0)
@@ -2400,15 +2590,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R576")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "dnp" "true"
 			(at 68.58 142.24 0)
 			(hide yes)
@@ -2426,7 +2607,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R576")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 78.74 137.16 90)
@@ -2505,15 +2695,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "R577")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100ppm/K 0603 100mW"
 			(at 78.74 137.16 0)
 			(hide yes)
@@ -2522,7 +2703,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "R577")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:C")
 		(at 88.9 142.24 0)
@@ -2603,15 +2793,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "C571")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "10% X7R 50V 0603"
 			(at 88.9 142.24 0)
 			(hide yes)
@@ -2620,7 +2801,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "C571")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 88.9 132.08 0)
@@ -2672,15 +2862,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
-					(reference "TP571")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "pad 1.5mm"
 			(at 88.9 132.08 0)
 			(hide yes)
@@ -2698,7 +2879,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "TP571")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "power:GND")
 		(at 38.1 63.5 0)
@@ -3309,4 +3499,196 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 38.1 45.72 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b53ab96e-c85f-4f26-9ede-580c697800ee")
+		(property "Reference" "F570"
+			(at 35.56 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 40.64 45.72 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "F570")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "main-board:Polyfuse")
+		(at 38.1 121.92 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "277a21e2-5cbb-4b0b-b17f-b59f83d1e484")
+		(property "Reference" "F571"
+			(at 35.56 121.92 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-NSMF020-2"
+			(at 40.64 121.92 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_1206_3216Metric"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8e85900c-b39a-4472-80cc-2e5622e905df"
+					(reference "F571")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C185112"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MF-NSMF020-2"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Bourns"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "PTC 0.20A hold 0.46A trip 24V"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 )

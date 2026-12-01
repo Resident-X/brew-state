@@ -18,6 +18,7 @@ parts:
   - {"ref": "R765", "lib_id": "Device:R", "value": "82k", "rating": "1% 100mW 75V 0603", "footprint": "Resistor_SMD:R_0603_1608Metric", "mpn": "0603WAF8202T5E", "maker": "UNI-ROYAL", "lcsc": "C23254", "class": "basic", "hand": false, "function": "pull-down of the coffee mains-presence input at the controller pin: holds PE15 low with the wall board absent or its output off (leakage 250 nA x 82 kohm = 21 mV against VIL 0.99 V)", "mains": false, "sim_exclude": false}
   - {"ref": "R774", "lib_id": "Device:R", "value": "27k", "rating": "1% 100mW 75V 0603", "footprint": "Resistor_SMD:R_0603_1608Metric", "mpn": "0603WAF2702T5E", "maker": "UNI-ROYAL", "lcsc": "C22967", "class": "basic", "hand": false, "function": "series resistor of the steam mains-presence input: with the pull-down R775 it divides the wall board's level by 0.752 (82/(27+82)), so the highest level the wall board can drive, +5V_WB at 5.125 V, reaches PB11 at 3.85 V, under the 4.0 V limit while VDD is absent (DS12110 Table 109)", "mains": false, "sim_exclude": false}
   - {"ref": "R775", "lib_id": "Device:R", "value": "82k", "rating": "1% 100mW 75V 0603", "footprint": "Resistor_SMD:R_0603_1608Metric", "mpn": "0603WAF8202T5E", "maker": "UNI-ROYAL", "lcsc": "C23254", "class": "basic", "hand": false, "function": "pull-down of the steam mains-presence input at the controller pin: holds PB11 low with the wall board absent or its output off (leakage 250 nA x 82 kohm = 21 mV against VIL 0.99 V)", "mains": false, "sim_exclude": false}
+  - {"ref": "F761", "lib_id": "Device:Polyfuse", "value": "MF-NSMF020-2", "rating": "PTC 0.20A hold 0.46A trip 24V", "footprint": "Fuse:Fuse_1206_3216Metric", "mpn": "MF-NSMF020-2", "maker": "Bourns", "lcsc": "C185112", "class": "extended", "hand": false, "function": "short-safe 5 V feed of the wall-board LED supply: +5V -> PTC -> JP761; trips on a harness short so the shared 5 V rail is not pulled down; carries the two opto-triac LED currents, 60 mA at most", "mains": false, "sim_exclude": false}
 nets:
   "HEAT_C_DRV": {"scope": "global", "pins": ["R761.1", "TP762.1"]}
   "HEAT_C_G": {"scope": "local", "pins": ["R761.2", "Q761.1", "R762.1"]}
@@ -27,8 +28,9 @@ nets:
   "HEAT_S_G": {"scope": "local", "pins": ["R771.2", "Q771.1", "R772.1"]}
   "HEAT_S_LED_K": {"scope": "global", "pins": ["J761.3", "R773.1"]}
   "HEAT_S_SINK": {"scope": "local", "pins": ["R773.2", "Q771.3"]}
+  "+5V_WB_SRC": {"scope": "local", "pins": ["F761.2", "JP761.1"]}
   "+5V_WB": {"scope": "global", "pins": ["JP761.2", "J761.1", "TP761.1"]}
-  "+5V": {"scope": "power", "pins": ["JP761.1"]}
+  "+5V": {"scope": "power", "pins": ["F761.1"]}
   "GND": {"scope": "power", "pins": ["J761.4", "Q761.2", "R762.2", "Q771.2", "R772.2", "R765.2", "R775.2"]}
   "MAINS_PRES_C_J": {"scope": "local", "pins": ["J761.5", "R764.1"]}
   "MAINS_PRES_C": {"scope": "global", "pins": ["R764.2", "R765.1"]}
@@ -42,4 +44,4 @@ no_connect:
 custom_symbols: []
 custom_footprints: []
 power_flags: []
-notes: "Header WB_LV10 pinout is fixed in the shared conventions: 1 +5V_WB, 2 HEAT_C_LED_K, 3 HEAT_S_LED_K, 4 GND, 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774, to the controller pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7-10 spare. Each LED return runs from its header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through JP761, with TP761 on +5V_WB. Draw the header at the right edge of the sheet; no mains on this sheet."
+notes: "Header WB_LV10 pinout is fixed in the shared conventions: 1 +5V_WB, 2 HEAT_C_LED_K, 3 HEAT_S_LED_K, 4 GND, 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774, to the controller pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7-10 spare. Each LED return runs from its header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through the resettable fuse F761 (MF-NSMF020-2, net +5V_WB_SRC) and then JP761, with TP761 on +5V_WB. Draw the header at the right edge of the sheet; no mains on this sheet."
