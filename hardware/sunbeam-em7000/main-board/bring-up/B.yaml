@@ -8,7 +8,7 @@ rails:
   - F301
   links:
   - JP303
-  what: 'Mains-referenced feed of the logic supply module U301 pin 1, between net LINE (after the first-power link JP101, probe at the blade of the load-side tab of JP101) and LINE_MOD: through the branch fuse F301 (SETfuse SCT520PT1A250V, 1 A slow-blow, a soldered pigtail cartridge, LINE to LINE_BR; probe at its two leads) and then the link JP303. JP303 is a wire link in service (two plated holes, 7.0 mm between pad edges, the wire-link footprint) and carries the module''s 0.4 A typical at 230 Vac. RT301 (Ruilon NTC10D-9, 10 ohm cold, C3790) is an unfitted alternative across the same two nets (LINE_BR and LINE_MOD). Bring-up step (logic supply step 8): at the first cold start from mains watch the branch fuse F301 and the entry fuse F101; fit RT301 in place of JP303 (remove the link, never fit both) only if F301 or F101 opens at a cold start, and say so in the bring-up record; if neither opens, leave RT301 unfitted. F301 stays in the feed either way. All of these parts and LINE_BR and LINE_MOD are mains class.'
+  what: 'Mains-referenced feed of the logic supply module U301 pin 1, between net LINE (F101''s load-side lead, probe there) and LINE_MOD: through the branch fuse F301 (SETfuse SCT520PT1A250V, 1 A slow-blow, a soldered pigtail cartridge, LINE to LINE_BR; probe at its two leads) and then the link JP303. JP303 is a wire link in service (two plated holes, 7.0 mm between pad edges, the wire-link footprint) and carries the module''s 0.4 A typical at 230 Vac. RT301 (Ruilon NTC10D-9, 10 ohm cold, C3790) is an unfitted alternative across the same two nets (LINE_BR and LINE_MOD). Bring-up step (logic supply step 8): at the first cold start from mains watch the branch fuse F301 and the entry fuse F101; fit RT301 in place of JP303 (remove the link, never fit both) only if F301 or F101 opens at a cold start, and say so in the bring-up record; if neither opens, leave RT301 unfitted. F301 stays in the feed either way. All of these parts and LINE_BR and LINE_MOD are mains class.'
 - name: +5V
   source_sides:
   - +5V_MOD
@@ -192,7 +192,7 @@ connector_pins:
 - pin: F301.1
   net: LINE
   class: supply_input
-  why: branch fuse of the module feed, line side, net LINE after the first-power link JP101 and the entry fuse; mains-referenced
+  why: branch fuse of the module feed, line side, net LINE after the entry fuse; mains-referenced
 - pin: F301.2
   net: LINE_BR
   class: signal

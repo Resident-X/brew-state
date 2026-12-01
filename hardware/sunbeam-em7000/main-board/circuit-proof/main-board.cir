@@ -177,7 +177,6 @@ C570 /CURR1_AN GND 47n
 R571 /Current_sensing_inputs/CURR1_DIV GND 20k
 R572 /Current_sensing_inputs/CURR1_DIV GND DNP
 F101 __F101
-JP101 __JP101
 J110 __J110
 FID1 __FID1
 FID3 __FID3

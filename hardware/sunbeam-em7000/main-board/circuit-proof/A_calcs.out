@@ -38,6 +38,6 @@ I = 11.01 A: P = 0.121 W vs required 0.25 W: rated 1.0 W at 70 C = x8.25
 I = 15.00 A: P = 0.225 W vs required 0.25 W: rated 1.0 W at 70 C = x4.44
 resistance at 85 C: 1.0 mohm +-1 % +-250 ppm x 60 K = +-2.50 %
 
-== First power: lamp in the live link position JP101 (supply 253 V, 230 V lamps of 60 W and 100 W)
+== First power: dim-bulb tester (lamp in the mains cord, upstream of tab J102) (supply 253 V, 230 V lamps of 60 W and 100 W)
 60 W / 230 V lamp: hot resistance 882 ohm ; short-circuit steady current at 253 V ~ 253 V / 882 ohm = 0.287 A (lamp at its rating; cold-filament inrush not sourced here)
 100 W / 230 V lamp: hot resistance 529 ohm ; short-circuit steady current at 253 V ~ 253 V / 529 ohm = 0.478 A (lamp at its rating; cold-filament inrush not sourced here)

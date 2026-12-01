@@ -41,7 +41,7 @@ print("\n== Shunt WSK25121L000FEA (Vishay Dale doc 30108, 04-Apr-2022): P70 1.0 
 for I in (10.96, 11.01, 15.0):
     print("I = %5.2f A: P = %.3f W vs required 0.25 W: rated 1.0 W at 70 C = x%.2f" % (I, I*I*1e-3, 1.0/(I*I*1e-3)))
 print("resistance at 85 C: 1.0 mohm +-1 %% +-250 ppm x 60 K = +-%.2f %%" % (1 + 250e-6*60*100))
-print("\n== First power: lamp in the live link position JP101 (supply 253 V, 230 V lamps of 60 W and 100 W)")
+print("\n== First power: dim-bulb tester (lamp in the mains cord, upstream of tab J102) (supply 253 V, 230 V lamps of 60 W and 100 W)")
 for P in (60, 100):
     Rh = 230**2 / P
     print("%d W / 230 V lamp: hot resistance %.0f ohm ; short-circuit steady current at 253 V ~ %.0f V / %.0f ohm = %.3f A (lamp at its rating; cold-filament inrush not sourced here)" % (P, Rh, 253, Rh, 253/Rh))
