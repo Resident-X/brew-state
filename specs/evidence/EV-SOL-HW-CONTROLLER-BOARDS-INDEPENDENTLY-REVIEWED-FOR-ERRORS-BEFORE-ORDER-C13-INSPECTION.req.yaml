@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER-C13-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C13
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T06:10:06.56664Z"
+artifact:
+  kind: external
+  reference: 'inspection of hardware/sunbeam-em7000/main-board/independent-review.md and hardware/sunbeam-em7000/heater-wall-board/independent-review.md severity columns and disposition entries against C13: every confirmed finding carries exactly one operator-assigned severity (assigned by the operator on 2026-12-01; the drafts are replaced); each owner lowering of a respin or safety class states the reason in the lower class''s own definition terms (not likelihood or importance), including M1, M9, M27, M78, M88 and M39; M22 and S1_F4 are held at safety class, not lowered, pending DEL-BENCH-SAFETY-CHAIN-INSPECTION, because neither shows a lower class''s definition met'
+  artifact_version: f4239834b54bea1d8aafa36137041c5a40ecfb57
+attested_by: crun-2d273ae9503e9637
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C13
+    type: satisfies

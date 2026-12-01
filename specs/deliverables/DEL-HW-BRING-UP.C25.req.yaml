@@ -1,0 +1,13 @@
+id: DEL-HW-BRING-UP.C25
+type: criterion
+title: The reed contact sense, the zero-cross detector's edge lag and the load-cell channel's common-mode pickup are measured on the built main board
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+closes_by: direct_evidence
+text: |
+  Three readings that the independent review's record of the main board (independent-review.md in the board's folder) carries to bring-up are taken on the built board and compared with the outcome stated here. They are: the tank-level reed J862 with its pull-up R863, whose contact sense (normally open or normally closed) is read from the fitted reed's level with the tank full and empty and recorded, the board reading either sense so that the firmware's policy for it, and for an open line meaning a reed absent or failed, is set from the recorded sense (finding M13); the zero-cross detector's edge lag, the time from the true mains zero crossing to the ZC_IN edge, measured against the mains voltage channel across repeated cycles, whose stable offset is recorded once, together with its spread across the supply voltages and temperatures the bench allows, and calibrated in the firmware, an offset that is not stable to within the phase resolution the pump phase timing needs failing (finding M51); and the load-cell channel's reading with the cells connected and unloaded over repeated windows, whose noise and offset are compared with the HX711's common-mode rejection being expected to suffice without common-mode filter capacitors on the inputs, a noise or offset that matters to the channel's use failing and leading to fitting the common-mode pads (finding M59). Each reading, its limit and the result are recorded against the board record. Out of scope: the readings the board's bring-up provision and the signal study already list.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

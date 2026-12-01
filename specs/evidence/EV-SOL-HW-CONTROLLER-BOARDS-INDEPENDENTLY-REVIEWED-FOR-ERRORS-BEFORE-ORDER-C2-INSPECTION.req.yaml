@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T06:10:05.763673Z"
+artifact:
+  kind: external
+  reference: inspection of hardware/sunbeam-em7000/main-board/independent-review.md and hardware/sunbeam-em7000/heater-wall-board/independent-review.md identity table (pinned commit 4e8d3a38, last re-reviewed commit 'none yet') against C2, which now names only the pinned commit; re-reviewing post-pin changes belongs to SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER, so C2's re-review clause has nothing for this leaf to cover. MET
+  artifact_version: f4239834b54bea1d8aafa36137041c5a40ecfb57
+attested_by: crun-2d273ae9503e9637
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C2
+    type: satisfies

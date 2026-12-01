@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-ORDERED.C11
+type: criterion
+title: Each board's order is uploaded from the independently reviewed commit, or every design change since it is re-reviewed before payment
+status: active
+version: 2
+measurement_type: binary
+verification: inspection
+text: |-
+  Each board's uploaded files are generated from the commit its independent review record names as pinned, or from a later commit whose every design change since that pin has been re-reviewed by the independent review's method, covering everything that touches the changed nets and parts on both boards where the board-to-board interface is involved, with the re-review recorded in that board's review record, before payment. A replacement part chosen at the order, a change of who fits a part, and a change to a board design file all count as design changes. Out of scope is the independent review itself and payment. The order is not placed while either board's independent review record holds a blocking finding that SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER has not closed in that record.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-ORDERED
+    type: criterion-of

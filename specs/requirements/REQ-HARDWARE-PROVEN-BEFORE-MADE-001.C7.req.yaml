@@ -1,0 +1,12 @@
+id: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7
+type: criterion
+title: Every design issue with more than a low risk of needing correction on the delivered board is resolved before it is ordered
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Before a board is ordered, every design issue with more than a low risk of needing correction on the delivered board is resolved, whether or not it has been confirmed: by changing the design, including the choice of any part, its value, rating or footprint, and the layout; or by a stated analysis or evidence that shows the risk is low; or by the owner accepting a stated consequence on the record. An accepted issue is one whose consequence the owner chooses to keep, and acceptance does not stand in for a fix. The delivered board then needs no hand correction of its design, so a fault found at bring-up is a manufacturing or fitting fault, not a design one. Out of scope is the hand work the design deliberately leaves to the owner: harness wiring and leads, the parts its design assigns to the owner to fit, and a conformal coat applied after bring-up.
+links:
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001
+    type: criterion-of

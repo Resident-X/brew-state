@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C17
 type: criterion
 title: The review's catch rate meets the bar or the reviewers are re-briefed and both runs are repeated
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  The bar is at least 80 percent of the seeded errors found overall, out of at least 10 seeded, and every seeded safety-class error found. Below the bar the reviewers are re-briefed and both the review and the calibration are re-run, and the outcome of each run is recorded. Out of scope is lowering the bar.
+  The bar is at least 80 percent of the seeded errors found overall, out of at least 10 seeded, and every seeded safety-class error found. Below the bar the reviewers are re-briefed and both the review and the calibration are re-run, and the outcome of each run is recorded. The real review runs on the same models and tiers, pass by pass, as the calibration run that met the bar; a change of model or tier for any pass re-runs the calibration before the review relies on it. A seed counts as found when a finding the second reviewer confirmed names its location and its effect. The pass briefs are fixed before the operator reads any seed list, and a calibration re-run after a miss uses a new seed set written by a new seeder session. Out of scope is lowering the bar.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

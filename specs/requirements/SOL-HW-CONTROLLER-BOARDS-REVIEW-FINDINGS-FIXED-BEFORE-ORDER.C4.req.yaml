@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C4
+type: criterion
+title: The heater wall board's placement findings are fixed in the design
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Findings M76 and M75 are corrected on the heater wall board: the OUT_C and COFFEE silk text sits over the J911 tab it names, and the production-files export carries a solder-paste layer for the board's six surface-mount parts, with the layer in the job file and a title-block revision that is not a placeholder. The production-files check record is updated to match. Out of scope: copper changes, of which these two findings carry none.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
+    type: criterion-of

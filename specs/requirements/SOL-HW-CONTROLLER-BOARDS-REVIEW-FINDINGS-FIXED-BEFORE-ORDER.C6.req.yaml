@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C6
+type: criterion
+title: The main board's lid holes are checked against the as-found enclosure and corrected if wrong
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Finding M21 is settled by comparing the main board's lid holes H1 to H4 with the as-found enclosure data in the machine record, before any other fix moves them. If they differ from the as-found standoff positions the holes are moved to those positions, and the board's outline, keep-outs and parts that depend on them are re-checked; if they match, the review record states the comparison and the finding is closed on that evidence. Either way the result names the figures compared. Out of scope: any hole that is not a lid hole.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
+    type: criterion-of

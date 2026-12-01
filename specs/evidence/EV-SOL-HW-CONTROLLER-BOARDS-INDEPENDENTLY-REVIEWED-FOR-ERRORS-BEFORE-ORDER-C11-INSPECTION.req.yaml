@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER-C11-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C11
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T06:10:06.420612Z"
+artifact:
+  kind: external
+  reference: 'inspection of hardware/sunbeam-em7000/main-board/independent-review.md and hardware/sunbeam-em7000/heater-wall-board/independent-review.md against C11: each finding''s verification, severity and disposition; a finding carried to the fix solution is recorded as carried open there, the closing re-review being the fix solution''s (its C7). MET'
+  artifact_version: f4239834b54bea1d8aafa36137041c5a40ecfb57
+attested_by: crun-2d273ae9503e9637
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C11
+    type: satisfies

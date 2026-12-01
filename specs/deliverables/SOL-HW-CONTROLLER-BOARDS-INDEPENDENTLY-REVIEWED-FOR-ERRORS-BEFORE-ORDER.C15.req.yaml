@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C15
 type: criterion
 title: Reviewers share no context with the design sessions, and the function brief is written without the design's own review and verdict records
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  The reviewers share no working context with the sessions that designed the boards, the second reviewer shares none with the first, and the design's own review and verdict records are withheld from them. The function brief is written from the machine record and the requirement graph without those records, and its provenance is recorded in the review record. Out of scope is the choice of reviewers' models.
+  The reviewers share no working context with the sessions that designed the boards, and the second reviewer shares none with the first. Their inputs are given by allow-list: no earlier review, verdict, proof, check, sign-off, acceptance or open-item record and no graph node reaches them. Every reviewer, verifier, brief-writing and seeder session is started without project instructions, memory, settings or hooks; reviewer, verifier and brief-writing sessions have read-only file tools only, no shell or web access, and run in a folder of their own outside the repository and the calibration copy holding only their allowed inputs and no version history, and the record lists each folder's contents. The function brief is written by such a session from data-only extracts of the machine record's reference machine declaration, controller I/O enumeration and connector and harness pinouts (the machine's loads, ratings, signals and pin tables, with every node id, design argument and open item removed) and an export of the text of the requirement, persona and journey nodes the boards trace to, with no deliverable, solution, evidence or decision node and no board record, and its provenance is recorded in the review record. Out of scope is the choice of reviewers' models.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

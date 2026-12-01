@@ -1,12 +1,12 @@
 id: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C12
 type: criterion
-title: A respin or safety finding blocks the order until it is fixed and the fix is re-reviewed
+title: A respin or safety finding is recorded as blocking the order and carried to the fix solution that fixes and re-reviews it
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  The criterion holds only when no respin or safety finding stands unfixed and each fix, and the area it changed, has been reviewed again, with that re-review named as closing evidence in the board's record. Until then each such finding is recorded as blocking the order. Bodge, bring-up check and note findings are not blocking and are out of scope here.
+text: |
+  Each confirmed finding classed respin or safety that the owner has not lowered on the record is recorded in its board's review record as blocking the order, and is carried by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER, which fixes it and re-reviews the fix and the area it changed with this review's calibrated method; the order stays held by SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 until that re-review closes it in the record. A blocking finding held open on a condition outside the board, such as an inspection still to close, is recorded with that condition and carried to SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER like the rest, which records its closure when the condition holds. This criterion holds once each blocking finding is recorded in this way and carried. Out of scope are the fix and its re-review, which the fix solution owns, and the bodge, bring-up check and note findings, which do not block under REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6 and whose resolution before ordering under REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 also belongs to the fix solution.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

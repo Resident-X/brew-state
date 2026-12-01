@@ -1,0 +1,12 @@
+id: REQ-FAULT-RESPONSE-001.C6
+type: criterion
+title: A detected sensing fault takes the machine to the safe state for what the faulty reading guards
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  A detected sensing fault is categorised by what the faulty reading guards, and the machine takes the safe state for that category. A heated mass whose temperature cannot be trusted, or that is still heating with its heater commanded off, loses heater power through the interlock; a fault in a reading that guards nothing hazardous stops only the function that uses it. Out of scope is diagnosing which sensor failed, which reaching the safe state does not depend on.
+links:
+  - target: REQ-FAULT-RESPONSE-001
+    type: criterion-of

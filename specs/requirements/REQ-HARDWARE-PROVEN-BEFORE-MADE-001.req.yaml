@@ -4,7 +4,7 @@ category: constraint
 title: Hardware is proven against its declared function before it is paid for
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   Hardware the build depends on is shown to meet its declared function before money is spent having it made, rather than built first and found wanting. A design that will be paid for before it can be tested is checked against what it is declared to do while changing it still costs nothing.
 

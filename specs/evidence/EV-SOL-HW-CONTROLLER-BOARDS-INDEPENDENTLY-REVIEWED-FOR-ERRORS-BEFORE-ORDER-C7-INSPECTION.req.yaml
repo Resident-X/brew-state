@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER-C7-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C7
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T06:10:06.130346Z"
+artifact:
+  kind: external
+  reference: inspection of hardware/sunbeam-em7000/main-board/independent-review.md and hardware/sunbeam-em7000/heater-wall-board/independent-review.md section 5 production brief and section 7 production rows (one per placed part and layer image; 358 on the main board), against C7
+  artifact_version: f4239834b54bea1d8aafa36137041c5a40ecfb57
+attested_by: crun-2d273ae9503e9637
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C7
+    type: satisfies
