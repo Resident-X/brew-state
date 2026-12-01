@@ -1390,7 +1390,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 			(at 30.48 60.96 0)
 			(hide yes)
 			(effects
@@ -1417,7 +1417,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C49257"
+		(property "LCSC" "C144394"
 			(at 30.48 60.96 0)
 			(hide yes)
 			(effects
@@ -1426,7 +1426,7 @@
 				)
 			)
 		)
-		(property "MPN" "2.54mm 1x3 header"
+		(property "MPN" "B3B-XH-A(LF)(SN)"
 			(at 30.48 60.96 0)
 			(hide yes)
 			(effects
@@ -1435,7 +1435,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "not read"
+		(property "Manufacturer" "JST"
 			(at 30.48 60.96 0)
 			(hide yes)
 			(effects
@@ -1444,7 +1444,7 @@
 				)
 			)
 		)
-		(property "Rating" "2.54mm 0.63mm pins"
+		(property "Rating" "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
 			(at 30.48 60.96 0)
 			(hide yes)
 			(effects
@@ -2152,7 +2152,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(effects
@@ -2179,7 +2179,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C49257"
+		(property "LCSC" "C144394"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(effects
@@ -2188,7 +2188,7 @@
 				)
 			)
 		)
-		(property "MPN" "2.54mm 1x3 header"
+		(property "MPN" "B3B-XH-A(LF)(SN)"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(effects
@@ -2197,7 +2197,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "not read"
+		(property "Manufacturer" "JST"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(effects
@@ -2206,7 +2206,7 @@
 				)
 			)
 		)
-		(property "Rating" "2.54mm 0.63mm pins"
+		(property "Rating" "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
 			(at 30.48 137.16 0)
 			(hide yes)
 			(effects

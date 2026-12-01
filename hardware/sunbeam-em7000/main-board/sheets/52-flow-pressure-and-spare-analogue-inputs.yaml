@@ -130,11 +130,11 @@ parts:
   - ref: J521
     lib_id: "Connector_Generic:Conn_01x04"
     value: "STM_D"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-    mpn: "2.54mm 1x4 header"
-    maker: "not read"
-    lcsc: C32713270
+    rating: "4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+    mpn: "B4B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144395
     class: extended
     hand: true
     function: "steam-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA"
@@ -312,11 +312,11 @@ parts:
   - ref: J522
     lib_id: "Connector_Generic:Conn_01x04"
     value: "BREW_D"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-    mpn: "2.54mm 1x4 header"
-    maker: "not read"
-    lcsc: C32713270
+    rating: "4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+    mpn: "B4B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144395
     class: extended
     hand: true
     function: "brew-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA"
@@ -494,11 +494,11 @@ parts:
   - ref: J523
     lib_id: "Connector_Generic:Conn_01x04"
     value: "SPARE_A"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-    mpn: "2.54mm 1x4 header"
-    maker: "not read"
-    lcsc: C32713270
+    rating: "4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+    mpn: "B4B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144395
     class: extended
     hand: true
     function: "spare analogue (steam-path fallback) analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal"
@@ -634,11 +634,11 @@ parts:
   - ref: J524
     lib_id: "Connector_Generic:Conn_01x04"
     value: "BREW_A"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-    mpn: "2.54mm 1x4 header"
-    maker: "not read"
-    lcsc: C32713270
+    rating: "4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+    mpn: "B4B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144395
     class: extended
     hand: true
     function: "brew-path analogue fallback analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal"
@@ -774,11 +774,11 @@ parts:
   - ref: J525
     lib_id: "Connector_Generic:Conn_01x04"
     value: "SPARE_AN2_H"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-    mpn: "2.54mm 1x4 header"
-    maker: "not read"
-    lcsc: C32713270
+    rating: "4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+    mpn: "B4B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144395
     class: extended
     hand: true
     function: "second spare analogue analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal"

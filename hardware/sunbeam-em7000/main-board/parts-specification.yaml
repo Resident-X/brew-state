@@ -1052,12 +1052,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J402: maker XFCN; MPN PZ254V-11-05P; catalogue class extended
+  # J402: maker JST; MPN B5B-XH-A(LF)(SN); catalogue class extended
   - reference: J402
     value: USB_PANEL
-    package: PinHeader_1x05_P2.54mm_Vertical
-    rating: 1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS
-    lcsc: C492404
+    package: JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+    rating: 5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness
+    lcsc: C157991
     class: none
     fitted_by: assembler
   # D401: maker STMicroelectronics; MPN USBLC6-2SC6; catalogue class extended
@@ -1740,12 +1740,12 @@ positions:
     lcsc: C14663
     class: capacitor
     fitted_by: assembler
-  # J521: maker not read; MPN 2.54mm 1x4 header; catalogue class extended
+  # J521: maker JST; MPN B4B-XH-A(LF)(SN); catalogue class extended
   - reference: J521
     value: STM_D
-    package: PinHeader_1x04_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C32713270
+    package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    lcsc: C144395
     class: none
     fitted_by: assembler
   # F520: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
@@ -1844,12 +1844,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J522 (display link header): maker not read; MPN 2.54mm 1x4 header; catalogue class extended
+  # J522 (display link header): maker JST; MPN B4B-XH-A(LF)(SN); catalogue class extended
   - reference: J522
     value: BREW_D
-    package: PinHeader_1x04_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C32713270
+    package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    lcsc: C144395
     class: none
     fitted_by: assembler
   # F521: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
@@ -1948,12 +1948,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J523: maker not read; MPN 2.54mm 1x4 header; catalogue class extended
+  # J523: maker JST; MPN B4B-XH-A(LF)(SN); catalogue class extended
   - reference: J523
     value: SPARE_A
-    package: PinHeader_1x04_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C32713270
+    package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    lcsc: C144395
     class: none
     fitted_by: assembler
   # F522: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
@@ -2028,12 +2028,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J524: maker not read; MPN 2.54mm 1x4 header; catalogue class extended
+  # J524: maker JST; MPN B4B-XH-A(LF)(SN); catalogue class extended
   - reference: J524
     value: BREW_A
-    package: PinHeader_1x04_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C32713270
+    package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    lcsc: C144395
     class: none
     fitted_by: assembler
   # F523: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
@@ -2108,12 +2108,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J525: maker not read; MPN 2.54mm 1x4 header; catalogue class extended
+  # J525: maker JST; MPN B4B-XH-A(LF)(SN); catalogue class extended
   - reference: J525
     value: SPARE_AN2_H
-    package: PinHeader_1x04_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C32713270
+    package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    lcsc: C144395
     class: none
     fitted_by: assembler
   # F524: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
@@ -2253,12 +2253,12 @@ positions:
     fitted_by: assembler
 
   # ---- sheet: Current sensing inputs
-  # J570: maker not read; MPN 2.54mm 1x3 header; catalogue class extended
+  # J570: maker JST; MPN B3B-XH-A(LF)(SN); catalogue class extended
   - reference: J570
     value: CURR1_H
-    package: PinHeader_1x03_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C49257
+    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    lcsc: C144394
     class: none
     fitted_by: assembler
   # D570: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
@@ -2317,12 +2317,12 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # J571: maker not read; MPN 2.54mm 1x3 header; catalogue class extended
+  # J571: maker JST; MPN B3B-XH-A(LF)(SN); catalogue class extended
   - reference: J571
     value: CURR2_H
-    package: PinHeader_1x03_P2.54mm_Vertical
-    rating: 2.54mm 0.63mm pins
-    lcsc: C49257
+    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    lcsc: C144394
     class: none
     fitted_by: assembler
   # D571: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
@@ -3201,12 +3201,12 @@ positions:
     fitted_by: assembler
 
   # ---- sheet: Heater LED drive and wall board header
-  # J761: maker BOOMELE; MPN 2.54-1*10PPin; catalogue class extended
+  # J761: maker JST; MPN B10B-XH-A(LF)(SN); catalogue class extended
   - reference: J761
     value: WB_LV10
-    package: PinHeader_1x10_P2.54mm_Vertical
-    rating: 1x10 2.54 mm pin header, 3 A, vertical
-    lcsc: C57369
+    package: JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical
+    rating: 10-way 2.50 mm keyed shrouded header JST B10B-XH-A, 3 A 250 V; mates the XHP-10 housing of a new harness
+    lcsc: C144400
     class: none
     fitted_by: assembler
   # JP761: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended

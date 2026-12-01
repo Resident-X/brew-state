@@ -130,7 +130,7 @@ totals:
   - U301
 header_to_wall_board:
   ref: J761
-  part: WB_LV10, 1x10 2.54 mm pin header (BOOMELE 2.54-1*10PPin, C57369), to the heater wall board
+  part: WB_LV10, 1x10 2.50 mm keyed shrouded header (JST B10B-XH-A(LF)(SN), C144400), to the heater wall board
   interface_source: 'docs/sunbeam-em7000/controller-board-division.md: The heater path, the interlock and the wall board (three conductors in use: the two opto-triac LED returns and their 5 V supply; seven ways spare, three
     of them for the reserved mains-presence confirms); The anticipated channel kinds'
   pin_order_note: The division record fixes the interface (ten ways, three in use, the rest spare, the confirms reserved) and does not number the pins. This pin order is drawn here and is an open item the wall board design
@@ -2571,11 +2571,11 @@ sheets:
   - ref: J402
     lib_id: Connector_Generic:Conn_01x05
     value: USB_PANEL
-    rating: 1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
-    mpn: PZ254V-11-05P
-    maker: XFCN
-    lcsc: C492404
+    rating: 5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness
+    footprint: Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+    mpn: B5B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C157991
     class: extended
     hand: true
     function: 'panel-cable header to a panel-mounted USB connector on the side of the machine (the connector and cable are bought separately and are not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through
@@ -4692,11 +4692,11 @@ sheets:
   - ref: J521
     lib_id: Connector_Generic:Conn_01x04
     value: STM_D
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'steam-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA'
@@ -4874,11 +4874,11 @@ sheets:
   - ref: J522
     lib_id: Connector_Generic:Conn_01x04
     value: BREW_D
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'brew-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA'
@@ -5056,11 +5056,11 @@ sheets:
   - ref: J523
     lib_id: Connector_Generic:Conn_01x04
     value: SPARE_A
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'spare analogue (steam-path fallback) analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5196,11 +5196,11 @@ sheets:
   - ref: J524
     lib_id: Connector_Generic:Conn_01x04
     value: BREW_A
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'brew-path analogue fallback analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5336,11 +5336,11 @@ sheets:
   - ref: J525
     lib_id: Connector_Generic:Conn_01x04
     value: SPARE_AN2_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'second spare analogue analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5871,11 +5871,11 @@ sheets:
   - ref: J570
     lib_id: Connector_Generic:Conn_01x03
     value: CURR1_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: 2.54mm 1x3 header
-    maker: not read
-    lcsc: C49257
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    footprint: Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     hand: true
     function: 'current sensor 1 header: 1 sensor supply 5V, 2 sensor output, 3 return'
@@ -5983,11 +5983,11 @@ sheets:
   - ref: J571
     lib_id: Connector_Generic:Conn_01x03
     value: CURR2_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: 2.54mm 1x3 header
-    maker: not read
-    lcsc: C49257
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    footprint: Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     hand: true
     function: 'current sensor 2 header: 1 sensor supply 5V, 2 sensor output, 3 return'
@@ -8127,11 +8127,11 @@ sheets:
   - ref: J761
     lib_id: Connector_Generic:Conn_01x10
     value: WB_LV10
-    rating: 1x10 2.54 mm pin header, 3 A, vertical
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical
-    mpn: 2.54-1*10PPin
-    maker: BOOMELE
-    lcsc: C57369
+    rating: 10-way 2.50 mm keyed shrouded header JST B10B-XH-A, 3 A 250 V; mates the XHP-10 housing of a new harness
+    footprint: Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical
+    mpn: B10B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144400
     class: extended
     hand: false
     function: 10-way low-voltage cable header to the heater wall board

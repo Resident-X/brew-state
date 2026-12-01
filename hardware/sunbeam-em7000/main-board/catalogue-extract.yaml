@@ -91,6 +91,10 @@
 #   R714 R715; C55318205, LTC2410-0050TSK 50 mA fuse, F702 F712; C53114121, JSMSEMI BAS70-04W, D532 D533 D534), each entry
 #   carrying its own lifecycle read_on; C1383619, C150242 and C22447825 have no position now and were removed (the new entries
 #   stand where they stood), so the extract holds 105 numbers.
+# 2026-12-02, the harness connectors move to JST XH (owner rule: every new harness connector is keyed, shrouded and polarised): three numbers were read
+#   with the same search service and the same exact match (C144395, JST B4B-XH-A(LF)(SN), J521 J522 J523 J524 J525; C157991, JST B5B-XH-A(LF)(SN), J402;
+#   C144400, JST B10B-XH-A(LF)(SN), J761), each entry carrying its own lifecycle read_on; C144394 (J520, J570, J571) was already held. C32713270, C49257,
+#   C492404 and C57369 (the bare 2.54 mm pin headers those positions used) have no position now and were removed, so the extract holds 104 numbers.
 #
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire) have no catalogue entry to read; the check as written looks every
@@ -254,6 +258,33 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-12-01
+  - lcsc: C144395
+    comment: "JST B4B-XH-A(LF)(SN) - JST XH 2.50 mm pitch 4-way vertical header"
+    library_class: extended
+    stock: 456514
+    unit_price: 0.0501
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
+  - lcsc: C157991
+    comment: "JST B5B-XH-A(LF)(SN) - JST XH 2.50 mm pitch 5-way vertical header"
+    library_class: extended
+    stock: 43063
+    unit_price: 0.0905
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
+  - lcsc: C144400
+    comment: "JST B10B-XH-A(LF)(SN) - JST XH 2.50 mm pitch 10-way vertical header"
+    library_class: extended
+    stock: 7042
+    unit_price: 0.186
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
   - lcsc: C14663
     comment: "YAGEO CC0603KRX7R9BB104 - capacitor 100 nF X7R 0603"
     library_class: basic
@@ -767,15 +798,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C32713270
-    comment: "2.54mm 1x4 header - 2.54 mm pitch 1x4 pin header"
-    library_class: extended
-    stock: 114480
-    unit_price: 0.0328
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
   - lcsc: C3790
     comment: "RUILON (Shenzhen Ruilongyuan Elec) NTC 10D-9 - NTC thermistor 10 ohm disc"
     library_class: extended
@@ -902,24 +924,6 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C492404
-    comment: "XFCN PZ254V-11-05P - 2.54 mm pitch 1x5 pin header"
-    library_class: extended
-    stock: 211151
-    unit_price: 0.0331
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
-  - lcsc: C49257
-    comment: "2.54mm 1x3 header - 2.54 mm pitch 1x3 pin header"
-    library_class: extended
-    stock: 222443
-    unit_price: 0.029
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
   - lcsc: C899826
     comment: "onsemi MOC3052SVM - opto-triac driver MOC3052SVM SMD 6-pin"
     library_class: extended
@@ -935,15 +939,6 @@ entries:
     library_class: extended
     stock: 4009
     unit_price: 0.0159
-    lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-      read_on: 2026-11-14
-  - lcsc: C57369
-    comment: "BOOMELE 2.54-1*10PPin - 2.54 mm pitch 1x10 pin header"
-    library_class: extended
-    stock: 12051
-    unit_price: 0.0727
     lifecycle:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read

@@ -163,7 +163,7 @@ class WallBoardHeaderDrawn(unittest.TestCase):
         header = symbol_block("720-heater-led-drive-and-wall-board-header.kicad_sch", "J761")
         self.assertIn('(lib_id "Connector_Generic:Conn_01x10")', header)
         self.assertIn('(property "Value" "WB_LV10"', header)
-        self.assertIn("PinHeader_1x10_P2.54mm_Vertical", header)
+        self.assertIn("JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical", header)
         landing = symbol_block("101-mains-entry-and-load-feed.kicad_sch", "J110")
         self.assertIn('(property "Value" "WB_RET"', landing)
         channels = {c["channel"]: c for c in record("pin-allocation.yaml")["channels"]}

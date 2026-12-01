@@ -4,11 +4,11 @@ parts:
   - ref: J570
     lib_id: "Connector_Generic:Conn_01x03"
     value: "CURR1_H"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-    mpn: "2.54mm 1x3 header"
-    maker: "not read"
-    lcsc: C49257
+    rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+    mpn: "B3B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144394
     class: extended
     hand: true
     function: "current sensor 1 header: 1 sensor supply 5V, 2 sensor output, 3 return"
@@ -116,11 +116,11 @@ parts:
   - ref: J571
     lib_id: "Connector_Generic:Conn_01x03"
     value: "CURR2_H"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-    mpn: "2.54mm 1x3 header"
-    maker: "not read"
-    lcsc: C49257
+    rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
+    footprint: "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+    mpn: "B3B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C144394
     class: extended
     hand: true
     function: "current sensor 2 header: 1 sensor supply 5V, 2 sensor output, 3 return"

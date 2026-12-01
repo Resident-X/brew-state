@@ -10996,7 +10996,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11023,7 +11023,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C492404"
+		(property "LCSC" "C157991"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11032,7 +11032,7 @@
 				)
 			)
 		)
-		(property "MPN" "PZ254V-11-05P"
+		(property "MPN" "B5B-XH-A(LF)(SN)"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11041,7 +11041,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "XFCN"
+		(property "Manufacturer" "JST"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11050,7 +11050,7 @@
 				)
 			)
 		)
-		(property "Rating" "1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS"
+		(property "Rating" "5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects

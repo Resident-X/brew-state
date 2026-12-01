@@ -527,11 +527,11 @@ parts:
 - ref: J402
   lib_id: Connector_Generic:Conn_01x05
   value: USB_PANEL
-  rating: 1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS
-  footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
-  mpn: PZ254V-11-05P
-  maker: XFCN
-  lcsc: C492404
+  rating: '5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness'
+  footprint: Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+  mpn: B5B-XH-A(LF)(SN)
+  maker: JST
+  lcsc: C157991
   class: extended
   hand: true
   function: 'panel-cable header to a panel-mounted USB connector on the side of the machine (the connector and cable are bought separately and are not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through R403 and C419 in parallel, no direct tie), 5 USB_VBUS (the cable''s supply, reaching the board only through D402, F401 and the cable position of JP301)'

@@ -67,7 +67,7 @@ custom_sym = [dict(c, sheet=s['sheet']) for s in out_sheets for c in s['custom_s
 custom_fp = [dict(c, sheet=s['sheet']) for s in out_sheets for c in s['custom_footprints']]
 
 header = {
- 'ref': 'J761', 'part': 'WB_LV10, 1x10 2.54 mm pin header (BOOMELE 2.54-1*10PPin, C57369), to the heater wall board',
+ 'ref': 'J761', 'part': 'WB_LV10, 1x10 2.50 mm keyed shrouded header (JST B10B-XH-A(LF)(SN), C144400), to the heater wall board',
  'interface_source': 'docs/sunbeam-em7000/controller-board-division.md: The heater path, the interlock and the wall board (three conductors in use: the two opto-triac LED returns and their 5 V supply; seven ways spare, three of them for the reserved mains-presence confirms); The anticipated channel kinds',
  'pin_order_note': 'The division record fixes the interface (ten ways, three in use, the rest spare, the confirms reserved) and does not number the pins. This pin order is drawn here and is an open item the wall board design must meet (open-items.md).',
  'pins': [

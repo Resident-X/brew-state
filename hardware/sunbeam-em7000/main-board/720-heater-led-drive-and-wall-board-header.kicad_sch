@@ -2972,7 +2972,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical"
 			(at 330.2 55.88 0)
 			(hide yes)
 			(effects
@@ -2999,7 +2999,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C57369"
+		(property "LCSC" "C144400"
 			(at 330.2 55.88 0)
 			(hide yes)
 			(effects
@@ -3008,7 +3008,7 @@
 				)
 			)
 		)
-		(property "MPN" "2.54-1*10PPin"
+		(property "MPN" "B10B-XH-A(LF)(SN)"
 			(at 330.2 55.88 0)
 			(hide yes)
 			(effects
@@ -3017,7 +3017,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "BOOMELE"
+		(property "Manufacturer" "JST"
 			(at 330.2 55.88 0)
 			(hide yes)
 			(effects
@@ -3026,7 +3026,7 @@
 				)
 			)
 		)
-		(property "Rating" "1x10 2.54 mm pin header, 3 A, vertical"
+		(property "Rating" "10-way 2.50 mm keyed shrouded header JST B10B-XH-A, 3 A 250 V; mates the XHP-10 housing of a new harness"
 			(at 330.2 55.88 0)
 			(hide yes)
 			(effects
