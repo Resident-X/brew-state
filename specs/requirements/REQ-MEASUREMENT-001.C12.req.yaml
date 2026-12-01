@@ -1,0 +1,12 @@
+id: REQ-MEASUREMENT-001.C12
+type: criterion
+title: Each reading is checked against what the machine's state and related readings make possible
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each reading is checked against what the machine's state makes possible and, where other sensors observe the same or a linked quantity, against them. A reading inside its physical bounds that the machine's state or a related reading contradicts is a detected sensing fault: for example a heated mass that does not warm while its heater is driven, one still warming after its heater is commanded off, or a temperature, pressure or current that a linked reading rules out. Out of scope is the fixed physical bound, which the criterion on readings outside physically plausible bounds governs.
+links:
+  - target: REQ-MEASUREMENT-001
+    type: criterion-of
