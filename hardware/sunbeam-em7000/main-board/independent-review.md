@@ -45,7 +45,7 @@ Sunbeam EM7000 controller boards, pinned commit `4e8d3a38`. Record under SOL-HW-
 
 **Closed by evidence under C7 (analysis written on each row, confirmed by the operator):** **M11, M53, M64**, each on the figure or fact its row states. M32 and M41 were closed this way earlier and are now fixed in the design (below).
 
-**Not yet done (so the leaf is not closed).** No re-review has covered any fix (C2, C12); the severities below were assigned by the operator on 2026-12-01.
+**Carried to the fix solution.** Every blocking finding is carried open to SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER, which fixes it and re-reviews the change with this review's calibrated method and records each closure here (its C7); the order stays held until then (SOL-HW-CONTROLLER-BOARDS-ORDERED.C11). The severities below were assigned by the operator on 2026-12-01.
 
 ## 1 Review identity
 
