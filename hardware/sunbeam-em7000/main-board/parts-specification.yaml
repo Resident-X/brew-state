@@ -1,5 +1,5 @@
 # Parts specification of the Sunbeam EM7000 main controller board: one position for every part
-# schematic-spec.yaml lists (477), in sheet order, the sheet named above each group.
+# schematic-spec.yaml lists (475), in sheet order, the sheet named above each group.
 # Each shorting jumper is a position of its own, named <header>_JUMPER, placed after the header it
 # serves (JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821: 11 positions,
 # one jumper each, quantity 1 per position, 11 in all). It carries the assembler's catalogue number
@@ -557,13 +557,13 @@ positions:
     lcsc: C6280121
     class: integrated circuit
     fitted_by: assembler
-  # F301: maker SETfuse (Xiamen SET Electronics); MPN SCT520PT1A250V; catalogue class extended
-  # Branch fuse of the logic supply module feed (finding M65): 1 A slow-blow, 250 VAC, breaking capacity UL 10 kA and CQC/TUV 5 kA at 250 VAC, melting I2t 2.2 A2s above the module's cold-start integral, opens 4 A in 0.095 to 5 s and 10 A in 10 to 150 ms where F101 does not; the same family and pigtail form as F101.
+  # F301: maker Hongda (Dongguan Hongda Electronic Technology); MPN 40T 1A250V; catalogue class extended
+  # Branch fuse of the logic supply module feed (finding M65): 1 A time-lag surface-mount fuse, 250 VAC, interrupting rating 1000 A at 250 VAC (UL 248-14) against about 680 A available at the board, melting I2t at least 1.0 A2s (10 A for no less than 10 ms) above the module's cold-start integral, opens 2 A within 60 s where F101 does not; assembler-fitted, replacing the 28 mm pigtail cartridge that found no place in the mains cell.
   - reference: F301
     value: 1A_T_250V
-    package: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
-    rating: SETfuse SCT520PT plain 1 A 250 VAC (breaking capacity UL 10 kA at 250 VAC, CQC/TUV 5 kA at 250 VAC; melting I2t 2.2 A2s; opens within 30 min at 2.1 x 1 A) slow-blow, 5.2 x 20 mm ceramic cartridge with 0.65 mm soldered pigtail leads, soldered in, no clips
-    lcsc: C22447825
+    package: Fuse_Schurter_UMT250
+    rating: Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within 60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)
+    lcsc: C48392807
     class: fuse
     fitted_by: assembler
   # JP303: maker none; MPN none (owner-fitted wire); catalogue class none
@@ -2224,31 +2224,31 @@ positions:
     lcsc: C185112
     class: resettable fuse
     fitted_by: assembler
-  # D532: maker onsemi; MPN BAS70-04LT1G; catalogue class extended
-  # Steering clamp of SPAREA_DIV (J523) to GND and +3V3A (finding M32): BAS70-04L Rev. 15 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.002 uA at 25 degC and 0.3 uA at 85 degC at 3 V), reverse voltage 70 V; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D532: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
+  # Steering clamp of SPAREA_DIV (J523) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D532
-    value: BAS70-04LT1G
-    package: SOT-23
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    lcsc: C150242
+    value: BAS70-04W
+    package: SOT-323_SC-70
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    lcsc: C53114121
     class: semiconductor
     fitted_by: assembler
-  # D533: maker onsemi; MPN BAS70-04LT1G; catalogue class extended
-  # Steering clamp of BREWA_DIV (J524) to GND and +3V3A (finding M32): BAS70-04L Rev. 15 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.002 uA at 25 degC and 0.3 uA at 85 degC at 3 V), reverse voltage 70 V; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D533: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
+  # Steering clamp of BREWA_DIV (J524) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D533
-    value: BAS70-04LT1G
-    package: SOT-23
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    lcsc: C150242
+    value: BAS70-04W
+    package: SOT-323_SC-70
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    lcsc: C53114121
     class: semiconductor
     fitted_by: assembler
-  # D534: maker onsemi; MPN BAS70-04LT1G; catalogue class extended
-  # Steering clamp of SPAN2_DIV (J525) to GND and +3V3A (finding M32): BAS70-04L Rev. 15 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.002 uA at 25 degC and 0.3 uA at 85 degC at 3 V), reverse voltage 70 V; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D534: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
+  # Steering clamp of SPAN2_DIV (J525) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D534
-    value: BAS70-04LT1G
-    package: SOT-23
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    lcsc: C150242
+    value: BAS70-04W
+    package: SOT-323_SC-70
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    lcsc: C53114121
     class: semiconductor
     fitted_by: assembler
 
@@ -2957,41 +2957,32 @@ positions:
     lcsc: C17924
     class: resistor
     fitted_by: assembler
-  # R704: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # Flameproof 2 W axial metal film (finding M36): coating equivalent to UL 94 V-0, no flaming in the maker's 4 x RCWV accidental overload test, 500 V working, 700 V overload, pulse curve published; four in series per pump so the crest pulse (46.5 W each) stays under the curve.
+  # R704: maker Vishay Draloric; MPN CRCW2512270RFKEGHP; catalogue class extended
+  # Gate resistor of the coffee triac (finding M36), one of two in series with the fuse F702: pulse-proof 2512 (crest firing about 112 W for at most 10 us against about 600 W on the maker's continuous-pulse curve; 175 V across it against 500 V), flame-retardant by the maker's needle flame test; replaces the four FMP200 uprights that found no room by the triacs.
   - reference: R704
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
+    value: '270'
+    package: R_2512_6332Metric
+    rating: "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
+    lcsc: C4054981
     class: resistor
     fitted_by: assembler
-  # R705: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704.
+  # R705: maker Vishay Draloric; MPN CRCW2512270RFKEGHP; catalogue class extended
+  # As R704: second resistor of the coffee gate string.
   - reference: R705
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
+    value: '270'
+    package: R_2512_6332Metric
+    rating: "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
+    lcsc: C4054981
     class: resistor
     fitted_by: assembler
-  # R707: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704: third resistor of the coffee gate string.
-  - reference: R707
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
-    class: resistor
-    fitted_by: assembler
-  # R708: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704: fourth resistor of the coffee gate string.
-  - reference: R708
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
-    class: resistor
+  # F702: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
+  # Fuse of the coffee gate string (finding M36): opens a gate-loop fault (triac main path open, opto-triac LED on; at least 0.100 A rms, twice its rating) within 120 s, so the string is fusible and no resistor is held overloaded; carries the firing pulses (0.14 % of its I2t).
+  - reference: F702
+    value: 50mA_T_250V
+    package: Fuse_Littelfuse-NANO2-451_453
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41 ohm
+    lcsc: C55318205
+    class: fuse
     fitted_by: assembler
   # Q701: maker Alpha & Omega Semiconductor; MPN AO3400A; catalogue class basic
   - reference: Q701
@@ -3050,41 +3041,32 @@ positions:
     lcsc: C17924
     class: resistor
     fitted_by: assembler
-  # R714: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704, steam pump.
+  # R714: maker Vishay Draloric; MPN CRCW2512270RFKEGHP; catalogue class extended
+  # As R704, steam pump (with the fuse F712).
   - reference: R714
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
+    value: '270'
+    package: R_2512_6332Metric
+    rating: "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
+    lcsc: C4054981
     class: resistor
     fitted_by: assembler
-  # R715: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704, steam pump.
+  # R715: maker Vishay Draloric; MPN CRCW2512270RFKEGHP; catalogue class extended
+  # As R704: second resistor of the steam gate string.
   - reference: R715
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
+    value: '270'
+    package: R_2512_6332Metric
+    rating: "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
+    lcsc: C4054981
     class: resistor
     fitted_by: assembler
-  # R717: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704: third resistor of the steam gate string.
-  - reference: R717
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
-    class: resistor
-    fitted_by: assembler
-  # R718: maker YAGEO; MPN FMP200JT-52-200R; catalogue class extended
-  # As R704: fourth resistor of the steam gate string.
-  - reference: R718
-    value: '200'
-    package: R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    lcsc: C1383619
-    class: resistor
+  # F712: maker LTC (LTC2410TSK series); MPN LTC2410-0050TSK; catalogue class extended
+  # As F702, steam gate string.
+  - reference: F712
+    value: 50mA_T_250V
+    package: Fuse_Littelfuse-NANO2-451_453
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41 ohm
+    lcsc: C55318205
+    class: fuse
     fitted_by: assembler
   # Q711: maker Alpha & Omega Semiconductor; MPN AO3400A; catalogue class basic
   - reference: Q711

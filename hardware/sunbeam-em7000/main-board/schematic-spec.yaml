@@ -57,9 +57,7 @@ mains_class_nets:
 - LINE_MOD
 - LINE_BR
 - PUMP_C_GATE_R2
-- PUMP_C_GATE_R3
 - PUMP_S_GATE_R2
-- PUMP_S_GATE_R3
 sheets_order:
 - Mains entry and load feed
 - Interlock
@@ -80,17 +78,16 @@ sheets_order:
 - Knob, tank-level and reed inputs
 totals:
   sheets: 17
-  parts: 477
-  nets: 245
+  parts: 475
+  nets: 243
   parts_by_catalogue_class:
-    extended: 177
+    extended: 175
     basic: 206
     none: 86
     preferred: 8
   hand_fitted_refs:
   - C101
   - F101
-  - F301
   - J101
   - J102
   - J103
@@ -1709,18 +1706,19 @@ sheets:
   - ref: F301
     lib_id: Device:Fuse
     value: 1A_T_250V
-    rating: SETfuse SCT520PT plain 1 A 250 VAC (breaking capacity UL 10 kA at 250 VAC, CQC/TUV 5 kA at 250 VAC; melting I2t 2.2 A2s; opens within 30 min at 2.1 x 1 A) slow-blow, 5.2 x 20 mm ceramic cartridge with 0.65 mm soldered
-      pigtail leads, soldered in, no clips
-    footprint: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
-    mpn: SCT520PT1A250V
-    maker: SETfuse (Xiamen SET Electronics)
-    lcsc: C22447825
+    rating: Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within
+      60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)
+    footprint: Fuse:Fuse_Schurter_UMT250
+    mpn: 40T 1A250V
+    maker: Hongda (Dongguan Hongda Electronic Technology)
+    lcsc: C48392807
     class: extended
-    hand: true
+    hand: false
     function: 'branch fuse of the logic supply module''s mains feed, in series with JP303 and RT301 at the LINE end, so it protects the LINE_BR and LINE_MOD copper, the link or thermistor and the module''s input from the 10
-      A entry fuse F101, which does not open below 20 A in minutes. Pin 1 = LINE side, pin 2 = LINE_BR side (JP303 and RT301). 1 A against the module''s 0.4 A typical input at 230 Vac and 0.6 A at 115 Vac (IRM-20 sheet) with
-      the 0.92 temperature factor at 70 degC air, and its 2.2 A2s melting I2t against the module''s cold-start I2t (circuit-proof.md, row ''Logic supply input: branch fuse F301''). A pigtail fuse soldered through two plated
-      holes 28.0 mm apart like F101, no clips, hand-fitted so the cartridge is replaced by the owner; the leads of the 1 A part are 0.65 mm and stand in the 1.10 mm holes of F101''s footprint'
+      A entry fuse F101, which does not open below 20 A in minutes. Pin 1 = LINE side, pin 2 = LINE_BR side (JP303 and RT301). 1 A against the module''s 0.426 A worst input at 216 V with the 0.94 temperature factor at 70 degC
+      air, its melting I2t of at least 1.0 A2s against the module''s cold-start I2t, and its 1000 A interrupting rating against the about 680 A available at the board (circuit-proof.md, row ''Logic supply input: branch fuse
+      F301''). Surface mount, fitted by the assembler: the 10.5 x 3.2 mm body takes the standard 10.1 x 3 mm UMT 250 land (pads 2.0 x 3.75 mm, 6.5 mm apart, courtyard 11.4 x 4.24 mm), where the 28 mm pigtail cartridge of the
+      earlier drawing found no place in the mains cell'
     mains: true
     sim_exclude: true
   - ref: JP303
@@ -2015,15 +2013,15 @@ sheets:
   - +5V
   - LINE_MOD
   - NEUTRAL
-  drawing_notes: 'Left to right: LINE/NEUTRAL (mains, left) -> F301 branch fuse (a soldered pigtail cartridge, LINE to LINE_BR) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the same
-    two nets, LINE_BR and LINE_MOD: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301, C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 -> +3V3_REG
-    (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
+  drawing_notes: 'Left to right: LINE/NEUTRAL (mains, left) -> F301 branch fuse (a surface-mount 1 A time-lag fuse, LINE to LINE_BR) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the
+    same two nets, LINE_BR and LINE_MOD: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301, C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 ->
+    +3V3_REG (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
 
     Mains side is the left of U301 only (pins 1 and 2) with the branch fuse F301, the link JP303 and the thermistor position RT301 in the live feed (nets LINE_BR, between F301 and the link, and LINE_MOD, between them and U301
     pin 1, are mains class, like LINE; F301 stands at the LINE end so the tracks of both are inside its protection, and the stub from the LINE copper to F301 pin 1 is kept short); everything right of U301 is low voltage and
-    the module is the barrier (4.2 kVac in-out, maker sheet). U301, F301, JP303 and RT301 are hand-fitted through-hole; RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link is fitted in service, and the thermistor
-    replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges); both positions
-    carry the mains net class and sit on the mains side of the board with U301''s input pins.
+    the module is the barrier (4.2 kVac in-out, maker sheet). U301, JP303 and RT301 are hand-fitted through-hole (F301 is surface mount, assembler-fitted); RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link
+    is fitted in service, and the thermistor replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link,
+    7.0 mm between pad edges); both positions carry the mains net class and sit on the mains side of the board with U301''s input pins.
 
     Power flags: +5V (beyond JP301 it has power_in pins only) needs a PWR_FLAG; LINE_MOD and NEUTRAL each carry one on U301''s AC input pin (1 and 2), because the mains source is off the sheet and the module''s inputs are
     power_in pins; +5V_MOD and +3V3_REG each have a power_out pin (U301.4, U302.3). +3V3 and +3V3A are flagged on the Controller sheet.
@@ -5533,46 +5531,49 @@ sheets:
     dnp: false
   - ref: D532
     lib_id: Diode:BAS40-04
-    value: BAS70-04LT1G
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    footprint: Package_TO_SOT_SMD:SOT-23
-    mpn: BAS70-04LT1G
-    maker: onsemi
-    lcsc: C150242
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70-04W,115-JSM
+    maker: JSMSEMI
+    lcsc: C53114121
     class: extended
     hand: false
     function: 'steering clamp of the J523 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
-      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees under 0.3 uA at 70 degC'
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
     mains: false
     sim_exclude: false
     dnp: false
   - ref: D533
     lib_id: Diode:BAS40-04
-    value: BAS70-04LT1G
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    footprint: Package_TO_SOT_SMD:SOT-23
-    mpn: BAS70-04LT1G
-    maker: onsemi
-    lcsc: C150242
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70-04W,115-JSM
+    maker: JSMSEMI
+    lcsc: C53114121
     class: extended
     hand: false
     function: 'steering clamp of the J524 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
-      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees under 0.3 uA at 70 degC'
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
     mains: false
     sim_exclude: false
     dnp: false
   - ref: D534
     lib_id: Diode:BAS40-04
-    value: BAS70-04LT1G
-    rating: dual series Schottky 70V 70mA, 0.1uA max at 50V
-    footprint: Package_TO_SOT_SMD:SOT-23
-    mpn: BAS70-04LT1G
-    maker: onsemi
-    lcsc: C150242
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70-04W,115-JSM
+    maker: JSMSEMI
+    lcsc: C53114121
     class: extended
     hand: false
     function: 'steering clamp of the J525 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
-      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees under 0.3 uA at 70 degC'
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
     mains: false
     sim_exclude: false
     dnp: false
@@ -5858,10 +5859,11 @@ sheets:
     buffer, then label FLOW_IN); STM_D and BREW_D (3V3 from +3V3 through the PTC to header pin 1; SCL and SDA each: header, TVS at the header, series R, pull-up to +3V3 and steering clamp at the converter-side node, labels
     STM_SCL/STM_SDA or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> 1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and
     marked do-not-populate (the buffer replaces the link; fitting both would join the buffer''s input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X;
-    J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol for the BAS70-04LT1G,
-    same series pair and pin map): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin
-    1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V
-    feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link.'
+    J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W:
+    same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse
+    pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header
+    pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side
+    of the link.'
 - order: 9
   sheet: Current sensing inputs
   function: Two current-sensor interfaces, each a three-way header with scaling, an unpopulated burden position and the converter filter
@@ -7459,58 +7461,48 @@ sheets:
     sim_exclude: false
   - ref: R704
     lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: first of the four 200 ohm gate resistors of the coffee triac in series (MT2 side); flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with
-      the opto-triac LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'first (MT2 side) of the two 270 ohm gate resistors of the coffee triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: R705
     lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: second of the four 200 ohm gate resistors of the coffee triac in series; flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with the opto-triac
-      LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'second of the two 270 ohm gate resistors of the coffee triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
-  - ref: R707
-    lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+  - ref: F702
+    lib_id: Device:Fuse
+    value: 50mA_T_250V
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41
+      ohm
+    footprint: Fuse:Fuse_Littelfuse-NANO2-451_453
+    mpn: LTC2410-0050TSK
+    maker: LTC (LTC2410TSK series)
+    lcsc: C55318205
     class: extended
     hand: false
-    function: third of the four 200 ohm gate resistors of the coffee triac in series; flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with the opto-triac
-      LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
-    mains: true
-    sim_exclude: false
-  - ref: R708
-    lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
-    class: extended
-    hand: false
-    function: fourth of the four 200 ohm gate resistors of the coffee triac in series (opto-triac side); flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens
-      with the opto-triac LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'fuse of the coffee triac''s gate string, between the second gate resistor and the opto-triac (pin 1 on PUMP_C_GATE_R2, pin 2 on PUMP_C_OPTO_MT): carries the firing pulses (at most 0.64 A for 10 us, 0.14 % of
+      its I2t; about 21 mA rms) and opens within 120 s when the gate loop carries pump current because the triac main path is open with the opto-triac LED on (at least 0.100 A rms, twice its rating), so the gate string is
+      fusible and no part of it is held overloaded (circuit-proof.md, row ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: Q701
@@ -7617,58 +7609,48 @@ sheets:
     sim_exclude: false
   - ref: R714
     lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: first of the four 200 ohm gate resistors of the steam triac in series (MT2 side); flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with
-      the opto-triac LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'first (MT2 side) of the two 270 ohm gate resistors of the steam triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: R715
     lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: second of the four 200 ohm gate resistors of the steam triac in series; flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with the opto-triac
-      LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'second of the two 270 ohm gate resistors of the steam triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
-  - ref: R717
-    lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
+  - ref: F712
+    lib_id: Device:Fuse
+    value: 50mA_T_250V
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41
+      ohm
+    footprint: Fuse:Fuse_Littelfuse-NANO2-451_453
+    mpn: LTC2410-0050TSK
+    maker: LTC (LTC2410TSK series)
+    lcsc: C55318205
     class: extended
     hand: false
-    function: third of the four 200 ohm gate resistors of the steam triac in series; flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens with the opto-triac
-      LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
-    mains: true
-    sim_exclude: false
-  - ref: R718
-    lib_id: Device:R
-    value: '200'
-    rating: 500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm
-    footprint: Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical
-    mpn: FMP200JT-52-200R
-    maker: YAGEO
-    lcsc: C1383619
-    class: extended
-    hand: false
-    function: fourth of the four 200 ohm gate resistors of the steam triac in series (opto-triac side); flameproof (coating equivalent to UL 94 V-0) so a gate loop that carries the pump current when the triac main path opens
-      with the opto-triac LED on fails without flame (circuit-proof.md, rows 'Pump gate resistor fault' and 'Pump gate resistor pulse rating'); stands upright on its 5.08 mm lead pitch
+    function: 'fuse of the steam triac''s gate string, between the second gate resistor and the opto-triac (pin 1 on PUMP_S_GATE_R2, pin 2 on PUMP_S_OPTO_MT): carries the firing pulses (at most 0.64 A for 10 us, 0.14 % of
+      its I2t; about 21 mA rms) and opens within 120 s when the gate loop carries pump current because the triac main path is open with the opto-triac LED on (at least 0.100 A rms, twice its rating), so the gate string is
+      fusible and no part of it is held overloaded (circuit-proof.md, row ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: Q711
@@ -7751,16 +7733,11 @@ sheets:
       scope: local
       pins:
       - R705.2
-      - R707.1
-    PUMP_C_GATE_R3:
-      scope: local
-      pins:
-      - R707.2
-      - R708.1
+      - F702.1
     PUMP_C_OPTO_MT:
       scope: local
       pins:
-      - R708.2
+      - F702.2
       - U701.4
     PUMP_C_TRIAC_G:
       scope: local
@@ -7807,16 +7784,11 @@ sheets:
       scope: local
       pins:
       - R715.2
-      - R717.1
-    PUMP_S_GATE_R3:
-      scope: local
-      pins:
-      - R717.2
-      - R718.1
+      - F712.1
     PUMP_S_OPTO_MT:
       scope: local
       pins:
-      - R718.2
+      - F712.2
       - U711.4
     PUMP_S_TRIAC_G:
       scope: local
@@ -7877,9 +7849,10 @@ sheets:
     were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. The bring-up reading that confirms the clamped turn-off voltage is taken at the load-side
     pin of each fuse holder (the MT2 node); the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702 to ground.
     Draw coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed barrier line
-    through the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V) in Schurter OGN 500 V holders (the earlier 250 V holders are gone). The gate network of each pump is four 200 ohm
-    resistors in series (800 ohm, the earlier 400 ohm of two 1206 chips replaced: R704 R705 R707 R708 coffee, R714 R715 R717 R718 steam), 2 W flameproof axial metal film parts (YAGEO FMP200JT-52-200R) standing upright on a
-    5.08 mm pitch. The test points TP702 and TP712 of the earlier drawing are removed (no bare mains copper on the underside); the MT2 node is probed at the load-side pin of F701 and F711.'
+    through the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V) in Schurter OGN 500 V holders (the earlier 250 V holders are gone). The gate string of each pump is two 270 ohm pulse-proof,
+    flame-retardant 2512 resistors and a 50 mA time-lag 2410 fuse in series (MT2 - R704 - PUMP_C_GATE_R - R705 - PUMP_C_GATE_R2 - F702 - PUMP_C_OPTO_MT - opto-triac pin 4; steam R714, R715, F712), all surface mount and assembler-fitted:
+    the fuse makes the string fusible (it opens a gate-loop fault within 120 s), and replaces the four 2 W axial uprights of the earlier drawing, for which there was no room by the triacs. The test points TP702 and TP712 of
+    the earlier drawing are removed (no bare mains copper on the underside); the MT2 node is probed at the load-side pin of F701 and F711.'
 - order: 13
   sheet: Valve drives
   function: Two 5 V relays that switch the two valve coils on their neutral-side leads, with low-side coil drivers, and the fuse the two valve branches share.
@@ -11306,11 +11279,6 @@ net_index:
     sheets:
     - Pump drives
     class: Mains
-  PUMP_C_GATE_R3:
-    scope: local
-    sheets:
-    - Pump drives
-    class: Mains
   PUMP_C_OPTO_MT:
     scope: local
     sheets:
@@ -11347,11 +11315,6 @@ net_index:
     - Pump drives
     class: Mains
   PUMP_S_GATE_R2:
-    scope: local
-    sheets:
-    - Pump drives
-    class: Mains
-  PUMP_S_GATE_R3:
     scope: local
     sheets:
     - Pump drives

@@ -1757,26 +1757,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(junction
-		(at 166.37 78.74)
-		(diameter 0)
-		(uuid "9dde8849-fec1-4472-be21-d5881dd5fe25")
-	)
-	(junction
-		(at 166.37 168.91)
-		(diameter 0)
-		(uuid "82d07b31-3c19-41af-8edc-73d49f25ad0c")
-	)
-	(junction
-		(at 166.37 78.74)
-		(diameter 0)
-		(uuid "6996b740-a3dd-4137-a71d-742154058d96")
-	)
-	(junction
-		(at 166.37 168.91)
-		(diameter 0)
-		(uuid "40eaf193-9ff0-4c7f-8e97-cd0d95c02bd0")
-	)
 	(no_connect
 		(at 144.78 64.77)
 		(uuid "d4db9fc3-e59d-43f1-af6b-ebdcc38694ec")
@@ -2131,17 +2111,17 @@
 	)
 	(wire
 		(pts
-			(xy 166.37 78.74)
-			(xy 166.37 81.28)
+			(xy 156.21 78.74)
+			(xy 163.83 78.74)
 		)
-		(uuid "a0455371-590d-4c5a-a281-3a90b25201fd")
+		(uuid "ac910bb6-d078-44bb-acdc-ee06c7f8a214")
 	)
 	(wire
 		(pts
-			(xy 166.37 168.91)
-			(xy 166.37 171.45)
+			(xy 156.21 168.91)
+			(xy 163.83 168.91)
 		)
-		(uuid "28eb36a3-eb37-4618-babe-a934f5ca5620")
+		(uuid "de626ee5-e01c-4e0c-bc39-4d302ee50aa0")
 	)
 	(label "PUMP_C_GATE_G"
 		(at 54.61 66.04 0)
@@ -2482,26 +2462,6 @@
 			(justify right bottom)
 		)
 		(uuid "7d4ca069-23a0-4d31-b522-1080049b5409")
-	)
-	(label "PUMP_C_GATE_R3"
-		(at 166.37 81.28 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2565c050-00d4-4851-b5b2-f4677ced87c3")
-	)
-	(label "PUMP_S_GATE_R3"
-		(at 166.37 171.45 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6c6114b6-5cad-4129-b54b-3d942e6f27fa")
 	)
 	(label "PUMP_C_GATE_R2"
 		(at 180.34 71.12 180)
@@ -3089,7 +3049,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "270"
 			(at 180.34 54.61 90)
 			(effects
 				(font
@@ -3097,7 +3057,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3124,7 +3084,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C4054981"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3133,7 +3093,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "CRCW2512270RFKEGHP"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3142,7 +3102,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Draloric"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3151,7 +3111,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
 			(at 180.34 54.61 0)
 			(hide yes)
 			(effects
@@ -3185,7 +3145,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "270"
 			(at 195.58 54.61 90)
 			(effects
 				(font
@@ -3193,7 +3153,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3220,7 +3180,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C4054981"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3229,7 +3189,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "CRCW2512270RFKEGHP"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3238,7 +3198,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Draloric"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3247,7 +3207,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
 			(at 195.58 54.61 0)
 			(hide yes)
 			(effects
@@ -3959,7 +3919,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "270"
 			(at 180.34 144.78 90)
 			(effects
 				(font
@@ -3967,7 +3927,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -3994,7 +3954,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C4054981"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -4003,7 +3963,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "CRCW2512270RFKEGHP"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -4012,7 +3972,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Draloric"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -4021,7 +3981,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
 			(at 180.34 144.78 0)
 			(hide yes)
 			(effects
@@ -4055,7 +4015,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "270"
 			(at 195.58 144.78 90)
 			(effects
 				(font
@@ -4063,7 +4023,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4090,7 +4050,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C4054981"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4099,7 +4059,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "CRCW2512270RFKEGHP"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4108,7 +4068,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Draloric"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4117,7 +4077,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s"
 			(at 195.58 144.78 0)
 			(hide yes)
 			(effects
@@ -4888,14 +4848,14 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
+		(lib_id "Device:Fuse")
 		(at 172.72 78.74 270)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "c7692918-2721-4239-854d-4a7220d7237b")
-		(property "Reference" "R707"
+		(property "Reference" "F702"
 			(at 172.72 76.2 90)
 			(effects
 				(font
@@ -4903,7 +4863,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "50mA_T_250V"
 			(at 172.72 81.28 90)
 			(effects
 				(font
@@ -4911,7 +4871,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4929,7 +4889,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor"
+		(property "Description" "Fuse"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4938,7 +4898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C55318205"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4947,7 +4907,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "LTC2410-0050TSK"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4956,7 +4916,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "LTC (LTC2410TSK series)"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4965,7 +4925,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41 ohm"
 			(at 172.72 78.74 0)
 			(hide yes)
 			(effects
@@ -4977,117 +4937,21 @@
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R707")
+					(reference "F702")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 160.02 78.74 270)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f5211f5a-f8b9-4dd3-8d4f-0f177d8db14c")
-		(property "Reference" "R708"
-			(at 160.02 76.2 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "200"
-			(at 160.02 81.28 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C1383619"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "FMP200JT-52-200R"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "YAGEO"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
-			(at 160.02 78.74 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R708")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
+		(lib_id "Device:Fuse")
 		(at 172.72 168.91 270)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "1daac769-26d3-41f5-aeb7-092dd6f28ab1")
-		(property "Reference" "R717"
+		(property "Reference" "F712"
 			(at 172.72 166.37 90)
 			(effects
 				(font
@@ -5095,7 +4959,7 @@
 				)
 			)
 		)
-		(property "Value" "200"
+		(property "Value" "50mA_T_250V"
 			(at 172.72 171.45 90)
 			(effects
 				(font
@@ -5103,7 +4967,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5121,7 +4985,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor"
+		(property "Description" "Fuse"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5130,7 +4994,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1383619"
+		(property "LCSC" "C55318205"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5139,7 +5003,7 @@
 				)
 			)
 		)
-		(property "MPN" "FMP200JT-52-200R"
+		(property "MPN" "LTC2410-0050TSK"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5148,7 +5012,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "LTC (LTC2410TSK series)"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5157,7 +5021,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
+		(property "Rating" "50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41 ohm"
 			(at 172.72 168.91 0)
 			(hide yes)
 			(effects
@@ -5169,103 +5033,7 @@
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R717")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 160.02 168.91 270)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "44fb08b6-af30-49d1-b2cd-f0e2fc6330c9")
-		(property "Reference" "R718"
-			(at 160.02 166.37 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "200"
-			(at 160.02 171.45 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P5.08mm_Vertical"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C1383619"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "FMP200JT-52-200R"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "YAGEO"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "500 V working, 700 V overload, 5% 2 W 70 degC flameproof metal film axial, 200 ohm"
-			(at 160.02 168.91 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/47e9a4a3-362b-493f-94f4-03763acb1d51"
-					(reference "R718")
+					(reference "F712")
 					(unit 1)
 				)
 			)

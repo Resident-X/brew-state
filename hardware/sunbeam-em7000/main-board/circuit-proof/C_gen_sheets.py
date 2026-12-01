@@ -52,8 +52,8 @@ PART = {
     "PTC20": dict(lib_id="Device:Polyfuse", value="MF-NSMF020-2", rating="PTC 0.20A hold 0.46A trip 24V",
                   footprint="Fuse:Fuse_1206_3216Metric", mpn="MF-NSMF020-2", maker="Bourns", lcsc="C185112",
                   cls="extended"),
-    "BAS70": dict(lib_id="Diode:BAS40-04", value="BAS70-04LT1G", rating="dual series Schottky 70V 70mA, 0.1uA max at 50V",
-                  footprint="Package_TO_SOT_SMD:SOT-23", mpn="BAS70-04LT1G", maker="onsemi", lcsc="C150242",
+    "BAS70": dict(lib_id="Diode:BAS40-04", value="BAS70-04W", rating="dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA",
+                  footprint="Package_TO_SOT_SMD:SOT-323_SC-70", mpn="BAS70-04W,115-JSM", maker="JSMSEMI", lcsc="C53114121",
                   cls="extended"),
     "HDR2": dict(lib_id="Connector_Generic:Conn_01x02", value="Conn_01x02", rating="2.54mm 0.63mm pins",
                  footprint="Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
@@ -264,7 +264,7 @@ S2.notes = ("Four stacked cells, signal left to right: FLOW (header, pull-up, TV
             "or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> "
             "1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and marked do-not-populate (the buffer replaces the link; fitting both would join the buffer's input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; "
             "J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X; J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. "
-            "Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol for the BAS70-04LT1G, same series pair and pin map): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link.")
+            "Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W: same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link.")
 
 # ======================================================================= SHEET 3
 S3 = Sheet("Current sensing inputs",

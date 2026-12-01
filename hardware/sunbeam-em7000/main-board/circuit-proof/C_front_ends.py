@@ -147,7 +147,10 @@ print("\n== PINV-1 / clamp leakage: steering clamp of each analogue divider node
 # Typical reverse current read off the maker's curves (the sheets print one maximum only, at 25 V and 25 degC), values +/- a factor of two from reading a log plot:
 #  BAT54W series, Nexperia Rev. 3 (20 Nov 2012) Fig. 2: 25 degC 0.25 uA at 0.5 V and 0.45 uA at 3 V; 85 degC 19 uA at 0.5 V and 26 uA at 3 V (maximum: 2 uA at 25 V, 25 degC)
 #  BAS70-04L, onsemi Rev. 15 (September 2026) Fig. 2: 25 degC 0.0015 uA at 0.5 V and 0.0022 uA at 3 V; 85 degC 0.22 uA at 0.5 V and 0.30 uA at 3 V (maximum: 0.1 uA at 50 V, 25 degC)
-CURVES = {"BAT54SW": {0.5: (0.25e-6, 19e-6), 3.0: (0.45e-6, 26e-6)}, "BAS70-04LT1G": {0.5: (0.0015e-6, 0.22e-6), 3.0: (0.0022e-6, 0.30e-6)}}
+#  BAS70-04W,115-JSM, JSMSEMI V1.0 (the part fitted at D532 D533 D534, SOT-323, the BAS70-04 die in the smaller package), Typical Characteristics, Reverse Characteristics: 25 degC 0.012 uA at 0.5 V and 0.014 uA at 3 V; 100 degC 1.6 uA at 0.5 V and 1.8 uA at 3 V (maximum: 100 nA at 50 V, 25 degC; VF 410 mV maximum at 1 mA)
+CURVES = {"BAT54SW": {0.5: (0.25e-6, 19e-6), 3.0: (0.45e-6, 26e-6)}, "BAS70-04LT1G": {0.5: (0.0015e-6, 0.22e-6), 3.0: (0.0022e-6, 0.30e-6)},
+          "BAS70-04W-JSM": {0.5: (0.012e-6, 1.6e-6), 3.0: (0.014e-6, 1.8e-6)}}
+T_HOT = {"BAT54SW": 85.0, "BAS70-04LT1G": 85.0, "BAS70-04W-JSM": 100.0}   # the temperature of each maker's upper curve
 
 
 def i_rev(part, vr, tc):
@@ -157,7 +160,7 @@ def i_rev(part, vr, tc):
     f = (v - 0.5) / 2.5
     i25 = lo[0] + f * (hi[0] - lo[0])
     i85 = lo[1] + f * (hi[1] - lo[1])
-    return i25 * (i85 / i25) ** ((tc - 25.0) / 60.0)
+    return i25 * (i85 / i25) ** ((tc - 25.0) / (T_HOT[part] - 25.0))
 
 
 R_TH = a * b / (a + b)                   # R531 || R532, the source resistance the leakage flows through (the 1 kOhm series resistor carries no current)
@@ -170,7 +173,7 @@ def node_current(part, v, tc):
     return i_rev(part, v, tc) - i_rev(part, 3.3 - v, tc)
 
 
-for part in ("BAT54SW", "BAS70-04LT1G"):
+for part in ("BAT54SW", "BAS70-04LT1G", "BAS70-04W-JSM"):
     for tc in (25.0, 70.0):
         e_lo = -node_current(part, VNODE_LO, tc) * R_TH
         e_hi = -node_current(part, VNODE_HI, tc) * R_TH
@@ -179,11 +182,13 @@ for part in ("BAT54SW", "BAS70-04LT1G"):
     gain70 = abs(node_current(part, VNODE_HI, 70.0) - node_current(part, VNODE_LO, 70.0)) * R_TH / span
     zero70 = abs(node_current(part, VNODE_LO, 70.0)) * R_TH
     print("    at 70 degC the clamp's leakage tilts the span by %.3f %% = %.3f bar on a 7 bar sensor and moves the zero by %.1f mV; with the typical read five times too low: %.3f bar" % (100 * gain70, gain70 * 7.0, zero70 * 1e3, 5 * gain70 * 7.0))
-    if part == "BAS70-04LT1G":
-        check("BAS70-04 clamp leakage under 0.02 bar at 70 degC, five times the typical", 5 * gain70 * 7.0 <= 0.02)
+    if part == "BAS70-04W-JSM":
+        check("BAS70-04W clamp leakage under 0.02 bar at 70 degC, five times the typical", 5 * gain70 * 7.0 <= 0.02)
+    elif part == "BAS70-04LT1G":
+        print("    (the SOT-23 BAS70-04LT1G the board carried before; kept for comparison, no longer fitted: no SOT-23 site lies near the divider nodes)")
     else:
         check("BAT54SW clamp leakage over 0.1 bar at 70 degC (the reason it is not used here)", gain70 * 7.0 > 0.1)
-print("  clamp level: +3V3A plus BAS70-04 VF at most 0.41 V at 1 mA (the surge current through the 10 kOhm top resistor is under 1.1 mA: TVS 15 V at 2.5 A less 3.7 V over 10 kOhm): %.2f V with +3V3A at the regulator's 3.4 V maximum (LT1963A-3.3), %.2f V at 3.3 V, %.2f V at the controller's 3.6 V datasheet maximum, against 4.0 V" % (3.4 + 0.41, 3.3 + 0.41, 3.6 + 0.41))
+print("  clamp level: +3V3A plus BAS70-04W VF at most 0.41 V at 1 mA (JSMSEMI V1.0; the onsemi BAS70-04L figure is the same) (the surge current through the 10 kOhm top resistor is under 1.1 mA: TVS 15 V at 2.5 A less 3.7 V over 10 kOhm): %.2f V with +3V3A at the regulator's 3.4 V maximum (LT1963A-3.3), %.2f V at 3.3 V, %.2f V at the controller's 3.6 V datasheet maximum, against 4.0 V" % (3.4 + 0.41, 3.3 + 0.41, 3.6 + 0.41))
 check("clamp holds the converter pin under 4.0 V with +3V3A at 3.4 V", 3.4 + 0.41 < 4.0)
 
 # ================================================================= thermistor accuracy

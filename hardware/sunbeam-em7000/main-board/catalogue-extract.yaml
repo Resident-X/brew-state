@@ -86,6 +86,11 @@
 #   C32713268, C7394034, C85980). C899826 (U701, U711) and C91370 (K731, K741) keep their entries of
 #   2026-11-14: on 2026-12-01 the same search service showed 280 and 3649 in stock. The extract now holds 104 numbers; the counts of 98
 #   above are those of their dates. The extract's own read_on is unchanged.
+# 2026-12-01, the fit fix (no room on the board for three of the review-fix parts): four numbers were read with the same search
+#   service and the same exact match (C48392807, Hongda 40T 1 A fuse, F301; C4054981, Vishay CRCW2512-HP 270 ohm, R704 R705
+#   R714 R715; C55318205, LTC2410-0050TSK 50 mA fuse, F702 F712; C53114121, JSMSEMI BAS70-04W, D532 D533 D534), each entry
+#   carrying its own lifecycle read_on; C1383619, C150242 and C22447825 have no position now and were removed (the new entries
+#   stand where they stood), so the extract holds 105 numbers.
 #
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire) have no catalogue entry to read; the check as written looks every
@@ -222,11 +227,20 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library record read from the local copy of the library (Konnect jlcpcb.db) on 2026-11-07, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C1383619
-    comment: "YAGEO FMP200JT-52-200R - 200 ohm 2 W flameproof metal film axial"
+  - lcsc: C4054981
+    comment: "Vishay CRCW2512270RFKEGHP - 270 ohm 1.5 W 500 V pulse-proof thick film 2512"
     library_class: extended
-    stock: 643
-    unit_price: 0.0245
+    stock: 851
+    unit_price: 0.755
+    lifecycle:
+      status: active
+      source: assembler catalogue API search
+      read_on: 2026-12-01
+  - lcsc: C55318205
+    comment: "LTC LTC2410-0050TSK - 50 mA 250 VAC time-lag surface-mount fuse 2410"
+    library_class: extended
+    stock: 3805
+    unit_price: 0.5186
     lifecycle:
       status: active
       source: assembler catalogue API search
@@ -249,14 +263,14 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C150242
-    comment: "onsemi BAS70-04LT1G - dual series Schottky diode SOT-23"
+  - lcsc: C53114121
+    comment: "JSMSEMI BAS70-04W - dual series Schottky diode SOT-323"
     library_class: extended
-    stock: 10718
-    unit_price: 0.0557
+    stock: 739
+    unit_price: 0.0596
     lifecycle:
-      status: no source publishes one
-      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      status: active
+      source: assembler catalogue API search
       read_on: 2026-12-01
   - lcsc: C15127
     comment: "Alpha & Omega Semiconductor AO3401A - P-channel MOSFET AO3401A SOT-23"
@@ -528,11 +542,11 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C22447825
-    comment: "SETfuse SCT520PT1A250V - 1 A 250 VAC slow-blow 5x20 pigtail fuse"
+  - lcsc: C48392807
+    comment: "Hongda 40T 1A250V - 1 A 250 VAC time-lag surface-mount fuse 10.5 x 3.2 mm"
     library_class: extended
-    stock: 333
-    unit_price: 0.1601
+    stock: 2069
+    unit_price: 0.1453
     lifecycle:
       status: active
       source: assembler catalogue API search

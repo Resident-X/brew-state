@@ -22,7 +22,7 @@
 # BAT54W series data sheet Rev. 3) was read on 2026-11-07, when the clamps changed from the
 # SOT-23 BAT54S (C47546) to this SOT-323 part; its entry carries its own read_on. Its pinout and
 # its reverse voltage of 30 V are those of the part it replaced.
-# The review-fix entries read on 2026-12-01 (U520 C10425, D532 to D534 C150242) carry their own read_on.
+# The review-fix entries read on 2026-12-01 (U520 C10425, D532 to D534 C53114121, the SOT-323 BAS70-04W that replaced the SOT-23 C150242 the same day) carry their own read_on.
 #
 # A domain is a supply the pins hang from; its rail is a net of the design and
 # highest_voltage_v the most that net can reach. The rail nets of the three mains
@@ -117,18 +117,18 @@ domains:
     highest_voltage_v: 178.9
     rides_on: mains_line
     fraction: 0.5
-  # the coffee triac's gate network between R705 and R704: MT2 - R704 (200 ohm) - this node - R705 (200 ohm) - the opto-triac, which conducts to the gate at about 1.5 V, so the two equal resistors share the MT2 peak, 0.5 x 357.8 = 178.9 V each at the instant the opto-triac fires
+  # the coffee triac's gate string between R704 and R705: MT2 - R704 (270 ohm) - this node - R705 (270 ohm) - F702 (50 mA fuse, 25 to 41 ohm cold) - the opto-triac, which conducts to the gate at about 1.5 V; the node holds the share of R705 and the fuse against the gate, at most (272.7 + 41) / (267.3 + 272.7 + 41) = 0.54 of the MT2 peak, 0.54 x 357.8 = 193.212 V at the instant the opto-triac fires
   - name: mains_pump_c_gate
     rail: /Pump drives/PUMP_C_GATE_R
-    highest_voltage_v: 178.9
+    highest_voltage_v: 193.212
     rides_on: mains_line
-    fraction: 0.5
-  # the steam triac's gate network between R715 and R714: as the coffee triac's, R714 and R715 (200 ohm each) share the MT2 peak, 0.5 x 357.8 = 178.9 V each
+    fraction: 0.54
+  # the steam triac's gate string between R714 and R715: as the coffee triac's (R714, R715 270 ohm each and the fuse F712), 0.54 x 357.8 = 193.212 V
   - name: mains_pump_s_gate
     rail: /Pump drives/PUMP_S_GATE_R
-    highest_voltage_v: 178.9
+    highest_voltage_v: 193.212
     rides_on: mains_line
-    fraction: 0.5
+    fraction: 0.54
   # the first node of the 3 x 300 kohm line divider R601 to R603 over the 750 ohm R604 (900750 ohm in all): 600750/900750 of the line-to-neutral peak, 357.8 x 0.666944213156 = 238.632639467 V
   - name: mains_divider_n1
     rail: /Supply voltage and current measurement/VMEAS_N1
@@ -1565,11 +1565,11 @@ parts:
         absolute_min_v: -30
         tolerates_driven_unpowered: true
   # dual Schottky clamps on the analogue fallback dividers: D532, D533, D534
-  - lcsc: C150242
+  - lcsc: C53114121
     source:
-      document: "BAS70-04L, BAS70-05L, BAS70-06L Schottky Barrier Diodes (onsemi), the BAS70-04LT1G"
-      revision: "Rev. 15"
-      section: "Maximum Ratings (reverse voltage VR 70 V, forward current IF 70 mA, peak surge IFSM 100 mA for 1 s)"
+      document: "BAS70-04W,115-JSM Plastic-Encapsulate Diodes (JSMSEMI), SOT-323"
+      revision: "V1.0"
+      section: "Maximum Ratings at Ta = 25 degC (DC voltage VR 70 V, forward continuous current IF 70 mA, non-repetitive peak forward surge current IFSM 100 mA at 8.3 ms)"
       read_on: 2026-12-01
     pins:
       # A (anode of the first diode), on ground. A diode's limit is a voltage across it, not at one pin; each terminal is held to the reverse voltage in either direction, the form the reference designs use. VR 70 V.

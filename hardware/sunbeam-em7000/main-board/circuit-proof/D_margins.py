@@ -83,43 +83,56 @@ print("   R703/R713 dissipation at the VF=0 bound: %.0f mW in a 1206 (250 mW)" %
 print("   LED pulse width: sheet Fig. 4 normalises IFT to PW = 100 us; drive pulses of at least 100 us keep the 1.0 factor")
 
 # ---------------------------------------------------------------- 2. pump gate resistor
-print("\n== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (MOC3052SVM pin 6 to MT2, pin 4 to gate)")
+print("\n== 2. pump gate string R704+R705+F702 / R714+R715+F712 = 2 x 270 ohm Vishay CRCW2512-HP pulse-proof thick film and a 50 mA time-lag 2410 fuse (LTC2410-0050TSK) in series (MOC3052SVM pin 4 to MT2, pin 6 to gate)")
 VPK = 253 * math.sqrt(2)
 ITSM_OPTO = 1.0          # MOC3052M/D Rev. 3 maximum ratings: peak non-repetitive surge current 1 A (single cycle 60 Hz sine); the sheet's application note sizes the series resistor as R = VPAC / ITSM so the driver current stays at most 1 A
-TOL_G = 0.05             # YAGEO FMP200 J grade, +/-5 %
-R_G = 800.0              # four 200 ohm resistors in series
-ipk = VPK / (R_G * (1 - TOL_G))
+TOL_G = 0.01             # Vishay CRCW2512270RFKEGHP, F grade, +/-1 %
+R_EACH = 270.0           # two in series
+RF_MIN, RF_MAX = 25.0, 41.0   # LTC2410TSK series sheet: LTC2410-0050TSK cold resistance 25 to 41 ohm
+R_G_MIN = 2 * R_EACH * (1 - TOL_G) + RF_MIN
+R_G_MAX = 2 * R_EACH * (1 + TOL_G) + RF_MAX
+R_G = R_G_MIN            # the network figure the surge lines below use (the smallest, the largest current)
+ipk = VPK / R_G_MIN
 check("gate network opto-triac surge limit", ipk <= ITSM_OPTO,
-      "R = VPAC / ITSM (sheet, Figure 7 note): %.1f V / %.1f ohm (R-5%%) = %.3f A <= 1 A; minimum R = %.1f ohm" % (VPK, R_G * (1 - TOL_G), ipk, VPK / ITSM_OPTO))
+      "R = VPAC / ITSM (sheet, Figure 7 note): %.1f V / %.1f ohm (2 x 270 ohm -1 %% and the fuse's 25 ohm) = %.3f A <= 1 A (x%.2f); minimum R = %.1f ohm" % (VPK, R_G_MIN, ipk, ITSM_OPTO / ipk, VPK / ITSM_OPTO))
 VTM_OPTO_MAX, IGT_MAX, VGT_MAX, IGM = 2.5, 35e-3, 1.2, 4.0   # MOC3052M VTM max 2.5 V (100 mA peak); ST T835-800B DS2114 Rev 15 (Aug 2018): IGT 35 mA, VGT max 1.2 V (Tj 25, Table 2 p.2), IGM 4 A (Table 1 p.2)
-v_fire = VTM_OPTO_MAX + IGT_MAX * R_G * (1 + TOL_G) + VGT_MAX
+v_fire = VTM_OPTO_MAX + IGT_MAX * R_G_MAX + VGT_MAX
 v_lo = 216 * math.sqrt(2)
 ang = math.degrees(math.asin(v_fire / v_lo))
-check("gate drive reaches IGT", v_fire < v_lo and ipk <= IGM,
-      "line voltage needed to push IGT max (35 mA) = %.1f V (%.1f deg after the zero crossing at 216 V); peak gate current %.2f A <= IGM 4 A" % (v_fire, ang, ipk))
-print("   conduction angle given up at the zero crossing: %.1f deg of 180 (the earlier 2 x 200 ohm network gave up 3.3 deg)" % ang)
+check("gate drive reaches IGT", v_fire < 34.0 and ipk <= IGM,
+      "line voltage needed to push IGT max (35 mA) through %.1f ohm (resistors +1 %%, fuse 41 ohm) = %.1f V (%.1f deg after the zero crossing at 216 V), within the row's 34 V; peak gate current %.2f A <= IGM 4 A" % (R_G_MAX, v_fire, ang, ipk))
+print("   conduction angle given up at the zero crossing: %.1f deg of 180 (the 800 ohm FMP200 network gave up 6.2 deg, the first 400 ohm network 3.3 deg)" % ang)
 # pulse stress on one resistor: the crest firing before the triac latches
-P_PK = ipk ** 2 * 200 * (1 + TOL_G)
-FMP200_10US, FMP200_3US = 75.0, 105.0   # FMP200 pulse diagram (YAGEO FMP, V.6, 14 May 2024, page 5), tp/ti = 1000 curve, read off a log plot (+/-15 %): 75 W at 10 us, 105 W at 3 us
-check("gate resistor pulse power (crest firing)", P_PK <= FMP200_10US,
-      "peak power in one 200 ohm resistor %.1f W (%.3f A, R +5 %%) vs the diagram's 75 W at 10 us (x%.2f) and 105 W at 3 us (x%.2f); the former 2 x 200 ohm network gave %.0f W each"
-      % (P_PK, ipk, FMP200_10US / P_PK, FMP200_3US / P_PK, (VPK / (400 * (1 - TOL_G))) ** 2 * 200 * (1 + TOL_G)))
-check("gate resistor voltage", ipk * 200 * (1 + TOL_G) <= 500, "%.0f V across one resistor at the crest vs 500 V maximum working voltage and 700 V overload (FMP200 sheet, page 3)" % (ipk * 200 * (1 + TOL_G)))
+P_PK = ipk ** 2 * R_EACH * (1 + TOL_G)
+CRCW2512HP_10US_CONT = 600.0   # CRCW-HP e3 (Vishay Draloric document 20043, rev. 27-Oct-2020) p.5, continuous pulse, CRCW2512-HP curve, read off a log plot to about 30 %: 600 W at 10 us (about 250 W at 100 us)
+check("gate resistor pulse power (crest firing)", P_PK <= CRCW2512HP_10US_CONT / 3,
+      "peak power in one 270 ohm resistor %.1f W (%.3f A, R +1 %%) vs about 600 W at 10 us on the maker's continuous-pulse curve (x%.1f; x%.1f at 100 us), the curve read to 30 %% and a factor of 3 held" % (P_PK, ipk, CRCW2512HP_10US_CONT / P_PK, 250.0 / P_PK))
+v_one = ipk * R_EACH * (1 + TOL_G)
+check("gate resistor voltage", v_one <= 500, "%.0f V across one resistor at the crest vs 500 V maximum operating voltage (CRCW2512-HP, p.1)" % v_one)
+# the fuse in normal service
+I2T_F = 0.0033
+pulse_i2t = ipk ** 2 * 10e-6
+irms_norm = ipk * math.sqrt(10e-6 / 0.01)
+check("gate fuse carries the firing pulses", pulse_i2t <= 0.05 * I2T_F and irms_norm <= 0.75 * 0.05 * 0.94,
+      "pulse %.3f A for at most 10 us (bring-up row M14 holds the width): I2t %.1e A2s = %.2f %% of the fuse's 0.0033 A2s; at a crest firing every half cycle %.1f mA rms against 50 mA x 0.94 at 70 degC (x0.75 held)" % (ipk, pulse_i2t, 100 * pulse_i2t / I2T_F, irms_norm * 1e3))
 # fault: triac main path open with the LED on, the pump in series with the gate loop
-print("   fault: triac main path open, opto-triac LED on: the pump's coil and the gate network carry the line (rms at 253 V)")
+print("   fault: triac main path open, opto-triac LED on: the pump's coil and the gate string carry the line (rms at 253 V)")
 PD_DET70 = 300e-3 - 4e-3 * (TEMP_AIR - 25)   # MOC3052M/D Rev. 3 maximum ratings: detector 300 mW at 25 degC, derate 4 mW/degC; no on-state rms current is stated
 IL = 50e-3
-for nm, irun, rpump_note in (("coffee", 0.46, ""), ("steam", 0.19, "")):
+i_min = 99.0
+for nm, irun in (("coffee", 0.46), ("steam", 0.19)):
     zp = 230.0 / irun       # |Z| of the pump from its sizing current at 230 V (the lower |Z|, the larger fault current)
     for shape, f in (("full wave", 1.0), ("half wave (series diode, inferred)", 0.5)):
-        i_react = 253.0 / math.sqrt(R_G ** 2 + zp ** 2)       # pure reactance: the smallest |Z_total|
-        i_res = 253.0 / (R_G + zp)                           # pure resistance: the largest |Z_total|
-        for tag, i in (("reactive pump", i_react), ("resistive pump", i_res)):
-            pe = f * i * i * 200.0
-            print("   %-6s %-36s %-14s Irms %.3f A  power per 200 ohm resistor %5.1f W = x%.1f of 2 W%s"
-                  % (nm, shape, tag, i, pe, pe / 2.0, "  (opto-triac detector about %.2f W at VTM 2.5 V against its %.0f mW at %.0f degC air: over)" % (f * i * VTM_OPTO_MAX, PD_DET70 * 1e3, TEMP_AIR) if f == 1.0 else ""))
-print("   FMP200 accidental overload test: 4 x RCWV (16 x rated power, 32 W) for the part with no evidence of flaming (IEC 60115-1 4.26, sheet page 4): every case above is inside it")
-print("   the opto-triac detector in this fault is over its dissipation rating in every case, so it is expected to fail (open or short); the gate loop is then broken (pump off) or carries the pump at the reduced currents above, bounded by the flameproof network and the interlock K201")
+        for tag, i_full in (("reactive pump", 253.0 / math.sqrt(R_G_MIN ** 2 + zp ** 2)), ("resistive pump", 253.0 / (R_G_MAX + zp))):
+            i = i_full * math.sqrt(f)
+            i_min = min(i_min, i)
+            pe = i * i * R_EACH * (1 + TOL_G)
+            print("   %-6s %-36s %-14s Irms %.3f A = x%.2f of the 50 mA fuse; power per 270 ohm resistor %5.1f W = x%.1f of 1.5 W%s"
+                  % (nm, shape, tag, i, i / 0.05, pe, pe / 1.5, "  (opto-triac detector about %.2f W at VTM 2.5 V against its %.0f mW at %.0f degC air: over)" % (i * VTM_OPTO_MAX, PD_DET70 * 1e3, TEMP_AIR) if f == 1.0 else ""))
+check("gate fuse opens every gate-loop fault within 120 s", i_min >= 2.0 * 0.05 * 0.94,
+      "smallest fault current %.3f A rms = x%.2f of 50 mA, x%.2f of its 47 mA at 70 degC (maker's curve 94 %%): the LTC2410TSK sheet's 200 %% point opens within 120 s, 400 %% within 1 s" % (i_min, i_min / 0.05, i_min / 0.047))
+print("   no flame: the CRCW-HP sheet's needle flame test (IEC 60695-11-5, 10 s) gives no burning after 30 s; the resistors carry at most the powers above, for at most 120 s (the fuse) at the low end and until the fuse or the film opens (milliseconds to a second at 4x the fuse) at the high end")
+print("   the opto-triac detector in this fault is over its dissipation rating in every full-wave case, so it may fail (open or short) first; either way the fuse ends the gate-loop current within 120 s")
 print("   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x%.2f; interpolated surge node 556 V (0.45 A, hot) = x%.2f; clamp 648 V at 2.3 A = x%.2f; entry varistor RV101 alone 775 V at 50 A = x%.2f, 800 to 890 V (1 to 2 kV surges, extrapolated) = x%.2f to x%.2f" % (600 / 527, 600 / 556, 600 / 648, 600 / 775, 600 / 800, 600 / 890))
 print("   against the triac's VDRM 800 V (T835-800B): 527 V = x%.2f; 556 V = x%.2f; 648 V = x%.2f" % (800 / 527, 800 / 556, 800 / 648))
 print("   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / %.0f ohm = %.2f to %.2f A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)" % (R_G * (1 - TOL_G), 800 / (R_G * (1 - TOL_G)), 890 / (R_G * (1 - TOL_G))))

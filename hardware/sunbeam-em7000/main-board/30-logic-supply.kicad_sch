@@ -5324,7 +5324,7 @@
 				)
 			)
 		)
-		(property "Footprint" "main-board:Fuse_SETfuse_SCT520PT_Axial_P28.0mm"
+		(property "Footprint" "Fuse:Fuse_Schurter_UMT250"
 			(at 45.72 72.39 0)
 			(hide yes)
 			(effects
@@ -5360,7 +5360,7 @@
 			)
 		)
 	
-		(property "LCSC" "C22447825"
+		(property "LCSC" "C48392807"
 			(at 45.72 72.39 0)
 			(hide yes)
 			(effects
@@ -5369,7 +5369,7 @@
 				)
 			)
 		)
-		(property "MPN" "SCT520PT1A250V"
+		(property "MPN" "40T 1A250V"
 			(at 45.72 72.39 0)
 			(hide yes)
 			(effects
@@ -5378,7 +5378,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "SETfuse (Xiamen SET Electronics)"
+		(property "Manufacturer" "Hongda (Dongguan Hongda Electronic Technology)"
 			(at 45.72 72.39 0)
 			(hide yes)
 			(effects
@@ -5387,7 +5387,7 @@
 				)
 			)
 		)
-		(property "Rating" "SETfuse SCT520PT plain 1 A 250 VAC (breaking capacity UL 10 kA at 250 VAC, CQC/TUV 5 kA at 250 VAC; melting I2t 2.2 A2s; opens within 30 min at 2.1 x 1 A) slow-blow, 5.2 x 20 mm ceramic cartridge with 0.65 mm soldered pigtail leads, soldered in, no clips"
+		(property "Rating" "Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within 60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)"
 			(at 45.72 72.39 0)
 			(hide yes)
 			(effects

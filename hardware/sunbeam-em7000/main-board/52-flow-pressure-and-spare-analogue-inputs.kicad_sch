@@ -12439,7 +12439,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAS70-04LT1G"
+		(property "Value" "BAS70-04W"
 			(at 336.55 108.585 0)
 			(effects
 				(font
@@ -12448,7 +12448,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
 			(at 342.9 114.3 0)
 			(hide yes)
 			(effects
@@ -12484,7 +12484,7 @@
 			)
 		)
 	
-		(property "LCSC" "C150242"
+		(property "LCSC" "C53114121"
 			(at 342.9 114.3 0)
 			(hide yes)
 			(effects
@@ -12493,7 +12493,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04LT1G"
+		(property "MPN" "BAS70-04W,115-JSM"
 			(at 342.9 114.3 0)
 			(hide yes)
 			(effects
@@ -12502,7 +12502,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "JSMSEMI"
 			(at 342.9 114.3 0)
 			(hide yes)
 			(effects
@@ -12511,7 +12511,7 @@
 				)
 			)
 		)
-		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+		(property "Rating" "dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA"
 			(at 342.9 114.3 0)
 			(hide yes)
 			(effects
@@ -12537,7 +12537,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAS70-04LT1G"
+		(property "Value" "BAS70-04W"
 			(at 336.55 210.185 0)
 			(effects
 				(font
@@ -12546,7 +12546,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
 			(at 342.9 215.9 0)
 			(hide yes)
 			(effects
@@ -12582,7 +12582,7 @@
 			)
 		)
 	
-		(property "LCSC" "C150242"
+		(property "LCSC" "C53114121"
 			(at 342.9 215.9 0)
 			(hide yes)
 			(effects
@@ -12591,7 +12591,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04LT1G"
+		(property "MPN" "BAS70-04W,115-JSM"
 			(at 342.9 215.9 0)
 			(hide yes)
 			(effects
@@ -12600,7 +12600,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "JSMSEMI"
 			(at 342.9 215.9 0)
 			(hide yes)
 			(effects
@@ -12609,7 +12609,7 @@
 				)
 			)
 		)
-		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+		(property "Rating" "dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA"
 			(at 342.9 215.9 0)
 			(hide yes)
 			(effects
@@ -12635,7 +12635,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAS70-04LT1G"
+		(property "Value" "BAS70-04W"
 			(at 336.55 311.785 0)
 			(effects
 				(font
@@ -12644,7 +12644,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
 			(at 342.9 317.5 0)
 			(hide yes)
 			(effects
@@ -12680,7 +12680,7 @@
 			)
 		)
 	
-		(property "LCSC" "C150242"
+		(property "LCSC" "C53114121"
 			(at 342.9 317.5 0)
 			(hide yes)
 			(effects
@@ -12689,7 +12689,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04LT1G"
+		(property "MPN" "BAS70-04W,115-JSM"
 			(at 342.9 317.5 0)
 			(hide yes)
 			(effects
@@ -12698,7 +12698,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "JSMSEMI"
 			(at 342.9 317.5 0)
 			(hide yes)
 			(effects
@@ -12707,7 +12707,7 @@
 				)
 			)
 		)
-		(property "Rating" "dual series Schottky 70V 70mA, 0.1uA max at 50V"
+		(property "Rating" "dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA"
 			(at 342.9 317.5 0)
 			(hide yes)
 			(effects

@@ -11,26 +11,28 @@ PASS  pump LED upper limits: IF_max bound (VF=0) 29.5 mA vs 60 mA; emitter power
    R703/R713 dissipation at the VF=0 bound: 158 mW in a 1206 (250 mW)
    LED pulse width: sheet Fig. 4 normalises IFT to PW = 100 us; drive pulses of at least 100 us keep the 1.0 factor
 
-== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (MOC3052SVM pin 6 to MT2, pin 4 to gate)
-PASS  gate network opto-triac surge limit: R = VPAC / ITSM (sheet, Figure 7 note): 357.8 V / 760.0 ohm (R-5%) = 0.471 A <= 1 A; minimum R = 357.8 ohm
-PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) = 33.1 V (6.2 deg after the zero crossing at 216 V); peak gate current 0.47 A <= IGM 4 A
-   conduction angle given up at the zero crossing: 6.2 deg of 180 (the earlier 2 x 200 ohm network gave up 3.3 deg)
-PASS  gate resistor pulse power (crest firing): peak power in one 200 ohm resistor 46.5 W (0.471 A, R +5 %) vs the diagram's 75 W at 10 us (x1.61) and 105 W at 3 us (x2.26); the former 2 x 200 ohm network gave 186 W each
-PASS  gate resistor voltage: 99 V across one resistor at the crest vs 500 V maximum working voltage and 700 V overload (FMP200 sheet, page 3)
-   fault: triac main path open, opto-triac LED on: the pump's coil and the gate network carry the line (rms at 253 V)
-   coffee full wave                            reactive pump  Irms 0.268 A  power per 200 ohm resistor  14.4 W = x7.2 of 2 W  (opto-triac detector about 0.67 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
-   coffee full wave                            resistive pump Irms 0.195 A  power per 200 ohm resistor   7.6 W = x3.8 of 2 W  (opto-triac detector about 0.49 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
-   coffee half wave (series diode, inferred)   reactive pump  Irms 0.268 A  power per 200 ohm resistor   7.2 W = x3.6 of 2 W
-   coffee half wave (series diode, inferred)   resistive pump Irms 0.195 A  power per 200 ohm resistor   3.8 W = x1.9 of 2 W
-   steam  full wave                            reactive pump  Irms 0.174 A  power per 200 ohm resistor   6.1 W = x3.0 of 2 W  (opto-triac detector about 0.44 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
-   steam  full wave                            resistive pump Irms 0.126 A  power per 200 ohm resistor   3.2 W = x1.6 of 2 W  (opto-triac detector about 0.31 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
-   steam  half wave (series diode, inferred)   reactive pump  Irms 0.174 A  power per 200 ohm resistor   3.0 W = x1.5 of 2 W
-   steam  half wave (series diode, inferred)   resistive pump Irms 0.126 A  power per 200 ohm resistor   1.6 W = x0.8 of 2 W
-   FMP200 accidental overload test: 4 x RCWV (16 x rated power, 32 W) for the part with no evidence of flaming (IEC 60115-1 4.26, sheet page 4): every case above is inside it
-   the opto-triac detector in this fault is over its dissipation rating in every case, so it is expected to fail (open or short); the gate loop is then broken (pump off) or carries the pump at the reduced currents above, bounded by the flameproof network and the interlock K201
+== 2. pump gate string R704+R705+F702 / R714+R715+F712 = 2 x 270 ohm Vishay CRCW2512-HP pulse-proof thick film and a 50 mA time-lag 2410 fuse (LTC2410-0050TSK) in series (MOC3052SVM pin 4 to MT2, pin 6 to gate)
+PASS  gate network opto-triac surge limit: R = VPAC / ITSM (sheet, Figure 7 note): 357.8 V / 559.6 ohm (2 x 270 ohm -1 % and the fuse's 25 ohm) = 0.639 A <= 1 A (x1.56); minimum R = 357.8 ohm
+PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) through 586.4 ohm (resistors +1 %, fuse 41 ohm) = 24.2 V (4.5 deg after the zero crossing at 216 V), within the row's 34 V; peak gate current 0.64 A <= IGM 4 A
+   conduction angle given up at the zero crossing: 4.5 deg of 180 (the 800 ohm FMP200 network gave up 6.2 deg, the first 400 ohm network 3.3 deg)
+PASS  gate resistor pulse power (crest firing): peak power in one 270 ohm resistor 111.5 W (0.639 A, R +1 %) vs about 600 W at 10 us on the maker's continuous-pulse curve (x5.4; x2.2 at 100 us), the curve read to 30 % and a factor of 3 held
+PASS  gate resistor voltage: 174 V across one resistor at the crest vs 500 V maximum operating voltage (CRCW2512-HP, p.1)
+PASS  gate fuse carries the firing pulses: pulse 0.639 A for at most 10 us (bring-up row M14 holds the width): I2t 4.1e-06 A2s = 0.12 % of the fuse's 0.0033 A2s; at a crest firing every half cycle 20.2 mA rms against 50 mA x 0.94 at 70 degC (x0.75 held)
+   fault: triac main path open, opto-triac LED on: the pump's coil and the gate string carry the line (rms at 253 V)
+   coffee full wave                            reactive pump  Irms 0.337 A = x6.74 of the 50 mA fuse; power per 270 ohm resistor  31.0 W = x20.7 of 1.5 W  (opto-triac detector about 0.84 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   coffee full wave                            resistive pump Irms 0.233 A = x4.66 of the 50 mA fuse; power per 270 ohm resistor  14.8 W = x9.9 of 1.5 W  (opto-triac detector about 0.58 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   coffee half wave (series diode, inferred)   reactive pump  Irms 0.238 A = x4.77 of the 50 mA fuse; power per 270 ohm resistor  15.5 W = x10.3 of 1.5 W
+   coffee half wave (series diode, inferred)   resistive pump Irms 0.165 A = x3.29 of the 50 mA fuse; power per 270 ohm resistor   7.4 W = x4.9 of 1.5 W
+   steam  full wave                            reactive pump  Irms 0.190 A = x3.79 of the 50 mA fuse; power per 270 ohm resistor   9.8 W = x6.5 of 1.5 W  (opto-triac detector about 0.47 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   steam  full wave                            resistive pump Irms 0.141 A = x2.82 of the 50 mA fuse; power per 270 ohm resistor   5.4 W = x3.6 of 1.5 W  (opto-triac detector about 0.35 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   steam  half wave (series diode, inferred)   reactive pump  Irms 0.134 A = x2.68 of the 50 mA fuse; power per 270 ohm resistor   4.9 W = x3.3 of 1.5 W
+   steam  half wave (series diode, inferred)   resistive pump Irms 0.100 A = x1.99 of the 50 mA fuse; power per 270 ohm resistor   2.7 W = x1.8 of 1.5 W
+PASS  gate fuse opens every gate-loop fault within 120 s: smallest fault current 0.100 A rms = x1.99 of 50 mA, x2.12 of its 47 mA at 70 degC (maker's curve 94 %): the LTC2410TSK sheet's 200 % point opens within 120 s, 400 % within 1 s
+   no flame: the CRCW-HP sheet's needle flame test (IEC 60695-11-5, 10 s) gives no burning after 30 s; the resistors carry at most the powers above, for at most 120 s (the fuse) at the low end and until the fuse or the film opens (milliseconds to a second at 4x the fuse) at the high end
+   the opto-triac detector in this fault is over its dissipation rating in every full-wave case, so it may fail (open or short) first; either way the fuse ends the gate-loop current within 120 s
    the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x1.14; interpolated surge node 556 V (0.45 A, hot) = x1.08; clamp 648 V at 2.3 A = x0.93; entry varistor RV101 alone 775 V at 50 A = x0.77, 800 to 890 V (1 to 2 kV surges, extrapolated) = x0.75 to x0.67
    against the triac's VDRM 800 V (T835-800B): 527 V = x1.52; 556 V = x1.44; 648 V = x1.23
-   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / 760 ohm = 1.05 to 1.17 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
+   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / 554 ohm = 1.44 to 1.61 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
    T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts
 
 == 3. pump triac T701/T711 T835-800B (ST DS2114 Rev 15, Aug 2018)
