@@ -79,11 +79,12 @@
 #   page was read, so every entry states no source publishes one, with the source naming
 #   what was looked at. It is not a finding that the part is active.
 #
-# 2026-12-01, the review-fix parts changes: fifteen numbers were read with the same search service and
-#   the same exact match (C10425, C118189, C1383619, C144394, C150242, C158012, C1647, C1658, C185112,
-#   C20110600, C22447825, C22965, C274377, C499503, C7250), each entry carrying its own lifecycle
-#   read_on; the ten numbers no position uses any more were removed (C1648, C1669, C18002, C23190, C3131,
-#   C32713268, C7394034, C85980, C899826, C91370). The extract now holds 104 numbers; the counts of 98
+# 2026-12-01, the review-fix parts changes: thirteen numbers were read with the same search service and
+#   the same exact match (C10425, C1383619, C144394, C150242, C158012, C1647, C1658, C185112,
+#   C20110600, C22447825, C22965, C274377, C7250), each entry carrying its own lifecycle
+#   read_on; the eight numbers no position uses any more were removed (C1648, C1669, C18002, C23190, C3131,
+#   C32713268, C7394034, C85980). C899826 (U701, U711) and C91370 (K731, K741) keep their entries of
+#   2026-11-14: on 2026-12-01 the same search service showed 280 and 3649 in stock. The extract now holds 104 numbers; the counts of 98
 #   above are those of their dates. The extract's own read_on is unchanged.
 #
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
@@ -176,15 +177,15 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C118189
-    comment: "UNI-ROYAL 25121WF220JT4E - 22 ohm 1 % 1 W 2512"
+  - lcsc: C91370
+    comment: "Hongfa HF32FA-G/005-HSL1 - relay HF32FA-G/005-HSL1"
     library_class: extended
-    stock: 53871
-    unit_price: 0.0327
+    stock: 2893
+    unit_price: 1.6165
     lifecycle:
-      status: active
-      source: assembler catalogue API search
-      read_on: 2026-12-01
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-11-14
   - lcsc: C118474
     comment: "Analog Devices (Maxim) MAX31865ATP+T - RTD-to-digital converter MAX31865ATP TQFN-20"
     library_class: extended
@@ -905,15 +906,16 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C499503
-    comment: "Vishay IL4208-X017T - 800 V random-phase phototriac SMD-6 VDE"
+  - lcsc: C899826
+    comment: "onsemi MOC3052SVM - opto-triac driver MOC3052SVM SMD 6-pin"
     library_class: extended
-    stock: 3
-    unit_price: 5.14
+    category: Triac, SCR Output Optoisolators
+    stock: 380
+    unit_price: 0.5809
     lifecycle:
-      status: active
-      source: assembler catalogue API search
-      read_on: 2026-12-01
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-11-14
   - lcsc: C5258885
     comment: "ZHOURI (JST XH family) XH-4PA - JST XH 2.50 mm pitch 4-way vertical header"
     library_class: extended

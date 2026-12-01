@@ -2992,7 +2992,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "IL4208-X017T"
+		(property "Value" "MOC3052SVM"
 			(at 149.86 59.69 0)
 			(effects
 				(font
@@ -3001,7 +3001,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "main-board:IL4208_SMD-6"
+		(property "Footprint" "main-board:MOC3052SVM_SMD-6"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -3028,7 +3028,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C499503"
+		(property "LCSC" "C899826"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -3037,7 +3037,7 @@
 				)
 			)
 		)
-		(property "MPN" "IL4208-X017T"
+		(property "MPN" "MOC3052SVM"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -3046,7 +3046,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay Semiconductors"
+		(property "Manufacturer" "onsemi"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -3055,7 +3055,7 @@
 				)
 			)
 		)
-		(property "Rating" "800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)"
+		(property "Rating" "600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(effects
@@ -3862,7 +3862,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "IL4208-X017T"
+		(property "Value" "MOC3052SVM"
 			(at 149.86 149.86 0)
 			(effects
 				(font
@@ -3871,7 +3871,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "main-board:IL4208_SMD-6"
+		(property "Footprint" "main-board:MOC3052SVM_SMD-6"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3898,7 +3898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C499503"
+		(property "LCSC" "C899826"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3907,7 +3907,7 @@
 				)
 			)
 		)
-		(property "MPN" "IL4208-X017T"
+		(property "MPN" "MOC3052SVM"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3916,7 +3916,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay Semiconductors"
+		(property "Manufacturer" "onsemi"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects
@@ -3925,7 +3925,7 @@
 				)
 			)
 		)
-		(property "Rating" "800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)"
+		(property "Rating" "600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend"
 			(at 149.86 154.94 0)
 			(hide yes)
 			(effects

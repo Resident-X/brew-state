@@ -57,44 +57,41 @@ for vdd in (3.3, VDD_MIN):
 i_pin = VOH_MIN(VDD_MIN) / (100 * (1 - TOL) + 100e3 * (1 - TOL))
 print("   pin load of a gate stage (Rg 100 + Rpd 100k): %.1f uA (<< 8 mA)" % (VOH_MIN(VDD_MAX) / 100e3 * 1e6))
 
-# ---------------------------------------------------------------- 1. pump LED stages (IL4208)
-print("\n== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 IL4208-X017T (Vishay IL420/IL4208 Rev. 2.4, 13-Apr-2023)")
-IFT_MAX = 2e-3           # IL4208 electrical characteristics: LED trigger current IFT max 2 mA (VD = 5 V, 25 degC)
-DIFT_DTJ = 14e-6         # same table: trigger current temperature gradient, max 14 uA/degC
-TJ_OPTO = 85.0          # 70 degC air plus the opto-triac's own rise (emitter 100 mW part at 20 mW; 85 degC taken)
-IFT_HOT = IFT_MAX + DIFT_DTJ * (TJ_OPTO - 25.0)
-IF_NEED = IFT_HOT * 1.5  # the 150 % margin rule the earlier part's sheet stated, on the hot trigger current
-VF_MAX = 1.35            # same sheet: forward voltage max 1.35 V at IF = 10 mA
-IF_ABS = 60e-3           # same sheet, absolute maximum ratings: forward current
-PD_EM25, PD_DER = 100e-3, 1.33e-3  # emitter dissipation 100 mW at 25 degC, derate 1.33 mW/degC (same sheet)
+# ---------------------------------------------------------------- 1. pump LED stages (MOC3052M)
+print("\n== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 MOC3052SVM (onsemi MOC3052M/D Rev. 3, May 2019)")
+IFT_MAX = 10e-3          # MOC3052M/D Rev 4 (Sep 2022) transfer characteristics: IFT max 10 mA (MT voltage 3 V)
+IF_NEED = IFT_MAX * 1.5  # same sheet, note 2: bias at least 50 % above max IFT: "10 mA x 150 % = 15 mA"
+VF_MAX = 1.5             # same sheet: VF max 1.5 V at IF = 10 mA
+IF_ABS = 60e-3           # same sheet, maximum ratings
+PD_EM25, PD_DER = 100e-3, 1.33e-3  # emitter dissipation 100 mW at 25 degC, derate 1.33 mW/degC
 R_LED = 180.0
 rds_i = 0.03 * RDS_TJ
 for vf in (VF_MAX, 1.7):
     i_min = (V5_MIN - vf - rds_i) / (R_LED * (1 + TOL))
-    check("pump LED IF_min at VF=%.2f V" % vf, i_min >= IF_NEED if vf == VF_MAX else True,
-          "IF_min %.2f mA vs needed %.2f mA (1.5 x IFT hot %.2f mA): margin %.2f mA (x%.3f); IF_min / IFT max at 25 degC = %.1f%s"
-          % (i_min * 1e3, IF_NEED * 1e3, IFT_HOT * 1e3, (i_min - IF_NEED) * 1e3, i_min / IF_NEED, i_min / IFT_MAX,
-             "" if vf == VF_MAX else "  (sensitivity: VF above the sheet's 10 mA maximum)"))
+    check("pump LED IF_min at VF=%.1f V" % vf, i_min >= IF_NEED if vf == VF_MAX else True,
+          "IF_min %.2f mA vs needed %.1f mA: margin %.2f mA (x%.3f)%s" % (i_min * 1e3, IF_NEED * 1e3, (i_min - IF_NEED) * 1e3, i_min / IF_NEED,
+                                                                         "" if vf == VF_MAX else "  (sensitivity: VF above the sheet's 10 mA maximum)"))
 i_max0 = V5_MAX / (R_LED * (1 - TOL))
 pd_lim = PD_EM25 - PD_DER * (TEMP_AIR - 25)
 p_em = VF_MAX * (V5_MAX - VF_MAX) / (R_LED * (1 - TOL))
 check("pump LED upper limits", i_max0 <= IF_ABS and p_em <= pd_lim,
-      "IF_max bound (VF=0) %.1f mA vs 60 mA; emitter power at VF=1.35 V %.1f mW vs %.1f mW allowed at %.0f degC air"
+      "IF_max bound (VF=0) %.1f mA vs 60 mA; emitter power at VF=1.5 V %.1f mW vs %.1f mW allowed at %.0f degC air"
       % (i_max0 * 1e3, p_em * 1e3, pd_lim * 1e3, TEMP_AIR))
 p_r = i_max0 ** 2 * R_LED * (1 + TOL)
 print("   R703/R713 dissipation at the VF=0 bound: %.0f mW in a 1206 (250 mW)" % (p_r * 1e3))
-print("   the R703/R713 value is kept: the part's IFT is a fifth of the earlier part's, so the drive is 8 times its trigger current at 25 degC (short trigger delay) and all limits above hold")
+# LED pulse
+print("   LED pulse width: sheet Fig. 4 normalises IFT to PW = 100 us; drive pulses of at least 100 us keep the 1.0 factor")
 
 # ---------------------------------------------------------------- 2. pump gate resistor
-print("\n== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (IL4208 pin 6 to MT2, pin 4 to gate)")
+print("\n== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (MOC3052SVM pin 6 to MT2, pin 4 to gate)")
 VPK = 253 * math.sqrt(2)
-ITSM_OPTO = 3.0          # IL4208 absolute maximum ratings: single cycle surge current 3 A
+ITSM_OPTO = 1.0          # MOC3052M/D Rev. 3 maximum ratings: peak non-repetitive surge current 1 A (single cycle 60 Hz sine); the sheet's application note sizes the series resistor as R = VPAC / ITSM so the driver current stays at most 1 A
 TOL_G = 0.05             # YAGEO FMP200 J grade, +/-5 %
 R_G = 800.0              # four 200 ohm resistors in series
 ipk = VPK / (R_G * (1 - TOL_G))
 check("gate network opto-triac surge limit", ipk <= ITSM_OPTO,
-      "R = VPK / ITSM: %.1f V / %.1f ohm (R-5%%) = %.3f A <= 3 A; minimum R = %.1f ohm" % (VPK, R_G * (1 - TOL_G), ipk, VPK / ITSM_OPTO))
-VTM_OPTO_MAX, IGT_MAX, VGT_MAX, IGM = 3.0, 35e-3, 1.2, 4.0   # IL4208 VTM max 3 V (300 mA, a bound at 35 mA); ST T835-800B DS2114 Rev 15 (Aug 2018): IGT 35 mA, VGT max 1.2 V (Tj 25, Table 2 p.2), IGM 4 A (Table 1 p.2)
+      "R = VPAC / ITSM (sheet, Figure 7 note): %.1f V / %.1f ohm (R-5%%) = %.3f A <= 1 A; minimum R = %.1f ohm" % (VPK, R_G * (1 - TOL_G), ipk, VPK / ITSM_OPTO))
+VTM_OPTO_MAX, IGT_MAX, VGT_MAX, IGM = 2.5, 35e-3, 1.2, 4.0   # MOC3052M VTM max 2.5 V (100 mA peak); ST T835-800B DS2114 Rev 15 (Aug 2018): IGT 35 mA, VGT max 1.2 V (Tj 25, Table 2 p.2), IGM 4 A (Table 1 p.2)
 v_fire = VTM_OPTO_MAX + IGT_MAX * R_G * (1 + TOL_G) + VGT_MAX
 v_lo = 216 * math.sqrt(2)
 ang = math.degrees(math.asin(v_fire / v_lo))
@@ -110,6 +107,7 @@ check("gate resistor pulse power (crest firing)", P_PK <= FMP200_10US,
 check("gate resistor voltage", ipk * 200 * (1 + TOL_G) <= 500, "%.0f V across one resistor at the crest vs 500 V maximum working voltage and 700 V overload (FMP200 sheet, page 3)" % (ipk * 200 * (1 + TOL_G)))
 # fault: triac main path open with the LED on, the pump in series with the gate loop
 print("   fault: triac main path open, opto-triac LED on: the pump's coil and the gate network carry the line (rms at 253 V)")
+PD_DET70 = 300e-3 - 4e-3 * (TEMP_AIR - 25)   # MOC3052M/D Rev. 3 maximum ratings: detector 300 mW at 25 degC, derate 4 mW/degC; no on-state rms current is stated
 IL = 50e-3
 for nm, irun, rpump_note in (("coffee", 0.46, ""), ("steam", 0.19, "")):
     zp = 230.0 / irun       # |Z| of the pump from its sizing current at 230 V (the lower |Z|, the larger fault current)
@@ -119,10 +117,13 @@ for nm, irun, rpump_note in (("coffee", 0.46, ""), ("steam", 0.19, "")):
         for tag, i in (("reactive pump", i_react), ("resistive pump", i_res)):
             pe = f * i * i * 200.0
             print("   %-6s %-36s %-14s Irms %.3f A  power per 200 ohm resistor %5.1f W = x%.1f of 2 W%s"
-                  % (nm, shape, tag, i, pe, pe / 2.0, "  (opto-triac ITRMS 300 mA: %s)" % ("over" if i > 0.3 else "inside") if f == 1.0 else ""))
+                  % (nm, shape, tag, i, pe, pe / 2.0, "  (opto-triac detector about %.2f W at VTM 2.5 V against its %.0f mW at %.0f degC air: over)" % (f * i * VTM_OPTO_MAX, PD_DET70 * 1e3, TEMP_AIR) if f == 1.0 else ""))
 print("   FMP200 accidental overload test: 4 x RCWV (16 x rated power, 32 W) for the part with no evidence of flaming (IEC 60115-1 4.26, sheet page 4): every case above is inside it")
-print("   the TVS D701/D711 (SMCJ400CA) and the entry varistor against VDRM 800 V (opto-triac and triac): clamp 648 V at 2.3 A = x%.2f; interpolated surge node 556 V = x%.2f; RV101 775 V at 50 A = x%.2f" % (800 / 648, 800 / 556, 800 / 775))
-print("   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; IL4208 holding current 65 uA typ, 500 uA max, so the opto-triac drops out once the triac conducts")
+print("   the opto-triac detector in this fault is over its dissipation rating in every case, so it is expected to fail (open or short); the gate loop is then broken (pump off) or carries the pump at the reduced currents above, bounded by the flameproof network and the interlock K201")
+print("   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x%.2f; interpolated surge node 556 V (0.45 A, hot) = x%.2f; clamp 648 V at 2.3 A = x%.2f; entry varistor RV101 alone 775 V at 50 A = x%.2f, 800 to 890 V (1 to 2 kV surges, extrapolated) = x%.2f to x%.2f" % (600 / 527, 600 / 556, 600 / 648, 600 / 775, 600 / 800, 600 / 890))
+print("   against the triac's VDRM 800 V (T835-800B): 527 V = x%.2f; 556 V = x%.2f; 648 V = x%.2f" % (800 / 527, 800 / 556, 800 / 648))
+print("   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / %.0f ohm = %.2f to %.2f A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)" % (R_G * (1 - TOL_G), 800 / (R_G * (1 - TOL_G)), 890 / (R_G * (1 - TOL_G))))
+print("   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts")
 
 # ---------------------------------------------------------------- 3. pump triac current and junction temperature
 print("\n== 3. pump triac T701/T711 T835-800B (ST DS2114 Rev 15, Aug 2018)")
@@ -134,52 +135,53 @@ for nm, irms in (("coffee", 0.46), ("steam", 0.19)):
 print("   IT(RMS) 8 A at Tc <= 110 degC: %.1fx and %.1fx the sizing currents" % (8 / 0.46, 8 / 0.19))
 
 # ---------------------------------------------------------------- 4. valve coil stages
-print("\n== 4. valve coil drivers Q731/Q741 AO3400A, R733/R743 = 22 ohm, K731/K741 HF32FA-G/003-HSL1 3 V sensitive coil (Hongfa 2026 Rev.1.00)")
-RC_NOM, RC_TOL = 38.0, 0.10          # 3 V sensitive coil: 38 ohm +/-10 % (the sheet's sensitive-coil table, 3 V row)
-VPU_23, VDO, VMAXC = 2.25, 0.15, 5.1  # pick-up 2.25 V max, drop-out 0.15 V min, maximum 5.1 V, same table
-RS = 22.0                             # R733/R743, UNI-ROYAL 25121WF220JT4E, 1 % 2512
-RS_TOL = 0.01
+print("\n== 4. valve coil drivers Q731/Q741 AO3400A, K731/K741 HF32FA-G/005-HSL1 5 V sensitive coil on +5V, no series resistor (Hongfa 2026 Rev.1.00)")
+RC_NOM, RC_TOL = 108.0, 0.10          # 5 V sensitive coil: 108 ohm +/-10 % (the sheet's sensitive-coil table, 5 V row)
+VPU_23, VDO, VMAXC = 3.75, 0.25, 8.5  # pick-up 3.75 V max, drop-out 0.25 V min, maximum 8.5 V, same table
 A_CU = 0.00393                        # copper law of the sheet's coil resistance/temperature, per K
-K_RISE = 61.0 / 0.231                 # K per W: the sheet's "about 61 K at the rated voltage", read off a plot, for the 5 V sensitive coil at 231 mW; taken for the 3 V coil at its own power
+K_RISE = 61.0 / 0.231                 # K per W: the sheet's "about 61 K at the rated voltage", read off a plot, for the 5 V sensitive coil at 231 mW
 rds_c = RDS_TJ
-def coil_state(rn, vpu, rs, vs, tol, heated, duty=1.0, v_hold=None):
+def coil_state(rn, vpu, rs, vs, tol, heated, duty=1.0, v_hold=None, rs_hold=None):
     """pick-up current margin of one coil unit: its pick-up current is vpu / R_unit(23 degC); the coil is at the air temperature
-    (heated False) or at the temperature its own dissipation gives at the stated duty (heated True)."""
+    (heated False) or at the temperature its own dissipation gives at the stated hold duty, hold supply and hold series resistance (heated True)."""
     ru = rn * tol
     ipu = vpu / ru
     t = TEMP_AIR
+    rsh = rs if rs_hold is None else rs_hold
     for _ in range(300):
         r = ru * (1 + A_CU * (t - 23))
-        i_on = ((v_hold if v_hold else vs) - rds_c * 0.5) / (r + rs)
+        i_on = ((v_hold if v_hold else vs) - rds_c * 0.5) / (r + rsh)
         p = duty * i_on * i_on * r
         t = TEMP_AIR + (K_RISE * p if heated else 0.0)
     i = (vs - rds_c * 0.5) / (r + rs)
     return i / ipu, t, p, i
-def worst_unit(rn, vpu, rs, vs, heated, duty=1.0, v_hold=None):
-    return min((coil_state(rn, vpu, rs, vs, tol, heated, duty, v_hold) for tol in (0.9, 1.0, 1.1)), key=lambda x: x[0])
-rs_hi, rs_lo = RS * (1 + RS_TOL), RS * (1 - RS_TOL)
+def worst_unit(rn, vpu, rs, vs, heated, duty=1.0, v_hold=None, rs_hold=None):
+    return min((coil_state(rn, vpu, rs, vs, tol, heated, duty, v_hold, rs_hold) for tol in (0.9, 1.0, 1.1)), key=lambda x: x[0])
 rc_lo = RC_NOM * (1 - RC_TOL)
-i_coil_max = (V5_MAX - rds_c * 0.5) / (rc_lo + rs_lo)
-p_rs_max = i_coil_max ** 2 * rs_lo
-p_coil_max = i_coil_max ** 2 * rc_lo
-check("valve coil current bound", True, "coil current at 5.25 V, coil 34.2 ohm, 21.78 ohm series, 23 degC = %.1f mA; series resistor %.0f mW in a 1 W part; coil %.0f mW (3 V coil rated 237 mW; the earlier 5 V coil ran %.0f mW at 5.25 V)"
-      % (i_coil_max * 1e3, p_rs_max * 1e3, p_coil_max * 1e3, (V5_MAX / (108 * 0.9)) ** 2 * 108 * 0.9 * 1e3))
+i_coil_max = V5_MAX / rc_lo
+check("valve coil current bound", True, "coil current at 5.25 V, 97.2 ohm, 23 degC = %.1f mA; coil %.0f mW" % (i_coil_max * 1e3, i_coil_max ** 2 * rc_lo * 1e3))
 for vs, tag in ((V5_MIN, "4.75 V"), (4.875, "4.875 V (module -2.5 %)")):
-    m5c = V5_MIN
-    for nm, rn, vpu, rs in (("5 V coil, no series resistor", 108.0, 3.75, 0.0), ("3 V coil + 22 ohm", RC_NOM, VPU_23, rs_hi)):
-        m_cold = worst_unit(rn, vpu, rs, vs, False)
-        m_hot = worst_unit(rn, vpu, rs, vs, True)
-        m_half = worst_unit(rn, vpu, rs, vs, True, duty=0.5, v_hold=V5_MAX)
-        check("valve coil pick-up at %s, %s" % (tag, nm), (m_cold[0] >= 1.0 and m_half[0] >= 1.0) if rs else True,
-              "70 degC air, coil at air temperature: x%.3f (%.1f mA); after a hold with the coil self-heated (full duty at the rail, %.0f degC): x%.3f; after the half-duty hold of the owner's 2026-11-15 remedy (coil %.0f degC): x%.3f   (1 = the coil unit with the lowest resistance just picks up)"
-              % (m_cold[0], m_cold[3] * 1e3, m_hot[1], m_hot[0], m_half[1], m_half[0]))
-check("valve coil max voltage", V5_MAX * (RC_NOM * (1 - RC_TOL)) / (RC_NOM * (1 - RC_TOL) + rs_lo) <= VMAXC,
-      "coil voltage at 5.25 V, coil 34.2 ohm: %.2f V vs sheet maximum 5.1 V" % (V5_MAX * rc_lo / (rc_lo + rs_lo)))
-v_hold_hot = (V5_MIN - rds_c * 0.5) / (RC_NOM * 1.1 * (1 + A_CU * (125 - 23)) + rs_hi) * RC_NOM * 1.1 * (1 + A_CU * (125 - 23))
-check("valve relay holds and releases", v_hold_hot > VDO, "hold voltage at 4.75 V, coil 125 degC +10 %%: %.2f V vs drop-out 0.15 V min; with the switch off the coil sees 0 V (release as the coil alone, the flyback diode across coil and series resistor)" % v_hold_hot)
+    m_cold = worst_unit(RC_NOM, VPU_23, 0.0, vs, False)
+    m_hot = worst_unit(RC_NOM, VPU_23, 0.0, vs, True)
+    m_half = worst_unit(RC_NOM, VPU_23, 0.0, vs, True, duty=0.5, v_hold=V5_MAX)
+    check("valve coil pick-up at %s" % tag, m_cold[0] >= 1.0,
+          "70 degC air, coil at air temperature: x%.3f (%.1f mA); after a hold with the coil self-heated (full duty at the rail, %.0f degC): x%.3f; after the half-duty hold of the owner's 2026-11-15 remedy (coil %.0f degC): x%.3f   (1 = the coil unit with the lowest resistance just picks up)"
+          % (m_cold[0], m_cold[3] * 1e3, m_hot[1], m_hot[0], m_half[1], m_half[0]))
+check("valve coil max voltage", V5_MAX <= VMAXC, "5.25 V vs sheet maximum coil voltage 8.5 V")
+v_hold_hot = V5_MIN - rds_c * 0.5
+check("valve relay holds and releases", v_hold_hot > VDO, "hold voltage at 4.75 V: %.2f V vs drop-out 0.25 V min; with the switch off the coil sees 0 V" % v_hold_hot)
 vd_pk = V5_MAX + 1.0
 check("flyback clamp", vd_pk < 30 and i_coil_max < 0.3, "drain peak <= 5.25 + ~1.0 = %.2f V vs VDS 30 V; diode current %.1f mA vs IFM 300 mA; reverse %.2f V vs VRRM 100 V" % (vd_pk, i_coil_max * 1e3, V5_MAX))
-print("   shared valve fuse F731 (mains valve coils, 0.129 A rms steady, 0.203 A rms inrush at 253 V): unchanged by the relay coil change")
+print("   shared valve fuse F731 (mains valve coils, 0.129 A rms steady, 0.203 A rms inrush at 253 V): unchanged")
+# options weighed for more pick-up margin (finding M37), none fitted: same footprint, catalogue parts only
+print("   options for more margin, not fitted (finding M37; the 70 degC air figure at 4.875 V is the one to raise):")
+o = worst_unit(38.0, 2.25, 22.0 * 1.01, 4.875, False); oh = worst_unit(38.0, 2.25, 22.0 * 1.01, 4.875, True)
+print("     3 V coil HF32FA-G/003-HSL1 + 22 ohm from +5V: x%.3f at air temperature, x%.3f after a full-duty hold; NOT in the assembler's catalogue (no /003 coil listed on 2026-12-01)" % (o[0], oh[0]))
+o = worst_unit(620.0, 9.0, 0.0, 13.0 * 0.97, False); oh = worst_unit(620.0, 9.0, 0.0, 13.0 * 0.97, True)
+print("     12 V coil HF32FA-G/012-HSL1 (C183617, 620 ohm, pick-up 9.0 V, maximum 20.4 V) on a 13.0 V boost rail (-3 %%) from +5V: x%.3f at air temperature, x%.3f after a full-duty hold; needs a boost converter block (MT3608 C84817 class, inductor, diode, two capacitors, divider): a new circuit and copper" % (o[0], oh[0]))
+for rs in (47.0, 100.0):
+    o = worst_unit(RC_NOM, VPU_23, 0.0, 4.875, True, rs_hold=rs)
+    print("     5 V coil (fitted part) with a %.0f ohm series resistor bypassed by a capacitor at pick-up: x%.3f at air temperature (unchanged), x%.3f after a hold through the resistor (coil %.0f degC): the hardware form of the half-duty hold, raises only the after-hold figure; adds a resistor and a capacitor of about 470 uF per valve" % (rs, worst_unit(RC_NOM, VPU_23, 0.0, 4.875, False)[0], o[0], o[1]))
 
 # ---------------------------------------------------------------- 5. heater LED stages
 print("\n== 5. heater LED stages Q761/Q771 AO3400A, R763/R773 = 180 ohm in the LED return, MOC3083M on the wall board")

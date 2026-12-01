@@ -258,21 +258,19 @@ R702 /Pump_drives/PUMP_C_GATE_G GND 100k
 Q701 __Q701
 R703 +5V /Pump_drives/PUMP_C_LED_A 180
 R701 /PUMP_C_GATE /Pump_drives/PUMP_C_GATE_G 100
-R731 /VALVE_2W_DRV /Valve_drives/VALVE_2W_G 100
-R732 /Valve_drives/VALVE_2W_G GND 100k
-R733 +5V /Valve_drives/VALVE_2W_COIL_A 22
-Q731 __Q731
-K731 __K731
-D731 __D731
-TP731 __TP731
-F731 __F731
-Q741 __Q741
 D741 __D741
 R742 /Valve_drives/VALVE_3W_G GND 100k
 R741 /VALVE_3W_DRV /Valve_drives/VALVE_3W_G 100
 TP741 __TP741
-R743 +5V /Valve_drives/VALVE_3W_COIL_A 22
+Q741 __Q741
 K741 __K741
+TP731 __TP731
+D731 __D731
+K731 __K731
+Q731 __Q731
+R732 /Valve_drives/VALVE_2W_G GND 100k
+R731 /VALVE_2W_DRV /Valve_drives/VALVE_2W_G 100
+F731 __F731
 R762 /Heater_LED_drive_and_wall_board_header/HEAT_C_G GND 100k
 R773 HEAT_S_LED_K /Heater_LED_drive_and_wall_board_header/HEAT_S_SINK 180
 R761 /HEAT_C_DRV /Heater_LED_drive_and_wall_board_header/HEAT_C_G 100

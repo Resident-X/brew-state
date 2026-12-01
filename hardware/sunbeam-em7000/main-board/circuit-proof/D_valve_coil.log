@@ -14,20 +14,19 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 p5v                                       4.75
-coila                                  3.06944
-coilk                               0.00426893
+coilk                               0.00229567
 g731                                   2.73227
 g731a                                    2.735
-vco                                    3.06517
-ico                                  0.0756328
+vco                                     4.7477
+ico                                  0.0407039
 bic#branch                                   0
-vsup#branch                         -0.0756328
+vsup#branch                         -0.0407039
 bvc#branch                                   0
 vvoh#branch                       -2.73227e-05
 
 
 No. of Data Rows : 108
-icoil_lo_70c_unit_lo=  7.56328e-02 from=  5.00000e-04 to=  1.00000e-03
+vcoil_lo_70c        =  4.74770e+00 from=  5.00000e-04 to=  1.00000e-03
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
@@ -38,20 +37,42 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 p5v                                       4.75
-coila                                  3.28021
-coilk                               0.00373276
+coilk                               0.00187814
 g731                                   2.73227
 g731a                                    2.735
-vco                                    3.27647
-ico                                  0.0661473
+vco                                    4.74812
+ico                                  0.0333061
 bic#branch                                   0
-vsup#branch                         -0.0661473
+vsup#branch                         -0.0333061
 bvc#branch                                   0
 vvoh#branch                       -2.73227e-05
 
 
 No. of Data Rows : 108
-icoil_lo_70c_unit_hi=  6.61473e-02 from=  5.00000e-04 to=  1.00000e-03
+vcoil_hi_70c        =  4.74812e+00 from=  5.00000e-04 to=  1.00000e-03
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+p5v                                       4.75
+coilk                               0.00275504
+g731                                   2.73227
+g731a                                    2.735
+vco                                    4.74724
+ico                                    0.04884
+bic#branch                                   0
+vsup#branch                           -0.04884
+bvc#branch                                   0
+vvoh#branch                       -2.73227e-05
+
+
+No. of Data Rows : 108
+vcoil_lo_23c        =  4.74724e+00 from=  5.00000e-04 to=  1.00000e-03
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
@@ -62,21 +83,19 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 p5v                                       5.25
-coila                                  3.20945
-coilk                               0.00529018
+coilk                               0.00304539
 g731                                   2.73227
 g731a                                    2.735
-vco                                    3.20416
-ico                                   0.093689
+vco                                    5.24695
+ico                                   0.053981
 bic#branch                                   0
-vsup#branch                          -0.093689
+vsup#branch                          -0.053981
 bvc#branch                                   0
 vvoh#branch                       -2.73227e-05
 
 
 No. of Data Rows : 108
-icoil_max           =  9.36890e-02 from=  5.00000e-04 to=  1.00000e-03
-vcoil_max           =  3.20416e+00 from=  5.00000e-04 to=  1.00000e-03
+icoil_max           =  5.39810e-02 from=  5.00000e-04 to=  1.00000e-03
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
@@ -87,18 +106,17 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 p5v                                       5.25
-coila                                  3.20922
-coilk                               0.00468605
+coilk                               0.00269798
 g731                                    2.8971
 g731a                                      2.9
-vco                                    3.20453
-ico                                  0.0936998
+vco                                     5.2473
+ico                                  0.0539846
 bic#branch                                   0
-vsup#branch                         -0.0936998
+vsup#branch                         -0.0539846
 bvc#branch                                   0
 vvoh#branch                        -2.8971e-05
 
 
 No. of Data Rows : 108
-icoil_max_vdd33     =  9.36998e-02 from=  5.00000e-04 to=  1.00000e-03
+icoil_max_vdd33     =  5.39846e-02 from=  5.00000e-04 to=  1.00000e-03
 Note: Simulation executed from .control section 

@@ -1734,6 +1734,20 @@
 		)
 		(uuid "e03aea38-8c0c-4e82-8de0-cf57f2b90e41")
 	)
+	(wire
+		(pts
+			(xy 157.48 43.18)
+			(xy 157.48 50.8)
+		)
+		(uuid "0172f372-b8df-4b46-92bf-882b18719b91")
+	)
+	(wire
+		(pts
+			(xy 157.48 134.62)
+			(xy 157.48 142.24)
+		)
+		(uuid "01d8dbea-35cd-473e-b867-6b63c82184c3")
+	)
 	(text "MAINS: relay contacts 13-14, VALVE_COM, F731, NEUTRAL (left of the relays)"
 		(at 30.48 40.64 0)
 		(effects
@@ -1743,6 +1757,26 @@
 			(justify left bottom)
 		)
 		(uuid "032fe4ff-3462-410c-9c63-9e1dc1881787")
+	)
+	(text "Valve drives: two 3 V coil relays fed from +5V through 22 ohm series resistors R733 and R743 switch the valve coils' neutral-side leads (K731 above K741), low-side coil drivers, shared valve fuse F731."
+		(at 30.48 30.48 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "5824c9a8-6919-44ed-b4e3-86af733a0a35")
+	)
+	(text "LOW VOLTAGE: +5V through 22 R series resistor to the 3 V coil, AO3400A driver, 1N4148WS flyback (cathode on +5V), 100 R gate series, 100 k pull-down"
+		(at 165.1 40.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7e051ed-f9e1-4a96-b1be-626f3711e182")
 	)
 	(label "VALVE_2W_G"
 		(at 128.27 96.52 0)
@@ -1814,26 +1848,6 @@
 		)
 		(uuid "50e9600f-1dd5-49b4-ba5e-f7e16ee92872")
 	)
-	(label "VALVE_2W_COIL_A"
-		(at 157.48 50.8 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1d833f51-fce1-41d7-9628-f30fa4a2ebad")
-	)
-	(label "VALVE_3W_COIL_A"
-		(at 157.48 142.24 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c2e78f19-4a6a-46ed-8e72-1bf5b265ac34")
-	)
 	(hierarchical_label "COFVALVE"
 		(shape bidirectional)
 		(at 137.16 68.58 180)
@@ -1889,16 +1903,6 @@
 		)
 		(uuid "49fa0427-5a99-49cf-88d7-3b9908978867")
 	)
-  (text "Valve drives: two 3 V coil relays fed from +5V through 22 ohm series resistors R733 and R743 switch the valve coils' neutral-side leads (K731 above K741), low-side coil drivers, shared valve fuse F731."
-    (at 30.48 30.48 0)
-    (effects (font (size 2 2)) (justify left bottom))
-    (uuid "5824c9a8-6919-44ed-b4e3-86af733a0a35")
-  )
-  (text "LOW VOLTAGE: +5V through 22 R series resistor to the 3 V coil, AO3400A driver, 1N4148WS flyback (cathode on +5V), 100 R gate series, 100 k pull-down"
-    (at 165.1 40.64 0)
-    (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid "d7e051ed-f9e1-4a96-b1be-626f3711e182")
-  )
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
 		(at 152.4 96.52 0)
@@ -2977,7 +2981,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "HF32FA-G/003-HSL1"
+		(property "Value" "HF32FA-G/005-HSL1"
 			(at 140.97 59.69 0)
 			(effects
 				(font
@@ -3013,7 +3017,7 @@
 				)
 			)
 		)
-		(property "LCSC" "none"
+		(property "LCSC" "C91370"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -3022,7 +3026,7 @@
 				)
 			)
 		)
-		(property "MPN" "HF32FA-G/003-HSL1"
+		(property "MPN" "HF32FA-G/005-HSL1"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -3040,7 +3044,7 @@
 				)
 			)
 		)
-		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 3 V sensitive coil 38 ohm +/-10 % (pick-up 2.25 V max, drop-out 0.15 V min, 5.1 V maximum) fed through a 22 ohm series resistor, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
+		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(effects
@@ -3076,7 +3080,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "HF32FA-G/003-HSL1"
+		(property "Value" "HF32FA-G/005-HSL1"
 			(at 140.97 151.13 0)
 			(effects
 				(font
@@ -3112,7 +3116,7 @@
 				)
 			)
 		)
-		(property "LCSC" "none"
+		(property "LCSC" "C91370"
 			(at 152.4 152.4 0)
 			(hide yes)
 			(effects
@@ -3121,7 +3125,7 @@
 				)
 			)
 		)
-		(property "MPN" "HF32FA-G/003-HSL1"
+		(property "MPN" "HF32FA-G/005-HSL1"
 			(at 152.4 152.4 0)
 			(hide yes)
 			(effects
@@ -3139,7 +3143,7 @@
 				)
 			)
 		)
-		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 3 V sensitive coil 38 ohm +/-10 % (pick-up 2.25 V max, drop-out 0.15 V min, 5.1 V maximum) fed through a 22 ohm series resistor, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
+		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
 			(at 152.4 152.4 0)
 			(hide yes)
 			(effects
@@ -3518,198 +3522,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
 					(reference "#PWR1083")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 157.48 46.99 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6e611d66-d353-4a83-a28e-a865c801953e")
-		(property "Reference" "R733"
-			(at 159.512 46.99 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "22"
-			(at 157.48 46.99 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C118189"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "25121WF220JT4E"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "UNI-ROYAL"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "200 V working, 1 W 70 degC 1% 2512"
-			(at 157.48 46.99 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R733")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 157.48 138.43 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d9993da3-0d1a-4198-a3e9-3678ef66d067")
-		(property "Reference" "R743"
-			(at 159.512 138.43 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "22"
-			(at 157.48 138.43 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C118189"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "25121WF220JT4E"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "UNI-ROYAL"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "200 V working, 1 W 70 degC 1% 2512"
-			(at 157.48 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R743")
 					(unit 1)
 				)
 			)

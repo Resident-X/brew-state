@@ -1,5 +1,5 @@
 # Parts specification of the Sunbeam EM7000 main controller board: one position for every part
-# schematic-spec.yaml lists (448), in sheet order, the sheet named above each group.
+# schematic-spec.yaml lists (478), in sheet order, the sheet named above each group.
 # Each shorting jumper is a position of its own, named <header>_JUMPER, placed after the header it
 # serves (JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821: 11 positions,
 # one jumper each, quantity 1 per position, 11 in all). It carries the assembler's catalogue number
@@ -565,7 +565,7 @@ positions:
     rating: 85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm, silicone-potted, 20-90 % RH non-condensing (maker)
     lcsc: C6280121
     class: integrated circuit
-    fitted_by: owner
+    fitted_by: assembler
   # F301: maker SETfuse (Xiamen SET Electronics); MPN SCT520PT1A250V; catalogue class extended
   # Branch fuse of the logic supply module feed (finding M65): 1 A slow-blow, 250 VAC, breaking capacity UL 10 kA and CQC/TUV 5 kA at 250 VAC, melting I2t 2.2 A2s above the module's cold-start integral, opens 4 A in 0.095 to 5 s and 10 A in 10 to 150 ms where F101 does not; the same family and pigtail form as F101.
   - reference: F301
@@ -2934,15 +2934,14 @@ positions:
     lcsc: C2971290
     class: semiconductor
     fitted_by: assembler
-  # U701: maker Vishay Semiconductors; MPN IL4208-X017T; catalogue class extended
-  # 800 V random-phase opto-triac (finding M66): VDRM 800 V, IFT 2 mA max, IF 60 mA, ITSM 3 A, VISO 4420 Vrms, creepage 7 mm, same pinout as the 600 V MOC3052SVM; hand-fitted because the assembler's catalogue holds 3 pieces.
+  # U701: maker onsemi; MPN MOC3052SVM; catalogue class extended
   - reference: U701
-    value: IL4208-X017T
-    package: IL4208_SMD-6
-    rating: 800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)
-    lcsc: C499503
+    value: MOC3052SVM
+    package: MOC3052SVM_SMD-6
+    rating: 600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend
+    lcsc: C899826
     class: integrated circuit
-    fitted_by: owner
+    fitted_by: assembler
   # R701: maker UNI-ROYAL; MPN 0603WAF1000T5E; catalogue class basic
   - reference: R701
     value: '100'
@@ -3028,15 +3027,14 @@ positions:
     lcsc: C2971290
     class: semiconductor
     fitted_by: assembler
-  # U711: maker Vishay Semiconductors; MPN IL4208-X017T; catalogue class extended
-  # As U701.
+  # U711: maker onsemi; MPN MOC3052SVM; catalogue class extended
   - reference: U711
-    value: IL4208-X017T
-    package: IL4208_SMD-6
-    rating: 800 V random-phase triac driver, IFT max 2 mA, IF 60 mA maximum, VISO 4420 Vrms, creepage 7 mm, SMD-6 option 7 lead bend (Vishay IL420/IL4208 Rev. 2.4)
-    lcsc: C499503
+    value: MOC3052SVM
+    package: MOC3052SVM_SMD-6
+    rating: 600 V random-phase triac driver, IFT max 10 mA, VISO 4170 Vrms, SMT 6-pin lead bend
+    lcsc: C899826
     class: integrated circuit
-    fitted_by: owner
+    fitted_by: assembler
   # R711: maker UNI-ROYAL; MPN 0603WAF1000T5E; catalogue class basic
   - reference: R711
     value: '100'
@@ -3123,15 +3121,14 @@ positions:
     fitted_by: assembler
 
   # ---- sheet: Valve drives
-  # K731: maker Hongfa; MPN HF32FA-G/003-HSL1; catalogue class extended
-  # 3 V sensitive-coil member of the same HF32FA-G family and footprint (finding M37): pick-up 2.25 V max, drop-out 0.15 V min, 38 ohm, with a 22 ohm series resistor the pick-up current margin at the hot coil and the 4.875 V rail is x1.14 to 1.17 cold and x1.02 to 1.09 after a hold, above one where the 5 V coil was below it; not in the assembler's catalogue, owner-fitted.
+  # K731: maker Hongfa; MPN HF32FA-G/005-HSL1; catalogue class extended
   - reference: K731
-    value: HF32FA-G/003-HSL1
+    value: HF32FA-G/005-HSL1
     package: RELAY_HF32FA-G_1H_TYPE1_THT
-    rating: 10 A 250 VAC AgSnO2 contacts, 3 V sensitive coil 38 ohm +/-10 % (pick-up 2.25 V max, drop-out 0.15 V min, 5.1 V maximum) fed through a 22 ohm series resistor, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)
-    lcsc: none
+    rating: 10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)
+    lcsc: C91370
     class: relay and connector
-    fitted_by: owner
+    fitted_by: assembler
   # Q731: maker Alpha & Omega Semiconductor; MPN AO3400A; catalogue class basic
   - reference: Q731
     value: AO3400A
@@ -3164,15 +3161,6 @@ positions:
     lcsc: C2128
     class: semiconductor
     fitted_by: assembler
-  # R733: maker UNI-ROYAL; MPN 25121WF220JT4E; catalogue class extended
-  # Series resistor of the K731 3 V coil: 22 ohm 1 %, 189 mW at most in a 1 W 2512 (finding M37).
-  - reference: R733
-    value: '22'
-    package: R_2512_6332Metric
-    rating: 200 V working, 1 W 70 degC 1% 2512
-    lcsc: C118189
-    class: resistor
-    fitted_by: assembler
   # TP731: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
   - reference: TP731
     value: TP
@@ -3181,15 +3169,14 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # K741: maker Hongfa; MPN HF32FA-G/003-HSL1; catalogue class extended
-  # As K731.
+  # K741: maker Hongfa; MPN HF32FA-G/005-HSL1; catalogue class extended
   - reference: K741
-    value: HF32FA-G/003-HSL1
+    value: HF32FA-G/005-HSL1
     package: RELAY_HF32FA-G_1H_TYPE1_THT
-    rating: 10 A 250 VAC AgSnO2 contacts, 3 V sensitive coil 38 ohm +/-10 % (pick-up 2.25 V max, drop-out 0.15 V min, 5.1 V maximum) fed through a 22 ohm series resistor, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)
-    lcsc: none
+    rating: 10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)
+    lcsc: C91370
     class: relay and connector
-    fitted_by: owner
+    fitted_by: assembler
   # Q741: maker Alpha & Omega Semiconductor; MPN AO3400A; catalogue class basic
   - reference: Q741
     value: AO3400A
@@ -3221,15 +3208,6 @@ positions:
     rating: 100 V 300 mA, SOD-323
     lcsc: C2128
     class: semiconductor
-    fitted_by: assembler
-  # R743: maker UNI-ROYAL; MPN 25121WF220JT4E; catalogue class extended
-  # Series resistor of the K741 3 V coil, as R733.
-  - reference: R743
-    value: '22'
-    package: R_2512_6332Metric
-    rating: 200 V working, 1 W 70 degC 1% 2512
-    lcsc: C118189
-    class: resistor
     fitted_by: assembler
   # TP741: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
   - reference: TP741

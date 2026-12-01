@@ -22,7 +22,7 @@
 # BAT54W series data sheet Rev. 3) was read on 2026-11-07, when the clamps changed from the
 # SOT-23 BAT54S (C47546) to this SOT-323 part; its entry carries its own read_on. Its pinout and
 # its reverse voltage of 30 V are those of the part it replaced.
-# The review-fix entries read on 2026-12-01 (U520 C10425, U701 and U711 C499503, D532 to D534 C150242) carry their own read_on.
+# The review-fix entries read on 2026-12-01 (U520 C10425, D532 to D534 C150242) carry their own read_on.
 #
 # A domain is a supply the pins hang from; its rail is a net of the design and
 # highest_voltage_v the most that net can reach. The rail nets of the three mains
@@ -1432,38 +1432,38 @@ parts:
         absolute_min_v: 0
         tolerates_driven_unpowered: false
   # pump drive opto-triacs: U701, U711
-  # U701 and U711 are the Vishay IL4208-X017T (LCSC C499503, SMD-6 option 7, 800 V random-phase triac output), which replaced the 600 V MOC3052SVM (C899826) in the review fixes (finding M66). The sheet read is Vishay IL420, IL4208 Rev. 2.4 of 13-Apr-2023 (document 83629), absolute maximum ratings on page 2: reverse voltage VR 6 V, forward current IF 60 mA, peak off-state voltage VDRM 800 V (IL4208). Same pinout as the part replaced.
+  # U701 and U711 are the surface-mount lead-bend MOC3052SVM (LCSC C899826), which replaced the MOC3052M C8965 on 2026-10-29 (C8965 showed stock 0). Both are in the one MOC3051M, MOC3052M, MOC3053M datasheet, whose ordering table gives the S, SR2 and V suffixes and whose note 4 applies the table to the MOC3052M family. The copy read is the onsemi MOC3052M/D Rev. 3 (May 2019) the LCSC product page links for C899826; the Fairchild Rev. 1.7 sheet (also read) gives the same absolute maximum ratings. The onsemi Rev. 4 sheet recorded in round 2 could not be fetched again; the figures used (VR 3 V, VDRM 600 V) are the same on Rev. 3 and Rev. 1.7.
   # Pins 3 and 5 (no connection) have no entry.
-  - lcsc: C499503
+  - lcsc: C899826
     source:
-      document: "IL420, IL4208 Optocoupler, Phototriac Output, High Noise Immunity, 800 V (Vishay), the IL4208-X017T"
-      revision: "Rev. 2.4, 13-Apr-2023 (document 83629)"
-      section: "Absolute Maximum Ratings (page 2)"
-      read_on: 2026-12-01
+      document: "MOC3051M, MOC3052M, MOC3053M 6-Pin DIP Random-Phase Triac Driver Optocoupler (600 Volt Peak) (onsemi), the family sheet of the SMT lead-bend MOC3052SVM"
+      revision: "MOC3052M/D Rev. 3 (May 2019)"
+      section: "Maximum Ratings (emitter and detector tables)"
+      read_on: 2026-10-29
     pins:
-      # LED anode. The emitter's voltage limit is the 6 V reverse voltage (VR); the forward limit is a current (IF 60 mA continuous), set by the drive resistor and judged in circuit-proof.md. The anode is held to the drive net's own ceiling, the 5 V rail, and the reverse figure below it.
+      # LED anode. The emitter's voltage limit is the 3 V reverse voltage (VR); the forward limit is a current (IF 60 mA continuous), set by the drive resistor and judged in circuit-proof.md. The anode is held to the drive net's own ceiling, the 5 V rail, and the reverse figure below it.
       - pin: "1"
         domain: supply5
         absolute_max_v: 5.25
-        absolute_min_v: -6
+        absolute_min_v: -3
         tolerates_driven_unpowered: false
-      # LED cathode. The cathode may stand above the anode by VR = 6 V at most: 5.25 V + 6 V = 11.25 V.
+      # LED cathode. The cathode may stand above the anode by VR = 3 V at most: 5.25 V + 3 V = 8.25 V.
       - pin: "2"
         domain: supply5
-        absolute_max_v: 11.25
+        absolute_max_v: 8.25
         absolute_min_v: 0
         tolerates_driven_unpowered: false
-      # Main terminal. VDRM, peak off-state voltage, 800 V (either polarity).
+      # Main terminal. VDRM, off-state output terminal voltage, 600 V (either polarity).
       - pin: "4"
         domain: mains_line
-        absolute_max_v: 800
-        absolute_min_v: -800
+        absolute_max_v: 600
+        absolute_min_v: -600
         tolerates_driven_unpowered: false
-      # Main terminal. VDRM 800 V.
+      # Main terminal. VDRM 600 V.
       - pin: "6"
         domain: mains_line
-        absolute_max_v: 800
-        absolute_min_v: -800
+        absolute_max_v: 600
+        absolute_min_v: -600
         tolerates_driven_unpowered: false
   # pump-triac clamps: D701, D711 (added 2026-11-14)
   # Bidirectional TVS across each pump triac, pin 1 on the triac's MT2 net and pin 2 on NEUTRAL. The figure written is the reverse stand-off voltage VR, 400 V either polarity, the highest voltage the maker rates the part to stand continuously (1 uA at most); it breaks down at 447 to 494 V at 1 mA and clamps at 648 V at 2.3 A, which is its function and not a limit of the pin. The part has no supply of its own to lose, so each pin tolerates being driven. Pin 1 is given the domain mains_pump_clamp, declared above for this entry (one entry serves both pumps, whose MT2 nets are in two domains); pin 2 the neutral's. The limits are written against the board ground like the other mains pins: the live's peak either way for pin 1, and the same figure for pin 2.

@@ -4,31 +4,34 @@ PASS  all AO3400A stages gate drive at VDD=3.300: VOH_min 2.900 V vs VGS guarant
 PASS  all AO3400A stages gate drive at VDD=3.135: VOH_min 2.735 V vs VGS guaranteeing RDS(on) 2.50 V: margin 0.235 V (9.4 %); threshold max 1.45 V: margin 1.285 V
    pin load of a gate stage (Rg 100 + Rpd 100k): 32.0 uA (<< 8 mA)
 
-== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 IL4208-X017T (Vishay IL420/IL4208 Rev. 2.4, 13-Apr-2023)
-PASS  pump LED IF_min at VF=1.35 V: IF_min 18.69 mA vs needed 4.26 mA (1.5 x IFT hot 2.84 mA): margin 14.43 mA (x4.387); IF_min / IFT max at 25 degC = 9.3
-PASS  pump LED IF_min at VF=1.70 V: IF_min 16.77 mA vs needed 4.26 mA (1.5 x IFT hot 2.84 mA): margin 12.51 mA (x3.936); IF_min / IFT max at 25 degC = 8.4  (sensitivity: VF above the sheet's 10 mA maximum)
-PASS  pump LED upper limits: IF_max bound (VF=0) 29.5 mA vs 60 mA; emitter power at VF=1.35 V 29.5 mW vs 40.2 mW allowed at 70 degC air
+== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 MOC3052SVM (onsemi MOC3052M/D Rev. 3, May 2019)
+PASS  pump LED IF_min at VF=1.5 V: IF_min 17.87 mA vs needed 15.0 mA: margin 2.87 mA (x1.191)
+PASS  pump LED IF_min at VF=1.7 V: IF_min 16.77 mA vs needed 15.0 mA: margin 1.77 mA (x1.118)  (sensitivity: VF above the sheet's 10 mA maximum)
+PASS  pump LED upper limits: IF_max bound (VF=0) 29.5 mA vs 60 mA; emitter power at VF=1.5 V 31.6 mW vs 40.2 mW allowed at 70 degC air
    R703/R713 dissipation at the VF=0 bound: 158 mW in a 1206 (250 mW)
-   the R703/R713 value is kept: the part's IFT is a fifth of the earlier part's, so the drive is 8 times its trigger current at 25 degC (short trigger delay) and all limits above hold
+   LED pulse width: sheet Fig. 4 normalises IFT to PW = 100 us; drive pulses of at least 100 us keep the 1.0 factor
 
-== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (IL4208 pin 6 to MT2, pin 4 to gate)
-PASS  gate network opto-triac surge limit: R = VPK / ITSM: 357.8 V / 760.0 ohm (R-5%) = 0.471 A <= 3 A; minimum R = 119.3 ohm
-PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) = 33.6 V (6.3 deg after the zero crossing at 216 V); peak gate current 0.47 A <= IGM 4 A
-   conduction angle given up at the zero crossing: 6.3 deg of 180 (the earlier 2 x 200 ohm network gave up 3.3 deg)
+== 2. pump gate network R704+R705+R707+R708 / R714+R715+R717+R718 = 4 x 200 ohm FMP200 flameproof axial in series (MOC3052SVM pin 6 to MT2, pin 4 to gate)
+PASS  gate network opto-triac surge limit: R = VPAC / ITSM (sheet, Figure 7 note): 357.8 V / 760.0 ohm (R-5%) = 0.471 A <= 1 A; minimum R = 357.8 ohm
+PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) = 33.1 V (6.2 deg after the zero crossing at 216 V); peak gate current 0.47 A <= IGM 4 A
+   conduction angle given up at the zero crossing: 6.2 deg of 180 (the earlier 2 x 200 ohm network gave up 3.3 deg)
 PASS  gate resistor pulse power (crest firing): peak power in one 200 ohm resistor 46.5 W (0.471 A, R +5 %) vs the diagram's 75 W at 10 us (x1.61) and 105 W at 3 us (x2.26); the former 2 x 200 ohm network gave 186 W each
 PASS  gate resistor voltage: 99 V across one resistor at the crest vs 500 V maximum working voltage and 700 V overload (FMP200 sheet, page 3)
    fault: triac main path open, opto-triac LED on: the pump's coil and the gate network carry the line (rms at 253 V)
-   coffee full wave                            reactive pump  Irms 0.268 A  power per 200 ohm resistor  14.4 W = x7.2 of 2 W  (opto-triac ITRMS 300 mA: inside)
-   coffee full wave                            resistive pump Irms 0.195 A  power per 200 ohm resistor   7.6 W = x3.8 of 2 W  (opto-triac ITRMS 300 mA: inside)
+   coffee full wave                            reactive pump  Irms 0.268 A  power per 200 ohm resistor  14.4 W = x7.2 of 2 W  (opto-triac detector about 0.67 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   coffee full wave                            resistive pump Irms 0.195 A  power per 200 ohm resistor   7.6 W = x3.8 of 2 W  (opto-triac detector about 0.49 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
    coffee half wave (series diode, inferred)   reactive pump  Irms 0.268 A  power per 200 ohm resistor   7.2 W = x3.6 of 2 W
    coffee half wave (series diode, inferred)   resistive pump Irms 0.195 A  power per 200 ohm resistor   3.8 W = x1.9 of 2 W
-   steam  full wave                            reactive pump  Irms 0.174 A  power per 200 ohm resistor   6.1 W = x3.0 of 2 W  (opto-triac ITRMS 300 mA: inside)
-   steam  full wave                            resistive pump Irms 0.126 A  power per 200 ohm resistor   3.2 W = x1.6 of 2 W  (opto-triac ITRMS 300 mA: inside)
+   steam  full wave                            reactive pump  Irms 0.174 A  power per 200 ohm resistor   6.1 W = x3.0 of 2 W  (opto-triac detector about 0.44 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   steam  full wave                            resistive pump Irms 0.126 A  power per 200 ohm resistor   3.2 W = x1.6 of 2 W  (opto-triac detector about 0.31 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
    steam  half wave (series diode, inferred)   reactive pump  Irms 0.174 A  power per 200 ohm resistor   3.0 W = x1.5 of 2 W
    steam  half wave (series diode, inferred)   resistive pump Irms 0.126 A  power per 200 ohm resistor   1.6 W = x0.8 of 2 W
    FMP200 accidental overload test: 4 x RCWV (16 x rated power, 32 W) for the part with no evidence of flaming (IEC 60115-1 4.26, sheet page 4): every case above is inside it
-   the TVS D701/D711 (SMCJ400CA) and the entry varistor against VDRM 800 V (opto-triac and triac): clamp 648 V at 2.3 A = x1.23; interpolated surge node 556 V = x1.44; RV101 775 V at 50 A = x1.03
-   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; IL4208 holding current 65 uA typ, 500 uA max, so the opto-triac drops out once the triac conducts
+   the opto-triac detector in this fault is over its dissipation rating in every case, so it is expected to fail (open or short); the gate loop is then broken (pump off) or carries the pump at the reduced currents above, bounded by the flameproof network and the interlock K201
+   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x1.14; interpolated surge node 556 V (0.45 A, hot) = x1.08; clamp 648 V at 2.3 A = x0.93; entry varistor RV101 alone 775 V at 50 A = x0.77, 800 to 890 V (1 to 2 kV surges, extrapolated) = x0.75 to x0.67
+   against the triac's VDRM 800 V (T835-800B): 527 V = x1.52; 556 V = x1.44; 648 V = x1.23
+   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / 760 ohm = 1.05 to 1.17 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
+   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts
 
 == 3. pump triac T701/T711 T835-800B (ST DS2114 Rev 15, Aug 2018)
    coffee full sine                I_rms 0.46 A  I_av 0.414 A  P <= 0.64 W  Tj = 114.9 degC (typical Rth(j-a); limit 125)
@@ -37,16 +40,19 @@ PASS  gate resistor voltage: 99 V across one resistor at the crest vs 500 V maxi
    steam  half wave (series diode) I_rms 0.19 A  I_av 0.121 A  P <= 0.19 W  Tj = 83.1 degC (typical Rth(j-a); limit 125)
    IT(RMS) 8 A at Tc <= 110 degC: 17.4x and 42.1x the sizing currents
 
-== 4. valve coil drivers Q731/Q741 AO3400A, R733/R743 = 22 ohm, K731/K741 HF32FA-G/003-HSL1 3 V sensitive coil (Hongfa 2026 Rev.1.00)
-PASS  valve coil current bound: coil current at 5.25 V, coil 34.2 ohm, 21.78 ohm series, 23 degC = 93.2 mA; series resistor 189 mW in a 1 W part; coil 297 mW (3 V coil rated 237 mW; the earlier 5 V coil ran 284 mW at 5.25 V)
-PASS  valve coil pick-up at 4.75 V, 5 V coil, no series resistor: 70 degC air, coil at air temperature: x1.061 (36.9 mA); after a hold with the coil self-heated (full duty at the rail, 114 degC): x0.925; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.970   (1 = the coil unit with the lowest resistance just picks up)
-PASS  valve coil pick-up at 4.75 V, 3 V coil + 22 ohm: 70 degC air, coil at air temperature: x1.142 (75.2 mA); after a hold with the coil self-heated (full duty at the rail, 127 degC): x1.018; after the half-duty hold of the owner's 2026-11-15 remedy (coil 106 degC): x1.061   (1 = the coil unit with the lowest resistance just picks up)
-PASS  valve coil pick-up at 4.875 V (module -2.5 %), 5 V coil, no series resistor: 70 degC air, coil at air temperature: x1.090 (42.0 mA); after a hold with the coil self-heated (full duty at the rail, 117 degC): x0.944; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.995   (1 = the coil unit with the lowest resistance just picks up)
-PASS  valve coil pick-up at 4.875 V (module -2.5 %), 3 V coil + 22 ohm: 70 degC air, coil at air temperature: x1.173 (77.2 mA); after a hold with the coil self-heated (full duty at the rail, 130 degC): x1.039; after the half-duty hold of the owner's 2026-11-15 remedy (coil 106 degC): x1.089   (1 = the coil unit with the lowest resistance just picks up)
-PASS  valve coil max voltage: coil voltage at 5.25 V, coil 34.2 ohm: 3.21 V vs sheet maximum 5.1 V
-PASS  valve relay holds and releases: hold voltage at 4.75 V, coil 125 degC +10 %: 3.42 V vs drop-out 0.15 V min; with the switch off the coil sees 0 V (release as the coil alone, the flyback diode across coil and series resistor)
-PASS  flyback clamp: drain peak <= 5.25 + ~1.0 = 6.25 V vs VDS 30 V; diode current 93.2 mA vs IFM 300 mA; reverse 5.25 V vs VRRM 100 V
-   shared valve fuse F731 (mains valve coils, 0.129 A rms steady, 0.203 A rms inrush at 253 V): unchanged by the relay coil change
+== 4. valve coil drivers Q731/Q741 AO3400A, K731/K741 HF32FA-G/005-HSL1 5 V sensitive coil on +5V, no series resistor (Hongfa 2026 Rev.1.00)
+PASS  valve coil current bound: coil current at 5.25 V, 97.2 ohm, 23 degC = 54.0 mA; coil 284 mW
+PASS  valve coil pick-up at 4.75 V: 70 degC air, coil at air temperature: x1.061 (36.9 mA); after a hold with the coil self-heated (full duty at the rail, 114 degC): x0.925; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.970   (1 = the coil unit with the lowest resistance just picks up)
+PASS  valve coil pick-up at 4.875 V (module -2.5 %): 70 degC air, coil at air temperature: x1.090 (42.0 mA); after a hold with the coil self-heated (full duty at the rail, 117 degC): x0.944; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.995   (1 = the coil unit with the lowest resistance just picks up)
+PASS  valve coil max voltage: 5.25 V vs sheet maximum coil voltage 8.5 V
+PASS  valve relay holds and releases: hold voltage at 4.75 V: 4.72 V vs drop-out 0.25 V min; with the switch off the coil sees 0 V
+PASS  flyback clamp: drain peak <= 5.25 + ~1.0 = 6.25 V vs VDS 30 V; diode current 54.0 mA vs IFM 300 mA; reverse 5.25 V vs VRRM 100 V
+   shared valve fuse F731 (mains valve coils, 0.129 A rms steady, 0.203 A rms inrush at 253 V): unchanged
+   options for more margin, not fitted (finding M37; the 70 degC air figure at 4.875 V is the one to raise):
+     3 V coil HF32FA-G/003-HSL1 + 22 ohm from +5V: x1.173 at air temperature, x1.039 after a full-duty hold; NOT in the assembler's catalogue (no /003 coil listed on 2026-12-01)
+     12 V coil HF32FA-G/012-HSL1 (C183617, 620 ohm, pick-up 9.0 V, maximum 20.4 V) on a 13.0 V boost rail (-3 %) from +5V: x1.179 at air temperature, x1.001 after a full-duty hold; needs a boost converter block (MT3608 C84817 class, inductor, diode, two capacitors, divider): a new circuit and copper
+     5 V coil (fitted part) with a 47 ohm series resistor bypassed by a capacitor at pick-up: x1.090 at air temperature (unchanged), x1.003 after a hold through the resistor (coil 96 degC): the hardware form of the half-duty hold, raises only the after-hold figure; adds a resistor and a capacitor of about 470 uF per valve
+     5 V coil (fitted part) with a 100 ohm series resistor bypassed by a capacitor at pick-up: x1.090 at air temperature (unchanged), x1.037 after a hold through the resistor (coil 85 degC): the hardware form of the half-duty hold, raises only the after-hold figure; adds a resistor and a capacitor of about 470 uF per valve
 
 == 5. heater LED stages Q761/Q771 AO3400A, R763/R773 = 180 ohm in the LED return, MOC3083M on the wall board
 PASS  heater LED IF_min (cable resistance 0): IF_min 17.87 mA vs needed 9.0 mA (5 mA x1.5 x1.2): margin 8.87 mA (x1.99)
@@ -122,14 +128,14 @@ PASS  fuse valve pair F731: In 0.40 A x 0.92 = 0.368 A at 70 degC vs 0.203 A (55
 PASS  C792 latch-up capacitor: 47 uF -20 % = 37.6 uF >= 22 uF (an electrolytic has no DC-bias loss; temperature loss at the cold end is not read)
 
 == 13. rail loads from datasheet maxima
-   K731+K741 coils with R733/R743 (5.25 V, coil 34.2 ohm)           186.3 mA
+   K731+K741 coils with R733/R743 (5.25 V, coil 34.2 ohm)           108.0 mA
    pump LED stages (2 x IF bound)                                    58.9 mA
    heater LED stages (2 x IF bound)                                  58.9 mA
    U761 buffer                                                       14.6 mA
    gauge assembly (VID66-08 outputs, 4 x 35 mA absolute maximum)    140.0 mA
    buzzer (100 ohm bound)                                            53.0 mA
    anode rail (5 key pins at 20 mA + low-water bound)               129.5 mA
-   total +5V (everything on at once, bounds) = 641 mA
+   total +5V (everything on at once, bounds) = 563 mA
    +3V3: 5 key pull-ups x 3.6 V / 10 k + 3 knob and reed pull-ups x 3.6 V / 2.2 k = 6.7 mA
 
 == 14. every +5 V feed that leaves the board on a harness: resettable fuse (Bourns MF-NSMF series, Rev. AF 09/26)
