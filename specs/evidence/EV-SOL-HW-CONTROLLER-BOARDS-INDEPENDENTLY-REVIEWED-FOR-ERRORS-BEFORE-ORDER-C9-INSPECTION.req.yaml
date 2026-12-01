@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER-C9-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C9
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T06:10:06.276113Z"
+artifact:
+  kind: external
+  reference: 'inspection of hardware/sunbeam-em7000/main-board/independent-review.md and hardware/sunbeam-em7000/heater-wall-board/independent-review.md section 8 (seed table, run 4) and the ''What run 4 measured per pass'' paragraph and per-pass table: two seeds were aimed at each of the six passes, every seed was found by the pass it was aimed at (12 of 12), every pass found both its own seeds, and the record states that two seeds is too few to give a pass its own rate, so each pass''s detection is shown in that table rather than as a rate; against C9 and the solution''s seed-spread clause'
+  artifact_version: f4239834b54bea1d8aafa36137041c5a40ecfb57
+attested_by: crun-2d273ae9503e9637
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER.C9
+    type: satisfies
