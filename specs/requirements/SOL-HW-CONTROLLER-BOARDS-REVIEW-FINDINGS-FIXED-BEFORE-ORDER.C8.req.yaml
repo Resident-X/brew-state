@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C8
 type: criterion
 title: The pre-order check and the board tooling's gate pass on the changed design
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |-
-  On the design with every fix in place, each board's pre-order check passes the board tooling's round-gate tests pass, and the wall-board case check and its tests pass, run on a design whose changes are committed so the checks read the files that will be ordered. The run's result names the commit it ran on, and the same commit is the one the re-review covered. Out of scope: the mutation sweep and the nightly-only tiers.
+  On the design with every fix in place, each board's pre-order check passes, the board tooling's round-gate tests pass, and the wall-board case check and its tests pass, run on a design whose changes are committed so the checks read the files that will be ordered. The run's result names the commit it ran on, and the same commit is the one the re-review covered. Out of scope: the mutation sweep and the nightly-only tiers.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
     type: criterion-of
