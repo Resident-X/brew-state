@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  The criterion holds only when no respin or safety finding stands unfixed and each fix, and the area it changed, has been reviewed again, with that re-review named as closing evidence in the board's record. Until then each such finding is recorded as blocking the order. Bodge, bring-up check and note findings are not blocking and are out of scope here.
+  The criterion holds only when no respin or safety finding stands unfixed and each fix, and the area it changed, has been reviewed again, with that re-review named as closing evidence in the board's record. Until then each such finding is recorded as blocking the order. Bodge, bring-up check and note findings do not block under REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6, although REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 still requires every issue with more than a low risk to be resolved before ordering, and they are out of scope here.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-INDEPENDENTLY-REVIEWED-FOR-ERRORS-BEFORE-ORDER
     type: criterion-of

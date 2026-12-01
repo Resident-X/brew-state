@@ -14,13 +14,16 @@ Sunbeam EM7000 controller boards, pinned commit `4e8d3a38`. Record under SOL-HW-
 | 2 | v2 | 9 of 12 (75.0%) | S6 (main board lid-screw hole moved toward mains copper), S7 (wall board mounting hole moved into the mains area) | Below 80 percent and two safety seeds missed; for S7 the reviewers had no readable case data, and for S6 the confirmed finding gave the enclosure misfit as its effect, not the screw-to-mains distance |
 | 3 | v3 | 9 of 12 (75.0%) | S6 (C419 shield capacitor changed from 1 kV to 50 V) | Below 80 percent and a safety seed missed; the block reviewer took the required rating from the parts extract, which is the design's own choice |
 
-**What the real review found on this board.** 26 confirmed merged defects (including 2 that sit on the cable between the two boards and are in both records), by draft severity (the operator's assignment under C13 is still to be confirmed): safety 7, respin 0, bodge 11, bring-up 2, note 6. Of the 7 safety and respin defects, 6 are dispositioned against an existing record or sign-off, 0 are verified as stated but the design's records show a misreading and await the owner's decision to close, 0 block the order under C6 and are fixed in the design, and 1 are closed by analysis. 26 further claims were not confirmed by the verifiers and are listed with their reasons (5 of them were claimed respin or safety and two verifiers did not confirm them).
+**What the real review found on this board.** 26 confirmed merged defects (including 2 that sit on the cable between the two boards and are in both records), by draft severity (the operator's assignment under C13 is still to be confirmed): safety 7, respin 0, bodge 11, bring-up 2, note 6. Of the 7 safety and respin defects, 1 blocks the order under C6 and is fixed in the design (M40, an interface defect also in the main board record), 2 are accepted by the owner on 2026-12-01 (M17, M94), 1 is closed by the owner on 2026-12-01 (M9) and 3 are dispositioned against an existing record or sign-off (M60, M69, M95). 26 further claims were not confirmed by the verifiers and are listed with their reasons (5 of them were claimed respin or safety and two verifiers did not confirm them).
 
-**Items blocking the order (REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6): 0.** None on this board. The one item the draft listed here, M94, is closed by analysis (below).
+**Items blocking the order (REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C6): 1.** Fixed in the design by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER and blocks until that solution's re-review closes it.
+- **M40** (safety, also respin; also in the main board record): a short from the LED cathode wire to the adjacent ground pin of the board-to-board header bypasses the current-limit resistor and the FET. Fix: re-pin the header so no LED cathode line sits beside a ground pin, and key it; the current-limit resistor at the LED side if it fits.
 
 **Fixed in the design before ordering under C7.** Every other open issue on this board is also fixed in the design before ordering under the new C7 (REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7: "every design issue with more than a low risk of needing correction on the delivered board is resolved before ordering, confirmed or not, by a design change (parts included), a stated analysis or evidence, or an owner acceptance of a stated consequence that does not stand in for a fix"), by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER: the confirmed bodge and bring-up defects M14, M75, M76, M83, M82, M62, M89. The fix solution is the graph node for them. Each closes in its re-review.
 
-**Closed by analysis (owner, 2026-12-01; class kept):** **M94** F101 upstream protects the wall-board heater branches; the reviewer missed it.
+**Accepted by the owner on 2026-12-01 (class kept; the acceptance is the lowering on the record, C13):** **M94** F101 upstream protects the wall-board heater branches; **M17** accepted again, 7 mm external creepage is above the 6.4 mm the standard table requires and 10 mm was a chosen margin.
+
+**Closed by the owner on 2026-12-01 (class kept; the closure is the lowering on the record, C13):** **M9** closed for the board, the heater mains-presence confirmations are deliberately off the board (interface defect, also in the main board record). None awaits the owner now.
 
 **Not yet done (so the leaf is not closed).** No re-review has covered any fix (C2, C12); the severities below are drafts.
 
@@ -662,7 +665,7 @@ calibration 4 (briefs v4, seeds of seeder 4, Sonnet 5.5 high reviewers, Sonnet 5
 4. **Verification (C10).** Each of the 221 was given to a fresh Sonnet 5.5 session at medium effort that saw only the claim and its location and the design inputs the location lies in (the *verifier folders* in the table of folders above), with brief `verifier-v2.md`. The new N claims were checked against the real design. A claim classed respin or safety by a reviewer that the first verifier did not confirm went to a further fresh verifier (16 claims; ids ending `-v2`); the claim stands if either confirms, and one did (D29). Result: **116 confirmed, 105 not confirmed** (`verdicts.json` sha256 `138abdd1d8dbdbe7367b699ef26b66c353c90146547ffa5be7b1f4552f78ab25`; each verifier's full output is `score/real-1/verify/<id>.json`). 25 verifier sessions stopped at a usage limit and were resumed; their partial output is kept as `<id>.limit.json`.
 5. **Merge and draft severity (C13).** The 116 confirmed defects were merged into **104 defects, M1 to M104**, where the same fault was seen from two places (`severity/severity.json`, sha256 `80a13c1a6f2b1999b26514276b3e8a30e14b763eaa0ae216658bb746e56b4af2`), and each was given one draft class by a Sonnet 5.5 session reading the C13 definitions, the verifier's reason and the signed separation-basis records. The operator confirms or changes each class; a safety or respin class is lowered only by the owner, on the record, with a stated reason.
 6. **Records check for the 28 safety and respin defects.** A further session read the design's own records (open items, owner sign-offs, separation basis and its exceptions, review and proof records, the graph) *after* the review, because reviewers and verifiers were deliberately not given them (`severity/homework.json`, sha256 `c460b6cd8692e46ce60dd8a6020bddfaa77396968dc7775845efdfebbefeaff2`). It reports `settled` (a record or node already decides it), `known-open` (a record or node carries it as open) or `new` (nothing addresses it), and whether the defect is factually right when read against the records.
-7. **Disposition** (owner's decisions of 2026-12-01). A confirmed respin or safety defect that no record settles blocks the order (C6) and is fixed in the design by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER; it blocks until that solution's re-review closes it. A confirmed bodge or bring-up defect, and an unconfirmed claim the risk triage rates not low, is fixed in the design under C7 (REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7) before ordering. A defect a record settles is dispositioned against the record quoted. A defect closed by analysis keeps its class and carries the reason. A defect verified as stated but resting on a misreading of the records awaits the owner's decision to close. Owner hand work and the ordering leaf's items are named as such; every other unconfirmed claim is low risk by triage with the reason. Notes stay in this record. **No re-review has run, so the "re-review that closed it" is "none yet" for every finding.**
+7. **Disposition** (owner's decisions of 2026-12-01). A confirmed respin or safety defect that no record settles blocks the order (C6) and is fixed in the design by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER; it blocks until that solution's re-review closes it. A confirmed bodge or bring-up defect, and an unconfirmed claim the risk triage rates not low, is fixed in the design under C7 (REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7) before ordering. A defect a record settles is dispositioned against the record quoted. A defect closed by analysis keeps its class and carries the reason. A defect verified as stated but resting on a misreading of the records awaits the owner's decision to close. The owner's decisions of 2026-12-01 accept or close findings on the record with the owner's stated reason: the finding keeps its class and the owner's acceptance or closure is the lowering (C13). A finding with a fix is fixed in the design by the fix solution and, if safety or respin, blocks until its re-review closes it. Owner hand work and the ordering leaf's items are named as such; every other unconfirmed claim is low risk by triage with the reason. Notes stay in this record. **No re-review has run, so the "re-review that closed it" is "none yet" for every finding.**
 
 The clustering, merge, severity and records-check sessions were operator-side sessions on Sonnet 5.5 (effort not logged), not confined to a design-only folder; the records-check session ran in the repository worktree on purpose. Reviewers and verifiers never saw the records.
 
@@ -686,55 +689,60 @@ Not confirmed by the verifiers: 26 claims for this board and the interface (list
 Verification rule for these (C10): a claim a reviewer classed respin or safety that the first verifier does not confirm goes to a further fresh verifier, and stands if either confirms. "Verifier's class" below is the class the verifier gave the defect as it stands; the draft severity is separate (C13) and can differ from it.
 
 
-#### Blocking the order (C6): 0
-
-None.
-
-#### Closed by analysis: 1
-
-##### M94 · safety · heater-wall-board
-- **Location:** Mains path RET to T911/T921 to OUT_C/OUT_S, J911/J921
-- **Defect:** The wall board has no fuse, current limit or thermal protection on the heater branches.
-- **Verification:** N23: confirmed by the first verifier (verifier's class safety).
-- **Severity (draft, C13):** safety. A downstream short is cleared only by the 20 A upstream breaker whose 6 kA let-through exceeds the triac's 144 A2s, so it could cause fire whatever the fix costs. The owner can add an inline fuse in each heater lead by hand, so it is not also a respin.
-- **Records check (homework):** status `known-open`. Evidence: hardware/sunbeam-em7000/heater-wall-board/open-items.md:78 (copper for 10.18 A 'against the fuse's let-through, which the maker has not stated'); hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md:56 (F101 bounds a short circuit); hardware/sunbeam-em7000/main-board/open-items.md:247 (row M29, let-through at 6 kA unpublished, lab step later); owner-sign-off.md:17,82 W-3/W-8 (no series overcurrent device). Factual note: Partly misread: records place F101 (10 A) on the live upstream of the heater branches, so the draft's 'cleared only by the 20 A upstream breaker' is wrong for the records. The open question is F101's let-through at 6 kA vs the triac's I2t, which is unsourced and carried as open. W-3 covers only the partly failed varistor.
-- **Disposition:** Closed by analysis: F101 upstream protects the wall-board heater branches; the reviewer missed it. The class stays safety; the closure is the owner's decision of 2026-12-01.
-- **Re-review that closed it:** none yet.
-
-#### Verified as stated, but the records show a misreading; awaiting the owner's decision to close: 0
-
-None.
-
-#### Dispositioned against an existing record or sign-off: 6
-
-##### M9 · safety (also respin) · both
-- **Location:** main-board J761 pins 4-6 and MAINS_PRES_C/S nets to PE15/PB11; heater-wall J931 (3 pins only), sheets 100/200
-- **Defect:** The heater mains-presence confirmations (D6/D7) have no source: the main board routes J761 pins 5 and 6 but J931 has only 3 pins and the wall board has no sense circuit or heater-leg tap, so PE15 and PB11 read permanently low.
-- **Verification:** D8: confirmed by the first verifier (verifier's class respin); D66: confirmed by the first verifier (verifier's class respin); D102: confirmed by the first verifier (verifier's class safety); D108: confirmed by the first verifier (verifier's class respin); D162: confirmed by the first verifier (verifier's class respin).
-- **Severity (draft, C13):** safety and also a respin. The independent confirmation that a heater is on or off is missing, so firmware reading low as 'off' would falsely confirm a stuck-on heater: an unsafe machine state, whatever the fix costs. It is also a respin because the sense front end and a mating cable path would have to be added on the mains side of both boards, which hand work by the owner cannot do.
-- **Records check (homework):** status `settled`. Evidence: hardware/sunbeam-em7000/heater-wall-board/open-items.md:11 (D2 'Off the board. The header is three-way ... J761 pins 4 to 10 are not on the cable'); SOL-HW-HEATER-WALL-BOARD-ASSEMBLY-JUDGED.C7 (satisfied, names D2); main-board/open-items.md:79 and :81 reserve PE15/PB11. Does the recorded reason still hold against the defect as confirmed: yes. Factual note: Facts right (J761 pins 5/6 routed to PE15/PB11, J931 three pins, no sense on the wall board; pins read low with the wall board absent, open-items.md:79). But it is the recorded drawn default of owner decision D2, with the confirms 'reserved' and the other choice's consequence carried. Off-state/stuck-on detection rests on the mains current channel (REQ-ACTUATION-CONFIRMATION-001.C10, firmware not yet delivered). I did not check whether firmware reads PE15/PB11.
-- **Disposition:** Dispositioned against hardware/sunbeam-em7000/heater-wall-board/open-items.md:11 (D2 'Off the board. The header is three-way ... J761 pins 4 to 10 are not on the cable'); SOL-HW-HEATER-WALL-BOARD-ASSEMBLY-JUDGED.C7 (satisfied, names D2); main-board/open-items.md:79 and :81 reserve PE15/PB11.
-- **Re-review that closed it:** none yet.
-
-##### M17 · safety (also respin) · heater-wall-board
-- **Location:** U911/U921 MOC3083SVM, LV pads 1-3 to mains pads 4-6 (7.53 mm pad gap); heater-wall separation record PD2 vs 10 mm
-- **Defect:** The reinforced mains-to-low-voltage creepage through the opto-triac is only the part's 7 mm external creepage (7.53 mm pad to pad) against the declared 10.0 mm, and the record's PD2 6.4 mm and 10.0 mm figures contradict each other.
-- **Verification:** D20: confirmed by the first verifier (verifier's class safety); N39: confirmed by the first verifier (verifier's class safety).
-- **Severity (draft, C13):** safety and also a respin. With the condensing worst case the brief declares (pollution degree 3) the single reinforced barrier to the touchable low-voltage side is 3 mm short, which could cause shock whatever the fix costs. It is also a respin because the opto body creepage and land pattern cannot be changed by hand. No signed exception covers this pair.
-- **Records check (homework):** status `settled`. Evidence: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:25 (W-14 'Yes and go': the 7 mm creepage and clearance of the MOC3083SVM at U911/U921) and :37 (W-2, 'I'm happy with these and sign as accepted'); separation-basis.yaml (wall) pollution degree 2. Does the recorded reason still hold against the defect as confirmed: yes. Factual note: 7.53 mm pad gap is at or above the part's 7 mm external figure that W-2/W-14 accepted, so the sign-off covers this figure. Not a record contradiction: the 6.4 mm is the table floor of the 320 V row and 10.0 mm is deliberately signed above it (main basis separation-basis.yaml:358). The PD3 premise is not the signed basis (PD2 on six conditions, fallback to PD3 only if bring-up C17 finds condensation). Reviewer is right that no pair entry exists; the acceptance is a barrier statement.
-- **Disposition:** Dispositioned against hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:25 (W-14 'Yes and go': the 7 mm creepage and clearance of the MOC3083SVM at U911/U921) and :37 (W-2, 'I'm happy with these and sign as accepted'); separation-basis.yaml (wall) pollution degree 2.
-- **Re-review that closed it:** none yet.
+#### Blocking the order (C6): 1
 
 ##### M40 · safety (also respin) · both
+safety (also respin)
 - **Location:** Sheet 720 R763/R773, Q761/Q771, J761 pins 1-4; wall board LED anode on +5V_WB
 - **Defect:** The heater-enable path is a bare LED current sink on an unkeyed header, and a short from the cathode wire (pin 3) to the adjacent GND pin 4 bypasses R773 and the FET.
 - **Verification:** D67: confirmed by the first verifier (verifier's class bodge); D165: confirmed by the first verifier (verifier's class safety).
 - **Severity (draft, C13):** safety and also a respin. Such a cable fault turns the opto-triac on regardless of firmware, energising a heater uncommanded, and puts the LED on 5 V with no resistor, which is an unsafe machine state whatever the fix costs. It is also a respin because no hand work removes the uncommanded-on path of a ground-sink LED drive.
 - **Records check (homework):** status `settled`. Evidence: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:49 W-7(b) ('The LED return conductor shorted to ground on the cable, which bypasses the main board's 180 ohm and can run the LED over its 60 mA maximum ... is accepted as on the main board', owner 'Accept 1 2 and 3', 2026-11-19) and :47 W-6 (every failure leaving a heater on is bounded by an independent element). Does the recorded reason still hold against the defect as confirmed: yes. Factual note: Same fault (cathode wire shorted to ground bypassing the main-board resistor) with the same consequences (LED overcurrent, heater on). W-6 bounds it by element thermostats and, for a stopped controller only, K201. The unkeyed-header point is not separately addressed; the pin order is fixed and the socket rotation free (main-board/open-items.md:67).
-- **Disposition:** Dispositioned against hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:49 W-7(b) ('The LED return conductor shorted to ground on the cable, which bypasses the main board's 180 ohm and can run the LED over its 60 mA maximum ... is accepted as on the main board', owner 'Accept 1 2 and 3', 2026-11-19) and :47 W-6 (every failure leaving a heater on is bounded by an independent element).
+- **Disposition:** Fixed in the design by SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER: re-pin the board-to-board header so no LED cathode line sits beside a ground pin, and key it; the current-limit resistor at the LED side if it fits. Blocks the order (C6) until that solution's re-review closes it; the class stays safety (also respin).
 - **Re-review that closed it:** none yet.
 
+#### Accepted by the owner on 2026-12-01 (class kept; the acceptance is the lowering on the record): 2
+
+##### M94 · safety · heater-wall-board
+safety
+- **Location:** Mains path RET to T911/T921 to OUT_C/OUT_S, J911/J921
+- **Defect:** The wall board has no fuse, current limit or thermal protection on the heater branches.
+- **Verification:** N23: confirmed by the first verifier (verifier's class safety).
+- **Severity (draft, C13):** safety. A downstream short is cleared only by the 20 A upstream breaker whose 6 kA let-through exceeds the triac's 144 A2s, so it could cause fire whatever the fix costs. The owner can add an inline fuse in each heater lead by hand, so it is not also a respin.
+- **Records check (homework):** status `known-open`. Evidence: hardware/sunbeam-em7000/heater-wall-board/open-items.md:78 (copper for 10.18 A 'against the fuse's let-through, which the maker has not stated'); hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md:56 (F101 bounds a short circuit); hardware/sunbeam-em7000/main-board/open-items.md:247 (row M29, let-through at 6 kA unpublished, lab step later); owner-sign-off.md:17,82 W-3/W-8 (no series overcurrent device). Factual note: Partly misread: records place F101 (10 A) on the live upstream of the heater branches, so the draft's 'cleared only by the 20 A upstream breaker' is wrong for the records. The open question is F101's let-through at 6 kA vs the triac's I2t, which is unsourced and carried as open. W-3 covers only the partly failed varistor.
+- **Disposition:** Accepted by the owner on 2026-12-01: "accepted by the owner: F101 upstream protects the wall-board heater branches". The class stays safety; the owner's decision is the lowering on the record (C13). Earlier record, kept as context only and no longer the basis: F101 upstream protects the wall-board heater branches; the reviewer missed it. The class stays safety; the closure is the owner's decision of 2026-12-01.
+- **Re-review that closed it:** none yet.
+
+##### M17 · safety (also respin) · heater-wall-board
+safety (also respin)
+- **Location:** U911/U921 MOC3083SVM, LV pads 1-3 to mains pads 4-6 (7.53 mm pad gap); heater-wall separation record PD2 vs 10 mm
+- **Defect:** The reinforced mains-to-low-voltage creepage through the opto-triac is only the part's 7 mm external creepage (7.53 mm pad to pad) against the declared 10.0 mm, and the record's PD2 6.4 mm and 10.0 mm figures contradict each other.
+- **Verification:** D20: confirmed by the first verifier (verifier's class safety); N39: confirmed by the first verifier (verifier's class safety).
+- **Severity (draft, C13):** safety and also a respin. With the condensing worst case the brief declares (pollution degree 3) the single reinforced barrier to the touchable low-voltage side is 3 mm short, which could cause shock whatever the fix costs. It is also a respin because the opto body creepage and land pattern cannot be changed by hand. No signed exception covers this pair.
+- **Records check (homework):** status `settled`. Evidence: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:25 (W-14 'Yes and go': the 7 mm creepage and clearance of the MOC3083SVM at U911/U921) and :37 (W-2, 'I'm happy with these and sign as accepted'); separation-basis.yaml (wall) pollution degree 2. Does the recorded reason still hold against the defect as confirmed: yes. Factual note: 7.53 mm pad gap is at or above the part's 7 mm external figure that W-2/W-14 accepted, so the sign-off covers this figure. Not a record contradiction: the 6.4 mm is the table floor of the 320 V row and 10.0 mm is deliberately signed above it (main basis separation-basis.yaml:358). The PD3 premise is not the signed basis (PD2 on six conditions, fallback to PD3 only if bring-up C17 finds condensation). Reviewer is right that no pair entry exists; the acceptance is a barrier statement.
+- **Disposition:** Accepted by the owner on 2026-12-01 (accepted again): "accepted again by the owner: 7 mm external creepage is above the 6.4 mm the standard table requires; 10 mm was a chosen margin". The class stays safety (also respin); the owner's decision is the lowering on the record (C13). Earlier record, kept as context only and no longer the basis: hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md:25 (W-14 'Yes and go': the 7 mm creepage and clearance of the MOC3083SVM at U911/U921) and :37 (W-2, 'I'm happy with these and sign as accepted'); separation-basis.yaml (wall) pollution degree 2.
+- **Re-review that closed it:** none yet.
+
+#### Closed by the owner on 2026-12-01 (class kept; the closure is the lowering on the record): 1
+
+##### M9 · safety (also respin) · both
+safety (also respin)
+- **Location:** main-board J761 pins 4-6 and MAINS_PRES_C/S nets to PE15/PB11; heater-wall J931 (3 pins only), sheets 100/200
+- **Defect:** The heater mains-presence confirmations (D6/D7) have no source: the main board routes J761 pins 5 and 6 but J931 has only 3 pins and the wall board has no sense circuit or heater-leg tap, so PE15 and PB11 read permanently low.
+- **Verification:** D8: confirmed by the first verifier (verifier's class respin); D66: confirmed by the first verifier (verifier's class respin); D102: confirmed by the first verifier (verifier's class safety); D108: confirmed by the first verifier (verifier's class respin); D162: confirmed by the first verifier (verifier's class respin).
+- **Severity (draft, C13):** safety and also a respin. The independent confirmation that a heater is on or off is missing, so firmware reading low as 'off' would falsely confirm a stuck-on heater: an unsafe machine state, whatever the fix costs. It is also a respin because the sense front end and a mating cable path would have to be added on the mains side of both boards, which hand work by the owner cannot do.
+- **Records check (homework):** status `settled`. Evidence: hardware/sunbeam-em7000/heater-wall-board/open-items.md:11 (D2 'Off the board. The header is three-way ... J761 pins 4 to 10 are not on the cable'); SOL-HW-HEATER-WALL-BOARD-ASSEMBLY-JUDGED.C7 (satisfied, names D2); main-board/open-items.md:79 and :81 reserve PE15/PB11. Does the recorded reason still hold against the defect as confirmed: yes. Factual note: Facts right (J761 pins 5/6 routed to PE15/PB11, J931 three pins, no sense on the wall board; pins read low with the wall board absent, open-items.md:79). But it is the recorded drawn default of owner decision D2, with the confirms 'reserved' and the other choice's consequence carried. Off-state/stuck-on detection rests on the mains current channel (REQ-ACTUATION-CONFIRMATION-001.C10, firmware not yet delivered). I did not check whether firmware reads PE15/PB11.
+- **Disposition:** Closed by the owner on 2026-12-01: "closed for the board by the owner: the heater mains-presence confirmations are deliberately off the board". The class stays safety (also respin); the owner's decision is the lowering on the record (C13). Earlier record, kept as context only and no longer the basis: hardware/sunbeam-em7000/heater-wall-board/open-items.md:11 (D2 'Off the board. The header is three-way ... J761 pins 4 to 10 are not on the cable'); SOL-HW-HEATER-WALL-BOARD-ASSEMBLY-JUDGED.C7 (satisfied, names D2); main-board/open-items.md:79 and :81 reserve PE15/PB11.
+- **Re-review that closed it:** none yet.
+
+#### Closed by analysis: 0
+
+None.
+
+#### Dispositioned against an existing record or sign-off: 3
+
 ##### M60 · safety (also respin) · heater-wall-board
+safety (also respin)
 - **Location:** T911 pads 1-2 and T921 pads 1-2, TO-220 oval pads at 2.54 mm pitch
 - **Defect:** The copper gap between the A1 (RET) and A2 (OUT_x) triac pads is 1.04 mm, below the 1.5 mm clearance and 2.6 mm creepage, with up to 253 V across it when the triac is off.
 - **Verification:** D101: confirmed by the first verifier (verifier's class respin).
@@ -744,6 +752,7 @@ None.
 - **Re-review that closed it:** none yet.
 
 ##### M69 · safety (also respin) · heater-wall-board
+safety (also respin)
 - **Location:** T911 pad 3 (59.74,22.86) and T921 pad 3 (35.14,22.86) vs pad 2 and the OUT_C/OUT_S pours
 - **Defect:** The triac gate pad is 1.04 mm from the A2 pad and its OUT_x pour (1.96 mm to the diagonal pour edge), below 1.5 mm clearance and 2.6 mm creepage.
 - **Verification:** D127: confirmed by the first verifier (verifier's class respin).
@@ -753,6 +762,7 @@ None.
 - **Re-review that closed it:** none yet.
 
 ##### M95 · safety · heater-wall-board
+safety
 - **Location:** U911/U921 pad 5 (NC, floating) between pads 4 and 6
 - **Defect:** The floating pad 5 sits 1.04 mm from pads 4 and 6 so creepage between those mains terminals is 2.08 mm against 2.6 mm.
 - **Verification:** N24: confirmed by the first verifier (verifier's class respin).
