@@ -1,14 +1,12 @@
 id: REQ-SAFETY-CHAIN-001.C4
 type: criterion
-title: Once the non-restoring protection has operated, no resettable element can return power to the load
+title: Once the last-resort protection has acted, the heater stays off until a person intervenes
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  Resettable protection can weld or drift, and anything that closes again after cooling gives a failing machine repeated attempts at the same hazard.
-
-  Once it operates the machine stays off until a person intervenes, which forces someone to find out why.
+  Once the last-resort protection has acted, the heater stays off until a person intervenes. That protection is either a non-restoring device on the heater, or the controller's latched fault state acting through two switches in series, the one nearer the supply held closed only by a hardware watchdog that opens it when the controller stops proving it is alive. In the second case each heater also has a cutoff responding to its own temperature without the controller, so that holding a heater on uncontrolled needs that cutoff to fail as well as both switches, or the watchdog to be fooled; and a controller that keeps a heater on because its temperature reading is falsely low is caught by the checks that hold each reading against the machine's state and related readings, which take the machine to the safe state. Out of scope is the design of those checks and of the fault response, which the measurement and fault-response requirements govern.
 links:
   - target: REQ-SAFETY-CHAIN-001
     type: criterion-of

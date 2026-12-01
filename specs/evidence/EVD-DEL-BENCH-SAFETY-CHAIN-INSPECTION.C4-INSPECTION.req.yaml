@@ -1,0 +1,17 @@
+id: EVD-DEL-BENCH-SAFETY-CHAIN-INSPECTION.C4-INSPECTION
+type: evidence
+title: Both heater thermostats are self-resetting (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C4)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T08:16:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: owner inspection of the machine as found, 2026-12-01; em7000.pdf Issue A pages 19-20, 24
+text: |
+  Inspection of the machine as found by the owner on 2026-12-01, with the Sunbeam EM7000 service manual (Issue A, circuit diagram page 24, parts list pages 19-20). The coffee block's thermostat ("THERMOSTAT 110 95~110C +/-3C", Sunbeam EM6910147) and the steam thermochamber's thermostat ("THERMOSTAT 200+/-5C 180~200C", EM69113) are each a screw-mounted ceramic snap disc with no reset button, so each resets itself when it cools. Each is wired in series with its heater's power. Recorded: both heater thermostats are self-resetting.
+links:
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C4
+    type: satisfies

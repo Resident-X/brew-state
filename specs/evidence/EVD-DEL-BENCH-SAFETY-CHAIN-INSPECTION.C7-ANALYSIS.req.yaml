@@ -1,0 +1,17 @@
+id: EVD-DEL-BENCH-SAFETY-CHAIN-INSPECTION.C7-ANALYSIS
+type: evidence
+title: K201 with the watchdog, the triac and the latched fault state hold each heater off (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C7)
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-01T08:16:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: owner inspection of the machine as found, 2026-12-01; em7000.pdf Issue A pages 19-20, 24
+text: |
+  Analysis of the machine as found (owner's inspection of 2026-12-01; service manual Issue A, circuit diagram page 24) and the thermostat and fuse facts recorded under C4 and C5. Each heater's thermostat is a self-resetting snap disc and neither heater has a thermal fuse, so no device on the heater holds it off once it has operated. The factory board switches each heater through one relay (K1, K2, HF3FD/012HST) and nothing else, and senses mains presence per heater with an LTV814. On the new design the protection that holds each heated load off after protection acts is the K201 interlock relay, held closed only by the board's hardware proof-of-life watchdog and in series with the wall board's triac, together with the controller's latched fault state: the heater stays off until a person intervenes through those two series switches and the watchdog, which is the second form REQ-SAFETY-CHAIN-001.C4 admits. The self-resetting thermostat in series with each heater bounds the block temperature independently of the controller, K201 and the triac, and a falsely low reading is caught by REQ-MEASUREMENT-001.C12 and REQ-FAULT-RESPONSE-001.C6. No device is supplied off the boards.
+links:
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C7
+    type: satisfies
