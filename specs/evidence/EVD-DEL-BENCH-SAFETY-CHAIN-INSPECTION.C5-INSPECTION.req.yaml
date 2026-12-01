@@ -1,0 +1,17 @@
+id: EVD-DEL-BENCH-SAFETY-CHAIN-INSPECTION.C5-INSPECTION
+type: evidence
+title: No thermal fuse is fitted in either heater assembly (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C5)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-01T08:16:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: owner inspection of the machine as found, 2026-12-01; em7000.pdf Issue A pages 19-20, 24
+text: |
+  Inspection of the machine as found by the owner on 2026-12-01, with the Sunbeam EM7000 service manual (Issue A, parts lists pages 19-20 items 18-1141 and 18-1142, circuit diagram page 24). No thermal fuse is fitted in either the coffee-block or the steam-thermochamber heater assembly: neither assembly's parts list has one (the "THERMOFUSE BRACKET" and "FUSH CLAMP" items hold the thermostats, not a fuse) and the circuit diagram shows none. Absence recorded with how it was looked for: the owner's inspection of both assemblies, the two parts lists and the circuit diagram.
+links:
+  - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C5
+    type: satisfies
