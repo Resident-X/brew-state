@@ -137,21 +137,21 @@ header_to_wall_board:
     must meet (open-items.md).
   pins:
   - pin: 1
-    net: +5V_WB
-    direction: power-leaving
-    use: LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761
-  - pin: 2
     net: HEAT_C_LED_K
     direction: return sunk by Q761
     use: coffee opto-triac LED return
+  - pin: 2
+    net: +5V_WB
+    direction: power-leaving
+    use: LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761
   - pin: 3
     net: HEAT_S_LED_K
     direction: return sunk by Q771
     use: steam opto-triac LED return
   - pin: 4
-    net: GND
-    direction: ground
-    use: low-voltage ground, in the cable for the reserved confirm places
+    net: null
+    direction: spare
+    use: no-connect, left empty so that no heater LED return has a ground wire beside it
   - pin: 5
     net: MAINS_PRES_C
     direction: reserved input
@@ -161,9 +161,9 @@ header_to_wall_board:
     direction: reserved input
     use: steam mains-presence confirm, not drawn (no parts); PB11 reserved
   - pin: 7
-    net: null
-    direction: spare
-    use: no-connect, reserved
+    net: GND
+    direction: ground
+    use: low-voltage ground, in the cable for the reserved confirm places
   - pin: 8
     net: null
     direction: spare
@@ -8379,7 +8379,7 @@ sheets:
     HEAT_C_LED_K:
       scope: global
       pins:
-      - J761.2
+      - J761.1
       - R763.1
     HEAT_C_SINK:
       scope: local
@@ -8416,7 +8416,7 @@ sheets:
       scope: global
       pins:
       - JP761.2
-      - J761.1
+      - J761.2
       - TP761.1
     +5V:
       scope: power
@@ -8425,7 +8425,7 @@ sheets:
     GND:
       scope: power
       pins:
-      - J761.4
+      - J761.7
       - Q761.2
       - R762.2
       - Q771.2
@@ -8453,8 +8453,8 @@ sheets:
       - R774.2
       - R775.1
   no_connect:
-  - pin: J761.7
-    reason: spare way of the ten-way header (reserved, labelled NC at the pad)
+  - pin: J761.4
+    reason: spare way of the ten-way header, left empty so that no heater LED return has a ground wire beside it (reserved, labelled NC at the pad)
   - pin: J761.8
     reason: spare way of the ten-way header (reserved, labelled NC at the pad)
   - pin: J761.9
@@ -8464,10 +8464,11 @@ sheets:
   custom_symbols: []
   custom_footprints: []
   power_flags: []
-  drawing_notes: 'Header WB_LV10 pinout is fixed in the shared conventions: 1 +5V_WB, 2 HEAT_C_LED_K, 3 HEAT_S_LED_K, 4 GND, 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774, to the controller
-    pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7-10 spare. Each LED return runs from its
-    header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through the resettable fuse F761 (MF-NSMF020-2, net +5V_WB_SRC) and then
-    JP761, with TP761 on +5V_WB. Draw the header at the right edge of the sheet; no mains on this sheet.'
+  drawing_notes: 'Header WB_LV10 pinout is fixed in the shared conventions: 1 HEAT_C_LED_K, 2 +5V_WB, 3 HEAT_S_LED_K, 4 spare (empty), 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774,
+    to the controller pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7 GND, 8-10 spare. The
+    LED supply is in the middle of the three LED ways and way 4 is empty, so a short in the cable or at the header between neighbouring ways never joins a heater LED return to ground or to a mains-presence level. Each LED
+    return runs from its header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through the resettable fuse F761 (MF-NSMF020-2, net
+    +5V_WB_SRC) and then JP761, with TP761 on +5V_WB. Draw the header at the right edge of the sheet; no mains on this sheet.'
 - order: 15
   sheet: Gauge drive
   function: Octal buffer that lifts the five 3.3 V gauge control lines to 5 V logic for the retained stepper driver, and the gauge harness header SP2.

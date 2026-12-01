@@ -52,7 +52,7 @@
 #     states no pulse rating (amended 2026-11-18; the earlier note said the sheet was not opened)
 #   Zhuhai Hongjiacheng 07D series Rev 1.2 (C49072860), as the schematic cites it
 #   TE Connectivity 63849-1 drawing C-63849 rev F1: datasheet.lcsc.com d78aaa5668ef44d19432bad6ab97dbf2.pdf
-#   XFCN PZ254V-11-03P (C2937625): the main board's JP301 part; the maker's drawing REV A1 p.1 (3 A, -40 to +105 degC, 500 V AC withstanding) as the schematic review round 1 read it
+#   JST B3B-XH-A(LF)(SN) (C144394): the main board's J520, J570 and J571 part, the same catalogue entry
 positions:
   # ---- sheet: Coffee heater switch
   # T911: maker STMicroelectronics; MPN BTA16-800BWRG; catalogue class extended (carried from the part it replaces; the new number's class is not read); fitted by the assembler
@@ -160,13 +160,12 @@ positions:
     class: none
     fitted_by: assembler
   # ---- sheet: Low-voltage header
-  # J931: maker XFCN; MPN PZ254V-11-03P; catalogue class extended
-  # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 1x3 2.54 mm pin header, 3 A, vertical (the main board's JP301 part)
+  # J931: maker JST; MPN B3B-XH-A(LF)(SN); catalogue class extended
   - reference: J931
     value: "WB_LV3"
-    package: PinHeader_1x03_P2.54mm_Vertical
-    rating: "1x3 2.54 mm pin header, 3 A, vertical"
-    lcsc: C2937625
+    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
+    lcsc: C144394
     class: none
     fitted_by: assembler
   # H1: maker none; MPN none (a hole in the board); catalogue class none; M3 screw; the board's single mounting hole, held to the mounting_hole distance from Mains copper whatever the screw; not in the bill of materials or the position file

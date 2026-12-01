@@ -63,10 +63,10 @@ spec = {
  'sheets_order': ORDER,
  'totals': {'sheets': len(out_sheets), 'parts': parts_total, 'nets': len(net_index), 'parts_by_catalogue_class': dict(by_class)},
  'header_to_main_board': {
-   'ref': 'J931', 'part': 'WB_LV3, 1x3 2.54 mm pin header (XFCN PZ254V-11-03P, C2937625), cable on positions 1 to 3 of the main board J761',
+   'ref': 'J931', 'part': 'WB_LV3, 3-way 2.50 mm keyed shrouded header (JST B3B-XH-A(LF)(SN), C144394), cable on positions 1 to 3 of the main board J761',
    'pins': [
-    {'pin': 1, 'net': '+5V_WB', 'direction': 'power-entering', 'use': 'LED supply to both opto-triac LED anodes, from +5V through the main board isolating link JP761'},
-    {'pin': 2, 'net': 'HEAT_C_LED_K', 'direction': 'return sunk by the main board Q761', 'use': 'coffee opto-triac LED cathode'},
+    {'pin': 1, 'net': 'HEAT_C_LED_K', 'direction': 'return sunk by the main board Q761', 'use': 'coffee opto-triac LED cathode'},
+    {'pin': 2, 'net': '+5V_WB', 'direction': 'power-entering', 'use': 'LED supply to both opto-triac LED anodes, from +5V through the main board isolating link JP761'},
     {'pin': 3, 'net': 'HEAT_S_LED_K', 'direction': 'return sunk by the main board Q771', 'use': 'steam opto-triac LED cathode'}],
    'return_landing': {'ref': 'J941', 'net': 'RET', 'note': 'blade; the wire runs to the main board WB_RET blade J110'}},
  'sheets': out_sheets,

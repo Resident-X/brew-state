@@ -1601,10 +1601,6 @@
 		(uuid "624d6afb-7e46-4b7a-893d-9cc617d68e22")
 	)
 	(no_connect
-		(at 325.12 60.96)
-		(uuid "40dc6220-804a-40f0-82d5-16cba1f3f134")
-	)
-	(no_connect
 		(at 325.12 63.5)
 		(uuid "a163b518-b62a-4995-9e23-fe80ad5d49ca")
 	)
@@ -1615,6 +1611,10 @@
 	(no_connect
 		(at 325.12 68.58)
 		(uuid "13f0234e-cf19-45a9-a642-549506e2697f")
+	)
+	(no_connect
+		(at 325.12 53.34)
+		(uuid "290c0ff0-030e-4cfa-9483-e8558991d206")
 	)
 	(wire
 		(pts
@@ -1737,13 +1737,6 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 53.34)
-			(xy 320.04 53.34)
-		)
-		(uuid "46fdc841-0b94-4005-a0e6-5fba50005dff")
-	)
-	(wire
-		(pts
 			(xy 325.12 55.88)
 			(xy 320.04 55.88)
 		)
@@ -1797,6 +1790,13 @@
 			(xy 182.88 152.4)
 		)
 		(uuid "f1e660b5-1437-4842-86b8-343db4b0eb07")
+	)
+	(wire
+		(pts
+			(xy 325.12 60.96)
+			(xy 320.04 60.96)
+		)
+		(uuid "e0d30f5f-b999-4ee7-9610-433b67a4aa38")
 	)
 	(label "HEAT_C_G"
 		(at 69.85 50.8 0)
@@ -1890,17 +1890,6 @@
 	)
 	(global_label "+5V_WB"
 		(shape bidirectional)
-		(at 320.04 45.72 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5ce5c6b7-b3d5-4ab2-9883-f4a7b0440f03")
-	)
-	(global_label "+5V_WB"
-		(shape bidirectional)
 		(at 227.33 157.48 0)
 		(effects
 			(font
@@ -1909,17 +1898,6 @@
 			(justify left)
 		)
 		(uuid "ed6406fc-322d-421c-9f10-22e7484327ba")
-	)
-	(global_label "HEAT_C_LED_K"
-		(shape bidirectional)
-		(at 320.04 48.26 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "ad5f51b7-d2eb-4561-99d0-98beb96a7aac")
 	)
 	(global_label "HEAT_S_LED_K"
 		(shape bidirectional)
@@ -1942,6 +1920,28 @@
 			(justify left)
 		)
 		(uuid "184f1a6b-af28-4115-8756-7e431b70beba")
+	)
+	(global_label "HEAT_C_LED_K"
+		(shape bidirectional)
+		(at 320.04 45.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a9541d21-5759-4495-a88c-ab25f8477136")
+	)
+	(global_label "+5V_WB"
+		(shape bidirectional)
+		(at 320.04 48.26 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "29257b14-3a8e-4a4a-aa51-f9355a11dc32")
 	)
 	(hierarchical_label "HEAT_C_DRV"
 		(shape bidirectional)
@@ -3463,67 +3463,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 320.04 53.34 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "f66071f0-6646-4fb5-a951-9dbaa17e52a1")
-		(property "Reference" "#PWR1088"
-			(at 320.04 59.69 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 320.04 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 320.04 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 320.04 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 320.04 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "#PWR1088")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 299.72 90.17 270)
 		(unit 1)
@@ -4080,15 +4019,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
-					(reference "F761")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "C185112"
 			(at 182.88 142.24 0)
 			(hide yes)
@@ -4124,5 +4054,75 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "F761")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 320.04 60.96 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "25e336ec-f777-4a14-817b-ee4e956d933d")
+		(property "Reference" "#PWR1088"
+			(at 320.04 67.31 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 320.04 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 320.04 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 320.04 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 320.04 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/6042a9bb-a79f-4435-872b-660548992bc2"
+					(reference "#PWR1088")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

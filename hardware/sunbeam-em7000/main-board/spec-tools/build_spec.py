@@ -71,13 +71,13 @@ header = {
  'interface_source': 'docs/sunbeam-em7000/controller-board-division.md: The heater path, the interlock and the wall board (three conductors in use: the two opto-triac LED returns and their 5 V supply; seven ways spare, three of them for the reserved mains-presence confirms); The anticipated channel kinds',
  'pin_order_note': 'The division record fixes the interface (ten ways, three in use, the rest spare, the confirms reserved) and does not number the pins. This pin order is drawn here and is an open item the wall board design must meet (open-items.md).',
  'pins': [
-  {'pin': 1, 'net': '+5V_WB', 'direction': 'power-leaving', 'use': 'LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761'},
-  {'pin': 2, 'net': 'HEAT_C_LED_K', 'direction': 'return sunk by Q761', 'use': 'coffee opto-triac LED return'},
+  {'pin': 1, 'net': 'HEAT_C_LED_K', 'direction': 'return sunk by Q761', 'use': 'coffee opto-triac LED return'},
+  {'pin': 2, 'net': '+5V_WB', 'direction': 'power-leaving', 'use': 'LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761'},
   {'pin': 3, 'net': 'HEAT_S_LED_K', 'direction': 'return sunk by Q771', 'use': 'steam opto-triac LED return'},
-  {'pin': 4, 'net': 'GND', 'direction': 'ground', 'use': 'low-voltage ground, in the cable for the reserved confirm places'},
+  {'pin': 4, 'net': None, 'direction': 'spare', 'use': 'no-connect, left empty so that no heater LED return has a ground wire beside it'},
   {'pin': 5, 'net': 'MAINS_PRES_C', 'direction': 'reserved input', 'use': 'coffee mains-presence confirm, not drawn (no parts); PE15 reserved'},
   {'pin': 6, 'net': 'MAINS_PRES_S', 'direction': 'reserved input', 'use': 'steam mains-presence confirm, not drawn (no parts); PB11 reserved'},
-  {'pin': 7, 'net': None, 'direction': 'spare', 'use': 'no-connect, reserved'}, {'pin': 8, 'net': None, 'direction': 'spare', 'use': 'no-connect, reserved'},
+  {'pin': 7, 'net': 'GND', 'direction': 'ground', 'use': 'low-voltage ground, in the cable for the reserved confirm places'}, {'pin': 8, 'net': None, 'direction': 'spare', 'use': 'no-connect, reserved'},
   {'pin': 9, 'net': None, 'direction': 'spare', 'use': 'no-connect, reserved'}, {'pin': 10, 'net': None, 'direction': 'spare', 'use': 'no-connect, reserved'}],
  'neutral_return_landing': {'ref': 'J110', 'net': 'NEUTRAL', 'note': 'WB_RET: the eighth board-mounted 6.3 mm blade (C86469, owner decision D8 drawn at the blade), a pad of the tab section in the NEUTRAL pour above the shunt; no retained lead lands on it, the wall board return wire ends in a female push-on on it'},
  'channels_crossing_header_for_the_pin_allocation_record': ['HEAT_C_DRV -> HEAT_C_LED_K (controller PD11)', 'HEAT_S_DRV -> HEAT_S_LED_K (controller PD12)', '+5V_WB (rail)', 'GND (rail)', 'MAINS_PRES_C (controller PE15, reserved)', 'MAINS_PRES_S (controller PB11, reserved)']}

@@ -419,28 +419,6 @@
 		)
 		(uuid "98c0cf6e-f2e1-4f8b-8dfe-d28e96caa7ac")
 	)
-	(hierarchical_label "+5V_WB"
-		(shape input)
-		(at 127 102.87 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7ca62123-e680-4a1c-a003-c14c90a96876")
-	)
-	(hierarchical_label "HEAT_C_LED_K"
-		(shape input)
-		(at 127 105.41 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "c9ab3f77-a9ac-4805-a389-577bfbdb733b")
-	)
 	(hierarchical_label "HEAT_S_LED_K"
 		(shape input)
 		(at 127 107.95 180)
@@ -451,6 +429,28 @@
 			(justify right)
 		)
 		(uuid "ebc64056-9573-43c9-ab69-648352777bd1")
+	)
+	(hierarchical_label "HEAT_C_LED_K"
+		(shape input)
+		(at 127 102.87 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5ba7dc6e-0fe2-494f-9bfd-15c12abdbb22")
+	)
+	(hierarchical_label "+5V_WB"
+		(shape input)
+		(at 127 105.41 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ce9f9b3c-5e93-460c-968d-59c62ac0934f")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
@@ -476,7 +476,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 			(at 160.02 105.41 0)
 			(hide yes)
 			(effects
@@ -503,7 +503,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2937625"
+		(property "LCSC" "C144394"
 			(at 160.02 105.41 0)
 			(hide yes)
 			(effects
@@ -512,7 +512,7 @@
 				)
 			)
 		)
-		(property "MPN" "PZ254V-11-03P"
+		(property "MPN" "B3B-XH-A(LF)(SN)"
 			(at 160.02 105.41 0)
 			(hide yes)
 			(effects
@@ -521,7 +521,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "XFCN"
+		(property "Manufacturer" "JST"
 			(at 160.02 105.41 0)
 			(hide yes)
 			(effects
@@ -530,7 +530,7 @@
 				)
 			)
 		)
-		(property "Rating" "1x3 2.54 mm pin header, 3 A, vertical"
+		(property "Rating" "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
 			(at 160.02 105.41 0)
 			(hide yes)
 			(effects
@@ -679,15 +679,6 @@
 				)
 			)
 		)
-		(instances
-			(project "heater-wall-board"
-				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
-					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 137.16 130.81 0)
 			(hide yes)
@@ -705,7 +696,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "heater-wall-board"
+				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
+					(reference "H2")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 147.32 130.81 0)
@@ -758,15 +758,6 @@
 				)
 			)
 		)
-		(instances
-			(project "heater-wall-board"
-				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
-					(reference "H3")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 147.32 130.81 0)
 			(hide yes)
@@ -784,5 +775,14 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "heater-wall-board"
+				(path "/04043b83-db29-4616-af37-34bc2be53a4f/985f7f40-53a4-4976-b009-ad7089f78077"
+					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

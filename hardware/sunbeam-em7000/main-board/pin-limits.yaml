@@ -185,7 +185,7 @@ domains:
   - name: gauge_step2_out
     rail: /Gauge drive/GAUGE_STEP2_B
     highest_voltage_v: 5.25
-  # the coffee heater's wall-board opto-triac LED cathode at WB_LV10 pin 2, returned through R763 (180 ohm) to the AO3400A drain; the LED anode is on +5V_WB, which is +5V through JP761 (sheet 720 notes), so the cathode cannot rise above the +5V figure
+  # the coffee heater's wall-board opto-triac LED cathode at WB_LV10 pin 1, returned through R763 (180 ohm) to the AO3400A drain; the LED anode is on +5V_WB, which is +5V through JP761 (sheet 720 notes), so the cathode cannot rise above the +5V figure
   - name: heater_led_c_cathode
     rail: /HEAT_C_LED_K
     highest_voltage_v: 5.25

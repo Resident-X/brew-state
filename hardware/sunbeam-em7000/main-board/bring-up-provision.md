@@ -24,7 +24,7 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | Rail SPAREA_3V3 | SPAREA_3V3_SRC, SPAREA_3V3 | TP528 | R542 | 3.3 V feed of the spare analogue input header: +3V3 through the PTC F522 to the test point and link R542, then pin 2 or 1 of J523; the PTC and the link are the only parts on the source side |
 | Rail BREWA_3V3 | BREWA_3V3_SRC, BREWA_3V3 | TP530 | R543 | 3.3 V feed of the brew-path analogue header: +3V3 through the PTC F523 to the test point and link R543, then pin 2 or 1 of J524; the PTC and the link are the only parts on the source side |
 | Rail SPAN2_3V3 | SPAN2_3V3_SRC, SPAN2_3V3 | TP532 | R544 | 3.3 V feed of the second spare analogue header: +3V3 through the PTC F524 to the test point and link R544, then pin 2 or 1 of J525; the PTC and the link are the only parts on the source side |
-| Rail +5V_WB | +5V_WB_SRC, +5V_WB | TP761 | JP761 | LED supply of the heater wall board's two opto-triac LEDs, taken from +5V through the PTC F761 (0.20 A hold) to the source-side net +5V_WB_SRC and the link JP761; leaves the board on WB_LV10 pin 1 (power-leaving). Test point TP761 is on the load side: open JP761 and read the resistance from TP761 to GND before power; the source side +5V_WB_SRC is read at the F761 output pad |
+| Rail +5V_WB | +5V_WB_SRC, +5V_WB | TP761 | JP761 | LED supply of the heater wall board's two opto-triac LEDs, taken from +5V through the PTC F761 (0.20 A hold) to the source-side net +5V_WB_SRC and the link JP761; leaves the board on WB_LV10 pin 2 (power-leaving). Test point TP761 is on the load side: open JP761 and read the resistance from TP761 to GND before power; the source side +5V_WB_SRC is read at the F761 output pad |
 | Rail +5V_GAUGE | +5V_GAUGE_SRC, +5V_GAUGE | TP791 | JP791 | supply of the retained gauge assembly, from +5V through the PTC F791 (0.20 A hold) to the source-side net +5V_GAUGE_SRC and the link JP791, through SP2 contact 1 (power-leaving) and the 47 uF latch-up capacitor C792; close JP791 with the +5V rail off (the capacitor charges from the rail) |
 | Rail ANODE_RAIL | ANODE_SW, ANODE_RAIL | TP821 | JP821 | gated and modulated anode rail of the panel's eight indicators and the gauge assembly's low-water indicator (CON2 pin 7, SP2 contact 7, power-leaving); produced by Q822 from +5V, held off by R823 and R824, bled by R825; TP821 on the switch drain (source side of JP821) |
 | Rail PT1 excitation return (FORCE-) | PT1_FORCEN_SRC, PT1_FORCEN | TP690 | R690 | The MAX31865 symbol types FORCE- (pin 9) power_out, so by the method's rule the net is a rail. Produced by U620 pin 9 (the sink of the excitation current); the source side carries that pin, the link R690 (0 ohm) and the test point. Load side: the probe header and the 3-wire/4-wire jumper. Opening the link disconnects the probe's return from the converter. Power leaves the board only as the excitation current out of FORCE+. |
@@ -234,13 +234,13 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | J635.3 | WT2_SN_RAW | signal | A- signal lead of load cell 2 |
 | J635.4 | WT2_SP_RAW | signal | A+ signal lead of load cell 2 |
 | J635.5 | GND | ground | cable shield of load cell 2 |
-| J761.1 | +5V_WB | power_leaving | LED supply of the wall board's two opto-triac LEDs, through JP761 and the PTC F761 from +5V; nothing can power the board through it |
-| J761.2 | HEAT_C_LED_K | signal | coffee opto-triac LED return, sunk by Q761 through R763 |
+| J761.1 | HEAT_C_LED_K | signal | coffee opto-triac LED return, sunk by Q761 through R763 |
+| J761.2 | +5V_WB | power_leaving | LED supply of the wall board's two opto-triac LEDs, through JP761 and the PTC F761 from +5V; nothing can power the board through it |
 | J761.3 | HEAT_S_LED_K | signal | steam opto-triac LED return, sunk by Q771 through R773 |
-| J761.4 | GND | ground | return |
+| J761.4 |  | signal | spare, not connected: left empty so that no heater LED return has a ground wire beside it |
 | J761.5 | MAINS_PRES_C_J | signal | mains-presence confirm from the wall board, header side (net MAINS_PRES_C_J): through R764 (27 kohm) to PE15, which R765 (82 kohm) holds low with the wall board absent; the wall board must drive at least 3.2 V when on and at most 5.5 V |
 | J761.6 | MAINS_PRES_S_J | signal | mains-presence confirm from the wall board, header side (net MAINS_PRES_S_J): through R774 (27 kohm) to PB11, which R775 (82 kohm) holds low with the wall board absent; the wall board must drive at least 3.2 V when on and at most 5.5 V |
-| J761.7 |  | signal | spare, not connected |
+| J761.7 | GND | ground | return |
 | J761.8 |  | signal | spare, not connected |
 | J761.9 |  | signal | spare, not connected |
 | J761.10 |  | signal | spare, not connected |
