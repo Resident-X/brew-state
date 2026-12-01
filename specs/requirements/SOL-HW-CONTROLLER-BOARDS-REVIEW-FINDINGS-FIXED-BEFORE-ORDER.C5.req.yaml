@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C5
+type: criterion
+title: The wall-board case holds the triac leads and the spreader plate clears their heat
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Findings M82 and M62 are corrected in the heater wall board's case: the tray is deep enough that untrimmed T911 and T921 leads clear its floor with the margin the case record states, so the owner trims nothing; and the spreader plate under the triac tabs is the divided record's 80 x 30 mm, or a thermal pad or paste joins it to the wall, so the junction temperature stands under the triac's limit at the record's stated ambient and heat-transfer figure, with the arithmetic shown. The case record and its parameters carry the new figures. Out of scope: the board's copper, and the measured plate-to-wall path at bring-up.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
+    type: criterion-of

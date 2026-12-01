@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C2
+type: criterion
+title: The footprint, drill and connection findings are fixed in the design
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Findings M92, M14, M83 and M89 are corrected: the live link JP101 on the main board is a retained connection, a push-on jumper or header, if its current rating and space allow, and otherwise the reason is recorded and the owner decides; the heater wall board's varistor holes RV911 and RV921 are drilled for the top of the lead tolerance with the pad ring and mains clearance kept; the wall board's J931 is a keyed, shrouded header that cannot be mated reversed, in the same positions; and the wall board's triac holes T911 and T921 are drilled for the lead diagonal at the top of its tolerance with the pad gap kept. The wall board's pre-order check passes on the changed footprints. Out of scope: part value and rating changes.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C1
+type: criterion
+title: The part, value and rating findings are fixed in the design
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Findings M103, M29, M6, M7, M66, M8, M5 and D78 are corrected in the main board's schematic and parts specification: the fuse holders F701, F711 and F731 are rated above the top of the supply span; the isolating supply module U301 is rated for the condensation the enclosure reaches, or a documented equivalent stands in its place; the HSE load capacitors C414 and C415 give the 20 pF crystal its load capacitance; the LSE load is made right for its crystal, or Y402, C416 and C417 are left unfitted; the opto-triacs U701 and U711 block 800 V with the same pinout; U520 is a part whose datasheet is unambiguous on its pins; the BOOT0 jumper JP401 is not fitted by the assembler; and the contact pull-ups R861, R862 and R863 give a wetting current suited to the knob switches and the reed. Each corrected part carries its catalogue number and a stated reason in the parts specification. Out of scope: footprint, drill and layout changes, which the other criteria of this solution cover.
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
+    type: criterion-of
