@@ -975,14 +975,6 @@ accepted_workmanship:
     bounded_by: "1 line at U631, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U791: 2 line(s) on the board of 574467e2
-  - rule: decoupling_via
-    scope: "U791"
-    count: 2
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U791 that it serves (C791; nets +5V 2). U791 is the gauge drive: a slow part switching a few times a second, tens of milliamps. Measured on the board: 2 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "2 lines at U791, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # lib_footprint_mismatch at Y402: 1 line(s) on the board of 574467e2
   - rule: lib_footprint_mismatch
     scope: "Y402"
@@ -1509,5 +1501,13 @@ accepted_workmanship:
     count: 1
     reason: "The fixed pad geometry of D401 fans the USB pair out of its two signal pads at about 15 degrees off the board's axes: the track from the pad to the first axis-parallel run is one short fan segment, and USB_DP fans the same way as its mirror, so both tracks of the pair stay parallel and equal in pitch. The pair is full speed at 12 Mbit/s over a few centimetres, where a short fan at a pad changes nothing the receiver sees."
     bounded_by: "1 line of workmanship_direction at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # courtyards_overlap at J791: 1 line on the board of the 2026-12-03 physical-fit polish (.stage0/layout-tools/polish_fit.py)
+  - rule: courtyards_overlap
+    scope: "J791"
+    count: 1
+    reason: "The courtyards of the gauge header J791 (JST PH, 9 way) and the wall-board header J761 (JST XH, 10 way), both at the east edge, overlap by 0.17 mm along the edge: each courtyard is its body plus 0.5 mm, and the two housings themselves stand 0.72 mm apart (fabrication outlines), with the mating plugs no longer than their headers along the row (PHR and XHP housings, the same row length as the B9B-PH-K and B10B-XH-A bodies), so both plugs seat and both headers solder and rework by hand. J761 cannot go south (CLOCK-4 holds it 10.06 mm from the Y401 courtyard and the LV-entry distance holds it from moving away), nor east (the board edge); J791 going 0.2 mm north would jog every one of its nine fan-out runs to the gauge drive."
+    bounded_by: "1 line of courtyards_overlap between J791 and J761; the parts and copper are unchanged, and clearance, hole spacing and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
