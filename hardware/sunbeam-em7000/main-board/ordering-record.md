@@ -41,13 +41,13 @@ The limit this board's records state for each figure a part's maker does not pub
 
 ## Via finish (SOL-HW-CONTROLLER-BOARDS-ORDERED.C4)
 
-The board has 6 copper layers. The via sizes it uses, counted on 2026-11-22 from the `(via ...)` items of the committed `main-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`), the copper layers counted from the file's `layers` list (each count is also asserted by `hardware/tools/tests/test_ordering_records.py`):
+The board has 6 copper layers. The via sizes it uses, counted on 2026-12-03 from the `(via ...)` items of the committed `main-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`), the copper layers counted from the file's `layers` list (each count is also asserted by `hardware/tools/tests/test_ordering_records.py`):
 
 | Via diameter / hole (mm) | Count |
 |---|---|
-| 0.60 / 0.30 | 466 |
-| 0.70 / 0.30 | 6 |
-| 0.75 / 0.30 | 69 |
+| 0.60 / 0.30 | 513 |
+| 0.70 / 0.30 | 3 |
+| 0.75 / 0.30 | 63 |
 
 The manufacturer's record (`docs/board-manufacturer-jlcpcb.md`, *Via filling by default at 6 layers and over*, read 2026-11-05) states that vias are filled and plated over by default at six layers and over, compatible with via diameters of 0.15 to 0.55 mm, and says nothing of how a via over 0.55 mm is finished at six layers. All three sizes this board uses (0.60, 0.70 and 0.75 mm) are above 0.55 mm, so **no finish is stated by the published page for any of them**: each needs the manufacturer's written answer before payment.
 

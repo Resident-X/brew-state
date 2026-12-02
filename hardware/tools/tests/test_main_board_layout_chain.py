@@ -140,7 +140,7 @@ class TheChainRebuildsTheCommittedBoard(unittest.TestCase):
         self.assertGreater(kinds["via"], 50, kinds)
         zones = {item[1][0] for item in taken if item[0] == "zone"}
         self.assertIn("NEUTRAL pour In2 north", zones)
-        self.assertTrue({"ENTRY LINE F 9", "north PUMP_S_MT2 B"} <= zones, zones)
+        self.assertTrue({"ENTRY LINE F 11", "north PUMP_S_MT2 B"} <= zones, zones)
         self.assertTrue(all(name.startswith(("ENTRY ", "north ", "NEUTRAL pour")) for name in zones), zones)
         left = {item[1][0] for item in placed if item[0] == "zone"}
         self.assertFalse({name for name in left if name.startswith(("ENTRY ", "north ", "NEUTRAL pour"))}, left)
@@ -307,7 +307,7 @@ class TheScriptsOnSyntheticBoards(Work):
             track(lv_net, (ax, ay), (bx, by), layer, round(lv_width + 0.05, 2), 2),               # the same line, another width: a hand track
             track(lv_net, (ax, ay), (bx + 0.5, by), layer, lv_width, 3),                # the same net and width, another line
             track(entry_net, (ex0, ey0), (ex1, ey1), "F.Cu", 0.5, 4),                  # the entry block's own copper
-            track("/OTHER", (ex0, ey0 + 2), (ex1, ey1 + 2), "F.Cu", 0.5, 5),            # another net on a line 2 mm away
+            track("/OTHER", (ex0 + 2, ey0 + 2), (ex1 + 2, ey1 + 2), "F.Cu", 0.5, 5),    # another net on a line 2 mm away, whichever way the row runs
             track(supply_net, (sx0, sy0), (sx1, sy1), {"F": "F.Cu", "B": "B.Cu", "In2": "In2.Cu"}[supply_layer], 0.25, 6),
             owned_north,
             track("/HAND", (30, 30), (31, 30), "F.Cu", 0.25, 7),

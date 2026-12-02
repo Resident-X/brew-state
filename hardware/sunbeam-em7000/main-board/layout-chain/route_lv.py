@@ -19,44 +19,10 @@ mm = lambda v: int(round(v * 1e6))
 TRACKS = []
 VIAS = []
 
-# ---- PUMP_S_LED_A: U711.1 east to a 45 degree jog and north to R713.2
-TRACKS += [(PUMP + 'PUMP_S_LED_A', 'F', W_SIG, [(64.26, 19.892), (65.6, 19.892), (67.13, 18.362), (67.13, 15.257)])]
-
 # ---- +5V: D206.3 leaves its pad along the axis to a via, B.Cu to the end of the B.Cu track at the (68.8, 102.7) via
 VIAS += [('+5V', 67.6, 107.569)]
 TRACKS += [('+5V', 'F', W_5V, [(66.4, 107.569), (67.6, 107.569)]),
            ('+5V', 'B', W_5V, [(67.6, 107.569), (68.4, 106.769), (68.4, 103.1), (68.8, 102.7)])]
-
-# ---- PUMP_C_LED_K: U701.2 to Q701.3 (enters its vertical pad from the north)
-TRACKS += [(PUMP + 'PUMP_C_LED_K', 'F', W_SIG, [(64.26, 31.446), (66.4, 31.446), (67.0, 32.046), (67.0, 34.562)])]
-
-# ---- PUMP_C_GATE_G: Q701.1 to R702.1 by a B.Cu hop under the PUMP_C_LED_A lane, then R702.1 to R701.2
-VIAS += [(PUMP + 'PUMP_C_GATE_G', 66.05, 37.7), (PUMP + 'PUMP_C_GATE_G', 70.6, 36.7)]
-TRACKS += [(PUMP + 'PUMP_C_GATE_G', 'F', W_SIG, [(66.05, 36.438), (66.05, 37.7)]),
-           (PUMP + 'PUMP_C_GATE_G', 'B', W_SIG, [(66.05, 37.7), (66.45, 37.3), (70.0, 37.3), (70.6, 36.7)]),
-           (PUMP + 'PUMP_C_GATE_G', 'F', W_SIG, [(69.5, 36.7), (75.4, 36.7), (76.49, 37.79), (81.602, 37.79)])]
-
-# ---- PUMP_C_LED_A: U701.1 east, a B.Cu hop under the U701 pad column's east lane, then round Q701.3 / Q701.2 on their east side, south to R703.2
-VIAS += [(PUMP + 'PUMP_C_LED_A', 66.1, 33.986), (PUMP + 'PUMP_C_LED_A', 68.6, 33.986)]
-TRACKS += [(PUMP + 'PUMP_C_LED_A', 'F', W_SIG, [(64.26, 33.986), (66.1, 33.986)]),
-           (PUMP + 'PUMP_C_LED_A', 'B', W_SIG, [(66.1, 33.986), (68.6, 33.986)]),
-           (PUMP + 'PUMP_C_LED_A', 'F', W_SIG, [(68.6, 33.986), (68.6, 38.0), (67.6, 39.0), (67.6, 44.1),
-                                                (67.1, 44.6), (65.2, 44.6), (64.337, 45.463), (64.337, 46.1)])]
-
-# ---- PUMP_S_LED_K: U711.2 down the east side of the U711/U701 pad column, hop to B.Cu, back to F beside Q711 and into Q711.3 from the west
-VIAS += [(PUMP + 'PUMP_S_LED_K', 65.9, 17.352), (PUMP + 'PUMP_S_LED_K', 62.3, 38.2)]
-TRACKS += [(PUMP + 'PUMP_S_LED_K', 'F', W_SIG, [(64.26, 17.352), (65.9, 17.352)]),
-           (PUMP + 'PUMP_S_LED_K', 'B', W_SIG, [(65.9, 17.352), (65.4, 17.852), (65.4, 35.1), (62.3, 38.2)]),
-           (PUMP + 'PUMP_S_LED_K', 'F', W_SIG, [(62.3, 38.2), (62.3, 42.4), (62.9, 43.0), (65.338, 43.0)])]
-
-# ---- VALVE_3W_G: Q741.1 (leaves its vertical pad along the axis) over a B.Cu lane to R742.1; R742.1 over In3 to R741.2
-VIAS += [(VALVE + 'VALVE_3W_G', 64.302, 24.1), (VALVE + 'VALVE_3W_G', 61.45, 35.6), (VALVE + 'VALVE_3W_G', 65.0, 36.675), (VALVE + 'VALVE_3W_G', 69.8, 39.599)]
-TRACKS += [(VALVE + 'VALVE_3W_G', 'F', W_SIG, [(67.052, 22.456), (67.052, 23.6), (66.552, 24.1), (64.302, 24.1)]),
-           (VALVE + 'VALVE_3W_G', 'B', W_SIG, [(64.302, 24.1), (64.302, 34.4), (63.102, 35.6), (61.45, 35.6)]),
-           (VALVE + 'VALVE_3W_G', 'F', W_SIG, [(61.45, 35.6), (62.525, 36.675)]),
-           (VALVE + 'VALVE_3W_G', 'F', W_SIG, [(62.525, 36.675), (65.0, 36.675)]),
-           (VALVE + 'VALVE_3W_G', 'In3', W_SIG, [(65.0, 36.675), (66.876, 36.675), (69.8, 39.599)]),
-           (VALVE + 'VALVE_3W_G', 'F', W_SIG, [(69.8, 39.599), (77.715, 39.599)])]
 
 # ---- ZC_IN: U602.4 east to C630.1 (via the TP630 B.Cu test point on a short stub)
 VIAS += [('/ZC_IN', 63.15, 24.368)]
@@ -75,11 +41,6 @@ TRACKS += [(INTL + 'POL_COIL_LO', 'B', W_SIG, [(31.56, 124.78), (32.537, 124.78)
            ('+5V', 'B', W_5V, [(24.0, 124.78), (25.62, 126.4), (49.318, 126.4), (61.018, 114.7), (61.018, 113.2)]),
            ('+5V', 'F', W_5V, [(61.018, 113.2), (61.018, 112.094)]),
            ('+5V', 'In3', W_5V, [(61.018, 113.2), (63.818, 110.4), (70.439, 110.4)])]
-
-
-# ---- GND: the F.Cu pour fragment that the lanes above close off (it holds R712.2, Q701.2, R742.2 and Q711.2) is tied to the GND planes by a via beside Q711.2
-VIAS += [('GND', 62.0, 43.95)]
-TRACKS += [('GND', 'F', W_5V, [(63.462, 43.95), (62.0, 43.95)])]
 
 
 def _kiid(*key):

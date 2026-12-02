@@ -29,20 +29,30 @@ LAYERS = {"F": F, "B": B, "In2": IN2}
 # (reference, x, y, rotation in degrees): whole footprint, texts with it, same side. Position is the footprint origin
 # (JP303 and RT301: pad 1; the 2512 resistors and the test point: the centre).
 MOVES = [
-    ("F301", 7.85, 56.5, 180.0),       # LINE (pad 1, east) to LINE_BR (pad 2, west): the branch fuse of the RT301 / JP303 branch
+    ("F301", 8.25, 56.5, 180.0),       # LINE (pad 1, east) to LINE_BR (pad 2, west; its copper 3.0 from x = 0, the M80 fallback): the branch fuse of the RT301 / JP303 branch
     ("JP303", 17.25, 50.00, 0.0),      # pad 1 at (17.25, 50.0): 1.68 below the earlier site, so the COFVALVE lane passes above it
     ("RT301", 26.55, 61.63, 90.0),     # stands north-south: pad 2 (LINE_MOD) at (26.55, 54.13), pad 1 (LINE) at (26.55, 61.63); 1.68 down with JP303
     ("R631", 19.338, 56.18, 0.0),      # window west of RT301: pad 1 (ZC_N1) at 16.376, pad 2 (ZC_LED_A) at (22.3, 56.18); 1.68 down with JP303
     ("R630", 25.27, 66.80, 180.0),     # column x 25.27: pad 1 (LINE) right (28.232), pad 2 (ZC_N1) left (22.308); 1.68 down, 0.2 west
     ("R601", 25.27, 72.76, 180.0),     # pad 1 (LINE) right under R630.1, pad 2 (VMEAS_N1) left; 1.68 down, 0.2 west (keeps 2.6 to the U301.2 ring)
-    ("R602", 25.27, 78.20, 0.0),       # pad 1 (VMEAS_N1) left, pad 2 (VMEAS_N2) right
-    ("R603", 33.23, 78.20, 0.0),       # east of R602: pad 1 (VMEAS_N2) at 30.268, pad 2 (VMEAS_DIV) at 36.192
+    ("R602", 25.27, 78.80, 0.0),       # pad 1 (VMEAS_N1) left, pad 2 (VMEAS_N2) right; 2.69 below R601.1 (LINE)
+    ("R603", 33.23, 78.80, 0.0),       # east of R602: pad 1 (VMEAS_N2) at 30.268, pad 2 (VMEAS_DIV) at 36.192
     ("TP603", 38.70, 80.00, 180.0),    # VMEAS_DIV test point (back side)
-    ("C602", 55.30, 85.80, 90.0),      # measure cluster: 0.3 south, opens the AMC_HGND way out of C608.2
+    # measure cluster after the M49 filter swap: one resistor row per U601 input, top to bottom pin 7 AIN1N (R606, from HGND), pin 8 AIN1P
+    # (R605, from VMEAS_DIV), pin 9 AIN0P (R607, from SHUNT_SENSE_IN), pin 10 AIN0N (R608, from SHUNT_SENSE_NEUTRAL); row B on pin 8's line;
+    # each pair's C0G straddles its two lanes (C601 pins 7/8, C602 pins 9/10, staggered so the courtyards clear and C602 keeps 0.35 to the slot)
+    # the resistor column, C601 and C602 stand 0.09, 0.07 and 0.03 east of their first sites so that the Kelvin pair's column and the
+    # SHUNT_SENSE_IN / VMEAS_DIV vias fit between the column and the 2.6 round F101.2 (LINE); C602 keeps 0.54 to U601's pads
+    ("R606", 50.91, 84.91, 180.0),
+    ("R605", 50.91, 86.38, 0.0),
+    ("R607", 50.91, 87.85, 0.0),
+    ("R608", 50.91, 89.32, 0.0),
+    ("C601", 53.37, 85.60, 90.0),      # pad 2 (AIN1N) on lane A, pad 1 (AIN1P) on lane B
+    ("C602", 55.33, 88.50, 270.0),     # pad 1 (AIN0P) on lane C, pad 2 (AIN0N) on lane D
     ("TP606", 41.90, 80.40, 180.0),    # AMC_DCDC_HGND test point (back side): west end of its lane along y 80.4
     ("F602", 52.12, 79.3875, 270.0),    # bead HGND / DCDC_HGND on the FRONT in the pocket between C606 and C603 (pad 1 north at y 78.6 on the DCDC_HGND via row, pad 2 south)
     ("C606", 50.295, 80.33, 180.0),    # 0402 (see FOOTPRINT_SWAPS): pad 1 at (50.775, 80.33), 0.3 south, so the HLDO_IN via fits between C605.1 and C606.1; the courtyard leaves the pocket
-    ("TP604", 46.00, 92.90, 180.0),    # AMC_AIN1P test point (back side): south-west site, reached by one B lane from the in-line via on the AIN1P lane
+    ("TP604", 46.00, 92.90, 180.0),    # AMC_AIN0P test point (back side): south-west site, reached by one B lane from the in-line via on the AIN1P lane
 ]
 
 # value text of a moved part that would otherwise lie on a pad
@@ -50,7 +60,7 @@ TEXT_AT = {"JP303": (17.25, 52.68)}
 
 # silk: texts moved off pads (free board text by its content, footprint reference by part)
 FREE_TEXT_AT = {"LINK_MOD": (16.70, 53.48)}
-REF_TEXT_AT = {"F731": (27.80, 44.00), "F602": (52.90, 74.50)}
+REF_TEXT_AT = {"F731": (26.20, 44.00), "F602": (52.90, 74.50)}
 REF_TEXT_ANGLE = {"F602": 0.0}
 
 N = {
@@ -73,6 +83,8 @@ N = {
 }
 
 VIA_SIZE, VIA_DRILL = 0.75, 0.30
+# the two vias beside R605.1 / R607.1 are 0.6 / 0.3 so they fit between the Kelvin column and the resistor column
+SMALL_VIAS = {('SSI', 49.37, 87.85), ('DIV', 49.37, 86.38)}
 
 # ZC_LED_A south part (R631.2 to the hand-over point (25.0, 44.0) on In2). Drawn only when ZC_SOUTH_IN2 is True: the lane has to go
 # down the 1.7 mm neck between the JP303 antipads, the only link between the north and south pieces of the In2 NEUTRAL pour, and the
@@ -90,9 +102,9 @@ TRACKS = [
     # ZC_N1: R631.1 down its axis, 45 degrees, down R630.2's axis
     ("ZC_N1", "F", 0.3, [(16.376, 56.18), (16.376, 57.18), (22.308, 63.112), (22.308, 66.80)]),
     # VMEAS chain
-    ("N1", "F", 0.3, [(22.308, 72.76), (22.308, 78.20)]),
-    ("N2", "F", 0.3, [(28.233, 78.20), (30.268, 78.20)]),
-    ("DIV", "F", 0.3, [(36.192, 78.20), (38.7, 78.20)]),
+    ("N1", "F", 0.3, [(22.308, 72.76), (22.308, 78.80)]),
+    ("N2", "F", 0.3, [(28.233, 78.80), (30.268, 78.80)]),
+    ("DIV", "F", 0.3, [(36.192, 78.80), (38.1, 78.80), (38.7, 78.20)]),
     ("DIV", "F", 0.3, [(38.7, 78.20), (41.1, 80.6), (44.175, 80.6)]),
 ]
 
@@ -109,20 +121,24 @@ ZC_SOUTH_VIAS = [("ZC_LED_A", 22.3, 53.55)]
 
 # measure cluster (hand drawn lanes)
 CLUSTER_TRACKS = [
-    ('AIN0N', 'F', 0.25, [(51.645, 88.85), (57.0, 88.85)]),
-    ('AIN0P', 'F', 0.25, [(51.645, 87.3), (53.3, 87.3)]),
-    ('AIN0P', 'F', 0.25, [(53.3, 87.3), (53.8, 87.8), (57.0, 87.8)]),
-    ('AIN1N', 'F', 0.25, [(51.645, 84.45), (55.3, 84.45)]),
-    ('AIN1N', 'F', 0.25, [(55.3, 84.95), (57.0, 84.95)]),
-    ('AIN1P', 'F', 0.25, [(51.645, 85.675), (54.2, 85.675), (55.15, 86.625)]),
-    ('AIN1P', 'F', 0.25, [(55.5, 86.4), (57.0, 86.4)]),
-    # AMC_AIN1P test point: in-line via on the lane, B lane west under the pad column, south down x 50.2, one 45-degree run to TP604
-    ('AIN1P', 'B', 0.25, [(52.45, 85.675), (50.7, 85.675), (50.2, 86.175), (50.2, 88.7), (46.0, 92.9)]),
+    # the four inputs, one straight lane each from its resistor to its pin, a 45-degree entry where the row is off the pin line
+    ('AIN1N', 'F', 0.25, [(51.735, 84.91), (54.8, 84.91), (55.0, 85.11), (57.0, 85.11)]),
+    ('AIN1P', 'F', 0.25, [(51.735, 86.38), (57.0, 86.38)]),
+    ('AIN0P', 'F', 0.25, [(51.735, 87.85), (55.8, 87.85), (56.01, 87.64), (57.0, 87.64)]),
+    ('AIN0N', 'F', 0.25, [(51.735, 89.32), (55.7, 89.32), (56.1, 88.92), (57.0, 88.92)]),
+    # AMC_AIN0P test point: in-line via on the AIN0P lane, B lane west under the resistor column, south down x 50.2, one 45-degree run to TP604
+    ('AIN0P', 'B', 0.25, [(52.6, 87.85), (50.7, 87.85), (50.2, 88.35), (50.2, 88.7), (46.0, 92.9)]),
     ('HGND', 'F', 0.25, [(55.5, 82.565), (57.0, 82.565)]),
-    ('HGND', 'F', 0.25, [(55.5, 82.875), (54.575, 83.8), (52.8, 83.8), (51.55, 82.55)]),
+    # C608.2 to C607.2 over In2 (an F link between C607.1 and C601.2 has 0.225 to AIN1N where 0.4 is signed): a via under each pad,
+    # In2 along y 83.65
+    ('HGND', 'F', 0.25, [(55.5, 82.875), (55.5, 83.65)]),
+    ('HGND', 'F', 0.25, [(50.9, 82.9), (50.9, 83.65)]),
+    ('HGND', 'In2', 0.25, [(50.9, 83.65), (55.5, 83.65)]),
     # HGND at C605.2 / C606.2 / C607.2: column down C605.2's axis, 45 degrees into C606.2, down its axis, 45 degrees into C607.2; the via (48.3, 79.375) joins the column
     ('HGND', 'F', 0.25, [(49.025, 78.6), (49.025, 79.54), (49.815, 80.33)]),
     ('HGND', 'F', 0.25, [(49.815, 80.33), (49.815, 81.2), (50.515, 81.9)]),
+    # R606.2 (row A) straight down the same column
+    ('HGND', 'F', 0.25, [(49.815, 81.2), (49.815, 84.91)]),
     ('HLDO_OUT', 'F', 0.25, [(53.9, 81.6), (55.5, 81.6)]),
     ('HLDO_OUT', 'F', 0.25, [(55.5, 81.3), (57.0, 81.3)]),
     ('DCDC_HGND', 'F', 0.25, [(53.85, 78.475), (55.5, 78.475)]),
@@ -139,16 +155,16 @@ CLUSTER_TRACKS = [
     # HGND tie R604.2 / NT601 lane to the island: In2 east along y 79.375 from the existing via, via V_C, F stub into the C605/C606 lane
     ('HGND', 'In2', 0.25, [(45.825, 79.375), (48.3, 79.375)]),
     ('HGND', 'F', 0.25, [(48.3, 79.375), (49.025, 79.375)]),
-    # Kelvin pair: SSN north lane ends in a via on its own lane, F lane down and into R608.1; SSI diagonal on In2 to a via in the row
+    # Kelvin pair: SSN ends in a via on its own lane and runs down F on x 48.53 into R608.1 (row D); SSI stays north of F101.2 until it
+    # is east of it, then runs down In2 under SSN to a via beside R607.1 (row C).  The column x 48.53 is 2.6 clear of F101.2 (LINE) on
+    # both layers; the pair crosses once, at SSN's via (the pins want SSI above SSN, the lanes arrive the other way)
     ('SSN', 'In2', 0.25, [(15.0, 80.7), (47.2, 80.7), (47.9, 81.4)]),
-    ('SSN', 'F', 0.25, [(47.9, 81.4), (47.9, 83.3), (48.9, 84.3), (49.995, 84.3)]),
-    ('SSI', 'In2', 0.25, [(15.0, 81.4), (45.5, 81.4), (48.8, 84.7), (48.8, 85.8)]),
-    ('SSI', 'F', 0.25, [(48.8, 85.8), (49.995, 85.8)]),
-    ('DIV', 'In2', 0.3, [(38.7, 78.2), (48.7, 78.2), (49.8, 79.3), (49.8, 86.3), (48.8, 87.3)]),
+    ('SSN', 'F', 0.25, [(47.9, 81.4), (48.53, 82.03), (48.53, 88.82), (49.03, 89.32), (50.085, 89.32)]),
+    ('SSI', 'In2', 0.25, [(15.0, 81.4), (45.5, 81.4), (47.0, 82.9), (48.0, 82.9), (48.53, 83.43), (48.53, 87.25), (49.13, 87.85), (49.37, 87.85)]),
+    ('SSI', 'F', 0.25, [(49.37, 87.85), (50.085, 87.85)]),
+    ('DIV', 'In2', 0.3, [(38.7, 78.2), (48.7, 78.2), (49.37, 78.87), (49.37, 86.38)]),
     ('DIV', 'B', 0.3, [(38.7, 78.2), (38.7, 80.0)]),
-    ('DIV', 'F', 0.3, [(48.8, 87.3), (49.995, 87.3)]),
-    ('HGND', 'F', 0.25, [(48.8, 88.8), (49.995, 88.8)]),
-    ('HGND', 'In2', 0.25, [(48.8, 88.8), (51.55, 86.05), (51.55, 81.67), (52.12, 81.1)]),
+    ('DIV', 'F', 0.3, [(49.37, 86.38), (50.085, 86.38)]),
     ('HLDO_OUT', 'F', 0.25, [(53.9, 80.9), (53.9, 81.4)]),
     ('HLDO_OUT', 'B', 0.25, [(53.9, 80.9), (53.9, 88.6), (52.9, 89.6), (51.9, 89.6), (48.7, 92.8)]),
     # HGND link NT601.2 -> R604.2 on In2 (third lane of the corridor, y 80.0)
@@ -158,7 +174,7 @@ CLUSTER_TRACKS = [
 ]
 
 CLUSTER_VIAS = [
-    ('DCDC_HGND', 53.0, 78.6), ('HGND', 48.3, 79.375), ('SSN', 47.9, 81.4), ('SSI', 48.8, 85.8),  ('DIV', 38.7, 78.2), ('DIV', 48.8, 87.3), ('HLDO_OUT', 53.9, 80.9), ('HGND', 48.8, 88.8), ('AIN1P', 52.45, 85.675), ('HGND', 52.12, 81.1), ('HLDO_IN', 56.405, 80.025), ('HLDO_IN', 50.775, 79.55), ('HGND', 14.2, 79.4), ('HGND', 45.825, 79.375),
+    ('DCDC_HGND', 53.0, 78.6), ('HGND', 48.3, 79.375), ('SSN', 47.9, 81.4), ('SSI', 49.37, 87.85),  ('DIV', 38.7, 78.2), ('DIV', 49.37, 86.38), ('HLDO_OUT', 53.9, 80.9), ('AIN0P', 52.6, 87.85), ('HGND', 50.9, 83.65), ('HGND', 55.5, 83.65), ('HLDO_IN', 56.405, 80.025), ('HLDO_IN', 50.775, 79.55), ('HGND', 14.2, 79.4), ('HGND', 45.825, 79.375),
 ]
 
 # stale copper this block replaces: the baseline VMEAS_N2 link between the old R602 / R603 positions
@@ -296,7 +312,7 @@ def add_via(board, key, x, y):
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
     v.SetViaType(pcbnew.VIATYPE_THROUGH)
-    v.SetWidth(mm(VIA_SIZE))
+    v.SetWidth(mm(0.6 if (key, x, y) in SMALL_VIAS else VIA_SIZE))
     v.SetDrill(mm(VIA_DRILL))
     v.SetLayerPair(F, B)
     v.SetNet(board.FindNet(N[key]))
