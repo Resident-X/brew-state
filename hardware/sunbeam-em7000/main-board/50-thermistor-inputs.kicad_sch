@@ -2437,7 +2437,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 78.74 99.06 0)
 			(hide yes)
 			(effects
@@ -2464,7 +2464,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25804"
+		(property "LCSC" "C25744"
 			(at 78.74 99.06 0)
 			(hide yes)
 			(effects
@@ -2473,7 +2473,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1002T5E"
+		(property "MPN" "0402WGF1002TCE"
 			(at 78.74 99.06 0)
 			(hide yes)
 			(effects
@@ -2500,7 +2500,7 @@
 			)
 		)
 	
-		(property "Rating" "1% 100ppm/K 0603 100mW"
+		(property "Rating" "1% 100ppm/K 0402 62.5mW 50V"
 			(at 78.74 99.06 0)
 			(hide yes)
 			(effects
@@ -3097,7 +3097,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 78.74 149.86 0)
 			(hide yes)
 			(effects
@@ -3124,7 +3124,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25804"
+		(property "LCSC" "C25744"
 			(at 78.74 149.86 0)
 			(hide yes)
 			(effects
@@ -3133,7 +3133,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1002T5E"
+		(property "MPN" "0402WGF1002TCE"
 			(at 78.74 149.86 0)
 			(hide yes)
 			(effects
@@ -3160,7 +3160,7 @@
 			)
 		)
 	
-		(property "Rating" "1% 100ppm/K 0603 100mW"
+		(property "Rating" "1% 100ppm/K 0402 62.5mW 50V"
 			(at 78.74 149.86 0)
 			(hide yes)
 			(effects
@@ -3289,7 +3289,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 101.6 162.56 0)
 			(hide yes)
 			(effects
@@ -3316,7 +3316,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21190"
+		(property "LCSC" "C11702"
 			(at 101.6 162.56 0)
 			(hide yes)
 			(effects
@@ -3325,7 +3325,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1001T5E"
+		(property "MPN" "0402WGF1001TCE"
 			(at 101.6 162.56 0)
 			(hide yes)
 			(effects
@@ -3352,7 +3352,7 @@
 			)
 		)
 	
-		(property "Rating" "1% 100ppm/K 0603 100mW"
+		(property "Rating" "1% 100ppm/K 0402 62.5mW 50V"
 			(at 101.6 162.56 0)
 			(hide yes)
 			(effects

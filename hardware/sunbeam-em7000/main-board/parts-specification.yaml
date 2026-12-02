@@ -1560,12 +1560,12 @@ positions:
     lcsc: C158012
     class: none
     fitted_by: assembler
-  # R503: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic
+  # R503: maker UNI-ROYAL; MPN 0402WGF1002TCE; catalogue class basic
   - reference: R503
     value: 10k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C25804
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25744
     class: none
     fitted_by: assembler
   # D503: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
@@ -1616,12 +1616,12 @@ positions:
     lcsc: C158012
     class: none
     fitted_by: assembler
-  # R505: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic
+  # R505: maker UNI-ROYAL; MPN 0402WGF1002TCE; catalogue class basic
   - reference: R505
     value: 10k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C25804
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25744
     class: none
     fitted_by: assembler
   # D505: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
@@ -1632,12 +1632,12 @@ positions:
     lcsc: C45961
     class: semiconductor
     fitted_by: assembler
-  # R506: maker UNI-ROYAL; MPN 0603WAF1001T5E; catalogue class basic
+  # R506: maker UNI-ROYAL; MPN 0402WGF1001TCE; catalogue class basic
   - reference: R506
     value: 1k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C21190
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C11702
     class: none
     fitted_by: assembler
   # C503: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic
@@ -2269,20 +2269,20 @@ positions:
     lcsc: C45961
     class: semiconductor
     fitted_by: assembler
-  # R570: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic
+  # R570: maker UNI-ROYAL; MPN 0402WGF1002TCE; catalogue class basic
   - reference: R570
     value: 10k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C25804
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25744
     class: none
     fitted_by: assembler
-  # R571: maker UNI-ROYAL; MPN 0603WAF2002T5E; catalogue class basic
+  # R571: maker UNI-ROYAL; MPN 0402WGF2002TCE; catalogue class basic
   - reference: R571
     value: 20k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C4184
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25765
     class: none
     fitted_by: assembler
   # R572: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic; NOT fitted (do not populate)
@@ -2293,12 +2293,12 @@ positions:
     lcsc: C25804
     class: none
     fitted: "no"
-  # R573: maker UNI-ROYAL; MPN 0603WAF1001T5E; catalogue class basic
+  # R573: maker UNI-ROYAL; MPN 0402WGF1001TCE; catalogue class basic
   - reference: R573
     value: 1k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C21190
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C11702
     class: none
     fitted_by: assembler
   # C570: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic
@@ -2333,20 +2333,20 @@ positions:
     lcsc: C45961
     class: semiconductor
     fitted_by: assembler
-  # R574: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic
+  # R574: maker UNI-ROYAL; MPN 0402WGF1002TCE; catalogue class basic
   - reference: R574
     value: 10k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C25804
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25744
     class: none
     fitted_by: assembler
-  # R575: maker UNI-ROYAL; MPN 0603WAF2002T5E; catalogue class basic
+  # R575: maker UNI-ROYAL; MPN 0402WGF2002TCE; catalogue class basic
   - reference: R575
     value: 20k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C4184
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C25765
     class: none
     fitted_by: assembler
   # R576: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic; NOT fitted (do not populate)
@@ -2357,12 +2357,12 @@ positions:
     lcsc: C25804
     class: none
     fitted: "no"
-  # R577: maker UNI-ROYAL; MPN 0603WAF1001T5E; catalogue class basic
+  # R577: maker UNI-ROYAL; MPN 0402WGF1001TCE; catalogue class basic
   - reference: R577
     value: 1k
-    package: R_0603_1608Metric
-    rating: 1% 100ppm/K 0603 100mW
-    lcsc: C21190
+    package: R_0402_1005Metric
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    lcsc: C11702
     class: none
     fitted_by: assembler
   # C571: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic

@@ -19,6 +19,9 @@ os.makedirs(SHEETS, exist_ok=True)
 # ---------------------------------------------------------------- the catalogue parts
 R0603 = "Resistor_SMD:R_0603_1608Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
+R0402 = "Resistor_SMD:R_0402_1005Metric"
+# the positions fitted as 0402 resistors (the others of the same value stay 0603)
+R0402_REFS = {"R503", "R505", "R570", "R574", "R571", "R575", "R506", "R573", "R577"}
 PART = {
     "R10K": dict(lib_id="Device:R", value="10k", rating="1% 100ppm/K 0603 100mW", footprint=R0603,
                  mpn="0603WAF1002T5E", maker="UNI-ROYAL", lcsc="C25804", cls="basic"),
@@ -26,6 +29,12 @@ PART = {
                  mpn="0603WAF2002T5E", maker="UNI-ROYAL", lcsc="C4184", cls="basic"),
     "R1K": dict(lib_id="Device:R", value="1k", rating="1% 100ppm/K 0603 100mW", footprint=R0603,
                 mpn="0603WAF1001T5E", maker="UNI-ROYAL", lcsc="C21190", cls="basic"),
+    "R10K_0402": dict(lib_id="Device:R", value="10k", rating="1% 100ppm/K 0402 62.5mW 50V", footprint=R0402,
+                      mpn="0402WGF1002TCE", maker="UNI-ROYAL", lcsc="C25744", cls="basic"),
+    "R20K_0402": dict(lib_id="Device:R", value="20k", rating="1% 100ppm/K 0402 62.5mW 50V", footprint=R0402,
+                      mpn="0402WGF2002TCE", maker="UNI-ROYAL", lcsc="C25765", cls="basic"),
+    "R1K_0402": dict(lib_id="Device:R", value="1k", rating="1% 100ppm/K 0402 62.5mW 50V", footprint=R0402,
+                     mpn="0402WGF1001TCE", maker="UNI-ROYAL", lcsc="C11702", cls="basic"),
     "R100": dict(lib_id="Device:R", value="100", rating="1% 100ppm/K 0603 100mW", footprint=R0603,
                  mpn="0603WAF1000T5E", maker="UNI-ROYAL", lcsc="C22775", cls="basic"),
     "R220": dict(lib_id="Device:R", value="220", rating="1% 100ppm/K 0603 100mW", footprint=R0603,
@@ -91,6 +100,8 @@ class Sheet:
         self.notes = ""
 
     def add(self, ref, kind, function, value=None, dnp=False, mains=False, sim_exclude=False):
+        if ref in R0402_REFS:
+            kind += "_0402"
         p = dict(PART[kind])
         p.update(ref=ref, function=function, mains=mains, sim_exclude=sim_exclude, dnp=dnp)
         if value is not None:

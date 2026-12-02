@@ -96,6 +96,11 @@
 #   C144400, JST B10B-XH-A(LF)(SN), J761), each entry carrying its own lifecycle read_on; C144394 (J520, J570, J571) was already held. C32713270, C49257,
 #   C492404 and C57369 (the bare 2.54 mm pin headers those positions used) have no position now and were removed, so the extract holds 104 numbers.
 #
+# 2026-12-02, nine resistors move from 0603 to 0402 (owner decision: R503, R505, R570 and R574 10 kohm, R571 and R575 20 kohm, R506, R573 and R577 1 kohm; same maker
+#   and series, UNI-ROYAL thick film 1 percent 100 ppm/K, 62.5 mW 50 V): three numbers were read with the same search service and the same exact match (C25744, C25765,
+#   C11702; library class base so basic; stock 27790242, 2962820 and 25849730; the price its first tier lists, 1 to 999 pieces), each entry carrying its own lifecycle
+#   read_on. The 0603 numbers they replace (C25804, C4184, C21190) keep their entries, since other positions still use them, so the extract holds 107 numbers.
+#
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire) have no catalogue entry to read; the check as written looks every
 # position's number up, so it does not find "none" here.
@@ -330,6 +335,33 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
+  - lcsc: C25744
+    comment: "UNI-ROYAL 0402WGF1002TCE - resistor 10 kohm 0402"
+    library_class: basic
+    stock: 27790242
+    unit_price: 0.001
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
+  - lcsc: C25765
+    comment: "UNI-ROYAL 0402WGF2002TCE - resistor 20 kohm 0402"
+    library_class: basic
+    stock: 2962820
+    unit_price: 0.001
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
+  - lcsc: C11702
+    comment: "UNI-ROYAL 0402WGF1001TCE - resistor 1 kohm 0402"
+    library_class: basic
+    stock: 25849730
+    unit_price: 0.001
+    lifecycle:
+      status: no source publishes one
+      source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
+      read_on: 2026-12-02
   - lcsc: C157968
     comment: "JST B9B-PH-K-S(LF)(SN) - JST PH 2.00 mm pitch 9-way vertical header"
     library_class: extended
