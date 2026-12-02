@@ -122,10 +122,11 @@ ZC_SOUTH_VIAS = [("ZC_LED_A", 22.3, 53.55)]
 
 # measure cluster (hand drawn lanes)
 CLUSTER_TRACKS = [
-    # the four inputs, one straight lane each from its resistor to its pin, a 45-degree entry where the row is off the pin line
-    ('AIN1N', 'F', 0.25, [(51.735, 84.91), (54.8, 84.91), (55.0, 85.11), (57.0, 85.11)]),
+    # the four inputs, one straight lane each from its resistor to its pin; AIN1N runs on the pin line and meets R606.1 0.2 off its centre, AIN0P runs on its row to C602.1 and on from there on the pin line, two tracks that end in the pad (no step)
+    ('AIN1N', 'F', 0.25, [(51.735, 85.11), (57.0, 85.11)]),
     ('AIN1P', 'F', 0.25, [(51.735, 86.38), (57.0, 86.38)]),
-    ('AIN0P', 'F', 0.25, [(51.735, 87.85), (55.8, 87.85), (56.01, 87.64), (57.0, 87.64)]),
+    ('AIN0P', 'F', 0.25, [(51.735, 87.85), (55.2, 87.85)]),
+    ('AIN0P', 'F', 0.25, [(55.4, 87.64), (57.0, 87.64)]),
     ('AIN0N', 'F', 0.25, [(51.735, 89.32), (55.7, 89.32), (56.1, 88.92), (57.0, 88.92)]),
     # AMC_AIN0P test point: in-line via on the AIN0P lane, B lane west under the resistor column, south down x 50.2, one 45-degree run to TP604
     ('AIN0P', 'B', 0.25, [(52.6, 87.85), (50.7, 87.85), (50.2, 88.35), (50.2, 88.7), (46.0, 92.9)]),
@@ -161,7 +162,7 @@ CLUSTER_TRACKS = [
     # both layers; the pair crosses once, at SSN's via (the pins want SSI above SSN, the lanes arrive the other way)
     ('SSN', 'In2', 0.25, [(15.0, 80.7), (47.2, 80.7), (47.9, 81.4)]),
     ('SSN', 'F', 0.25, [(47.9, 81.4), (48.53, 82.03), (48.53, 88.82), (49.03, 89.32), (50.085, 89.32)]),
-    ('SSI', 'In2', 0.25, [(15.0, 81.4), (45.5, 81.4), (47.0, 82.9), (48.0, 82.9), (48.53, 83.43), (48.53, 87.25), (49.13, 87.85), (49.37, 87.85)]),
+    ('SSI', 'In2', 0.25, [(15.0, 81.4), (45.5, 81.4), (47.0, 82.9), (48.0, 82.9), (48.53, 83.43), (48.53, 87.01), (49.37, 87.85)]),
     ('SSI', 'F', 0.25, [(49.37, 87.85), (50.085, 87.85)]),
     ('DIV', 'In2', 0.3, [(38.7, 78.2), (48.7, 78.2), (49.37, 78.87), (49.37, 86.38)]),
     ('DIV', 'B', 0.3, [(38.7, 78.2), (38.7, 80.0)]),
@@ -187,6 +188,17 @@ STALE = [
     ("HLDO_IN", "F", (51.59, 79.62), (51.18, 80.03)),
     ("HLDO_IN", "F", (55.99, 79.62), (51.59, 79.62)),
     ("HLDO_IN", "F", (56.4, 80.03), (55.99, 79.62)),
+    # the measure cluster's lanes before the steps were taken out: AIN1N and AIN0P ran on the resistor rows and stepped 0.2 to the pin line,
+    # the SSI diagonal ended in a 0.24 run to its via
+    ("AIN1N", "F", (51.735, 84.91), (54.8, 84.91)),
+    ("AIN1N", "F", (54.8, 84.91), (55.0, 85.11)),
+    ("AIN1N", "F", (55.0, 85.11), (57.0, 85.11)),
+    ("AIN0P", "F", (51.735, 87.85), (55.8, 87.85)),
+    ("AIN0P", "F", (55.8, 87.85), (56.01, 87.64)),
+    ("AIN0P", "F", (56.01, 87.64), (57.0, 87.64)),
+    ("SSI", "In2", (48.53, 83.43), (48.53, 87.25)),
+    ("SSI", "In2", (48.53, 87.25), (49.13, 87.85)),
+    ("SSI", "In2", (49.13, 87.85), (49.37, 87.85)),
 ]
 
 
