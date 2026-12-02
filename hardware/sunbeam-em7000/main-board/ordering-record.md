@@ -45,7 +45,7 @@ The board has 6 copper layers. The via sizes it uses, counted on 2026-12-03 from
 
 | Via diameter / hole (mm) | Count |
 |---|---|
-| 0.60 / 0.30 | 513 |
+| 0.60 / 0.30 | 511 |
 | 0.70 / 0.30 | 3 |
 | 0.75 / 0.30 | 63 |
 

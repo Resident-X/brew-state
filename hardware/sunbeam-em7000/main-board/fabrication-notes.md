@@ -20,11 +20,11 @@ Maker figures are from JLCPCB's published capabilities page (https://jlcpcb.com/
 
 | Via | Count in the placed board | Annular width | Use |
 |---|---|---|---|
-| 0.6 mm pad, 0.3 mm drill | 513 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
+| 0.6 mm pad, 0.3 mm drill | 511 | (0.6 - 0.3) / 2 = 0.15 mm (the maker's absolute minimum, below its 0.20 mm recommendation) | every ordinary via: signal, ground and supply nets |
 | 0.7 mm pad, 0.3 mm drill | 3 | (0.7 - 0.3) / 2 = 0.20 mm (the maker's recommended figure) | one on `+5V`, one each on the converter nets `AMC_DCDC_OUT` and `AMC_HLDO_IN` |
 | 0.75 mm pad, 0.3 mm drill | 63 | 0.225 mm | mains-class vias (the `Mains` classes' routing default) |
 
-The board has 579 vias, read from the board file on 2026-12-02, after the mains side was re-laid and the north, east and south blocks were re-routed (the four ground vias beside the tab of U302 stand where they stood); the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via stands inside a surface-mount pad. The board setup's minimum annular width is 0.15 mm, the ring of the 513 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
+The board has 577 vias, read from the board file on 2026-12-03, after the mains side was re-laid and the north, east and south blocks were re-routed (the four ground vias beside the tab of U302 stand where they stood); the counts of `design-rules.md`, "Via sizes in the layout", are the same. Every drill is 0.3 mm, over the maker's 0.15 mm minimum drill, and every via pad is 0.30 mm or more over its hole. No via stands inside a surface-mount pad. The board setup's minimum annular width is 0.15 mm, the ring of the 511 vias of 0.6 mm pad; the deviation from the recommended 0.20 mm is signed, on the owner's behalf under his standing instruction of 2026-11-07, as S-24 of `owner-sign-off.md` (`design-rules.md`, Minimum annular width; `layout-plan.md` MFG-1). No 0.2 mm drill is placed, so the maker's capability charge for it and its four-wire test do not arise (`design-rules.md`, Via sizes in the layout).
 
 ## Plated holes with no inner-layer copper
 
@@ -223,5 +223,5 @@ Every one of these is signed. None changes a signed figure of the basis (accepte
 ## The board as it stands
 
 - Board file `main-board.kicad_pcb`, sha256 38eb68f21d9cf9577df23d9291782348fceb2bc139937090c323dc511d4f8e02 (the board of 2026-11-17).
-- 292 locked items in the mains classes (189 tracks, 79 vias and 24 zones, read with `locked_copper.py record` on 2026-12-02), 579 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
+- 292 locked items in the mains classes (189 tracks, 79 vias and 24 zones, read with `locked_copper.py record` on 2026-12-02), 577 vias, and the silkscreen title "BREW STATE" with the text "v1  2026-11".
 - The back silkscreen carries no free text. It carried the text "JLCJLCJLCJLC" at about (100, 8) mm on B.SilkS, drawn as the placeholder for the maker's order number; the maker's page on marking a board (https://jlcpcb.com/help/article/How-to-mark-on-PCB) states the order number has not been available since May 2026 and that the text must not be added to a silkscreen layer for that purpose, so on the next order it would print as those letters. The text is removed from the board file and from `silkscreen.yaml`; it was silkscreen only, so no copper, mask or drill changed. The owner's earlier decision on whether to pay to have it removed no longer arises.

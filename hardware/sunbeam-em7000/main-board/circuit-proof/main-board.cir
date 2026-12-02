@@ -234,24 +234,20 @@ K201 __K201
 TP205 __TP205
 TP206 __TP206
 F701 __F701
-R707 /Pump_drives/PUMP_C_GATE_R2 /Pump_drives/PUMP_C_GATE_R3 200
-R708 /Pump_drives/PUMP_C_GATE_R3 /Pump_drives/PUMP_C_OPTO_MT 200
-R705 /Pump_drives/PUMP_C_GATE_R /Pump_drives/PUMP_C_GATE_R2 200
-R704 /Pump_drives/PUMP_C_MT2 /Pump_drives/PUMP_C_GATE_R 200
+R705 /Pump_drives/PUMP_C_GATE_R /Pump_drives/PUMP_C_GATE_R2 270
+R704 /Pump_drives/PUMP_C_MT2 /Pump_drives/PUMP_C_GATE_R 270
 T701 __T701
 D701 __D701
 R712 /Pump_drives/PUMP_S_GATE_G GND 100k
 Q711 __Q711
 U711 __U711
-R718 /Pump_drives/PUMP_S_GATE_R3 /Pump_drives/PUMP_S_OPTO_MT 200
 R711 /PUMP_S_GATE /Pump_drives/PUMP_S_GATE_G 100
 R713 +5V /Pump_drives/PUMP_S_LED_A 180
-R715 /Pump_drives/PUMP_S_GATE_R /Pump_drives/PUMP_S_GATE_R2 200
+R715 /Pump_drives/PUMP_S_GATE_R /Pump_drives/PUMP_S_GATE_R2 270
 T711 __T711
-R717 /Pump_drives/PUMP_S_GATE_R2 /Pump_drives/PUMP_S_GATE_R3 200
 F711 __F711
 D711 __D711
-R714 /Pump_drives/PUMP_S_MT2 /Pump_drives/PUMP_S_GATE_R 200
+R714 /Pump_drives/PUMP_S_MT2 /Pump_drives/PUMP_S_GATE_R 270
 U701 __U701
 R702 /Pump_drives/PUMP_C_GATE_G GND 100k
 Q701 __Q701
