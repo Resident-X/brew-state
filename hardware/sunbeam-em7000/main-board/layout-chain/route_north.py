@@ -39,20 +39,22 @@ ZONES = []
 W_ZC = 0.25
 W_VCOM = 0.4       # VALVE_COM, one width end to end (at most the 0.4 A of F731)
 ZC_V1 = (50.4, 25.67)        # ZC_LED_A via west of U602.2, outside U602's barrier strip; barrel 1.55 from D711.2, 3.15 from T701.3
-ZC_V2 = (24.2, 57.6)         # ZC_LED_A via south of the LINE_BR lane, 0.6/0.3
+ZC_V2 = (24.42, 57.6)        # ZC_LED_A via south of the LINE_BR lane, 0.6/0.3, east of R631.2 by the 0.7 leg and one 45-degree run
 
 
 def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-# --- gate strings: rows on the top strip, pads abutting; each string's shared nodes joined by a short bar
-TRACKS += [
-    (PUMP + 'PUMP_C_GATE_R', 'F', 1.0, [(35.01, 4.0), (36.83, 4.0)]),
-    (PUMP + 'PUMP_C_GATE_R2', 'F', 1.0, [(26.89, 4.0), (29.08, 4.0)]),
-    (PUMP + 'PUMP_S_GATE_R', 'F', 1.0, [(35.01, 10.0), (36.83, 10.0)]),
-    (PUMP + 'PUMP_S_GATE_R2', 'F', 1.0, [(26.89, 10.0), (29.08, 10.0)]),
+# --- gate strings: rows on the top strip, pads abutting; each string's shared node is a copper bridge (a zone from pad centre to pad
+#     centre, as tall as the shorter pad), so no track enters a 2512 pad across its long axis and the node spreads the resistors' heat
+GATE_BRIDGES = [
+    (PUMP + 'PUMP_C_GATE_R', 'F', rect(35.0075, 2.325, 36.8325, 5.675), 'north PUMP_C_GATE_R bridge'),
+    (PUMP + 'PUMP_C_GATE_R2', 'F', rect(26.89, 2.425, 29.0825, 5.575), 'north PUMP_C_GATE_R2 bridge'),
+    (PUMP + 'PUMP_S_GATE_R', 'F', rect(35.0075, 8.325, 36.8325, 11.675), 'north PUMP_S_GATE_R bridge'),
+    (PUMP + 'PUMP_S_GATE_R2', 'F', rect(26.89, 8.425, 29.0825, 11.575), 'north PUMP_S_GATE_R2 bridge'),
 ]
+ZONES += GATE_BRIDGES
 # --- MT2 ends: steam straight down onto T711's tab; coffee through a via east of R704.1, one B column x 43.67 into T701's B pour
 TRACKS += [
     (PUMP + 'PUMP_S_MT2', 'F', 1.0, [(42.757, 10.0), (42.757, 15.0)]),
@@ -67,7 +69,7 @@ VIAS += [(PUMP + 'PUMP_C_MT2', 43.67, 4.0)]
 TRACKS += [
     (PUMP + 'PUMP_C_OPTO_MT', 'F', W_SIG, [(21.98, 4.0), (20.4, 4.0)]),
     (PUMP + 'PUMP_C_OPTO_MT', 'B', W_SIG, [(20.4, 4.0), (20.4, 22.4), (23.9, 25.9), (36.5, 25.9)]),
-    (PUMP + 'PUMP_C_OPTO_MT', 'In2', W_SIG, [(36.5, 25.9), (37.6, 27.0), (45.8, 27.0), (47.6, 28.8), (53.7, 28.8), (54.65, 27.85), (55.0, 27.85)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'In2', W_SIG, [(36.5, 25.9), (37.6, 27.0), (45.8, 27.0), (47.6, 28.8), (54.05, 28.8), (55.0, 27.85)]),
     (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(21.98, 10.0), (21.98, 11.88), (23.5, 13.4)]),
     (PUMP + 'PUMP_S_OPTO_MT', 'In2', W_SIG, [(23.5, 13.4), (24.6, 12.3), (45.6, 12.3), (47.4, 14.1), (54.1, 14.1), (55.0, 13.2)]),
     (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(55.0, 13.2), (55.0, 14.2)]),
@@ -79,11 +81,12 @@ TRACKS += [
     (PUMP + 'PUMP_S_TRIAC_G', 'F', W_SIG, [(50.54, 14.92), (50.54, 16.99), (54.05, 20.5), (54.9, 20.5)]),
     (PUMP + 'PUMP_C_TRIAC_G', 'F', W_SIG, [(50.54, 29.72), (50.54, 31.5), (53.5, 34.46), (54.9, 34.46)]),
 ]
-# --- VALVE_COM: K741.14 from the south-west (west of pin 13, out of the barrier strip), one B column x 46.8 to K731.14;
-#     F731.1 (east clip) on B to K731.14
+# --- VALVE_COM: K741.14 from the south-west (west of pin 13, out of the barrier strip), one B column x 46.8 that steps onto pin 14's
+#     axis and enters K731.14 straight from the north; F731.1 (east clip) on B to K731.14, stepping down past the D701 NEUTRAL via
+#     (2.86 from it) to enter pin 14 at 45 degrees from the south-west, so the route turns through the pad at 135 degrees
 TRACKS += [
-    (VCOM, 'B', W_VCOM, [(50.65, 3.75), (46.8, 7.6), (46.8, 37.1), (47.9, 38.2)]),
-    (VCOM, 'B', W_VCOM, [(37.45, 41.2), (39.65, 39.0), (47.3, 39.0)]),
+    (VCOM, 'B', W_VCOM, [(50.65, 3.75), (46.8, 7.6), (46.8, 36.6), (47.9, 37.7), (47.9, 39.15)]),
+    (VCOM, 'B', W_VCOM, [(37.45, 41.2), (39.65, 39.0), (44.0, 39.0), (45.6, 40.6), (46.45, 40.6), (47.9, 39.15)]),
 ]
 # --- COFVALVE: K731.13 on B west under D701 and F731 to a via, then on F to the J106 tab pair
 TRACKS += [
@@ -96,7 +99,7 @@ VIAS += [(COF, 25.6, 45.5)]
 #     run on In2 at a right angle), 45 degrees, west along y 25.4 south of F711.1, 45 degrees into the J109.1 ring
 TRACKS += [
     (HOT, 'F', W_VALVE, [(4.46, 21.0), (9.54, 21.0)]),
-    (HOT, 'In3', W_VALVE, [(50.85, 10.1), (27.4, 10.1), (27.4, 21.6), (23.6, 25.4), (13.4, 25.4), (9.54, 21.54)]),
+    (HOT, 'In3', W_VALVE, [(50.85, 10.1), (28.4, 10.1), (27.4, 11.1), (27.4, 21.6), (23.6, 25.4), (13.4, 25.4), (9.54, 21.54)]),
 ]
 # --- pump loads to the holders' first pads (holders 1.6 west)
 TRACKS += [
@@ -123,8 +126,8 @@ VIAS += NEUTRAL_VIAS
 #     one F leg from R631.2 to it
 TRACKS += [
     (ZCNET, 'F', W_ZC, [ZC_V1, (51.7, ZC_V1[1])]),
-    (ZCNET, 'In3', W_ZC, [ZC_V1, (44.9, 25.67), (44.4, 26.17), (44.4, 35.9), (43.4, 36.9), (23.3, 36.9), (22.3, 37.9), (22.3, 55.7), ZC_V2]),
-    (ZCNET, 'F', W_ZC, [(22.3, 56.18), (22.78, 56.18), ZC_V2]),
+    (ZCNET, 'In3', W_ZC, [ZC_V1, (44.9, 25.67), (44.4, 26.17), (44.4, 35.9), (43.4, 36.9), (23.3, 36.9), (22.3, 37.9), (22.3, 55.48), ZC_V2]),
+    (ZCNET, 'F', W_ZC, [(22.3, 56.18), (23.0, 56.18), ZC_V2]),
 ]
 SMALL_VIAS = [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1]), (PUMP + 'PUMP_C_MT2', 43.67, 4.0),
               (PUMP + 'PUMP_C_OPTO_MT', 20.4, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 36.5, 25.9), (PUMP + 'PUMP_S_OPTO_MT', 23.5, 13.4)] + NEUTRAL_VIAS

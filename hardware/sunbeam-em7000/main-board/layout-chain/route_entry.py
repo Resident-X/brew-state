@@ -115,10 +115,11 @@ IN2 = pcbnew.In2_Cu
 TRACKS = [
     # F301: pad 1 (LINE) east at (12.5, 56.5), pad 2 (LINE_BR) west at (4.0, 56.5). LINE reaches pad 1 by zones (F patch and B strip,
     # ENTRY LINE F 11 / B 12, no trunk track below 4.2 mm); LINE_BR leaves pad 2 south to a via 3.2 from x = 0, then one B lane north,
-    # east along y 54.6, down x 20.0, 45 degrees to y 61.63 and east to RT301.1, with a stub to JP303.1
+    # east along y 54.6, 45 degrees into JP303.1 from the south-west (2.9 from the J106 tab), out of it east, 45 degrees onto x 20.0,
+    # down x 20.0, 45 degrees to y 61.63 and east to RT301.1: one route through JP303.1 (135 degrees there), no branch
     ("LINE_BR", F, 1.0, [(4.0, 56.5), (4.0, 58.9), (3.6, 59.3)]),
-    ("LINE_BR", B, 1.0, [(3.6, 59.3), (3.6, 55.6), (4.6, 54.6), (20.0, 54.6), (20.0, 60.0), (21.63, 61.63), (26.55, 61.63)]),
-    ("LINE_BR", B, 1.0, [(17.25, 54.6), (17.25, 50.0)]),
+    ("LINE_BR", B, 1.0, [(3.6, 59.3), (3.6, 55.6), (4.6, 54.6), (12.65, 54.6), (17.25, 50.0)]),
+    ("LINE_BR", B, 1.0, [(17.25, 50.0), (19.3, 50.0), (20.0, 50.7), (20.0, 60.0), (21.63, 61.63), (26.55, 61.63)]),
     ("DISCH_A", F, DISCH_W, [(5.0625, 74.7), (6.7375, 74.7)]),
     ("DISCH_B", F, DISCH_W, [(14.2625, 74.7), (15.9375, 74.7)]),
     # Kelvin pair: stub on F along each sense pad's long axis to its dive via, then In2 under R105 / J110 to the hand-over at

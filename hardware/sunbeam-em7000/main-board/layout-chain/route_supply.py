@@ -104,8 +104,9 @@ TRACKS = [
     # VMEAS chain
     ("N1", "F", 0.3, [(22.308, 72.76), (22.308, 78.80)]),
     ("N2", "F", 0.3, [(28.233, 78.80), (30.268, 78.80)]),
+    # R603.2 east, 45 degrees up into the via, on east along y 78.2 (135 degrees at the via), 45 degrees down and east into R604.1
     ("DIV", "F", 0.3, [(36.192, 78.80), (38.1, 78.80), (38.7, 78.20)]),
-    ("DIV", "F", 0.3, [(38.7, 78.20), (41.1, 80.6), (44.175, 80.6)]),
+    ("DIV", "F", 0.3, [(38.7, 78.20), (39.7, 78.20), (42.1, 80.6), (44.175, 80.6)]),
 ]
 
 VIAS = []
@@ -137,8 +138,8 @@ CLUSTER_TRACKS = [
     # HGND at C605.2 / C606.2 / C607.2: column down C605.2's axis, 45 degrees into C606.2, down its axis, 45 degrees into C607.2; the via (48.3, 79.375) joins the column
     ('HGND', 'F', 0.25, [(49.025, 78.6), (49.025, 79.54), (49.815, 80.33)]),
     ('HGND', 'F', 0.25, [(49.815, 80.33), (49.815, 81.2), (50.515, 81.9)]),
-    # R606.2 (row A) straight down the same column
-    ('HGND', 'F', 0.25, [(49.815, 81.2), (49.815, 84.91)]),
+    # R606.2 (row A) from the In2 via under C607.2, one 45-degree run south-west into the pad (no branch off the C606.2 column)
+    ('HGND', 'F', 0.25, [(50.9, 83.65), (50.085, 84.465)]),
     ('HLDO_OUT', 'F', 0.25, [(53.9, 81.6), (55.5, 81.6)]),
     ('HLDO_OUT', 'F', 0.25, [(55.5, 81.3), (57.0, 81.3)]),
     ('DCDC_HGND', 'F', 0.25, [(53.85, 78.475), (55.5, 78.475)]),
