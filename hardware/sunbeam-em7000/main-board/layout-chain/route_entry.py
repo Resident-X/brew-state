@@ -51,7 +51,7 @@ def R(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-# the band's centreline runs 0.4 north-west of F101.2's centre, so its south-east edge stands 4.78 from the SL_LINK slit tip and LINE keeps
+# the band's centreline runs 0.4 north-west of F101.2's centre, so its south-east edge stands 5.13 from the SL_LINK slit tip (x 38.3; 4.78 from the earlier tip at x 37.8) and LINE keeps
 # the held_at_reinforced 10.0 to LINE1 round it (the band's edge through F101.2's centre stood 4.38 from the tip, 9.79 round it)
 TRUNK = [(45.573, 87.573), (33.193, 99.953), (30.081, 96.841), (42.461, 84.461)]
 TRUNK_BAR = R(22.7, 98.68, 32.86, 100.48)

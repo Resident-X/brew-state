@@ -549,7 +549,7 @@ positions:
 
   # ---- sheet: Logic supply
   # U301: maker Mean Well; MPN IRM-20-5; catalogue class extended
-  # Rating text only: the maker's silicone potting and non-condensing humidity figure stated (finding M29); the module is unchanged and the condensing premise is met by the documented equivalent in circuit-proof.md.
+  # Rating text only: the maker's silicone potting and non-condensing humidity figure stated (finding M29); the module is unchanged and the maker's non-condensing rating is not met for occasional condensation: the documented equivalent in circuit-proof.md holds the isolation at the pollution-degree-3 fallback, and the owner's acceptance of the rating gap is pending (open-items.md).
   - reference: U301
     value: IRM-20-5
     package: Converter_ACDC_MeanWell_IRM-20-xx_THT

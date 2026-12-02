@@ -22,25 +22,29 @@ TODAY = datetime.date(2026, 11, 28)
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
 NO_CONNECT_PART_REFS = ("U701", "U711")
-#: The 1206 series gate resistors of the two pump drives, each with a creepage and a clearance entry at the package's own 1.80 mm pad gap.
-GATE_RESISTOR_REFS = ("R704", "R705", "R714", "R715")
+#: The gate resistors of the two pump drives hold no entry: the re-laid board (two 2512 resistors and a fuse per pump, pads 4.7 mm apart) has no pair short, so the entries written for the old 1206 parts at 1.8 mm were removed on 2026-12-03.
+GATE_RESISTOR_REFS = ()
+#: The old 1206 gate resistors whose creepage and clearance entries were removed, and the entry that excused R704 pad 2 against a PUMP_C_MT2 track at 2.05 mm.
+REMOVED_GATE_RESISTOR_REFS = ("R704", "R705", "R714", "R715")
+REMOVED_GATE_ENTRIES = 2 * len(REMOVED_GATE_RESISTOR_REFS)
 #: The 1206 discharge resistors across the mains entry, each with one clearance entry at the package's own 1.80 mm pad gap (their creepage is covered by a net-pair entry).
 DISCHARGE_RESISTOR_REFS = ("R101", "R102", "R103", "R104")
 #: The same-part creepage entries that name the set N of neutral-referenced nets: the two sense-pad pairs of R105 and R605 to R608.
-KEPT_SAME_PART_COUNT = 6
+KEPT_SAME_PART_COUNT = 5
 #: The same-part clearance entries: the discharge resistors, the gate resistors, and pin 5 of each opto-triac against pins 4 and 6.
 SAME_PART_CLEARANCE_COUNT = len(DISCHARGE_RESISTOR_REFS) + len(GATE_RESISTOR_REFS) + 2 * len(NO_CONNECT_PART_REFS)
 #: Every entry the record holds, and how the count came about: 98 were drafted before the layout was finished; the signed run of the layout rule check on the finished board found 29 used by a shortfall and 69 used by none and
 #: removed, and reported the four gate-resistor pairs short with no entry, which were added (33); the C606 pad-pair entry was then removed (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED, 32); the re-laid mains side
-#: of 2026-11-14 removed the two R105 creepage entries it no longer reports short (30) and added the twelve same-part clearance entries it reports (42).
-EARLIER_EXCEPTIONS = 42
+#: of 2026-11-14 removed the two R105 creepage entries it no longer reports short (30) and added the twelve same-part clearance entries it reports (42); the re-laid board of 2026-12-03 then removed the eight gate-resistor
+#: entries and the R606 creepage entry, which no pair uses any more (33).
+EARLIER_EXCEPTIONS = 33
 #: The item-pair entries of 2026-11-28: the pairs of pad 5 of U701 and U711 against a track or a via of another net, and of R704 pad 2 against a PUMP_C_MT2 track,
-#: written with between, so that an entry covers every pair of its two items the check measures: seven pairs stand in five entries.
-ITEM_PAIR_ENTRIES = 5
+#: written with between, so that an entry covers every pair of its two items the check measures: six pairs stand in four entries (the R704 pad 2 entry was removed with the old gate resistors).
+ITEM_PAIR_ENTRIES = 4
 EXCEPTION_COUNT = EARLIER_EXCEPTIONS + ITEM_PAIR_ENTRIES
 KINGHELM_HEADERS = ("J630", "J635")
 DRAFTED_EXCEPTIONS, USED_BY_A_SHORTFALL, REMOVED_AS_USED_BY_NONE = 98, 29, 69
-C606_REMOVED, R105_STALE_REMOVED = 1, 2
+C606_REMOVED, R105_STALE_REMOVED, R606_REMOVED = 1, 2, 1
 #: The signature the record and every exception carry: the owner, with the note that Claude entered it on the owner's written instruction.
 OWNER = "David Baker"
 
@@ -411,6 +415,8 @@ class MainsToMainsRecord(unittest.TestCase):
                 self.assertTrue(found and all("no table row" in p.message for p in found), position)
 
     def test_the_four_triac_entries_are_signed_creepage_entries_and_the_twelve_clearance_entries_each_name_two_pads_of_one_part(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-PUMP-TRIAC-EXCEPTIONS-FOLLOW-THE-LAND-DRAWN.C1: accepted_exceptions holds four mains_to_mains creepage entries for the pump triacs, one for each of T701 and T711 for the tab pad (pad 2) against each outer lead pad (pads 1 and 3) of the two-lead land the main board draws for it, which has no middle-lead pad, each with accepted_mm 2.0, and holds no entry naming a pad the land lacks, so none for a pair of lead pads of one triac. Each such entry's accepted_mm equals the edge-to-edge distance between its two pads read from that land, to 0.01 mm, which is at or above the signed terminal clearance and under the signed creepage; it names the one pair of pads it excuses in between; its reason and bounding element are each non-empty and name the tab pad and the lead pad; and it carries the owner's accepted_by and accepted_on, dated no later than the record. A pair at or above the signed creepage has no entry. Out of scope: choosing a different triac, the owner's acceptance, the entries for R105 and the 1206 series resistors that their own leaves hold, and the mains-to-low-voltage entries.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2: The committed record's accepted_exceptions holds 42 entries: 4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries. The test states why the count is 42 and not the 98 drafted before the layout was finished: 29 entries were used by a shortfall of the finished layout and the other 69 are removed, the 4 gate-resistor entries were added to the 29, the C606 pad-pair entry was removed on 2026-11-07 (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED), the 2 R105 creepage entries the re-laid mains side no longer reports short were removed on 2026-11-14, and the 12 same-part clearance entries that layout reports short were added on 2026-11-14. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, and each between entry names two pads of one part. Out of scope is any figure not named here.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C4: The committed record holds six same-part creepage entries, for the two sense-pad pairs of R105 (pad 1 with pad 2 and pad 4 with pad 3) and R605 to R608, and none for C606 or for the R105 pairs pad 1 with pad 3 and pad 4 with pad 2, whose entries were removed as stale on 2026-11-07 (C606, SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED) and on 2026-11-14 (R105), each with accepted_mm equal to the pair's edge-to-edge pad gap in the layout, each below 1.5 mm and below the signed creepage, each of pair mains_to_mains, naming the part and the set N of neutral-referenced nets with a working voltage under 10 V in its reason and the entry fuse and branch fuses in its bounding element. It also holds twelve same-part clearance entries, each between two pads of one part, for R101 to R104, R704, R705, R714 and R715 at 1.8 mm and for pad 5 of U701 and of U711 with pads 4 and 6 at 0.76 mm, each of pair mains_to_mains, each with accepted_mm equal to the pair's gap in the layout and below the signed terminal clearance of 2.0 mm, each stating in its reason that the gap is the part's own pad gap and the entry excuses only that pair. It holds no same-part entry for a pair under 1.5 mm that the finished layout reports no shortfall for, the C606 pair and the two R105 pairs named above included. Out of scope is a pair of 1.5 mm or more.
@@ -420,11 +426,13 @@ class MainsToMainsRecord(unittest.TestCase):
         held = data["mains_to_mains"]
         entries = [e for e in data["accepted_exceptions"] if e["pair"] == "mains_to_mains" and e["constraint"] == "clearance" and "between" in e]
         self.assertEqual(len(entries), SAME_PART_CLEARANCE_COUNT)
-        self.assertEqual(len(entries), 12)
+        self.assertEqual(len(entries), 8)
         expected = {frozenset((f"{ref}.1", f"{ref}.2")): 1.8 for ref in DISCHARGE_RESISTOR_REFS + GATE_RESISTOR_REFS}
         expected.update({frozenset((f"{ref}.5", f"{ref}.{other}")): 0.76 for ref in NO_CONNECT_PART_REFS for other in (4, 6)})
         self.assertEqual({frozenset(e["between"]): e["accepted_mm"] for e in entries}, expected)
-        self.assertEqual(len(expected), 12, "no pair is entered twice")
+        self.assertEqual(len(expected), 8, "no pair is entered twice")
+        # the old gate-resistor pairs are absent: their 1.8 mm entries were removed with the 1206 parts
+        self.assertEqual([e for e in data["accepted_exceptions"] if "between" in e and e["between"][0].split(".")[0] in REMOVED_GATE_RESISTOR_REFS], [])
         for entry in entries:
             with self.subTest(between=entry["between"]):
                 self.assertEqual(len({pad.split(".")[0] for pad in entry["between"]}), 1)
@@ -1143,7 +1151,7 @@ SAME_PART = [
 
 #: The same-part pairs the layout rule check reports as a creepage shortfall: R105's two sense-pad pairs that stand 0.51 mm apart (its pad 1 with 3 and 4 with 2 stand 3.25 mm apart, clear of the figure) and R605 to R608; the other pairs report none, C606 among them.
 KEPT_SAME_PART = (("R105", "1", "2"), ("R105", "4", "3"),
-                  ("R605", "1", "2"), ("R606", "1", "2"), ("R607", "1", "2"), ("R608", "1", "2"))
+                  ("R605", "1", "2"), ("R607", "1", "2"), ("R608", "1", "2"))
 
 
 def decimal(value):
@@ -1245,6 +1253,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         return " ".join(" ".join(line.strip().lstrip("#").split()) for line in text.splitlines() if line.strip().startswith("#"))
 
     def test_the_record_and_every_exception_carry_the_re_signing_day_and_the_header_states_it(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-HEADER-STATES-THE-COAT-AFTER-BRING-UP-AND-THE-RE-SIGNING.C6: The committed record's top-level accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record, the accepted_on of each of its accepted_exceptions entries reads 2026-11-18 on the 42 entries of the finished layout and 2026-11-28 on the item-pair entries that cover the seven further pairs (the day-count item pins the counts), and the accepted_by of the record and of every entry names the owner's acceptance of its day in the session and quotes his words; no exception is dated later than the record. The header states that the owner accepted the whole record on 2026-11-18, that on 2026-11-28 he accepted the seven further pairs and the record was re-signed, that Claude entered each acceptance, that no figure, pair, distance, reason or bound of the 42 earlier entries changed with the date, and states the earlier acceptances of 2026-11-05, 2026-11-06, 2026-11-07 and 2026-11-14 as history, each superseded on every earlier entry by the acceptance of 2026-11-18, with no sentence stating an earlier day as the one the record now carries. The check's reader on the committed record finds it and every exception signed. The test fails on a record or an exception dated or signed otherwise, an exception dated after the record, or a header that does not state the acceptances and keep the earlier days as history. Out of scope is the derating policy and any field of the record other than accepted_by, accepted_on and the header.
         _, data = committed()
         self.assertEqual(len(data["accepted_exceptions"]), EXCEPTION_COUNT)
@@ -1328,6 +1338,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-11-28")
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-RE-SIGNING-ITEM-DAY-COUNTS-MATCH-THE-RECORD.C3: The committed separation basis record holds 47 accepted_exceptions entries, 42 reading accepted_on 2026-11-18 and 5 reading accepted_on 2026-11-28 (the five cover the seven pairs the owner accepted), and the record's own accepted_on reads 2026-11-28, the day the owner accepted the seven further pairs in the working session and re-signed the record; no entry reads a day later than the record. A test of the record reads the committed record and fails on any other count, on any entry reading a day other than those two, on a different number of entries for either day, and on a record reading another day. Out of scope is every other field of the record and the days of the earlier acceptances, which are history.
 
         import copy
@@ -1404,6 +1416,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
             self.assertEqual(self.c606_entries(dict(data, accepted_exceptions=data["accepted_exceptions"] + [entry])), [entry], form)
 
     def test_the_record_holds_no_c606_entry_keeps_every_day_and_the_header_states_the_removal(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED.C1: The main board's separation basis record holds no accepted_exceptions entry for mains_to_mains creepage between C606.1 and C606.2. The record's test fails on a record that holds such an entry, whether the pair is named in an entry's between, nets_a or nets_b. Out of scope: every other entry and every figure of the record.
         # SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED.C2: Every test and record under the repository that states the number of the record's accepted_exceptions entries states the number the record holds, and none lists the C606 pair among them. The record's own test pins that number and fails on a record whose count differs. Out of scope: the day each entry carries, which the finished header item's criterion on the re-signing day and later acceptances governs.
         # SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED.C3: The header comment of the record states in one sentence that the entry for the C606 pad pair was removed on 2026-11-07 on the owner's written instruction, that the removal excuses nothing and relaxes nothing, and that the removal changed no signature day. The record's test fails on a header lacking any part of that sentence. Out of scope: any figure, pair or reason.
@@ -1582,6 +1596,8 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                     self.assertIn(needle, entry["reason"])
 
     def test_each_same_part_pad_pair_the_layout_reports_short_has_one_creepage_entry_and_the_set_n_parts_hold_no_clearance_entry(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C4: The committed record holds six same-part creepage entries, for the two sense-pad pairs of R105 (pad 1 with pad 2 and pad 4 with pad 3) and R605 to R608, and none for C606 or for the R105 pairs pad 1 with pad 3 and pad 4 with pad 2, whose entries were removed as stale on 2026-11-07 (C606, SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED) and on 2026-11-14 (R105), each with accepted_mm equal to the pair's edge-to-edge pad gap in the layout, each below 1.5 mm and below the signed creepage, each of pair mains_to_mains, naming the part and the set N of neutral-referenced nets with a working voltage under 10 V in its reason and the entry fuse and branch fuses in its bounding element. It also holds twelve same-part clearance entries, each between two pads of one part, for R101 to R104, R704, R705, R714 and R715 at 1.8 mm and for pad 5 of U701 and of U711 with pads 4 and 6 at 0.76 mm, each of pair mains_to_mains, each with accepted_mm equal to the pair's gap in the layout and below the signed terminal clearance of 2.0 mm, each stating in its reason that the gap is the part's own pad gap and the entry excuses only that pair. It holds no same-part entry for a pair under 1.5 mm that the finished layout reports no shortfall for, the C606 pair and the two R105 pairs named above included. Out of scope is a pair of 1.5 mm or more.
         # The draft held both for each of 27 pairs (54 entries). The signed run of the layout rule check on the final board reported a creepage shortfall for nine of the pairs and none for the other eighteen, so nine creepage entries were kept; the owner removed the C606 entry on 2026-11-07 as stale, and the re-laid mains side of 2026-11-14 removed R105's pairs 1 with 3 and 4 with 2 (the new shunt footprint stands them 3.25 mm apart), leaving six. The clearance entries of the same layout are for other parts and are held to their own test.
         _, data = committed()
@@ -1631,6 +1647,8 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
             self.assertEqual(entry["bounded_by"], entries[0]["bounded_by"])
 
     def test_each_same_part_clearance_entry_states_its_own_ground_and_bounding_element(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-MAIN-BOARD-NET-PAIR-EXCEPTIONS-DRAFTED.C7: Each same-part between entry of constraint creepage that names the set N of neutral-referenced nets has a reason that names that the part's pitch forces the gap, that both pads are on nets of the neutral-referenced set with a working voltage under 10 V across the gap, and that the part is not changed, and its bounded_by names the energy limit of the circuit and the entry fuse for any path to the line. Each same-part clearance entry, and each creepage entry for a pad pair outside set N, states its own ground in its reason instead, that the gap is the part's own pad gap and the entry excuses only that pair, and a bounding element. Out of scope is the owner's acceptance.
         _, data = committed()
         entries = data["accepted_exceptions"]
@@ -1667,6 +1685,8 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
                 self.assertEqual(bool(twin), ref not in DISCHARGE_RESISTOR_REFS)
 
     def test_the_record_holds_42_entries_each_signed_and_the_earlier_entries_are_unchanged(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C2: The committed record's accepted_exceptions holds 42 entries: 4 pump-triac tab-to-lead creepage entries at 2.0 mm, 5 same-connector hole_to_hole entries, 3 at 1.25 mm for J791, J821 and J861 and 2 at 1.15 mm for J630 and J635, 7 net-pair entries, 6 same-part creepage entries, 12 same-part clearance entries, 4 opto-triac pin-5 creepage entries at 0.76 mm for U701 and U711, and 4 gate-resistor creepage entries. The test states why the count is 42 and not the 98 drafted before the layout was finished: 29 entries were used by a shortfall of the finished layout and the other 69 are removed, the 4 gate-resistor entries were added to the 29, the C606 pad-pair entry was removed on 2026-11-07 (SOL-SEPARATION-BASIS-STALE-C606-CREEPAGE-EXCEPTION-REMOVED), the 2 R105 creepage entries the re-laid mains side no longer reports short were removed on 2026-11-14, and the 12 same-part clearance entries that layout reports short were added on 2026-11-14. Every entry's pair is mains_to_mains or same_connector_pins, every entry has a non-empty reason and bounding element, and each between entry names two pads of one part. Out of scope is any figure not named here.
         # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C1: The committed separation-basis.yaml holds accepted_by and accepted_on at its top level, accepted_by non-empty, naming the owner and not a placeholder, accepted_on a calendar date written YYYY-MM-DD no later than the day the check runs; every entry of accepted_exceptions holds the same two fields under the same tests and dated no later than the record; and the check's own reader reads the record with no problem of any kind and returns it signed. The signed figures equal those the criteria it carries name: mains_to_mains clearance_mm 1.5, terminal_clearance_mm 2.0, creepage_mm 2.6, creepage_ahead_of_fuse_mm 2.6 and entry_fuse F101, mains_to_low_voltage clearance_mm 3.0 and creepage_mm 10.0, pollution degree 2, material group IIIa. A record with its acceptance removed, a placeholder or a future date is read as unsigned by the same reader. Out of scope is the owner's instruction itself.
         _, data = committed()
@@ -1675,7 +1695,8 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         # 98 were drafted; 29 are used by a shortfall of the finished layout and 69 are removed, the four gate-resistor pairs the layout reports short are added (33), the C606 entry is removed (32), the re-laid mains side removes two R105 entries (30) and adds twelve clearance entries (42)
         self.assertEqual(DRAFTED_EXCEPTIONS - REMOVED_AS_USED_BY_NONE, USED_BY_A_SHORTFALL)
         self.assertEqual(ORIGINAL_ENTRIES + 7 + 9 + 4, USED_BY_A_SHORTFALL)
-        self.assertEqual(USED_BY_A_SHORTFALL + len(GATE_RESISTOR_REFS) - C606_REMOVED - R105_STALE_REMOVED + SAME_PART_CLEARANCE_COUNT, EARLIER_EXCEPTIONS)
+        # the four gate-resistor creepage entries added at the finished layout were removed again with their four clearance entries (they are not in SAME_PART_CLEARANCE_COUNT now), and the R606 entry went the same day
+        self.assertEqual(USED_BY_A_SHORTFALL - C606_REMOVED - R105_STALE_REMOVED - R606_REMOVED + SAME_PART_CLEARANCE_COUNT, EARLIER_EXCEPTIONS)
         self.assertEqual(len(entries), EARLIER_EXCEPTIONS)
         self.assertEqual(len(entries), ORIGINAL_ENTRIES + 7 + KEPT_SAME_PART_COUNT + 4 + len(GATE_RESISTOR_REFS) + SAME_PART_CLEARANCE_COUNT)
         self.assertEqual({(e["pair"], e["constraint"]) for e in entries},
@@ -1683,16 +1704,16 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         self.assertEqual(sum(1 for e in entries if e["pair"] == "same_connector_pins"), 5)
         self.assertEqual(sum(1 for e in entries if "nets_a" in e), 7)
         self.assertEqual(sum(1 for e in entries if "between" in e), 4 + KEPT_SAME_PART_COUNT + 4 + len(GATE_RESISTOR_REFS) + SAME_PART_CLEARANCE_COUNT)
-        self.assertEqual(sum(1 for e in entries if "between" in e and e["constraint"] == "clearance"), 12)
+        self.assertEqual(sum(1 for e in entries if "between" in e and e["constraint"] == "clearance"), SAME_PART_CLEARANCE_COUNT)
+        self.assertEqual(SAME_PART_CLEARANCE_COUNT, 8)
         self.assertEqual(sum(1 for e in entries if "between" in e and e["constraint"] == "creepage"), 4 + KEPT_SAME_PART_COUNT + 4 + len(GATE_RESISTOR_REFS))
         for entry in entries:
             self.assertTrue(entry["reason"].strip() and entry["bounded_by"].strip(), entry.get("between") or entry.get("connector") or entry.get("nets_a"))
             if "between" in entry:
                 self.assertEqual(len({pad.split(".")[0] for pad in entry["between"]}), 1, entry["between"])
         creepage_between = [e for e in entries if "between" in e and e["constraint"] == "creepage"]
-        self.assertEqual([e["between"][0].split(".")[0] for e in creepage_between[-8:-4]], ["U701", "U701", "U711", "U711"])
-        self.assertEqual([e["between"][0].split(".")[0] for e in creepage_between[-4:]], list(GATE_RESISTOR_REFS))
-        for entry in creepage_between[-8:-4]:
+        self.assertEqual([e["between"][0].split(".")[0] for e in creepage_between[-4:]], ["U701", "U701", "U711", "U711"])
+        for entry in creepage_between[-4:]:
             self.assertEqual((entry["constraint"], entry["accepted_mm"]), ("creepage", 0.76))
         _, problems = reading()
         assert_reads_clean(self, problems)
@@ -1707,43 +1728,32 @@ class NetPairAndSamePartDrafts(unittest.TestCase):
         self.assertNotEqual(len([e for e in entries if not (e.get("constraint") == "clearance" and "between" in e)]), EARLIER_EXCEPTIONS)
 
     def test_each_gate_resistor_has_one_signed_creepage_entry_and_one_clearance_entry_at_1_8_mm_bounded_by_the_interlock_relay(self):
-        # SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C5: The committed record holds, for each of R704, R705, R714 and R715, one entry of pair mains_to_mains and constraint creepage, between pad 1 and pad 2 of that resistor, accepted_mm 1.8, below the signed creepage of 2.6 mm, signed as the record is, and one entry of pair mains_to_mains and constraint clearance for the same two pads, accepted_mm 1.8, below the signed terminal clearance of 2.0 mm, signed as the record is. Each entry's reason states that the gap is the package's own, that the part is not changed, and that the entry excuses only that pair; its bounded_by names the interlock relay K201 as not independent of the controller and states the consequence as a pump that runs on. The check's own reader reads each as well formed, and an entry with its between, accepted_mm, reason or bounded_by removed is refused. Out of scope is the gap itself.
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The earlier solution's per-resistor entries at 1.8 mm (SOL-SEPARATION-BASIS-RECORD-STANDS-SIGNED-ON-THE-FINISHED-LAYOUTS-EXCEPTION-SET.C5) are superseded: the pump gate strings are two 2512 resistors and a fuse per pump, 4.7 mm between pads, so the check reports no shortfall for them and fails an entry nothing uses.
+        # The test keeps its name; it now asserts the removal, and that none of the removed entries is among the 37 the record holds.
         _, data = committed()
         assert_signed(self, data)
-        held = data["mains_to_mains"]
-        for ref in GATE_RESISTOR_REFS:
+        entries = data["accepted_exceptions"]
+        for ref in REMOVED_GATE_RESISTOR_REFS:
             with self.subTest(ref=ref):
-                found = [e for e in data["accepted_exceptions"] if "between" in e and e["between"][0].split(".")[0] == ref and e["between"][1].startswith(ref + ".")]
-                self.assertEqual(sorted(e["constraint"] for e in found), ["clearance", "creepage"])
-                entry = next(e for e in found if e["constraint"] == "creepage")
-                clearance = next(e for e in found if e["constraint"] == "clearance")
-                self.assertEqual((entry["pair"], entry["constraint"], entry["between"], entry["accepted_mm"]),
-                                 ("mains_to_mains", "creepage", [f"{ref}.1", f"{ref}.2"], 1.8))
-                self.assertEqual((clearance["pair"], clearance["between"], clearance["accepted_mm"]), ("mains_to_mains", [f"{ref}.1", f"{ref}.2"], 1.8))
-                self.assertLess(entry["accepted_mm"], held["creepage_mm"])
-                self.assertLess(clearance["accepted_mm"], held["terminal_clearance_mm"])
-                self.assertIn(OWNER, clearance["accepted_by"])
-                self.assertEqual(clearance["accepted_on"], "2026-11-18")
-                self.assertEqual(clearance["bounded_by"], entry["bounded_by"])
-                self.assertIn("excuses only this pair of pads, at 1.8 mm of clearance", clearance["reason"])
-                self.assertIn(OWNER, entry["accepted_by"])
-                self.assertEqual(entry["accepted_on"], "2026-11-18")
-                for phrase in (ref, "1.80 mm apart edge to edge", "the 1206 package's own pad gap and not a layout choice", "The part is not changed",
-                               "excuses only this pair of pads, at 1.8 mm of creepage"):
-                    self.assertIn(phrase, entry["reason"])
-                for phrase in ("K201", "NOT independent of the controller", "does not claim it is", "a pump that runs on", "not a shock or fire route",
-                               "DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER"):
-                    self.assertIn(phrase, entry["bounded_by"])
-                # the layout rule check reports the pair as a clearance line too, so a clearance entry stands beside the creepage one and each excuses its own constraint only
-                self.assertEqual([e["constraint"] for e in found].count("clearance"), 1)
+                self.assertEqual([e for e in entries if any(pad.startswith(ref + ".") for pad in e.get("between", ()))], [])
+        # the R704 pad 2 against PUMP_C_MT2 entry (2.05 mm) is gone with them, 
+        self.assertEqual([e for e in entries if any("PUMP_C_MT2" in item for item in e.get("between", ()))], [])
+        self.assertEqual(len(entries), EXCEPTION_COUNT)
+        self.assertEqual(len(entries), 37)
+        # the removal is stated in the header and says it excuses nothing and relaxes nothing
+        header = comment_text()
+        sentence = next(s for s in header.split(". ") if "removed nine entries that no pair on the board uses any more" in s)
+        self.assertIn("R704, R705, R714 and R715", sentence)
+        self.assertIn("The removal excuses nothing and relaxes nothing", header)
         _, problems = reading()
         assert_reads_clean(self, problems)
-        # an entry with its between, accepted_mm, reason or bounded_by removed is refused by the same reader
-        position = next(i for i, e in enumerate(data["accepted_exceptions"]) if e.get("between") == ["R704.1", "R704.2"])
-        for key in ("between", "accepted_mm", "reason", "bounded_by"):
-            broken = [dict(e) for e in data["accepted_exceptions"]]
-            del broken[position][key]
-            _, found = reading(dict(data, accepted_exceptions=broken))
+        # the check is real: the same reader refuses a gate-resistor entry put back without its ground or bound
+        restored = dict(entries[-1], between=["R704.1", "R704.2"], accepted_mm=1.8)
+        for key in ("reason", "bounded_by"):
+            broken = dict(restored)
+            del broken[key]
+            _, found = reading(dict(data, accepted_exceptions=entries + [broken]))
             self.assertTrue(any(key in p.message for p in found), key)
 
     def test_the_single_fault_table_has_a_bounded_row_for_each_net_pair_entry(self):
@@ -1854,6 +1864,8 @@ class LaminateConditionAtPollutionDegree2(unittest.TestCase):
                 assert_laminate_needs_no_index(self, original.replace(old, new))
 
     def test_the_header_still_holds_six_conditions_and_the_record_stays_signed_on_2026_11_28_and_reads_clean(self):
+        # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
+        # The counts the earlier solutions' criteria below state (42 and 47 entries, twelve clearance entries, six same-part entries, five item-pair entries) are superseded: the record holds 37 entries since 2026-12-03 (33 and 4 item-pair entries, eight same-part clearance entries, five same-part creepage entries), the old 1206 gate-resistor and R606 entries removed.
         # SOL-SEPARATION-BASIS-LAMINATE-CONDITION-NEEDS-NO-INDEX-AT-POLLUTION-DEGREE-2.C3: After the change the header holds the numbered block of six conditions in the order the sealed solution's third criterion gives, the figures of the record are unchanged and its signature state is the owner's re-signing of 2026-11-28 (the record's accepted_on reads 2026-11-28 and the 42 earlier entries 2026-11-18), and the check's reader finds no problem the change introduced.
         items, _ = laminate_condition(comment_text())
         self.assertEqual([item[3:item.index(":")] for item in items], ["Enclosure", "Degree", "Laminate", "Slots", "Humidity", "Signature"])

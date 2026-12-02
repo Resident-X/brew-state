@@ -112431,7 +112431,7 @@
 	)
 	(gr_line
 		(start 1 101.5)
-		(end 37.2 101.5)
+		(end 37.7 101.5)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -112460,9 +112460,9 @@
 		(uuid "cb74680f-8dd1-4ef7-b012-b8e0d0bf2e54")
 	)
 	(gr_arc
-		(start 37.2 101.5)
-		(mid 37.8 102.1)
-		(end 37.2 102.7)
+		(start 37.7 101.5)
+		(mid 38.3 102.1)
+		(end 37.7 102.7)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -112471,7 +112471,7 @@
 		(uuid "55d45ea7-46d6-42a8-a439-b2b75c6166f9")
 	)
 	(gr_line
-		(start 37.2 102.7)
+		(start 37.7 102.7)
 		(end 1 102.7)
 		(stroke
 			(width 0.05)
@@ -115187,6 +115187,15 @@
 		(uuid "7bfde21e-00bd-479d-8f4c-7fd14a165e8a")
 	)
 	(segment
+		(start 58 113.65)
+		(end 57.2 113.65)
+		(width 0.45)
+		(locked yes)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "7d1d8248-82d8-43eb-a23a-6bf97a743768")
+	)
+	(segment
 		(start 89.3 117.9)
 		(end 90.737 117.9)
 		(width 0.45)
@@ -116472,6 +116481,15 @@
 		(locked yes)
 		(net "GND")
 		(uuid "ca6eb666-ca0b-4242-a443-185f7f98008c")
+	)
+	(via
+		(at 57.2 113.65)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(locked yes)
+		(net "GND")
+		(uuid "d0dac33d-b1b1-4973-baf5-a439b7769754")
 	)
 	(via
 		(at 84.6 36.8)

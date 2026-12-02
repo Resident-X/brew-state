@@ -86,12 +86,12 @@ The masks are identical because the via is tented and the copper changes lie und
 | Non-plated slots (the two outline notches) | 1.5 mm wide | 1.0 mm | meets; round ends, so no rectangular corner |
 | Smallest drill | 0.3 mm (one via) | 0.15 mm range; 0.5 mm recommended plated hole | meets the range; below the recommended size, as in the earlier judgement |
 | Non-plated hole | 3.2 mm | 0.5 mm | meets |
-| Pad hole to pad hole, edge to edge | 1.34 mm smallest between pads (T911 and T921, pin to pin, 2.54 - 1.2; 1.44 mm with the 1.1 mm hole); the +5V_WB via to J931 pin 3 hole is 0.90 mm | 0.45 mm pad to pad; 0.20 mm via to via | meets |
+| Pad hole to pad hole, edge to edge | 1.34 mm smallest between pads (T911 and T921, pin to pin, 2.54 - 1.2; 1.44 mm with the 1.1 mm hole); J931 hole to hole 1.55 mm (2.5 mm pitch less the 0.95 mm drill), and the board has no via | 0.45 mm pad to pad; 0.20 mm via to via | meets |
 | Annular ring, plated | 0.18 mm smallest (T911 and T921, 1.56 mm pad on 1.2 mm hole; **amended 2026-12-02**, it was 0.20 mm on 1.5 mm pads and 1.1 mm holes, and the board has no via now) | 0.18 mm absolute minimum, 0.25 mm recommended | meets the minimum; under the recommended figure |
-| Copper to routed edge or slot | 0.97 mm smallest (J931 pin 1 pad), read from KiCad's own edge-clearance check run at a 1.3 mm probe on the committed board, zones included | 0.20 mm | meets |
+| Copper to routed edge or slot | 0.87 mm smallest (U911 pads 1 to 3; the T911 pads 0.96 mm; J931 pin 1 pad 1.60 mm), measured on the pad and track shapes to the outline with KiCad's python on the board as it stands after the 2026-12-02 re-lay, zones not read | 0.20 mm | meets |
 | Track width | 0.2 mm smallest (signal), 0.5 and 2.1 mm others | 0.10 mm | meets |
-| Copper spacing, different nets | 0.60 mm smallest (J931 pin 2 to the +5V_WB back track), below the pad pitch pairs listed in the next paragraph | 0.10 mm track and space; 0.15 mm SMD pad to pad | meets |
-| Via hole to track | the +5V_WB via sits 0.60 mm or more from different-net copper | 0.20 mm | meets |
+| Copper spacing, different nets | 0.48 mm smallest (J931 pin 1 pad to the +5V_WB front track; the board has no back-layer +5V_WB track), below the pad pitch pairs listed in the next paragraph | 0.10 mm track and space; 0.15 mm SMD pad to pad | meets |
+| Via hole to track | the board has no via (**amended 2026-12-02**: the +5V_WB via and back track are gone, the net is four front-layer links) | 0.20 mm | meets |
 
 The ring, hole-spacing, text-height and track-width figures are read from the committed board with KiCad's Python (pcbnew), not from the Gerber files; the edge and copper-spacing figures come from kicad-cli DRC runs on a scratch copy with probe rules (edge clearance 1.3 mm, clearance 3 mm) that list every pair under the probe.
 KiCad's own DRC on the committed board reports 12 clearance violations and nothing else (no silkscreen, text, edge, hole or unconnected item). All 12 are part-pad pairs at 1.04 mm (the T911 and T921 pin pairs at 0.98 mm since the amendment of 2026-12-02) against the netclass's 1.5 mm (T911 and T921 pin pairs, U911 and U921 pin 5 against pins 4 and 6), the pairs the board's own separation-basis record carries as accepted. None involves the copper changed by passes 3 and 4.

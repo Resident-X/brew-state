@@ -1483,7 +1483,7 @@ accepted_workmanship:
   - rule: decoupling_via
     scope: "U203"
     count: 1
-    reason: "A via of the supply net stands in the decoupling box between the capacitor pad and the supply pin of U203: the via cannot leave the box, since the lanes and neighbouring pads around it leave no free spot (the capacitor is on the other side of a congested strip). A via adds about 1 nH; at 10 mA over 20 ns that is 0.5 mV, small against the rail tolerance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    reason: "The line is the +5V feed-junction via at (61.018, 113.0) for C206 only (C206 itself stands 1.62 mm from U203 pin 5; C205 is the POL_GATE_B gate-node capacitor and not a U203 bypass): the feed arrives on B.Cu and 0.45 mm F.Cu runs 0.65 mm to C206.1; the via cannot move off the pad paste/decoupling box because C205.1 stands 0.375 mm below the pad and TP202 on B.Cu is 0.18 to 0.25 mm east. A via adds about 1 nH; at 10 mA over 20 ns that is 0.5 mV, small against the rail tolerance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
     bounded_by: "1 line of decoupling_via at U203; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
