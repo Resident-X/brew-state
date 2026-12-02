@@ -1196,14 +1196,6 @@ accepted_workmanship:
     bounded_by: "1 line of starved_thermal at J570; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
-  # starved_thermal at D401: 1 line(s) on the board of 15cde79c
-  - rule: starved_thermal
-    scope: "D401"
-    count: 1
-    reason: "The thermal relief of pad D401 to its ground zone has one spoke where two are asked: there is no via spot beside the pad to add a second connection. The pad stays connected to its ground plane through a via and the zone on other layers, and it carries milliamps. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
-    bounded_by: "1 line of starved_thermal at D401; the copper is unchanged, and clearance, track width and every separation rule still judge it"
-    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
   # starved_thermal at R575: 1 line(s) on the board of 15cde79c
   - rule: starved_thermal
     scope: "R575"
@@ -1501,5 +1493,21 @@ accepted_workmanship:
     count: 1
     reason: "A via of the supply net stands in the decoupling box between the capacitor pad and the supply pin of U203: the via cannot leave the box, since the lanes and neighbouring pads around it leave no free spot (the capacitor is on the other side of a congested strip). A via adds about 1 nH; at 10 mA over 20 ns that is 0.5 mV, small against the rail tolerance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
     bounded_by: "1 line of decoupling_via at U203; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_direction at /Controller/USB_DP: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_direction
+    scope: "/Controller/USB_DP"
+    count: 1
+    reason: "The fixed pad geometry of D401 fans the USB pair out of its two signal pads at about 15 degrees off the board's axes: the track from the pad to the first axis-parallel run is one short fan segment, and USB_DM fans the same way as its mirror, so both tracks of the pair stay parallel and equal in pitch. The pair is full speed at 12 Mbit/s over a few centimetres, where a short fan at a pad changes nothing the receiver sees."
+    bounded_by: "1 line of workmanship_direction at /Controller/USB_DP; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_direction at /Controller/USB_DM: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_direction
+    scope: "/Controller/USB_DM"
+    count: 1
+    reason: "The fixed pad geometry of D401 fans the USB pair out of its two signal pads at about 15 degrees off the board's axes: the track from the pad to the first axis-parallel run is one short fan segment, and USB_DP fans the same way as its mirror, so both tracks of the pair stay parallel and equal in pitch. The pair is full speed at 12 Mbit/s over a few centimetres, where a short fan at a pad changes nothing the receiver sees."
+    bounded_by: "1 line of workmanship_direction at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-03"
