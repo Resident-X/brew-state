@@ -699,7 +699,7 @@ def covered_shortfall_problems(accepted):
 #: pitch the board holds them to (the footprint's own description says "can stand 2.5 mm apart"), and the five harness headers
 #: whose plated holes the separation basis record accepts by a same_connector_pins entry.
 TEST_POINT_FOOTPRINT = "TestPoint_Pad_D1.0mm_Tight"
-TEST_POINT_COUNT = 74
+TEST_POINT_COUNT = 68
 TEST_POINT_PITCH_MM = 2.5
 SAME_CONNECTOR_HEADERS = ("J630", "J635", "J791", "J821", "J861")
 

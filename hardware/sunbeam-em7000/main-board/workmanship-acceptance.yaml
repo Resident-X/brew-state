@@ -22,6 +22,13 @@
 # are the ones whose lines still stand. No source list names them; the owner confirms or deletes the block. It changes no mains copper and
 # no spacing rule.
 #
+# THE OWNER'S EXCEPTION OF 2026-12-03 TO 'MAINS-CLASS LINES ARE NEVER SIGNED': the owner, in the session of that day, signed mains-class
+# workmanship lines directly, and only these two that remain: workmanship_pad_corner at AMC_HGND (C608.2) and workmanship_pad_entry at
+# ZC_LED_A (R631.2). A third, track_segment_length at AMC_AIN0P (0.35 mm, B.Cu), was signed the same day and left the board with the
+# removal of the six bare test pads, so its entry is gone. They are neatness lines, not separation distances; no signed
+# distance is weakened. They are in the block headed 'Signed 2026-12-03 by the owner after review' at the end of the list. Every other
+# mains-class or mains-region line stays unsigned.
+#
 # RE-DERIVED 2026-11-14: the mains copper was re-laid and low-voltage nets re-joined; every entry no line used was removed, five counts
 # were lowered to the lines now reported, and three entries added (see the section headed 2026-11-14 at the end of the list). The remaining
 # entries under BASELINE MAINS COPPER are on mains copper the re-lay did not change; the owner confirms or deletes them.
@@ -220,14 +227,6 @@ accepted_workmanship:
     accepted_on: "2026-11-12"
 
   # ---- BASELINE MAINS COPPER: lines on locked mains copper that no source list names; added for the owner to confirm ----
-  # track_angle at /Supply voltage and current measurement/AMC_DCDC_OUT: 2 line(s) on the board. e.g. Track angle (rule 'Corners' min angle 135.000°; actual 90.000°) (workmanship item WORK-4 corners turned at 45 degrees or as arcs)
-  - rule: track_angle
-    scope: "/Supply voltage and current measurement/AMC_DCDC_OUT"
-    count: 2
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
   # track_angle at /Supply voltage and current measurement/AMC_HGND: 2 line(s) on the board. e.g. Track angle (rule 'Corners' min angle 135.000°; actual 90.000°) (workmanship item WORK-4 corners turned at 45 degrees or as arcs)
   - rule: track_angle
     scope: "/Supply voltage and current measurement/AMC_HGND"
@@ -248,22 +247,6 @@ accepted_workmanship:
   - rule: track_segment_length
     scope: "/Supply voltage and current measurement/AMC_HLDO_IN"
     count: 3
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HLDO_IN: 1 line(s) on the board. e.g. WORK-4 corners turned at 45 degrees or as arcs: /Supply voltage and current measurement/AMC_HLDO_IN turns through pad 2 of F601 on F.Cu, and two track
-  - rule: workmanship_pad_corner
-    scope: "/Supply voltage and current measurement/AMC_HLDO_IN"
-    count: 1
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HLDO_OUT: 1 line(s) on the board. e.g. WORK-4 corners turned at 45 degrees or as arcs: /Supply voltage and current measurement/AMC_HLDO_OUT turns through pad 1 of C607 on F.Cu, and two trac
-  - rule: workmanship_pad_corner
-    scope: "/Supply voltage and current measurement/AMC_HLDO_OUT"
-    count: 1
     reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
     bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -935,12 +918,12 @@ accepted_workmanship:
     bounded_by: "3 lines at U520, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U601: 6 line(s) on the board of 574467e2
+  # decoupling_via at U601: 5 line(s) on the board of 574467e2
   - rule: decoupling_via
     scope: "U601"
-    count: 6
+    count: 5
     reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U601 that it serves (C603, C611, C678, F601; nets +3V3 3, AMC_DCDC_HGND 1, AMC_HLDO_IN 2). U601 is the isolated delta-sigma converter AMC131M02: a slow part, milliamps of supply current with edges of tens of nanoseconds. Measured on the board: 1 line has a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path; 5 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin. Three of its lines are on the mains-referenced side of the converter (AMC_DCDC_HGND and AMC_HLDO_IN) and are a decoupling-neatness finding only; this entry changes no spacing, creepage or clearance on them."
-    bounded_by: "6 lines at U601, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    bounded_by: "5 lines at U601, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # decoupling_via at U620: 2 line(s) on the board of 574467e2
@@ -1510,4 +1493,22 @@ accepted_workmanship:
     reason: "The courtyards of the gauge header J791 (JST PH, 9 way) and the wall-board header J761 (JST XH, 10 way), both at the east edge, overlap by 0.17 mm along the edge: each courtyard is its body plus 0.5 mm, and the two housings themselves stand 0.72 mm apart (fabrication outlines), with the mating plugs no longer than their headers along the row (PHR and XHP housings, the same row length as the B9B-PH-K and B10B-XH-A bodies), so both plugs seat and both headers solder and rework by hand. J761 cannot go south (CLOCK-4 holds it 10.06 mm from the Y401 courtyard and the LV-entry distance holds it from moving away), nor east (the board edge); J791 going 0.2 mm north would jog every one of its nine fan-out runs to the gauge drive."
     bounded_by: "1 line of courtyards_overlap between J791 and J761; the parts and copper are unchanged, and clearance, hole spacing and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+
+  # ---- Signed 2026-12-03 by the owner after review: mains-class lines the owner chose to accept ----
+  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HGND: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_pad_corner
+    scope: "/Supply voltage and current measurement/AMC_HGND"
+    count: 1
+    reason: "The AMC_HGND pin lane cannot leave pad 2 of C608 at 135 degrees: a south-west via would stand 0.325 mm from the HLDO_OUT B lane and 0.21 mm from its pad, both under the signed 0.4 mm. The net is a low-voltage measurement reference at neutral potential carrying microamps. A neatness line only; no signed distance is weakened."
+    bounded_by: "1 line of workmanship_pad_corner at /Supply voltage and current measurement/AMC_HGND; the copper is unchanged, and clearance, creepage, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07, explicit decision of 2026-12-03)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Zero-crossing detector/ZC_LED_A: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_pad_entry
+    scope: "/Zero-crossing detector/ZC_LED_A"
+    count: 1
+    reason: "Pad 2 of R631 is long and vertical, so the entry must be axial. An on-axis via splits the In2 NEUTRAL pour (3.0 mm round the via); a site clear of the LINE_BR column needs the via 1.5 mm off the axis; moving R631 east 1.5 mm would put its pad about 1.15 mm from RT301.2, a mains part. The net is a 3 mA zero-cross LED line. A neatness line only; no signed distance is weakened."
+    bounded_by: "1 line of workmanship_pad_entry at /Zero-crossing detector/ZC_LED_A; the copper is unchanged, and clearance, creepage, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07, explicit decision of 2026-12-03)"
     accepted_on: "2026-12-03"

@@ -1,5 +1,5 @@
 # Parts specification of the Sunbeam EM7000 main controller board: one position for every part
-# schematic-spec.yaml lists (475), in sheet order, the sheet named above each group.
+# schematic-spec.yaml lists (469), in sheet order, the sheet named above each group.
 # Each shorting jumper is a position of its own, named <header>_JUMPER, placed after the header it
 # serves (JP301, JP302, JP401, JP402, J622, J623, J627, J628, JP761, JP791 and JP821: 11 positions,
 # one jumper each, quantity 1 per position, 11 in all). It carries the assembler's catalogue number
@@ -1381,53 +1381,10 @@ positions:
     lcsc: none
     class: none
     fitted_by: none
-  # TP603: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  - reference: TP603
-    value: TP_VMEAS_DIV
-    package: TestPoint_Pad_D1.0mm_Tight
-    lcsc: none
-    class: none
-    fitted_by: none
-  # TP604: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  # the test point follows the shunt channel's net, which is now AMC_AIN0P (shunt on U601 channel 0); only the value text changes
-  - reference: TP604
-    value: TP_AMC_AIN0P
-    package: TestPoint_Pad_D1.0mm_Tight
-    lcsc: none
-    class: none
-    fitted_by: none
-  # TP605: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  - reference: TP605
-    value: TP_AMC_DCDC_OUT
-    package: TestPoint_Pad_D1.0mm_Tight
-    lcsc: none
-    class: none
-    fitted_by: none
-  # TP606: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  - reference: TP606
-    value: TP_AMC_DCDC_HGND
-    package: TestPoint_Pad_D1.0mm_Tight
-    lcsc: none
-    class: none
-    fitted_by: none
   # NT601: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is none (a net tie is copper only, no part is bought)
   - reference: NT601
     value: NetTie_2
     package: NetTie-2_SMD_Pad0.5mm
-    lcsc: none
-    class: none
-    fitted_by: none
-  # TP607: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  - reference: TP607
-    value: TP_AMC_HLDO_IN
-    package: TestPoint_Pad_D1.0mm_Tight
-    lcsc: none
-    class: none
-    fitted_by: none
-  # TP608: maker not stated; MPN not stated; catalogue class none; LCSC field in schematic is empty
-  - reference: TP608
-    value: TP_AMC_HLDO_OUT
-    package: TestPoint_Pad_D1.0mm_Tight
     lcsc: none
     class: none
     fitted_by: none

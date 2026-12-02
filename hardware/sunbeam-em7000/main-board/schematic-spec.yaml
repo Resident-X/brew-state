@@ -78,12 +78,12 @@ sheets_order:
 - Knob, tank-level and reed inputs
 totals:
   sheets: 17
-  parts: 475
+  parts: 469
   nets: 243
   parts_by_catalogue_class:
     extended: 175
     basic: 206
-    none: 86
+    none: 80
     preferred: 8
   hand_fitted_refs:
   - C101
@@ -3607,58 +3607,6 @@ sheets:
     function: 'key signal: converter clock after the termination'
     mains: false
     sim_exclude: true
-  - ref: TP603
-    lib_id: Connector:TestPoint
-    value: TP_VMEAS_DIV
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'key signal: divider tap, about 0.30 V peak at 253 V rms (mains-referenced copper)'
-    mains: true
-    sim_exclude: true
-  - ref: TP604
-    lib_id: Connector:TestPoint
-    value: TP_AMC_AIN0P
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'key signal: shunt channel input after the filter, mains-referenced copper'
-    mains: true
-    sim_exclude: true
-  - ref: TP605
-    lib_id: Connector:TestPoint
-    value: TP_AMC_DCDC_OUT
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: the converter''s isolated supply output, mains-referenced'
-    mains: true
-    sim_exclude: true
-  - ref: TP606
-    lib_id: Connector:TestPoint
-    value: TP_AMC_DCDC_HGND
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: DCDC_HGND, the return of the isolated supply, mains-referenced'
-    mains: true
-    sim_exclude: true
   - ref: NT601
     lib_id: Device:NetTie_2
     value: NetTie_2
@@ -3670,32 +3618,6 @@ sheets:
     class: none
     hand: false
     function: the single point where the converter's high-side ground AMC_HGND joins NEUTRAL, at the shunt's neutral-side terminal; a net tie, copper only, no part bought
-    mains: true
-    sim_exclude: true
-  - ref: TP607
-    lib_id: Connector:TestPoint
-    value: TP_AMC_HLDO_IN
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: high-side LDO input after the bead, mains-referenced'
-    mains: true
-    sim_exclude: true
-  - ref: TP608
-    lib_id: Connector:TestPoint
-    value: TP_AMC_HLDO_OUT
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: high-side LDO output, 2.6-3.2 V, mains-referenced'
     mains: true
     sim_exclude: true
   - ref: TP609
@@ -3745,7 +3667,6 @@ sheets:
       - R603.2
       - R604.1
       - R605.1
-      - TP603.1
     NEUTRAL:
       scope: global
       pins:
@@ -3768,7 +3689,6 @@ sheets:
       - R607.2
       - C602.1
       - U601.9
-      - TP604.1
     AMC_AIN0N:
       scope: local
       pins:
@@ -3802,7 +3722,6 @@ sheets:
       - F601.1
       - C603.1
       - C604.1
-      - TP605.1
     AMC_DCDC_HGND:
       scope: local
       pins:
@@ -3810,7 +3729,6 @@ sheets:
       - F602.1
       - C603.2
       - C604.2
-      - TP606.1
     AMC_HLDO_IN:
       scope: local
       pins:
@@ -3818,14 +3736,12 @@ sheets:
       - F601.2
       - C605.1
       - C606.1
-      - TP607.1
     AMC_HLDO_OUT:
       scope: local
       pins:
       - U601.4
       - C607.1
       - C608.1
-      - TP608.1
     +3V3:
       scope: power
       pins:
@@ -7373,7 +7289,8 @@ sheets:
   - ref: F701
     lib_id: Device:Fuse
     value: 0.8A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the coffee pump
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the coffee pump
     footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.8A250V
     maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)
@@ -7520,7 +7437,8 @@ sheets:
   - ref: F711
     lib_id: Device:Fuse
     value: 0.5A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the steam pump
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the steam pump
     footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.5A250V
     maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)
@@ -8024,7 +7942,8 @@ sheets:
   - ref: F731
     lib_id: Device:Fuse
     value: 0.4A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches
     footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.4A250V
     maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)

@@ -37,7 +37,6 @@ MOVES = [
     ("R601", 25.27, 72.76, 180.0),     # pad 1 (LINE) right under R630.1, pad 2 (VMEAS_N1) left; 1.68 down, 0.2 west (keeps 2.6 to the U301.2 ring)
     ("R602", 25.27, 78.80, 0.0),       # pad 1 (VMEAS_N1) left, pad 2 (VMEAS_N2) right; 2.69 below R601.1 (LINE)
     ("R603", 33.23, 78.80, 0.0),       # east of R602: pad 1 (VMEAS_N2) at 30.268, pad 2 (VMEAS_DIV) at 36.192
-    ("TP603", 38.70, 80.00, 180.0),    # VMEAS_DIV test point (back side)
     # measure cluster after the M49 filter swap: one resistor row per U601 input, top to bottom pin 7 AIN1N (R606, from HGND), pin 8 AIN1P
     # (R605, from VMEAS_DIV), pin 9 AIN0P (R607, from SHUNT_SENSE_IN), pin 10 AIN0N (R608, from SHUNT_SENSE_NEUTRAL); row B on pin 8's line;
     # each pair's C0G straddles its two lanes (C601 pins 7/8, C602 pins 9/10, staggered so the courtyards clear and C602 keeps 0.35 to the slot)
@@ -49,10 +48,8 @@ MOVES = [
     ("R608", 50.91, 89.32, 0.0),
     ("C601", 53.37, 85.60, 90.0),      # pad 2 (AIN1N) on lane A, pad 1 (AIN1P) on lane B
     ("C602", 55.33, 88.50, 270.0),     # pad 1 (AIN0P) on lane C, pad 2 (AIN0N) on lane D
-    ("TP606", 41.90, 80.40, 180.0),    # AMC_DCDC_HGND test point (back side): west end of its lane along y 80.4
     ("F602", 52.12, 79.3875, 270.0),    # bead HGND / DCDC_HGND on the FRONT in the pocket between C606 and C603 (pad 1 north at y 78.6 on the DCDC_HGND via row, pad 2 south)
     ("C606", 50.295, 80.33, 180.0),    # 0402 (see FOOTPRINT_SWAPS): pad 1 at (50.775, 80.33), 0.3 south, so the HLDO_IN via fits between C605.1 and C606.1; the courtyard leaves the pocket
-    ("TP604", 46.00, 92.90, 180.0),    # AMC_AIN0P test point (back side): south-west site, reached by one B lane from the in-line via on the AIN1P lane
 ]
 
 # value text of a moved part that would otherwise lie on a pad
@@ -128,8 +125,6 @@ CLUSTER_TRACKS = [
     ('AIN0P', 'F', 0.25, [(51.735, 87.85), (55.2, 87.85)]),
     ('AIN0P', 'F', 0.25, [(55.4, 87.64), (57.0, 87.64)]),
     ('AIN0N', 'F', 0.25, [(51.735, 89.32), (55.7, 89.32), (56.1, 88.92), (57.0, 88.92)]),
-    # AMC_AIN0P test point: in-line via on the AIN0P lane, B lane west under the resistor column, south down x 50.2, one 45-degree run to TP604
-    ('AIN0P', 'B', 0.25, [(52.6, 87.85), (50.7, 87.85), (50.2, 88.35), (50.2, 88.7), (46.0, 92.9)]),
     ('HGND', 'F', 0.25, [(55.5, 82.565), (57.0, 82.565)]),
     # C608.2 to C607.2 over In2 (an F link between C607.1 and C601.2 has 0.225 to AIN1N where 0.4 is signed): a via under each pad,
     # In2 along y 83.65
@@ -145,10 +140,8 @@ CLUSTER_TRACKS = [
     ('HLDO_OUT', 'F', 0.25, [(55.5, 81.3), (57.0, 81.3)]),
     ('DCDC_HGND', 'F', 0.25, [(53.85, 78.475), (55.5, 78.475)]),
     ('DCDC_HGND', 'F', 0.25, [(55.5, 78.6), (57.0, 78.6)]),
-    # AMC_DCDC_HGND: via beside C603.2 on the y 78.6 row, F bridge west into bead F602.1, B lane west along y 80.4 to TP606
-    ('DCDC_HGND', 'F', 0.25, [(52.12, 78.6), (53.0, 78.6), (53.85, 78.6)]),
-    ('DCDC_HGND', 'B', 0.25, [(53.0, 78.6), (52.0, 78.6)]),
-    ('DCDC_HGND', 'B', 0.25, [(52.0, 78.6), (50.4, 78.6), (48.6, 80.4), (41.9, 80.4)]),
+    # AMC_DCDC_HGND: F bridge from bead F602.1 east along the y 78.6 row into C603.2
+    ('DCDC_HGND', 'F', 0.25, [(52.12, 78.6), (53.85, 78.6)]),
     # bead F602.2 (HGND, pad 2): straight down past the in-line HGND via (52.12, 81.1), one 45-degree run into C607.2
     ('HGND', 'F', 0.25, [(52.12, 80.175), (52.12, 81.5), (51.3, 82.32)]),
     # AMC_HLDO_IN to U601 pin 3 on B: C606.1 up its axis to an in-line via between C605.1 and C606.1, B east along y 79.55 under bead F602, 45 degrees down, via at the pin stub
@@ -165,10 +158,7 @@ CLUSTER_TRACKS = [
     ('SSI', 'In2', 0.25, [(15.0, 81.4), (45.5, 81.4), (47.0, 82.9), (48.0, 82.9), (48.53, 83.43), (48.53, 87.01), (49.37, 87.85)]),
     ('SSI', 'F', 0.25, [(49.37, 87.85), (50.085, 87.85)]),
     ('DIV', 'In2', 0.3, [(38.7, 78.2), (48.7, 78.2), (49.37, 78.87), (49.37, 86.38)]),
-    ('DIV', 'B', 0.3, [(38.7, 78.2), (38.7, 80.0)]),
     ('DIV', 'F', 0.3, [(49.37, 86.38), (50.085, 86.38)]),
-    ('HLDO_OUT', 'F', 0.25, [(53.9, 80.9), (53.9, 81.4)]),
-    ('HLDO_OUT', 'B', 0.25, [(53.9, 80.9), (53.9, 88.6), (52.9, 89.6), (51.9, 89.6), (48.7, 92.8)]),
     # HGND link NT601.2 -> R604.2 on In2 (third lane of the corridor, y 80.0)
     ('HGND', 'F', 0.25, [(14.2, 79.4), (13.6, 80.0), (13.0, 80.0)]),
     ('HGND', 'In2', 0.25, [(14.2, 79.4), (14.8, 80.0), (45.2, 80.0), (45.825, 79.375)]),
@@ -176,7 +166,7 @@ CLUSTER_TRACKS = [
 ]
 
 CLUSTER_VIAS = [
-    ('DCDC_HGND', 53.0, 78.6), ('HGND', 48.3, 79.375), ('SSN', 47.9, 81.4), ('SSI', 49.37, 87.85),  ('DIV', 38.7, 78.2), ('DIV', 49.37, 86.38), ('HLDO_OUT', 53.9, 80.9), ('AIN0P', 52.6, 87.85), ('HGND', 50.9, 83.65), ('HGND', 55.5, 83.65), ('HLDO_IN', 56.405, 80.025), ('HLDO_IN', 50.775, 79.55), ('HGND', 14.2, 79.4), ('HGND', 45.825, 79.375),
+    ('HGND', 48.3, 79.375), ('SSN', 47.9, 81.4), ('SSI', 49.37, 87.85),  ('DIV', 38.7, 78.2), ('DIV', 49.37, 86.38), ('HGND', 50.9, 83.65), ('HGND', 55.5, 83.65), ('HLDO_IN', 56.405, 80.025), ('HLDO_IN', 50.775, 79.55), ('HGND', 14.2, 79.4), ('HGND', 45.825, 79.375),
 ]
 
 # stale copper this block replaces: the baseline VMEAS_N2 link between the old R602 / R603 positions
@@ -199,7 +189,29 @@ STALE = [
     ("SSI", "In2", (48.53, 83.43), (48.53, 87.25)),
     ("SSI", "In2", (48.53, 87.25), (49.13, 87.85)),
     ("SSI", "In2", (49.13, 87.85), (49.37, 87.85)),
+    # the back-side test points of VMEAS_DIV, AMC_AIN0P, AMC_DCDC_HGND and AMC_HLDO_OUT are removed with their lanes (the stub on the DIV
+    # via, the AIN0P lane west of its in-line via, the DCDC_HGND lane west of its via, the HLDO_OUT lane and its stub); the DCDC_HGND
+    # bridge between bead F602.1 and C603.2 was drawn in two runs through the removed via
+    ("DIV", "B", (38.7, 78.2), (38.7, 80.0)),
+    ("AIN0P", "B", (52.6, 87.85), (50.7, 87.85)),
+    ("AIN0P", "B", (50.7, 87.85), (50.2, 88.35)),
+    ("AIN0P", "B", (50.2, 88.35), (50.2, 88.7)),
+    ("AIN0P", "B", (50.2, 88.7), (46.0, 92.9)),
+    ("DCDC_HGND", "F", (52.12, 78.6), (53.0, 78.6)),
+    ("DCDC_HGND", "F", (53.0, 78.6), (53.85, 78.6)),
+    ("DCDC_HGND", "B", (53.0, 78.6), (52.0, 78.6)),
+    ("DCDC_HGND", "B", (52.0, 78.6), (50.4, 78.6)),
+    ("DCDC_HGND", "B", (50.4, 78.6), (48.6, 80.4)),
+    ("DCDC_HGND", "B", (48.6, 80.4), (41.9, 80.4)),
+    ("HLDO_OUT", "F", (53.9, 80.9), (53.9, 81.4)),
+    ("HLDO_OUT", "B", (53.9, 80.9), (53.9, 88.6)),
+    ("HLDO_OUT", "B", (53.9, 88.6), (52.9, 89.6)),
+    ("HLDO_OUT", "B", (52.9, 89.6), (51.9, 89.6)),
+    ("HLDO_OUT", "B", (51.9, 89.6), (48.7, 92.8)),
 ]
+
+# the vias of those lanes
+STALE_VIAS = [("DCDC_HGND", 53.0, 78.6), ("HLDO_OUT", 53.9, 80.9), ("AIN0P", 52.6, 87.85)]
 
 
 def det_uuid(item, *key):
@@ -296,7 +308,7 @@ def remove_own(board):
             seg_keys.add((N[key], layer, _key(a, b)))
     for key, layer, a, b in STALE:
         seg_keys.add((N[key], layer, _key(a, b)))
-    via_keys = {(N[k], _key((x, y))) for k, x, y in VIAS + CLUSTER_VIAS + ZC_SOUTH_VIAS}
+    via_keys = {(N[k], _key((x, y))) for k, x, y in VIAS + CLUSTER_VIAS + ZC_SOUTH_VIAS + STALE_VIAS}
     for t in list(board.GetTracks()):
         if t.GetClass() == "PCB_VIA":
             p = t.GetPosition()

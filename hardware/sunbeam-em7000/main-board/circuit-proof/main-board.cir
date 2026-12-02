@@ -368,15 +368,10 @@ D861 __D861
 C862 /KNOB_STEAM GND 100n
 R604 /Supply_voltage_and_current_measurement/VMEAS_DIV /Supply_voltage_and_current_measurement/AMC_HGND 750
 R605 /Supply_voltage_and_current_measurement/VMEAS_DIV /Supply_voltage_and_current_measurement/AMC_AIN1P 49.9
-TP603 __TP603
 R606 /Supply_voltage_and_current_measurement/AMC_AIN1N /Supply_voltage_and_current_measurement/AMC_HGND 49.9
 C601 /Supply_voltage_and_current_measurement/AMC_AIN1P /Supply_voltage_and_current_measurement/AMC_AIN1N 4.7n
 F601 __F601
 F602 __F602
-TP607 __TP607
-TP606 __TP606
-TP608 __TP608
-TP605 __TP605
 C604 /Supply_voltage_and_current_measurement/AMC_DCDC_OUT /Supply_voltage_and_current_measurement/AMC_DCDC_HGND 1n
 C603 /Supply_voltage_and_current_measurement/AMC_DCDC_OUT /Supply_voltage_and_current_measurement/AMC_DCDC_HGND 1u
 C605 /Supply_voltage_and_current_measurement/AMC_HLDO_IN /Supply_voltage_and_current_measurement/AMC_HGND 100n
@@ -394,7 +389,6 @@ Y601 __Y601
 R601 /LINE /Supply_voltage_and_current_measurement/VMEAS_N1 300k
 R602 /Supply_voltage_and_current_measurement/VMEAS_N1 /Supply_voltage_and_current_measurement/VMEAS_N2 300k
 C602 /Supply_voltage_and_current_measurement/AMC_AIN0P /Supply_voltage_and_current_measurement/AMC_AIN0N 4.7n
-TP604 __TP604
 R603 /Supply_voltage_and_current_measurement/VMEAS_N2 /Supply_voltage_and_current_measurement/VMEAS_DIV 300k
 NT601 __NT601
 R607 /SHUNT_SENSE_IN /Supply_voltage_and_current_measurement/AMC_AIN0P 470

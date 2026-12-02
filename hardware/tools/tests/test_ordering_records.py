@@ -191,7 +191,7 @@ class TheRealBoardRecords(unittest.TestCase):
         # SOL-HW-CONTROLLER-BOARDS-ORDERED.C4: the via sizes each board uses and its copper layer count, read from the committed layout
         import collections
         import sexpr
-        for board, layers, rows in (("main-board", 6, {"0.60 / 0.30": 511, "0.70 / 0.30": 3, "0.75 / 0.30": 63}),
+        for board, layers, rows in (("main-board", 6, {"0.60 / 0.30": 512, "0.70 / 0.30": 1, "0.75 / 0.30": 60}),
                                     ("heater-wall-board", 2, {})):
             with open(os.path.join(MACHINE, board, f"{board}.kicad_pcb"), encoding="utf-8") as handle:
                 tree = sexpr.parse_one(handle.read())

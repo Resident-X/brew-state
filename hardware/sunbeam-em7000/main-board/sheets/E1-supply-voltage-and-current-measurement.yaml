@@ -39,13 +39,7 @@ parts:
   - {ref: R615, lib_id: Device:R, value: "100k", rating: "1% 100mW 75V 0603", footprint: "Resistor_SMD:R_0603_1608Metric", mpn: "0603WAF1003T5E", maker: "UNI-ROYAL", lcsc: C25803, class: basic, hand: false, function: "SYNC/RESET held high (not in reset) while the controller is in reset (SBASA56 Fig. 9-8)", mains: false, sim_exclude: false}
   # ---- test points ----------------------------------------------------------------------------
   - {ref: TP602, lib_id: Connector:TestPoint, value: "TP_AMC_CLKIN", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "key signal: converter clock after the termination", mains: false, sim_exclude: true}
-  - {ref: TP603, lib_id: Connector:TestPoint, value: "TP_VMEAS_DIV", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "key signal: divider tap, about 0.30 V peak at 253 V rms (mains-referenced copper)", mains: true, sim_exclude: true}
-  - {ref: TP604, lib_id: Connector:TestPoint, value: "TP_AMC_AIN0P", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "key signal: shunt channel input after the filter, mains-referenced copper", mains: true, sim_exclude: true}
-  - {ref: TP605, lib_id: Connector:TestPoint, value: "TP_AMC_DCDC_OUT", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "producer-only net: the converter's isolated supply output, mains-referenced", mains: true, sim_exclude: true}
-  - {ref: TP606, lib_id: Connector:TestPoint, value: "TP_AMC_DCDC_HGND", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "producer-only net: DCDC_HGND, the return of the isolated supply, mains-referenced", mains: true, sim_exclude: true}
   - {ref: NT601, lib_id: Device:NetTie_2, value: "NetTie_2", rating: "", footprint: "NetTie:NetTie-2_SMD_Pad0.5mm", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "the single point where the converter's high-side ground AMC_HGND joins NEUTRAL, at the shunt's neutral-side terminal; a net tie, copper only, no part bought", mains: true, sim_exclude: true}
-  - {ref: TP607, lib_id: Connector:TestPoint, value: "TP_AMC_HLDO_IN", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "producer-only net: high-side LDO input after the bead, mains-referenced", mains: true, sim_exclude: true}
-  - {ref: TP608, lib_id: Connector:TestPoint, value: "TP_AMC_HLDO_OUT", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "producer-only net: high-side LDO output, 2.6-3.2 V, mains-referenced", mains: true, sim_exclude: true}
   - {ref: TP609, lib_id: Connector:TestPoint, value: "TP_AMC_DCDC_CAP", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "producer-only net: DCDC_CAP, the primary-side LDO output, 3.5 V abs max", mains: false, sim_exclude: true}
   - {ref: TP610, lib_id: Connector:TestPoint, value: "TP_SPI3_MISO", rating: "", footprint: "main-board:TestPoint_Pad_D1.0mm_Tight", mpn: "", maker: "", lcsc: none, class: none, hand: false, function: "key signal: shared SPI3 data-out line, carries the converter's and both RTD converters' replies", mains: false, sim_exclude: true}
 nets:
@@ -53,19 +47,19 @@ nets:
   LINE: {scope: global, pins: [R601.1]}
   VMEAS_N1: {scope: local, pins: [R601.2, R602.1]}
   VMEAS_N2: {scope: local, pins: [R602.2, R603.1]}
-  VMEAS_DIV: {scope: local, pins: [R603.2, R604.1, R605.1, TP603.1]}
+  VMEAS_DIV: {scope: local, pins: [R603.2, R604.1, R605.1]}
   NEUTRAL: {scope: global, pins: [NT601.1]}
   AMC_HGND: {scope: local, pins: [R604.2, R606.2, U601.5, F602.2, C605.2, C606.2, C607.2, C608.2, NT601.2]}
-  AMC_AIN0P: {scope: local, pins: [R607.2, C602.1, U601.9, TP604.1]}
+  AMC_AIN0P: {scope: local, pins: [R607.2, C602.1, U601.9]}
   AMC_AIN0N: {scope: local, pins: [R608.2, C602.2, U601.10]}
   SHUNT_SENSE_IN: {scope: global, pins: [R607.1]}
   SHUNT_SENSE_NEUTRAL: {scope: global, pins: [R608.1]}
   AMC_AIN1P: {scope: local, pins: [R605.2, C601.1, U601.8]}
   AMC_AIN1N: {scope: local, pins: [R606.1, C601.2, U601.7]}
-  AMC_DCDC_OUT: {scope: local, pins: [U601.1, F601.1, C603.1, C604.1, TP605.1]}
-  AMC_DCDC_HGND: {scope: local, pins: [U601.2, F602.1, C603.2, C604.2, TP606.1]}
-  AMC_HLDO_IN: {scope: local, pins: [U601.3, F601.2, C605.1, C606.1, TP607.1]}
-  AMC_HLDO_OUT: {scope: local, pins: [U601.4, C607.1, C608.1, TP608.1]}
+  AMC_DCDC_OUT: {scope: local, pins: [U601.1, F601.1, C603.1, C604.1]}
+  AMC_DCDC_HGND: {scope: local, pins: [U601.2, F602.1, C603.2, C604.2]}
+  AMC_HLDO_IN: {scope: local, pins: [U601.3, F601.2, C605.1, C606.1]}
+  AMC_HLDO_OUT: {scope: local, pins: [U601.4, C607.1, C608.1]}
   # low-voltage side
   "+3V3": {scope: power, pins: [U601.13, C609.1, C610.1, Y601.1, Y601.4, C611.1, R614.1, R615.1]}
   GND: {scope: power, pins: [U601.15, C609.2, C610.2, C611.2, C612.2, Y601.2]}

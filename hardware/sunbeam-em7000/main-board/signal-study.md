@@ -136,7 +136,7 @@ Numbers in ohms. All pins stay under the 1.4 ohm target to 50 MHz or more and un
 - **C401 10.3 mm from U401.11 (2.16/2.17):** the only distance that shows in the numbers: pin 11 is about three times worse than the other VDD pins above 50 MHz (2.75 ohm at 100 MHz). The core is also decoupled on chip and in the package (not modelled). A real but minor item; the same two vias in its path (2.20: +3V3 vias at (95.35, 34.25), (95.35, 33.45)) add about 1 nH. **Marginal, confidence low-medium.** Closed by a scope reading of +3V3 at the C401 pad (no test point sits on +3V3 itself; TP302 is +3V3_REG at the regulator) with firmware running flat out (alarm if over 50 mV peak to peak).
 - **C405, C609, C676 with one ground via (2.17):** adds about 0.3 nH; not visible. **OK.**
 - **C406 9.3 mm (VBAT):** VBAT carries microamps. **OK.**
-- **C605/C606 6.9 to 7.2 mm from U601 pin 3 (HLDO input), C301/C302 8.1 to 9.5 mm from the logic-supply module pins (2.16/2.18):** the converter's internal regulator figures and the IRM-20's switching frequency are **not in the repo**, so the effect cannot be computed; at the module's likely sub-MHz switching a 2.6 nH leg is irrelevant, and `circuit-proof` already budgets 200 mVpp of module noise. Not assessed; bring-up TP605 (DCDC_OUT) and TP608 (HLDO_OUT), TP206 (+5V), ripple against the AMC sheet.
+- **C605/C606 6.9 to 7.2 mm from U601 pin 3 (HLDO input), C301/C302 8.1 to 9.5 mm from the logic-supply module pins (2.16/2.18):** the converter's internal regulator figures and the IRM-20's switching frequency are **not in the repo**, so the effect cannot be computed; at the module's likely sub-MHz switching a 2.6 nH leg is irrelevant, and `circuit-proof` already budgets 200 mVpp of module noise. Not assessed; bring-up C603 pad 1 (DCDC_OUT) and C607 pad 1 (HLDO_OUT), TP206 (+5V), ripple against the AMC sheet.
 - **C409 5.4 mm from VDDA, FB301 5.3 mm (2.65):** FB301 (600 ohm at 100 MHz, 0.5 ohm DC, 350 mA) with C408/C409 filters above about 1 MHz; bead impedance below 100 MHz is not in the repo, so the attenuation is not computed. Bring-up: ripple at TP403 (+3V3A) against TP302 (+3V3_REG).
 - **C612 via (2.20):** adds about 1 nH to an internal flying capacitor of the converter; unimportant at its 4 MHz.
 Snubber distance (2.19, DECOUPLE-5) is a mains switching item, out of scope of this study.
@@ -160,9 +160,9 @@ Confidence = how well the method plus the assumptions bound the truth. "TP" = a 
 | VREF+ | quiet reference | OK | medium | TP402 |
 | PT1/PT2_RTDIN | none declared (E3.1) | OK, 0.06 of a code worst case | medium | TP621, TP623 |
 | WT1/WT2 (HX711) | none (anticipated) | OK for any existing requirement; WT2_SP_RAW 2.9 to 6.3 uV from PT2_CS | low (HX711 noise unknown) | TP671, TP673, TP670; read with SPI2 and PT2_CS active |
-| AMC_AIN1 / shunt Kelvin pair | none declared (E1.5) | OK, pickup under 0.08 percent, quadrature | medium | TP604; known load, switching loads on |
+| AMC_AIN1 / shunt Kelvin pair | none declared (E1.5) | OK, pickup under 0.08 percent, quadrature | medium | R607 pad 2; known load, switching loads on |
 | +3V3 at U401 | within 5 percent, transient | pins OK to 100 MHz+; pin 11 weakest (C401) | low-medium (ESL, di/dt assumed) | C401 pad (or TP302 for the regulator end) scope with firmware running |
-| AMC DVDD, HLDO, DCDC | converter supply | OK at DVDD; internal nodes not assessed | low | TP605, TP608, TP206 |
+| AMC DVDD, HLDO, DCDC | converter supply | OK at DVDD; internal nodes not assessed | low | C603 pad 1, C607 pad 1, TP206 |
 | HX711 AVDD / DVDD | 2.6 to 5.5 V, low noise | OK impedance 0.015 ohm at 1 MHz; supply rejection unknown | low | +5V and +3V3 at U630 pins |
 
 ## 7. What could force a copper or placement change before ordering
