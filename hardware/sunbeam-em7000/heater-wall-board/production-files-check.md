@@ -20,6 +20,14 @@
 
 The same 14 rows were uploaded to JLCPCB for the owner's test quote of 2026-11-23 (from a scratch copy of the board with the attribute removed); the operator read pin 1 of U911 and U921 in that preview at the board's pin 1. A full re-judgement of the per-part table against the assembler's preview of the order's own upload is owed at the order (`ordering-record.md`), as the method's step 3 asks.
 
+**Amended 2026-12-02, the board changed after this judgement (`layout-plan.md` amendment note of 2026-12-02; `independent-review.md` M14, M75, M76, M83):** the tables below are the record of 478d3b05 and the 2026-11-23 attributes, and no longer stand for the board file; the files are exported and judged again at the order. What changed, and what the re-judgement reads against:
+
+- J931 is the keyed shrouded JST B3B-XH-A (C144394) on `Connector_heater-wall-board:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk`, pin 1 (rounded-square pad) at (62.50, 58.20), rotation 180, pins 2 and 3 to its left at x 60.00 and 57.50, pins 1 `HEAT_C_LED_K`, 2 `+5V_WB`, 3 `HEAT_S_LED_K`; its fit to the assembler's footprint for C144394 is the placement step's to check.
+- U911 and U921 moved: their rows in `placement-overrides.yaml` are now 60.64, -48.09, 0 and 60.64, -67.31, 180 (pad 1 at board (58.10, 52.86) and (63.18, 62.55)); R911 is at (62.00, 37.60) and R921 at (51.50, 72.08).
+- The `+5V_WB` via is gone, so the drill file holds 22 holes (the 20 pad holes and the two tooling holes H2 and H3 added on 2026-11-29): 0.9 mm x4 (the varistors, from 0.6 mm), 0.95 mm x3 (J931), 1.1 mm x6, 1.4 mm x6, 1.152 mm x2 (non-plated), 3.2 mm x1 (non-plated), read from a trial export of the changed board. The smallest drill is 0.9 mm; the smallest plated ring is the triac pads' 0.20 mm, the varistors' (1.6 - 0.9) / 2 = 0.35 mm; the closest different-net copper the via made (0.60 mm) is gone.
+- The export now includes `F.Paste` and `B.Paste` (`docs/board-design-method.md`, step 1, now names them), and the board's title block carries the revision `v1`, which the trial export's job file reads (`"Revision": "v1"`; it read `rev?`). The front paste layer holds the openings of the six surface-mount parts, the back one none.
+- The front silkscreen changed: the J911 legend `OUT_C COFFEE` is one line centred over J911 at y 79.575, the header legend reads `1 HEAT_C_LED_K`, `2 +5V_WB`, `3 HEAT_S_LED_K`, `MAIN BOARD J761` (`fabrication-notes.md`, Front silkscreen), and the opto-triac pin-1 dots and three references moved with their parts.
+
 ### Parts
 (Earlier state of 2026-11-22, kept as read then: 8 rows = 8 placement rows. U911, U921, R911, R912, R921, R922 and H1 carried exclude_from_pos_files and were hand-fitted or a hole, so they had no placement row. Since 2026-11-23 the six surface-mount parts are in the position file and the section above is the current record: 14 rows, H1 alone excluded.)
 

@@ -464,8 +464,8 @@ def test_c11_fitting_and_removal_order_and_wall_bolts_outside_the_case(record, r
     bolts = named(results, "c3.wall_bolts_outside_case")
     assert bolts["passed"] and all(b["washer_clear_of_case_mm"] >= 0.5 for b in bolts["figures"]["bolts"])
     drivers = named(results, "c11.tab_screw_driver_reached")["figures"]
-    tilt = {d["tilt_deg"] for d in drivers["drivers"].values()}
-    assert tilt == {5.5} and num(body, r"rising toward `\+v` at (\d\.\d) degrees") == 5.5
+    assert num(body, r"rising toward `\+v` at (\d\.\d) degrees for T921") == drivers["drivers"]["T921"]["tilt_deg"]
+    assert num(body, r"and (\d\.\d) degrees for T911") == drivers["drivers"]["T911"]["tilt_deg"]
     gap = {round(d["nearest_gap_mm"], 2) for d in drivers["drivers"].values()}
     assert num(body, r"nearest tray wall (\d\.\d+) mm") in gap
     tilts = [t for c in named(rng["checks"], "c16.seating_range")["figures"]["combinations"] for t in c["driver_tilt_deg"].values()]

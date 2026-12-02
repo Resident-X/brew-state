@@ -218,7 +218,7 @@ parts:
   varistor_height_mm: {value: 12.0, source: "about 12 mm standing height of the disc with its stand-off, from the owner's specification of the model; no maker figure fetched"}
   opto_height_mm: {value: 4.0, source: "onsemi MOC3083SVM surface-mount package about 3.9 mm high"}
   opto_inset_mm: {value: 0.75, source: "body inside the courtyard by this per side"}
-  header_housing_top_z_mm: {value: 16.5, source: "a mated Dupont housing on a 1x3 header stands to about z 16.5"}
+  header_housing_top_z_mm: {value: 16.5, source: "an upper bound for the mated header: a Dupont housing on a 1x3 2.54 mm pin header, which J931 was until 2026-12-02, stands to about z 16.5; J931 is now the shrouded JST B3B-XH-A with an XHP-3 housing, which stands lower (not measured), so the bound is kept and the bend room the case leaves is at least the figure stated"}
   resistor_height_mm: {value: 0.6, source: "1206 chip resistor height"}
   board_thickness_mm: {value: 1.6, source: "read from the board file (general thickness); checked equal"}
 

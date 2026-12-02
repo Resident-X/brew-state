@@ -80,7 +80,7 @@ processes:
     below_recommended:
       - setting: min_via_annular_width
         figure_mm: 0.2
-        forced_by: "the six oval triac pads of T911 and T921 (1.5 mm across the row on a 1.1 mm drill, (1.5 - 1.1) / 2 = 0.20 mm on the narrow side), which hold adjacent pins 1.04 mm apart, and the board's one via at 0.3 mm drill over 0.7 mm diameter; at 0.25 mm the check reports those six pads and that via"
+        forced_by: "the six oval triac pads of T911 and T921 (1.5 mm across the row on a 1.1 mm drill, (1.5 - 1.1) / 2 = 0.20 mm on the narrow side), which hold adjacent pins 1.04 mm apart (the board's one via, 0.3 mm drill over 0.7 mm diameter, held the figure too until it was removed on 2026-12-02); at 0.25 mm the check reports those six pads"
         item: BOARD-1
 assembly_tooling_holes:
   # The assembler's published tooling-hole specification, held to docs/board-manufacturer-jlcpcb.md, Tooling holes for Economic

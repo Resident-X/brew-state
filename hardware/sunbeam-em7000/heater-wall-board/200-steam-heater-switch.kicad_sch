@@ -1922,7 +1922,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Varistor:RV_Disc_D9mm_W5.2mm_P5mm"
+		(property "Footprint" "heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm"
 			(at 238.76 105.41 0)
 			(hide yes)
 			(effects

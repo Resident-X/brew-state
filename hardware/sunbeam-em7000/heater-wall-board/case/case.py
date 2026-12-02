@@ -541,9 +541,8 @@ def build_bodies(m: Model) -> None:
     for ref in ("R911", "R912", "R921", "R922"):
         c = board.refs[ref]["courtyard"]
         local.append((ref, box(c[0] + 0.2, c[2] - 0.2, c[1] + 0.2, c[3] - 0.2, 0, rh), False))
-    j = board.refs["J931"]
-    local.append(("J931", box(min(p["u"] for p in j["pads"]) - 1.27, max(p["u"] for p in j["pads"]) + 1.27,
-                              j["v"] - 1.27 - 0.1, j["v"] + 1.27 + 0.1, 0, P("parts.header_housing_top_z_mm")), False))
+    c = board.refs["J931"]["courtyard"]          # the JST XH header's body, 0.5 mm inside its courtyard on every side
+    local.append(("J931", box(c[0] + 0.5, c[2] - 0.5, c[1] + 0.5, c[3] - 0.5, 0, P("parts.header_housing_top_z_mm")), False))
     bw, bt = P("blade.width_mm"), P("blade.thickness_mm")
     top = P("blade.standoff_mm") + P("blade.above_shoulder_mm")
     for ref in ("J941", "J921", "J911"):

@@ -94,7 +94,7 @@ positions:
   # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40 to +105 degC (electrical table p.2, operating temperature p.1); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
   - reference: RV911
     value: "07D471K"
-    package: RV_Disc_D9mm_W5.2mm_P5mm
+    package: RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     rating: "07D471K 470 V disc varistor, 5 mm lead pitch, 300 VAC / 385 VDC max, clamp 775 V at 10 A 8/20 us, non-polar"
     lcsc: C49072860
     class: varistor
@@ -146,7 +146,7 @@ positions:
   # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40 to +105 degC (electrical table p.2, operating temperature p.1); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
   - reference: RV921
     value: "07D471K"
-    package: RV_Disc_D9mm_W5.2mm_P5mm
+    package: RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     rating: "07D471K 470 V disc varistor, 5 mm lead pitch, 300 VAC / 385 VDC max, clamp 775 V at 10 A 8/20 us, non-polar"
     lcsc: C49072860
     class: varistor
@@ -163,7 +163,7 @@ positions:
   # J931: maker JST; MPN B3B-XH-A(LF)(SN); catalogue class extended
   - reference: J931
     value: "WB_LV3"
-    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
     rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
     lcsc: C144394
     class: none
