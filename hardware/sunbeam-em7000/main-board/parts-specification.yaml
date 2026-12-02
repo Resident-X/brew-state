@@ -1058,7 +1058,7 @@ positions:
     package: JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
     rating: 5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness
     lcsc: C157991
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # D401: maker STMicroelectronics; MPN USBLC6-2SC6; catalogue class extended
   - reference: D401
@@ -1566,7 +1566,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25744
-    class: none
+    class: resistor
     fitted_by: assembler
   # D503: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D503
@@ -1622,7 +1622,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25744
-    class: none
+    class: resistor
     fitted_by: assembler
   # D505: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D505
@@ -1638,7 +1638,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C11702
-    class: none
+    class: resistor
     fitted_by: assembler
   # C503: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic
   - reference: C503
@@ -1746,7 +1746,7 @@ positions:
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
     lcsc: C144395
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # F520: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
   - reference: F520
@@ -1850,7 +1850,7 @@ positions:
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
     lcsc: C144395
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # F521: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
   - reference: F521
@@ -1954,7 +1954,7 @@ positions:
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
     lcsc: C144395
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # F522: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
   - reference: F522
@@ -2034,7 +2034,7 @@ positions:
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
     lcsc: C144395
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # F523: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
   - reference: F523
@@ -2114,7 +2114,7 @@ positions:
     package: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
     rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
     lcsc: C144395
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # F524: maker Bourns; MPN MF-NSMF012-2; catalogue class extended
   - reference: F524
@@ -2259,7 +2259,7 @@ positions:
     package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
     rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
     lcsc: C144394
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # D570: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D570
@@ -2275,7 +2275,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25744
-    class: none
+    class: resistor
     fitted_by: assembler
   # R571: maker UNI-ROYAL; MPN 0402WGF2002TCE; catalogue class basic
   - reference: R571
@@ -2283,7 +2283,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25765
-    class: none
+    class: resistor
     fitted_by: assembler
   # R572: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic; NOT fitted (do not populate)
   - reference: R572
@@ -2299,7 +2299,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C11702
-    class: none
+    class: resistor
     fitted_by: assembler
   # C570: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic
   - reference: C570
@@ -2323,7 +2323,7 @@ positions:
     package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
     rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
     lcsc: C144394
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # D571: maker Nexperia; MPN PESD5V0F1BL,315; catalogue class extended
   - reference: D571
@@ -2339,7 +2339,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25744
-    class: none
+    class: resistor
     fitted_by: assembler
   # R575: maker UNI-ROYAL; MPN 0402WGF2002TCE; catalogue class basic
   - reference: R575
@@ -2347,7 +2347,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C25765
-    class: none
+    class: resistor
     fitted_by: assembler
   # R576: maker UNI-ROYAL; MPN 0603WAF1002T5E; catalogue class basic; NOT fitted (do not populate)
   - reference: R576
@@ -2363,7 +2363,7 @@ positions:
     package: R_0402_1005Metric
     rating: 1% 100ppm/K 0402 62.5mW 50V
     lcsc: C11702
-    class: none
+    class: resistor
     fitted_by: assembler
   # C571: maker Samsung Electro-Mechanics; MPN CL10B473KB8NNNC; catalogue class basic
   - reference: C571
@@ -2674,7 +2674,7 @@ positions:
     package: R_0603_1608Metric
     rating: 1% 100ppm/K 0603 100mW
     lcsc: C7250
-    class: resistor
+    class: none
     fitted_by: assembler
   # R650: maker UNI-ROYAL; MPN 0603WAF1005T5E; catalogue class basic
   # Broken-lead detection of U621: 10 Mohm from RTDIN+ to BIAS (finding M54; MAX31865 19-6478 Rev 3, Detecting RTDIN+ Cable Faults); +0.040 percent on the reading, a constant the firmware divides out.
@@ -2683,7 +2683,7 @@ positions:
     package: R_0603_1608Metric
     rating: 1% 100ppm/K 0603 100mW
     lcsc: C7250
-    class: resistor
+    class: none
     fitted_by: assembler
 
   # ---- sheet: Load-cell amplifiers
@@ -2913,7 +2913,7 @@ positions:
   - reference: F701
     value: 0.8A
     package: FUSEHOLDER_5x20_SCHURTER_OGN_THR
-    rating: 500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the coffee pump
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the coffee pump
     lcsc: C20110600
     class: fuse
     fitted_by: assembler
@@ -2997,7 +2997,7 @@ positions:
   - reference: F711
     value: 0.5A
     package: FUSEHOLDER_5x20_SCHURTER_OGN_THR
-    rating: 500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the steam pump
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the steam pump
     lcsc: C20110600
     class: fuse
     fitted_by: assembler
@@ -3195,7 +3195,7 @@ positions:
   - reference: F731
     value: 0.4A
     package: FUSEHOLDER_5x20_SCHURTER_OGN_THR
-    rating: 500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); shared by both valve branches
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches
     lcsc: C20110600
     class: fuse
     fitted_by: assembler
@@ -3207,7 +3207,7 @@ positions:
     package: JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical
     rating: 10-way 2.50 mm keyed shrouded header JST B10B-XH-A, 3 A 250 V; mates the XHP-10 housing of a new harness
     lcsc: C144400
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # JP761: maker JXTCONN; MPN PH2.54-1X2P-H25; catalogue class extended
   # JP761: the drawn Rating field names a jumper, so this line states no rating; its number is the bare header and the jumper is the separate position JP761_JUMPER.

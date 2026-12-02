@@ -437,7 +437,7 @@ Rectangles inside the blocks, for the checks: the mains copper of `MODULE` is tw
 | `FE_KNOB` | Knob microswitch inputs: two pull-ups and two filter capacitors | 71.0 to 79.0 | 43.5 to 49.5 | 8.0 × 6.0 | 48 | 43 mm², drawn 48 |
 | `FE_WATER` | Tank-level input conditioning and the low-water indicator sink | 108.5 to 116.5 | 32.0 to 40.0 | 8.0 × 8.0 | 64 | Reed pull-up and filter 22 + transistor 18 + two resistors 22 = 62 mm², drawn 64 |
 | `IN_COND` | Input conditioning for the zero crossing, and the two mains-presence inputs, which stay reserved | 98.0 to 108.0 | 31.0 to 39.0 | 10.0 × 8.0 | 80 | Six passives: 65 mm², drawn 80 |
-| `WB_LV10` | Header for the heater wall board's low-voltage cable, 10 ways, 2.54 mm | 123.7 to 131.2 | 44.5 to 72.5 | 7.5 × 28.0 | 210 | Footprint (A5) |
+| `WB_LV10` | Header for the heater wall board's low-voltage cable, 10 ways, 2.50 mm (JST XH B10B-XH-A, as built) | 125.6 to 132.4 | 37.3 to 65.8 | 6.8 × 28.5 | 194 | Footprint courtyard on the final main board of 2026-12-02 (pin 1 at (128.46, 62.80)); the earlier row gave the 2.54 mm pin header |
 | `STM_D` | Steam-transducer digital header, 4 ways (3V3, GND, SCL, SDA) | 93.0 to 100.5 | 65.3 to 77.9 | 7.5 × 12.6 | 95 | Footprint (A5) |
 | `BREW_D` | Brew-path pressure digital header, 4 ways | 108.1 to 115.6 | 44.5 to 57.1 | 7.5 × 12.6 | 95 | Footprint (A5) |
 | `PT1_H` | In-stream probe 1 header, 4 ways | 115.9 to 123.4 | 44.5 to 57.1 | 7.5 × 12.6 | 95 | Footprint (A5) |
@@ -1667,12 +1667,12 @@ One block holds the geometry of both boards and every input the checks use that 
     },
     {
       "id": "WB_LV10",
-      "fn": "Header for the heater wall board's low-voltage cable, 10 ways, 2.54 mm",
-      "rect": [123.7, 44.5, 131.2, 72.5],
+      "fn": "Header for the heater wall board's low-voltage cable, 10 ways, 2.50 mm",
+      "rect": [125.6, 37.3, 132.4, 65.8],
       "tht": true,
       "h": 15.0,
       "region": "hdr",
-      "conn": {"ways": 10, "pitch": 2.54}
+      "conn": {"ways": 10, "pitch": 2.5}
     },
     {
       "id": "STM_D",

@@ -54,6 +54,7 @@ def R(x0, y0, x1, y1):
 # the band's centreline runs 0.4 north-west of F101.2's centre, so its south-east edge stands 4.78 from the SL_LINK slit tip and LINE keeps
 # the held_at_reinforced 10.0 to LINE1 round it (the band's edge through F101.2's centre stood 4.38 from the tip, 9.79 round it)
 TRUNK = [(45.573, 87.573), (33.193, 99.953), (30.081, 96.841), (42.461, 84.461)]
+TRUNK_BAR = R(22.7, 98.68, 32.86, 100.48)
 
 
 # ---------------------------------------------------------------------------------------------------------------- zones
@@ -65,8 +66,8 @@ ZONES = [
     # LINE_IN: band over J102 (and TP101), lane to F101.1
     ("LINE_IN", (F, B), [[(14.2, 86.3), (18.4, 86.3), (18.4, 100.4), (2.96, 100.4), (2.96, 96.8), (14.2, 96.8)]]),
     # LINE trunk: one 45-degree band 4.4 wide from F101.2 (centreline (44.3, 86.3) to (31.92, 98.68)) down to the K201 pin 14 bar
-    # (flush with the pad boxes); F and B in parallel
-    ("LINE", (F, B), [TRUNK, R(22.7, 98.68, 32.86, 100.48)]),
+    # (flush with the pad boxes); F and B in parallel, the B copy drawn in LINE_B below (one B zone: the south riser meets the bar)
+    ("LINE", (F,), [TRUNK, TRUNK_BAR]),
     # NEUTRAL_IN: J103 block (takes TP105, TP107), neck to R105.1
     ("NEUTRAL_IN", (F, B), [[(7.0, 86.6), (11.5, 86.6), (11.5, 94.0), (2.96, 94.0), (2.96, 88.7), (7.0, 88.7)]]),
 ]
@@ -85,6 +86,8 @@ LINE_B = [
     R(23.0, 71.4, 25.0, 99.5),      # south riser (under the fuse body, joins the K201.14 funnel)
     R(18.0, 68.2, 28.1, 69.2),      # SUPPLY: lane to the via (28.1, 68.7) in the F patch that feeds R630.1 and R601.1
     R(12.1, 58.4, 13.1, 71.4),      # F301: the via (12.6, 59.1) of F301.1's F patch (ENTRY LINE F 11) down to the cross-bar
+    TRUNK, TRUNK_BAR,               # the trunk's B copy and the K201 pin 14 bar: in this zone, as the riser overlaps the bar (two
+                                    # overlapping zones of one priority are a zones_intersect line)
 ]
 ZONES += [("LINE", (B,), LINE_B)]
 

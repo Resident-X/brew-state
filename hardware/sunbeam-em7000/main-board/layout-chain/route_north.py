@@ -30,7 +30,8 @@ TEXT_AT = {}
 # ------------------------------------------------------------------------------------------------ TABLES
 # Arrangement (mains owner, 2026-12-02): the two gate-string rows on the top strip (coffee y 4, steam y 10, OPTO end west, MT2 end
 # east); the three holders 1.6 west of their first site so the steam clamp D711 stands between the triac tabs with its NEUTRAL pad
-# 1.55 from the zero-cross via's barrel; the coffee clamp D701 upright under T701; K741 east so VALVE_COM reaches pin 14 from the
+# 1.55 from the zero-cross via's barrel; the coffee clamp D701 upright under T701 (0.5 south of its first site, so its NEUTRAL pad keeps
+# 2.676 creepage from F731.1 (VALVE_COM), its MT2 pad 2.687 from K731.14 and its NEUTRAL pad 2.651 from K731.13); K741 east so VALVE_COM reaches pin 14 from the
 # south-west west of pin 13 (no copper in its barrier strip); K731 east of D701; F731 turned back (VALVE_COM east, NEUTRAL west).
 TRACKS = []
 VIAS = []
@@ -110,7 +111,8 @@ ZONES += [
     # T701.1: the pad's lower half and three vias south of it, 1.55 from the gate run and 2.65 from K731.14
     (N_NEUTRAL, 'F', [(50.1, 33.45), (51.6, 34.95), (52.3, 35.65), (52.3, 36.0), (52.0, 36.3), (51.3, 36.3), (50.3, 35.3), (50.1, 35.3)],
      'north T701.1 NEUTRAL tap'),
-    (N_NEUTRAL, 'F', rect(41.9, 41.85, 42.9, 43.1), 'north D701 NEUTRAL tap'),
+    # D701.2 (pad top y 43.15) to its via north of the pad, which keeps 2.75 from the COFVALVE B run at y 45.5
+    (N_NEUTRAL, 'F', rect(41.9, 41.85, 42.9, 43.6), 'north D701 NEUTRAL tap'),
 ]
 NEUTRAL_VIAS = [(N_NEUTRAL, 50.54, 21.3), (N_NEUTRAL, 51.6, 21.6),
                 (N_NEUTRAL, 50.35, 35.3), (N_NEUTRAL, 51.1, 35.3), (N_NEUTRAL, 51.85, 35.25),
@@ -130,7 +132,7 @@ VIAS += [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1])]
 # --- the triacs' thermal copper (MT2 nets, F and B), drawn generous: neutral_pour.RESHAPE_ZONES cuts each outline back to the spacing
 #     figures from foreign copper on its layer.  F: the tab, the holder's east clip, the heat vias and the clamp's MT2 pad.
 ZONES += [
-    (PUMP + 'PUMP_C_MT2', 'F', [(22.6, 29.1), (41.5, 29.1), (41.5, 34.4), (44.05, 34.4), (44.05, 38.35), (40.75, 38.35), (40.75, 37.25),
+    (PUMP + 'PUMP_C_MT2', 'F', [(22.6, 29.1), (41.5, 29.1), (41.5, 34.4), (44.05, 34.4), (44.05, 38.85), (40.75, 38.85), (40.75, 37.25),
                                 (22.6, 37.25)], 'north PUMP_C_MT2 F'),
     # B: east to 2.65 from the VALVE_COM column, its south-east corner cut along x + y = 74.5 (2.9 from the VALVE_COM run to F731.1)
     (PUMP + 'PUMP_C_MT2', 'B', [(22.7, 28.9), (43.95, 28.9), (43.95, 36.15), (38.35, 36.15), (37.2, 37.3), (22.7, 37.3)], 'north PUMP_C_MT2 B'),
@@ -146,7 +148,7 @@ TVS_LIB = 'Diode_SMD'
 TVS_NAME = 'D_SMC'
 TVS_FIELDS = {"Value": "SMCJ400CA", "LCSC": "C151285", "MPN": "SMCJ400CA", "Manufacturer": "Littelfuse",
               "Rating": "400 V stand-off bidirectional TVS, 1500 W at 10/1000 us; VBR 447 to 494 V at 1 mA, VC 648 V at 2.3 A, IR 1 uA at VR; DO-214AB (SMC); Littelfuse SMCJ series datasheet revised 11/20/15", "Description": "Bidirectional transient-voltage-suppression diode"}
-TVS = [("D701", 42.4, 40.5, 270.0, PUMP + 'PUMP_C_MT2'), ("D711", 44.05, 24.6, 0.0, PUMP + 'PUMP_S_MT2')]
+TVS = [("D701", 42.4, 41.0, 270.0, PUMP + 'PUMP_C_MT2'), ("D711", 44.05, 24.6, 0.0, PUMP + 'PUMP_S_MT2')]
 REF_TEXT_AT = {}
 # heat vias: T701 24 (six columns of four, 1.1 pitch, clear of the opto via and with a 1.4 neck of the neutral pour south of them),
 # T711 12 (rows low in the pour, so the neutral pour passes north of the steam holder's east clip)

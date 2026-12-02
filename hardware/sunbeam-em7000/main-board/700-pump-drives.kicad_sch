@@ -3401,7 +3401,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the coffee pump"
+		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the coffee pump"
 			(at 240.03 54.61 0)
 			(hide yes)
 			(effects
@@ -4271,7 +4271,7 @@
 				)
 			)
 		)
-		(property "Rating" "500 VAC Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV) with a 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted); branch fuse of the steam pump"
+		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the steam pump"
 			(at 240.03 144.78 0)
 			(hide yes)
 			(effects

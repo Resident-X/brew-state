@@ -9985,7 +9985,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "af2d1cc9-99bd-409c-b339-058822a1ce14")
 		(property "Reference" "Y402"
 			(at 406.4 285.75 0)
@@ -10073,16 +10073,6 @@
 					(unit 1)
 				)
 			)
-		)
-	
-		(property "dnp" "true"
-			(at 406.4 289.56 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
 		))
 	(symbol
 		(lib_id "Device:C")
@@ -10090,7 +10080,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "45534d34-9e1e-4ee5-a149-cd871a95d02d")
 		(property "Reference" "C416"
 			(at 394.335 299.72 0)
@@ -10180,16 +10170,6 @@
 					(unit 1)
 				)
 			)
-		)
-	
-		(property "dnp" "true"
-			(at 393.7 302.26 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
 		))
 	(symbol
 		(lib_id "Device:C")
@@ -10197,7 +10177,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c87e239d-dd13-4cc1-899f-29c829ecb2bc")
 		(property "Reference" "C417"
 			(at 419.735 299.72 0)
@@ -10285,16 +10265,6 @@
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/70700f90-32fc-4e40-9100-cde064e0b3fd"
 					(reference "C417")
 					(unit 1)
-				)
-			)
-		)
-	
-		(property "dnp" "true"
-			(at 419.1 302.26 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
 				)
 			)
 		))

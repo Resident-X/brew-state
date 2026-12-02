@@ -226,15 +226,20 @@ UNSET_CLEARANCE_ZONES = (
 MIN_FILL_RATIO = 0.97
 
 
-def unset_tap_clearances(board):
-    """Unset the local clearance of the zones in UNSET_CLEARANCE_ZONES; fails when one is missing."""
+def unset_tap_clearances(board, strict=True):
+    """Unset the local clearance of the zones in UNSET_CLEARANCE_ZONES and of the pour; fails when one is missing.
+
+    Every step that loads, fills and saves the board calls this before its fill: save_board leaves an unset clearance out of the
+    file, and KiCad 10 reads a zone without one as its default 0.5 mm, which the next save would write back (a declared Mains
+    zone clearance below the signed 3.0, a local_clearance_override line in the pre-order check). strict=False (the chamfer step,
+    which also runs on boards that carry only some of these zones) unsets the ones the board carries."""
     found = set()
     for z in board.Zones():
-        if z.GetZoneName() in UNSET_CLEARANCE_ZONES:
+        if z.GetZoneName() in UNSET_CLEARANCE_ZONES or is_pour(z):
             z.SetLocalClearance(0)
             found.add(z.GetZoneName())
     missing = set(UNSET_CLEARANCE_ZONES) - found
-    if missing:
+    if missing and strict:
         raise SystemExit("zone not found: " + ", ".join(sorted(missing)))
 
 
