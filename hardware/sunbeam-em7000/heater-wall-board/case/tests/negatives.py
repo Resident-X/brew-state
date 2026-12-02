@@ -167,7 +167,7 @@ def loose_film_part():
 def gap_extreme(which):
     """The nominal model at the narrowest or the widest board-edge-to-plate gap: the package's tab-face distance and both tolerances at the one extreme."""
     lo = which == "narrowest"
-    o = {"seating.tab_face_to_lead_centre_mm": 2.645 if lo else 3.07, "seating.lead_play_mm": 0.305 if lo else -0.305,
+    o = {"seating.tab_face_to_lead_centre_mm": 2.645 if lo else 3.07, "seating.lead_play_mm": 0.355 if lo else -0.355,
          "seating.outline_routing_mm": -0.2 if lo else 0.2}
     m = case.build(o, ("single",))
     check._SCENES.clear()

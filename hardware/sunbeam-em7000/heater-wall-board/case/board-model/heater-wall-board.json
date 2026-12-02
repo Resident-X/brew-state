@@ -1,6 +1,6 @@
 {
  "kicad_pcb": "heater-wall-board.kicad_pcb",
- "kicad_pcb_sha256": "13b81c51833cfa3162f4d6174cf71979e872bbd164021d3aca5604ddd80fdd18",
+ "kicad_pcb_sha256": "6a86f69a05d9ee4958cdbff81f89b8eaa3be4fae7f137e7940b8ffecc5278ca7",
  "board_model": "case/board-model/heater-wall-board.step",
  "command": [
   "kicad-cli",

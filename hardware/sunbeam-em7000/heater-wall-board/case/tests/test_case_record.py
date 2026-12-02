@@ -172,8 +172,8 @@ def test_c1_the_record_states_the_raised_plate_the_gap_and_the_straight_lines_wi
     assert "4.55 + sqrt(2.6^2 - 2.40^2) = %.3f mm" % lift["derived_least_mm"] in body
     gap = named(results, "c1.gap_over_tolerances")["figures"]
     assert "%.3f to %.3f mm over the" % tuple(gap["package_range_mm"]) in body or "%.3f to %.3f mm (ST DS2114" % tuple(gap["package_range_mm"]) in body
-    assert "%.3f - 0.2 - 0.305 = %.3f mm and %.3f + 0.2 + 0.305 = %.3f mm" % (gap["package_range_mm"][0], gap["gap_min_mm"], gap["package_range_mm"][1], gap["gap_max_mm"]) in body
-    assert gap["arithmetic"].startswith("0.785 - 0.200 - 0.305 = 0.280")
+    assert "%.3f - 0.2 - 0.355 = %.3f mm and %.3f + 0.2 + 0.355 = %.3f mm" % (gap["package_range_mm"][0], gap["gap_min_mm"], gap["package_range_mm"][1], gap["gap_max_mm"]) in body
+    assert gap["arithmetic"].startswith("0.785 - 0.200 - 0.355 = 0.230")
     pad = named(results, "c1.creepage_pad_to_plate")["figures"]
     lead = named(results, "c1.creepage_bare_lead_to_plate")["figures"]
     wall = named(results, "c1.straight_to_wall_plane")["figures"]

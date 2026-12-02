@@ -65,8 +65,8 @@
 <line x1="97.000" y1="42.350" x2="103.700" y2="42.350" style="stroke:#000;stroke-width:8.01"/>
 <line x1="178.500" y1="41.450" x2="178.500" y2="31.450" style="stroke:#000;stroke-width:3.00"/>
 <line x1="100.720" y1="37.500" x2="180.720" y2="29.797" style="stroke:#06c;stroke-width:0.4;stroke-dasharray:2 1"/>
-<line x1="100.720" y1="37.500" x2="180.720" y2="29.797" style="stroke:#06c;stroke-width:0.4;stroke-dasharray:2 1"/>
-<text x="128.00" y="31.61" fill="#06c" font-size="1.7" text-anchor="start">driver approach to the tab screws, lid off</text>
+<line x1="100.720" y1="37.500" x2="180.720" y2="29.092" style="stroke:#06c;stroke-width:0.4;stroke-dasharray:2 1"/>
+<text x="128.00" y="31.35" fill="#06c" font-size="1.7" text-anchor="start">driver approach to the tab screws, lid off</text>
 <text x="90.00" y="65.60" fill="#111" font-size="1.7" text-anchor="start">backing rib (v 69.0) under J911, J921, J941 carries the push-on load to the floor</text>
 <text x="90.00" y="89.60" fill="#111" font-size="2.0" text-anchor="start">END ELEVATION (seen from the far end, looking toward the wall; u to the right)</text>
 <polygon points="182.000,132.200 182.000,92.600 90.000,92.600 90.000,132.200 182.000,132.200" style="fill:none"/>

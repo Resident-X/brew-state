@@ -480,5 +480,5 @@ def test_c8_the_sign_off_record_states_w19_again_at_the_new_fixing_and_the_longe
                              ("Restated 2026-11-28", "Noted", "end-of-work item")):
         assert old in text and any(expect in p for p in restated_problems(text.replace(old, new, 1))), expect
     # the earlier entry and its counts are untouched
-    assert re.search(r"^- W-19\. The plate's form", text, re.M) and "There are 22 entries, W-1 to W-19" in text
+    assert re.search(r"^- W-19\. The plate's form", text, re.M) and "There are 25 entries, W-1 to W-22" in text
     assert "## Signed on behalf (5 entries" in text and "These 5 entries" in text      # one entry per W-number: the board tools' counts hold

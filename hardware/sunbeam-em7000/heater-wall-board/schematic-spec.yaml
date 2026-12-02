@@ -239,7 +239,7 @@ sheets:
       land is 1.78 x 1.52 mm with 0.76 mm gap; the wider pad is carried as an open item), fitted by the assembler, in the position file (owner decision of 2026-11-23). Used by U911 and U921.
   - name: heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads
     from: ST DS2114 Rev 11 (BTA16-800BWRG, TO-220AB insulated), as drawn in heater-wall-board.pretty/TO-220-3_Vertical_Insulated_OvalPads.kicad_mod; the stock Package_TO_SOT_THT:TO-220-3_Vertical it replaces is not used
-    detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.5 x 2.5 mm with a 1.1 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
+    detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.56 x 2.5 mm with a 1.2 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
       is not a pin. Used by T911 and T921.
   - name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     from: 'the stock Varistor:RV_Disc_D9mm_W5.2mm_P5mm, copied to heater-wall-board.pretty with its two holes drilled 0.9 mm for the 07D471K (Zhuhai Hongjiacheng 07D series Rev 1.2, p.6: lead d 0.6 mm, taken as 0.6 +/- 0.1
@@ -605,7 +605,7 @@ custom_footprints:
   sheet: Coffee heater switch
 - name: heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads
   from: ST DS2114 Rev 11 (BTA16-800BWRG, TO-220AB insulated), as drawn in heater-wall-board.pretty/TO-220-3_Vertical_Insulated_OvalPads.kicad_mod; the stock Package_TO_SOT_THT:TO-220-3_Vertical it replaces is not used
-  detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.5 x 2.5 mm with a 1.1 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
+  detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.56 x 2.5 mm with a 1.2 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
     is not a pin. Used by T911 and T921.
   sheet: Coffee heater switch
 - name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm

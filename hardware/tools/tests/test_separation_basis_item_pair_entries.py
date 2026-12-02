@@ -44,11 +44,11 @@ for side, base, r1, r2, u, t, out in ((C, "HEAT_C", "R911", "R912", "U911", "T91
     WALL_PAIRS[(gate, tri)] = (2.425,)
     WALL_PAIRS[(u + ".5", opto)] = (1.54, 1.7405, 2.0379) if u == "U911" else (1.54,)
     WALL_PAIRS[(u + ".5", side + out)] = (1.94,) if u == "U911" else (1.56,)
-    WALL_PAIRS[(t + ".2", tri)] = (2.19,)
+    WALL_PAIRS[(t + ".2", tri)] = (2.16,)
     WALL_PAIRS[(t + ".1", side + out)] = (1.5005,)
     WALL_PAIRS[(t + ".3", side + out)] = (1.5005,)
     WALL_PAIRS[(t + ".2", "/RET")] = (1.5005,)
-    WALL_PAIRS[("/RET", side + out)] = (1.6294,)
+    WALL_PAIRS[("/RET", side + out)] = (1.6534,)
 
 
 def read_all(board_folder: str, record: str, project: str):

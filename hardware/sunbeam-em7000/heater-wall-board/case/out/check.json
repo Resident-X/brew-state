@@ -1,6 +1,6 @@
 {
  "criterion": "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON",
- "board_sha256": "13b81c51833cfa3162f4d6174cf71979e872bbd164021d3aca5604ddd80fdd18",
+ "board_sha256": "6a86f69a05d9ee4958cdbff81f89b8eaa3be4fae7f137e7940b8ffecc5278ca7",
  "overrides": {},
  "skin": "flow",
  "seating": {
@@ -29,19 +29,19 @@
    "criterion": "C1",
    "kind": "check",
    "passed": true,
-   "summary": "the board-edge-to-plate gap is 0.280 to 1.715 mm: the maker's 0.785 to 1.210 mm, less and plus the outline routing tolerance 0.2 mm and the leads' play 0.305 mm; this build's gap 1.000 mm",
+   "summary": "the board-edge-to-plate gap is 0.230 to 1.765 mm: the maker's 0.785 to 1.210 mm, less and plus the outline routing tolerance 0.2 mm and the leads' play 0.355 mm; this build's gap 1.000 mm",
    "figures": {
-    "gap_min_mm": 0.28,
-    "gap_max_mm": 1.715,
+    "gap_min_mm": 0.23,
+    "gap_max_mm": 1.765,
     "gap_nominal_mm": 1.0,
     "package_range_mm": [
      0.785,
      1.21
     ],
     "outline_routing_mm": 0.2,
-    "lead_play_mm": 0.305,
+    "lead_play_mm": 0.355,
     "gap_of_this_build_mm": 1.0,
-    "arithmetic": "0.785 - 0.200 - 0.305 = 0.280; 1.210 + 0.200 + 0.305 = 1.715"
+    "arithmetic": "0.785 - 0.200 - 0.355 = 0.230; 1.210 + 0.200 + 0.355 = 1.765"
    },
    "lines": []
   },
@@ -168,7 +168,7 @@
     "least_mm": 6.3277,
     "item": "pad 1 of T911 on F.Cu",
     "required_mm": 2.6,
-    "points_measured": 4116
+    "points_measured": 4093
    },
    "lines": []
   },

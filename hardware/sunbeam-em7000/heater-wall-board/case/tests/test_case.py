@@ -1112,7 +1112,7 @@ def test_c16_seating_range_every_extreme():
     heights = {round(c["seating"]["tab_hole_height_mm"], 2) for c in r["figures"]["combinations"]}
     leans = {round(c["seating"]["lean_deg"], 3) for c in r["figures"]["combinations"]}
     gaps = {round(c["gap_mm"], 3) for c in r["figures"]["combinations"]}
-    assert heights == {15.3, 17.3} and leans == {-1.0, 1.0} and min(gaps) == 0.28 and max(gaps) == 1.715
+    assert heights == {15.3, 17.3} and leans == {-1.0, 1.0} and min(gaps) == 0.23 and max(gaps) == 1.765
     # judged with the receptacles fitted every extreme passes; the receptacle-off reach is reported beside the range as a finding, never counted
     for c in r["figures"]["combinations"]:
         assert c["failed"] == [] and c["all_pass"]

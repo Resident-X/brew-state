@@ -4,9 +4,9 @@
  "printer": "generic open-frame 220 x 220 x 250, 0.4 mm nozzle, 0.2 mm layers, ASA 245/100, brim, draft shield",
  "slicer": "PrusaSlicer-2.9.7 based on Slic3r (with GUI support)",
  "inputs": {
-  "params.yaml": "a42ca5640fb049284289717dcdd696e601c5cc4b226b2fa01435800b143701b7",
-  "case.py": "8975bc4e701635a30d8b3a0115c264393bd31d5a327a5a718298121025c1cf9e",
-  "check.py": "afc46bb136a6b810fe0cc36943e8bfb8626b421cb250b884b598d0ef17e494c5",
+  "params.yaml": "49cd571b54fa86925982624647907cba3d2056c4a66d7152a805b88f15d1939c",
+  "case.py": "e600debe80d1f2612d23796661757e53b447dfba6b8c73403b13c3e98f91db43",
+  "check.py": "ae6a8afb5d39e1680c38fd1888469ce79ce88116b8643af6cd9557f7539d06b2",
   "core.py": "8e8c7e2f66186df1f979a442bc65df133484b8ab4e941e57b9f31bee1748af9c",
   "skins.py": "2528371038564f8b980d15ea12bc3a6bd8e78781bab21285d55272437f709231",
   "solids.py": "57eca12ae70ef6c220dd384f584cf9cdcc7fae55d6c329e742b52793e87cd7ba",
@@ -15,10 +15,10 @@
   "staircase-logo.svg": "c15d6497ba90370fb6d58125ae2580c2a114b3695a209b5048fe5724c0ac9e84",
   "printer-220-asa.ini": "ef47f13f6a6455296139091840cca14ec81085f5718bb64da7889be76e071722",
   "support-auto.ini": "8aef9296943b4973f2f562b51374641fa93b9d37187a16896606b2e3862576ae",
-  "../heater-wall-board.kicad_pcb": "eaa97a923541316a8c52efe0794d9d4b45073db59cab9ed6e9283c95a858e8a4",
-  "../heater-wall-board.kicad_pro": "207bfcc77e0c403d14c644cc127cde262be84595aa1d5f19c08ab764cdcbb1d5",
-  "../separation-basis.yaml": "e5d0f2e1895c13a226676d826831f63b907a172cf2d36aa5c21a3b31b3d7ddf9",
-  "../../../tools/board_geometry.py": "58a4d843a495fb85fa747ddf1935ed33ec549bce1d3befa2fce59e8b882e1c82",
+  "../heater-wall-board.kicad_pcb": "6a86f69a05d9ee4958cdbff81f89b8eaa3be4fae7f137e7940b8ffecc5278ca7",
+  "../heater-wall-board.kicad_pro": "f22c628a14ce66a5e375c66b6ffbd6c47bbaa38cb36de9dea18a6a5c66d73f01",
+  "../separation-basis.yaml": "133115d60de9aff5be96e8dd9c5303853cc858b6a07e61af2b3da0dd3b0e907d",
+  "../../../tools/board_geometry.py": "1cd390377903053cd48d33f397468b8ed7e7686477589892af09233203f0f113",
   "../../../tools/sexpr.py": "f74f214bd330c46ffecc896c0879ca114e6d84db3788d7bf262ae127b33482a0",
   "out/tray.print.stl": "1651b304edce164fcd91fb2bae8d35a6c206f13dc787285dc9669f95f449c8d3"
  },
@@ -104,7 +104,7 @@
      6.6
     ],
     "filament_mm": 764.2,
-    "segments": 10755,
+    "segments": 10754,
     "model_frame": {
      "u_mm": [
       -13.51,

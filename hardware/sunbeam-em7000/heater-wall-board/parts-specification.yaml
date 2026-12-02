@@ -20,7 +20,7 @@
 # Economic assembly mode, so every numbered position is fitted_by assembler and H1 (a hole) fitted_by none (as are the tooling holes H2 and H3, added 2026-11-29); this replaces
 # the bare-PCB order of 2026-11-19, under which the owner fitted every part by hand and the six surface-mount parts were
 # excluded from the position file (they no longer are; assembler-fitting-record.md). U911 and U921 are placed through the
-# recorded overrides of placement-overrides.yaml. The four 1206 gate resistors R911, R912, R921 and R922 keep their catalogue numbers (C18002) and are compared like any other position. The triacs T911 and T921 take the board's own footprint heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads (oval pads 1.5 x 2.5, drill 1.1, tab face 2.86 mm behind the pad row), so their package is that footprint's item name.
+# recorded overrides of placement-overrides.yaml. The four 1206 gate resistors R911, R912, R921 and R922 keep their catalogue numbers (C18002) and are compared like any other position. The triacs T911 and T921 take the board's own footprint heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads (oval pads 1.56 x 2.5, drill 1.2, tab face 2.86 mm behind the pad row), so their package is that footprint's item name.
 #
 # Design change of 2026-11-18 (the design opinion of that day, .stage0/wall-design-opinion.md; open-items.md D7):
 # the triacs BTA16-600BRG (C9100) became BTA16-800BWRG (ST, C10065), the opto-triacs Lite-On MOC3083 (C10797)
@@ -166,7 +166,7 @@ positions:
     package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
     rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
     lcsc: C144394
-    class: none
+    class: relay and connector
     fitted_by: assembler
   # H1: maker none; MPN none (a hole in the board); catalogue class none; M3 screw; the board's single mounting hole, held to the mounting_hole distance from Mains copper whatever the screw; not in the bill of materials or the position file
   - reference: H1

@@ -192,7 +192,7 @@ class TheRealBoardRecords(unittest.TestCase):
         import collections
         import sexpr
         for board, layers, rows in (("main-board", 6, {"0.60 / 0.30": 466, "0.70 / 0.30": 6, "0.75 / 0.30": 69}),
-                                    ("heater-wall-board", 2, {"0.70 / 0.30": 1})):
+                                    ("heater-wall-board", 2, {})):
             with open(os.path.join(MACHINE, board, f"{board}.kicad_pcb"), encoding="utf-8") as handle:
                 tree = sexpr.parse_one(handle.read())
             copper = [x for x in sexpr.child(tree, "layers")[1:] if isinstance(x, list) and str(x[1]).endswith(".Cu")]
@@ -204,6 +204,8 @@ class TheRealBoardRecords(unittest.TestCase):
                 with open(os.path.join(MACHINE, board, "ordering-record.md"), encoding="utf-8") as handle:
                     text = handle.read()
                 self.assertIn(f"The board has {layers} copper layers.", text)
+                if not rows:
+                    self.assertIn("places no via", text)
                 for size, count in rows.items():
                     self.assertRegex(text, rf"\| {re.escape(size)} \| {count} \|")
 

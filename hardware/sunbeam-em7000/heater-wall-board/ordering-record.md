@@ -37,19 +37,9 @@ The limit this board's records state for each figure a part's maker does not pub
 
 ## Via finish (SOL-HW-CONTROLLER-BOARDS-ORDERED.C4)
 
-The board has 2 copper layers. The via sizes it uses, counted on 2026-11-22 from the `(via ...)` items of the committed `heater-wall-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`), the copper layers counted from the file's `layers` list (each count is also asserted by `hardware/tools/tests/test_ordering_records.py`):
+The board has 2 copper layers. It places no via: the one low-voltage via on `+5V_WB` it carried (0.70 / 0.30 mm) was removed on 2026-12-02 when J931 changed and the opto-triacs were spread, and a re-count on that date of the `(via ...)` items of the committed `heater-wall-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`) finds none; the copper layers are counted from the file's `layers` list (the layer count and the absence of a via are asserted by `hardware/tools/tests/test_ordering_records.py`).
 
-| Via diameter / hole (mm) | Count |
-|---|---|
-| 0.70 / 0.30 | 1 |
-
-The wall board is two layers, so the six-layer filling default does not apply, and the quote's default options (`docs/board-manufacturer-jlcpcb.md`, *The quote's default options*) name the smallest via and not the finish of a 0.70 mm via. **The pages read do not state the finish of its one 0.70 / 0.30 mm via**: it needs the manufacturer's written answer before payment.
-
-| Via diameter / hole | Finish the manufacturer states | Source | Read on |
-|---|---|---|---|
-| each size above | **pending**: a page of the manufacturer's capabilities, or its support's written answer, stating the finish | | |
-
-A diameter whose finish is not stated is reported here and the order is not paid for until it is.
+The wall board is two layers, so the six-layer filling default does not apply, and with no via there is no via finish to ask the manufacturer about: this section's earlier request for a written answer on the finish of a 0.70 mm via no longer applies, and no row below is owed before payment.
 
 ## Laminate (SOL-HW-CONTROLLER-BOARDS-ORDERED.C5)
 

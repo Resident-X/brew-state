@@ -555,13 +555,13 @@ accepted_exceptions:
   between:
   - T911.1
   - T911.2
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T911 (ST BTA16-800BWRG, insulated TO-220AB) pins 1 and 2 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -575,13 +575,13 @@ accepted_exceptions:
   between:
   - T911.1
   - T911.2
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T911 (ST BTA16-800BWRG, insulated TO-220AB) pins 1 and 2 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -595,13 +595,13 @@ accepted_exceptions:
   between:
   - T911.2
   - T911.3
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T911 (ST BTA16-800BWRG, insulated TO-220AB) pins 2 and 3 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -615,13 +615,13 @@ accepted_exceptions:
   between:
   - T911.2
   - T911.3
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T911 (ST BTA16-800BWRG, insulated TO-220AB) pins 2 and 3 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -635,13 +635,13 @@ accepted_exceptions:
   between:
   - T921.1
   - T921.2
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T921 (ST BTA16-800BWRG, insulated TO-220AB) pins 1 and 2 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -655,13 +655,13 @@ accepted_exceptions:
   between:
   - T921.1
   - T921.2
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T921 (ST BTA16-800BWRG, insulated TO-220AB) pins 1 and 2 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -675,13 +675,13 @@ accepted_exceptions:
   between:
   - T921.2
   - T921.3
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T921 (ST BTA16-800BWRG, insulated TO-220AB) pins 2 and 3 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -695,13 +695,13 @@ accepted_exceptions:
   between:
   - T921.2
   - T921.3
-  accepted_mm: 1.03
+  accepted_mm: 0.97
   reason: 'T921 (ST BTA16-800BWRG, insulated TO-220AB) pins 2 and 3 on the board-library oval-pad footprint: the pads are
-    1.5 mm across the row by 2.5 mm, drill 1.1 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 1.04 mm,
-    at least the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
+    1.56 mm across the row by 2.5 mm, drill 1.2 mm, at the 2.54 mm lead pitch, so the gap between adjacent pads is 0.98 mm,
+    0.02 mm under the 1.0 mm that layout-hedges.md hedge 4 sets (round 1.9 mm pads would leave 0.74 mm); it falls short of the
     2.0 mm terminal clearance and the 2.6 mm creepage. Accepted by the owner on 2026-11-18 as one of the TO-220 pin pairs
     of T911 and T921 (owner-sign-off.md W-4, W-9 1b). The part is not changed, and the entry excuses only this pair of pads.
-    Measured on the committed board: 1.04 mm; accepted down to 1.03 mm.'
+    Re-signed at 0.97 mm (was 1.03 mm) on the basis of the 1.2 mm drill and 1.56 mm pads that the owner decided on 2026-12-02 (owner decision 2026-12-02, David Baker): the drill is enlarged so that a lead at the top of the ST DS2114 tolerance, diagonal 1.124 mm, inserts; the pad gap is 2.54 - 1.56 = 0.98 mm and the entry is set 0.01 mm under it, as before. Measured on the board: 0.98 mm; accepted down to 0.97 mm.'
   bounded_by: 'Each pad pair is functional insulation inside one switched branch: a tracking short across it fails ''heater
     on'' or ''gate network shorted'', both bounded by the interlock relay K201 (which acts when the controller stops refreshing
     it or the 5 V rail collapses) and the firmware''s stuck-on current threshold with every heater commanded off, which
@@ -1081,16 +1081,16 @@ accepted_exceptions:
 - pair: mains_to_mains
   constraint: creepage
   between: ["T911.2", "/Coffee heater switch/HEAT_C_TRIAC_G"]
-  accepted_mm: 2.18
-  reason: "The HEAT_C_TRIAC_G gate track stands 2.19 mm from pin 2 (OUT_C) of T911 on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the pair sits at the triac pad row, between the same poles of the same part as the signed 1.04 mm pad gap (accepted_mm 1.03, owner 2026-11-19), at more than twice that gap; the gate track already leaves the gate pad from its far side and stands at the geometric maximum the pad row allows (2.29 mm best, 2.19 mm measured). A bridge fires the triac, so the heater stays on, bounded as the bound states; the pair is functional insulation within one switched branch, with no shock path to the low-voltage side; the board is uncoated until after bring-up, and the conformal coat then planned is a support and not credited. The parts and the track are not changed, and the entry excuses only this track against this pad, measured on the committed board after the gate-track reroute; accepted down to 2.18 mm. First signed by the operator session on the owner's conditional authority of 2026-11-29, then approved by the owner as part of the list he approved on 2026-11-29 (owner-sign-off.md W-22)."
+  accepted_mm: 2.15
+  reason: "The HEAT_C_TRIAC_G gate track stands 2.19 mm from pin 2 (OUT_C) of T911 on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the pair sits at the triac pad row, between the same poles of the same part as the signed 1.04 mm pad gap (accepted_mm 1.03, owner 2026-11-19), at more than twice that gap; the gate track already leaves the gate pad from its far side and stands at the geometric maximum the pad row allows (2.29 mm best, 2.19 mm measured). A bridge fires the triac, so the heater stays on, bounded as the bound states; the pair is functional insulation within one switched branch, with no shock path to the low-voltage side; the board is uncoated until after bring-up, and the conformal coat then planned is a support and not credited. The parts and the track are not changed, and the entry excuses only this track against this pad, measured on the committed board after the gate-track reroute; accepted down to 2.15 mm. Re-signed on 2026-12-02 from 2.18 mm, with the owner's approval, as a consequence of his decision of that date on the triac holes (1.2 mm drill on 1.56 mm pads, independent-review.md M89, owner-sign-off.md Amendment of 2026-12-02): the wider pad brings the gate track to 2.16 mm from pin 2 on the board as it now stands, 0.01 mm over the new limit, and the other facts of this entry are unchanged. First signed by the operator session on the owner's conditional authority of 2026-11-29, then approved by the owner as part of the list he approved on 2026-11-29 (owner-sign-off.md W-22)."
   bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
   accepted_by: "David Baker (owner), in his words, verbatim: \"I agreed to your list, approve and we just try and confirm exact status on power up.\" (working session, 2026-11-29), approving the list that included the operator's low-risk judgement of these two pairs (his sentence does not name the item), which the operator had made and signed on his earlier conditional words \"If those two are low risk on safety, sign them\" (2026-11-28 15:59 UTC, which is 2026-11-29 local); entered by Claude"
   accepted_on: "2026-11-29"
 - pair: mains_to_mains
   constraint: creepage
   between: ["T921.2", "/Steam heater switch/HEAT_S_TRIAC_G"]
-  accepted_mm: 2.18
-  reason: "The HEAT_S_TRIAC_G gate track stands 2.19 mm from pin 2 (OUT_S) of T921 on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the pair sits at the triac pad row, between the same poles of the same part as the signed 1.04 mm pad gap (accepted_mm 1.03, owner 2026-11-19), at more than twice that gap; the gate track already leaves the gate pad from its far side and stands at the geometric maximum the pad row allows (2.29 mm best, 2.19 mm measured). A bridge fires the triac, so the heater stays on, bounded as the bound states; the pair is functional insulation within one switched branch, with no shock path to the low-voltage side; the board is uncoated until after bring-up, and the conformal coat then planned is a support and not credited. The parts and the track are not changed, and the entry excuses only this track against this pad, measured on the committed board after the gate-track reroute; accepted down to 2.18 mm. First signed by the operator session on the owner's conditional authority of 2026-11-29, then approved by the owner as part of the list he approved on 2026-11-29 (owner-sign-off.md W-22)."
+  accepted_mm: 2.15
+  reason: "The HEAT_S_TRIAC_G gate track stands 2.19 mm from pin 2 (OUT_S) of T921 on the front layer, under the 2.6 mm creepage figure and above the 1.5 mm clearance; the pair sits at the triac pad row, between the same poles of the same part as the signed 1.04 mm pad gap (accepted_mm 1.03, owner 2026-11-19), at more than twice that gap; the gate track already leaves the gate pad from its far side and stands at the geometric maximum the pad row allows (2.29 mm best, 2.19 mm measured). A bridge fires the triac, so the heater stays on, bounded as the bound states; the pair is functional insulation within one switched branch, with no shock path to the low-voltage side; the board is uncoated until after bring-up, and the conformal coat then planned is a support and not credited. The parts and the track are not changed, and the entry excuses only this track against this pad, measured on the committed board after the gate-track reroute; accepted down to 2.15 mm. Re-signed on 2026-12-02 from 2.18 mm, with the owner's approval, as a consequence of his decision of that date on the triac holes (1.2 mm drill on 1.56 mm pads, independent-review.md M89, owner-sign-off.md Amendment of 2026-12-02): the wider pad brings the gate track to 2.16 mm from pin 2 on the board as it now stands, 0.01 mm over the new limit, and the other facts of this entry are unchanged. First signed by the operator session on the owner's conditional authority of 2026-11-29, then approved by the owner as part of the list he approved on 2026-11-29 (owner-sign-off.md W-22)."
   bounded_by: "Each pad pair is functional insulation inside one switched branch: a tracking short across it fails 'heater on' or 'gate network shorted', both bounded by the interlock relay K201 (which acts when the controller stops refreshing it or the 5 V rail collapses) and the firmware's stuck-on current threshold with every heater commanded off, which must trip at 2.0 A or less (REQ-ACTUATION-CONFIRMATION-001.C10, a requirement no node delivers yet), and by the element's own thermostats and cutoffs; none is a shock path (owner-sign-off.md W-4, W-6, W-9 1b, and the failure-mode table of circuit-proof.md). The conformal coat comes after bring-up and is no part of the bound until it is applied."
   accepted_by: "David Baker (owner), in his words, verbatim: \"I agreed to your list, approve and we just try and confirm exact status on power up.\" (working session, 2026-11-29), approving the list that included the operator's low-risk judgement of these two pairs (his sentence does not name the item), which the operator had made and signed on his earlier conditional words \"If those two are low risk on safety, sign them\" (2026-11-28 15:59 UTC, which is 2026-11-29 local); entered by Claude"
   accepted_on: "2026-11-29"
