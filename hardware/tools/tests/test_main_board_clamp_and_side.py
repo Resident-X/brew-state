@@ -1293,7 +1293,7 @@ class FullCheck(Committed):
         sign_off = read_text("owner-sign-off.md")
         self.assertEqual(test_point_pair_problems(centres, sign_off), [])
         listed, ranges = signed_test_point_pairs(sign_off)
-        self.assertEqual((len(listed), ranges), (6, [("TP831", "TP835", 1.55)]))
+        self.assertEqual((len(listed), ranges), (6, []))
         # Fault: a test point moved beside another makes a new pair under 1.8 mm that S-80 does not list, or under the signed 1.5 mm; a mains-side one nearer than 2.5 mm is caught.
         moved = dict(centres, TP501=(centres["TP502"][0] + 1.7, centres["TP502"][1]))
         self.assertTrue(any(problem.startswith("TP501/TP502 stands 1.700 mm apart, under 1.8 mm") for problem in test_point_pair_problems(moved, sign_off)))
