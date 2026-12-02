@@ -29,11 +29,12 @@ LAYERS = {"F": F, "B": B, "In2": IN2}
 # (reference, x, y, rotation in degrees): whole footprint, texts with it, same side. Position is the footprint origin
 # (JP303 and RT301: pad 1; the 2512 resistors and the test point: the centre).
 MOVES = [
+    ("F301", 7.85, 56.5, 180.0),       # LINE (pad 1, east) to LINE_BR (pad 2, west): the branch fuse of the RT301 / JP303 branch
     ("JP303", 17.25, 50.00, 0.0),      # pad 1 at (17.25, 50.0): 1.68 below the earlier site, so the COFVALVE lane passes above it
     ("RT301", 26.55, 61.63, 90.0),     # stands north-south: pad 2 (LINE_MOD) at (26.55, 54.13), pad 1 (LINE) at (26.55, 61.63); 1.68 down with JP303
     ("R631", 19.338, 56.18, 0.0),      # window west of RT301: pad 1 (ZC_N1) at 16.376, pad 2 (ZC_LED_A) at (22.3, 56.18); 1.68 down with JP303
-    ("R630", 25.27, 65.70, 180.0),     # column x 25.27: pad 1 (LINE) right (28.232), pad 2 (ZC_N1) left (22.308); 1.68 down, 0.2 west
-    ("R601", 25.27, 71.66, 180.0),     # pad 1 (LINE) right under R630.1, pad 2 (VMEAS_N1) left; 1.68 down, 0.2 west (keeps 2.6 to the U301.2 ring)
+    ("R630", 25.27, 66.80, 180.0),     # column x 25.27: pad 1 (LINE) right (28.232), pad 2 (ZC_N1) left (22.308); 1.68 down, 0.2 west
+    ("R601", 25.27, 72.76, 180.0),     # pad 1 (LINE) right under R630.1, pad 2 (VMEAS_N1) left; 1.68 down, 0.2 west (keeps 2.6 to the U301.2 ring)
     ("R602", 25.27, 78.20, 0.0),       # pad 1 (VMEAS_N1) left, pad 2 (VMEAS_N2) right
     ("R603", 33.23, 78.20, 0.0),       # east of R602: pad 1 (VMEAS_N2) at 30.268, pad 2 (VMEAS_DIV) at 36.192
     ("TP603", 38.70, 80.00, 180.0),    # VMEAS_DIV test point (back side)
@@ -87,9 +88,9 @@ TRACKS = [
     ("LINE_MOD", "F", 0.6, [(27.25, 50.0), (26.55, 50.7), (26.55, 54.13)]),
     ("LINE_MOD", "F", 0.6, [(26.55, 54.13), (27.5, 55.08), (29.87, 55.08), (33.0, 51.95)]),
     # ZC_N1: R631.1 down its axis, 45 degrees, down R630.2's axis
-    ("ZC_N1", "F", 0.3, [(16.376, 56.18), (16.376, 57.18), (22.308, 63.112), (22.308, 65.70)]),
+    ("ZC_N1", "F", 0.3, [(16.376, 56.18), (16.376, 57.18), (22.308, 63.112), (22.308, 66.80)]),
     # VMEAS chain
-    ("N1", "F", 0.3, [(22.308, 71.66), (22.308, 78.20)]),
+    ("N1", "F", 0.3, [(22.308, 72.76), (22.308, 78.20)]),
     ("N2", "F", 0.3, [(28.233, 78.20), (30.268, 78.20)]),
     ("DIV", "F", 0.3, [(36.192, 78.20), (38.7, 78.20)]),
     ("DIV", "F", 0.3, [(38.7, 78.20), (41.1, 80.6), (44.175, 80.6)]),

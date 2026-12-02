@@ -22,129 +22,107 @@ W_VALVE = 0.3      # PLAN3 F2: valve nets carry at most the 0.4 A of F731
 W_SIG = 0.25
 
 # ------------------------------------------------------------------------------------------------ MOVES
-# footprint origin positions (x, y, rotation in degrees); applied first, same side, texts follow the part
-MOVES = [
-    {"ref": "R705", "x": 45.6, "y": 23.8, "rot": 0.0},     # BRIEF J (R4): 0.5 west, frees the ZC_LED_A via site west of U602.1
-    {"ref": "R704", "x": 42.05, "y": 26.2, "rot": 90.0},   # BRIEF J (R4): 0.3 west with R705 (courtyards stay apart)
-    {"ref": "R715", "x": 38.5, "y": 9.8, "rot": 0.0},
-    {"ref": "TP702", "x": 13.3, "y": 36.0, "rot": 180.0},
-    {"ref": "TP712", "x": 13.3, "y": 25.4, "rot": 180.0},
-]
-# pad net swap (PLAN3 F1) NOT applied: with VALVE_COM on the east B column (x 45.46) the accepted PUMP_C_OPTO_MT via has no
-# legal site (see NOTES3.md); the table stays empty, apply_moves sets nothing.
+# the part positions of the block are in moves_north.json (build_mains applies them); the clamps' positions are in TVS below
+MOVES = []
 PAD_NETS = []
-# designator text of the two test points, placed beside them in the strip west of the holder courtyards (centre x, y)
-TEXT_AT = {"TP702": (12.2, 34.5), "TP712": (12.2, 23.9)}
+TEXT_AT = {}
 
 # ------------------------------------------------------------------------------------------------ TABLES
 TRACKS = []
 VIAS = []
 ZONES = []
-OPTO_V1 = (48.06, 23.05)     # PUMP_C_OPTO_MT via beside R705.2 (BRIEF J)
-ZC_V1 = (50.6, 26.17)        # ZC_LED_A via west of U602.1, 0.6/0.3 (BRIEF J R5)
-ZC_V2 = (22.3, 58.9)         # ZC_LED_A via below R631.2, 0.6/0.3 (BRIEF J R5)
 W_ZC = 0.25
+ZC_V1 = (52.95, 25.2)        # ZC_LED_A via east of U602.2, under its body, 0.6/0.3
+ZC_V2 = (24.2, 57.6)         # ZC_LED_A via south of the LINE_BR lane, 0.6/0.3
 
 
 def rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+# --- the pump gate strings sit in two rows on the top strip, pads abutting, so the only copper they need is the strings' two ends:
+#     coffee row y 4.0 [F702 R705 R704], steam row y 10.0 [F712 R715 R714], OPTO end west, MT2 end east
+TRACKS += [
+    (PUMP + 'PUMP_S_MT2', 'F', 1.0, [(42.757, 10.0), (42.757, 15.0)]),
+    (PUMP + 'PUMP_S_MT2', 'F', 1.0, [(39.05, 20.5), (42.0, 20.5)]),
+    (PUMP + 'PUMP_S_MT2', 'F', 1.0, [(42.35, 24.6), (42.35, 19.6)]),
+    (PUMP + 'PUMP_C_MT2', 'F', 0.6, [(42.757, 4.0), (43.8, 4.0)]),
+    (PUMP + 'PUMP_C_MT2', 'B', 0.6, [(43.8, 4.0), (43.8, 32.6)]),
+    (PUMP + 'PUMP_C_MT2', 'F', 1.0, [(44.0, 37.1), (44.0, 34.0)]),
+    (PUMP + 'PUMP_C_MT2', 'F', 1.0, [(39.05, 31.1), (42.0, 31.1)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'F', W_SIG, [(21.98, 4.0), (20.6, 4.0)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'B', W_SIG, [(20.6, 4.0), (20.6, 14.0), (21.0, 14.4), (21.0, 22.8)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'In2', W_SIG, [(21.0, 22.8), (24.2, 26.0), (48.6, 26.0), (50.9, 28.3), (54.55, 28.3), (55.0, 27.85)]),
+    (PUMP + 'PUMP_C_OPTO_MT', 'F', W_SIG, [(55.0, 27.85), (55.24, 28.91)]),
+    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(21.98, 10.0), (21.98, 13.4), (22.98, 14.4), (24.2, 14.4)]),
+    (PUMP + 'PUMP_S_OPTO_MT', 'In2', W_SIG, [(24.2, 14.4), (54.4, 14.4), (55.6, 13.2)]),
+    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(55.6, 13.2), (55.24, 14.81)]),
+    (PUMP + 'PUMP_S_TRIAC_G', 'F', W_SIG, [(50.54, 14.92), (50.54, 16.99), (53.43, 19.89), (55.24, 19.89)]),
+    (PUMP + 'PUMP_C_TRIAC_G', 'F', W_SIG, [(50.54, 29.72), (50.54, 31.5), (53.03, 33.99), (55.24, 33.99)]),
+]
+VIAS += [(PUMP + 'PUMP_C_MT2', 43.8, 4.0), (PUMP + 'PUMP_C_MT2', 43.8, 32.6),
+         (PUMP + 'PUMP_C_OPTO_MT', 20.6, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 21.0, 22.8), (PUMP + 'PUMP_C_OPTO_MT', 55.0, 27.85),
+         (PUMP + 'PUMP_S_OPTO_MT', 24.2, 14.4), (PUMP + 'PUMP_S_OPTO_MT', 55.6, 13.2)]
+# --- VALVE_COM: F731.1 (west pad) on B under the holder row to K731.14; K731.14 north on B, round K741.13 by the hook, to K741.14
+TRACKS += [
+    (VCOM, 'B', W_LOAD, [(16.55, 41.2), (20.85, 36.9), (47.46, 36.9), (49.46, 38.9)]),
+    (VCOM, 'B', W_LOAD, [(47.46, 36.9), (47.2, 36.9), (47.2, 14.6), (51.56, 14.6), (52.16, 14.0), (52.16, 5.8), (50.11, 3.75), (48.01, 3.75)]),
+]
+# --- COFVALVE: K731.13 on B west under D701 and F731 to a via, then on F as before to the J106 tab pair
+TRACKS += [
+    (COF, 'B', W_LOAD, [(49.46, 45.25), (49.21, 45.5), (25.6, 45.5)]),
+    (COF, 'F', W_LOAD, [(25.6, 45.5), (13.84, 45.5), (9.54, 49.8)]),
+]
+VIAS += [(COF, 25.6, 45.5)]
+# --- HOTVALVE: the J109 tab pair on F, then one In3 line from the K741.13 ring west under the rows and down past F711.1 to J109
+TRACKS += [
+    (HOT, 'F', W_VALVE, [(4.46, 21.0), (9.54, 21.0)]),
+    (HOT, 'In3', W_VALVE, [(48.01, 10.1), (47.01, 11.1), (30.4, 11.1), (27.4, 14.1), (27.4, 21.6), (22.8, 26.2), (14.74, 26.2), (9.54, 21.0)]),
+]
+# --- pump loads to the holders' first pads
 TRACKS += [
     ('/COFFPUMP', 'F', W_LOAD, [(4.46, 39.3), (12.2, 39.3), (16.8, 34.7), (16.8, 31.1)]),
     ('/STEAMPUMP', 'F', W_LOAD, [(4.46, 29.7), (12.1, 29.7), (16.8, 25.0), (16.8, 20.5)]),
 ]
+# --- NEUTRAL: D711.2 to U602.1; D701.2 to F731.2; T711.1 and T701.1 each to a via, the two vias joined on B so the In2 strip between the
+#     two opto lanes is never an island
 TRACKS += [
-    (PUMP + 'PUMP_C_GATE_R', 'F', W_SIG, [(42.3, 24.3), (43.7, 24.3)]),
-    (PUMP + 'PUMP_S_GATE_R', 'F', W_SIG, [(36.6, 13.6), (36.6, 10.4)]),
-    (PUMP + 'PUMP_S_MT2', 'F', W_LOAD, [(40.5, 14.7), (41.6, 14.7)]),
-    (PUMP + 'PUMP_C_TRIAC_G', 'F', W_SIG, [(50.54, 29.72), (50.54, 31.5), (53.5, 34.46), (54.9, 34.46)]),
-    (PUMP + 'PUMP_S_TRIAC_G', 'F', W_SIG, [(50.54, 14.92), (50.54, 16.99), (54.05, 20.5), (54.9, 20.5)]),
+    (N_NEUTRAL, 'F', W_LOAD, [(49.15, 24.6), (49.15, 23.13), (51.7, 23.13)]),
+    (N_NEUTRAL, 'F', W_LOAD, [(44.0, 43.9), (40.2, 43.9), (39.05, 42.75), (39.05, 41.2)]),
+    (N_NEUTRAL, 'F', W_LOAD, [(50.54, 19.48), (51.2, 20.14), (51.2, 21.2)]),
+    (N_NEUTRAL, 'F', W_LOAD, [(50.54, 34.28), (51.08, 34.28), (52.2, 35.4)]),
+    (N_NEUTRAL, 'B', W_LOAD, [(51.2, 21.2), (51.5, 21.5), (51.5, 34.7), (52.2, 35.4)]),
 ]
+VIAS += [(N_NEUTRAL, 51.2, 21.2), (N_NEUTRAL, 52.2, 35.4)]
+# --- ZC_LED_A: U602.2 to a via east of it, one In3 line west under the band, straight south down x 22.3, 45 degrees to the via ZC_V2,
+#     one F leg from R631.2 to it
 TRACKS += [
-    # BRIEF J: the via moves to the north-east corner of R705.2 (between the T711 tab and U602.2), the B lane passes west and south of
-    # the ZC_LED_A via ZC_V1 and returns along y 29.3 to the U701.6 via
-    (PUMP + 'PUMP_C_OPTO_MT', 'F', W_SIG, [OPTO_V1, (47.5, OPTO_V1[1])]),
-    (PUMP + 'PUMP_C_OPTO_MT', 'B', W_SIG, [OPTO_V1, (47.45, OPTO_V1[1] + 0.61), (47.45, 27.6), (49.15, 29.3), (53.55, 29.3), (55.0, 27.85)]),
-    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(40.4, 9.4), (40.4, 7.1), (39.2, 5.9), (38.0, 5.9)]),
-    (PUMP + 'PUMP_S_OPTO_MT', 'In2', W_SIG, [(38.0, 5.9), (38.0, 9.0), (44.4, 15.4), (52.8, 15.4), (55.0, 13.2)]),
-    (PUMP + 'PUMP_S_OPTO_MT', 'F', W_SIG, [(55.0, 13.2), (55.0, 14.2)]),
+    (ZCNET, 'F', W_ZC, [(51.7, 25.67), (52.48, 25.67), ZC_V1]),
+    (ZCNET, 'In3', W_ZC, [ZC_V1, (30.97, ZC_V1[1]), (22.3, 33.87), (22.3, 55.7), ZC_V2]),
+    (ZCNET, 'F', W_ZC, [(22.3, 56.18), (22.78, 56.18), ZC_V2]),
 ]
-VIAS += [(PUMP + 'PUMP_C_OPTO_MT', OPTO_V1[0], OPTO_V1[1]), (PUMP + 'PUMP_C_OPTO_MT', 55.0, 27.85),
-         (PUMP + 'PUMP_S_OPTO_MT', 38.0, 5.9), (PUMP + 'PUMP_S_OPTO_MT', 55.0, 13.2)]
-# --- TP702 / TP712 (B test points on the pump MT2 nets), west of the holder courtyards (their west edge is x 14.86; the pad edge keeps 1.06):
-#     one B lane each to the B pour, between the F701.1 / F711.1 / F731.2 rings (2.6 creepage); the steam lane bends once to meet the lower pour
-TRACKS += [
-    (PUMP + 'PUMP_C_MT2', 'B', W_LOAD, [(13.3, 36.0), (25.5, 36.0)]),
-    (PUMP + 'PUMP_S_MT2', 'B', W_LOAD, [(13.3, 25.4), (23.4, 25.4), (26.1, 22.7)]),
-]
-# --- VALVE_COM (pass 2, accepted form): K731.14 -> F731.1 on F; north run K731.14 -> K741.14 on B (x 42.6, jog 41.3)
-TRACKS += [
-    (VCOM, 'F', W_LOAD, [(45.46, 38.9), (43.16, 41.2), (38.8, 41.2)]),
-    (VCOM, 'B', W_LOAD, [(45.46, 38.9), (42.6, 36.04), (42.6, 14.4), (41.3, 13.1), (41.3, 7.91), (45.46, 3.75)]),
-]
-# --- COFVALVE (PLAN3 COFVALVE (a), F2 width 0.3): J106 tab pair joined, one 45-degree leg, then ONE straight F lane y 45.6
-#     between the F731 rings (bottom 42.8) and the JP303 rings (top 48.5 with JP303 pad 1 at y 50.0), ending on the K731.13 pad
-TRACKS += [
-    (COF, 'F', W_VALVE, [(4.46, 49.9), (9.54, 49.9), (13.84, 45.6), (44.46, 45.6)]),
-]
-# --- HOTVALVE (BRIEF J, R1): 0.3 mm (F2, one width), the J109 tab pair on F, then ONE In3 line from the J109.1 ring to the K741.13
-#     ring (both through pads, no via): south of F711.1 (H3 10 mm zone and the F711.1 ring), the band y 25.2, one diagonal up west of
-#     the pour's thick part, the lane y 15.24 above the steam MT2 via grid, one diagonal into K741.13 crossing the
-#     PUMP_S_OPTO_MT In2 diagonal at a right angle
-TRACKS += [
-    (HOT, 'F', W_VALVE, [(4.46, 21.0), (9.54, 21.0)]),
-    (HOT, 'In3', W_VALVE, [(9.54, 21.0), (13.74, 25.2), (18.0, 25.2), (27.96, 15.24), (40.32, 15.24), (45.46, 10.1)]),
-]
-# --- ZC_LED_A (BRIEF J, R1/R5/R8): U602.1 west stub on F, via ZC_V1, ONE In3 line west through the band under the NEUTRAL neck,
-#     one diagonal to x 22.3, straight south between the JP303 rings to via ZC_V2 below R631.2, F stub up R631.2's long axis
-TRACKS += [
-    (ZCNET, 'F', W_ZC, [ZC_V1, (51.3, ZC_V1[1])]),
-    (ZCNET, 'In3', W_ZC, [ZC_V1, (30.0, ZC_V1[1]), (22.3, ZC_V1[1] + 7.7), ZC_V2]),
-    (ZCNET, 'F', W_ZC, [ZC_V2, (22.3, 56.18)]),
-]
-SMALL_VIAS = [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1])]
-VIAS += SMALL_VIAS
-# --- NEUTRAL taps (F rectangles joined to the In2 pour by vias)
+SMALL_VIAS = [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1]),
+              (PUMP + 'PUMP_C_OPTO_MT', 20.6, 4.0), (PUMP + 'PUMP_C_OPTO_MT', 21.0, 22.8), (PUMP + 'PUMP_C_OPTO_MT', 55.0, 27.85),
+              (PUMP + 'PUMP_S_OPTO_MT', 24.2, 14.4), (PUMP + 'PUMP_S_OPTO_MT', 55.6, 13.2)]
+VIAS += [(ZCNET, ZC_V1[0], ZC_V1[1]), (ZCNET, ZC_V2[0], ZC_V2[1])]
+# --- the triacs' thermal copper under the two holders (MT2 nets, F and B), each clear of the new lanes and vias by 2.6
 ZONES += [
-    (N_NEUTRAL, 'F', rect(50.1, 34.7, 51.25, 37.5), 'north T701.1 NEUTRAL tap'),
-    (N_NEUTRAL, 'F', rect(51.05, 19.9, 52.05, 22.45), 'north T711.1 U602.2 NEUTRAL tap'),
-]
-VIAS += [(N_NEUTRAL, 50.55, 35.4), (N_NEUTRAL, 50.55, 36.25), (N_NEUTRAL, 50.55, 37.1),
-         (N_NEUTRAL, 51.2, 20.5), (N_NEUTRAL, 51.2, 21.35)]
-ZONES += [
-    # one polygon: the F rectangle with the R704.1 MT2 patch (x 41.3..42.9, y 28.0..29.3) as its north-east arm, so no two zones overlap
-    (PUMP + 'PUMP_C_MT2', 'F', [(24.2, 29.1), (41.3, 29.1), (41.3, 28.0), (42.9, 28.0), (42.9, 29.3), (41.5, 29.3), (41.5, 36.9), (24.2, 36.9)],
-     'north PUMP_C_MT2 F'),
-    (PUMP + 'PUMP_C_MT2', 'B', rect(24.3, 28.8, 39.6, 36.9), 'north PUMP_C_MT2 B'),
+    (PUMP + 'PUMP_C_MT2', 'F', rect(24.2, 29.1, 41.5, 36.9), 'north PUMP_C_MT2 F'),
+    (PUMP + 'PUMP_C_MT2', 'B', rect(24.3, 28.8, 39.6, 33.9), 'north PUMP_C_MT2 B'),
     (PUMP + 'PUMP_S_MT2', 'F', rect(33.3, 17.7, 41.5, 21.5), 'north PUMP_S_MT2 F'),
-    (PUMP + 'PUMP_S_MT2', 'B', rect(24.3, 15.9, 39.6, 23.0), 'north PUMP_S_MT2 B'),
+    (PUMP + 'PUMP_S_MT2', 'B', rect(24.3, 17.6, 39.6, 23.0), 'north PUMP_S_MT2 B'),
 ]
-# --- BRIEF L: the pump snubbers are not fitted (R706, C701, R716, C711 and the copper of PUMP_C_SNUB / PUMP_S_SNUB are gone);
-#     a bidirectional TVS clamp D701 / D711 (SMCJ400CA, SMC package) sits across each triac, MT2 to NEUTRAL, on the front in the
-#     strip the capacitors freed.  Pad 1 is MT2, pad 2 is NEUTRAL as the schematic has it (part turned 180: symmetric, the pads stay where they were).  Ref, x, y, rotation, MT2 net.
+# a bidirectional TVS clamp D701 / D711 (SMCJ400CA, SMC package) sits across each triac, MT2 to NEUTRAL, each beside its own triac
+#     (D711 in the gap between the triacs, D701 upright under T701).  Pad 1 is MT2, pad 2 is NEUTRAL as the schematic has it.
 DELETE_REFS = ("R706", "C701", "R716", "C711")
 TVS_LIB = 'Diode_SMD'
 TVS_NAME = 'D_SMC'
 TVS_FIELDS = {"Value": "SMCJ400CA", "LCSC": "C151285", "MPN": "SMCJ400CA", "Manufacturer": "Littelfuse",
               "Rating": "400 V stand-off bidirectional TVS, 1500 W at 10/1000 us; VBR 447 to 494 V at 1 mA, VC 648 V at 2.3 A, IR 1 uA at VR; DO-214AB (SMC); Littelfuse SMCJ series datasheet revised 11/20/15", "Description": "Bidirectional transient-voltage-suppression diode"}
-TVS = [("D701", 25.4, 12.07, 180.0, PUMP + 'PUMP_C_MT2'), ("D711", 29.6, 5.36, 180.0, PUMP + 'PUMP_S_MT2')]
-# the F711 designator stood inside the freed C701 courtyard; it now sits west of D701, above the MAINS VOLTAGE legend
-REF_TEXT_AT = {"F711": (14.5, 13.2)}
-TRACKS += [
-    # coffee: pad 2 (28.8, 12.4) straight south over the fuse area to the coffee F pour (its top edge y 29.1), no bend
-    (PUMP + 'PUMP_C_MT2', 'F', W_LOAD, [(28.8, 12.07), (28.8, 29.6)]),
-    # steam: pad 2 (33.0, 5.4) straight south, one 45-degree turn into the steam F pour's north-west corner (33.3, 17.7)
-    (PUMP + 'PUMP_S_MT2', 'F', W_LOAD, [(33.0, 5.36), (33.0, 16.9), (33.9, 17.8)]),
-]
-# NEUTRAL taps of the two clamps: an F rectangle flush on pad 1 carrying two vias into the In2 pour
-ZONES += [
-    (N_NEUTRAL, 'F', rect(22.8, 10.6, 24.5, 13.1), 'north D701 NEUTRAL tap'),
-    (N_NEUTRAL, 'F', rect(27.2, 4.0, 28.7, 6.8), 'north D711 NEUTRAL tap'),
-]
-VIAS += [(N_NEUTRAL, 24.0, 11.2), (N_NEUTRAL, 24.0, 12.6), (N_NEUTRAL, 28.1, 4.7), (N_NEUTRAL, 28.1, 6.1)]
+TVS = [("D701", 44.0, 40.5, 270.0, PUMP + 'PUMP_C_MT2'), ("D711", 45.75, 24.6, 0.0, PUMP + 'PUMP_S_MT2')]
+REF_TEXT_AT = {}
 HEAT_X = (33.8, 35.0, 36.2, 37.4)
-VIAS += [(PUMP + 'PUMP_C_MT2', x, y) for x in HEAT_X for y in (30.0, 31.2, 32.4, 33.6, 34.8, 36.0)]
+VIAS += [(PUMP + 'PUMP_C_MT2', x, y) for x in HEAT_X for y in (29.6, 30.8, 32.0, 33.2)]
 VIAS += [(PUMP + 'PUMP_S_MT2', x, y) for x in HEAT_X for y in (18.4, 19.6, 20.8)]
 
 # ------------------------------------------------------------------------------------------------ MACHINERY
