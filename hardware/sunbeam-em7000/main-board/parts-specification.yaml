@@ -2181,31 +2181,31 @@ positions:
     lcsc: C185112
     class: resettable fuse
     fitted_by: assembler
-  # D532: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
-  # Steering clamp of SPAREA_DIV (J523) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D532: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Steering clamp of SPAREA_DIV (J523) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); Jiangsu Changjing BAS70W-04 (E, Oct 2015) VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical about 0.012 uA at 25 degC and 1.6 to 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D532
     value: BAS70-04W
     package: SOT-323_SC-70
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
-    lcsc: C53114121
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
-  # D533: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
-  # Steering clamp of BREWA_DIV (J524) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D533: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Steering clamp of BREWA_DIV (J524) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); Jiangsu Changjing BAS70W-04 (E, Oct 2015) VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical about 0.012 uA at 25 degC and 1.6 to 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D533
     value: BAS70-04W
     package: SOT-323_SC-70
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
-    lcsc: C53114121
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
-  # D534: maker JSMSEMI; MPN BAS70-04W,115-JSM; catalogue class extended
-  # Steering clamp of SPAN2_DIV (J525) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); JSMSEMI V1.0 VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical 0.014 uA at 25 degC and 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
+  # D534: maker Jiangsu Changjing Electronics Technology; MPN BAS70W-04; catalogue class extended
+  # Steering clamp of SPAN2_DIV (J525) to GND and +3V3A (finding M32): the BAS70-04 die in SOT-323 so it stands at the node (no SOT-23 site there); Jiangsu Changjing BAS70W-04 (E, Oct 2015) VF 0.41 V max at 1 mA, IR 0.1 uA max at 50 V and 25 degC (typical about 0.012 uA at 25 degC and 1.6 to 1.8 uA at 100 degC at 3 V), reverse voltage 70 V, same pin order as the BAS70-04L; the BAT54SW the board uses elsewhere would leak 19 to 26 uA at 85 degC and tilt the 7 bar reading by 0.104 bar at 70 degC.
   - reference: D534
     value: BAS70-04W
     package: SOT-323_SC-70
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
-    lcsc: C53114121
+    lcsc: C77309
     class: semiconductor
     fitted_by: assembler
 

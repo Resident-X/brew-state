@@ -100,6 +100,10 @@
 #   and series, UNI-ROYAL thick film 1 percent 100 ppm/K, 62.5 mW 50 V): three numbers were read with the same search service and the same exact match (C25744, C25765,
 #   C11702; library class base so basic; stock 27790242, 2962820 and 25849730; the price its first tier lists, 1 to 999 pieces), each entry carrying its own lifecycle
 #   read_on. The 0603 numbers they replace (C25804, C4184, C21190) keep their entries, since other positions still use them, so the extract holds 107 numbers.
+# 2026-12-03, the assembler's footprint service holds no footprint for C53114121 (JSMSEMI BAS70-04W), so the three clamps D532 D533 D534 move to C77309 (Jiangsu Changjing
+#   BAS70W-04, the same SOT-323 series pair, the same pin order, the same ratings and figures within the proof's margins): read with the same search service and the same
+#   exact match (extended, stock 434, the price its first tier, 1 to 199 pieces, lists), with its own lifecycle read_on. C53114121 has no position now and its entry was
+#   removed, so the extract still holds 107 numbers.
 #
 # The 98 positions whose catalogue number is "none" (test points, owner-fitted links,
 # hand-fitted wire) have no catalogue entry to read; the check as written looks every
@@ -299,15 +303,15 @@ entries:
       status: no source publishes one
       source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
       read_on: 2026-11-14
-  - lcsc: C53114121
-    comment: "JSMSEMI BAS70-04W - dual series Schottky diode SOT-323"
+  - lcsc: C77309
+    comment: "Jiangsu Changjing Electronics Technology BAS70W-04 - dual series Schottky diode SOT-323"
     library_class: extended
-    stock: 739
-    unit_price: 0.0596
+    stock: 434
+    unit_price: 0.0345
     lifecycle:
       status: active
       source: assembler catalogue API search
-      read_on: 2026-12-01
+      read_on: 2026-12-03
   - lcsc: C15127
     comment: "Alpha & Omega Semiconductor AO3401A - P-channel MOSFET AO3401A SOT-23"
     library_class: basic

@@ -107,11 +107,11 @@
   BAS70-04LT1G 70 degC: node error +0.16 mV at the 0.5 V reading (0.33 V node), -0.16 mV at the 4.5 V reading (3.00 V node); gain -0.012 % of span (R = 6.67 kOhm)
     at 70 degC the clamp's leakage tilts the span by 0.012 % = 0.001 bar on a 7 bar sensor and moves the zero by 0.2 mV; with the typical read five times too low: 0.004 bar
     (the SOT-23 BAS70-04LT1G the board carried before; kept for comparison, no longer fitted: no SOT-23 site lies near the divider nodes)
-  BAS70-04W-JSM 25 degC: node error +0.01 mV at the 0.5 V reading (0.33 V node), -0.01 mV at the 4.5 V reading (3.00 V node); gain -0.001 % of span (R = 6.67 kOhm)
-  BAS70-04W-JSM 70 degC: node error +0.21 mV at the 0.5 V reading (0.33 V node), -0.21 mV at the 4.5 V reading (3.00 V node); gain -0.016 % of span (R = 6.67 kOhm)
-    at 70 degC the clamp's leakage tilts the span by 0.016 % = 0.001 bar on a 7 bar sensor and moves the zero by 0.2 mV; with the typical read five times too low: 0.006 bar
+  BAS70W-04-CJ 25 degC: node error +0.02 mV at the 0.5 V reading (0.33 V node), -0.02 mV at the 4.5 V reading (3.00 V node); gain -0.001 % of span (R = 6.67 kOhm)
+  BAS70W-04-CJ 70 degC: node error +0.26 mV at the 0.5 V reading (0.33 V node), -0.27 mV at the 4.5 V reading (3.00 V node); gain -0.020 % of span (R = 6.67 kOhm)
+    at 70 degC the clamp's leakage tilts the span by 0.020 % = 0.001 bar on a 7 bar sensor and moves the zero by 0.3 mV; with the typical read five times too low: 0.007 bar
   CHECK BAS70-04W clamp leakage under 0.02 bar at 70 degC, five times the typical ok
-  clamp level: +3V3A plus BAS70-04W VF at most 0.41 V at 1 mA (JSMSEMI V1.0; the onsemi BAS70-04L figure is the same) (the surge current through the 10 kOhm top resistor is under 1.1 mA: TVS 15 V at 2.5 A less 3.7 V over 10 kOhm): 3.81 V with +3V3A at the regulator's 3.4 V maximum (LT1963A-3.3), 3.71 V at 3.3 V, 4.01 V at the controller's 3.6 V datasheet maximum, against 4.0 V
+  clamp level: +3V3A plus BAS70-04W VF at most 0.41 V at 1 mA (Jiangsu Changjing E, Oct 2015, page 1; the onsemi BAS70-04L figure is the same) (the surge current through the 10 kOhm top resistor is under 1.1 mA: TVS 15 V at 2.5 A less 3.7 V over 10 kOhm): 3.81 V with +3V3A at the regulator's 3.4 V maximum (LT1963A-3.3), 3.71 V at 3.3 V, 4.01 V at the controller's 3.6 V datasheet maximum, against 4.0 V
   CHECK clamp holds the converter pin under 4.0 V with +3V3A at 3.4 V  ok
 
 == thermistor front end: temperature error of the front end alone

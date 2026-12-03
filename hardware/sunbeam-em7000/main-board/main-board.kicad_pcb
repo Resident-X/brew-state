@@ -360,7 +360,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53114121"
+		(property "LCSC" "C77309"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -372,7 +372,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04W,115-JSM"
+		(property "MPN" "BAS70W-04"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -384,7 +384,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JSMSEMI"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -68133,7 +68133,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53114121"
+		(property "LCSC" "C77309"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -68145,7 +68145,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04W,115-JSM"
+		(property "MPN" "BAS70W-04"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -68157,7 +68157,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JSMSEMI"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -95385,7 +95385,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C53114121"
+		(property "LCSC" "C77309"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -95397,7 +95397,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAS70-04W,115-JSM"
+		(property "MPN" "BAS70W-04"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -95409,7 +95409,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "JSMSEMI"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

@@ -22,7 +22,7 @@
 # BAT54W series data sheet Rev. 3) was read on 2026-11-07, when the clamps changed from the
 # SOT-23 BAT54S (C47546) to this SOT-323 part; its entry carries its own read_on. Its pinout and
 # its reverse voltage of 30 V are those of the part it replaced.
-# The review-fix entries read on 2026-12-01 (U520 C10425, D532 to D534 C53114121, the SOT-323 BAS70-04W that replaced the SOT-23 C150242 the same day) carry their own read_on.
+# The review-fix entries read on 2026-12-01 (U520 C10425) carry their own read_on; so does the D532 to D534 entry, C77309 (Jiangsu Changjing BAS70W-04, SOT-323, read 2026-12-03), which replaced C53114121 because the assembler's footprint service holds no footprint for that number.
 #
 # A domain is a supply the pins hang from; its rail is a net of the design and
 # highest_voltage_v the most that net can reach. The rail nets of the three mains
@@ -1577,12 +1577,12 @@ parts:
         absolute_min_v: -30
         tolerates_driven_unpowered: true
   # dual Schottky clamps on the analogue fallback dividers: D532, D533, D534
-  - lcsc: C53114121
+  - lcsc: C77309
     source:
-      document: "BAS70-04W,115-JSM Plastic-Encapsulate Diodes (JSMSEMI), SOT-323"
-      revision: "V1.0"
+      document: "BAS70W/-04/-05/-06 Schottky Barrier Diode, SOT-323 Plastic-Encapsulate Diodes (Jiangsu Changjiang Electronics Technology)"
+      revision: "E, Oct 2015"
       section: "Maximum Ratings at Ta = 25 degC (DC voltage VR 70 V, forward continuous current IF 70 mA, non-repetitive peak forward surge current IFSM 100 mA at 8.3 ms)"
-      read_on: 2026-12-01
+      read_on: 2026-12-03
     pins:
       # A (anode of the first diode), on ground. A diode's limit is a voltage across it, not at one pin; each terminal is held to the reverse voltage in either direction, the form the reference designs use. VR 70 V.
       - pin: "1"

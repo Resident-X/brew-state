@@ -62,7 +62,7 @@ PART = {
                   footprint="Fuse:Fuse_1206_3216Metric", mpn="MF-NSMF020-2", maker="Bourns", lcsc="C185112",
                   cls="extended"),
     "BAS70": dict(lib_id="Diode:BAS40-04", value="BAS70-04W", rating="dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA",
-                  footprint="Package_TO_SOT_SMD:SOT-323_SC-70", mpn="BAS70-04W,115-JSM", maker="JSMSEMI", lcsc="C53114121",
+                  footprint="Package_TO_SOT_SMD:SOT-323_SC-70", mpn="BAS70W-04", maker="Jiangsu Changjing Electronics Technology", lcsc="C77309",
                   cls="extended"),
     "HDR2": dict(lib_id="Connector_Generic:Conn_01x02", value="Conn_01x02", rating="2.54mm 0.63mm pins",
                  footprint="Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",

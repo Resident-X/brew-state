@@ -5450,9 +5450,9 @@ sheets:
     value: BAS70-04W
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
     footprint: Package_TO_SOT_SMD:SOT-323_SC-70
-    mpn: BAS70-04W,115-JSM
-    maker: JSMSEMI
-    lcsc: C53114121
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
     class: extended
     hand: false
     function: 'steering clamp of the J523 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
@@ -5466,9 +5466,9 @@ sheets:
     value: BAS70-04W
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
     footprint: Package_TO_SOT_SMD:SOT-323_SC-70
-    mpn: BAS70-04W,115-JSM
-    maker: JSMSEMI
-    lcsc: C53114121
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
     class: extended
     hand: false
     function: 'steering clamp of the J524 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
@@ -5482,9 +5482,9 @@ sheets:
     value: BAS70-04W
     rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
     footprint: Package_TO_SOT_SMD:SOT-323_SC-70
-    mpn: BAS70-04W,115-JSM
-    maker: JSMSEMI
-    lcsc: C53114121
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
     class: extended
     hand: false
     function: 'steering clamp of the J525 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the

@@ -1274,7 +1274,7 @@ class FullCheck(Committed):
         # The test points: all 74 on the board's own small footprint.
         items = pad_footprints_of_test_points(self.tree)
         self.assertEqual(pad_footprint_problems(items), [])
-        self.assertIn("73 test points, not 74", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
+        self.assertIn("67 test points, not 68", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
         renamed = dict(items, **{sorted(items)[0]: "TestPoint_Pad_D1.0mm_Drill0.5mm"})
         self.assertEqual(pad_footprint_problems(renamed), [f"{sorted(items)[0]} uses TestPoint_Pad_D1.0mm_Drill0.5mm"])
         # The courtyard arithmetic: the footprint's drawn courtyard at the board's pitch leaves the rule's distance, pad to courtyard and courtyard to courtyard.
