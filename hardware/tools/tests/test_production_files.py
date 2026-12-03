@@ -43,7 +43,7 @@ GERBONARA_PYTHON = os.environ.get("GERBONARA_PYTHON") or "python3"
 METHOD = os.path.join(REPO, "docs", "board-design-method.md")
 
 #: The layers the export names and the images the render draws from them.
-IMAGES = ["F.Cu", "F.Mask", "F.SilkS", "B.Cu", "B.Mask", "B.SilkS", "In1.Cu", "In2.Cu", "Edge.Cuts", "drill"]
+IMAGES = ["F.Cu", "F.Mask", "F.SilkS", "F.Paste", "B.Cu", "B.Mask", "B.SilkS", "B.Paste", "In1.Cu", "In2.Cu", "Edge.Cuts", "drill"]
 
 _STATE = {}
 
@@ -236,7 +236,7 @@ class TheLayerImages(unittest.TestCase):
     def test_every_exported_layer_and_the_drill_file_is_drawn_into_one_frame(self):
         # SOL-BOARD-PRODUCTION-FILES-CHECKED-BEFORE-PAYMENT.C2: The method's ordering step has every rendered fabrication layer looked at before ordering
         self.assertEqual(self.status, 0, "\n".join(self.lines))
-        self.assertTrue(self.lines[-1].startswith("RESULT | WRITTEN | 10 images and their index | "), self.lines)
+        self.assertTrue(self.lines[-1].startswith("RESULT | WRITTEN | 12 images and their index | "), self.lines)
         self.assertEqual(sorted(os.listdir(self.out)),
                          sorted(["index.txt", "index.json"] + [f"layer-{name}.png" for name in IMAGES]))
         sizes = {png_size(os.path.join(self.out, f"layer-{name}.png")) for name in IMAGES}
@@ -250,8 +250,8 @@ class TheLayerImages(unittest.TestCase):
             index = json.load(handle)
         with open(os.path.join(self.out, "index.txt"), encoding="utf-8") as handle:
             text = handle.read()
-        self.assertEqual([image["layer"] for image in index["images"]], ["F.Cu", "F.Mask", "F.SilkS", "B.Cu", "B.Mask", "B.SilkS",
-                                                                      "In1.Cu", "In2.Cu", "Edge.Cuts", "drill"])
+        self.assertEqual([image["layer"] for image in index["images"]], ["F.Cu", "F.Mask", "F.SilkS", "F.Paste", "B.Cu", "B.Mask", "B.SilkS",
+                                                                      "B.Paste", "In1.Cu", "In2.Cu", "Edge.Cuts", "drill"])
         self.assertEqual(index["gerbonara"], "1.6.3")
         frame = index["frame_mm"]
         self.assertLess(frame["x_min"], 0)

@@ -8,6 +8,7 @@
 # turned by the part's change of rotation, added to its new position; the row's rotation turned by the same change). The residual stated in
 # a row's reason is unchanged by that. The ordering step re-runs `production_files.py placement` against the assembler's footprints and
 # is what confirms them; a part new to the board that its pads fit no assembler footprint of needs a row of its own there.
+# The ordering step ran on 2026-12-03 (written, 331 surface-mount rows, no refusal) and 28 rows were added for the new gate strings, fuses, 1206 capacitors and SOD-882 diodes; the three fuse holders F701, F711 and F731 have no row because the assembler's footprint data does not exist: they are appended by hand to the placement file at order time, see ordering-record.md.
 overrides:
 - reference: C202
   x: 52.8
