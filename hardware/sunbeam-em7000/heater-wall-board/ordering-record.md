@@ -10,11 +10,11 @@ The files are generated from the committed design with the method's ordering ste
 
 | Item | State |
 |---|---|
-| Production files exported from the commit | **pending**: export from the commit the layout review closed on; record it in `production-files-check.md` (Board judged) |
-| Assembler's footprints fetched (`fetch-footprints`, outside the repository) | **pending**: run on the order date |
-| Order-date availability record, `availability-record.yaml` beside this file (written from the assembler's catalogue search service on the order date; both commands refuse to run without it) | **pending**: not written; the order date is not yet set |
-| Placement file, both sets, each part in the assembler's footprint frame | **pending**: run `placement --unavailable availability-record.yaml`; a part it refuses is recorded as an override with its reason |
-| Parts list, both sets | **pending**: run `parts-list --catalogue catalogue-extract.yaml --limits manufacturer-limits.yaml --unavailable availability-record.yaml`; each row's comment is the one the catalogue extract holds for its number, and a number with no entry or no comment, or held twice, fails it |
+| Production files exported from the commit | **done 2026-12-03**: gerbers, parts list and positions exported from commit e5f45dc9 (no design file has changed since cdb3629e); the gerbers zip holds 11 files; the files stay with the owner and are not committed |
+| Assembler's footprints fetched (`fetch-footprints`, outside the repository) | **done 2026-12-03**, outside the repository |
+| Order-date availability record, `availability-record.yaml` beside this file (written from the assembler's catalogue search service on the order date; both commands refuse to run without it) | **done 2026-12-03**: the assembler's catalogue search service read for each catalogue number (110 across both boards), none unavailable; the record stays with the order files |
+| Placement file, both sets, each part in the assembler's footprint frame | **done 2026-12-03**: `placement-full.csv` holds 14 rows, all the tool's, no refusal (U911 and U921 through the recorded overrides) |
+| Parts list, both sets | **done 2026-12-03**: `parts-list-full.csv` holds 6 rows for 14 designators; each row's comment is the one the catalogue extract holds for its number |
 | Assembler's preview, each side, and its placement preview | **OWNER ACT, not done**: upload the archive, the placement file and the parts list to the manufacturer's order page and go no further than its preview; save the images with the date |
 | Every placed part's row compared with the preview; every layer row | **pending the preview** |
 | Rotation direction and origin convention the preview shows | **pending the first real preview**; recorded with that board's check in `production-files-check.md` |
@@ -37,19 +37,9 @@ The limit this board's records state for each figure a part's maker does not pub
 
 ## Via finish (SOL-HW-CONTROLLER-BOARDS-ORDERED.C4)
 
-The board has 2 copper layers. The via sizes it uses, counted on 2026-11-22 from the `(via ...)` items of the committed `heater-wall-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`), the copper layers counted from the file's `layers` list (each count is also asserted by `hardware/tools/tests/test_ordering_records.py`):
+The board has 2 copper layers. It places no via: the one low-voltage via on `+5V_WB` it carried (0.70 / 0.30 mm) was removed on 2026-12-02 when J931 changed and the opto-triacs were spread, and a re-count on that date of the `(via ...)` items of the committed `heater-wall-board.kicad_pcb` with the repository's s-expression reader (`hardware/tools/sexpr.py`) finds none; the copper layers are counted from the file's `layers` list (the layer count and the absence of a via are asserted by `hardware/tools/tests/test_ordering_records.py`).
 
-| Via diameter / hole (mm) | Count |
-|---|---|
-| 0.70 / 0.30 | 1 |
-
-The wall board is two layers, so the six-layer filling default does not apply, and the quote's default options (`docs/board-manufacturer-jlcpcb.md`, *The quote's default options*) name the smallest via and not the finish of a 0.70 mm via. **The pages read do not state the finish of its one 0.70 / 0.30 mm via**: it needs the manufacturer's written answer before payment.
-
-| Via diameter / hole | Finish the manufacturer states | Source | Read on |
-|---|---|---|---|
-| each size above | **pending**: a page of the manufacturer's capabilities, or its support's written answer, stating the finish | | |
-
-A diameter whose finish is not stated is reported here and the order is not paid for until it is.
+The wall board is two layers, so the six-layer filling default does not apply, and with no via there is no via finish to ask the manufacturer about: this section's earlier request for a written answer on the finish of a 0.70 mm via no longer applies, and no row below is owed before payment.
 
 ## Laminate (SOL-HW-CONTROLLER-BOARDS-ORDERED.C5)
 

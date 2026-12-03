@@ -38,6 +38,20 @@ for T in ("25C","70C"):
 
 rest = {k: val(f"A_rest_{k}_fix.log", "tdeca") * 1e3 for k in ("high", "low", "float")}
 print("rest states, drawn circuit, gate decay from the last pump to 0.6 V: " + ", ".join("%s %.2f ms" % (k, v) for k, v in rest.items()) + " (budget term %.2f ms)" % rail_start)
+print("surface leakage from +5V to each gate node, output held low after pumping, slowest corner, rail 5.25 V: gate level at the end / time from the last edge to 0.6 V (a measure that never triggers means the gate stays above 0.6 V)")
+for tag in ("20M_fix", "10M_fix", "5M_fix", "2M_fix", "50M_old", "10M_old"):
+    n = f"A_leak_{tag}.log"
+    print("  %-8s %.3f V, %s" % (tag, val(n, "vgenda"), ("%.2f ms" % (val(n, "tdeca", 0) * 1e3)) if val(n, "tdeca", 0) else "never under 0.6 V"))
+print("minimum pulse phases, shortest-hold corner, rail 4.75 V, edges every 12 ms: gate minimum before the last edge / peak after it (L0 no leakage, L2 datasheet limits)")
+for tag, mode, w in (("fix","high",25),("fix","high",50),("fix","low",50),("fix","low",100),("old","high",25),("old","low",25)):
+    row = []
+    for case in ("L0","L2"):
+        try:
+            n = f"A_pulse_{tag}_{mode}{w}us_{case}.log"
+            row.append("%s %.3f / %.3f V" % (case, val(n, "gmina"), val(n, "vpeaka")))
+        except FileNotFoundError:
+            pass
+    print("  %-3s %-4s phase %3d us: %s" % (tag, mode, w, "; ".join(row)))
 print("buffer peak current: %.1f mA at 87.5 ohm, %.1f mA at the sheet's 77.5 ohm (against +-25 mA continuous, no transient figure stated)" % (-val("A_buffer_peak.log", "ipeak") * 1e3, -val("A_buffer_peak_sheet.log", "ipeak") * 1e3))
 print("supply ramps, controller output undriven (reset): rail ramp / gate peak / time above 0.6 V / above 0.73 V / coil current peak, time at or above the 51.3 mA pick-up current (FETs at 0.6 V, coil 68.2 ohm)")
 for tr in ("1", "5", "10", "20", "50", "200"):

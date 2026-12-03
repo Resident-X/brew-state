@@ -85,7 +85,7 @@ LOGO_IOU_MARGIN = 0.4
 RASTER_MM = 0.1
 
 BLADE_HOLE_D_MM = 1.4           # the pad holes of the three blades, in pairs along the blade's width
-TRIAC_LEAD_HOLE_D_MM = 1.1      # the pad holes of a triac's three leads, in a row
+TRIAC_LEAD_HOLE_D_MM = 1.2      # the pad holes of a triac's three leads, in a row
 HOLE_D_TOL_MM = 0.05
 
 
@@ -251,7 +251,9 @@ def load_board_model(step: Optional[str] = None, check_fresh: bool = True) -> Bo
                               "placing it would take a reflection, which is what this check finds")
     top = max(pad_tops)
     shift = np.array([-bb.min.X, -bb.max.Y, -top])
-    bottom = min(s.bounding_box().min.Z for s in solids) + shift[2]
+    # the board's own underside: its body and the copper on it. A part's solid is not the board: a through-hole connector's model carries its
+    # pins past the underside (the lead protrusion params.yaml seating.lead_protrusion_below_board_mm bounds), and they do not thicken the board
+    bottom = min([bb.min.Z] + [b.min.Z for _, _, _, b in thin]) + shift[2]
     mesh = to_mesh(body, 0.005, 0.1)
     mesh = trimesh.Trimesh(vertices=np.asarray(mesh.vertices) + shift, faces=mesh.faces, process=False)
     mid = section_material(mesh, 2, float(mesh.bounds[:, 2].mean()))

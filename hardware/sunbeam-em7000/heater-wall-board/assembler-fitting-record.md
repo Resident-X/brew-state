@@ -36,6 +36,8 @@ The assembler's footprint for C899868 (fetched from the assembler's component se
 | U911 | 60.64, -50.19, 0 | 0.165 mm on every pad | the assembler's pad 1 on the board's pad 1 at board (58.10, 54.96) mm |
 | U921 | 60.64, -66.21, 180 | 0.165 mm on every pad | the assembler's pad 1 on the board's pad 1 at board (63.18, 61.45) mm |
 
+**Amended 2026-12-02:** the two parts moved on the board to make room for the JST XH header J931 (`layout-plan.md` amendment note of 2026-12-02), and `placement-overrides.yaml` moves their rows with them: U911 60.64, -48.09, 0 with pad 1 at board (58.10, 52.86) mm, and U921 60.64, -67.31, 180 with pad 1 at board (63.18, 62.55) mm. The residual, the rotations and the pin-1 corners are unchanged; the rows above are the ones the test quote of 2026-11-23 used, and the order's own preview is read against the new ones. The header J931 is now the JST B3B-XH-A (C144394), whose fit to the assembler's footprint for C144394 the placement step checks at the order.
+
 The residual is (9.53 - 9.20) / 2 = 0.165 mm. These rows are the ones the owner's test quote of 2026-11-23 used, and pin 1 agreed with JLCPCB's preview of it. The four resistors and the eight through-hole parts fit the assembler's footprints by themselves within 0.1 mm and take no override; the tool refuses an override for a part that fits.
 
 ## Checks of the change

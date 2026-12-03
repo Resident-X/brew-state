@@ -1720,6 +1720,64 @@
 		)
 		(uuid "0858d097-040b-4a35-afa4-0a1d32637ead")
 	)
+	(wire
+		(pts
+			(xy 157.48 50.8)
+			(xy 157.48 53.34)
+		)
+		(uuid "cbc7cd94-58ba-4f5f-a34b-3baad705465e")
+	)
+	(wire
+		(pts
+			(xy 157.48 142.24)
+			(xy 157.48 144.78)
+		)
+		(uuid "e03aea38-8c0c-4e82-8de0-cf57f2b90e41")
+	)
+	(wire
+		(pts
+			(xy 157.48 43.18)
+			(xy 157.48 50.8)
+		)
+		(uuid "0172f372-b8df-4b46-92bf-882b18719b91")
+	)
+	(wire
+		(pts
+			(xy 157.48 134.62)
+			(xy 157.48 142.24)
+		)
+		(uuid "01d8dbea-35cd-473e-b867-6b63c82184c3")
+	)
+	(text "MAINS: relay contacts 13-14, VALVE_COM, F731, NEUTRAL (left of the relays)"
+		(at 30.48 40.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "032fe4ff-3462-410c-9c63-9e1dc1881787")
+	)
+	(text "Valve drives: two 3 V coil relays fed from +5V through 22 ohm series resistors R733 and R743 switch the valve coils' neutral-side leads (K731 above K741), low-side coil drivers, shared valve fuse F731."
+		(at 30.48 30.48 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "5824c9a8-6919-44ed-b4e3-86af733a0a35")
+	)
+	(text "LOW VOLTAGE: +5V through 22 R series resistor to the 3 V coil, AO3400A driver, 1N4148WS flyback (cathode on +5V), 100 R gate series, 100 k pull-down"
+		(at 165.1 40.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7e051ed-f9e1-4a96-b1be-626f3711e182")
+	)
 	(label "VALVE_2W_G"
 		(at 128.27 96.52 0)
 		(effects
@@ -1845,21 +1903,6 @@
 		)
 		(uuid "49fa0427-5a99-49cf-88d7-3b9908978867")
 	)
-  (text "Valve drives: two 5 V relays switch the valve coils' neutral-side leads (K731 above K741), low-side coil drivers, shared valve fuse F731."
-    (at 30.48 30.48 0)
-    (effects (font (size 2 2)) (justify left bottom))
-    (uuid "4167551a-505f-4a73-9389-18860a3d8def")
-  )
-  (text "MAINS: relay contacts 13-14, VALVE_COM, F731, NEUTRAL (left of the relays)"
-    (at 30.48 40.64 0)
-    (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid "032fe4ff-3462-410c-9c63-9e1dc1881787")
-  )
-  (text "LOW VOLTAGE: +5V coil, AO3400A driver, 1N4148WS flyback (cathode on +5V), 100 R gate series, 100 k pull-down"
-    (at 165.1 40.64 0)
-    (effects (font (size 1.27 1.27)) (justify left bottom))
-    (uuid "100fbe7b-ae10-4473-866c-26137525dae4")
-  )
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
 		(at 152.4 96.52 0)
@@ -1940,15 +1983,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "Q731")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "30V 5.7A, RDS(on) <48 mohm at VGS 2.5 V, VGS(th) 0.65-1.45 V"
 			(at 152.4 96.52 0)
 			(hide yes)
@@ -1957,7 +1991,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "Q731")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 119.38 96.52 90)
@@ -2036,15 +2079,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R731")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 119.38 96.52 0)
 			(hide yes)
@@ -2053,7 +2087,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "R731")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 134.62 104.14 0)
@@ -2132,15 +2175,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R732")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 134.62 104.14 0)
 			(hide yes)
@@ -2149,7 +2183,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "R732")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Diode:1N4148WS")
 		(at 170.18 60.96 270)
@@ -2228,15 +2271,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "D731")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "100 V 300 mA, SOD-323"
 			(at 170.18 60.96 0)
 			(hide yes)
@@ -2245,7 +2279,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "D731")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 104.14 91.44 0)
@@ -2324,15 +2367,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "TP731")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "test point"
 			(at 104.14 91.44 0)
 			(hide yes)
@@ -2341,7 +2375,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "TP731")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Transistor_FET:AO3400A")
 		(at 152.4 187.96 0)
@@ -2422,15 +2465,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "Q741")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "30V 5.7A, RDS(on) <48 mohm at VGS 2.5 V, VGS(th) 0.65-1.45 V"
 			(at 152.4 187.96 0)
 			(hide yes)
@@ -2439,7 +2473,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "Q741")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 119.38 187.96 90)
@@ -2518,15 +2561,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R741")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 119.38 187.96 0)
 			(hide yes)
@@ -2535,7 +2569,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "R741")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 134.62 195.58 0)
@@ -2614,15 +2657,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "R742")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "1% 100mW 75V 0603"
 			(at 134.62 195.58 0)
 			(hide yes)
@@ -2631,7 +2665,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "R742")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Diode:1N4148WS")
 		(at 170.18 152.4 270)
@@ -2710,15 +2753,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "D741")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "100 V 300 mA, SOD-323"
 			(at 170.18 152.4 0)
 			(hide yes)
@@ -2727,7 +2761,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "D741")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 104.14 182.88 0)
@@ -2806,15 +2849,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "TP741")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "test point"
 			(at 104.14 182.88 0)
 			(hide yes)
@@ -2823,7 +2857,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "TP741")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 71.12 110.49 270)
@@ -2848,7 +2891,7 @@
 				)
 			)
 		)
-		(property "Footprint" "main-board:FUSEHOLDER_5x20_XC_BLX-A"
+		(property "Footprint" "main-board:FUSEHOLDER_5x20_SCHURTER_OGN_THR"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(effects
@@ -2875,7 +2918,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3131"
+		(property "LCSC" "C20110600"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(effects
@@ -2893,7 +2936,16 @@
 				)
 			)
 		)
-		(property "Manufacturer" "SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record"
+		(property "Manufacturer" "SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)"
+			(at 71.12 110.49 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(effects
@@ -2910,16 +2962,7 @@
 				)
 			)
 		)
-	
-		(property "Rating" "5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); shared by both valve branches"
-			(at 71.12 110.49 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		))
+	)
 	(symbol
 		(lib_id "main-board:Relay_SPST-NO")
 		(at 152.4 60.96 0)
@@ -3001,15 +3044,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "K731")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
 			(at 152.4 60.96 0)
 			(hide yes)
@@ -3018,7 +3052,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "K731")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "main-board:Relay_SPST-NO")
 		(at 152.4 152.4 0)
@@ -3100,15 +3143,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "K741")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "Rating" "10 A 250 VAC AgSnO2 contacts, 5 V sensitive coil 108 ohm +/-10 %, coil-contact 5000 VAC (Hongfa 2026 Rev 1.00)"
 			(at 152.4 152.4 0)
 			(hide yes)
@@ -3117,63 +3151,11 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
-	(symbol
-		(lib_id "power:+5V")
-		(at 157.48 53.34 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c7af319c-292b-4caa-ad57-fd6aec50e9e4")
-		(property "Reference" "#PWR1076"
-			(at 157.48 57.15 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 157.48 49.784 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 157.48 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 157.48 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 157.48 53.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
 		)
 		(instances
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "#PWR1076")
+					(reference "K741")
 					(unit 1)
 				)
 			)
@@ -3235,67 +3217,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
 					(reference "#PWR1077")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 157.48 144.78 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "85d42799-72bb-40d4-87b3-f02c21a5ddc3")
-		(property "Reference" "#PWR1078"
-			(at 157.48 148.59 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 157.48 141.224 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 157.48 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 157.48 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 157.48 144.78 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
-					(reference "#PWR1078")
 					(unit 1)
 				)
 			)
@@ -3601,6 +3522,128 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
 					(reference "#PWR1083")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 157.48 43.18 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e1d6a422-4e41-4306-95da-1d0e4f9e167f")
+		(property "Reference" "#PWR01"
+			(at 157.48 46.99 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 157.48 39.624 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 157.48 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 157.48 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 157.48 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "#PWR01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 157.48 134.62 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5050b1ca-39a4-4189-9cb9-4c21e42d6f42")
+		(property "Reference" "#PWR02"
+			(at 157.48 138.43 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 157.48 131.064 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 157.48 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 157.48 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 157.48 134.62 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/8d048754-8f7a-4869-8a20-ffa39928ddaa"
+					(reference "#PWR02")
 					(unit 1)
 				)
 			)

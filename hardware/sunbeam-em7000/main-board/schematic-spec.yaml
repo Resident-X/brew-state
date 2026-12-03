@@ -19,7 +19,6 @@ project_settings:
   MAINS: present
 mains_class_nets:
 - LINE_IN
-- LINE_F
 - LINE
 - LINE1
 - NEUTRAL_IN
@@ -56,6 +55,9 @@ mains_class_nets:
 - SHUNT_SENSE_IN
 - SHUNT_SENSE_NEUTRAL
 - LINE_MOD
+- LINE_BR
+- PUMP_C_GATE_R2
+- PUMP_S_GATE_R2
 sheets_order:
 - Mains entry and load feed
 - Interlock
@@ -76,13 +78,13 @@ sheets_order:
 - Knob, tank-level and reed inputs
 totals:
   sheets: 17
-  parts: 448
-  nets: 230
+  parts: 469
+  nets: 243
   parts_by_catalogue_class:
-    extended: 142
-    none: 97
-    basic: 202
-    preferred: 7
+    extended: 175
+    basic: 206
+    none: 80
+    preferred: 8
   hand_fitted_refs:
   - C101
   - F101
@@ -115,7 +117,6 @@ totals:
   - J630
   - J635
   - J862
-  - JP101
   - JP301
   - JP302
   - JP303
@@ -129,28 +130,28 @@ totals:
   - U301
 header_to_wall_board:
   ref: J761
-  part: WB_LV10, 1x10 2.54 mm pin header (BOOMELE 2.54-1*10PPin, C57369), to the heater wall board
+  part: WB_LV10, 1x10 2.50 mm keyed shrouded header (JST B10B-XH-A(LF)(SN), C144400), to the heater wall board
   interface_source: 'docs/sunbeam-em7000/controller-board-division.md: The heater path, the interlock and the wall board (three conductors in use: the two opto-triac LED returns and their 5 V supply; seven ways spare, three
     of them for the reserved mains-presence confirms); The anticipated channel kinds'
   pin_order_note: The division record fixes the interface (ten ways, three in use, the rest spare, the confirms reserved) and does not number the pins. This pin order is drawn here and is an open item the wall board design
     must meet (open-items.md).
   pins:
   - pin: 1
-    net: +5V_WB
-    direction: power-leaving
-    use: LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761
-  - pin: 2
     net: HEAT_C_LED_K
     direction: return sunk by Q761
     use: coffee opto-triac LED return
+  - pin: 2
+    net: +5V_WB
+    direction: power-leaving
+    use: LED supply to both heater opto-triac LEDs, from +5V through isolating link JP761
   - pin: 3
     net: HEAT_S_LED_K
     direction: return sunk by Q771
     use: steam opto-triac LED return
   - pin: 4
-    net: GND
-    direction: ground
-    use: low-voltage ground, in the cable for the reserved confirm places
+    net: null
+    direction: spare
+    use: no-connect, left empty so that no heater LED return has a ground wire beside it
   - pin: 5
     net: MAINS_PRES_C
     direction: reserved input
@@ -160,9 +161,9 @@ header_to_wall_board:
     direction: reserved input
     use: steam mains-presence confirm, not drawn (no parts); PB11 reserved
   - pin: 7
-    net: null
-    direction: spare
-    use: no-connect, reserved
+    net: GND
+    direction: ground
+    use: low-voltage ground, in the cable for the reserved confirm places
   - pin: 8
     net: null
     direction: spare
@@ -622,7 +623,8 @@ sheets:
     lcsc: C86469
     class: extended
     hand: true
-    function: 'Tab 1: live out to every load through the retained daisy-chain wire; fed only from the interlock contact'
+    function: 'Tab 1: live out to every load through the retained daisy-chain wire; fed only from the interlock contact. Bring-up probe point for LINE1: the blade of this tab (the live out of the interlock contact), probed
+      with the retained lead removed or through a clip on the lead''s receptacle'
     mains: true
     sim_exclude: true
   - ref: J102
@@ -635,7 +637,7 @@ sheets:
     lcsc: C86469
     class: extended
     hand: true
-    function: 'Tab 2: live in from the plug, before the entry fuse'
+    function: 'Tab 2: live in from the plug, before the entry fuse. Bring-up probe point for LINE_IN: the blade of this tab'
     mains: true
     sim_exclude: true
   - ref: J103
@@ -648,7 +650,7 @@ sheets:
     lcsc: C86469
     class: extended
     hand: true
-    function: 'Tab 3: neutral in from the plug, plug side of the shunt'
+    function: 'Tab 3: neutral in from the plug, plug side of the shunt. Bring-up probe point for NEUTRAL_IN: the blade of this tab'
     mains: true
     sim_exclude: true
   - ref: J106
@@ -713,7 +715,8 @@ sheets:
     lcsc: C86469
     class: extended
     hand: true
-    function: 'Return landing for the heater wall board: a blade on the NEUTRAL pour (not a harness tab), above the shunt'
+    function: 'Return landing for the heater wall board: a blade on the NEUTRAL pour (not a harness tab), above the shunt. Bring-up probe point for NEUTRAL (the neutral pour above the shunt, the measurement reference): the
+      blade of this tab'
     mains: true
     sim_exclude: true
   - ref: F101
@@ -726,21 +729,9 @@ sheets:
     lcsc: C22447834
     class: extended
     hand: true
-    function: Entry fuse on the live; protects the trunk and both heaters. A pigtail fuse soldered through two plated holes 28.0 mm apart (the leads formed to that pitch before the bend rule of the maker's sheet, page 5),
-      no clips; pin 1 = line-side lead, pin 2 = load-side lead
-    mains: true
-    sim_exclude: true
-  - ref: JP101
-    lib_id: Connector_Generic:Conn_01x02
-    value: LINK_LIVE
-    rating: 'first-power link position: two plated holes for a 1.5 mm2 wire link in service, or a lamp / series resistor for first power'
-    footprint: JP101_WireLink_P10mm
-    mpn: none (owner-fitted 1.5 mm2 wire)
-    maker: none
-    lcsc: none
-    class: none
-    hand: true
-    function: 'Isolating link in the live between the fuse and everything it feeds (bring-up): wire link in service, lamp or resistor on first power; open voltage across the link is 253 V rms; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file'
+    function: 'Entry fuse on the live; protects the trunk and both heaters. A pigtail fuse soldered through two plated holes 28.0 mm apart (the leads formed to that pitch before the bend rule of the maker''s sheet, page 5),
+      no clips; pin 1 = line-side lead, pin 2 = load-side lead. Bring-up probe points: the line-side lead (LINE_IN) and the load-side lead (LINE), the leads of the soldered pigtail fuse standing clear of the board above the
+      pads'
     mains: true
     sim_exclude: true
   - ref: RV101
@@ -753,7 +744,8 @@ sheets:
     lcsc: C8852
     class: extended
     hand: true
-    function: Surge clamp across LINE and NEUTRAL, hard against the fuse's load-side lead (the disc outline and 7.5 mm pitch are the maker's 14D series drawing)
+    function: 'Surge clamp across LINE and NEUTRAL, hard against the fuse''s load-side lead (the disc outline and 7.5 mm lead pitch are the maker''s 14D series drawing, Ruilon version A3 page 4: two straight parallel leads
+      0.8 mm diameter leaving the two faces of the disc, pitch 7.5 +-1.0 mm; the footprint takes the pitch tolerance in slotted holes, see varistor-footprint-record.md)'
     mains: true
     sim_exclude: true
   - ref: C101
@@ -832,110 +824,6 @@ sheets:
     class: extended
     hand: false
     function: 'Neutral-return current shunt (Kelvin): pin 1 = I1 current terminal on NEUTRAL_IN, pin 4 = I2 current terminal on NEUTRAL, pin 2 = E1 sense (SHUNT_SENSE_IN), pin 3 = E2 sense (SHUNT_SENSE_NEUTRAL)'
-    mains: true
-    sim_exclude: true
-  - ref: TP101
-    lib_id: Connector:TestPoint
-    value: TP_LINE_IN
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, live in before the fuse (source side)
-    mains: true
-    sim_exclude: true
-  - ref: TP102
-    lib_id: Connector:TestPoint
-    value: TP_LINE_F
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, live after the fuse and before the link JP101 (source side)
-    mains: true
-    sim_exclude: true
-  - ref: TP103
-    lib_id: Connector:TestPoint
-    value: TP_LINE
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, live on the load side of JP101 (the module, through its series link JP303 on the Logic supply sheet, and the timing, measurement and relay contact taps are here)
-    mains: true
-    sim_exclude: true
-  - ref: TP104
-    lib_id: Connector:TestPoint
-    value: TP_LINE1
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, live out of the interlock contact to tab 1 (shows the interlock's result)
-    mains: true
-    sim_exclude: true
-  - ref: TP105
-    lib_id: Connector:TestPoint
-    value: TP_NEUTRAL_IN
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, neutral on the plug side of the shunt
-    mains: true
-    sim_exclude: true
-  - ref: TP106
-    lib_id: Connector:TestPoint
-    value: TP_NEUTRAL
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, neutral pour above the shunt
-    mains: true
-    sim_exclude: true
-  - ref: TP107
-    lib_id: Connector:TestPoint
-    value: TP_NEUTRAL_IN_V
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, second pad on the plug side of the shunt, for reading the voltage across R105 (TP105 carries the current)
-    mains: true
-    sim_exclude: true
-  - ref: TP108
-    lib_id: Connector:TestPoint
-    value: TP_NEUTRAL_V
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: Test point, second pad on the neutral pour above the shunt, for reading the voltage across R105 (TP106 carries the current)
     mains: true
     sim_exclude: true
   - ref: H1
@@ -1061,34 +949,23 @@ sheets:
       pins:
       - J102.1
       - F101.1
-      - TP101.1
-    LINE_F:
-      scope: local
-      pins:
-      - F101.2
-      - JP101.1
-      - TP102.1
     LINE:
       scope: global
       pins:
-      - JP101.2
+      - F101.2
       - RV101.1
       - C101.1
       - R101.1
       - R103.1
-      - TP103.1
     LINE1:
       scope: global
       pins:
       - J101.1
-      - TP104.1
     NEUTRAL_IN:
       scope: local
       pins:
       - J103.1
       - R105.1
-      - TP105.1
-      - TP107.1
     NEUTRAL:
       scope: global
       pins:
@@ -1098,8 +975,6 @@ sheets:
       - R102.2
       - R104.2
       - J110.1
-      - TP106.1
-      - TP108.1
     SHUNT_SENSE_IN:
       scope: global
       pins:
@@ -1147,24 +1022,26 @@ sheets:
     from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
       shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
     detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the
-      pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating
-      (the maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+      pads plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer
+      ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the maker''s specification
+      114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
   - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
     from: SETfuse SCT520(P) datasheet, https://datasheet.lcsc.com/datasheet/pdf/c399a71412fc2cbf24b5ddba60b5c909.pdf, page 1 (dimensions) and page 5 (lead bending); read 2026-11-13. Body diameter 5.2 x length 20.0 +-0.5, lead
       diameter 0.80 +-0.05 for above 6.3 A to 10 A.
     detail: Two plated holes, drill 1.10 mm, pads round 3.0 mm, pitch 28.0 mm along X (hole to hole 28.0, pad edge to pad edge 25.0 mm); pin 1 = line-side lead, pin 2 = load-side lead. The pitch is the body length 20.0 plus
       2 x 4.2 mm for the straight run and bend the maker's sheet asks for at the 0.8 mm lead; the leads are formed to that pitch. Courtyard the body plus 0.25 mm.
   - name: RV_Disc_14D471K_P7.5mm
-    from: 'Ruilon 14D series datasheet version A3, https://datasheet.lcsc.com/datasheet/pdf/305ba13b482fd415d345c9b9446eb189.pdf, page 4 (14D471K: D max 17.0, T max 6.2, lead pitch 7.5 +-1.0, lead diameter 0.8 +-0.1); read
-      2026-11-13.'
-    detail: 'Two plated holes, drill 1.1 mm, pads round 2.1 mm, staggered as the disc''s leads leave its two faces: pad 2 stands 7.5 mm from pad 1 along X and 3.0 mm across along Y (the assembler''s footprint for LCSC C8852
-      draws 7.5 by 3.0; the Bourns 14D drawing gives the offset a as 3.2 mm typical; Ruilon''s page 4 side view shows the offset without a figure); body 17.0 x 6.2 mm drawn on the fabrication and silkscreen layers, centred
-      on the midpoint of the pair; courtyard the body plus 0.25 mm.'
+    from: 'Ruilon 14D series datasheet version A3 (revised 2023-10-27), https://datasheet.lcsc.com/datasheet/pdf/305ba13b482fd415d345c9b9446eb189.pdf, page 4 Dimensions (14D471K: D max 17.0, T max 6.2, L min 15.0, D1 7.5 +-1.0,
+      d 0.8 +-0.1, K max 2.0); the front view shows two straight parallel leads, the side view shows them leaving the two faces of the disc; read 2026-12-01, see varistor-footprint-record.md.'
+    detail: 'Two plated slotted holes, each 1.1 mm wide by 2.1 mm long with the long axis along X (the pitch tolerance of +-1.0 mm taken as +-0.5 mm of lead travel in each slot), pads oval 3.1 mm along X by 2.1 mm across,
+      centred on pad 1 at (0, 0) and pad 2 at (7.5, 3.0): the lead pitch 7.5 mm along X and the 3.0 mm stagger across the disc''s thickness (the assembler''s footprint for LCSC C8852 draws 7.5 by 3.0; the maker''s drawing
+      shows the stagger without a figure, the Bourns 14D drawing gives 3.2 mm typical); body 17.0 x 6.2 mm drawn on the fabrication and silkscreen layers, centred on the midpoint of the pair; courtyard the body plus 0.25 mm.
+      A part whose stagger differs from 3.0 mm by more than the 0.15 mm radial play of the hole takes a lead bend 3 mm or more clear of the body, which the maker''s leads (15 mm minimum free length) allow.'
   - name: JP101_WireLink_P10mm
-    from: 'Own design for the first-power link of the board method (bring-up step 3): a pair of through-hole pads taking a wire link in service or a lamp / resistor on first power. Hole 1.7 mm is KiCad''s stock SolderWire-1.5sqmm
-      pattern (1.5 mm2 wire); pad gap set to the division record''s basic creepage 5.0 mm or more.'
-    detail: Two plated holes, drill 1.7 mm, pads round 3.0 mm, pitch 10.0 mm along X (pad edge to pad edge 7.0 mm, at least the basic 5.0 mm across the open link at 253 V rms). Pin 1 = LINE_F side, pin 2 = LINE side. On the
-      mains net class.
+    from: 'Own design: a pair of through-hole pads taking a wire link. Used by the module feed link JP303 (logic supply sheet) only. Hole 1.7 mm is KiCad''s stock SolderWire-1.5sqmm pattern (1.5 mm2 wire); pad gap set to the
+      division record''s basic creepage 5.0 mm or more.'
+    detail: Two plated holes, drill 1.7 mm, pads round 3.0 mm, pitch 10.0 mm along X (pad edge to pad edge 7.0 mm, at least the basic 5.0 mm across the open link at 253 V rms). Pin 1 = LINE_BR side, pin 2 = LINE_MOD side.
+      On the mains net class.
   - name: R_WSK2512_4T
     from: 'Vishay Dale WSK2512, document number 30108, revision 04-Apr-2022, ''Solder pad dimensions'' table for 0.0005 to 0.0049 ohm: a 3.30 mm, b 3.30 mm, c 0.76 mm, d 0.51 mm, e 1.70 mm, l 1.65 mm; body L 6.35 x W 3.18
       mm (inch figures converted).'
@@ -1180,14 +1057,17 @@ sheets:
       attributes exclude_from_bom and exclude_from_pos_files.
   power_flags: []
   drawing_notes: 'Placement and drawing notes. (1) The whole sheet is mains: draw it as the left, mains-referenced region of the board with the plug-side tabs at the left edge and signal flow left to right: J102 (LINE_IN)
-    -> TP101 -> F101 -> TP102 -> JP101 -> LINE bus; the LINE bus carries RV101, C101, the R101-R102 / R103-R104 discharge strings (drawn as two parallel strings across C101, each of two resistors in series, DISCH_A and DISCH_B
-    between the pair) and goes off-sheet to the interlock sheet (K201 pin 14); LINE1 returns from the interlock sheet to J101 and TP104. Neutral at the bottom: J103 -> TP105 -> R105 (pin 1) -> R105 pin 4 -> NEUTRAL bus (RV101,
-    C101, R102/R104, J110, TP106). R105''s sense pins 2 and 3 leave as global labels SHUNT_SENSE_IN and SHUNT_SENSE_NEUTRAL (owner E filters them). (2) J106 to J109 each show the net on the pin (COFVALVE, COFFPUMP, STEAMPUMP,
-    HOTVALVE); no other part of this sheet touches them. (3) Suppression placement: RV101 hard against F101''s load-side lead on the LINE copper (the varistor is downstream of the fuse and JP101); C101 beside RV101; the discharge
-    strings R101..R104 directly across C101''s two leads, so that the discharge path exists whenever the capacitor is on the board; keep the 4 resistors off the shunt copper. (4) Values are written for SPICE: the resistor
-    value 1Meg is mega (an M alone is milli in SPICE and KiCad''s simulator). (5) Tabs 4 and 5 are not fitted on this board (heater leads go to the wall-board joiners). (6) The 6.3 mm blade tab, F101, RV101, C101 and JP101
-    are through-hole parts the owner hand-fits and leaves off the manufacturer''s order (hand: true). (7) No choke and no Y capacitor, by the record''s decision. (8) TP107 and TP108 are the second pad on NEUTRAL_IN and on
-    NEUTRAL beside R105, so the voltage across the shunt is read apart from the pads TP105 and TP106 that carry the current; drawn under TP105 and TP106 on the same nets. (9) H1 to H4 (lid-screw holes), H5 and H6 (assembly tooling holes) and FID1 to FID3 (fiducials)
+    -> F101 -> LINE bus; the LINE bus carries RV101, C101, the R101-R102 / R103-R104 discharge strings (drawn as two parallel strings across C101, each of two resistors in series, DISCH_A and DISCH_B between the pair) and
+    goes off-sheet to the interlock sheet (K201 pin 14); LINE1 returns from the interlock sheet to J101. Neutral at the bottom: J103 -> R105 (pin 1) -> R105 pin 4 -> NEUTRAL bus (RV101, C101, R102/R104, J110). R105''s sense
+    pins 2 and 3 leave as global labels SHUNT_SENSE_IN and SHUNT_SENSE_NEUTRAL (owner E filters them). (2) J106 to J109 each show the net on the pin (COFVALVE, COFFPUMP, STEAMPUMP, HOTVALVE); no other part of this sheet touches
+    them. (3) Suppression placement: RV101 near F101''s load-side lead on the LINE copper (the varistor is downstream of the fuse); C101 beside RV101; the discharge strings R101..R104 directly across C101''s two leads, so
+    that the discharge path exists whenever the capacitor is on the board; keep the 4 resistors off the shunt copper. (4) Values are written for SPICE: the resistor value 1Meg is mega (an M alone is milli in SPICE and KiCad''s
+    simulator). (5) Tabs 4 and 5 are not fitted on this board (heater leads go to the wall-board joiners). (6) The 6.3 mm blade tabs (J101 to J103 and J106 to J110), F101, RV101 and C101 are through-hole parts the owner hand-fits
+    and leaves off the manufacturer''s order (hand: true). The live feed from F101''s load-side lead to K201 pin 14 is continuous copper (net LINE): no link position stands in it (owner decision of 2026-12-01, finding M92),
+    and first power is run with a dim-bulb tester in the mains cord. (7) No choke and no Y capacitor, by the record''s decision. (8) The ten bare mains test pads of the earlier drawing (TP101 to TP108 on this sheet, TP702
+    and TP712 on the Pump drives sheet) are removed: no bare mains copper faces the enclosure floor. Each mains bring-up reading they served has a named probe point instead: LINE_IN at the blade of tab J102 or F101''s line-side
+    lead; LINE at F101''s load-side lead or K201 pin 14; LINE1 at the blade of tab J101; NEUTRAL_IN at the blade of tab J103; NEUTRAL at the blade of tab J110; the voltage across the shunt R105 at its own sense pads 2 and
+    3 (nets SHUNT_SENSE_IN and SHUNT_SENSE_NEUTRAL); PUMP_C_MT2 and PUMP_S_MT2 at the load-side lead of F701 and F711 (bring-up/D.yaml). (9) H1 to H4 (lid-screw holes), H5 and H6 (assembly tooling holes) and FID1 to FID3 (fiducials)
     are mechanical symbols with in_bom no and on_board yes, drawn in a row at the foot of the sheet; they are on no net and carry the LCSC field none.
 
     '
@@ -1319,15 +1199,16 @@ sheets:
     sim_exclude: false
   - ref: C202
     lib_id: Device:C
-    value: 100n
-    rating: C0G 50 V +-5 % 1206
+    value: 330n
+    rating: X7R 50 V +-10 % 1206
     footprint: Capacitor_SMD:C_1206_3216Metric
-    mpn: GRM31C5C1H104JA01L
-    maker: Murata
-    lcsc: C97946
+    mpn: CC1206KRX7R9BB334
+    maker: YAGEO
+    lcsc: C274377
     class: extended
     hand: false
-    function: Channel A coupling capacitor, buffer output to the pump node
+    function: 'Channel A coupling capacitor, buffer output to the pump node. X7R, not C0G: no C0G of this size exists in 1206 at 50 V, and the coupling value sets only how much of each edge reaches the gate, not a timing (the
+      timing is R203 x C203): the proof carries it from 240 nF (330 nF -10 % -15 % temperature -5 % bias allowance) to 417 nF (+10 % +15 %) and the pump still holds the gate above 1.8 V down to 155 nF (circuit-proof/A_hold_L2_fix)'
     mains: false
     sim_exclude: false
   - ref: D201
@@ -1358,28 +1239,29 @@ sheets:
     sim_exclude: false
   - ref: C203
     lib_id: Device:C
-    value: 4.7n
-    rating: C0G 50 V +-5 % 0603
-    footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: GRM1885C1H472JA01D
+    value: 100n
+    rating: C0G 50 V +-5 % 1206
+    footprint: Capacitor_SMD:C_1206_3216Metric
+    mpn: GRM31C5C1H104JA01L
     maker: Murata
-    lcsc: C85980
+    lcsc: C97946
     class: extended
     hand: false
-    function: Channel A reservoir on the gate
+    function: 'Channel A reservoir on the gate; 100 nF (it was 4.7 nF with a 5.6 Mohm bleed): the gate time constant is the same 27 ms, the bleed is a decade lower so that surface leakage from the +5V copper cannot hold the
+      gate above the FET''s threshold (circuit-proof/A_leak_*)'
     mains: false
     sim_exclude: false
   - ref: R203
     lib_id: Device:R
-    value: 5.6Meg
+    value: 270k
     rating: 1 % 0603 100 mW, 100 ppm/C
     footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF5604T5E
+    mpn: 0603WAF2703T5E
     maker: UNI-ROYAL
-    lcsc: C23190
-    class: extended
+    lcsc: C22965
+    class: preferred
     hand: false
-    function: Channel A bleed of the gate reservoir
+    function: 'Channel A bleed of the gate reservoir (270 kohm: a surface leakage of 2.2 Mohm or more from +5V to the gate leaves it under the FET''s 0.6 V minimum threshold, where 5.6 Mohm let 40 Mohm hold it on; circuit-proof/A_leak_*)'
     mains: false
     sim_exclude: false
   - ref: R205
@@ -1392,8 +1274,8 @@ sheets:
     lcsc: C25803
     class: basic
     hand: false
-    function: 'DEPARTURE FROM THE RECORD''S 19 PARTS: discharges channel A''s coupling node to ground so that a held-high output cannot keep the gate up through the coupling capacitor''s stored charge (1.24 s with it absent,
-      56 ms with it; circuit-proof/A_removal_gate_high_rec and _fix)'
+    function: 'DEPARTURE FROM THE RECORD''S 19 PARTS: discharges channel A''s coupling node to ground so that a held-high output cannot keep the gate up through the coupling capacitor''s stored charge (0.26 s with it absent,
+      55 ms with it, at the gate values of 2026-12-01; circuit-proof/A_removal_gate_high_rec and _fix)'
     mains: false
     sim_exclude: false
   - ref: Q201
@@ -1411,15 +1293,15 @@ sheets:
     sim_exclude: false
   - ref: C204
     lib_id: Device:C
-    value: 100n
-    rating: C0G 50 V +-5 % 1206
+    value: 330n
+    rating: X7R 50 V +-10 % 1206
     footprint: Capacitor_SMD:C_1206_3216Metric
-    mpn: GRM31C5C1H104JA01L
-    maker: Murata
-    lcsc: C97946
+    mpn: CC1206KRX7R9BB334
+    maker: YAGEO
+    lcsc: C274377
     class: extended
     hand: false
-    function: Channel B coupling capacitor
+    function: Channel B coupling capacitor (as C202)
     mains: false
     sim_exclude: false
   - ref: D203
@@ -1450,28 +1332,29 @@ sheets:
     sim_exclude: false
   - ref: C205
     lib_id: Device:C
-    value: 4.7n
-    rating: C0G 50 V +-5 % 0603
-    footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: GRM1885C1H472JA01D
+    value: 100n
+    rating: C0G 50 V +-5 % 1206
+    footprint: Capacitor_SMD:C_1206_3216Metric
+    mpn: GRM31C5C1H104JA01L
     maker: Murata
-    lcsc: C85980
+    lcsc: C97946
     class: extended
     hand: false
-    function: Channel B reservoir
+    function: 'Channel B reservoir; 100 nF (it was 4.7 nF with a 5.6 Mohm bleed): the gate time constant is the same 27 ms, the bleed is a decade lower so that surface leakage from the +5V copper cannot hold the gate above
+      the FET''s threshold (circuit-proof/A_leak_*)'
     mains: false
     sim_exclude: false
   - ref: R204
     lib_id: Device:R
-    value: 5.6Meg
+    value: 270k
     rating: 1 % 0603 100 mW, 100 ppm/C
     footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF5604T5E
+    mpn: 0603WAF2703T5E
     maker: UNI-ROYAL
-    lcsc: C23190
-    class: extended
+    lcsc: C22965
+    class: preferred
     hand: false
-    function: Channel B bleed
+    function: 'Channel B bleed (270 kohm: a surface leakage of 2.2 Mohm or more from +5V to the gate leaves it under the FET''s 0.6 V minimum threshold, where 5.6 Mohm let 40 Mohm hold it on; circuit-proof/A_leak_*)'
     mains: false
     sim_exclude: false
   - ref: R206
@@ -1790,34 +1673,59 @@ sheets:
     which goes to K201''s A2. K201''s A1 is +5V at the top. The clamp: two parallel branches from POL_COIL_LO up to +5V, each a zener Z (pin 3 cathode to POL_COIL_LO, pin 1 anode) in series with a diode D (pin 1 anode on the
     zener''s anode, pin 3 cathode on +5V). (3) Both channels use the same parts and values; the second channel must not share any part with the first except U201 and U203 (the common elements, by the record''s design), the
     coil and the clamp. (4) K201''s contact pins 13 (LINE1) and 14 (LINE) are drawn apart from the coil with a dashed barrier line between coil and contact (BARRIER-1: the coil-to-contact barrier was unlisted in the separation
-    basis when this was written (the draft, unsigned at this commit, lists it; the owner has since accepted the whole record, on 2026-11-18); its distances are not shown to reach 10.0 mm creepage and 3.0 mm clearance). (5) The relay''s coil is low voltage and its contact mains: keep
-    >= 10.0 mm creepage from the coil pads (A1, A2) to the contact pads by the layout, slotting between them as the division record does; the footprint''s own coil-to-contact pad distance is 20.16 mm along the body. (6) Values
-    in SPICE form: 5.6Meg is mega. (7) Behaviour with R205/R206 absent is the record''s 19-part circuit; see circuit-proof.md row ''Interlock rest states'' and open-items.md.
+    basis when this was written (the draft, unsigned at this commit, lists it; the owner has since accepted the whole record, on 2026-11-18); its distances are not shown to reach 10.0 mm creepage and 3.0 mm clearance). (5)
+    The relay''s coil is low voltage and its contact mains: keep >= 10.0 mm creepage from the coil pads (A1, A2) to the contact pads by the layout, slotting between them as the division record does; the footprint''s own coil-to-contact
+    pad distance is 20.16 mm along the body. (6) Values in SPICE form: M is milli, Meg is mega (the other sheets'' 1Meg). (8) Gate bias: R203 and R204 are 270 kohm with C203 and C205 100 nF (gate time constant 27 ms) so that
+    surface leakage from the +5V copper in a condensing enclosure cannot hold a gate above the FET''s 0.6 V minimum threshold: keep the gate node, C203/C205, R203/R204 and the pump-diode cathode short and away from +5V copper,
+    with a ground pour or guard track between them and +5V where the layout allows; the board coat after bring-up is a further mitigation, not the one the figures rest on. (7) Behaviour with R205/R206 absent is the record''s
+    19-part circuit; see circuit-proof.md row ''Interlock rest states'' and open-items.md.
 
     '
 - order: 3
   sheet: Logic supply
-  function: Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a series position that is a wire link in service and takes an inrush thermistor if the entry fuse opens at cold start, 5 V
-    rail with a three-way selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered analogue 3.3
-    V
+  function: Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a branch fuse and a series position that is a wire link in service and takes an inrush thermistor if the entry fuse opens at
+    cold start, 5 V rail with a three-way selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered
+    analogue 3.3 V
   parts:
   - ref: U301
     lib_id: Converter_ACDC:IRM-20-5
     value: IRM-20-5
-    rating: 85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm
+    rating: 85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm, silicone-potted, 20-90 % RH non-condensing (maker)
     footprint: Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT
     mpn: IRM-20-5
     maker: Mean Well
     lcsc: C6280121
     class: extended
     hand: true
-    function: logic supply module; pins 1 AC/L, 2 AC/N, 3 -Vo, 4 +Vo; stock footprint pads match the maker's Case 219A drawing (AC/L to AC/N 20.8 mm, AC to DC columns 45 mm, +Vo 8 mm from -Vo)
+    function: 'logic supply module; pins 1 AC/L, 2 AC/N, 3 -Vo, 4 +Vo; stock footprint pads match the maker''s Case 219A drawing (AC/L to AC/N 20.8 mm, AC to DC columns 45 mm, +Vo 8 mm from -Vo). Moisture: the maker''s sheet
+      states 20-90 % RH non-condensing and no condensing-rated board module was found (Mean Well IRM, Recom RAC, Hi-Link HLK, Mornsun and Lztec sheets state non-condensing or no condensation figure), so the enclosure''s condensing
+      premise is met by the documented equivalent of circuit-proof.md, row ''Logic supply module U301: moisture'': the module is silicone-potted (the maker: fundamental resistance to dust and moisture), its mains and low-voltage
+      pin columns stand 45 mm apart on the board, the 4.2 kVac isolation is inside the potting, and the module is the hottest part on the board while it runs; owner item: accept that equivalent or choose another supply'
+    mains: true
+    sim_exclude: true
+  - ref: F301
+    lib_id: Device:Fuse
+    value: 1A_T_250V
+    rating: Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within
+      60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)
+    footprint: Fuse:Fuse_Schurter_UMT250
+    mpn: 40T 1A250V
+    maker: Hongda (Dongguan Hongda Electronic Technology)
+    lcsc: C48392807
+    class: extended
+    hand: false
+    function: 'branch fuse of the logic supply module''s mains feed, in series with JP303 and RT301 at the LINE end, so it protects the LINE_BR and LINE_MOD copper, the link or thermistor and the module''s input from the 10
+      A entry fuse F101, which does not open below 20 A in minutes. Pin 1 = LINE side, pin 2 = LINE_BR side (JP303 and RT301). 1 A against the module''s 0.426 A worst input at 216 V with the 0.94 temperature factor at 70 degC
+      air, its melting I2t of at least 1.0 A2s against the module''s cold-start I2t, and its 1000 A interrupting rating against the about 680 A available at the board (circuit-proof.md, row ''Logic supply input: branch fuse
+      F301''). Surface mount, fitted by the assembler: the 10.5 x 3.2 mm body takes the standard 10.1 x 3 mm UMT 250 land (pads 2.0 x 3.75 mm, 6.5 mm apart, courtyard 11.4 x 4.24 mm), where the 28 mm pigtail cartridge of the
+      earlier drawing found no place in the mains cell'
     mains: true
     sim_exclude: true
   - ref: JP303
     lib_id: Connector_Generic:Conn_01x02
     value: LINK_MOD
-    rating: 'two plated holes for a wire link between LINE and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service'
+    rating: 'two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is
+      fitted in service, downstream of the branch fuse F301'
     footprint: JP101_WireLink_P10mm
     mpn: none (owner-fitted wire)
     maker: none
@@ -1825,8 +1733,11 @@ sheets:
     class: none
     hand: true
     function: 'series position in the module''s mains feed, wire link in service so the board works with RT301 unfitted; remove the link when RT301 is fitted, never both: with both fitted the link shorts the thermistor. Open
-      voltage across the link when the inrush thermistor RT301 replaces it is the thermistor''s drop, under 253 V rms. Pin 1 = LINE side, pin 2 = LINE_MOD side (module). A 1206 0 ohm chip link was not used: its sheet gives
-      2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module''s 40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file'
+      voltage across the link when the inrush thermistor RT301 replaces it is the thermistor''s drop, under 253 V rms. Pin 1 = LINE_BR side (the load side of the branch fuse F301), pin 2 = LINE_MOD side (module). The link
+      carries the module''s input current only (0.4 A typical at 230 Vac, at most the 1 A of F301 for longer than its melting time), a twelfth of the live load current the entry feed carries, and stays a soldered 1.5 mm2 insulated
+      wire: it is downstream of F301, which bounds a fault in it, and a retained push-on pair would add two 8 mm by 13 mm tab footprints and two 22 mm receptacle housings in the crowded tab column for a 0.4 A joint A 1206
+      0 ohm chip link was not used: its sheet gives 2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module''s 40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such
+      limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file'
     mains: true
     sim_exclude: true
   - ref: RT301
@@ -1841,10 +1752,10 @@ sheets:
     class: extended
     hand: true
     dnp: true
-    function: 'inrush limiter in the module''s mains feed: NOT FITTED. Fit it, and remove the link JP303, only if the entry fuse F101 opens at a cold start (bring-up, logic supply step 8). At 253 V rms (358 V crest) the module''s
-      40 A typical cold-start at 230 Vac implies about 8.1 ohm of source resistance (325 V / 40 A); 10 ohm added gives 358 / (8.1 + 10) = 19.8 A against 44 A, a 55 % cut; steady-state the thermistor drops its 0.46 ohm residual
-      at the 0.4 A the module draws at 230 Vac (0.18 V, 0.07 W). The maker''s datasheet (Ruilon NTC series rev. A6 2023-10-16, read again 2026-10-29) states no voltage rating for the NTC10D-9: its 240 V/120 V column heads
-      the maximum allowable capacitance (150 uF at 240 V), a test condition and not a rating, so the part''s derating class is none'
+    function: 'inrush limiter in the module''s mains feed: NOT FITTED. Fit it, and remove the link JP303, only if the branch fuse F301 or the entry fuse F101 opens at a cold start (bring-up, logic supply step 8). At 253 V
+      rms (358 V crest) the module''s 40 A typical cold-start at 230 Vac implies about 8.1 ohm of source resistance (325 V / 40 A); 10 ohm added gives 358 / (8.1 + 10) = 19.8 A against 44 A, a 55 % cut; steady-state the thermistor
+      drops its 0.46 ohm residual at the 0.4 A the module draws at 230 Vac (0.18 V, 0.07 W). The maker''s datasheet (Ruilon NTC series rev. A6 2023-10-16, read again 2026-10-29) states no voltage rating for the NTC10D-9: its
+      240 V/120 V column heads the maximum allowable capacitance (150 uF at 240 V), a test condition and not a rating, so the part''s derating class is none'
     mains: true
     sim_exclude: true
   - ref: C301
@@ -1897,7 +1808,9 @@ sheets:
     class: extended
     hand: true
     function: 'selector for the 5 V rail''s source: the one shorting jumper (C100114) sits on pins 1-2 for the module (as drawn, in service) or on pins 2-3 for cable power; a shorting jumper spans two adjacent pins and pin
-      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the board carries no text stating the positions beside JP301, only its pin-1 mark. The front has no free place for the two-line legend at the minimum text height of the board (0.8 mm): the nearest free place the silkscreen command found was 15 mm from JP301, among other parts, and it could not draw even the name text of JP301. The positions are read from this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
+      2 takes one jumper, so no fitted state joins +5V_MOD to USB_VBUS_F. Silkscreen: the board carries no text stating the positions beside JP301, only its pin-1 mark. The front has no free place for the two-line legend at
+      the minimum text height of the board (0.8 mm): the nearest free place the silkscreen command found was 15 mm from JP301, among other parts, and it could not draw even the name text of JP301. The positions are read from
+      this record: pins 1-2 the module (powered from mains), pins 2-3 the cable only (mains off). First power: a 22 ohm 5 W resistor''s leads soldered to pins 1 and 2 in place of the jumper'
     mains: false
     sim_exclude: false
   - ref: C303
@@ -2025,6 +1938,11 @@ sheets:
     LINE:
       scope: global
       pins:
+      - F301.1
+    LINE_BR:
+      scope: local
+      pins:
+      - F301.2
       - JP303.1
       - RT301.1
     LINE_MOD:
@@ -2095,13 +2013,15 @@ sheets:
   - +5V
   - LINE_MOD
   - NEUTRAL
-  drawing_notes: 'Left to right: LINE/NEUTRAL (mains, left) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the same two nets: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301,
-    C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 -> +3V3_REG (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
+  drawing_notes: 'Left to right: LINE/NEUTRAL (mains, left) -> F301 branch fuse (a surface-mount 1 A time-lag fuse, LINE to LINE_BR) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the
+    same two nets, LINE_BR and LINE_MOD: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301, C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 ->
+    +3V3_REG (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
 
-    Mains side is the left of U301 only (pins 1 and 2) with the link JP303 and the thermistor position RT301 in the live feed (net LINE_MOD between them and U301 pin 1 is mains class, like LINE); everything right of U301 is
-    low voltage and the module is the barrier (4.2 kVac in-out, maker sheet). U301, JP303 and RT301 are hand-fitted through-hole; RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link is fitted in service,
-    and the thermistor replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the first-power link''s footprint (JP101_WireLink_P10mm, 7.0 mm between pad edges); both positions carry the mains
-    net class and sit on the mains side of the board with U301''s input pins.
+    Mains side is the left of U301 only (pins 1 and 2) with the branch fuse F301, the link JP303 and the thermistor position RT301 in the live feed (nets LINE_BR, between F301 and the link, and LINE_MOD, between them and U301
+    pin 1, are mains class, like LINE; F301 stands at the LINE end so the tracks of both are inside its protection, and the stub from the LINE copper to F301 pin 1 is kept short); everything right of U301 is low voltage and
+    the module is the barrier (4.2 kVac in-out, maker sheet). U301, JP303 and RT301 are hand-fitted through-hole (F301 is surface mount, assembler-fitted); RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link
+    is fitted in service, and the thermistor replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link,
+    7.0 mm between pad edges); both positions carry the mains net class and sit on the mains side of the board with U301''s input pins.
 
     Power flags: +5V (beyond JP301 it has power_in pins only) needs a PWR_FLAG; LINE_MOD and NEUTRAL each carry one on U301''s AC input pin (1 and 2), because the mains source is off the sheet and the module''s inputs are
     power_in pins; +5V_MOD and +3V3_REG each have a power_out pin (U301.4, U302.3). +3V3 and +3V3A are flagged on the Controller sheet.
@@ -2372,28 +2292,28 @@ sheets:
     sim_exclude: false
   - ref: C414
     lib_id: Device:C
-    value: 20 pF
+    value: 30 pF
     rating: C0G 50 V 5 % 0603
     footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: CL10C200JB8NNNC
-    maker: Samsung Electro-Mechanics
-    lcsc: C1648
+    mpn: 0603CG300J500NT
+    maker: FH (Guangdong Fenghua Advanced Tech)
+    lcsc: C1658
     class: basic
     hand: false
-    function: HSE load capacitor on HSE_IN
+    function: HSE load capacitor on HSE_IN; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
     mains: false
     sim_exclude: false
   - ref: C415
     lib_id: Device:C
-    value: 20 pF
+    value: 30 pF
     rating: C0G 50 V 5 % 0603
     footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: CL10C200JB8NNNC
-    maker: Samsung Electro-Mechanics
-    lcsc: C1648
+    mpn: 0603CG300J500NT
+    maker: FH (Guangdong Fenghua Advanced Tech)
+    lcsc: C1658
     class: basic
     hand: false
-    function: HSE load capacitor on HSE_OUT
+    function: HSE load capacitor on HSE_OUT; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
     mains: false
     sim_exclude: false
   - ref: Y402
@@ -2406,35 +2326,39 @@ sheets:
     lcsc: C32346
     class: basic
     hand: false
-    function: LSE crystal; LSEDRV must be 11 (high drive), see the proof record
+    function: 'LSE crystal, not fitted (do not populate): no function of the machine uses the 32.768 kHz clock and the proof record cannot show its start-up margin (C0 maximum not stated); the position stays for a hand-fitted
+      crystal with C416 and C417 and LSEDRV = 11'
     mains: false
     sim_exclude: false
+    dnp: true
   - ref: C416
     lib_id: Device:C
-    value: 4.7 pF
-    rating: C0G 50 V 0.25 pF 0603
+    value: 18 pF
+    rating: C0G 50 V 5 % 0603
     footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: 0603CG4R7C500NT
-    maker: FH (Guangdong Fenghua Advanced Tech)
-    lcsc: C1669
-    class: preferred
+    mpn: CL10C180JB8NNNC
+    maker: Samsung Electro-Mechanics
+    lcsc: C1647
+    class: basic
     hand: false
-    function: LSE load capacitor on LSE_IN
+    function: LSE load capacitor on LSE_IN, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
     mains: false
     sim_exclude: false
+    dnp: true
   - ref: C417
     lib_id: Device:C
-    value: 4.7 pF
-    rating: C0G 50 V 0.25 pF 0603
+    value: 18 pF
+    rating: C0G 50 V 5 % 0603
     footprint: Capacitor_SMD:C_0603_1608Metric
-    mpn: 0603CG4R7C500NT
-    maker: FH (Guangdong Fenghua Advanced Tech)
-    lcsc: C1669
-    class: preferred
+    mpn: CL10C180JB8NNNC
+    maker: Samsung Electro-Mechanics
+    lcsc: C1647
+    class: basic
     hand: false
-    function: LSE load capacitor on LSE_OUT
+    function: LSE load capacitor on LSE_OUT, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
     mains: false
     sim_exclude: false
+    dnp: true
   - ref: SW401
     lib_id: Switch:SW_Push
     value: RESET
@@ -2524,7 +2448,7 @@ sheets:
     lcsc: C492401
     class: extended
     hand: true
-    function: fit the jumper to boot the ST system bootloader (BOOT0 to +3V3); open = boot from flash
+    function: header for the BOOT0 shorting jumper; the jumper is shipped loose and not fitted by the assembler (open = boot from flash); fit it to boot the ST system bootloader (BOOT0 to +3V3)
     mains: false
     sim_exclude: false
   - ref: J401
@@ -2647,11 +2571,11 @@ sheets:
   - ref: J402
     lib_id: Connector_Generic:Conn_01x05
     value: USB_PANEL
-    rating: 1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
-    mpn: PZ254V-11-05P
-    maker: XFCN
-    lcsc: C492404
+    rating: 5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness
+    footprint: Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+    mpn: B5B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C157991
     class: extended
     hand: true
     function: 'panel-cable header to a panel-mounted USB connector on the side of the machine (the connector and cable are bought separately and are not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through
@@ -3235,8 +3159,9 @@ sheets:
     U401: draw all 100 pins; pins listed under no_connect carry a no-connect flag. Supply pins: five VDD (11, 27, 50, 75, 100) each with its own 100 nF placed at the pin, five VSS (10, 26, 49, 74, 99), VSSA (19) to GND, VDDA
     (21) on +3V3A, VREF+ (20) on VREF+, VBAT (6) on +3V3, VCAP (48 and 73) joined on net VCAP with one 2.2 uF at each pin.
 
-    Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15. Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered clock (PA8 is MCO1
-    and is the steam pump gate; PC9 is MCO2, unconnected and available for one, which TP406 does not need today), so the clock is observed at TP406 with a 10 Mohm 10 pF-class probe and the loading noted in the bring-up record.
+    Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15, all three drawn and marked do-not-populate (no function uses the LSE; the positions take a hand-fitted crystal with 18 pF
+    load capacitors and LSEDRV = 11). Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered clock (PA8 is MCO1 and is the steam pump gate; PC9 is MCO2, unconnected and available
+    for one, which TP406 does not need today), so the clock is observed at TP406 with a 10 Mohm 10 pF-class probe and the loading noted in the bring-up record.
 
     Reset: SW401 and C418 from NRST to GND; no external pull-up (the part has one, 30 to 50 kohm, inside the 10 kohm to 1 Mohm the supervisor''s sheet asks of its RESET pull-up); J401.10 on NRST. U402 (TLV803S supervisor)
     on +3V3 with C422 at its VDD pin: its open-drain RESET (pin 2) is on NRST, wire-ORed with the button, the probe and the controller''s own reset, and holds the controller in reset while +3V3 is under 2.87 to 2.99 V and
@@ -3244,7 +3169,8 @@ sheets:
 
     Debug: J401 is the Cortex Debug 10-pin header: 1 VTref (through R402, TP405 and JP402), 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 key, 8 not connected, 9 GND detect, 10 reset.
 
-    Boot: R401 holds BOOT0 low; JP401 fitted puts BOOT0 on +3V3 for the ST bootloader. Fit the jumper only with the board in a state where the pump gates are held off by their own pull-downs (see the hold-off facts).
+    Boot: R401 holds BOOT0 low; JP401 fitted puts BOOT0 on +3V3 for the ST bootloader. The header is fitted by the assembler and its shorting jumper is not: the jumper ships loose, so the board starts from flash. Fit the jumper
+    only with the board in a state where the pump gates are held off by their own pull-downs (see the hold-off facts).
 
     USB: J402 is a five-way header for the panel cable to a side-of-machine USB connector (bought separately, not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through R403 and C419 in parallel), 5 USB_VBUS.
     D401 (USBLC6-2SC6) sits at J402 with D+ and D- passing through its pins 1/6 and 3/4, pin 2 on GND and pin 5 on USB_VBUS. USB_DP goes to PA12 and USB_DM to PA11 and to nothing else. No series resistor and no D+ pull-up:
@@ -3262,8 +3188,8 @@ sheets:
     '
 - order: 5
   sheet: Supply voltage and current measurement
-  function: One isolated two-channel delta-sigma converter reads the mains voltage through a three-resistor divider (channel 0) and the supply current through the neutral shunt (channel 1) and hands both to the controller
-    over the shared SPI3 bus.
+  function: One isolated two-channel delta-sigma converter reads the supply current through the neutral shunt (channel 0, the precision channel) and the mains voltage through a three-resistor divider (channel 1) and hands
+    both to the controller over the shared SPI3 bus.
   parts:
   - ref: U601
     lib_id: AMC131M02
@@ -3353,7 +3279,7 @@ sheets:
     lcsc: C23185
     class: basic
     hand: false
-    function: channel 0 anti-alias filter, positive leg (SBASA56 Fig. 9-1)
+    function: channel 1 anti-alias filter, positive leg (SBASA56 Fig. 9-1)
     mains: true
     sim_exclude: false
   - ref: R606
@@ -3366,7 +3292,7 @@ sheets:
     lcsc: C23185
     class: basic
     hand: false
-    function: channel 0 anti-alias filter, negative leg to AMC_HGND
+    function: channel 1 anti-alias filter, negative leg to AMC_HGND
     mains: true
     sim_exclude: false
   - ref: C601
@@ -3379,7 +3305,7 @@ sheets:
     lcsc: C105936
     class: extended
     hand: false
-    function: channel 0 anti-alias capacitor across AIN0P/AIN0N; C0G because SBASA56 9.4.1 asks for C0G on the analog inputs
+    function: channel 1 anti-alias capacitor across AIN1P/AIN1N; C0G because SBASA56 9.4.1 asks for C0G on the analog inputs
     mains: true
     sim_exclude: false
   - ref: R607
@@ -3392,7 +3318,7 @@ sheets:
     lcsc: C23179
     class: basic
     hand: false
-    function: channel 1 filter and fault-current limit, positive leg from SHUNT_SENSE_IN
+    function: channel 0 filter and fault-current limit, positive leg from SHUNT_SENSE_IN
     mains: true
     sim_exclude: false
   - ref: R608
@@ -3405,7 +3331,7 @@ sheets:
     lcsc: C23179
     class: basic
     hand: false
-    function: channel 1 filter and fault-current limit, negative leg from SHUNT_SENSE_NEUTRAL
+    function: channel 0 filter and fault-current limit, negative leg from SHUNT_SENSE_NEUTRAL
     mains: true
     sim_exclude: false
   - ref: C602
@@ -3418,7 +3344,7 @@ sheets:
     lcsc: C105936
     class: extended
     hand: false
-    function: channel 1 anti-alias capacitor across AIN1P/AIN1N
+    function: channel 0 anti-alias capacitor across AIN0P/AIN0N
     mains: true
     sim_exclude: false
   - ref: C603
@@ -3681,58 +3607,6 @@ sheets:
     function: 'key signal: converter clock after the termination'
     mains: false
     sim_exclude: true
-  - ref: TP603
-    lib_id: Connector:TestPoint
-    value: TP_VMEAS_DIV
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'key signal: divider tap, about 0.30 V peak at 253 V rms (mains-referenced copper)'
-    mains: true
-    sim_exclude: true
-  - ref: TP604
-    lib_id: Connector:TestPoint
-    value: TP_AMC_AIN1P
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'key signal: shunt channel input after the filter, mains-referenced copper'
-    mains: true
-    sim_exclude: true
-  - ref: TP605
-    lib_id: Connector:TestPoint
-    value: TP_AMC_DCDC_OUT
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: the converter''s isolated supply output, mains-referenced'
-    mains: true
-    sim_exclude: true
-  - ref: TP606
-    lib_id: Connector:TestPoint
-    value: TP_AMC_DCDC_HGND
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: DCDC_HGND, the return of the isolated supply, mains-referenced'
-    mains: true
-    sim_exclude: true
   - ref: NT601
     lib_id: Device:NetTie_2
     value: NetTie_2
@@ -3744,32 +3618,6 @@ sheets:
     class: none
     hand: false
     function: the single point where the converter's high-side ground AMC_HGND joins NEUTRAL, at the shunt's neutral-side terminal; a net tie, copper only, no part bought
-    mains: true
-    sim_exclude: true
-  - ref: TP607
-    lib_id: Connector:TestPoint
-    value: TP_AMC_HLDO_IN
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: high-side LDO input after the bead, mains-referenced'
-    mains: true
-    sim_exclude: true
-  - ref: TP608
-    lib_id: Connector:TestPoint
-    value: TP_AMC_HLDO_OUT
-    rating: ''
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'producer-only net: high-side LDO output, 2.6-3.2 V, mains-referenced'
     mains: true
     sim_exclude: true
   - ref: TP609
@@ -3819,7 +3667,6 @@ sheets:
       - R603.2
       - R604.1
       - R605.1
-      - TP603.1
     NEUTRAL:
       scope: global
       pins:
@@ -3839,14 +3686,14 @@ sheets:
     AMC_AIN0P:
       scope: local
       pins:
-      - R605.2
-      - C601.1
+      - R607.2
+      - C602.1
       - U601.9
     AMC_AIN0N:
       scope: local
       pins:
-      - R606.1
-      - C601.2
+      - R608.2
+      - C602.2
       - U601.10
     SHUNT_SENSE_IN:
       scope: global
@@ -3859,15 +3706,14 @@ sheets:
     AMC_AIN1P:
       scope: local
       pins:
-      - R607.2
-      - C602.1
+      - R605.2
+      - C601.1
       - U601.8
-      - TP604.1
     AMC_AIN1N:
       scope: local
       pins:
-      - R608.2
-      - C602.2
+      - R606.1
+      - C601.2
       - U601.7
     AMC_DCDC_OUT:
       scope: local
@@ -3876,7 +3722,6 @@ sheets:
       - F601.1
       - C603.1
       - C604.1
-      - TP605.1
     AMC_DCDC_HGND:
       scope: local
       pins:
@@ -3884,7 +3729,6 @@ sheets:
       - F602.1
       - C603.2
       - C604.2
-      - TP606.1
     AMC_HLDO_IN:
       scope: local
       pins:
@@ -3892,14 +3736,12 @@ sheets:
       - F601.2
       - C605.1
       - C606.1
-      - TP607.1
     AMC_HLDO_OUT:
       scope: local
       pins:
       - U601.4
       - C607.1
       - C608.1
-      - TP608.1
     +3V3:
       scope: power
       pins:
@@ -4082,18 +3924,19 @@ sheets:
   - AMC_DCDC_HGND
   - AMC_HLDO_IN
   drawing_notes: 'Drawing: signal flow left to right. Mains-referenced circuits on the left half of the sheet, the barrier part U601 in the middle with pins 1-10 on its left, pins 11-20 on its right, low-voltage circuits on
-    the right. Left to right on the left: LINE -> R601 -> R602 -> R603 -> VMEAS_DIV (-> R604 down to AMC_HGND) -> R605 -> AIN0P; AMC_HGND <- R606 <- AIN0N; C601 across AIN0P/AIN0N; SHUNT_SENSE_IN -> R607 -> AIN1P, SHUNT_SENSE_NEUTRAL
-    -> R608 -> AIN1N, C602 across them. Supply decoupling of the four high-side pins sits left of U601. Put the text "channel 0: supply voltage, gain 1" and "channel 1: supply current, gain 32" beside the two filters.
+    the right. Left to right on the left: LINE -> R601 -> R602 -> R603 -> VMEAS_DIV (-> R604 down to AMC_HGND) -> R605 -> AIN1P; AMC_HGND <- R606 <- AIN1N; C601 across AIN1P/AIN1N; SHUNT_SENSE_IN -> R607 -> AIN0P, SHUNT_SENSE_NEUTRAL
+    -> R608 -> AIN0N, C602 across them. Supply decoupling of the four high-side pins sits left of U601. Put the text "channel 0: supply current, gain 32" and "channel 1: supply voltage, gain 1" beside the two filters.
 
     The high-side ground HGND is its own net, AMC_HGND, carrying U601 pin 5, the bead F602, the four high-side decoupling capacitors C605 to C608 and the two returns R604 and R606; it joins NEUTRAL at one point, the net tie
-    NT601, placed at the shunt''s neutral-side terminal, which is the SBASA56 9.3 instruction to take HGND from the shunt terminal on the AIN0N side by its own trace. NEUTRAL is a global label, not a power symbol (it is a
-    mains net owned by the entry sheet).
+    NT601, placed at the shunt''s neutral-side terminal, which is the SBASA56 9.3 instruction to take HGND from the shunt terminal on the AIN0N side by its own trace (the shunt is on channel 0, so its neutral-side sense leg
+    R608 is the AIN0N leg; the divider return R606 reaches AMC_HGND on the AIN1N leg). NEUTRAL is a global label, not a power symbol (it is a mains net owned by the entry sheet).
 
-    Channel assignment: channel 0 carries the mains voltage (gain 1 or 2), channel 1 the shunt (gain 32). SBASA56 Table 5-1 note 3 says channel 0 is the more precise; the record declares no accuracy for either, so the assignment
-    is the brief''s.
+    Channel assignment: channel 0 carries the neutral shunt (gain 32), channel 1 the mains voltage (gain 1 or 2). SBASA56 gives channel 0 the tighter gain error (+-0.2 % against +-1 %) and states the 1.75 uV rms shorted-input
+    noise at gain 32 for channel 0 only, and the 50 mA outputs-off resolution rests on the shunt channel, so the shunt takes channel 0; the voltage channel is calibrated at bring-up and has the larger signal, so it takes the
+    1 % channel.
 
-    Barrier: U601 is a mains-to-low-voltage barrier the separation basis did not list when this was written (the draft, unsigned at this commit, lists it as isolated-measurement; the owner has since accepted the whole record, on 2026-11-18); its creepage (8.0 mm) is shorter than the
-    basis''s 10.0 mm. See the verdicts and open items. The footprint''s gap under the body is 7.6 mm. Nothing is relaxed here.
+    Barrier: U601 is a mains-to-low-voltage barrier the separation basis did not list when this was written (the draft, unsigned at this commit, lists it as isolated-measurement; the owner has since accepted the whole record,
+    on 2026-11-18); its creepage (8.0 mm) is shorter than the basis''s 10.0 mm. See the verdicts and open items. The footprint''s gap under the body is 7.6 mm. Nothing is relaxed here.
 
     The two 33 ohm resistors on SCLK/DIN, the CS and DOUT series resistors and the 100 kohm pull-ups follow SBASA56 9.4.2 ("terminate long digital input lines with resistors") and Fig. 9-8.
 
@@ -4246,9 +4089,9 @@ sheets:
   custom_footprints:
   - name: LTV-814S_SMD-4
     from: Lite-On LTV-814/824/844 series BNS-OD-C131/A4, page 13 recommended foot print pattern, 4 pin, and page 5 outline of the LTV-814S
-    detail: 4 SMD pads 1.5 x 1.3 mm (1.5 along the row, 1.3 across), pitch 2.54 mm along the row, rows 9.0 mm apart centre to centre (pads 1 and 2 on one row, pads 4 and 3 on the other, pin 1 at top-right looking from above (the input row on top), numbered counter-clockwise as the package,
-      pin 4 opposite pin 1 as the package); body 6.5 x 4.6 mm, lead span 10.16 mm. The input row (1, 2) is the mains side and the output row (3, 4) the low-voltage side; the gap between the rows' pad edges is 7.7 mm. Stock
-      Package_DIP:SMDIP-4_W9.53mm has rows 9.53 mm apart and is not the maker's pattern.
+    detail: 4 SMD pads 1.5 x 1.3 mm (1.5 along the row, 1.3 across), pitch 2.54 mm along the row, rows 9.0 mm apart centre to centre (pads 1 and 2 on one row, pads 4 and 3 on the other, pin 1 at top-right looking from above
+      (the input row on top), numbered counter-clockwise as the package, pin 4 opposite pin 1); body 6.5 x 4.6 mm, lead span 10.16 mm. The input row (1, 2) is the mains side and the output row (3, 4) the low-voltage side;
+      the gap between the rows' pad edges is 7.7 mm. Stock Package_DIP:SMDIP-4_W9.53mm has rows 9.53 mm apart and is not the maker's pattern.
   power_flags: []
   drawing_notes: 'Drawing: left to right: LINE -> R630 -> R631 -> U602 pin 2; U602 pin 1 -> NEUTRAL (mains side, left). U602 pins 3, 4 on the right (low-voltage side): pin 3 to GND, pin 4 to the node ZC_IN, with R632 up to
     +3V3 and C630 down to GND, and the global label ZC_IN leaving to the right. Mark the barrier between the optocoupler''s two halves with a dashed line and the text "mains | low voltage".
@@ -4266,14 +4109,14 @@ sheets:
   - ref: J501
     lib_id: Connector_Generic:Conn_01x02
     value: TEMP_C
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
-    mpn: 2.54mm 1x2 header
-    maker: not read
-    lcsc: C32713268
+    rating: 2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)
+    footprint: Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+    mpn: B2B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C158012
     class: extended
     hand: true
-    function: coffee block thermistor header TEMP_C, harness lead RT, pin 1 square pad; a thermistor has no polarity
+    function: 'coffee block thermistor header TEMP_C, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity'
     mains: false
     sim_exclude: false
     dnp: false
@@ -4364,25 +4207,25 @@ sheets:
   - ref: J502
     lib_id: Connector_Generic:Conn_01x02
     value: TEMP_S
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
-    mpn: 2.54mm 1x2 header
-    maker: not read
-    lcsc: C32713268
+    rating: 2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)
+    footprint: Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+    mpn: B2B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C158012
     class: extended
     hand: true
-    function: steam block thermistor header TEMP_S, harness lead RT, pin 1 square pad; a thermistor has no polarity
+    function: 'steam block thermistor header TEMP_S, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity'
     mains: false
     sim_exclude: false
     dnp: false
   - ref: R503
     lib_id: Device:R
     value: 10k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1002TCE
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: divider top resistor of the steam block thermistor, to the analogue 3.3 V
@@ -4462,25 +4305,25 @@ sheets:
   - ref: J503
     lib_id: Connector_Generic:Conn_01x02
     value: TEMP_W
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
-    mpn: 2.54mm 1x2 header
-    maker: not read
-    lcsc: C32713268
+    rating: 2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)
+    footprint: Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+    mpn: B2B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C158012
     class: extended
     hand: true
-    function: steam wand disc thermistor header TEMP_W, harness lead RT, pin 1 square pad; a thermistor has no polarity
+    function: 'steam wand disc thermistor header TEMP_W, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity'
     mains: false
     sim_exclude: false
     dnp: false
   - ref: R505
     lib_id: Device:R
     value: 10k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1002TCE
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: divider top resistor of the steam wand disc thermistor, to the analogue 3.3 V
@@ -4504,11 +4347,11 @@ sheets:
   - ref: R506
     lib_id: Device:R
     value: 1k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1001T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1001TCE
     maker: UNI-ROYAL
-    lcsc: C21190
+    lcsc: C11702
     class: basic
     hand: false
     function: series resistor into the converter pin and the clamp; sets the filter with C503
@@ -4638,14 +4481,14 @@ sheets:
   - ref: J520
     lib_id: Connector_Generic:Conn_01x03
     value: FLOW
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: 2.54mm 1x3 header
-    maker: not read
-    lcsc: C49257
+    rating: 3-way 2.50 mm keyed header JST B3B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-3 housing identifies it)
+    footprint: Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     hand: true
-    function: 'flow meter header CZ1: pin 1 5 V, pin 2 ground, pin 3 signal; pin 1 is the square pad (FLOW)'
+    function: 'flow meter header CZ1: pin 1 5 V, pin 2 ground, pin 3 signal; pin 1 is the square pad (FLOW); keyed: the XH plug seats one way only, so +5V and signal cannot swap'
     mains: false
     sim_exclude: false
     dnp: false
@@ -4736,11 +4579,11 @@ sheets:
   - ref: U520
     lib_id: 74xGxx:74LVC1G17
     value: SN74LVC1G17
-    rating: 7 V absolute maximum VCC and input, Schmitt buffer, 5.5V inputs
+    rating: 6.5 V absolute maximum VCC and input, Schmitt buffer, 5.5V inputs
     footprint: Package_TO_SOT_SMD:SOT-353_SC-70-5
-    mpn: SN74LVC1G17DCKR(UMW)
-    maker: UMW
-    lcsc: C7394034
+    mpn: SN74LVC1G17DCKR
+    maker: Texas Instruments
+    lcsc: C10425
     class: extended
     hand: false
     function: 'Schmitt-trigger buffer, fitted: carries FLOW_F to FLOW_BUF, and through R545 to FLOW_IN, for either meter output type, and its Ioff protects PB10 with +3V3 absent (the unfitted link position R522 joins its input
@@ -4765,11 +4608,11 @@ sheets:
   - ref: J521
     lib_id: Connector_Generic:Conn_01x04
     value: STM_D
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'steam-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA'
@@ -4947,11 +4790,11 @@ sheets:
   - ref: J522
     lib_id: Connector_Generic:Conn_01x04
     value: BREW_D
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'brew-path digital header: 1 3V3 feed, 2 GND, 3 SCL, 4 SDA'
@@ -5129,11 +4972,11 @@ sheets:
   - ref: J523
     lib_id: Connector_Generic:Conn_01x04
     value: SPARE_A
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'spare analogue (steam-path fallback) analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5269,11 +5112,11 @@ sheets:
   - ref: J524
     lib_id: Connector_Generic:Conn_01x04
     value: BREW_A
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'brew-path analogue fallback analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5409,11 +5252,11 @@ sheets:
   - ref: J525
     lib_id: Connector_Generic:Conn_01x04
     value: SPARE_AN2_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
-    mpn: 2.54mm 1x4 header
-    maker: not read
-    lcsc: C32713270
+    rating: 4-way 2.50 mm keyed shrouded header JST B4B-XH-A, 3 A 250 V; mates the XHP-4 housing of a new harness
+    footprint: Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical
+    mpn: B4B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144395
     class: extended
     hand: true
     function: 'second spare analogue analogue header: 1 5V, 2 3V3 feed, 3 GND, 4 signal'
@@ -5546,14 +5389,123 @@ sheets:
     mains: false
     sim_exclude: false
     dnp: false
+  - ref: F525
+    lib_id: Device:Polyfuse
+    value: MF-NSMF012-2
+    rating: PTC 0.12A hold 0.29A trip 30V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF012-2
+    maker: Bourns
+    lcsc: C163517
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the flow meter header J520: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: F526
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the spare analogue (steam-path fallback) header J523: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: F527
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the brew-path analogue fallback header J524: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: F528
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the second spare analogue header J525: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: D532
+    lib_id: Diode:BAS40-04
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
+    class: extended
+    hand: false
+    function: 'steering clamp of the J523 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: D533
+    lib_id: Diode:BAS40-04
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
+    class: extended
+    hand: false
+    function: 'steering clamp of the J524 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: D534
+    lib_id: Diode:BAS40-04
+    value: BAS70-04W
+    rating: dual series Schottky SOT-323 70V 70mA, 0.1uA max at 50V, VF 0.41V max at 1mA
+    footprint: Package_TO_SOT_SMD:SOT-323_SC-70
+    mpn: BAS70W-04
+    maker: Jiangsu Changjing Electronics Technology
+    lcsc: C77309
+    class: extended
+    hand: false
+    function: 'steering clamp of the J525 divider node to GND and +3V3A (the converter''s analogue supply, as the thermistor clamps): holds the converter pin under its 4.0 V limit when a surge passes the header TVS and the
+      10 k top resistor; low-leakage Schottky so the node''s 6.67 k source resistance sees about 0.25 uA typical from each diode at 70 degC, the two nearly cancelling (circuit-proof.md, divider clamp row); SOT-323 (the BAS70-04
+      die in the smaller package, same pin order) so it stands at the node, where no SOT-23 site exists'
+    mains: false
+    sim_exclude: false
+    dnp: false
   nets:
     +5V:
       scope: power
       pins:
+      - F525.1
+      - F526.1
+      - F527.1
+      - F528.1
+    +5V_FLOW:
+      scope: local
+      pins:
+      - F525.2
       - J520.1
-      - J523.1
-      - J524.1
-      - J525.1
     GND:
       scope: power
       pins:
@@ -5576,14 +5528,17 @@ sheets:
       - D529.2
       - R532.2
       - C522.2
+      - D532.1
       - J524.3
       - D530.2
       - R535.2
       - C523.2
+      - D533.1
       - J525.3
       - D531.2
       - R538.2
       - C524.2
+      - D534.1
     FLOW_RAW:
       scope: local
       pins:
@@ -5669,7 +5624,6 @@ sheets:
       - F521.2
       - R541.1
       - TP526.1
-    # BRWD_3V3 feeds J522, the display unit serial header (USART1 on PB6/PB7); the net names BREW_SCL_X and BREW_SDA_X are retained
     BRWD_3V3:
       scope: local
       pins:
@@ -5700,6 +5654,11 @@ sheets:
       - R530.1
       - D528.3
       - TP525.1
+    +5V_SPAREA:
+      scope: local
+      pins:
+      - F526.2
+      - J523.1
     SPAREA_3V3_SRC:
       scope: local
       pins:
@@ -5723,12 +5682,24 @@ sheets:
       - R531.2
       - R532.1
       - R533.1
+      - D532.3
+    +3V3A:
+      scope: power
+      pins:
+      - D532.2
+      - D533.2
+      - D534.2
     STMP_AN:
       scope: global
       pins:
       - R533.2
       - C522.1
       - TP527.1
+    +5V_BREWA:
+      scope: local
+      pins:
+      - F527.2
+      - J524.1
     BREWA_3V3_SRC:
       scope: local
       pins:
@@ -5752,12 +5723,18 @@ sheets:
       - R534.2
       - R535.1
       - R536.1
+      - D533.3
     BREW_AN:
       scope: global
       pins:
       - R536.2
       - C523.1
       - TP529.1
+    +5V_SPAN2:
+      scope: local
+      pins:
+      - F528.2
+      - J525.1
     SPAN2_3V3_SRC:
       scope: local
       pins:
@@ -5781,6 +5758,7 @@ sheets:
       - R537.2
       - R538.1
       - R539.1
+      - D534.3
     SPARE_AN2:
       scope: global
       pins:
@@ -5797,8 +5775,11 @@ sheets:
     buffer, then label FLOW_IN); STM_D and BREW_D (3V3 from +3V3 through the PTC to header pin 1; SCL and SDA each: header, TVS at the header, series R, pull-up to +3V3 and steering clamp at the converter-side node, labels
     STM_SCL/STM_SDA or BREW_SCL/BREW_SDA); SPARE_A, BREW_A, SPARE_AN2_H (3V3 through PTC, 5V direct from +5V, signal pin 4 -> TVS -> 10k/20k divider -> 1k -> 47n -> label). U520, R545 and C521 are fitted; R522 is drawn and
     marked do-not-populate (the buffer replaces the link; fitting both would join the buffer''s input to its output through R545). Header pin tables: J520 1=+5V 2=GND 3=FLOW_RAW; J521 1=STMD_3V3 2=GND 3=STM_SCL_X 4=STM_SDA_X;
-    J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X (J522 is the display unit serial header, USART1 TX and RX on PB6 and PB7, 3.3 V logic; the nets keep their names); analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Device:Polyfuse pin 1 = +3V3 side, pin 2 = toward the header.
-    Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side of the link.'
+    J522 1=BRWD_3V3 2=GND 3=BREW_SCL_X 4=BREW_SDA_X; analogue headers 1=+5V 2=3V3 feed 3=GND 4=signal. Diode:BAT54SW pins: 1=A (GND), 2=K (+3V3), 3=COM (signal node). Diode:BAS40-04 (the stock symbol, used for the BAS70-04W:
+    same series pair and pin map; its footprint filter names SOT-23 only, so ERC warns footprint_filter on D532 to D534): 1=A (GND), 2=K (+3V3A), 3=COM (divider node), one at each of SPAREA_DIV, BREWA_DIV and SPAN2_DIV. Device:Polyfuse
+    pin 1 = rail side, pin 2 = toward the header. Each 5 V feed to a header pin 1 (J520, J523, J524, J525) runs +5V -> PTC F525..F528 (MF-NSMF012-2 for the flow meter, MF-NSMF020-2 for the three analogue headers) -> header
+    pin 1 on its own net +5V_FLOW, +5V_SPAREA, +5V_BREWA, +5V_SPAN2. Each 3.3 V feed runs +3V3 -> PTC -> test point and link R540..R544 (1206, value 0, the isolating link) -> header pin; the test point stands on the PTC side
+    of the link.'
 - order: 9
   sheet: Current sensing inputs
   function: Two current-sensor interfaces, each a three-way header with scaling, an unpopulated burden position and the converter filter
@@ -5806,11 +5787,11 @@ sheets:
   - ref: J570
     lib_id: Connector_Generic:Conn_01x03
     value: CURR1_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: 2.54mm 1x3 header
-    maker: not read
-    lcsc: C49257
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    footprint: Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     hand: true
     function: 'current sensor 1 header: 1 sensor supply 5V, 2 sensor output, 3 return'
@@ -5834,11 +5815,11 @@ sheets:
   - ref: R570
     lib_id: Device:R
     value: 10k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1002TCE
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: 'scaling top resistor: keeps a sensor output of up to 5.25 V under the converter pin''s 4.0 V maximum'
@@ -5848,11 +5829,11 @@ sheets:
   - ref: R571
     lib_id: Device:R
     value: 20k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF2002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF2002TCE
     maker: UNI-ROYAL
-    lcsc: C4184
+    lcsc: C25765
     class: basic
     hand: false
     function: scaling bottom resistor
@@ -5876,11 +5857,11 @@ sheets:
   - ref: R573
     lib_id: Device:R
     value: 1k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1001T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1001TCE
     maker: UNI-ROYAL
-    lcsc: C21190
+    lcsc: C11702
     class: basic
     hand: false
     function: series resistor into the converter pin; sets the filter with C570
@@ -5918,11 +5899,11 @@ sheets:
   - ref: J571
     lib_id: Connector_Generic:Conn_01x03
     value: CURR2_H
-    rating: 2.54mm 0.63mm pins
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: 2.54mm 1x3 header
-    maker: not read
-    lcsc: C49257
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    footprint: Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     hand: true
     function: 'current sensor 2 header: 1 sensor supply 5V, 2 sensor output, 3 return'
@@ -5946,11 +5927,11 @@ sheets:
   - ref: R574
     lib_id: Device:R
     value: 10k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1002TCE
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: 'scaling top resistor: keeps a sensor output of up to 5.25 V under the converter pin''s 4.0 V maximum'
@@ -5960,11 +5941,11 @@ sheets:
   - ref: R575
     lib_id: Device:R
     value: 20k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF2002T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF2002TCE
     maker: UNI-ROYAL
-    lcsc: C4184
+    lcsc: C25765
     class: basic
     hand: false
     function: scaling bottom resistor
@@ -5988,11 +5969,11 @@ sheets:
   - ref: R577
     lib_id: Device:R
     value: 1k
-    rating: 1% 100ppm/K 0603 100mW
-    footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1001T5E
+    rating: 1% 100ppm/K 0402 62.5mW 50V
+    footprint: Resistor_SMD:R_0402_1005Metric
+    mpn: 0402WGF1001TCE
     maker: UNI-ROYAL
-    lcsc: C21190
+    lcsc: C11702
     class: basic
     hand: false
     function: series resistor into the converter pin; sets the filter with C571
@@ -6027,12 +6008,45 @@ sheets:
     mains: false
     sim_exclude: false
     dnp: false
+  - ref: F570
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the current sensor 1 header J570: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
+  - ref: F571
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the current sensor 2 header J571: +5V -> PTC -> pin 1; trips on a harness short so the shared 5 V rail is not pulled down'
+    mains: false
+    sim_exclude: false
+    dnp: false
   nets:
     +5V:
       scope: power
       pins:
+      - F570.1
+      - F571.1
+    +5V_CURR1:
+      scope: local
+      pins:
+      - F570.2
       - J570.1
-      - J571.1
     CURR1_SIG:
       scope: local
       pins:
@@ -6065,6 +6079,11 @@ sheets:
       - R573.2
       - C570.1
       - TP570.1
+    +5V_CURR2:
+      scope: local
+      pins:
+      - F571.2
+      - J571.1
     CURR2_SIG:
       scope: local
       pins:
@@ -6089,8 +6108,8 @@ sheets:
   custom_footprints: []
   power_flags: []
   drawing_notes: 'Two identical cells, signal left to right: header -> TVS -> divider -> series R -> filter -> label. R572 and R576 are drawn with the value text DNP and marked do-not-populate: they are the burden positions
-    parallel to the bottom resistor. A current-output sensor is served by fitting a burden there, replacing the top resistor with a zero-ohm link and removing the bottom resistor; the values wait for the sensor, which the
-    records leave to the owner.'
+    parallel to the bottom resistor. Each sensor''s 5 V supply runs +5V -> PTC (F570, F571; MF-NSMF020-2) -> header pin 1 (nets +5V_CURR1, +5V_CURR2). A current-output sensor is served by fitting a burden there, replacing
+    the top resistor with a zero-ohm link and removing the bottom resistor; the values wait for the sensor, which the records leave to the owner.'
 - order: 10
   sheet: In-stream temperature converters
   function: Two RTD-to-digital converters on the shared SPI3 bus read two PT1000 probes, one in the brew water and one in the steam, each on its own four-way header that takes a 2-, 3- or 4-wire probe.
@@ -6491,6 +6510,34 @@ sheets:
     function: test point on PT2_FORCEN_SRC, the source side of the FORCE- link
     mains: false
     sim_exclude: true
+  - ref: R649
+    lib_id: Device:R
+    value: 10Meg
+    rating: 1% 100ppm/K 0603 100mW
+    footprint: Resistor_SMD:R_0603_1608Metric
+    mpn: 0603WAF1005T5E
+    maker: UNI-ROYAL
+    lcsc: C7250
+    class: basic
+    hand: false
+    function: 'broken-lead detection of converter 1: 10 Mohm from RTDIN+ to BIAS, so a broken or disconnected RTDIN+ lead gives a full-scale resistance reading instead of an undefined one (MAX31865 Rev 3, Detecting RTDIN+
+      Cable Faults)'
+    mains: false
+    sim_exclude: false
+  - ref: R650
+    lib_id: Device:R
+    value: 10Meg
+    rating: 1% 100ppm/K 0603 100mW
+    footprint: Resistor_SMD:R_0603_1608Metric
+    mpn: 0603WAF1005T5E
+    maker: UNI-ROYAL
+    lcsc: C7250
+    class: basic
+    hand: false
+    function: 'broken-lead detection of converter 2: 10 Mohm from RTDIN+ to BIAS, so a broken or disconnected RTDIN+ lead gives a full-scale resistance reading instead of an undefined one (MAX31865 Rev 3, Detecting RTDIN+
+      Cable Faults)'
+    mains: false
+    sim_exclude: false
   nets:
     PT1_BIAS:
       scope: local
@@ -6499,6 +6546,7 @@ sheets:
       - U620.2
       - R640.1
       - TP620.1
+      - R649.2
     PT1_FORCEP:
       scope: local
       pins:
@@ -6517,6 +6565,7 @@ sheets:
       - J620.2
       - J622.2
       - TP621.1
+      - R649.1
     PT1_RTDINN:
       scope: local
       pins:
@@ -6548,6 +6597,7 @@ sheets:
       - U621.2
       - R645.1
       - TP622.1
+      - R650.2
     PT2_FORCEP:
       scope: local
       pins:
@@ -6566,6 +6616,7 @@ sheets:
       - J625.2
       - J627.2
       - TP623.1
+      - R650.1
     PT2_RTDINN:
       scope: local
       pins:
@@ -6688,7 +6739,8 @@ sheets:
     lcsc: C6705483
     class: extended
     hand: false
-    function: '24-bit load-cell amplifier for weight channel 1; analog supply 5 V from +5V, digital supply 3.3 V from +3V3 so its data and clock lines swing 0-3.3 V (Avia V2.0: DVDD should be the same supply as the MCU''s)'
+    function: '24-bit load-cell amplifier for weight channel 1; analog supply 5 V from the excitation node +5V_WT1 (+5V through PTC F630), digital supply 3.3 V from +3V3 so its data and clock lines swing 0-3.3 V (Avia V2.0:
+      DVDD should be the same supply as the MCU''s)'
     mains: false
     sim_exclude: true
   - ref: J630
@@ -6831,7 +6883,8 @@ sheets:
     lcsc: C6705483
     class: extended
     hand: false
-    function: '24-bit load-cell amplifier for weight channel 2; analog supply 5 V from +5V, digital supply 3.3 V from +3V3 so its data and clock lines swing 0-3.3 V (Avia V2.0: DVDD should be the same supply as the MCU''s)'
+    function: '24-bit load-cell amplifier for weight channel 2; analog supply 5 V from the excitation node +5V_WT2 (+5V through PTC F635), digital supply 3.3 V from +3V3 so its data and clock lines swing 0-3.3 V (Avia V2.0:
+      DVDD should be the same supply as the MCU''s)'
     mains: false
     sim_exclude: true
   - ref: J635
@@ -6951,17 +7004,99 @@ sheets:
     function: 'key signal: amplifier 2''s INA+ after the filter, the load cell''s signal node (full scale +/-20 mV at gain 128, AVDD 5 V)'
     mains: false
     sim_exclude: true
+  - ref: F630
+    lib_id: Device:Polyfuse
+    value: MF-NSMF012-2
+    rating: PTC 0.12A hold 0.29A trip 30V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF012-2
+    maker: Bourns
+    lcsc: C163517
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of load cell 1: +5V -> PTC -> net +5V_WT1, which carries the bridge excitation (header pin 1) and the amplifier''s analog supply together, so the reading stays ratiometric to the excitation
+      whatever the PTC drops'
+    mains: false
+    sim_exclude: false
+  - ref: F635
+    lib_id: Device:Polyfuse
+    value: MF-NSMF012-2
+    rating: PTC 0.12A hold 0.29A trip 30V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF012-2
+    maker: Bourns
+    lcsc: C163517
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of load cell 2: +5V -> PTC -> net +5V_WT2, which carries the bridge excitation (header pin 1) and the amplifier''s analog supply together, so the reading stays ratiometric to the excitation
+      whatever the PTC drops'
+    mains: false
+    sim_exclude: false
+  - ref: D630
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD clamp on the A- (signal -) of load cell 1 lead at the header, ahead of the 100 ohm filter resistor; leakage 1 nA typical and 100 nA at most (25 degC) against a signal of at most +/-20 mV
+    mains: false
+    sim_exclude: false
+  - ref: D631
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD clamp on the A+ (signal +) of load cell 1 lead at the header, ahead of the 100 ohm filter resistor; leakage 1 nA typical and 100 nA at most (25 degC) against a signal of at most +/-20 mV
+    mains: false
+    sim_exclude: false
+  - ref: D632
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD clamp on the A- (signal -) of load cell 2 lead at the header, ahead of the 100 ohm filter resistor; leakage 1 nA typical and 100 nA at most (25 degC) against a signal of at most +/-20 mV
+    mains: false
+    sim_exclude: false
+  - ref: D633
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD clamp on the A+ (signal +) of load cell 2 lead at the header, ahead of the 100 ohm filter resistor; leakage 1 nA typical and 100 nA at most (25 degC) against a signal of at most +/-20 mV
+    mains: false
+    sim_exclude: false
   nets:
     WT1_SP_RAW:
       scope: local
       pins:
       - J630.4
       - R670.1
+      - D631.1
     WT1_SN_RAW:
       scope: local
       pins:
       - J630.3
       - R671.1
+      - D630.1
     WT1_INA_P:
       scope: local
       pins:
@@ -6995,11 +7130,13 @@ sheets:
       pins:
       - J635.4
       - R675.1
+      - D633.1
     WT2_SN_RAW:
       scope: local
       pins:
       - J635.3
       - R676.1
+      - D632.1
     WT2_INA_P:
       scope: local
       pins:
@@ -7030,14 +7167,24 @@ sheets:
     +5V:
       scope: power
       pins:
+      - F630.1
+      - F635.1
+    +5V_WT1:
+      scope: local
+      pins:
+      - F630.2
+      - J630.1
       - U630.1
       - U630.3
       - C671.1
-      - J630.1
+    +5V_WT2:
+      scope: local
+      pins:
+      - F635.2
+      - J635.1
       - U631.1
       - U631.3
       - C676.1
-      - J635.1
     GND:
       scope: power
       pins:
@@ -7053,6 +7200,8 @@ sheets:
       - J630.2
       - J630.5
       - R672.2
+      - D630.2
+      - D631.2
       - U631.5
       - U631.4
       - U631.14
@@ -7065,6 +7214,8 @@ sheets:
       - J635.2
       - J635.5
       - R677.2
+      - D632.2
+      - D633.2
     +3V3:
       scope: power
       pins:
@@ -7113,14 +7264,17 @@ sheets:
       (LCSC C2898948) asks for a PCB hole of 0.80 +0.10/-0.00 mm; 0.85 mm is the middle of that band.
     detail: Five plated pads at 2.0 mm pitch along X, pad 1 a rounded rectangle and the others ovals, each 1.2 mm across the row by 1.75 mm, drill 0.85 mm (ring 0.175 mm across the row, 0.45 mm along it, hole edge to hole
       edge 1.15 mm). Pad size, positions, courtyard, silkscreen and 3D model are the stock footprint's.
-  power_flags: []
+  power_flags:
+  - +5V_WT1
+  - +5V_WT2
   drawing_notes: 'Drawing: two identical blocks, weight channel 1 above channel 2. In each: the load-cell header on the left (pins E+, E-, A-, A+, SHIELD labelled), the filter R/R/C to its right, the amplifier in the middle
     with +5V on VSUP and AVDD (tied, 10 uF below), +3V3 on DVDD (0.1 uF), the labels WT1_DATA (DOUT) and WT1_CLK (PD_SCK) leaving to the right. Unused inputs and strap pins to GND: VFB, XI, RATE, INB+, INB- (draw a small GND
     symbol at each and a text ''channel B, on-chip oscillator and 10 SPS rate unused''). BASE and XO carry no-connect flags.
 
-    Supply arrangement: the analog supply and the bridge excitation are the +5V rail (E+ is the +5V net at the header, E- is GND); the on-chip regulator (BASE, VFB) is not used, so VSUP joins AVDD (Avia V2.0 Power Supply Options:
-    VSUP to AVDD or DVDD, whichever is higher) and VFB goes to ground. The digital supply DVDD is +3V3, the controller''s supply, so DOUT swings 0-3.3 V and goes to the controller pin with no level shifter and PD_SCK is driven
-    from a 3.3 V pin.
+    Supply arrangement: the analog supply and the bridge excitation are one node per channel, +5V_WT1 and +5V_WT2, fed from the +5V rail through the resettable fuse F630 or F635 (E+ is that node at the header, E- is GND),
+    so the amplifier''s reference (AVDD) and the bridge excitation move together and the fuse''s resistance and its change with temperature cancel in the reading; the on-chip regulator (BASE, VFB) is not used, so VSUP joins
+    AVDD (Avia V2.0 Power Supply Options: VSUP to AVDD or DVDD, whichever is higher) and VFB goes to ground. The digital supply DVDD is +3V3, the controller''s supply, so DOUT swings 0-3.3 V and goes to the controller pin
+    with no level shifter and PD_SCK is driven from a 3.3 V pin.
 
     Header pin order (E+, E-, A-, A+, SHIELD) follows the maker''s reference board order (E+, E-, S-, S+) with a shield pin added; the records give the way count (five) and not the order, so it is drawn here and logged as
     an open item.
@@ -7135,20 +7289,19 @@ sheets:
   - ref: F701
     lib_id: Device:Fuse
     value: 0.8A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); branch fuse of the coffee pump
-    footprint: FUSEHOLDER_5x20_XC_BLX-A
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the coffee pump
+    footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.8A250V
-    maker: SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record
-    lcsc: C3131
+    maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)
+    lcsc: C20110600
     class: extended
     hand: false
-    function: branch fuse of the coffee pump between its tab and the triac
+    function: 'branch fuse of the coffee pump between its tab and the triac; pin 1 on COFFPUMP, pin 2 on PUMP_C_MT2. Bring-up probe point for PUMP_C_MT2: the holder''s pin 2 (load side) standing clear of the board, read against
+      NEUTRAL at the blade of tab J110 (mains-referenced, an isolated or differential probe, never an earthed scope lead). The holder is open (no cover); the maker lists a cover as an accessory'
     mains: true
     sim_exclude: false
     extra_bom:
-    - lcsc: C3130
-      qty: 2
-      what: 5x20 clip, extended, as the cost record counts them
     - lcsc: ''
       qty: 1
       what: 'cartridge SCT520T0.8A250V: no stocked candidate on the manufacturer''s catalogue (record); SETfuse SCT520 datasheet V1.0 is the sourced family'
@@ -7224,28 +7377,48 @@ sheets:
     sim_exclude: false
   - ref: R704
     lib_id: Device:R
-    value: '200'
-    rating: 1% 250mW 200V 1206
-    footprint: Resistor_SMD:R_1206_3216Metric
-    mpn: 1206W4F2000T5E
-    maker: UNI-ROYAL
-    lcsc: C18002
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: first half of the 400 ohm gate resistor of the coffee triac (MT2 side)
+    function: 'first (MT2 side) of the two 270 ohm gate resistors of the coffee triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: R705
     lib_id: Device:R
-    value: '200'
-    rating: 1% 250mW 200V 1206
-    footprint: Resistor_SMD:R_1206_3216Metric
-    mpn: 1206W4F2000T5E
-    maker: UNI-ROYAL
-    lcsc: C18002
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: second half of the 400 ohm gate resistor (opto-triac side)
+    function: 'second of the two 270 ohm gate resistors of the coffee triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
+    mains: true
+    sim_exclude: false
+  - ref: F702
+    lib_id: Device:Fuse
+    value: 50mA_T_250V
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41
+      ohm
+    footprint: Fuse:Fuse_Littelfuse-NANO2-451_453
+    mpn: LTC2410-0050TSK
+    maker: LTC (LTC2410TSK series)
+    lcsc: C55318205
+    class: extended
+    hand: false
+    function: 'fuse of the coffee triac''s gate string, between the second gate resistor and the opto-triac (pin 1 on PUMP_C_GATE_R2, pin 2 on PUMP_C_OPTO_MT): carries the firing pulses (at most 0.64 A for 10 us, 0.14 % of
+      its I2t; about 21 mA rms) and opens within 120 s when the gate loop carries pump current because the triac main path is open with the opto-triac LED on (at least 0.100 A rms, twice its rating), so the gate string is
+      fusible and no part of it is held overloaded (circuit-proof.md, row ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: Q701
@@ -7264,20 +7437,19 @@ sheets:
   - ref: F711
     lib_id: Device:Fuse
     value: 0.5A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); branch fuse of the steam pump
-    footprint: FUSEHOLDER_5x20_XC_BLX-A
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); branch fuse of the steam pump
+    footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.5A250V
-    maker: SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record
-    lcsc: C3131
+    maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)
+    lcsc: C20110600
     class: extended
     hand: false
-    function: branch fuse of the steam pump between its tab and the triac
+    function: 'branch fuse of the steam pump between its tab and the triac; pin 1 on STEAMPUMP, pin 2 on PUMP_S_MT2. Bring-up probe point for PUMP_S_MT2: the holder''s pin 2 (load side), read as for F701. The holder is open
+      (no cover); the maker lists a cover as an accessory'
     mains: true
     sim_exclude: false
     extra_bom:
-    - lcsc: C3130
-      qty: 2
-      what: 5x20 clip, extended, as the cost record counts them
     - lcsc: ''
       qty: 1
       what: 'cartridge SCT520T0.5A250V: no stocked candidate on the manufacturer''s catalogue (record); SETfuse SCT520 datasheet V1.0 is the sourced family'
@@ -7353,28 +7525,48 @@ sheets:
     sim_exclude: false
   - ref: R714
     lib_id: Device:R
-    value: '200'
-    rating: 1% 250mW 200V 1206
-    footprint: Resistor_SMD:R_1206_3216Metric
-    mpn: 1206W4F2000T5E
-    maker: UNI-ROYAL
-    lcsc: C18002
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: first half of the 400 ohm gate resistor of the steam triac (MT2 side)
+    function: 'first (MT2 side) of the two 270 ohm gate resistors of the steam triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: R715
     lib_id: Device:R
-    value: '200'
-    rating: 1% 250mW 200V 1206
-    footprint: Resistor_SMD:R_1206_3216Metric
-    mpn: 1206W4F2000T5E
-    maker: UNI-ROYAL
-    lcsc: C18002
+    value: '270'
+    rating: '1.5 W at 70 degC, 500 V max operating, pulse-proof thick film 2512 (CRCW-HP e3), 1%, 270 ohm; needle flame test IEC 60695-11-5 10 s: no burning after 30 s'
+    footprint: Resistor_SMD:R_2512_6332Metric
+    mpn: CRCW2512270RFKEGHP
+    maker: Vishay Draloric
+    lcsc: C4054981
     class: extended
     hand: false
-    function: second half of the 400 ohm gate resistor (opto-triac side)
+    function: 'second of the two 270 ohm gate resistors of the steam triac in series; pulse-proof (crest firing about 112 W for at most 10 us against about 600 W on the maker''s continuous-pulse curve) and flame-retardant
+      (maker''s needle flame test: no burning after 30 s), with the 50 mA time-lag fuse of the same string opening any gate-loop fault within 120 s (circuit-proof.md, rows ''Pump gate network'', ''Pump gate resistor pulse
+      rating'' and ''Pump gate resistor fault'')'
+    mains: true
+    sim_exclude: false
+  - ref: F712
+    lib_id: Device:Fuse
+    value: 50mA_T_250V
+    rating: 50 mA 250 VAC time-lag surface-mount fuse, 2410 (6.1 x 2.5 mm); breaking 50 A at 250 VAC; 200 % opens within 120 s, 400 % in 1 ms to 1 s, 1000 % in 1 to 100 ms; melting I2t 0.0033 A2s; cold resistance 25 to 41
+      ohm
+    footprint: Fuse:Fuse_Littelfuse-NANO2-451_453
+    mpn: LTC2410-0050TSK
+    maker: LTC (LTC2410TSK series)
+    lcsc: C55318205
+    class: extended
+    hand: false
+    function: 'fuse of the steam triac''s gate string, between the second gate resistor and the opto-triac (pin 1 on PUMP_S_GATE_R2, pin 2 on PUMP_S_OPTO_MT): carries the firing pulses (at most 0.64 A for 10 us, 0.14 % of
+      its I2t; about 21 mA rms) and opens within 120 s when the gate loop carries pump current because the triac main path is open with the opto-triac LED on (at least 0.100 A rms, twice its rating), so the gate string is
+      fusible and no part of it is held overloaded (circuit-proof.md, row ''Pump gate resistor fault'')'
     mains: true
     sim_exclude: false
   - ref: Q711
@@ -7405,19 +7597,6 @@ sheets:
       stands off the 358 V crest of 253 V (0.895 of its 400 V stand-off, under its 447 V minimum breakdown) and passes 1 uA at most (circuit-proof.md, pump clamp row)'
     mains: true
     sim_exclude: true
-  - ref: TP702
-    lib_id: Connector:TestPoint
-    value: TP_PUMP_C_MT2
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'test point on PUMP_C_MT2, the triac''s MT2: with NEUTRAL (TP106) it carries the turn-off voltage read with an isolated or differential probe (mains-referenced, never an earthed scope lead)'
-    mains: true
-    sim_exclude: true
   - ref: D711
     lib_id: Device:D_TVS
     value: SMCJ400CA
@@ -7431,19 +7610,6 @@ sheets:
     function: 'bidirectional TVS clamp across the steam pump triac T711, MT2 (PUMP_S_MT2) to NEUTRAL (MT1): FITTED. It holds the voltage across the triac and the opto-triac on the same node when the triac lets go of the pump
       coil at its holding current, at most 527 V (494 V maximum breakdown, hot, at 45 mA) against the opto-triac''s 600 V and the triac''s 800 V, and a mains surge reaching the node through the coil at about 556 V; idle it
       stands off the 358 V crest of 253 V (0.895 of its 400 V stand-off, under its 447 V minimum breakdown) and passes 1 uA at most (circuit-proof.md, pump clamp row)'
-    mains: true
-    sim_exclude: true
-  - ref: TP712
-    lib_id: Connector:TestPoint
-    value: TP_PUMP_S_MT2
-    rating: mains copper
-    footprint: main-board:TestPoint_Pad_D1.0mm_Tight
-    mpn: ''
-    maker: ''
-    lcsc: none
-    class: none
-    hand: false
-    function: 'test point on PUMP_S_MT2, the triac''s MT2: with NEUTRAL (TP106) it carries the turn-off voltage read with an isolated or differential probe (mains-referenced, never an earthed scope lead)'
     mains: true
     sim_exclude: true
   nets:
@@ -7474,16 +7640,20 @@ sheets:
       - T701.2
       - R704.1
       - D701.1
-      - TP702.1
     PUMP_C_GATE_R:
       scope: local
       pins:
       - R704.2
       - R705.1
-    PUMP_C_OPTO_MT:
+    PUMP_C_GATE_R2:
       scope: local
       pins:
       - R705.2
+      - F702.1
+    PUMP_C_OPTO_MT:
+      scope: local
+      pins:
+      - F702.2
       - U701.4
     PUMP_C_TRIAC_G:
       scope: local
@@ -7521,16 +7691,20 @@ sheets:
       - T711.2
       - R714.1
       - D711.1
-      - TP712.1
     PUMP_S_GATE_R:
       scope: local
       pins:
       - R714.2
       - R715.1
-    PUMP_S_OPTO_MT:
+    PUMP_S_GATE_R2:
       scope: local
       pins:
       - R715.2
+      - F712.1
+    PUMP_S_OPTO_MT:
+      scope: local
+      pins:
+      - F712.2
       - U711.4
     PUMP_S_TRIAC_G:
       scope: local
@@ -7577,18 +7751,24 @@ sheets:
       pads 1, 2, 3 down one row and 4, 5, 6 up the other, numbered counter-clockwise seen from above as the package (pin 4 opposite pin 3, pin 6 opposite pin 1); body 8.51 x 6.35 mm (nominal), lead span E1 8.43 to 9.90 mm.
       The LED side (1, 2) is low voltage and the output side (4, 6) mains; pins 3 and 5 are not connected. Stock Package_DIP:SMDIP-6_W9.53mm has 2.0 x 1.78 pads at rows 9.53 mm apart (outer edges 11.53 mm, inner gap 7.53 mm)
       and is not the maker''s pattern.'
-  - name: FUSEHOLDER_5x20_XC_BLX-A
-    from: XC Electronics (ShenZhen), specification XCRD-C Ver.1.1, BLX-A, 2024-07-26, file read 2026-10-29 (LCSC C3131)
-    detail: '2 pads for the holder''s flat legs 1.5 x 0.35 mm (slot holes 1.8 x 0.6 mm, pad 2.4 x 1.2 mm); body 22 +/-0.5 x 9.5 +/-0.5 mm, 13.5 mm high; fuse 5.2 x 20 mm. The maker''s file dimensions the body length (22 mm)
-      and the leg width, not the leg centre pitch: draw the legs 22.0 mm apart (the body length) and let the layout task read the pitch from a sample (open item).'
+  - name: FUSEHOLDER_5x20_SCHURTER_OGN_THR
+    from: Schurter OGN datasheet (Fuseholder Open Design, 5 x 20 mm, THT, SMT, THR, IEC 60335-1; LCSC C20110600, order number 3-132-873, THR variant with 22.5 mm pin distance, bulk), pages 2 and 3 dimensions and drilling diagram,
+      read 2026-12-01
+    detail: 2 plated holes, drill 1.3 +0.1 mm (the maker's drilling diagram), pitch 22.5 mm along X, pads round 2.5 mm (hole plus a 0.6 mm ring); pin 1 = one hole, pin 2 = the other (the fuse symbol's two pins); body 25.0
+      mm long x 9.6 mm wide, 12.7 mm high, drawn on the fabrication layer and courtyard the body plus 0.25 mm; the 5.2 x 20 mm cartridge lies along X between the clips. The maker's THR variant is a through-hole part for reflow
+      (paste in hole) and also wave-solderable (245 degC 3 s); the kinked pins are barbed to stay in the holes. The earlier XC BLX-A footprint had 22.0 mm legs and a 22 x 9.5 mm body; the new part is 0.5 mm longer between
+      legs and 3 mm longer over all.
   power_flags: []
   drawing_notes: 'Mains side is the left of this sheet: tab net -> fuse -> triac MT2; triac MT1 on NEUTRAL (the pump''s neutral piece joins the neutral pour on an inner layer: layout). No snubber and no varistor are fitted
     across the triac or the pump. A bidirectional TVS clamp stands across each triac, MT2 to MT1 (D701 on the coffee pump, D711 on the steam pump, Littelfuse SMCJ400CA, fitted): it holds the turn-off voltage of the pump coil
     and a surge reaching the node under the opto-triac''s 600 V (at most 527 V and about 556 V; circuit-proof.md, pump clamp row). The unfitted RC snubber positions of the earlier drawing (R706 C701, R716 C711) and their nets
-    were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. A test point stands on each MT2 (TP702, TP712) for the bring-up reading that confirms
-    the clamped turn-off voltage; the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702 to ground. Draw
-    coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed barrier line through
-    the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V).'
+    were removed on 2026-11-14, because the snubber resistor''s turn-on pulse had no stocked part with a published rating that covers it. The bring-up reading that confirms the clamped turn-off voltage is taken at the load-side
+    pin of each fuse holder (the MT2 node); the emission margin stays open (open-items.md). Low-voltage side: +5V -> R703 -> MOC3052M pin 1; pin 2 -> AO3400A drain; gate from PUMP_C_GATE (PA9) through R701 with R702 to ground.
+    Draw coffee above steam, signal left to right: controller pin, gate stage, opto-triac, triac, fuse, tab net on the right. The opto-triac straddles the barrier: pins 1-2 low voltage, 4-6 mains; draw a dashed barrier line
+    through the package. Fuse values: coffee 0.8 A, steam 0.5 A (SETfuse SCT520T0.8A250V / SCT520T0.5A250V) in Schurter OGN 500 V holders (the earlier 250 V holders are gone). The gate string of each pump is two 270 ohm pulse-proof,
+    flame-retardant 2512 resistors and a 50 mA time-lag 2410 fuse in series (MT2 - R704 - PUMP_C_GATE_R - R705 - PUMP_C_GATE_R2 - F702 - PUMP_C_OPTO_MT - opto-triac pin 4; steam R714, R715, F712), all surface mount and assembler-fitted:
+    the fuse makes the string fusible (it opens a gate-loop fault within 120 s), and replaces the four 2 W axial uprights of the earlier drawing, for which there was no room by the triacs. The test points TP702 and TP712 of
+    the earlier drawing are removed (no bare mains copper on the underside); the MT2 node is probed at the load-side pin of F701 and F711.'
 - order: 13
   sheet: Valve drives
   function: Two 5 V relays that switch the two valve coils on their neutral-side leads, with low-side coil drivers, and the fuse the two valve branches share.
@@ -7762,20 +7942,18 @@ sheets:
   - ref: F731
     lib_id: Device:Fuse
     value: 0.4A
-    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge in a 5x20 holder (listed 250 V, 6.3 A); shared by both valve branches
-    footprint: FUSEHOLDER_5x20_XC_BLX-A
+    rating: 5x20 mm (5.2 x 20) slow-blow 250 VAC cartridge (owner-accepted), the weaker of the pair and so the figure the derating rule reads, in a Schurter OGN 5x20 holder (500 VAC VDE, 500 VAC/VDC UL/CSA, 16 A, UL recognised
+      E39328, VDE certificate 40045404, pollution degree 3, impulse withstand over 4 kV); shared by both valve branches
+    footprint: FUSEHOLDER_5x20_SCHURTER_OGN_THR
     mpn: SCT520T0.4A250V
-    maker: SETfuse (cartridge) + XC Electronics (holder C3131) + 2 x clip C3130 per the cost record
-    lcsc: C3131
+    maker: SETfuse (cartridge) + Schurter (holder OGN, 3-132-873)
+    lcsc: C20110600
     class: extended
     hand: false
     function: 'shared valve fuse VFUSE: relay-side clip .1 (VALVE_COM), neutral clip .2'
     mains: true
     sim_exclude: false
     extra_bom:
-    - lcsc: C3130
-      qty: 2
-      what: 5x20 clip, extended
     - lcsc: ''
       qty: 1
       what: 'cartridge SCT520T0.4A250V: no stocked candidate (record); SETfuse SCT520 datasheet V1.0 is the sourced family'
@@ -7865,11 +8043,11 @@ sheets:
   - ref: J761
     lib_id: Connector_Generic:Conn_01x10
     value: WB_LV10
-    rating: 1x10 2.54 mm pin header, 3 A, vertical
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical
-    mpn: 2.54-1*10PPin
-    maker: BOOMELE
-    lcsc: C57369
+    rating: 10-way 2.50 mm keyed shrouded header JST B10B-XH-A, 3 A 250 V; mates the XHP-10 housing of a new harness
+    footprint: Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical
+    mpn: B10B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144400
     class: extended
     hand: false
     function: 10-way low-voltage cable header to the heater wall board
@@ -8089,6 +8267,19 @@ sheets:
     function: 'pull-down of the steam mains-presence input at the controller pin: holds PB11 low with the wall board absent or its output off (leakage 250 nA x 82 kohm = 21 mV against VIL 0.99 V)'
     mains: false
     sim_exclude: false
+  - ref: F761
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the wall-board LED supply: +5V -> PTC -> JP761; trips on a harness short so the shared 5 V rail is not pulled down; carries the two opto-triac LED currents, 60 mA at most'
+    mains: false
+    sim_exclude: false
   nets:
     HEAT_C_DRV:
       scope: global
@@ -8104,7 +8295,7 @@ sheets:
     HEAT_C_LED_K:
       scope: global
       pins:
-      - J761.2
+      - J761.1
       - R763.1
     HEAT_C_SINK:
       scope: local
@@ -8132,20 +8323,25 @@ sheets:
       pins:
       - R773.2
       - Q771.3
+    +5V_WB_SRC:
+      scope: local
+      pins:
+      - F761.2
+      - JP761.1
     +5V_WB:
       scope: global
       pins:
       - JP761.2
-      - J761.1
+      - J761.2
       - TP761.1
     +5V:
       scope: power
       pins:
-      - JP761.1
+      - F761.1
     GND:
       scope: power
       pins:
-      - J761.4
+      - J761.7
       - Q761.2
       - R762.2
       - Q771.2
@@ -8173,8 +8369,8 @@ sheets:
       - R774.2
       - R775.1
   no_connect:
-  - pin: J761.7
-    reason: spare way of the ten-way header (reserved, labelled NC at the pad)
+  - pin: J761.4
+    reason: spare way of the ten-way header, left empty so that no heater LED return has a ground wire beside it (reserved, labelled NC at the pad)
   - pin: J761.8
     reason: spare way of the ten-way header (reserved, labelled NC at the pad)
   - pin: J761.9
@@ -8184,10 +8380,11 @@ sheets:
   custom_symbols: []
   custom_footprints: []
   power_flags: []
-  drawing_notes: 'Header WB_LV10 pinout is fixed in the shared conventions: 1 +5V_WB, 2 HEAT_C_LED_K, 3 HEAT_S_LED_K, 4 GND, 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774, to the controller
-    pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7-10 spare. Each LED return runs from its
-    header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through JP761, with TP761 on +5V_WB. Draw the header at the right edge of
-    the sheet; no mains on this sheet.'
+  drawing_notes: 'Header WB_LV10 pinout is fixed in the shared conventions: 1 HEAT_C_LED_K, 2 +5V_WB, 3 HEAT_S_LED_K, 4 spare (empty), 5 MAINS_PRES_C, 6 MAINS_PRES_S (each through a 27 kohm series resistor, R764 and R774,
+    to the controller pin PE15 or PB11, where an 82 kohm pull-down, R765 or R775, to ground holds the pin low with the wall board absent; the header-side nets are MAINS_PRES_C_J and MAINS_PRES_S_J), 7 GND, 8-10 spare. The
+    LED supply is in the middle of the three LED ways and way 4 is empty, so a short in the cable or at the header between neighbouring ways never joins a heater LED return to ground or to a mains-presence level. Each LED
+    return runs from its header pin through a 180 ohm resistor (R763, R773) to the AO3400A drain; gate from HEAT_C_DRV (PD11) / HEAT_S_DRV (PD12). +5V reaches the header through the resettable fuse F761 (MF-NSMF020-2, net
+    +5V_WB_SRC) and then JP761, with TP761 on +5V_WB. Draw the header at the right edge of the sheet; no mains on this sheet.'
 - order: 15
   sheet: Gauge drive
   function: Octal buffer that lifts the five 3.3 V gauge control lines to 5 V logic for the retained stepper driver, and the gauge harness header SP2.
@@ -8264,7 +8461,7 @@ sheets:
   - ref: J791
     lib_id: Connector_Generic:Conn_01x09
     value: SP2
-    rating: 9-way 2.0 mm header JST B9B-PH-K-S, 2 A
+    rating: 9-way 2.0 mm keyed header JST B9B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.96 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-9 housing identifies it)
     footprint: Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical
     mpn: B9B-PH-K-S(LF)(SN)
     maker: JST
@@ -8547,6 +8744,137 @@ sheets:
     function: pull-down on the driver's RST line the VID66-08 asks for, holding it low through start-up
     mains: false
     sim_exclude: false
+  - ref: F791
+    lib_id: Device:Polyfuse
+    value: MF-NSMF020-2
+    rating: PTC 0.20A hold 0.46A trip 24V
+    footprint: Fuse:Fuse_1206_3216Metric
+    mpn: MF-NSMF020-2
+    maker: Bourns
+    lcsc: C185112
+    class: extended
+    hand: false
+    function: 'short-safe 5 V feed of the gauge assembly: +5V -> PTC -> JP791; trips on a harness short so the shared 5 V rail is not pulled down; carries the stepper driver''s supply, 72 mA at most'
+    mains: false
+    sim_exclude: false
+  - ref: R807
+    lib_id: Device:R
+    value: '180'
+    rating: 1% 250mW 200V 1206
+    footprint: Resistor_SMD:R_1206_3216Metric
+    mpn: 1206W4F1800T5E
+    maker: UNI-ROYAL
+    lcsc: C17924
+    class: preferred
+    hand: false
+    function: 'series current limit of the low-water indicator, in its anode line (ANODE_RAIL to J791 pin 7): sets the indicator current from the rail and the element''s forward voltage whether or not the retained assembly
+      has a resistance of its own, and limits the current of a harness short on pin 6 or 7'
+    mains: false
+    sim_exclude: false
+  - ref: D791
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 1, the gauge supply; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D792
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 3, RST; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D793
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 4, FA; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D794
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 5, DIRA; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D795
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 6, the low-water indicator cathode; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D796
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 7, the indicator anode rail; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D797
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 8, DIRB; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
+  - ref: D798
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp at the gauge connector J791, pin 9, FB; 5.5 V standoff above the 5.25 V rail, harness side of the series resistor
+    mains: false
+    sim_exclude: false
   nets:
     GAUGE_RST:
       scope: global
@@ -8570,6 +8898,7 @@ sheets:
       - R791.2
       - J791.3
       - R806.1
+      - D792.1
     GAUGE_STEP1:
       scope: global
       pins:
@@ -8591,6 +8920,7 @@ sheets:
       pins:
       - R792.2
       - J791.4
+      - D793.1
     GAUGE_DIR1:
       scope: global
       pins:
@@ -8612,6 +8942,7 @@ sheets:
       pins:
       - R793.2
       - J791.5
+      - D794.1
     GAUGE_STEP2:
       scope: global
       pins:
@@ -8633,6 +8964,7 @@ sheets:
       pins:
       - R794.2
       - J791.9
+      - D798.1
     GAUGE_DIR2:
       scope: global
       pins:
@@ -8654,6 +8986,12 @@ sheets:
       pins:
       - R795.2
       - J791.8
+      - D797.1
+    +5V_GAUGE_SRC:
+      scope: local
+      pins:
+      - F791.2
+      - JP791.1
     +5V_GAUGE:
       scope: global
       pins:
@@ -8661,10 +8999,11 @@ sheets:
       - J791.1
       - C792.1
       - TP791.1
+      - D791.1
     +5V:
       scope: power
       pins:
-      - JP791.1
+      - F791.1
       - U791.20
       - C791.1
     GND:
@@ -8685,14 +9024,29 @@ sheets:
       - R804.2
       - R805.2
       - R806.2
+      - D791.2
+      - D792.2
+      - D793.2
+      - D794.2
+      - D795.2
+      - D796.2
+      - D797.2
+      - D798.2
     LOWWATER_CATHODE:
       scope: global
       pins:
       - J791.6
+      - D795.1
     ANODE_RAIL:
       scope: global
       pins:
+      - R807.1
+    ANODE_GAUGE:
+      scope: local
+      pins:
+      - R807.2
       - J791.7
+      - D796.1
   no_connect:
   - pin: U791.13
     reason: unused buffer output Y5 (its input A5 is tied low)
@@ -8704,9 +9058,10 @@ sheets:
   custom_footprints: []
   power_flags: []
   drawing_notes: 'Signal flows left to right: controller nets (GAUGE_RST, GAUGE_STEP1, GAUGE_DIR1, GAUGE_STEP2, GAUGE_DIR2) -> 1 k series -> buffer input (10 k to ground) -> buffer output -> 470 ohm -> SP2. Unused buffer inputs
-    A5-A7 and both output enables to ground; Y5-Y7 unconnected. SP2 (J791) pin map from connector-pinouts.md, contact 1 nearest the top edge of the board: 1 +5V_GAUGE (through JP791), 2 GND, 3 RST, 4 FA (STEP1), 5 DIRA (DIR1),
-    6 WAT cathode (LOWWATER_CATHODE, driven on the panel sheet), 7 anode rail (ANODE_RAIL, gated on the panel sheet), 8 DIRB (DIR2), 9 FB (STEP2). Mating housing: JST PH 9-way (family inferred in the record; a test fit settles
-    it).'
+    A5-A7 and both output enables to ground; Y5-Y7 unconnected. SP2 (J791) pin map from connector-pinouts.md, contact 1 nearest the top edge of the board: 1 +5V_GAUGE (from +5V through the resettable fuse F791, net +5V_GAUGE_SRC,
+    then JP791), 2 GND, 3 RST, 4 FA (STEP1), 5 DIRA (DIR1), 6 WAT cathode (LOWWATER_CATHODE, driven on the panel sheet), 7 anode rail (ANODE_RAIL gated on the panel sheet, through the 180 ohm current limit R807 to ANODE_GAUGE),
+    8 DIRB (DIR2), 9 FB (STEP2). Each connector pin except ground carries a PESD5V0F1BL clamp (D791 pin 1, D792 pin 3, D793 pin 4, D794 pin 5, D795 pin 6, D796 pin 7, D797 pin 8, D798 pin 9) on the harness side of every series
+    part. Mating housing: JST PH 9-way (family inferred in the record; a test fit settles it).'
 - order: 16
   sheet: Operator panel and indicators
   function: Panel harness header CON2 with the gated indicator rail, the five key lines, the buzzer stage and the low-water indicator sink.
@@ -8714,7 +9069,7 @@ sheets:
   - ref: J821
     lib_id: Connector_Generic:Conn_01x09
     value: CON2
-    rating: 9-way 2.0 mm header JST B9B-PH-K-S, 2 A
+    rating: 9-way 2.0 mm keyed header JST B9B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.96 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-9 housing identifies it)
     footprint: Connector_JST:JST_PH_B9B-PH-K_1x09_P2.00mm_Vertical
     mpn: B9B-PH-K-S(LF)(SN)
     maker: JST
@@ -9092,6 +9447,71 @@ sheets:
     function: test point on KEY5
     mains: false
     sim_exclude: true
+  - ref: D822
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KEY1 at its pull-up and controller pin (the controller end of the panel line); 5.5 V standoff above the 5.25 V the line reaches through the indicator, so it does not divert indicator current
+    mains: false
+    sim_exclude: false
+  - ref: D823
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KEY2 at its pull-up and controller pin (the controller end of the panel line); 5.5 V standoff above the 5.25 V the line reaches through the indicator, so it does not divert indicator current
+    mains: false
+    sim_exclude: false
+  - ref: D824
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KEY3 at its pull-up and controller pin (the controller end of the panel line); 5.5 V standoff above the 5.25 V the line reaches through the indicator, so it does not divert indicator current
+    mains: false
+    sim_exclude: false
+  - ref: D825
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KEY4 at its pull-up and controller pin (the controller end of the panel line); 5.5 V standoff above the 5.25 V the line reaches through the indicator, so it does not divert indicator current
+    mains: false
+    sim_exclude: false
+  - ref: D826
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KEY5 at its pull-up and controller pin (the controller end of the panel line); 5.5 V standoff above the 5.25 V the line reaches through the indicator, so it does not divert indicator current
+    mains: false
+    sim_exclude: false
   nets:
     ANODE_GATE:
       scope: global
@@ -9165,30 +9585,35 @@ sheets:
       - J821.3
       - R831.1
       - TP831.1
+      - D822.1
     KEY2:
       scope: global
       pins:
       - J821.4
       - R832.1
       - TP832.1
+      - D823.1
     KEY3:
       scope: global
       pins:
       - J821.5
       - R833.1
       - TP833.1
+      - D824.1
     KEY4:
       scope: global
       pins:
       - J821.6
       - R834.1
       - TP834.1
+      - D825.1
     KEY5:
       scope: global
       pins:
       - J821.8
       - R835.1
       - TP835.1
+      - D826.1
     +3V3:
       scope: power
       pins:
@@ -9215,6 +9640,11 @@ sheets:
       - R827.2
       - Q824.2
       - R830.2
+      - D822.2
+      - D823.2
+      - D824.2
+      - D825.2
+      - D826.2
   no_connect: []
   custom_symbols: []
   custom_footprints: []
@@ -9222,8 +9652,8 @@ sheets:
   drawing_notes: 'CON2 (J821) pin map from connector-pinouts.md, contact 1 nearest the bottom edge of the board: 1 buzzer drive side (BUZZER_P, +5V through 100 ohm), 2 buzzer return (BUZZER_N, switched to ground), 3 PWR (KEY1),
     4 MAN (KEY2), 5 ONE (KEY3), 6 TWO (KEY4), 7 anode rail (ANODE_RAIL), 8 PRG (KEY5), 9 GND. KEY1..KEY5 follow the record''s table order PWR, MAN, ONE, TWO, PRG. Anode rail: ANODE_GATE (PB5) -> R821 -> Q821 (AO3400A) pulls
     the gate of Q822 (AO3401A, source on +5V) low through two 22 k pull-ups; Q822 drain -> ANODE_SW (TP821) -> JP821 -> ANODE_RAIL, 22 k bleed to ground. Key lines: 10 k to +3V3, read as inputs, sunk by the controller (open-drain)
-    to light an indicator; configure KEY pins with internal pulls off. Low-water: LOWWATER_K (PE12) -> R829 -> Q824, drain = LOWWATER_CATHODE (SP2.6, on the gauge sheet). Buzzer: BUZZER (PB2) -> R826 -> Q823; D821 across the
-    buzzer (cathode on BUZZER_P).'
+    to light an indicator; configure KEY pins with internal pulls off. Each key line carries a PESD5V0F1BL clamp (D822 KEY1 to D826 KEY5) at its pull-up and controller pin. Low-water: LOWWATER_K (PE12) -> R829 -> Q824, drain
+    = LOWWATER_CATHODE (SP2.6, on the gauge sheet); the indicator''s current limit is R807 in its anode line on the gauge sheet. Buzzer: BUZZER (PB2) -> R826 -> Q823; D821 across the buzzer (cathode on BUZZER_P).'
 - order: 17
   sheet: Knob, tank-level and reed inputs
   function: Pull-ups and filters that read the two knob microswitches and the tank reed as dry contacts to ground.
@@ -9231,7 +9661,7 @@ sheets:
   - ref: J861
     lib_id: Connector_Generic:Conn_01x04
     value: KNOB
-    rating: '4-way header, JST B4B-PH-K-S (2.00 mm; the harness measures 1.95 mm +/-0.1: family not identified)'
+    rating: 4-way 2.0 mm keyed header JST B4B-PH-K-S, 2 A; harness family inferred as JST PH from the measured 1.95 +/-0.1 mm pitch and 0.5 mm pins (owner test fit of a PHR-4 housing identifies it)
     footprint: Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical
     mpn: B4B-PH-K-S(LF)(SN)
     maker: JST
@@ -9256,15 +9686,15 @@ sheets:
     sim_exclude: true
   - ref: R861
     lib_id: Device:R
-    value: 10k
+    value: 2.2k
     rating: 1% 100mW 75V 0603
     footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    mpn: 0603WAF2201T5E
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C4190
     class: basic
     hand: false
-    function: pull-up of KNOB_HOT to +3V3
+    function: 'pull-up of KNOB_HOT to +3V3: 1.5 mA of wetting current through the closed microswitch contact'
     mains: false
     sim_exclude: false
   - ref: C861
@@ -9295,15 +9725,15 @@ sheets:
     sim_exclude: true
   - ref: R862
     lib_id: Device:R
-    value: 10k
+    value: 2.2k
     rating: 1% 100mW 75V 0603
     footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    mpn: 0603WAF2201T5E
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C4190
     class: basic
     hand: false
-    function: pull-up of KNOB_STEAM to +3V3
+    function: 'pull-up of KNOB_STEAM to +3V3: 1.5 mA of wetting current through the closed microswitch contact'
     mains: false
     sim_exclude: false
   - ref: C862
@@ -9321,15 +9751,15 @@ sheets:
     sim_exclude: false
   - ref: R863
     lib_id: Device:R
-    value: 10k
+    value: 2.2k
     rating: 1% 100mW 75V 0603
     footprint: Resistor_SMD:R_0603_1608Metric
-    mpn: 0603WAF1002T5E
+    mpn: 0603WAF2201T5E
     maker: UNI-ROYAL
-    lcsc: C25804
+    lcsc: C4190
     class: basic
     hand: false
-    function: pull-up of TANK_LEVEL to +3V3
+    function: 'pull-up of TANK_LEVEL to +3V3: 1.5 mA of wetting current through the closed reed contact'
     mains: false
     sim_exclude: false
   - ref: C863
@@ -9345,6 +9775,32 @@ sheets:
     function: filter on TANK_LEVEL (contact bounce and induced pulses)
     mains: false
     sim_exclude: false
+  - ref: D861
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KNOB_HOT at its pull-up and controller pin (the controller end of the knob harness line)
+    mains: false
+    sim_exclude: false
+  - ref: D862
+    lib_id: Device:D_TVS
+    value: PESD5V0F1BL
+    rating: bidirectional 5.5V standoff, 0.55pF max
+    footprint: Diode_SMD:D_SOD-882
+    mpn: PESD5V0F1BL,315
+    maker: Nexperia
+    lcsc: C45961
+    class: extended
+    hand: false
+    function: ESD and surge clamp on KNOB_STEAM at its pull-up and controller pin (the controller end of the knob harness line)
+    mains: false
+    sim_exclude: false
   nets:
     KNOB_HOT:
       scope: global
@@ -9353,12 +9809,14 @@ sheets:
       - R861.1
       - C861.1
       - TP861.1
+      - D861.1
     KNOB_STEAM:
       scope: global
       pins:
       - J861.3
       - R862.1
       - C862.1
+      - D862.1
     TANK_LEVEL:
       scope: global
       pins:
@@ -9380,6 +9838,8 @@ sheets:
       - C861.2
       - C862.2
       - C863.2
+      - D861.2
+      - D862.2
   no_connect: []
   custom_symbols: []
   custom_footprints:
@@ -9388,8 +9848,8 @@ sheets:
     detail: '2 plated through-hole pads, pad 1 at (0,0) and pad 2 at (0,20.0); drill 1.0 mm, pad 2.0 mm round (the element''s lead diameter is unmeasured: the owner reads it; open item).'
   power_flags: []
   drawing_notes: 'KNOB header (J861): pin 1 hot-water switch lead (red) = KNOB_HOT, pin 2 its other lead to GND, pin 3 steam switch lead (red) = KNOB_STEAM, pin 4 its other lead to GND; a contact has no polarity (connector-pinouts.md),
-    so either lead may be the grounded one. Pin 1 is the contact nearest the right edge of the board. Reed (J862): two through-hole pads 20.0 mm apart, hand-fitted; pad 2 = TANK_LEVEL, pad 1 = GND. 10 k to +3V3 and 100 nF
-    to ground on each line. The mains-presence inputs are not drawn.'
+    so either lead may be the grounded one. Pin 1 is the contact nearest the right edge of the board. Reed (J862): two through-hole pads 20.0 mm apart, hand-fitted; pad 2 = TANK_LEVEL, pad 1 = GND. 2.2 k to +3V3 (1.5 mA wetting
+    current) and 100 nF to ground on each line; KNOB_HOT and KNOB_STEAM also carry a PESD5V0F1BL clamp (D861, D862) at the controller end. The mains-presence inputs are not drawn.'
 custom_symbols:
 - name: 74LVC1G14
   ref_prefix: U
@@ -9579,8 +10039,9 @@ custom_footprints:
   from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf; read 2026-11-13. Blade 6.35 +-0.08 wide, 0.76 to 0.84 thick, overall 14.02,
     shoulders 7.92 wide, legs 3.81 long, 1.14 to 1.27 wide, 5.08 +-0.08 apart; PC board hole pattern 2 x diameter 1.40 +-0.05 at 5.08 +-0.08.
   detail: 'Two plated pads, both number 1 (one terminal), round 3.0 mm, drill 1.4 mm, at x = -2.54 and +2.54 (pitch 5.08 mm). The legs are a barbed press fit in the 1.40 mm holes (the maker''s own pattern). Courtyard the pads
-    plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the
-    maker''s specification 114-2115 was not read); a trial fit of one tab in a scrap board is the check.'
+    plus 0.25 mm; the blade is drawn on the fabrication layer with its wide face along X. Same pads as Tab_TE_63849-1 with the pad options remove-unused-layers and keep-end-layers set on both pads, so no inner-layer ring is
+    written; used where a pad stands beside the board-edge notch. Not verified: the plated-hole tolerance the board house holds against the maker''s 1.40 +-0.05, and the part''s current rating (the maker''s specification 114-2115
+    was not read); a trial fit of one tab in a scrap board is the check.'
   sheet: Mains entry and load feed
 - name: Fuse_SETfuse_SCT520PT_Axial_P28.0mm
   from: SETfuse SCT520(P) datasheet, https://datasheet.lcsc.com/datasheet/pdf/c399a71412fc2cbf24b5ddba60b5c909.pdf, page 1 (dimensions) and page 5 (lead bending); read 2026-11-13. Body diameter 5.2 x length 20.0 +-0.5, lead
@@ -9589,16 +10050,18 @@ custom_footprints:
     2 x 4.2 mm for the straight run and bend the maker's sheet asks for at the 0.8 mm lead; the leads are formed to that pitch. Courtyard the body plus 0.25 mm.
   sheet: Mains entry and load feed
 - name: RV_Disc_14D471K_P7.5mm
-  from: 'Ruilon 14D series datasheet version A3, https://datasheet.lcsc.com/datasheet/pdf/305ba13b482fd415d345c9b9446eb189.pdf, page 4 (14D471K: D max 17.0, T max 6.2, lead pitch 7.5 +-1.0, lead diameter 0.8 +-0.1); read 2026-11-13.'
-  detail: 'Two plated holes, drill 1.1 mm, pads round 2.1 mm, staggered as the disc''s leads leave its two faces: pad 2 stands 7.5 mm from pad 1 along X and 3.0 mm across along Y (the assembler''s footprint for LCSC C8852
-    draws 7.5 by 3.0; the Bourns 14D drawing gives the offset a as 3.2 mm typical; Ruilon''s page 4 side view shows the offset without a figure); body 17.0 x 6.2 mm drawn on the fabrication and silkscreen layers, centred on
-    the midpoint of the pair; courtyard the body plus 0.25 mm.'
+  from: 'Ruilon 14D series datasheet version A3 (revised 2023-10-27), https://datasheet.lcsc.com/datasheet/pdf/305ba13b482fd415d345c9b9446eb189.pdf, page 4 Dimensions (14D471K: D max 17.0, T max 6.2, L min 15.0, D1 7.5 +-1.0,
+    d 0.8 +-0.1, K max 2.0); the front view shows two straight parallel leads, the side view shows them leaving the two faces of the disc; read 2026-12-01, see varistor-footprint-record.md.'
+  detail: 'Two plated slotted holes, each 1.1 mm wide by 2.1 mm long with the long axis along X (the pitch tolerance of +-1.0 mm taken as +-0.5 mm of lead travel in each slot), pads oval 3.1 mm along X by 2.1 mm across, centred
+    on pad 1 at (0, 0) and pad 2 at (7.5, 3.0): the lead pitch 7.5 mm along X and the 3.0 mm stagger across the disc''s thickness (the assembler''s footprint for LCSC C8852 draws 7.5 by 3.0; the maker''s drawing shows the
+    stagger without a figure, the Bourns 14D drawing gives 3.2 mm typical); body 17.0 x 6.2 mm drawn on the fabrication and silkscreen layers, centred on the midpoint of the pair; courtyard the body plus 0.25 mm. A part whose
+    stagger differs from 3.0 mm by more than the 0.15 mm radial play of the hole takes a lead bend 3 mm or more clear of the body, which the maker''s leads (15 mm minimum free length) allow.'
   sheet: Mains entry and load feed
 - name: JP101_WireLink_P10mm
-  from: 'Own design for the first-power link of the board method (bring-up step 3): a pair of through-hole pads taking a wire link in service or a lamp / resistor on first power. Hole 1.7 mm is KiCad''s stock SolderWire-1.5sqmm
-    pattern (1.5 mm2 wire); pad gap set to the division record''s basic creepage 5.0 mm or more.'
-  detail: Two plated holes, drill 1.7 mm, pads round 3.0 mm, pitch 10.0 mm along X (pad edge to pad edge 7.0 mm, at least the basic 5.0 mm across the open link at 253 V rms). Pin 1 = LINE_F side, pin 2 = LINE side. On the
-    mains net class.
+  from: 'Own design: a pair of through-hole pads taking a wire link. Used by the module feed link JP303 (logic supply sheet) only. Hole 1.7 mm is KiCad''s stock SolderWire-1.5sqmm pattern (1.5 mm2 wire); pad gap set to the
+    division record''s basic creepage 5.0 mm or more.'
+  detail: Two plated holes, drill 1.7 mm, pads round 3.0 mm, pitch 10.0 mm along X (pad edge to pad edge 7.0 mm, at least the basic 5.0 mm across the open link at 253 V rms). Pin 1 = LINE_BR side, pin 2 = LINE_MOD side. On
+    the mains net class.
   sheet: Mains entry and load feed
 - name: R_WSK2512_4T
   from: 'Vishay Dale WSK2512, document number 30108, revision 04-Apr-2022, ''Solder pad dimensions'' table for 0.0005 to 0.0049 ohm: a 3.30 mm, b 3.30 mm, c 0.76 mm, d 0.51 mm, e 1.70 mm, l 1.65 mm; body L 6.35 x W 3.18 mm
@@ -9636,9 +10099,9 @@ custom_footprints:
   sheet: Supply voltage and current measurement
 - name: LTV-814S_SMD-4
   from: Lite-On LTV-814/824/844 series BNS-OD-C131/A4, page 13 recommended foot print pattern, 4 pin, and page 5 outline of the LTV-814S
-  detail: 4 SMD pads 1.5 x 1.3 mm (1.5 along the row, 1.3 across), pitch 2.54 mm along the row, rows 9.0 mm apart centre to centre (pads 1 and 2 on one row, pads 4 and 3 on the other, pin 1 at top-right looking from above (the input row on top), numbered counter-clockwise as the package,
-    pin 4 opposite pin 1 as the package); body 6.5 x 4.6 mm, lead span 10.16 mm. The input row (1, 2) is the mains side and the output row (3, 4) the low-voltage side; the gap between the rows' pad edges is 7.7 mm. Stock Package_DIP:SMDIP-4_W9.53mm
-    has rows 9.53 mm apart and is not the maker's pattern.
+  detail: 4 SMD pads 1.5 x 1.3 mm (1.5 along the row, 1.3 across), pitch 2.54 mm along the row, rows 9.0 mm apart centre to centre (pads 1 and 2 on one row, pads 4 and 3 on the other, pin 1 at top-right looking from above
+    (the input row on top), numbered counter-clockwise as the package, pin 4 opposite pin 1); body 6.5 x 4.6 mm, lead span 10.16 mm. The input row (1, 2) is the mains side and the output row (3, 4) the low-voltage side; the
+    gap between the rows' pad edges is 7.7 mm. Stock Package_DIP:SMDIP-4_W9.53mm has rows 9.53 mm apart and is not the maker's pattern.
   sheet: Zero-crossing detector
 - name: JST_PH_B5B-PH-K_1x05_P2.00mm_Vertical_Drill0.85
   from: KiCad's stock Connector_JST footprint JST_PH_B5B-PH-K_1x05_P2.00mm_Vertical (JST PH B5B-PH-K, 1x05, 2.0 mm pitch), copied; the hole diameter changed from the stock 0.75 mm to 0.85 mm. The Kinghelm KH-PH-5P-Z sheet
@@ -9653,10 +10116,13 @@ custom_footprints:
     LED side (1, 2) is low voltage and the output side (4, 6) mains; pins 3 and 5 are not connected. Stock Package_DIP:SMDIP-6_W9.53mm has 2.0 x 1.78 pads at rows 9.53 mm apart (outer edges 11.53 mm, inner gap 7.53 mm) and
     is not the maker''s pattern.'
   sheet: Pump drives
-- name: FUSEHOLDER_5x20_XC_BLX-A
-  from: XC Electronics (ShenZhen), specification XCRD-C Ver.1.1, BLX-A, 2024-07-26, file read 2026-10-29 (LCSC C3131)
-  detail: '2 pads for the holder''s flat legs 1.5 x 0.35 mm (slot holes 1.8 x 0.6 mm, pad 2.4 x 1.2 mm); body 22 +/-0.5 x 9.5 +/-0.5 mm, 13.5 mm high; fuse 5.2 x 20 mm. The maker''s file dimensions the body length (22 mm)
-    and the leg width, not the leg centre pitch: draw the legs 22.0 mm apart (the body length) and let the layout task read the pitch from a sample (open item).'
+- name: FUSEHOLDER_5x20_SCHURTER_OGN_THR
+  from: Schurter OGN datasheet (Fuseholder Open Design, 5 x 20 mm, THT, SMT, THR, IEC 60335-1; LCSC C20110600, order number 3-132-873, THR variant with 22.5 mm pin distance, bulk), pages 2 and 3 dimensions and drilling diagram,
+    read 2026-12-01
+  detail: 2 plated holes, drill 1.3 +0.1 mm (the maker's drilling diagram), pitch 22.5 mm along X, pads round 2.5 mm (hole plus a 0.6 mm ring); pin 1 = one hole, pin 2 = the other (the fuse symbol's two pins); body 25.0 mm
+    long x 9.6 mm wide, 12.7 mm high, drawn on the fabrication layer and courtyard the body plus 0.25 mm; the 5.2 x 20 mm cartridge lies along X between the clips. The maker's THR variant is a through-hole part for reflow
+    (paste in hole) and also wave-solderable (245 degC 3 s); the kinked pins are barbed to stay in the holes. The earlier XC BLX-A footprint had 22.0 mm legs and a 22 x 9.5 mm body; the new part is 0.5 mm longer between legs
+    and 3 mm longer over all.
   sheet: Pump drives
 - name: RELAY_HF32FA-G_1H_TYPE1_THT
   from: Hongfa HF32FA-G datasheet 2026 Rev 1.00, page 90 'Outline dimensions, wiring diagram and PC board layout', 1 Form A & Type 1, bottom view (read 2026-10-29)
@@ -9670,11 +10136,6 @@ custom_footprints:
   sheet: Knob, tank-level and reed inputs
 net_index:
   LINE_IN:
-    scope: local
-    sheets:
-    - Mains entry and load feed
-    class: Mains
-  LINE_F:
     scope: local
     sheets:
     - Mains entry and load feed
@@ -9850,6 +10311,11 @@ net_index:
     sheets:
     - Interlock
     class: low-voltage
+  LINE_BR:
+    scope: local
+    sheets:
+    - Logic supply
+    class: Mains
   LINE_MOD:
     scope: local
     sheets:
@@ -9895,6 +10361,7 @@ net_index:
     - Logic supply
     - Controller
     - Thermistor inputs
+    - Flow, pressure and spare analogue inputs
     class: low-voltage
   VREF+:
     scope: power
@@ -10404,6 +10871,11 @@ net_index:
     sheets:
     - Thermistor inputs
     class: low-voltage
+  +5V_FLOW:
+    scope: local
+    sheets:
+    - Flow, pressure and spare analogue inputs
+    class: low-voltage
   FLOW_RAW:
     scope: local
     sheets:
@@ -10459,6 +10931,11 @@ net_index:
     sheets:
     - Flow, pressure and spare analogue inputs
     class: low-voltage
+  +5V_SPAREA:
+    scope: local
+    sheets:
+    - Flow, pressure and spare analogue inputs
+    class: low-voltage
   SPAREA_3V3_SRC:
     scope: local
     sheets:
@@ -10475,6 +10952,11 @@ net_index:
     - Flow, pressure and spare analogue inputs
     class: low-voltage
   SPAREA_DIV:
+    scope: local
+    sheets:
+    - Flow, pressure and spare analogue inputs
+    class: low-voltage
+  +5V_BREWA:
     scope: local
     sheets:
     - Flow, pressure and spare analogue inputs
@@ -10499,6 +10981,11 @@ net_index:
     sheets:
     - Flow, pressure and spare analogue inputs
     class: low-voltage
+  +5V_SPAN2:
+    scope: local
+    sheets:
+    - Flow, pressure and spare analogue inputs
+    class: low-voltage
   SPAN2_3V3_SRC:
     scope: local
     sheets:
@@ -10519,12 +11006,22 @@ net_index:
     sheets:
     - Flow, pressure and spare analogue inputs
     class: low-voltage
+  +5V_CURR1:
+    scope: local
+    sheets:
+    - Current sensing inputs
+    class: low-voltage
   CURR1_SIG:
     scope: local
     sheets:
     - Current sensing inputs
     class: low-voltage
   CURR1_DIV:
+    scope: local
+    sheets:
+    - Current sensing inputs
+    class: low-voltage
+  +5V_CURR2:
     scope: local
     sheets:
     - Current sensing inputs
@@ -10659,6 +11156,16 @@ net_index:
     sheets:
     - Load-cell amplifiers
     class: low-voltage
+  +5V_WT1:
+    scope: local
+    sheets:
+    - Load-cell amplifiers
+    class: low-voltage
+  +5V_WT2:
+    scope: local
+    sheets:
+    - Load-cell amplifiers
+    class: low-voltage
   PUMP_C_GATE_G:
     scope: local
     sheets:
@@ -10680,6 +11187,11 @@ net_index:
     - Pump drives
     class: Mains
   PUMP_C_GATE_R:
+    scope: local
+    sheets:
+    - Pump drives
+    class: Mains
+  PUMP_C_GATE_R2:
     scope: local
     sheets:
     - Pump drives
@@ -10715,6 +11227,11 @@ net_index:
     - Pump drives
     class: Mains
   PUMP_S_GATE_R:
+    scope: local
+    sheets:
+    - Pump drives
+    class: Mains
+  PUMP_S_GATE_R2:
     scope: local
     sheets:
     - Pump drives
@@ -10780,6 +11297,11 @@ net_index:
     - Heater LED drive and wall board header
     class: low-voltage
   HEAT_S_SINK:
+    scope: local
+    sheets:
+    - Heater LED drive and wall board header
+    class: low-voltage
+  +5V_WB_SRC:
     scope: local
     sheets:
     - Heater LED drive and wall board header
@@ -10874,6 +11396,11 @@ net_index:
     sheets:
     - Gauge drive
     class: low-voltage
+  +5V_GAUGE_SRC:
+    scope: local
+    sheets:
+    - Gauge drive
+    class: low-voltage
   +5V_GAUGE:
     scope: global
     sheets:
@@ -10890,6 +11417,11 @@ net_index:
     sheets:
     - Gauge drive
     - Operator panel and indicators
+    class: low-voltage
+  ANODE_GAUGE:
+    scope: local
+    sheets:
+    - Gauge drive
     class: low-voltage
   ANODE_LS_G:
     scope: local

@@ -53,3 +53,13 @@ print("  sum at 150 degC, linear, all contributors at once: %.3f degC" % (TOL_RE
 print("  the maker's front-page total accuracy, 0.5 degC (0.05 % of full scale), is stated for the maker's own conditions and is not applied to a PT1000 here")
 print()
 print("2-wire cable: each ohm in the loop reads as %.2f degC at 0 degC for a PT1000 (3.85 ohm per degC); 50 ohm per lead is a %.1f degC error uncorrected" % (1.0 / drt(0), 100.0 / drt(0)))
+print()
+R_OPEN = 10e6                        # R649, R650: 0603WAF1005T5E, 1 %, from RTDIN+ to BIAS (MAX31865 Rev 3, Detecting RTDIN+ Cable Faults: "add a 10 Mohm resistor from the RTDIN+ pin to the BIAS pin")
+print("broken-lead resistor R649 / R650 (10 Mohm from RTDIN+ to BIAS, in parallel with the reference resistor from the RTD's point of view):")
+eps = RREF / R_OPEN
+print(f"  the RTD current rises by V_REF/10 Mohm, so the reading is RRTD x (1 + RREF/10 Mohm) = RRTD x {1+eps:.6f} (+{100*eps:.4f} %); 1 % on the resistor moves that by +/-{100*eps*0.01:.6f} %")
+for t_ in (0, 100, 150):
+    print(f"  {t_:4d} degC: +{rt(t_)*eps:.3f} ohm = +{rt(t_)*eps/drt(t_):.3f} degC if the firmware does not divide it out (the factor is constant: divide by {1+eps:.6f})")
+i_leak = VBIAS_MAX / R_OPEN
+print(f"  current in R649 at the full bias, RTDIN+ at the reference's low end: {i_leak*1e9:.0f} nA; across a 50 ohm lead {i_leak*50*1e6:.2f} uV: negligible")
+print(f"  RTDIN+ broken or disconnected: the input floats up to BIAS through 10 Mohm and the converter reads full scale (open RTD high-threshold fault), instead of a layout- and noise-dependent code")

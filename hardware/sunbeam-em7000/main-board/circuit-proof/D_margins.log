@@ -4,17 +4,36 @@ PASS  all AO3400A stages gate drive at VDD=3.300: VOH_min 2.900 V vs VGS guarant
 PASS  all AO3400A stages gate drive at VDD=3.135: VOH_min 2.735 V vs VGS guaranteeing RDS(on) 2.50 V: margin 0.235 V (9.4 %); threshold max 1.45 V: margin 1.285 V
    pin load of a gate stage (Rg 100 + Rpd 100k): 32.0 uA (<< 8 mA)
 
-== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 MOC3052M
+== 1. pump LED drive stages  Q701/Q711, R703/R713 = 180 ohm, U701/U711 MOC3052SVM (onsemi MOC3052M/D Rev. 3, May 2019)
 PASS  pump LED IF_min at VF=1.5 V: IF_min 17.87 mA vs needed 15.0 mA: margin 2.87 mA (x1.191)
 PASS  pump LED IF_min at VF=1.7 V: IF_min 16.77 mA vs needed 15.0 mA: margin 1.77 mA (x1.118)  (sensitivity: VF above the sheet's 10 mA maximum)
 PASS  pump LED upper limits: IF_max bound (VF=0) 29.5 mA vs 60 mA; emitter power at VF=1.5 V 31.6 mW vs 40.2 mW allowed at 70 degC air
    R703/R713 dissipation at the VF=0 bound: 158 mW in a 1206 (250 mW)
    LED pulse width: sheet Fig. 4 normalises IFT to PW = 100 us; drive pulses of at least 100 us keep the 1.0 factor
 
-== 2. pump gate network R704+R705 / R714+R715 = 2 x 200 ohm 1206 in series (MOC3052M pin 6 to MT2, pin 4 to gate)
-PASS  R704+R705 opto-triac surge limit: R = VPAC / ITSM (sheet Fig. 7): VPK 357.8 V / 396.0 ohm (R-1%) = 0.904 A <= 1 A; minimum R = 357.8 ohm
-PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) = 17.8 V (3.3 deg after the zero crossing at 216 V); peak gate current 0.90 A <= IGM 4 A
-   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL: pump sizing 0.46 A / 0.19 A are rms; see open item on pulse timing
+== 2. pump gate string R704+R705+F702 / R714+R715+F712 = 2 x 270 ohm Vishay CRCW2512-HP pulse-proof thick film and a 50 mA time-lag 2410 fuse (LTC2410-0050TSK) in series (MOC3052SVM pin 4 to MT2, pin 6 to gate)
+PASS  gate network opto-triac surge limit: R = VPAC / ITSM (sheet, Figure 7 note): 357.8 V / 559.6 ohm (2 x 270 ohm -1 % and the fuse's 25 ohm) = 0.639 A <= 1 A (x1.56); minimum R = 357.8 ohm
+PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) through 586.4 ohm (resistors +1 %, fuse 41 ohm) = 24.2 V (4.5 deg after the zero crossing at 216 V), within the row's 34 V; peak gate current 0.64 A <= IGM 4 A
+   conduction angle given up at the zero crossing: 4.5 deg of 180 (the 800 ohm FMP200 network gave up 6.2 deg, the first 400 ohm network 3.3 deg)
+PASS  gate resistor pulse power (crest firing): peak power in one 270 ohm resistor 111.5 W (0.639 A, R +1 %) vs about 600 W at 10 us on the maker's continuous-pulse curve (x5.4; x2.2 at 100 us), the curve read to 30 % and a factor of 3 held
+PASS  gate resistor voltage: 174 V across one resistor at the crest vs 500 V maximum operating voltage (CRCW2512-HP, p.1)
+PASS  gate fuse carries the firing pulses: pulse 0.639 A for at most 10 us (bring-up row M14 holds the width): I2t 4.1e-06 A2s = 0.12 % of the fuse's 0.0033 A2s; at a crest firing every half cycle 20.2 mA rms against 50 mA x 0.94 at 70 degC (x0.75 held)
+   fault: triac main path open, opto-triac LED on: the pump's coil and the gate string carry the line (rms at 253 V)
+   coffee full wave                            reactive pump  Irms 0.337 A = x6.74 of the 50 mA fuse; power per 270 ohm resistor  31.0 W = x20.7 of 1.5 W  (opto-triac detector about 0.84 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   coffee full wave                            resistive pump Irms 0.233 A = x4.66 of the 50 mA fuse; power per 270 ohm resistor  14.8 W = x9.9 of 1.5 W  (opto-triac detector about 0.58 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   coffee half wave (series diode, inferred)   reactive pump  Irms 0.238 A = x4.77 of the 50 mA fuse; power per 270 ohm resistor  15.5 W = x10.3 of 1.5 W
+   coffee half wave (series diode, inferred)   resistive pump Irms 0.165 A = x3.29 of the 50 mA fuse; power per 270 ohm resistor   7.4 W = x4.9 of 1.5 W
+   steam  full wave                            reactive pump  Irms 0.190 A = x3.79 of the 50 mA fuse; power per 270 ohm resistor   9.8 W = x6.5 of 1.5 W  (opto-triac detector about 0.47 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   steam  full wave                            resistive pump Irms 0.141 A = x2.82 of the 50 mA fuse; power per 270 ohm resistor   5.4 W = x3.6 of 1.5 W  (opto-triac detector about 0.35 W at VTM 2.5 V against its 120 mW at 70 degC air: over)
+   steam  half wave (series diode, inferred)   reactive pump  Irms 0.134 A = x2.68 of the 50 mA fuse; power per 270 ohm resistor   4.9 W = x3.3 of 1.5 W
+   steam  half wave (series diode, inferred)   resistive pump Irms 0.100 A = x1.99 of the 50 mA fuse; power per 270 ohm resistor   2.7 W = x1.8 of 1.5 W
+PASS  gate fuse opens every gate-loop fault within 120 s: smallest fault current 0.100 A rms = x1.99 of 50 mA, x2.12 of its 47 mA at 70 degC (maker's curve 94 %): the LTC2410TSK sheet's 200 % point opens within 120 s, 400 % within 1 s
+   no flame: the CRCW-HP sheet's needle flame test (IEC 60695-11-5, 10 s) gives no burning after 30 s; the resistors carry at most the powers above, for at most 120 s (the fuse) at the low end and until the fuse or the film opens (milliseconds to a second at 4x the fuse) at the high end
+   the opto-triac detector in this fault is over its dissipation rating in every full-wave case, so it may fail (open or short) first; either way the fuse ends the gate-loop current within 120 s
+   the TVS D701/D711 (SMCJ400CA) against the opto-triac's VDRM 600 V (MOC3052M/D Rev. 3): turn-off kick 527 V = x1.14; interpolated surge node 556 V (0.45 A, hot) = x1.08; clamp 648 V at 2.3 A = x0.93; entry varistor RV101 alone 775 V at 50 A = x0.77, 800 to 890 V (1 to 2 kV surges, extrapolated) = x0.75 to x0.67
+   against the triac's VDRM 800 V (T835-800B): 527 V = x1.52; 556 V = x1.44; 648 V = x1.23
+   a surge over 600 V on the node turns the opto-triac on: its current is limited by the network to (800 to 890 V) / 554 ohm = 1.44 to 1.61 A for microseconds, and it fires the power triac, which clamps the node through the pump's inductance (inference, not a sheet figure)
+   T835-800B latching current max 50 mA (quadrants I and III; 60 mA in quadrant II, not used); IH max 35 mA (DS2114 Table 2 p.2): the pump current at the firing instant must reach IL; MOC3052M holding current 540 uA typical, so the opto-triac drops out once the triac conducts
 
 == 3. pump triac T701/T711 T835-800B (ST DS2114 Rev 15, Aug 2018)
    coffee full sine                I_rms 0.46 A  I_av 0.414 A  P <= 0.64 W  Tj = 114.9 degC (typical Rth(j-a); limit 125)
@@ -23,18 +42,25 @@ PASS  gate drive reaches IGT: line voltage needed to push IGT max (35 mA) = 17.8
    steam  half wave (series diode) I_rms 0.19 A  I_av 0.121 A  P <= 0.19 W  Tj = 83.1 degC (typical Rth(j-a); limit 125)
    IT(RMS) 8 A at Tc <= 110 degC: 17.4x and 42.1x the sizing currents
 
-== 4. valve coil drivers Q731/Q741 AO3400A, K731/K741 HF32FA-G/005-HSL1 (Hongfa 2026 Rev.1.00)
-PASS  valve coil current bound: coil current at 5.25 V, 97.2 ohm, 23 degC = 54.0 mA (record: 51.4 mA at 5.0 V)
-PASS  valve coil pull-up margin, 23 degC: 4.747 V available vs 3.75 V: margin 0.997 V
-PASS  valve coil pull-up margin, 70 degC air (+20 %): 4.747 V available vs 4.50 V (3.75 x 1.20): margin 0.247 V (5.5 %); reaches zero at x1.266
+== 4. valve coil drivers Q731/Q741 AO3400A, K731/K741 HF32FA-G/005-HSL1 5 V sensitive coil on +5V, no series resistor (Hongfa 2026 Rev.1.00)
+PASS  valve coil current bound: coil current at 5.25 V, 97.2 ohm, 23 degC = 54.0 mA; coil 284 mW
+PASS  valve coil pick-up at 4.75 V: 70 degC air, coil at air temperature: x1.061 (36.9 mA); after a hold with the coil self-heated (full duty at the rail, 114 degC): x0.925; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.970   (1 = the coil unit with the lowest resistance just picks up)
+PASS  valve coil pick-up at 4.875 V (module -2.5 %): 70 degC air, coil at air temperature: x1.090 (42.0 mA); after a hold with the coil self-heated (full duty at the rail, 117 degC): x0.944; after the half-duty hold of the owner's 2026-11-15 remedy (coil 98 degC): x0.995   (1 = the coil unit with the lowest resistance just picks up)
 PASS  valve coil max voltage: 5.25 V vs sheet maximum coil voltage 8.5 V
-PASS  flyback clamp: drain peak <= 5.25 + ~1.05 = 6.30 V vs VDS 30 V; diode current 54.0 mA vs IFM 300 mA; reverse 5.25 V vs VRRM 100 V
-   warm restart (coil rise ~61 K read off the sheet's plot, 70 degC air): resistance x1.42, pick-up ~5.34 V vs 4.75 V rail: the relay does not re-pull until it has cooled (valve stays de-energised)
-   shared valve fuse: coils 0.129 A rms steady, 0.203 A rms inrush at 253 V (constraints record, Supply budget)
+PASS  valve relay holds and releases: hold voltage at 4.75 V: 4.72 V vs drop-out 0.25 V min; with the switch off the coil sees 0 V
+PASS  flyback clamp: drain peak <= 5.25 + ~1.0 = 6.25 V vs VDS 30 V; diode current 54.0 mA vs IFM 300 mA; reverse 5.25 V vs VRRM 100 V
+   shared valve fuse F731 (mains valve coils, 0.129 A rms steady, 0.203 A rms inrush at 253 V): unchanged
+   options for more margin, not fitted (finding M37; the 70 degC air figure at 4.875 V is the one to raise):
+     3 V coil HF32FA-G/003-HSL1 + 22 ohm from +5V: x1.173 at air temperature, x1.039 after a full-duty hold; NOT in the assembler's catalogue (no /003 coil listed on 2026-12-01)
+     12 V coil HF32FA-G/012-HSL1 (C183617, 620 ohm, pick-up 9.0 V, maximum 20.4 V) on a 13.0 V boost rail (-3 %) from +5V: x1.179 at air temperature, x1.001 after a full-duty hold; needs a boost converter block (MT3608 C84817 class, inductor, diode, two capacitors, divider): a new circuit and copper
+     5 V coil (fitted part) with a 47 ohm series resistor bypassed by a capacitor at pick-up: x1.090 at air temperature (unchanged), x1.003 after a hold through the resistor (coil 96 degC): the hardware form of the half-duty hold, raises only the after-hold figure; adds a resistor and a capacitor of about 470 uF per valve
+     5 V coil (fitted part) with a 100 ohm series resistor bypassed by a capacitor at pick-up: x1.090 at air temperature (unchanged), x1.037 after a hold through the resistor (coil 85 degC): the hardware form of the half-duty hold, raises only the after-hold figure; adds a resistor and a capacitor of about 470 uF per valve
 
 == 5. heater LED stages Q761/Q771 AO3400A, R763/R773 = 180 ohm in the LED return, MOC3083M on the wall board
 PASS  heater LED IF_min (cable resistance 0): IF_min 17.87 mA vs needed 9.0 mA (5 mA x1.5 x1.2): margin 8.87 mA (x1.99)
 PASS  heater LED cable allowance: loop resistance the cable may add (+5V_WB conductor and LED-return conductor together) = 179 ohm at the lowest rail
+PASS  heater LED IF_min through F761 (23 degC R1max), both LEDs on: IF_min 17.37 mA each (fuse drops 90 mV) vs needed 9.0 mA: margin 8.37 mA (x1.93)
+PASS  heater LED IF_min through F761 (70 degC, twice R1max assumed), both LEDs on: IF_min 16.90 mA each (fuse drops 176 mV) vs needed 9.0 mA: margin 7.90 mA (x1.88)
 PASS  heater LED upper limits: IF bound 29.5 mA vs 60 mA; emitter power at VF=1.5 V 31.6 mW vs 56.5 mW allowed at 70 degC
    LED pulse: the opto-triac is zero-cross; LED held for the half-cycle (>= 8.3 ms), far above the sheet's 100 us normalisation
 
@@ -42,11 +68,18 @@ PASS  heater LED upper limits: IF bound 29.5 mA vs 60 mA; emitter power at VF=1.
 PASS  buzzer current bound: buzzer shorted: 53.0 mA through 100 ohm; AO3400A ID 5.7 A; buzzer type pending, so the bound is the resistor's
    R828 (1206, 250 mW) dissipation with a shorted buzzer 0.284 W; within 250 mW for any buzzer of 4.5 ohm or more
 
-== 7. low-water sink Q824 AO3400A, no series resistor (the gauge assembly carries 300 ohm per element)
-PASS  low-water sink bound: bound with VF = 0: 35.0 mA through the measured 150 ohm; AO3400A 5.7 A (forward voltage pending in the record)
+== 7. low-water indicator: sink Q824 AO3400A, current limit R807 = 180 ohm 1206 in the anode line (ANODE_RAIL to J791 pin 7)
+   assembly resistance 0 (R807 alone)   total 12.9 .. 20.4 mA (6.4 .. 10.2 mA per element with two in parallel)
+PASS  low-water indicator current, per element at most 20 mA (typical LED continuous rating, not stated in the record): 10.2 mA per element at 5.25 V and VF 1.6 V
+PASS  low-water indicator current, visible: 12.9 mA total at 4.75 V and VF 2.4 V (the former single 150 ohm gave (5 - 2) / 150 = 20 mA total)
+   assembly adds its own 150 ohm        total 7.0 .. 11.2 mA (3.5 .. 5.6 mA per element with two in parallel)
+PASS  low-water indicator current with the assembly's own 150 ohm, visible: 7.0 mA total (3.5 mA per element) at the lowest rail and highest VF
+PASS  R807 power with pin 7 shorted to ground: 158 mW at 5.25 V into a short at the connector against 250 mW (1206): 63 %
+PASS  R807 power in service against the 0.6 share of 250 mW: 76 mW against 150 mW
+PASS  low-water line shorted to ground, current bound: pin 6 or 7 shorted to ground with the assembly's resistance absent and VF taken as 0: 29.5 mA through R807; AO3401A and AO3400A 4 A and 5.7 A
 
 == 8. anode rail gate: Q821 AO3400A level stage, Q822 AO3401A (AOS Rev 3.1, Dec 2023) switch, R823/R824 22 k pull-ups to +5V, R825 22 k bleed
-PASS  anode switch on: gate pulled to ~0 V: VGS = -4.75 V (RDS(on) <= 60 mOhm at -4.5 V); anode current bound 135 mA drops 18 mV
+PASS  anode switch on: gate pulled to ~0 V: VGS = -4.75 V (RDS(on) <= 60 mOhm at -4.5 V); anode current bound 129 mA drops 18 mV
 PASS  anode switch off: gate pulled to +5V: VGS = 0 V vs |VGS(th)| min 0.5 V: margin 0.5 V; one pull-up open still pulls 22 k: same VGS
    level stage on-state current 0.48 mA through the pull-ups; Ciss 645 pF (typ.) x 11 k = 7.1 us time constant (typical figure; no timing claim)
 
@@ -69,7 +102,8 @@ PASS  hold-off pull-down at buffer input: 10 k x (Ilkg 350 nA + HCT input 1 uA) 
 
 == 10. panel key lines KEY1..KEY5 (PE2..PE6): 10 k pull-up to +3V3, panel 1 k + switch to ground, indicators 300 ohm to the anode rail
 PASS  key pressed level: pressed (1 k panel resistor + switch): 0.330 V vs VIL max 0.3 VDD = 0.940 V
-PASS  key released level: released: 3.131 V vs VIH min 0.7 VDD = 2.520 V
+PASS  key released level: released: 3.130 V (pin leakage 350 nA and the clamp's 100 nA at its 25 degC maximum, 1 uA assumed at 70 degC would cost 10 mV more) vs VIH min 0.7 VDD = 2.520 V
+PASS  key line clamp standoff: the line reaches 5.25 V through the indicator with the rail on: under the clamp's 5.5 V standoff, so it takes no indicator current; a clamp to +3V3 would pass (5.25 - VF - 3.3 - 0.3 V)/300 ohm, about 0.3 mA, through every unlit indicator while the anode rail is on
 PASS  key pin worst voltage: anode rail on, line not sunk, indicator VF taken as 0: pin <= 5.25 V vs the operating limit Min(VDD) + 3.6 V and below 5.5 V (DS12110 Table 14; VDD >= 1.65 V for 5.25 V); internal pulls off above VDD + 0.3 V
    sink one element  VF=0.0 V: I = 13.2 mA (pin limit 20 mA at VOL 1.3 V; 8 mA at VOL 0.4 V)
    sink one element  VF=1.0 V: I = 9.8 mA (pin limit 20 mA at VOL 1.3 V; 8 mA at VOL 0.4 V)
@@ -79,29 +113,96 @@ PASS  key pin worst voltage: anode rail on, line not sunk, indicator VF taken as
    sink two elements VF=1.5 V: I = 16.3 mA (pin limit 20 mA at VOL 1.3 V; 8 mA at VOL 0.4 V)
    forward voltage of the indicator elements is PENDING in the record: with two elements the pin stays under 20 mA only for VF >= 0.95 V
 
-== 11. knob inputs KNOB_HOT/KNOB_STEAM and tank reed TANK_LEVEL: 10 k to +3V3, 100 nF to ground
-PASS  knob / reed closed level: contact + wiring must stay under 3.50 kohm for VIL (0.940 V at 3.135 V ... 3.6 V pull-up)
-   filter: 100 nF x 0.9 (tolerance) = 90 nF minimum at 0 V bias; tau at 10 k = 0.90 ms (bias curve of C14663 applied at Phase B)
-   high level: 3.131 V vs VIH min 2.520 V; time to VIH from a closed contact: 1.32 ms at tau = 1.1 ms
+== 11. knob inputs KNOB_HOT/KNOB_STEAM and tank reed TANK_LEVEL: 2.2 k to +3V3 (R861 R862 R863), 100 nF to ground; KNOB lines carry a PESD5V0F1BL clamp
+PASS  knob / reed closed level: contact + wiring must stay under 0.77 kohm for VIL (0.940 V at 3.135 V ... 3.6 V pull-up, the record's conservative pairing) and under 0.93 kohm with the pull-up and VIL on the same rail; the former 10 k pull-up allowed 3.50 kohm; the demanded 0.5 kohm is far above a 3 A microswitch or a reed contact plus short wiring (their measured values stay the record's open item)
+PASS  wetting current: 3.3 V / 2.2 k = 1.50 mA through a closed contact (0.33 mA with 10 k); worst 1.65 mA at 3.6 V, -1 %
+PASS  pull-up dissipation: 6.0 mW at 3.6 V into a closed contact, -1 % resistor, against 60 mW (0.6 of 100 mW, class resistor): 10 %
+   filter: 100 nF x 0.9 (tolerance) = 90 nF minimum at 0 V bias; tau at 2.2 k = 0.20 ms (10 k gave 0.9 ms; bias curve of C14663 applied at Phase B)
+   high level: 3.134 V vs VIH min 2.520 V (pin leakage 350 nA and the clamp's 100 nA at 25 degC: 1.0 mV); a released contact reaches VIH after 0.26 ms at tau = 0.22 ms
 
 == 12. branch fuses (SETfuse SCT520 family, document V1.0 2024-2026; derating curve read at 70 degC)
 PASS  fuse coffee pump F701: In 0.80 A x 0.92 = 0.736 A at 70 degC vs 0.460 A (62 % of capacity); 2.1 In = 1.68 A opens within 30 min; melting I2t at 10 In = 0.96 A2s; 4 In = 3.2 A for 0.095..5 s
 PASS  fuse steam pump F711: In 0.50 A x 0.92 = 0.460 A at 70 degC vs 0.190 A (41 % of capacity); 2.1 In = 1.05 A opens within 30 min; melting I2t at 10 In = 0.14 A2s; 4 In = 2.0 A for 0.095..5 s
 PASS  fuse valve pair F731: In 0.40 A x 0.92 = 0.368 A at 70 degC vs 0.203 A (55 % of capacity); 2.1 In = 0.84 A opens within 30 min; melting I2t at 10 In = 0.06 A2s; 4 In = 1.6 A for 0.095..5 s
-   clip C3131/C3130 listed 250 V, 6.3 A: fuses at 0.4-0.8 A are 6-16 % of it; 250 V vs the 253 V span top: 1.2 % over (owner accepted this only for relay contacts)
+   holder Schurter OGN 500 VAC (VDE) / 500 VAC/VDC (UL/CSA), 16 A: fuses at 0.4-0.8 A are 2.5-5 % of it; 500 V vs the 253 V span top: x1.98; the 250 VAC cartridges are the owner-accepted c2
 
 == 12b. C792 47 uF 16 V aluminium electrolytic (KNSCHA RST47UF16V034): the gauge driver asks 22 uF against latch-up (connector-pinouts.md, from the VID6608 datasheet rev 1)
 PASS  C792 latch-up capacitor: 47 uF -20 % = 37.6 uF >= 22 uF (an electrolytic has no DC-bias loss; temperature loss at the cold end is not read)
 
 == 13. rail loads from datasheet maxima
-   K731+K741 coils (5.25 V, 97.2 ohm)                               108.0 mA
+   K731+K741 coils with R733/R743 (5.25 V, coil 34.2 ohm)           108.0 mA
    pump LED stages (2 x IF bound)                                    58.9 mA
    heater LED stages (2 x IF bound)                                  58.9 mA
    U761 buffer                                                       14.6 mA
    gauge assembly (VID66-08 outputs, 4 x 35 mA absolute maximum)    140.0 mA
    buzzer (100 ohm bound)                                            53.0 mA
-   anode rail (5 key pins at 20 mA + low-water bound)               135.0 mA
-   total +5V (everything on at once, bounds) = 568 mA
-   +3V3: 8 pull-ups x 3.6 V / 10 k = 2.9 mA
+   anode rail (5 key pins at 20 mA + low-water bound)               129.5 mA
+   total +5V (everything on at once, bounds) = 563 mA
+   +3V3: 5 key pull-ups x 3.6 V / 10 k + 3 knob and reed pull-ups x 3.6 V / 2.2 k = 6.7 mA
+
+== 14. every +5 V feed that leaves the board on a harness: resettable fuse (Bourns MF-NSMF series, Rev. AF 09/26)
+PASS  F525 MF-NSMF012-2 hold current: load 15.0 mA (record: flow meter 15 mA) against 80 mA hold at 70 degC air: x5.33 (rule: hold at least 1.5 x the load); trip 290 mA
+PASS  F525 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
+   F525 short with the module limiting at 4.2 A: rail 4.70 V
+   F525 short with the module limiting at 6.4 A: rail 5.25 V
+PASS  F525 short current inside Imax: 3.6 A against 10 A
+   F525 normal drop at R1max 8.5 ohm: 128 mV (2.5 % of 5 V)
+PASS  F526 MF-NSMF020-2 hold current: load 20.0 mA (record: pressure transducers 20 mA in all, the whole figure taken on one header) against 120 mA hold at 70 degC air: x6.00 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F526 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F526 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F526 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F526 short current inside Imax: 7.5 A against 10 A
+   F526 normal drop at R1max 2.6 ohm: 52 mV (1.0 % of 5 V)
+PASS  F527 MF-NSMF020-2 hold current: load 20.0 mA (as J523) against 120 mA hold at 70 degC air: x6.00 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F527 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F527 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F527 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F527 short current inside Imax: 7.5 A against 10 A
+   F527 normal drop at R1max 2.6 ohm: 52 mV (1.0 % of 5 V)
+PASS  F528 MF-NSMF020-2 hold current: load 20.0 mA (as J523) against 120 mA hold at 70 degC air: x6.00 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F528 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F528 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F528 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F528 short current inside Imax: 7.5 A against 10 A
+   F528 normal drop at R1max 2.6 ohm: 52 mV (1.0 % of 5 V)
+PASS  F570 MF-NSMF020-2 hold current: load 30.0 mA (record: current sensors 30 mA in all, the whole figure taken on one header) against 120 mA hold at 70 degC air: x4.00 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F570 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F570 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F570 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F570 short current inside Imax: 7.5 A against 10 A
+   F570 normal drop at R1max 2.6 ohm: 78 mV (1.6 % of 5 V)
+PASS  F571 MF-NSMF020-2 hold current: load 30.0 mA (as J570) against 120 mA hold at 70 degC air: x4.00 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F571 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F571 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F571 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F571 short current inside Imax: 7.5 A against 10 A
+   F571 normal drop at R1max 2.6 ohm: 78 mV (1.6 % of 5 V)
+PASS  F630 MF-NSMF012-2 hold current: load 45.3 mA (a 120 ohm bridge at 5.25 V (43.8 mA, the lowest bridge resistance in common use; the record's 350 ohm gives 15.0 mA) plus 1.5 mA of amplifier) against 80 mA hold at 70 degC air: x1.77 (rule: hold at least 1.5 x the load); trip 290 mA
+PASS  F630 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
+   F630 short with the module limiting at 4.2 A: rail 4.70 V
+   F630 short with the module limiting at 6.4 A: rail 5.25 V
+PASS  F630 short current inside Imax: 3.6 A against 10 A
+   F630 normal drop at R1max 8.5 ohm: 385 mV (7.7 % of 5 V)
+PASS  F635 MF-NSMF012-2 hold current: load 45.3 mA (as J630) against 80 mA hold at 70 degC air: x1.77 (rule: hold at least 1.5 x the load); trip 290 mA
+PASS  F635 MF-NSMF012-2 voltage rating: Vmax 30 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 3.6 A (5.25 V / (1.35 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.2 s at 1.0 A, shorter above)
+   F635 short with the module limiting at 4.2 A: rail 4.70 V
+   F635 short with the module limiting at 6.4 A: rail 5.25 V
+PASS  F635 short current inside Imax: 3.6 A against 10 A
+   F635 normal drop at R1max 8.5 ohm: 385 mV (7.7 % of 5 V)
+PASS  F761 MF-NSMF020-2 hold current: load 58.9 mA (both opto-triac LEDs at the VF = 0 bound (record, section 5), 59 mA; 42 mA at VF 1.5 V) against 120 mA hold at 70 degC air: x2.04 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F761 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F761 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F761 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F761 short current inside Imax: 7.5 A against 10 A
+   F761 normal drop at R1max 2.6 ohm: 153 mV (3.1 % of 5 V)
+PASS  F791 MF-NSMF020-2 hold current: load 72.0 mA (record: gauge drivers 72 mA (two movements, four coils at 18 mA)) against 120 mA hold at 70 degC air: x1.67 (rule: hold at least 1.5 x the load); trip 460 mA
+PASS  F791 MF-NSMF020-2 voltage rating: Vmax 24 V against the rail's 5.25 V (trip 6.75 V); a hard short draws up to 7.5 A (5.25 V / (0.60 + 0.1 ohm)) against Imax 10 A, until it trips (at most 0.6 s at 1.0 A, shorter above)
+   F791 short with the module limiting at 4.2 A: rail 2.57 V (below 3.75 V: the 3.3 V regulator drops out and the supervisor resets the controller, which fails safe, until the fuse trips)
+   F791 short with the module limiting at 6.4 A: rail 3.92 V
+PASS  F791 short current inside Imax: 7.5 A against 10 A
+   F791 normal drop at R1max 2.6 ohm: 187 mV (3.7 % of 5 V)
+   analogue pressure feed with MF-NSMF020-2 (chosen): 20 mA x 2.6 ohm = 52 mV = 1.04 % of reading; full-scale reading 4.5 V: 47 mV = 1.17 % of span = 0.082 bar on a 7 bar sensor (error-budget 3.4: 0.146 bar already)
+   analogue pressure feed with MF-NSMF012-2 (the smaller part, rejected): 20 mA x 8.5 ohm = 170 mV = 3.40 % of reading; full-scale reading 4.5 V: 153 mV = 3.83 % of span = 0.268 bar on a 7 bar sensor (error-budget 3.4: 0.146 bar already)
+PASS  analogue pressure feed stays inside +/-0.25 bar: 0.146 bar (error-budget 3.4, uncalibrated) + 0.082 bar of fuse drop at the 20 mA bound = 0.228 bar; the MF-NSMF012-2 would give 0.414 bar
 
 SUMMARY: 0 failing checks []

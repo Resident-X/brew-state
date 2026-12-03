@@ -3584,7 +3584,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "330n"
 			(at 153.035 116.84 0)
 			(effects
 				(font
@@ -3620,7 +3620,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C97946"
+		(property "LCSC" "C274377"
 			(at 152.4 114.3 0)
 			(hide yes)
 			(effects
@@ -3629,7 +3629,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM31C5C1H104JA01L"
+		(property "MPN" "CC1206KRX7R9BB334"
 			(at 152.4 114.3 0)
 			(hide yes)
 			(effects
@@ -3638,7 +3638,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "YAGEO"
 			(at 152.4 114.3 0)
 			(hide yes)
 			(effects
@@ -3647,7 +3647,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V +-5 % 1206"
+		(property "Rating" "X7R 50 V +-10 % 1206"
 			(at 152.4 114.3 0)
 			(hide yes)
 			(effects
@@ -3970,7 +3970,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7n"
+		(property "Value" "100n"
 			(at 229.235 129.54 0)
 			(effects
 				(font
@@ -3979,7 +3979,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 228.6 127 0)
 			(hide yes)
 			(effects
@@ -4006,7 +4006,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C85980"
+		(property "LCSC" "C97946"
 			(at 228.6 127 0)
 			(hide yes)
 			(effects
@@ -4015,7 +4015,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM1885C1H472JA01D"
+		(property "MPN" "GRM31C5C1H104JA01L"
 			(at 228.6 127 0)
 			(hide yes)
 			(effects
@@ -4033,7 +4033,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V +-5 % 0603"
+		(property "Rating" "C0G 50 V +-5 % 1206"
 			(at 228.6 127 0)
 			(hide yes)
 			(effects
@@ -4067,7 +4067,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6Meg"
+		(property "Value" "270k"
 			(at 241.3 127 90)
 			(effects
 				(font
@@ -4102,7 +4102,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23190"
+		(property "LCSC" "C22965"
 			(at 241.3 127 0)
 			(hide yes)
 			(effects
@@ -4111,7 +4111,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF5604T5E"
+		(property "MPN" "0603WAF2703T5E"
 			(at 241.3 127 0)
 			(hide yes)
 			(effects
@@ -4251,7 +4251,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "330n"
 			(at 153.035 193.04 0)
 			(effects
 				(font
@@ -4287,7 +4287,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C97946"
+		(property "LCSC" "C274377"
 			(at 152.4 190.5 0)
 			(hide yes)
 			(effects
@@ -4296,7 +4296,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM31C5C1H104JA01L"
+		(property "MPN" "CC1206KRX7R9BB334"
 			(at 152.4 190.5 0)
 			(hide yes)
 			(effects
@@ -4305,7 +4305,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "YAGEO"
 			(at 152.4 190.5 0)
 			(hide yes)
 			(effects
@@ -4314,7 +4314,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V +-5 % 1206"
+		(property "Rating" "X7R 50 V +-10 % 1206"
 			(at 152.4 190.5 0)
 			(hide yes)
 			(effects
@@ -4637,7 +4637,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7n"
+		(property "Value" "100n"
 			(at 229.235 205.74 0)
 			(effects
 				(font
@@ -4646,7 +4646,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 228.6 203.2 0)
 			(hide yes)
 			(effects
@@ -4673,7 +4673,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C85980"
+		(property "LCSC" "C97946"
 			(at 228.6 203.2 0)
 			(hide yes)
 			(effects
@@ -4682,7 +4682,7 @@
 				)
 			)
 		)
-		(property "MPN" "GRM1885C1H472JA01D"
+		(property "MPN" "GRM31C5C1H104JA01L"
 			(at 228.6 203.2 0)
 			(hide yes)
 			(effects
@@ -4700,7 +4700,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V +-5 % 0603"
+		(property "Rating" "C0G 50 V +-5 % 1206"
 			(at 228.6 203.2 0)
 			(hide yes)
 			(effects
@@ -4734,7 +4734,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6Meg"
+		(property "Value" "270k"
 			(at 241.3 203.2 90)
 			(effects
 				(font
@@ -4769,7 +4769,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23190"
+		(property "LCSC" "C22965"
 			(at 241.3 203.2 0)
 			(hide yes)
 			(effects
@@ -4778,7 +4778,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF5604T5E"
+		(property "MPN" "0603WAF2703T5E"
 			(at 241.3 203.2 0)
 			(hide yes)
 			(effects

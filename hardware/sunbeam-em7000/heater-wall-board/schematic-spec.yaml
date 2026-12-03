@@ -54,16 +54,16 @@ totals:
     none: 3
 header_to_main_board:
   ref: J931
-  part: WB_LV3, 1x3 2.54 mm pin header (XFCN PZ254V-11-03P, C2937625), cable on positions 1 to 3 of the main board J761
+  part: WB_LV3, 3-way 2.50 mm keyed shrouded header (JST B3B-XH-A(LF)(SN), C144394), cable on positions 1 to 3 of the main board J761
   pins:
   - pin: 1
-    net: +5V_WB
-    direction: power-entering
-    use: LED supply to both opto-triac LED anodes, from +5V through the main board isolating link JP761
-  - pin: 2
     net: HEAT_C_LED_K
     direction: return sunk by the main board Q761
     use: coffee opto-triac LED cathode
+  - pin: 2
+    net: +5V_WB
+    direction: power-entering
+    use: LED supply to both opto-triac LED anodes, from +5V through the main board isolating link JP761
   - pin: 3
     net: HEAT_S_LED_K
     direction: return sunk by the main board Q771
@@ -156,7 +156,7 @@ sheets:
     value: 07D471K
     rating: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40
       to +105 degC (p.1-2); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
-    footprint: Varistor:RV_Disc_D9mm_W5.2mm_P5mm
+    footprint: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     mpn: 07D471K
     maker: Zhuhai Hongjiacheng (R+O)
     lcsc: C49072860
@@ -239,8 +239,13 @@ sheets:
       land is 1.78 x 1.52 mm with 0.76 mm gap; the wider pad is carried as an open item), fitted by the assembler, in the position file (owner decision of 2026-11-23). Used by U911 and U921.
   - name: heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads
     from: ST DS2114 Rev 11 (BTA16-800BWRG, TO-220AB insulated), as drawn in heater-wall-board.pretty/TO-220-3_Vertical_Insulated_OvalPads.kicad_mod; the stock Package_TO_SOT_THT:TO-220-3_Vertical it replaces is not used
-    detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.5 x 2.5 mm with a 1.1 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
+    detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.56 x 2.5 mm with a 1.2 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
       is not a pin. Used by T911 and T921.
+  - name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
+    from: 'the stock Varistor:RV_Disc_D9mm_W5.2mm_P5mm, copied to heater-wall-board.pretty with its two holes drilled 0.9 mm for the 07D471K (Zhuhai Hongjiacheng 07D series Rev 1.2, p.6: lead d 0.6 mm, taken as 0.6 +/- 0.1
+      mm); the stock 0.6 mm drill it replaces is not used (independent-review.md M14)'
+    detail: Two plated round pads numbered 1, 2, 1.6 mm, 0.9 mm drill, 5.0 mm by 2.5 mm apart (5.59 mm pitch, diagonal); the least finished hole at the maker's -0.08 mm tolerance is 0.82 mm against the 0.7 mm largest lead,
+      and the ring is (1.6 - 0.9) / 2 = 0.35 mm; pad size, pitch, silkscreen and courtyard are the stock footprint's. Used by RV911.
   power_flags: []
   drawing_notes: 'Left to right: the opto-triac U911, the triac T911, the varistor RV911 across OUT_C and RET, and the element lead landing J911 (OUT_C, mains) at the right. Low voltage at the left edge, mains from the opto-triac''s
     output pins to the right; the opto-triac (surface-mount MOC3083SVM, fitted by the assembler) is the barrier part and straddles the line: its LED pins 1-2 (+5V_WB, HEAT_C_LED_K) are drawn on its left as low voltage, its
@@ -333,7 +338,7 @@ sheets:
     value: 07D471K
     rating: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40
       to +105 degC (p.1-2); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
-    footprint: Varistor:RV_Disc_D9mm_W5.2mm_P5mm
+    footprint: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     mpn: 07D471K
     maker: Zhuhai Hongjiacheng (R+O)
     lcsc: C49072860
@@ -409,7 +414,12 @@ sheets:
       name: '1'
     used_by:
     - J921
-  custom_footprints: []
+  custom_footprints:
+  - name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
+    from: 'the stock Varistor:RV_Disc_D9mm_W5.2mm_P5mm, copied to heater-wall-board.pretty with its two holes drilled 0.9 mm for the 07D471K (Zhuhai Hongjiacheng 07D series Rev 1.2, p.6: lead d 0.6 mm, taken as 0.6 +/- 0.1
+      mm); the stock 0.6 mm drill it replaces is not used (independent-review.md M14)'
+    detail: Two plated round pads numbered 1, 2, 1.6 mm, 0.9 mm drill, 5.0 mm by 2.5 mm apart (5.59 mm pitch, diagonal); the least finished hole at the maker's -0.08 mm tolerance is 0.82 mm against the 0.7 mm largest lead,
+      and the ring is (1.6 - 0.9) / 2 = 0.35 mm; pad size, pitch, silkscreen and courtyard are the stock footprint's. Used by RV921.
   power_flags: []
   drawing_notes: 'Left to right: the opto-triac U921, the triac T921, the varistor RV921 across OUT_S and RET, and the element lead landing J921 (OUT_S, mains) at the right. Low voltage at the left edge, mains from the opto-triac''s
     output pins to the right; the opto-triac (surface-mount MOC3083SVM, fitted by the assembler) is the barrier part and straddles the line: its LED pins 1-2 (+5V_WB, HEAT_S_LED_K) are drawn on its left as low voltage, its
@@ -427,21 +437,22 @@ sheets:
   - ref: J931
     lib_id: Connector_Generic:Conn_01x03
     value: WB_LV3
-    rating: 1x3 2.54 mm pin header, 3 A, vertical (the main board's JP301 part)
-    footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-    mpn: PZ254V-11-03P
-    maker: XFCN
-    lcsc: C2937625
+    rating: 3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness
+    footprint: Connector_heater-wall-board:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
+    mpn: B3B-XH-A(LF)(SN)
+    maker: JST
+    lcsc: C144394
     class: extended
     function: three-way low-voltage cable header to the main board's J761, positions 1 to 3
     mains: false
     sim_exclude: true
     pinmap:
-      '1': +5V_WB
-      '2': HEAT_C_LED_K
+      '1': HEAT_C_LED_K
+      '2': +5V_WB
       '3': HEAT_S_LED_K
-    pinmap_source: the main board's JP301 part (parts-specification.yaml, XFCN PZ254V-11-03P, footprint PinHeader_1x03_P2.54mm_Vertical, pads 1..3); pin order is the first three ways of the main board's J761 (sheets/720 of
-      the main board); the maker's drawing is not read here
+    pinmap_source: the main board's J520, J570 and J571 part (parts-specification.yaml, JST B3B-XH-A, footprint JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical, pads 1..3); pin order is the first three ways of the main board's J761
+      (sheets/720 of the main board), with +5V_WB between the two LED returns so that no cathode wire has a neighbour that is a ground and the two opto-triacs' LED pins reach the header in short parallel runs; the maker's
+      drawing is not read here
   - ref: H1
     lib_id: Mechanical:MountingHole
     value: MountingHole
@@ -483,11 +494,11 @@ sheets:
     +5V_WB:
       scope: global
       pins:
-      - J931.1
+      - J931.2
     HEAT_C_LED_K:
       scope: global
       pins:
-      - J931.2
+      - J931.1
     HEAT_S_LED_K:
       scope: global
       pins:
@@ -500,18 +511,25 @@ sheets:
       (main-board.pretty/MountingHole_1.152mm_Tooling.kicad_mod), copied unchanged to heater-wall-board.pretty
     detail: One unnumbered non-plated round pad, 1.152 mm drill, pad the drill's size so no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), courtyard 1.652 mm square, excluded from the bill of materials and the
       position file. Used by H2 and H3.
+  - name: Connector_heater-wall-board:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
+    from: the stock Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical (JST XH, B3B-XH-A), copied to Connector_heater-wall-board.pretty (a library of the board's own named Connector_, so that the stock Conn_01x03 symbol's
+      footprint filter Connector*:*_1x??_* takes it); its silkscreen widened to the board's 0.15 mm stroke and drawn no further than 2.27 mm past pin 1 on the pin-1 side, since J931 stands with pin 1 2.5 mm in from the right
+      board edge and the stock outline would cross the edge
+    detail: Three plated pads numbered 1 (rounded square), 2, 3, 1.7 x 1.95 mm, 0.95 mm drill, 2.50 mm pitch along X; keyed shrouded body 9.9 x 5.75 mm; pads, holes, courtyard and fabrication drawing are the stock footprint's.
+      Used by J931.
   power_flags: []
-  drawing_notes: 'Header at the right edge of the sheet; no mains on this sheet. The cable lands on positions 1 to 3 of the main board''s ten-way J761: 1 +5V_WB, 2 HEAT_C_LED_K, 3 HEAT_S_LED_K. +5V_WB supplies the two opto-triac
-    LED anodes on the switch sheets and is power-leaving at the main board''s end (JP761); nothing on this board sources it. HEAT_C_LED_K and HEAT_S_LED_K are the LED returns sunk by the main board''s Q761 and Q771. The board
-    has no ground net: the LED current returns through the main board. The mains-presence confirms stay off this board (owner decision D2), so the main board''s J761 pins 4 to 10 are not on this cable. H1 (the board''s single
-    mounting hole) is a mechanical symbol on no net, drawn on this sheet with the LCSC field none: it takes an M3 screw, the board is a plain 45 x 75 mm rectangle with no ears, and the 3D-printed case retains it with a printed
-    ledge and hold-down fingers or lid ribs (the layout''s decision of 2026-11-19, delegated by the owner). The hole is held to the pre-order check''s mounting_hole distance from Mains copper whatever the screw is made of,
-    and H1 is not in the bill of materials or the position file. The board carries no fiducials: JLCPCB fits all 14 numbered parts in its Economic assembly mode (owner decision of 2026-11-23: through-hole T911, T921, J911,
-    J921, J941, RV911, RV921, J931; surface-mount R911, R912, R921, R922, U911, U921; H1 a hole, not a part), and JLCPCB adds the fiducial marks for that mode itself, so the board is ordered without them under the signed exception
-    of board-rules.yaml assembler_fiducials (assembler-fitting-record.md). The symbol is drawn with in_bom yes; the exclusion is set on the placed footprint at layout (open-items.md). H2 and H3 (added 2026-11-29) are the two
-    assembly tooling holes the assembler''s Economic assembly asks for, mechanical symbols on no net drawn beside H1 with the LCSC field none and in_bom no (the stock symbol''s setting, matching their footprint''s exclusion
-    from the bill of materials and the position file); each is an empty 1.152 mm non-plated hole that holds nothing, so it is not a fixing and is held to the pre-order check''s tooling-hole rules, not the mounting_hole distance
-    (owner decision of 2026-11-29). Low voltage only: the nearest mains net on the board is at least 10.0 mm by surface path from this header (separation basis, heater-switch barrier).'
+  drawing_notes: 'Header at the right edge of the sheet; no mains on this sheet. The cable lands on positions 1 to 3 of the main board''s ten-way J761: 1 HEAT_C_LED_K, 2 +5V_WB, 3 HEAT_S_LED_K (+5V_WB in the middle, so neither
+    LED return has a ground or a mains-presence wire beside it). +5V_WB supplies the two opto-triac LED anodes on the switch sheets and is power-leaving at the main board''s end (JP761); nothing on this board sources it. HEAT_C_LED_K
+    and HEAT_S_LED_K are the LED returns sunk by the main board''s Q761 and Q771. The board has no ground net: the LED current returns through the main board. The mains-presence confirms stay off this board (owner decision
+    D2), so the main board''s J761 pins 4 to 10 (pin 4 an empty way, pins 5 and 6 the mains-presence returns, pin 7 ground, pins 8 to 10 spare) are not on this cable. H1 (the board''s single mounting hole) is a mechanical
+    symbol on no net, drawn on this sheet with the LCSC field none: it takes an M3 screw, the board is a plain 45 x 75 mm rectangle with no ears, and the 3D-printed case retains it with a printed ledge and hold-down fingers
+    or lid ribs (the layout''s decision of 2026-11-19, delegated by the owner). The hole is held to the pre-order check''s mounting_hole distance from Mains copper whatever the screw is made of, and H1 is not in the bill of
+    materials or the position file. The board carries no fiducials: JLCPCB fits all 14 numbered parts in its Economic assembly mode (owner decision of 2026-11-23: through-hole T911, T921, J911, J921, J941, RV911, RV921, J931;
+    surface-mount R911, R912, R921, R922, U911, U921; H1 a hole, not a part), and JLCPCB adds the fiducial marks for that mode itself, so the board is ordered without them under the signed exception of board-rules.yaml assembler_fiducials
+    (assembler-fitting-record.md). The symbol is drawn with in_bom yes; the exclusion is set on the placed footprint at layout (open-items.md). H2 and H3 (added 2026-11-29) are the two assembly tooling holes the assembler''s
+    Economic assembly asks for, mechanical symbols on no net drawn beside H1 with the LCSC field none and in_bom no (the stock symbol''s setting, matching their footprint''s exclusion from the bill of materials and the position
+    file); each is an empty 1.152 mm non-plated hole that holds nothing, so it is not a fixing and is held to the pre-order check''s tooling-hole rules, not the mounting_hole distance (owner decision of 2026-11-29). Low voltage
+    only: the nearest mains net on the board is at least 10.0 mm by surface path from this header (separation basis, heater-switch barrier).'
 - order: 4
   sheet: Return landing
   source_file: 400-return-landing.yaml
@@ -587,14 +605,33 @@ custom_footprints:
   sheet: Coffee heater switch
 - name: heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads
   from: ST DS2114 Rev 11 (BTA16-800BWRG, TO-220AB insulated), as drawn in heater-wall-board.pretty/TO-220-3_Vertical_Insulated_OvalPads.kicad_mod; the stock Package_TO_SOT_THT:TO-220-3_Vertical it replaces is not used
-  detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.5 x 2.5 mm with a 1.1 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
+  detail: Three plated oval pads numbered 1, 2, 3 at 2.54 mm pitch along X, each 1.56 x 2.5 mm with a 1.2 mm drill (pin 1 A1/MT1, pin 2 A2/MT2, pin 3 G); the insulated tab face stands 2.86 mm behind the pad row and the tab
     is not a pin. Used by T911 and T921.
   sheet: Coffee heater switch
+- name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
+  from: 'the stock Varistor:RV_Disc_D9mm_W5.2mm_P5mm, copied to heater-wall-board.pretty with its two holes drilled 0.9 mm for the 07D471K (Zhuhai Hongjiacheng 07D series Rev 1.2, p.6: lead d 0.6 mm, taken as 0.6 +/- 0.1 mm);
+    the stock 0.6 mm drill it replaces is not used (independent-review.md M14)'
+  detail: Two plated round pads numbered 1, 2, 1.6 mm, 0.9 mm drill, 5.0 mm by 2.5 mm apart (5.59 mm pitch, diagonal); the least finished hole at the maker's -0.08 mm tolerance is 0.82 mm against the 0.7 mm largest lead, and
+    the ring is (1.6 - 0.9) / 2 = 0.35 mm; pad size, pitch, silkscreen and courtyard are the stock footprint's. Used by RV911.
+  sheet: Coffee heater switch
+- name: heater-wall-board:RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
+  from: 'the stock Varistor:RV_Disc_D9mm_W5.2mm_P5mm, copied to heater-wall-board.pretty with its two holes drilled 0.9 mm for the 07D471K (Zhuhai Hongjiacheng 07D series Rev 1.2, p.6: lead d 0.6 mm, taken as 0.6 +/- 0.1 mm);
+    the stock 0.6 mm drill it replaces is not used (independent-review.md M14)'
+  detail: Two plated round pads numbered 1, 2, 1.6 mm, 0.9 mm drill, 5.0 mm by 2.5 mm apart (5.59 mm pitch, diagonal); the least finished hole at the maker's -0.08 mm tolerance is 0.82 mm against the 0.7 mm largest lead, and
+    the ring is (1.6 - 0.9) / 2 = 0.35 mm; pad size, pitch, silkscreen and courtyard are the stock footprint's. Used by RV921.
+  sheet: Steam heater switch
 - name: heater-wall-board:MountingHole_1.152mm_Tooling
   from: JLCPCB, How to add tooling holes for PCB assembly order, https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order, read 2026-11-29 (fabrication-notes.md, Tooling holes); the main board's footprint
     (main-board.pretty/MountingHole_1.152mm_Tooling.kicad_mod), copied unchanged to heater-wall-board.pretty
   detail: One unnumbered non-plated round pad, 1.152 mm drill, pad the drill's size so no copper, solder-mask expansion 0.148 mm (opening 1.448 mm), courtyard 1.652 mm square, excluded from the bill of materials and the position
     file. Used by H2 and H3.
+  sheet: Low-voltage header
+- name: Connector_heater-wall-board:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
+  from: the stock Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical (JST XH, B3B-XH-A), copied to Connector_heater-wall-board.pretty (a library of the board's own named Connector_, so that the stock Conn_01x03 symbol's footprint
+    filter Connector*:*_1x??_* takes it); its silkscreen widened to the board's 0.15 mm stroke and drawn no further than 2.27 mm past pin 1 on the pin-1 side, since J931 stands with pin 1 2.5 mm in from the right board edge
+    and the stock outline would cross the edge
+  detail: Three plated pads numbered 1 (rounded square), 2, 3, 1.7 x 1.95 mm, 0.95 mm drill, 2.50 mm pitch along X; keyed shrouded body 9.9 x 5.75 mm; pads, holes, courtyard and fabrication drawing are the stock footprint's.
+    Used by J931.
   sheet: Low-voltage header
 - name: Tab_TE_63849-1
   from: TE Connectivity drawing C-63849 rev F1 (63849-1, LCSC C86469), https://datasheet.lcsc.com/datasheet/pdf/d78aaa5668ef44d19432bad6ab97dbf2.pdf, as drawn for the main board (main-board.pretty/Tab_TE_63849-1.kicad_mod,

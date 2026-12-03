@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-03T15:44:18.672809Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_plate.py::test_c6_the_margin_script_is_re_run_at_the_plate_height_the_case_takes_with_the_plate_conduction_recomputed
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+attested_by: crun-9fd6512bdaa16a14
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C5
+    type: satisfies

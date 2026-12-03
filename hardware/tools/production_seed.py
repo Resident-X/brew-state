@@ -101,7 +101,7 @@ POSITIONS_COMMAND = ["pcb", "export", "pos", "--format", "csv", "--units", "mm",
 PARTS_COMMAND = ["sch", "export", "bom", "--fields", "Reference,Value,Footprint,LCSC",
                  "--labels", "Designator,Comment,Footprint,LCSC", "--group-by", "LCSC", "--exclude-dnp",
                  "--output", "<parts list>", "<schematic>"]
-GERBERS_COMMAND = ["pcb", "export", "gerbers", "--layers", f"{COPPER},F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts",
+GERBERS_COMMAND = ["pcb", "export", "gerbers", "--layers", f"{COPPER},F.Paste,B.Paste,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts",
                    "--output", "<folder>/", "<board>"]
 DRILL_COMMAND = ["pcb", "export", "drill", "--output", "<folder>/", "<board>"]
 

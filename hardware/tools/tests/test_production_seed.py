@@ -134,7 +134,7 @@ class TheSeededProductionFolder(unittest.TestCase):
         self.assertEqual(production, ["production/parts-list.csv", "production/placement.csv"])
         self.assertEqual(sorted(os.listdir(os.path.join(self.out, "production", "layers"))),
                          sorted(["index.txt", "index.json"] + [f"layer-{name}.png" for name in (
-                             "F.Cu", "F.Mask", "F.SilkS", "B.Cu", "B.Mask", "B.SilkS", "In1.Cu", "In2.Cu", "Edge.Cuts", "drill")]))
+                             "F.Cu", "F.Paste", "F.Mask", "F.SilkS", "B.Cu", "B.Paste", "B.Mask", "B.SilkS", "In1.Cu", "In2.Cu", "Edge.Cuts", "drill")]))
         gerbers = sorted(os.listdir(os.path.join(self.out, "production", "gerbers")))
         self.assertEqual(gerbers, sorted(self.clean_files), "the exported files are not the commands' files")
         views = sorted(os.listdir(os.path.join(self.out, "views")))
@@ -416,8 +416,8 @@ class TheMethodAndTheReadme(unittest.TestCase):
                                (production_seed.GERBERS_COMMAND, "--layers"), (production_seed.DRILL_COMMAND, "--output")):
             self.assertIn(" ".join(["kicad-cli"] + template[:template.index(last) + 1]), section)
         layers = production_seed.GERBERS_COMMAND[production_seed.GERBERS_COMMAND.index("--layers") + 1]
-        self.assertEqual(layers, f"{production_seed.COPPER},F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts")
-        self.assertIn('--layers "<each copper layer>,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts"', section)
+        self.assertEqual(layers, f"{production_seed.COPPER},F.Paste,B.Paste,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts")
+        self.assertIn('--layers "<each copper layer>,F.Paste,B.Paste,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts"', section)
         self.assertIn("kicad-cli pcb export drill --output <work>/gerbers/ <board>.kicad_pcb", section)
 
     def test_the_step_and_the_prompt_name_the_footprint_drawings_as_an_input_of_the_rotation_and_first_pin_judgement(self):
@@ -442,7 +442,7 @@ class TheMethodAndTheReadme(unittest.TestCase):
             self.assertEqual(list(parts[0]), ["Designator", "Comment", "Footprint", "LCSC"])
             names = sorted(os.listdir(os.path.join(scratch, "files")))
             self.assertEqual(sorted(name.rsplit(".", 1)[-1] for name in names if not name.endswith("job.gbrjob")),
-                             sorted(["gtl", "gbl", "g1", "g2", "gts", "gbs", "gto", "gbo", "gm1", "drl"]))
+                             sorted(["gtl", "gbl", "g1", "g2", "gtp", "gbp", "gts", "gbs", "gto", "gbo", "gm1", "drl"]))
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
 

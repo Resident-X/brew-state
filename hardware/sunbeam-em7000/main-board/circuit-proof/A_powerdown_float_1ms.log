@@ -18,21 +18,21 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                5.24541
 pol_buf                             2.8875e-07
-pol_node_a                         1.59762e-27
-pol_gate_a                         9.07461e-33
+pol_node_a                        -3.60645e-31
+pol_gate_a                        -9.87673e-38
 pol_mid                            0.000524895
-pol_node_b                         1.59048e-27
-pol_gate_b                         9.03408e-33
+pol_node_b                        -3.60658e-31
+pol_gate_b                        -9.87709e-38
 pol_coil_lo                               5.25
 pol_clamp_1                         0.00105079
 pol_clamp_2                         0.00105079
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 300057
-vgmaxa              =  1.95960e-07 at=  1.99481e-03
-vgmaxb              =  1.95960e-07 at=  1.99481e-03
-vbufmax             =  4.99570e-01 at=  1.90468e-03
+No. of Data Rows : 300047
+vgmaxa              =  9.32554e-09 at=  1.99538e-03
+vgmaxb              =  9.32554e-09 at=  1.99538e-03
+vbufmax             =  4.99567e-01 at=  1.90468e-03
 
 Error: measure  tabove06a  trig(TRIG) : out of interval
  meas tran tabove06a trig v(pol_gate_a) val=0.6 rise=1 targ v(pol_gate_a) val=0.6 fall=1 failed!

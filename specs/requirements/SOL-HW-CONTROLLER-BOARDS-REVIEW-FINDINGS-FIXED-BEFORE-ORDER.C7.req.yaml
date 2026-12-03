@@ -2,11 +2,11 @@ id: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C7
 type: criterion
 title: The changed nets and parts of both boards are re-reviewed with the calibrated method and the records updated
 status: active
-version: 1
+version: 3
 measurement_type: binary
 verification: inspection
 text: |-
-  After the fixes, everything that touches the changed nets and parts, on both boards where the board-to-board interface is involved, is reviewed again with the review's calibrated method: the pass briefs, models and tiers of the review's passing calibration run, as the review's order-from-the-reviewed-commit criterion requires. The re-review re-measures findings N51, N20, D65, D42 and D91 and does not fix them. Each board's independent-review.md names the re-review and the commit it covered, and records every fixed finding closed against it, or reopened with the reason. The re-review also checks the 50 mA resolution of SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C19 on the channel the shunt is moved to. Out of scope: the fixes themselves, which the other criteria cover.
+  After the fixes, everything that touches the changed nets and parts, on both boards where the board-to-board interface is involved, is reviewed again with the review's calibrated method: the pass briefs, models and tiers of the review's passing calibration run, as the review's order-from-the-reviewed-commit criterion requires. The re-review re-measures findings N51, N20, D65, D42 and D91 and does not fix them. Each board's independent-review.md names the re-review and the commit it covered, and records every fixed finding closed against it, with the disposition text of each corrected where the fix made it stale (the conformal coat is no longer called optional), or reopened with the reason. Each board's schematic review and layout review, as the board design method requires after any change, close on a clean full round at that same commit, with the value-proof record updated for every changed value. The re-review also checks the 50 mA resolution of SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C19 on the channel the shunt is moved to. Out of scope: the fixes themselves, which the other criteria cover.
 links:
   - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER
     type: criterion-of

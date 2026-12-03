@@ -16,12 +16,12 @@ Rmid POL_MID GND 100Meg
 .control
 * both FETs at the lowest threshold (VGSth 0.6 V) with the pick-up row's KP: coil voltage reached by the gate pump
 altermod NM vto=0.6 kp=0.5102
-alter R203 = 5.6896Meg
-alter R204 = 5.6896Meg
-alter C203 = 4.9645n
-alter C205 = 4.9645n
-alter C202 = 105.6n
-alter C204 = 105.6n
+alter R203 = 274.32k
+alter R204 = 274.32k
+alter C203 = 105.6n
+alter C205 = 105.6n
+alter C202 = 417n
+alter C204 = 417n
 run
 meas tran vgmaxA MAX v(POL_GATE_A)
 meas tran vgmaxB MAX v(POL_GATE_B)

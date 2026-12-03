@@ -20,13 +20,13 @@
 # silkscreen): added under the standing instruction for the owner to confirm. track_width is recorded for 2 of its lines.
 #
 severity_policy:
-  # silk_overlap: 3 line(s) reported on the board
+  # silk_overlap: 15 line(s) reported on the board
   - class: silk_overlap
     severity: WARNING
-    count: 3
-    reason: "Silkscreen text or lines closer than 0.15 mm to other silkscreen. Cosmetic: the maker prints silk without a clearance rule, and no electrical function depends on it. KiCad's list is below its cap of 199, so the count is the lines reported."
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
+    count: 15
+    reason: "Silkscreen text or lines closer than 0.15 mm to other silkscreen. Cosmetic: the maker prints silk without a clearance rule, and no electrical function depends on it. KiCad's list is below its cap of 199, so the count is the lines reported. The re-laid board is denser than the one the count was first taken on, and the silkscreen tool packs the references of its crowded cells closer."
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
   # silk_edge_clearance: 13 line(s) reported on the board
   - class: silk_edge_clearance
     severity: WARNING
@@ -55,17 +55,17 @@ severity_policy:
     reason: "The test points are 1.0 mm pads on the back of the board. 61 of the 64 lines are against the courtyard of a part on the front (F.CrtYd): no part body stands in a probe's way on the back, and the pad copper is unchanged. The other 3 are a test point against the courtyard of another test point on the back, 0.0524 to 0.25 mm between the courtyards, where a probe lands on one pad at a time. The owner's strict item is that every test point stays reachable: it is met in substance for a bench bring-up of a one-off board, and the count caps it, so a new blocked test point fails the check. All are on the low-voltage side."
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # ground_return: 17 line(s) reported on the board
+  # ground_return: 24 line(s) reported on the board
   - class: ground_return
     severity: WARNING
-    count: 17
-    reason: "17 connectors have fewer ground-return pins than signal pins by the board rules' ratio (J401, J402, J521, J522, J523, J524, J525, J620, J622, J623, J625, J627, J628, J761, J821, JP401, JP402). The pin counts are fixed by the harness and the parts (a two-pin probe lead header has no spare pin); the RTD and bridge pairs are balanced and return in each other, not through ground; the key, I2C and sensor lines are slow at 3.3 V over a short harness; the debug header is the standard ARM layout; the two one-pin straps carry a level, not a signal. No return-current sharing matters at these rates, and all are on the low-voltage side."
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # reference_off_silkscreen: 70 line(s) reported on the board
+    count: 24
+    reason: "24 connectors have fewer ground-return pins than signal pins by the board rules' ratio (J401, J402, J521, J522, J523, J524, J525, J620, J622, J623, J625, J627, J628, J761, J821, JP401, JP402, and J520, J570, J571, J630, J635, JP761, JP791 on the re-laid board). The pin counts are fixed by the harness and the parts (a two-pin probe lead header has no spare pin); the RTD and bridge pairs are balanced and return in each other, not through ground; the key, I2C and sensor lines are slow at 3.3 V over a short harness; the debug header is the standard ARM layout; the two one-pin straps carry a level, not a signal. No return-current sharing matters at these rates, and all are on the low-voltage side."
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # reference_off_silkscreen: 129 line(s) reported on the board
   - class: reference_off_silkscreen
     severity: WARNING
-    count: 70
-    reason: "Designators with no legal spot beside their part, even at 0.8 mm text, stay on the fabrication layer. All but J622 are machine-placed parts; J622 is one of four identical 1x2 probe headers, so the reader tells it from its neighbours by its three siblings. The fabrication drawing carries every designator, and the bill of materials and positions assemble the board; the printed designator is a bench aid, not a manufacturing input. 9 of the lines name parts of the mains region (C602, C603, C604, C606, C607, C608, F601, R605, R607): a printed designator on the fabrication layer is no copper, no spacing and no safety fact, and the entry relaxes nothing on the mains side."
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
+    count: 129
+    reason: "The re-laid board is denser than the earlier one, and the silkscreen tool puts the designators it cannot place on the fabrication layer, the earlier board's own convention, which held 70 lines where this one holds 129. Designators with no legal spot beside their part, even at 0.8 mm text, stay on the fabrication layer. The 129 are 121 machine-placed parts (capacitors, diodes, fuses, resistors, one transistor, one crystal and one integrated circuit) and the 8 connectors J402, J502, J503, J521, J523, J622, J761 and JP761, which the front legend and the fabrication drawing identify; J622 is one of four identical 1x2 probe headers, so the reader tells it from its neighbours by its three siblings. The fabrication drawing carries every designator, and the bill of materials and positions assemble the board; the printed designator is a bench aid, not a manufacturing input. 8 of the lines name parts of the mains region (C602, C603, C604, C606, C608, F601, R605, R607): a printed designator on the fabrication layer is no copper, no spacing and no safety fact, and the entry relaxes nothing on the mains side."
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"

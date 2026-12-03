@@ -20,7 +20,7 @@
 # Economic assembly mode, so every numbered position is fitted_by assembler and H1 (a hole) fitted_by none (as are the tooling holes H2 and H3, added 2026-11-29); this replaces
 # the bare-PCB order of 2026-11-19, under which the owner fitted every part by hand and the six surface-mount parts were
 # excluded from the position file (they no longer are; assembler-fitting-record.md). U911 and U921 are placed through the
-# recorded overrides of placement-overrides.yaml. The four 1206 gate resistors R911, R912, R921 and R922 keep their catalogue numbers (C18002) and are compared like any other position. The triacs T911 and T921 take the board's own footprint heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads (oval pads 1.5 x 2.5, drill 1.1, tab face 2.86 mm behind the pad row), so their package is that footprint's item name.
+# recorded overrides of placement-overrides.yaml. The four 1206 gate resistors R911, R912, R921 and R922 keep their catalogue numbers (C18002) and are compared like any other position. The triacs T911 and T921 take the board's own footprint heater-wall-board:TO-220-3_Vertical_Insulated_OvalPads (oval pads 1.56 x 2.5, drill 1.2, tab face 2.86 mm behind the pad row), so their package is that footprint's item name.
 #
 # Design change of 2026-11-18 (the design opinion of that day, .stage0/wall-design-opinion.md; open-items.md D7):
 # the triacs BTA16-600BRG (C9100) became BTA16-800BWRG (ST, C10065), the opto-triacs Lite-On MOC3083 (C10797)
@@ -52,7 +52,7 @@
 #     states no pulse rating (amended 2026-11-18; the earlier note said the sheet was not opened)
 #   Zhuhai Hongjiacheng 07D series Rev 1.2 (C49072860), as the schematic cites it
 #   TE Connectivity 63849-1 drawing C-63849 rev F1: datasheet.lcsc.com d78aaa5668ef44d19432bad6ab97dbf2.pdf
-#   XFCN PZ254V-11-03P (C2937625): the main board's JP301 part; the maker's drawing REV A1 p.1 (3 A, -40 to +105 degC, 500 V AC withstanding) as the schematic review round 1 read it
+#   JST B3B-XH-A(LF)(SN) (C144394): the main board's J520, J570 and J571 part, the same catalogue entry
 positions:
   # ---- sheet: Coffee heater switch
   # T911: maker STMicroelectronics; MPN BTA16-800BWRG; catalogue class extended (carried from the part it replaces; the new number's class is not read); fitted by the assembler
@@ -94,7 +94,7 @@ positions:
   # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40 to +105 degC (electrical table p.2, operating temperature p.1); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
   - reference: RV911
     value: "07D471K"
-    package: RV_Disc_D9mm_W5.2mm_P5mm
+    package: RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     rating: "07D471K 470 V disc varistor, 5 mm lead pitch, 300 VAC / 385 VDC max, clamp 775 V at 10 A 8/20 us, non-polar"
     lcsc: C49072860
     class: varistor
@@ -146,7 +146,7 @@ positions:
   # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 07D471K 470 V disc varistor, 5 mm lead pitch, Zhuhai Hongjiacheng 07D series Rev 1.2 (300 VAC / 385 VDC max, V1mA 470 V (423-517), clamp 775 V at 10 A 8/20 us, 1200 A 8/20 us once, 29 J 10/1000 us, 0.25 W, -40 to +105 degC (electrical table p.2, operating temperature p.1); body D 9.0 mm max, T 5.0 mm max, lead pitch F 5 +-1 mm, lead d 0.6 mm (p.6)); non-polar
   - reference: RV921
     value: "07D471K"
-    package: RV_Disc_D9mm_W5.2mm_P5mm
+    package: RV_Disc_D9mm_W5.2mm_P5mm_Drill0.9mm
     rating: "07D471K 470 V disc varistor, 5 mm lead pitch, 300 VAC / 385 VDC max, clamp 775 V at 10 A 8/20 us, non-polar"
     lcsc: C49072860
     class: varistor
@@ -160,14 +160,13 @@ positions:
     class: none
     fitted_by: assembler
   # ---- sheet: Low-voltage header
-  # J931: maker XFCN; MPN PZ254V-11-03P; catalogue class extended
-  # sheet specification rating (schematic-spec.yaml), fuller than the drawn Rating field below: 1x3 2.54 mm pin header, 3 A, vertical (the main board's JP301 part)
+  # J931: maker JST; MPN B3B-XH-A(LF)(SN); catalogue class extended
   - reference: J931
     value: "WB_LV3"
-    package: PinHeader_1x03_P2.54mm_Vertical
-    rating: "1x3 2.54 mm pin header, 3 A, vertical"
-    lcsc: C2937625
-    class: none
+    package: JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk
+    rating: "3-way 2.50 mm keyed shrouded header JST B3B-XH-A, 3 A 250 V; mates the XHP-3 housing of a new harness"
+    lcsc: C144394
+    class: relay and connector
     fitted_by: assembler
   # H1: maker none; MPN none (a hole in the board); catalogue class none; M3 screw; the board's single mounting hole, held to the mounting_hole distance from Mains copper whatever the screw; not in the bill of materials or the position file
   - reference: H1

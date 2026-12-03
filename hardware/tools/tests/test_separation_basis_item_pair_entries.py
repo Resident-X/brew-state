@@ -25,11 +25,12 @@ MAIN_RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME
 WALL_RECORD = os.path.join(WALL, board_check.RECORD_NAME)
 TODAY = datetime.date(2026, 11, 29)
 
-#: The entries the main board's record holds besides the 42 of the finished layout, and the pairs they cover (gap in mm, as the check measures them on the committed board).
-MAIN_ENTRIES_BEFORE = 42
+#: The entries the main board's record holds besides the 33 of the finished layout still in use (the 42 less the eight 1206 gate-resistor
+#: pad-pair entries removed on 2026-12-03 with the 2512 gate strings and the R606 pad pair the M49 swap cleared), and the pairs they cover (gap in mm, as the check measures them on
+#: the committed board).  The R704.2 to PUMP_C_MT2 entry went with them: no copper of the re-laid rows stands under 2.6 mm of it.
+MAIN_ENTRIES_BEFORE = 33
 MAIN_PAIRS = {("U711.5", "/Pump drives/PUMP_S_TRIAC_G"): (1.7757, 2.133), ("U701.5", "/Pump drives/PUMP_C_TRIAC_G"): (1.999, 2.0699),
-              ("U711.5", "/Pump drives/PUMP_S_OPTO_MT"): (2.137,), ("U701.5", "/Pump drives/PUMP_C_OPTO_MT"): (2.331,),
-              ("R704.2", "/Pump drives/PUMP_C_MT2"): (2.0625,)}
+              ("U711.5", "/Pump drives/PUMP_S_OPTO_MT"): (2.137,), ("U701.5", "/Pump drives/PUMP_C_OPTO_MT"): (2.331,)}
 #: The heater wall board's record: the 24 pad-pair entries of 2026-11-19 and the entries of 2026-11-29 after them, and the pairs each covers.
 WALL_ENTRIES_BEFORE = 24
 C, S = "/Coffee heater switch/", "/Steam heater switch/"
@@ -44,11 +45,11 @@ for side, base, r1, r2, u, t, out in ((C, "HEAT_C", "R911", "R912", "U911", "T91
     WALL_PAIRS[(gate, tri)] = (2.425,)
     WALL_PAIRS[(u + ".5", opto)] = (1.54, 1.7405, 2.0379) if u == "U911" else (1.54,)
     WALL_PAIRS[(u + ".5", side + out)] = (1.94,) if u == "U911" else (1.56,)
-    WALL_PAIRS[(t + ".2", tri)] = (2.19,)
+    WALL_PAIRS[(t + ".2", tri)] = (2.16,)
     WALL_PAIRS[(t + ".1", side + out)] = (1.5005,)
     WALL_PAIRS[(t + ".3", side + out)] = (1.5005,)
     WALL_PAIRS[(t + ".2", "/RET")] = (1.5005,)
-    WALL_PAIRS[("/RET", side + out)] = (1.6294,)
+    WALL_PAIRS[("/RET", side + out)] = (1.6534,)
 
 
 def read_all(board_folder: str, record: str, project: str):

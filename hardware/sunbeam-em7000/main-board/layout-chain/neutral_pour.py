@@ -50,26 +50,25 @@ MIN_WIDTH = 0.25
 # J106/J107 and the U301 barrier strip close every corridor between them at the 2.6 mm creepage (the widest left is 0.3 mm
 # between the RT301 antipads), so the pour is a north piece and a south piece in one zone; nothing needs the band between them.
 #   NORTH: west edge 21.0 (clear of the H3 pull-back, which reaches x 20.16, and of the F711 / F701 antipads, which end at 20.25),
-#     except a block x 14.3..21.0, y 36.0..45.5 that takes F731.2; north edge 2.7, east edge 50.9 (closed-slot wall at 52.48, inner
+#     except a block x 14.3..21.0, y 36.0..45.5 that takes F731.2; north edge 17.2 (the steam opto lane on In2 at y 14.4 keeps 2.65 from the pour, so nothing
+#     of it lies above y 17.2 that a NEUTRAL pad could join), east edge 50.9 (closed-slot wall at 52.48, inner
 #     copper 1.5 from it, rounded down), south edge 45.5 (above the JP303 / RT301 antipads).
 #   SOUTH: west edge 1.5 (board edge 1.0, copper 0.3 from it); a west strip x 1.5..11.5 up to y 59.5 (RV101.2, whose staggered pad stands at y 61.1, and C101.2) and a band from
 #     y 70.4 (below the R601.1 / R630.1 via antipads) down, east edge 34.45 (the U301
 #     mains pad group ends at 34.5; the strip beyond it holds no copper), south edge 78.2 east of x 12.5 (leaves the corridor
 #     y 78.2..82 for the Kelvin pair's In2 run) and 80.4 west of it (the J110 rings).
-BASE_N = [(21.0, 2.7), (50.9, 2.7), (50.9, 45.5), (23.1, 45.5), (23.1, 54.0), (34.45, 54.0), (34.45, 78.2), (12.5, 78.2), (12.5, 80.4),
-          (1.5, 80.4), (1.5, 59.5), (11.5, 59.5), (11.5, 70.4), (19.3, 70.4), (19.3, 54.0), (21.35, 54.0), (21.35, 45.5), (14.3, 45.5),
-          (14.3, 36.0), (21.0, 36.0)]
+BASE_N = [(19.0, 15.0), (55.4, 15.0), (55.4, 35.3), (52.6, 35.3), (51.9, 35.6), (50.95, 35.9), (50.95, 45.5), (23.1, 45.5), (23.1, 54.0), (34.45, 54.0), (34.45, 78.2),
+          (12.5, 78.2), (12.5, 80.4), (1.5, 80.4), (1.5, 59.5), (11.5, 59.5), (11.5, 70.4), (19.3, 70.4), (19.3, 54.0), (21.35, 54.0),
+          (21.35, 45.5), (12.0, 45.5), (12.0, 36.0), (19.0, 36.0)]
 BASE_S = [(1.5, 59.5), (11.5, 59.5), (11.5, 70.4), (34.45, 70.4), (34.45, 78.2), (12.5, 78.2), (12.5, 80.4), (1.5, 80.4)]
 STRIP_MARGIN = 0.05
 # Hand-drawn extra cut-outs (board mm) that take out teeth the antipads leave between each other.
 EXTRA_HOLES = [
+    # HOTVALVE (In3) runs under the pour only where it must: its y 25.4 run west of the diagonal is left bare (HOTVALVE overlap cap 5 mm2)
+    [(18.6, 24.7), (23.3, 24.7), (23.3, 26.1), (18.6, 26.1)],
     [(13.4, 72.76), (14.0, 73.36), (13.4, 73.36)],      # point between the C101.1 antipad and the R101.1/R103.1 via antipad
-    # dead-end tongue east of x 31.29 between the C701.1 antipad and the steam MT2 via block's antipad: 0.32 high for 3 mm, then a
-    # 45-degree corridor 0.45 wide at its narrowest, joined to the east group only by that neck; cut off whole so no sliver or
-    # spur is left and the HOTVALVE lane (In3, y 15.24) is not shadowed by it (cap 5 mm2)
     # dead-end tooth 0.9 wide between the RT301.1 antipad's 45-degree edge and the ZC_LED_A via's hole, cut off at its root
     [(23.89, 56.23), (22.97, 57.15), (24.10, 58.30), (26.00, 58.30), (26.00, 56.20)],
-    [(31.29, 14.90), (34.31, 14.90), (36.40, 12.80), (36.40, 11.30), (42.25, 17.00), (42.25, 17.95), (40.70, 16.80), (31.29, 16.80)],
 ]
 
 # Gaps held by the outline between the pour and foreign copper that shows on In2 (every through pad, via and In2 track).
@@ -218,32 +217,40 @@ def is_pour(zone):
 # net joined on paper while the saved fill lacks the copper): their clearance is left unset like the pour's, so the net class and the signed
 # pair rules hold the gaps and the outline holds 2.6. A Mains zone that fills at least MIN_FILL_RATIO of its outline keeps its setting.
 UNSET_CLEARANCE_ZONES = (
-    "north T711.1 U602.2 NEUTRAL tap", "ENTRY NEUTRAL F 12",
-    "north T701.1 NEUTRAL tap", "ENTRY NEUTRAL F 11", "ENTRY LINE F 10", "ENTRY LINE F 9", "ENTRY NEUTRAL F 6",
-    "north PUMP_S_MT2 F", "ENTRY LINE_IN F 1", "ENTRY NEUTRAL_IN F 5",
-    "ENTRY NEUTRAL B 7", "ENTRY NEUTRAL_IN B 5", "ENTRY LINE_IN B 1",
+    "ENTRY NEUTRAL F 10", "north PUMP_C_MT2 B", "north PUMP_C_MT2 F", "north PUMP_S_MT2 B",
+    "north T711.1 NEUTRAL tap", "north T701.1 NEUTRAL tap", "north D701 NEUTRAL tap", "ENTRY LINE F 11",
+    "ENTRY NEUTRAL F 9", "ENTRY LINE F 8", "ENTRY LINE F 7", "ENTRY NEUTRAL F 4",
+    "north PUMP_S_MT2 F", "ENTRY LINE_IN F 1", "ENTRY NEUTRAL_IN F 3",
+    "ENTRY NEUTRAL B 5", "ENTRY NEUTRAL_IN B 3", "ENTRY LINE_IN B 1",
+    "north PUMP_C_GATE_R bridge", "north PUMP_C_GATE_R2 bridge", "north PUMP_S_GATE_R bridge", "north PUMP_S_GATE_R2 bridge",
 )
 MIN_FILL_RATIO = 0.97
 
 
-def unset_tap_clearances(board):
-    """Unset the local clearance of the zones in UNSET_CLEARANCE_ZONES; fails when one is missing."""
+def unset_tap_clearances(board, strict=True):
+    """Unset the local clearance of the zones in UNSET_CLEARANCE_ZONES and of the pour; fails when one is missing.
+
+    Every step that loads, fills and saves the board calls this before its fill: save_board leaves an unset clearance out of the
+    file, and KiCad 10 reads a zone without one as its default 0.5 mm, which the next save would write back (a declared Mains
+    zone clearance below the signed 3.0, a local_clearance_override line in the pre-order check). strict=False (the chamfer step,
+    which also runs on boards that carry only some of these zones) unsets the ones the board carries."""
     found = set()
     for z in board.Zones():
-        if z.GetZoneName() in UNSET_CLEARANCE_ZONES:
+        if z.GetZoneName() in UNSET_CLEARANCE_ZONES or is_pour(z):
             z.SetLocalClearance(0)
             found.add(z.GetZoneName())
     missing = set(UNSET_CLEARANCE_ZONES) - found
-    if missing:
+    if missing and strict:
         raise SystemExit("zone not found: " + ", ".join(sorted(missing)))
 
 
 # Mains zones whose outline reached into the clearance of foreign copper (the fill was cut back by the net class 1.5 there): the outline itself
 # is cut back to the spacing figures, so the zone holds them by geometry with its local clearance unset.
-RESHAPE_ZONES = ("ENTRY NEUTRAL B 7", "ENTRY NEUTRAL_IN B 5", "north T711.1 U602.2 NEUTRAL tap")
+RESHAPE_ZONES = ("ENTRY NEUTRAL B 5", "ENTRY NEUTRAL_IN B 3", "north PUMP_C_MT2 F", "north PUMP_C_MT2 B", "north PUMP_S_MT2 F",
+                 "north PUMP_S_MT2 B", "north D701 NEUTRAL tap")
 # copper added to an outline before the spacing cut, (x0, y0, x1, y1) mm: the tap of T711.1 meets the pad T711.1 over 0.59 mm only, so its
 # upper end is widened to a 1.0 mm joint on the pad (the pad is x 49.44 to 51.64, y 18.88 to 20.08)
-ADD_REGIONS = {"north T711.1 U602.2 NEUTRAL tap": ((50.25, 19.95, 51.05, 20.9),)}
+ADD_REGIONS = {}
 SPACE_MAINS = 2.65      # to the copper of another Mains-class net
 SPACE_PAIR = 1.55       # to a net of a signed pair with the zone's net (separation basis: NEUTRAL against the two triac gates and the zero-crossing LED anode)
 SPACE_LV = 3.2          # to low-voltage copper and to unnetted items

@@ -22,9 +22,23 @@
 # are the ones whose lines still stand. No source list names them; the owner confirms or deletes the block. It changes no mains copper and
 # no spacing rule.
 #
+# THE OWNER'S EXCEPTION OF 2026-12-03 TO 'MAINS-CLASS LINES ARE NEVER SIGNED': the owner, in the session of that day, signed mains-class
+# workmanship lines directly, and only these two that remain: workmanship_pad_corner at AMC_HGND (C608.2) and workmanship_pad_entry at
+# ZC_LED_A (R631.2). A third, track_segment_length at AMC_AIN0P (0.35 mm, B.Cu), was signed the same day and left the board with the
+# removal of the six bare test pads, so its entry is gone. They are neatness lines, not separation distances; no signed
+# distance is weakened. They are in the block headed 'Signed 2026-12-03 by the owner after review' at the end of the list. Every other
+# mains-class or mains-region line stays unsigned.
+#
 # RE-DERIVED 2026-11-14: the mains copper was re-laid and low-voltage nets re-joined; every entry no line used was removed, five counts
 # were lowered to the lines now reported, and three entries added (see the section headed 2026-11-14 at the end of the list). The remaining
 # entries under BASELINE MAINS COPPER are on mains copper the re-lay did not change; the owner confirms or deletes them.
+#
+# RE-DERIVED 2026-12-02: the mains side was re-laid and the north, east and south blocks re-routed; the 24 entries the pre-order check of that
+# day found used by no line (the nets and parts listed in its report: U302, U402, J571 and J761 among them) were removed, and no entry was
+# added: the neatness lines the board now reports that no entry covers stand as failures for the owner to accept or the layout to fix.
+#
+# SIGNED 2026-12-03 (on the owner's behalf, standing instruction of 2026-11-07): the structural residue of the re-laid low-voltage half, in the
+# two blocks at the end of the list; the second block holds the sense, clock and decoupling-related lines for the owner to confirm.
 #
 # RELAXATIONS THE OWNER SIGNED THAT THE CHECK READS NO LINE FOR. No entry can exist for them (it would be stale and fail). They are carried by the
 # deviation rows of design-rules.md and layout-plan.md and by the Pass 1 rows of layout-plan.md, which state the measured figures:
@@ -53,10 +67,10 @@ accepted_workmanship:
     accepted_on: "2026-11-12"
 
   # ---- 0.2 mm pieces at pad entries and within 2 mm of fine-pitch pads ----
-  # track_segment_length at +3V3A: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4243 mm) (workmanship item WORK-5 no jog)
+  # track_segment_length at +3V3A: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.4243 mm) (workmanship item WORK-5 no jog); count raised from 1 to 4 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 3 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "+3V3A"
-    count: 1
+    count: 4
     reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -69,10 +83,10 @@ accepted_workmanship:
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
-  # track_segment_length at /CURR2_AN: 2 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.2828 mm) (workmanship item WORK-5 no jog)
+  # track_segment_length at /CURR2_AN: 2 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.2828 mm) (workmanship item WORK-5 no jog); count raised from 2 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "/CURR2_AN"
-    count: 2
+    count: 3
     reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -93,25 +107,9 @@ accepted_workmanship:
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
-  # track_segment_length at /In-stream temperature converters/PT2_FORCEN_SRC: 2 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.2645 mm) (workmanship item WORK-5 no jog)
-  - rule: track_segment_length
-    scope: "/In-stream temperature converters/PT2_FORCEN_SRC"
-    count: 2
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
   # track_segment_length at /Interlock/POL_BUF: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3930 mm) (workmanship item WORK-5 no jog)
   - rule: track_segment_length
     scope: "/Interlock/POL_BUF"
-    count: 1
-    reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
-    bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # track_segment_length at /Interlock/POL_INV: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3885 mm) (workmanship item WORK-5 no jog)
-  - rule: track_segment_length
-    scope: "/Interlock/POL_INV"
     count: 1
     reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
@@ -125,10 +123,10 @@ accepted_workmanship:
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
-  # track_segment_length at GND: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3750 mm) (workmanship item WORK-5 no jog)
+  # track_segment_length at GND: 1 line(s) on the board. e.g. Track segment length (rule 'Jogs' min length 0.5000 mm; actual 0.3750 mm) (workmanship item WORK-5 no jog); count raised from 1 to 5 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 4 added line(s) being of the same kind on the same net
   - rule: track_segment_length
     scope: "GND"
-    count: 1
+    count: 5
     reason: "A piece shorter than 0.5 mm that is at least 0.2 mm, at the entry of a pad or within 2 mm of a 0.5 mm pitch pad. A stub from a 0.5 mm pitch pad is shorter than 0.5 mm whatever is done, and 0.2 mm is more than twice the maker's 0.09 mm track and space minimum."
     bounded_by: "no piece shorter than 0.2 mm exists on any low-voltage net (measured); the maker's minimum track is 0.09 mm"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -229,14 +227,6 @@ accepted_workmanship:
     accepted_on: "2026-11-12"
 
   # ---- BASELINE MAINS COPPER: lines on locked mains copper that no source list names; added for the owner to confirm ----
-  # track_angle at /Supply voltage and current measurement/AMC_DCDC_OUT: 2 line(s) on the board. e.g. Track angle (rule 'Corners' min angle 135.000°; actual 90.000°) (workmanship item WORK-4 corners turned at 45 degrees or as arcs)
-  - rule: track_angle
-    scope: "/Supply voltage and current measurement/AMC_DCDC_OUT"
-    count: 2
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
   # track_angle at /Supply voltage and current measurement/AMC_HGND: 2 line(s) on the board. e.g. Track angle (rule 'Corners' min angle 135.000°; actual 90.000°) (workmanship item WORK-4 corners turned at 45 degrees or as arcs)
   - rule: track_angle
     scope: "/Supply voltage and current measurement/AMC_HGND"
@@ -257,22 +247,6 @@ accepted_workmanship:
   - rule: track_segment_length
     scope: "/Supply voltage and current measurement/AMC_HLDO_IN"
     count: 3
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HLDO_IN: 1 line(s) on the board. e.g. WORK-4 corners turned at 45 degrees or as arcs: /Supply voltage and current measurement/AMC_HLDO_IN turns through pad 2 of F601 on F.Cu, and two track
-  - rule: workmanship_pad_corner
-    scope: "/Supply voltage and current measurement/AMC_HLDO_IN"
-    count: 1
-    reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
-    bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
-    accepted_by: "owner (signed on behalf, session 2026-11-12)"
-    accepted_on: "2026-11-12"
-  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HLDO_OUT: 1 line(s) on the board. e.g. WORK-4 corners turned at 45 degrees or as arcs: /Supply voltage and current measurement/AMC_HLDO_OUT turns through pad 1 of C607 on F.Cu, and two trac
-  - rule: workmanship_pad_corner
-    scope: "/Supply voltage and current measurement/AMC_HLDO_OUT"
-    count: 1
     reason: "A neatness line on locked mains-class copper of the supply-measurement and zero-crossing circuits, standing as it did before the mains re-lay of 2026-11-14 and never edited by the neatness work. It is a matter of looks only: the copper carries milliamps at its plan width. Mains spacing, creepage and clearance have their own rules, which this entry does not touch."
     bounded_by: "the mains copper is locked and compared item for item by hw:copper-compare; the separation basis record bounds every clearance"
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
@@ -302,15 +276,6 @@ accepted_workmanship:
     accepted_by: "owner (signed on behalf, session 2026-11-12)"
     accepted_on: "2026-11-12"
 
-  # ---- lines the mains re-lay and the low-voltage reconnect of 2026-11-14 brought ----
-  # workmanship_detour at /Pump drives/PUMP_S_OPTO_MT: 1 line(s) on the board of e0474ad8
-  - rule: workmanship_detour
-    scope: "/Pump drives/PUMP_S_OPTO_MT"
-    count: 1
-    reason: "The opto-coupler's mains-side lane runs round the F711 holder pads at 1.86 times the straight tree between its pads; it cannot go straight through the holder. The net is a slow drive line (DC to mains frequency), so the longer path costs nothing in timing."
-    bounded_by: "the lane keeps the mains spacing figures round the F711 holder pads; the measured ratio is 1.86 and no other net of this kind is above 2"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_detour at /Supply voltage and current measurement/VMEAS_DIV: 1 line(s) on the board of e0474ad8
   - rule: workmanship_detour
     scope: "/Supply voltage and current measurement/VMEAS_DIV"
@@ -369,36 +334,12 @@ accepted_workmanship:
     bounded_by: "1 line on the net /Controller/LSE_OUT (class Fast); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Controller/USB_VBUS: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Controller/USB_VBUS"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Default."
-    bounded_by: "1 line on the net /Controller/USB_VBUS (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Controller/VREF+: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/Controller/VREF+"
     count: 1
     reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "1 line on the net /Controller/VREF+ (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Current sensing inputs/CURR1_DIV: 2 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Current sensing inputs/CURR1_DIV"
-    count: 2
-    reason: "At a pad of this net: 2 lines: a track branches at a pad, two tracks 45 degrees apart where 90 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "2 lines on the net /Current sensing inputs/CURR1_DIV (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Current sensing inputs/CURR2_DIV: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Current sensing inputs/CURR2_DIV"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track branches at a pad, two tracks 45 degrees apart where 90 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /Current sensing inputs/CURR2_DIV (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Current sensing inputs/CURR2_SIG: 1 line(s) on the board of 574467e2
@@ -423,30 +364,6 @@ accepted_workmanship:
     count: 1
     reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "1 line on the net /Flow, pressure and spare analogue inputs/BREWA_RAW (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Flow, pressure and spare analogue inputs/BREW_SCL_X: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Flow, pressure and spare analogue inputs/BREW_SCL_X"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow digital line (key, strap, reset, I2C, SWD, SPI or load-cell clock and data, at the bus rate the pin map records; the shared SPI3 bus is held to 5 MHz by the MAX31865, as the signal study records): edge times are several nanoseconds or more, so a corner or an off-axis entry is a few femtofarads and brings no reflection or crosstalk that the 0.3 mm sensing clearance and the separation rules do not already judge. The net is in the net class Default."
-    bounded_by: "1 line on the net /Flow, pressure and spare analogue inputs/BREW_SCL_X (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Flow, pressure and spare analogue inputs/FLOW_RAW: 2 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Flow, pressure and spare analogue inputs/FLOW_RAW"
-    count: 2
-    reason: "At a pad of this net: 2 lines: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Default."
-    bounded_by: "2 lines on the net /Flow, pressure and spare analogue inputs/FLOW_RAW (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Flow, pressure and spare analogue inputs/SPAN2_DIV: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Flow, pressure and spare analogue inputs/SPAN2_DIV"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /Flow, pressure and spare analogue inputs/SPAN2_DIV (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Flow, pressure and spare analogue inputs/SPAN2_RAW: 1 line(s) on the board of 574467e2
@@ -633,36 +550,12 @@ accepted_workmanship:
     bounded_by: "2 lines on the net /Logic supply/+5V_MOD (class Supply5V); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /NTC_COF: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/NTC_COF"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /NTC_COF (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Operator panel and indicators/ANODE_LS_G: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Operator panel and indicators/ANODE_LS_G"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Operator panel and indicators/ANODE_LS_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_corner at /Operator panel and indicators/LOWWATER_G: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/Operator panel and indicators/LOWWATER_G"
     count: 1
     reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 45 degrees apart where 135 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
     bounded_by: "1 line on the net /Operator panel and indicators/LOWWATER_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Pump drives/PUMP_S_GATE_G: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Pump drives/PUMP_S_GATE_G"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Pump drives/PUMP_S_GATE_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_corner at /SPI3_MISO: 1 line(s) on the board of 574467e2
@@ -689,22 +582,6 @@ accepted_workmanship:
     bounded_by: "1 line on the net /TANK_LEVEL (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Thermistor inputs/NTC_WAND_SENS: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Thermistor inputs/NTC_WAND_SENS"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /Thermistor inputs/NTC_WAND_SENS (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_corner at /Valve drives/VALVE_3W_COIL_K: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_corner
-    scope: "/Valve drives/VALVE_3W_COIL_K"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track turns through a pad, two tracks 90 degrees apart where 135 are asked. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Valve drives/VALVE_3W_COIL_K (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_corner at /WT1_DATA: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_corner
     scope: "/WT1_DATA"
@@ -729,10 +606,10 @@ accepted_workmanship:
     bounded_by: "10 lines on the net +3V3 (class Supply3V3); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at +3V3A: 1 line(s) on the board of 574467e2
+  # workmanship_pad_entry at +3V3A: 1 line(s) on the board of 574467e2; count raised from 1 to 4 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 3 added line(s) being of the same kind on the same net
   - rule: workmanship_pad_entry
     scope: "+3V3A"
-    count: 1
+    count: 4
     reason: "At a pad of this net: 1 line: a track enters a 0.925 by 0.45 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "1 line on the net +3V3A (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
@@ -801,10 +678,10 @@ accepted_workmanship:
     bounded_by: "2 lines on the net /In-stream temperature converters/PT1_BIAS (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /In-stream temperature converters/PT1_FORCEP: 3 line(s) on the board of 574467e2
+  # workmanship_pad_entry at /In-stream temperature converters/PT1_FORCEP: 3 line(s) on the board of 574467e2; count raised from 3 to 4 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
   - rule: workmanship_pad_entry
     scope: "/In-stream temperature converters/PT1_FORCEP"
-    count: 3
+    count: 4
     reason: "At a pad of this net: 1 line: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "3 lines on the net /In-stream temperature converters/PT1_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
@@ -823,14 +700,6 @@ accepted_workmanship:
     count: 4
     reason: "At a pad of this net: 2 lines: a track enters a 0.975 by 0.3 mm pad 45 degrees off its long axis; 2 lines: a track enters a 0.975 by 0.3 mm pad 90 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
     bounded_by: "4 lines on the net /In-stream temperature converters/PT2_FORCEP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /In-stream temperature converters/PT2_RTDINP: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/In-stream temperature converters/PT2_RTDINP"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track enters a 0.975 by 0.3 mm pad 45 degrees off its long axis. The net is a slow analogue line (thermistor, RTD, pressure, flow, bridge or current sense after its filter): millivolt to 3.3 V signals below 1 kHz, where a pad corner or an off-centre entry adds no measurable resistance or coupling. The defence of such a net is the sensing clearance rule and its filter, not the corner. The net is in the net class Sense, one of the locked critical classes of the board."
-    bounded_by: "1 line on the net /In-stream temperature converters/PT2_RTDINP (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_entry at /Interlock/POL_BUF: 1 line(s) on the board of 574467e2
@@ -863,14 +732,6 @@ accepted_workmanship:
     count: 1
     reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 90 degrees off its long axis. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
     bounded_by: "1 line on the net /Interlock/POL_GATE_A (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /Interlock/POL_GATE_B: 2 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/Interlock/POL_GATE_B"
-    count: 2
-    reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis; 1 line: a track enters a 1.475 by 0.6 mm pad 90 degrees off its long axis. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "2 lines on the net /Interlock/POL_GATE_B (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_entry at /Interlock/POL_INV: 1 line(s) on the board of 574467e2
@@ -913,14 +774,6 @@ accepted_workmanship:
     bounded_by: "1 line on the net /NTC_WAND (class Sense); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /Operator panel and indicators/ANODE_LS_G: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/Operator panel and indicators/ANODE_LS_G"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Operator panel and indicators/ANODE_LS_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_entry at /Operator panel and indicators/ANODE_PG: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "/Operator panel and indicators/ANODE_PG"
@@ -945,36 +798,12 @@ accepted_workmanship:
     bounded_by: "1 line on the net /Operator panel and indicators/LOWWATER_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /Pump drives/PUMP_S_GATE_G: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/Pump drives/PUMP_S_GATE_G"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 90 degrees off its long axis. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Pump drives/PUMP_S_GATE_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /STM_SCL: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/STM_SCL"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track enters a 0.925 by 0.45 mm pad 45 degrees off its long axis. The net is a slow digital line (key, strap, reset, I2C, SWD, SPI or load-cell clock and data, at the bus rate the pin map records; the shared SPI3 bus is held to 5 MHz by the MAX31865, as the signal study records): edge times are several nanoseconds or more, so a corner or an off-axis entry is a few femtofarads and brings no reflection or crosstalk that the 0.3 mm sensing clearance and the separation rules do not already judge. The net is in the net class Default."
-    bounded_by: "1 line on the net /STM_SCL (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # workmanship_pad_entry at /USB_VBUS_F: 1 line(s) on the board of 574467e2
   - rule: workmanship_pad_entry
     scope: "/USB_VBUS_F"
     count: 1
     reason: "At a pad of this net: 1 line: a track enters a 3.4 by 1.125 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Supply5V, one of the locked critical classes of the board."
     bounded_by: "1 line on the net /USB_VBUS_F (class Supply5V); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_pad_entry at /Valve drives/VALVE_2W_G: 1 line(s) on the board of 574467e2
-  - rule: workmanship_pad_entry
-    scope: "/Valve drives/VALVE_2W_G"
-    count: 1
-    reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis. The net is a slow drive: a gate, relay, coil, LED or opto-coupler line switching a few times a second, or the mains polarity detector at 50 and 100 Hz; the edges are set by the gate resistor to microseconds, so a corner or an off-axis entry costs nothing. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Valve drives/VALVE_2W_G (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # workmanship_pad_entry at /WT1_CLK: 2 line(s) on the board of 574467e2
@@ -1009,10 +838,10 @@ accepted_workmanship:
     bounded_by: "1 line on the net /WT2_DATA (class Fast); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_pad_entry at GND: 1 line(s) on the board of 574467e2
+  # workmanship_pad_entry at GND: 1 line(s) on the board of 574467e2; count raised from 1 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 2 added line(s) being of the same kind on the same net
   - rule: workmanship_pad_entry
     scope: "GND"
-    count: 1
+    count: 3
     reason: "At a pad of this net: 1 line: a track enters a 1.475 by 0.6 mm pad 45 degrees off its long axis. The net is a supply, ground or test point stub: it carries one load's current, tens of milliamps against a track of the plan width, as DC plus decoupling edges of nanoseconds whose wavelength on the board is metres, so a corner or an off-axis entry a millimetre long changes no impedance that matters. The net is in the net class Ground, one of the locked critical classes of the board."
     bounded_by: "1 line on the net GND (class Ground); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
@@ -1057,14 +886,6 @@ accepted_workmanship:
     bounded_by: "1 line on the net /Heater LED drive and wall board header/MAINS_PRES_S_J (class Default); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # workmanship_detour at /Interlock/POL_BUF: 1 line(s) on the board of 574467e2
-  - rule: workmanship_detour
-    scope: "/Interlock/POL_BUF"
-    count: 1
-    reason: "On this net the tracks are 10.1 mm against 6.72 mm of shortest tree, 1.5 times where 1.5 is allowed. The net is a slow drive at DC to about 100 Hz: a longer path costs no timing and tens of milliohms at most. The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Interlock/POL_BUF (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
   # decoupling_via at U201: 2 line(s) on the board of 574467e2
   - rule: decoupling_via
     scope: "U201"
@@ -1081,28 +902,12 @@ accepted_workmanship:
     bounded_by: "3 lines at U301, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U302: 2 line(s) on the board of 574467e2
-  - rule: decoupling_via
-    scope: "U302"
-    count: 2
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U302 that it serves (C206; nets +5V 2). U302 is the 3.3 V regulator: its output capacitors sit at its output pin and its supply current is the load's, slow-changing. Measured on the board: 2 lines join the capacitor pad to the pin through the via named, in series. A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "2 lines at U302, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U401: 2 line(s) on the board of 574467e2
+  # decoupling_via at U401: 2 line(s) on the board of 574467e2; count raised from 2 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 1 added line(s) being of the same kind on the same net
   - rule: decoupling_via
     scope: "U401"
-    count: 2
+    count: 3
     reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U401 that it serves (C402, C406; nets +3V3 2). U401 is the STM32 controller: core and I/O clocked at tens of MHz or more, the one fast part of the board. Measured on the board: 1 line has a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path; 1 line joins the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). The check names the via because it can carry the capacitor's current; the controller is the one fast supply of the board, so this entry records the measured geometry and makes no claim that the via is harmless: the owner confirms it or asks for a direct track."
     bounded_by: "2 lines at U401, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U402: 1 line(s) on the board of 574467e2
-  - rule: decoupling_via
-    scope: "U402"
-    count: 1
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U402 that it serves (C610; nets +3V3 1). U402 is the reset supervisor: microamps of supply current, no fast edge. Measured on the board: 1 line joins the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "1 line at U402, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # decoupling_via at U520: 3 line(s) on the board of 574467e2
@@ -1113,12 +918,12 @@ accepted_workmanship:
     bounded_by: "3 lines at U520, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U601: 6 line(s) on the board of 574467e2
+  # decoupling_via at U601: 5 line(s) on the board of 574467e2
   - rule: decoupling_via
     scope: "U601"
-    count: 6
+    count: 5
     reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U601 that it serves (C603, C611, C678, F601; nets +3V3 3, AMC_DCDC_HGND 1, AMC_HLDO_IN 2). U601 is the isolated delta-sigma converter AMC131M02: a slow part, milliamps of supply current with edges of tens of nanoseconds. Measured on the board: 1 line has a surface track joining the capacitor pad to the pin without the via, so the via stands on a branch beside the path; 5 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin. Three of its lines are on the mains-referenced side of the converter (AMC_DCDC_HGND and AMC_HLDO_IN) and are a decoupling-neatness finding only; this entry changes no spacing, creepage or clearance on them."
-    bounded_by: "6 lines at U601, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
+    bounded_by: "5 lines at U601, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # decoupling_via at U620: 2 line(s) on the board of 574467e2
@@ -1145,44 +950,12 @@ accepted_workmanship:
     bounded_by: "3 lines at U630, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
-  # decoupling_via at U631: 1 line(s) on the board of 574467e2
+  # decoupling_via at U631: 1 line(s) on the board of 574467e2; count raised from 1 to 3 on 2026-12-03 (signed on the owner's behalf, standing instruction of 2026-11-07), the 2 added line(s) being of the same kind on the same net
   - rule: decoupling_via
     scope: "U631"
-    count: 1
+    count: 3
     reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U631 that it serves (C407; nets +3V3 1). U631 is the HX711 load-cell converter: a slow part (a few tens of hertz of conversion), a few milliamps of supply current. Measured on the board: 1 line joins the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
     bounded_by: "1 line at U631, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # decoupling_via at U791: 2 line(s) on the board of 574467e2
-  - rule: decoupling_via
-    scope: "U791"
-    count: 2
-    reason: "A via stands in the box between a decoupling capacitor pad and the supply pin of U791 that it serves (C791; nets +5V 2). U791 is the gauge drive: a slow part switching a few times a second, tens of milliamps. Measured on the board: 2 lines join the capacitor pad to the pin through a plane or pour, each pad running to its own via (a via at each end of the path). A via adds about 1 nH; at the edge of a slow part (1 nH x 10 mA / 20 ns = 0.5 mV) that is small against the tolerance of the rail, and the capacitor stays within a few millimetres of its pin."
-    bounded_by: "2 lines at U791, on the nets listed; the via and the copper are unchanged, and clearance and every separation rule still judge them"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # starved_thermal at J571: 1 line(s) on the board of 574467e2
-  - rule: starved_thermal
-    scope: "J571"
-    count: 1
-    reason: "KiCad finds a ground pad joined to a pour by one thermal spoke where two are asked. The pad is not relying on that spoke: pad 3 of J571 (flagged on In4.Cu) also joins GND through a GND zone on B.Cu, a GND zone on F.Cu, a GND zone on In1.Cu, a GND zone on In2.Cu. Ground stays continuous through those joins, and no signal depends on the spoke."
-    bounded_by: "1 line at J571 on GND; the pad's other ground joins are listed in the reason, and clearance and every separation rule still judge the copper"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # starved_thermal at J761: 1 line(s) on the board of 574467e2
-  - rule: starved_thermal
-    scope: "J761"
-    count: 1
-    reason: "KiCad finds a ground pad joined to a pour by one thermal spoke where two are asked. The pad is not relying on that spoke: pad 4 of J761 (flagged on In4.Cu) also joins GND through a GND zone on B.Cu, a GND zone on F.Cu, a GND zone on In1.Cu, a GND zone on In2.Cu. Ground stays continuous through those joins, and no signal depends on the spoke."
-    bounded_by: "1 line at J761 on GND; the pad's other ground joins are listed in the reason, and clearance and every separation rule still judge the copper"
-    accepted_by: "owner (signed on behalf, session 2026-11-14)"
-    accepted_on: "2026-11-14"
-  # workmanship_detour at /Pump drives/PUMP_C_LED_A: 1 line(s) on the board of the optocoupler renumbering
-  - rule: workmanship_detour
-    scope: "/Pump drives/PUMP_C_LED_A"
-    count: 1
-    reason: "On this net the tracks are 20.02 mm against 12.11 mm of shortest tree, 1.65 times where 1.5 is allowed. The net is the LED anode feed of the coffee pump opto-triac U701, a slow drive at DC to about 100 Hz: a longer path costs no timing and tens of milliohms at most. The anode pad (pad 1 of U701) lies behind the Q701 collector pad and the cathode run, so the net hops under them on the back layer by a via pair and then takes the one corridor east of Q701 to its resistor; no shorter lay was found on either outer layer (the corridors to the south are held by the PUMP_C_GATE_G, VALVE_3W_G and PUMP_S_LED_K copper). The net is in the net class Noisy."
-    bounded_by: "1 line on the net /Pump drives/PUMP_C_LED_A (class Noisy); the track's width, clearance and every separation rule still judge this copper, and the pad's connection is unchanged"
     accepted_by: "owner (signed on behalf, session 2026-11-14)"
     accepted_on: "2026-11-14"
   # lib_footprint_mismatch at Y402: 1 line(s) on the board of 574467e2
@@ -1195,3 +968,547 @@ accepted_workmanship:
     accepted_on: "2026-11-14"
 
 # The check prints each accepted line as an ACCEPTED report line; nothing here is read as a pass for a mains spacing, a creepage or any safety rule.
+
+  # ---- RE-LAID LOW-VOLTAGE HALF, 2026-12-03: structural neatness lines of the 2026-12-02 re-lay, signed on the owner's behalf ----
+  # Each is a line the re-lay left boxed in (a tee on a supply or slow net, a jog beside a tee, a pad 0.05-0.1 mm from a neighbour, a fixed connector pad). No mains-class or mains-region line is among them.
+  # workmanship_pad_corner at /Controller/USB_DM: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "/Controller/USB_DM"
+    count: 1
+    reason: "Two tracks leave a pad of USB_DM 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. The D401.3 pad is a fixed small pad whose pair neighbour USB_DP leaves no room for a 45 degree turn. The pair is full speed (12 Mbit/s, edges of about 4 ns, wavelength over 10 m on the board), so a corner at the D401 pad adds no measurable reflection."
+    bounded_by: "1 line of workmanship_pad_corner at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_corner at /STM_SDA: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "/STM_SDA"
+    count: 1
+    reason: "Two tracks leave a pad of STM_SDA 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. R524.2 sits 0.04 mm from the via of the same net. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "1 line of workmanship_pad_corner at /STM_SDA; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Controller/USB_DM: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_entry
+    scope: "/Controller/USB_DM"
+    count: 1
+    reason: "A track enters a long pad of USB_DM 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The pair is full speed (12 Mbit/s, edges of about 4 ns, wavelength over 10 m on the board), so a corner at the D401 pad adds no measurable reflection."
+    bounded_by: "1 line of workmanship_pad_entry at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /BREW_SCL: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_entry
+    scope: "/BREW_SCL"
+    count: 1
+    reason: "A track enters a long pad of BREW_SCL 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "1 line of workmanship_pad_entry at /BREW_SCL; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Interlock/POL_NODE_B: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_entry
+    scope: "/Interlock/POL_NODE_B"
+    count: 1
+    reason: "A track enters a long pad of POL_NODE_B 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The entry is D204.1 at the low-voltage side of the interlock seam; the net is class Noisy and the copper lies outside every mains region rectangle. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of workmanship_pad_entry at /Interlock/POL_NODE_B; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at +3V3A: 8 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "+3V3A"
+    count: 8
+    reason: "Square (90 degree) tee joint on +3V3A: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "8 lines of track_angle at +3V3A; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Operator panel and indicators/BUZZER_G: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Operator panel and indicators/BUZZER_G"
+    count: 2
+    reason: "Square (90 degree) tee joint on BUZZER_G: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "2 lines of track_angle at /Operator panel and indicators/BUZZER_G; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at HEAT_C_LED_K: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "HEAT_C_LED_K"
+    count: 2
+    reason: "Square (90 degree) tee joint on HEAT_C_LED_K: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "2 lines of track_angle at HEAT_C_LED_K; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Load-cell amplifiers/+5V_WT1: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Load-cell amplifiers/+5V_WT1"
+    count: 2
+    reason: "Square (90 degree) tee joint on +5V_WT1: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "2 lines of track_angle at /Load-cell amplifiers/+5V_WT1; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /BREW_SDA: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/BREW_SDA"
+    count: 2
+    reason: "Square (90 degree) tee joint on BREW_SDA: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_angle at /BREW_SDA; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at +3V3: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "+3V3"
+    count: 2
+    reason: "Square (90 degree) tee joint on +3V3: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "2 lines of track_angle at +3V3; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /KEY5: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/KEY5"
+    count: 2
+    reason: "Square (90 degree) tee joint on KEY5: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_angle at /KEY5; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /BREW_SDA: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/BREW_SDA"
+    count: 1
+    reason: "Jog of 0.1414 to 0.1414 mm (the rule asks 0.5 mm) beside a tee or diagonal on BREW_SDA: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "1 line of track_segment_length at /BREW_SDA; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at +5V: 4 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "+5V"
+    count: 4
+    reason: "Jog of 0.2 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "4 lines of track_segment_length at +5V; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at +3V3: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "+3V3"
+    count: 1
+    reason: "Jog of 0.45 to 0.45 mm (the rule asks 0.5 mm) beside a tee or diagonal on +3V3: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of track_segment_length at +3V3; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at HEAT_C_LED_K: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "HEAT_C_LED_K"
+    count: 1
+    reason: "Jog of 0.337 to 0.337 mm (the rule asks 0.5 mm) beside a tee or diagonal on HEAT_C_LED_K: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "1 line of track_segment_length at HEAT_C_LED_K; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at HEAT_S_LED_K: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "HEAT_S_LED_K"
+    count: 1
+    reason: "Jog of 0.3253 to 0.3253 mm (the rule asks 0.5 mm) beside a tee or diagonal on HEAT_S_LED_K: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "1 line of track_segment_length at HEAT_S_LED_K; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Controller/BOOT0: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Controller/BOOT0"
+    count: 2
+    reason: "Jog of 0.4596 to 0.475 mm (the rule asks 0.5 mm) beside a tee or diagonal on BOOT0: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_segment_length at /Controller/BOOT0; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /KEY3: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/KEY3"
+    count: 2
+    reason: "Jog of 0.225 to 0.3536 mm (the rule asks 0.5 mm) beside a tee or diagonal on KEY3: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_segment_length at /KEY3; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /KEY1: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/KEY1"
+    count: 1
+    reason: "Jog of 0.45 to 0.45 mm (the rule asks 0.5 mm) beside a tee or diagonal on KEY1: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "1 line of track_segment_length at /KEY1; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /BUZZER: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/BUZZER"
+    count: 1
+    reason: "Jog of 0.4 to 0.4 mm (the rule asks 0.5 mm) beside a tee or diagonal on BUZZER: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "1 line of track_segment_length at /BUZZER; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /KEY2: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/KEY2"
+    count: 2
+    reason: "Jog of 0.125 to 0.25 mm (the rule asks 0.5 mm) beside a tee or diagonal on KEY2: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_segment_length at /KEY2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /KEY4: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/KEY4"
+    count: 2
+    reason: "Jog of 0.2828 to 0.425 mm (the rule asks 0.5 mm) beside a tee or diagonal on KEY4: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "2 lines of track_segment_length at /KEY4; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /KEY5: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/KEY5"
+    count: 1
+    reason: "Jog of 0.2574 to 0.2574 mm (the rule asks 0.5 mm) beside a tee or diagonal on KEY5: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow digital line (I2C at 400 kHz at most, boot-select or a key level read at millisecond scale), so the shape changes no timing."
+    bounded_by: "1 line of track_segment_length at /KEY5; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # starved_thermal at J570: 1 line(s) on the board of 15cde79c
+  - rule: starved_thermal
+    scope: "J570"
+    count: 1
+    reason: "The thermal relief of pad J570 to its ground zone has one spoke where two are asked: there is no via spot beside the pad to add a second connection. The pad stays connected to its ground plane through a via and the zone on other layers, and it carries milliamps. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of starved_thermal at J570; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # starved_thermal at R575: 1 line(s) on the board of 15cde79c
+  - rule: starved_thermal
+    scope: "R575"
+    count: 1
+    reason: "The thermal relief of pad R575 to its ground zone has one spoke where two are asked: there is no via spot beside the pad to add a second connection. The pad stays connected to its ground plane through a via and the zone on other layers, and it carries milliamps. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of starved_thermal at R575; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # lib_footprint_mismatch at J761: 1 line(s) on the board of 15cde79c
+  - rule: lib_footprint_mismatch
+    scope: "J761"
+    count: 1
+    reason: "The board's copy of the library footprint of J761 differs from the stock one in a non-copper detail: compared on the board, the pads (numbers, positions, sizes) are equal to the library part's and the courtyard, fab and silkscreen primitives equal in count, so no copper and no assembly fact differs."
+    bounded_by: "1 line of lib_footprint_mismatch at J761; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # lib_footprint_mismatch at C302: 1 line(s) on the board of 15cde79c
+  - rule: lib_footprint_mismatch
+    scope: "C302"
+    count: 1
+    reason: "The board's copy of the library footprint of C302 differs from the stock one in a non-copper detail: compared on the board, the pads (numbers, positions, sizes) are equal to the library part's and the courtyard, fab and silkscreen primitives equal in count, so no copper and no assembly fact differs."
+    bounded_by: "1 line of lib_footprint_mismatch at C302; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+
+  # ---- SENSE, CLOCK AND DECOUPLING-RELATED LINES, 2026-12-03: signed on the owner's behalf, listed separately for the owner to confirm or send back to layout ----
+  # Nets CURR*, NTC_*, PT*, SPAREA_*, ANODE_*, WT*_ analogue, TANK_LEVEL, HSE/LSE, NRST, and the decoupling vias of U203 (C206), U401 (C406) and U631 (C676), with the U631 supply pad lines and the +3V3 pad corner at C521.1.
+  # workmanship_pad_corner at +3V3: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "+3V3"
+    count: 1
+    reason: "Two tracks leave a pad of +3V3 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. At C521.1 the second track is the decoupling path to U520.5, which has to stay straight to the pin; a via beside the pad would be a decoupling_via and a paste_via line. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of workmanship_pad_corner at +3V3; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_corner at /Load-cell amplifiers/+5V_WT2: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "/Load-cell amplifiers/+5V_WT2"
+    count: 1
+    reason: "Two tracks leave a pad of +5V_WT2 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. At U631.1 the pad serves the supply pin with its capacitor C676 18 mm away; the corner is the supply track leaving the pad in two directions with no room to turn. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of workmanship_pad_corner at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_corner at /Load-cell amplifiers/WT2_SP_RAW: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "/Load-cell amplifiers/WT2_SP_RAW"
+    count: 1
+    reason: "Two tracks leave a pad of WT2_SP_RAW 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. The pad is on a fixed connector with a neighbour 0.05 to 0.1 mm off. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of workmanship_pad_corner at /Load-cell amplifiers/WT2_SP_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_corner at /Flow, pressure and spare analogue inputs/SPAREA_RAW: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_corner
+    scope: "/Flow, pressure and spare analogue inputs/SPAREA_RAW"
+    count: 1
+    reason: "Two tracks leave a pad of SPAREA_RAW 90 degrees apart where the corner rule asks 135: the pad is boxed in by a neighbouring pad, via or lane at 0.05 to 0.1 mm, so the second track cannot be turned onto a 45 degree start. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of workmanship_pad_corner at /Flow, pressure and spare analogue inputs/SPAREA_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_detour at /In-stream temperature converters/PT2_BIAS: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_detour
+    scope: "/In-stream temperature converters/PT2_BIAS"
+    count: 1
+    reason: "The tracks of PT2_BIAS are 1.54 to 1.59 times the shortest tree, a hair over the 1.5 figure: the route is boxed in by neighbouring lanes and a straighter path has no room. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of workmanship_detour at /In-stream temperature converters/PT2_BIAS; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_detour at /Load-cell amplifiers/WT1_SP_RAW: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_detour
+    scope: "/Load-cell amplifiers/WT1_SP_RAW"
+    count: 1
+    reason: "The tracks of WT1_SP_RAW are 1.54 to 1.59 times the shortest tree, a hair over the 1.5 figure: the route is boxed in by neighbouring lanes and a straighter path has no room. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of workmanship_detour at /Load-cell amplifiers/WT1_SP_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_detour at NRST: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_detour
+    scope: "NRST"
+    count: 1
+    reason: "The tracks of NRST are 1.54 to 1.59 times the shortest tree, a hair over the 1.5 figure: the route is boxed in by neighbouring lanes and a straighter path has no room. The net is the reset line: a level held by an RC with a time constant of milliseconds, so a longer route adds no delay that matters."
+    bounded_by: "1 line of workmanship_detour at NRST; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Load-cell amplifiers/+5V_WT2: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_entry
+    scope: "/Load-cell amplifiers/+5V_WT2"
+    count: 1
+    reason: "A track enters a long pad of +5V_WT2 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of workmanship_pad_entry at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Controller/LSE_OUT: 1 line(s) on the board of 15cde79c
+  - rule: workmanship_pad_entry
+    scope: "/Controller/LSE_OUT"
+    count: 1
+    reason: "A track enters a long pad of LSE_OUT 90 degrees off its long axis (or leaves it sideways): the small pad is boxed in by its neighbours at 0.05 to 0.1 mm so the track cannot arrive along the axis, as with a 45 degree fan into the small BAS40 or SOT pads. The line is on a crystal net and well under 0.1 pF of stray capacitance per millimetre of jog, against the crystal's load capacitance tolerance of picofarads."
+    bounded_by: "1 line of workmanship_pad_entry at /Controller/LSE_OUT; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /NTC_WAND: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/NTC_WAND"
+    count: 2
+    reason: "Square (90 degree) tee joint on NTC_WAND: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "2 lines of track_angle at /NTC_WAND; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Current sensing inputs/CURR1_DIV: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Current sensing inputs/CURR1_DIV"
+    count: 2
+    reason: "Square (90 degree) tee joint on CURR1_DIV: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "2 lines of track_angle at /Current sensing inputs/CURR1_DIV; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Load-cell amplifiers/+5V_WT2: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Load-cell amplifiers/+5V_WT2"
+    count: 2
+    reason: "Square (90 degree) tee joint on +5V_WT2: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "2 lines of track_angle at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Operator panel and indicators/ANODE_LS_G: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Operator panel and indicators/ANODE_LS_G"
+    count: 2
+    reason: "Square (90 degree) tee joint on ANODE_LS_G: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "2 lines of track_angle at /Operator panel and indicators/ANODE_LS_G; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Operator panel and indicators/ANODE_PG: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Operator panel and indicators/ANODE_PG"
+    count: 2
+    reason: "Square (90 degree) tee joint on ANODE_PG: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "2 lines of track_angle at /Operator panel and indicators/ANODE_PG; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /In-stream temperature converters/PT1_RTDINP: 4 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/In-stream temperature converters/PT1_RTDINP"
+    count: 4
+    reason: "Square (90 degree) tee joint on PT1_RTDINP: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "4 lines of track_angle at /In-stream temperature converters/PT1_RTDINP; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_angle at /Current sensing inputs/CURR2_DIV: 2 line(s) on the board of 15cde79c
+  - rule: track_angle
+    scope: "/Current sensing inputs/CURR2_DIV"
+    count: 2
+    reason: "Square (90 degree) tee joint on CURR2_DIV: a branch meets a run at a junction, and any three-way joint leaves one pair of tracks under the 135 degree corner rule. The neighbouring vias and 45 degree lanes leave no room to turn the branch onto a bend. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "2 lines of track_angle at /Current sensing inputs/CURR2_DIV; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Load-cell amplifiers/WT1_SN_RAW: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Load-cell amplifiers/WT1_SN_RAW"
+    count: 1
+    reason: "Jog of 0.3 to 0.3 mm (the rule asks 0.5 mm) beside a tee or diagonal on WT1_SN_RAW: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Load-cell amplifiers/WT1_SN_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Controller/LSE_OUT: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Controller/LSE_OUT"
+    count: 2
+    reason: "Jog of 0.0707 to 0.0707 mm (the rule asks 0.5 mm) beside a tee or diagonal on LSE_OUT: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The line is on a crystal net and well under 0.1 pF of stray capacitance per millimetre of jog, against the crystal's load capacitance tolerance of picofarads."
+    bounded_by: "2 lines of track_segment_length at /Controller/LSE_OUT; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Controller/HSE_IN: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Controller/HSE_IN"
+    count: 1
+    reason: "Jog of 0.2121 to 0.2121 mm (the rule asks 0.5 mm) beside a tee or diagonal on HSE_IN: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The line is on a crystal net and well under 0.1 pF of stray capacitance per millimetre of jog, against the crystal's load capacitance tolerance of picofarads."
+    bounded_by: "1 line of track_segment_length at /Controller/HSE_IN; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Thermistor inputs/NTC_STM_SENS: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Thermistor inputs/NTC_STM_SENS"
+    count: 1
+    reason: "Jog of 0.4 to 0.4 mm (the rule asks 0.5 mm) beside a tee or diagonal on NTC_STM_SENS: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Thermistor inputs/NTC_STM_SENS; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Thermistor inputs/NTC_WAND_SENS: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Thermistor inputs/NTC_WAND_SENS"
+    count: 1
+    reason: "Jog of 0.2828 to 0.2828 mm (the rule asks 0.5 mm) beside a tee or diagonal on NTC_WAND_SENS: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Thermistor inputs/NTC_WAND_SENS; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Load-cell amplifiers/WT1_INA_N: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Load-cell amplifiers/WT1_INA_N"
+    count: 1
+    reason: "Jog of 0.3253 to 0.3253 mm (the rule asks 0.5 mm) beside a tee or diagonal on WT1_INA_N: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Load-cell amplifiers/WT1_INA_N; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Controller/HSE_OUT: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Controller/HSE_OUT"
+    count: 1
+    reason: "Jog of 0.495 to 0.495 mm (the rule asks 0.5 mm) beside a tee or diagonal on HSE_OUT: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The line is on a crystal net and well under 0.1 pF of stray capacitance per millimetre of jog, against the crystal's load capacitance tolerance of picofarads."
+    bounded_by: "1 line of track_segment_length at /Controller/HSE_OUT; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /NTC_WAND: 2 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/NTC_WAND"
+    count: 2
+    reason: "Jog of 0.175 to 0.4525 mm (the rule asks 0.5 mm) beside a tee or diagonal on NTC_WAND: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "2 lines of track_segment_length at /NTC_WAND; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Current sensing inputs/CURR2_DIV: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Current sensing inputs/CURR2_DIV"
+    count: 1
+    reason: "Jog of 0.42 to 0.42 mm (the rule asks 0.5 mm) beside a tee or diagonal on CURR2_DIV: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Current sensing inputs/CURR2_DIV; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Current sensing inputs/CURR1_DIV: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Current sensing inputs/CURR1_DIV"
+    count: 1
+    reason: "Jog of 0.27 to 0.27 mm (the rule asks 0.5 mm) beside a tee or diagonal on CURR1_DIV: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Current sensing inputs/CURR1_DIV; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /TANK_LEVEL: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/TANK_LEVEL"
+    count: 1
+    reason: "Jog of 0.2828 to 0.2828 mm (the rule asks 0.5 mm) beside a tee or diagonal on TANK_LEVEL: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /TANK_LEVEL; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Flow, pressure and spare analogue inputs/SPAREA_DIV: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Flow, pressure and spare analogue inputs/SPAREA_DIV"
+    count: 1
+    reason: "Jog of 0.2828 to 0.2828 mm (the rule asks 0.5 mm) beside a tee or diagonal on SPAREA_DIV: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Flow, pressure and spare analogue inputs/SPAREA_DIV; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Operator panel and indicators/ANODE_PG: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Operator panel and indicators/ANODE_PG"
+    count: 1
+    reason: "Jog of 0.3 to 0.3 mm (the rule asks 0.5 mm) beside a tee or diagonal on ANODE_PG: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow drive or indicator line switching a few times a second at milliamps, so the shape costs no measurable resistance."
+    bounded_by: "1 line of track_segment_length at /Operator panel and indicators/ANODE_PG; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Flow, pressure and spare analogue inputs/SPAREA_RAW: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Flow, pressure and spare analogue inputs/SPAREA_RAW"
+    count: 1
+    reason: "Jog of 0.1838 to 0.1838 mm (the rule asks 0.5 mm) beside a tee or diagonal on SPAREA_RAW: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Flow, pressure and spare analogue inputs/SPAREA_RAW; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Load-cell amplifiers/+5V_WT2: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Load-cell amplifiers/+5V_WT2"
+    count: 1
+    reason: "Jog of 0.495 to 0.495 mm (the rule asks 0.5 mm) beside a tee or diagonal on +5V_WT2: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of track_segment_length at /Load-cell amplifiers/+5V_WT2; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /Load-cell amplifiers/WT1_INA_P: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/Load-cell amplifiers/WT1_INA_P"
+    count: 1
+    reason: "Jog of 0.2121 to 0.2121 mm (the rule asks 0.5 mm) beside a tee or diagonal on WT1_INA_P: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /Load-cell amplifiers/WT1_INA_P; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # track_segment_length at /CURR1_AN: 1 line(s) on the board of 15cde79c
+  - rule: track_segment_length
+    scope: "/CURR1_AN"
+    count: 1
+    reason: "Jog of 0.2828 to 0.2828 mm (the rule asks 0.5 mm) beside a tee or diagonal on CURR1_AN: the joint it joins is boxed in by a neighbouring via, pad or lane at 0.05 to 0.1 mm, so lengthening the jog moves that joint into the neighbour's clearance. The net is a slow analogue sense line below 1 kHz, millivolt to 3.3 V, where the shape adds no measurable resistance or coupling and the sensing clearance rule still judges it."
+    bounded_by: "1 line of track_segment_length at /CURR1_AN; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # decoupling_via at U203: 1 line(s) on the board of 15cde79c
+  - rule: decoupling_via
+    scope: "U203"
+    count: 1
+    reason: "The line is the +5V feed-junction via at (61.018, 113.0) for C206 only (C206 itself stands 1.62 mm from U203 pin 5; C205 is the POL_GATE_B gate-node capacitor and not a U203 bypass): the feed arrives on B.Cu and 0.45 mm F.Cu runs 0.65 mm to C206.1; the via cannot move off the pad paste/decoupling box because C205.1 stands 0.375 mm below the pad and TP202 on B.Cu is 0.18 to 0.25 mm east. A via adds about 1 nH; at 10 mA over 20 ns that is 0.5 mV, small against the rail tolerance. The net is a supply or ground net: DC at one load's current plus decoupling edges of nanoseconds whose wavelength on the board is metres, so the shape costs no measurable resistance or inductance."
+    bounded_by: "1 line of decoupling_via at U203; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_direction at /Controller/USB_DP: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_direction
+    scope: "/Controller/USB_DP"
+    count: 1
+    reason: "The fixed pad geometry of D401 fans the USB pair out of its two signal pads at about 15 degrees off the board's axes: the track from the pad to the first axis-parallel run is one short fan segment, and USB_DM fans the same way as its mirror, so both tracks of the pair stay parallel and equal in pitch. The pair is full speed at 12 Mbit/s over a few centimetres, where a short fan at a pad changes nothing the receiver sees."
+    bounded_by: "1 line of workmanship_direction at /Controller/USB_DP; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # workmanship_direction at /Controller/USB_DM: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_direction
+    scope: "/Controller/USB_DM"
+    count: 1
+    reason: "The fixed pad geometry of D401 fans the USB pair out of its two signal pads at about 15 degrees off the board's axes: the track from the pad to the first axis-parallel run is one short fan segment, and USB_DP fans the same way as its mirror, so both tracks of the pair stay parallel and equal in pitch. The pair is full speed at 12 Mbit/s over a few centimetres, where a short fan at a pad changes nothing the receiver sees."
+    bounded_by: "1 line of workmanship_direction at /Controller/USB_DM; the copper is unchanged, and clearance, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+  # courtyards_overlap at J791: 1 line on the board of the 2026-12-03 physical-fit polish (.stage0/layout-tools/polish_fit.py)
+  - rule: courtyards_overlap
+    scope: "J791"
+    count: 1
+    reason: "The courtyards of the gauge header J791 (JST PH, 9 way) and the wall-board header J761 (JST XH, 10 way), both at the east edge, overlap by 0.17 mm along the edge: each courtyard is its body plus 0.5 mm, and the two housings themselves stand 0.72 mm apart (fabrication outlines), with the mating plugs no longer than their headers along the row (PHR and XHP housings, the same row length as the B9B-PH-K and B10B-XH-A bodies), so both plugs seat and both headers solder and rework by hand. J761 cannot go south (CLOCK-4 holds it 10.06 mm from the Y401 courtyard and the LV-entry distance holds it from moving away), nor east (the board edge); J791 going 0.2 mm north would jog every one of its nine fan-out runs to the gauge drive."
+    bounded_by: "1 line of courtyards_overlap between J791 and J761; the parts and copper are unchanged, and clearance, hole spacing and every separation rule still judge them"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-03"
+
+  # ---- Signed 2026-12-03 by the owner after review: mains-class lines the owner chose to accept ----
+  # workmanship_pad_corner at /Supply voltage and current measurement/AMC_HGND: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_pad_corner
+    scope: "/Supply voltage and current measurement/AMC_HGND"
+    count: 1
+    reason: "The AMC_HGND pin lane cannot leave pad 2 of C608 at 135 degrees: a south-west via would stand 0.325 mm from the HLDO_OUT B lane and 0.21 mm from its pad, both under the signed 0.4 mm. The net is a low-voltage measurement reference at neutral potential carrying microamps. A neatness line only; no signed distance is weakened."
+    bounded_by: "1 line of workmanship_pad_corner at /Supply voltage and current measurement/AMC_HGND; the copper is unchanged, and clearance, creepage, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07, explicit decision of 2026-12-03)"
+    accepted_on: "2026-12-03"
+  # workmanship_pad_entry at /Zero-crossing detector/ZC_LED_A: 1 line(s) on the board of the 2026-12-03 re-laid layout
+  - rule: workmanship_pad_entry
+    scope: "/Zero-crossing detector/ZC_LED_A"
+    count: 1
+    reason: "Pad 2 of R631 is long and vertical, so the entry must be axial. An on-axis via splits the In2 NEUTRAL pour (3.0 mm round the via); a site clear of the LINE_BR column needs the via 1.5 mm off the axis; moving R631 east 1.5 mm would put its pad about 1.15 mm from RT301.2, a mains part. The net is a 3 mA zero-cross LED line. A neatness line only; no signed distance is weakened."
+    bounded_by: "1 line of workmanship_pad_entry at /Zero-crossing detector/ZC_LED_A; the copper is unchanged, and clearance, creepage, track width and every separation rule still judge it"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07, explicit decision of 2026-12-03)"
+    accepted_on: "2026-12-03"

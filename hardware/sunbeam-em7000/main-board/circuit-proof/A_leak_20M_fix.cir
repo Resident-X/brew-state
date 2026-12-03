@@ -1,0 +1,28 @@
+Interlock surface leakage 20Meg ohm from +5V to each gate node, output held low after eight edges, rail 5.25 V
+.include A_interlock.cir
+.include A_models.inc
+Vsup +5V GND 5.25
+* relay coil, a deck-added load (K201 is excluded from simulation): 62 ohm -10 % = 55.8 ohm
+Rcoil +5V POL_COIL_LO 55.8
+* FET input capacitance at its datasheet maximum, 50 pF (NX3008NBK Table 7), one per gate
+Cg201 POL_GATE_A GND 50p
+Cg202 POL_GATE_B GND 50p
+Vpol POL_OUT GND PWL(0 0 0.010000000 0 0.010000010 3.3 0.015000000 3.3 0.015000010 0 0.020000000 0 0.020000010 3.3 0.025000000 3.3 0.025000010 0 0.030000000 0 0.030000010 3.3 0.035000000 3.3 0.035000010 0 0.040000000 0 0.040000010 3.3 0.045000000 3.3 0.045000010 0 0.050000000 0 0.050000010 3.3 0.055000000 3.3 0.055000010 0 0.060000000 0 0.060000010 3.3 0.065000000 3.3 0.065000010 0 0.070000000 0 0.070000010 3.3 0.075000000 3.3 0.075000010 0 0.080000000 0 0.080000010 3.3 0.085000000 3.3 0.085000010 0 3 0)
+Rlka POL_GATE_A +5V 20Meg
+Rlkb POL_GATE_B +5V 20Meg
+.options reltol=1e-5 abstol=1e-15 gmin=1e-15
+.tran 5u 600m 0 20u
+.control
+alter R203 = 274.32k
+alter R204 = 274.32k
+alter C203 = 105.6n
+alter C205 = 105.6n
+alter C202 = 417n
+alter C204 = 417n
+run
+meas tran vpumpA MAX v(POL_GATE_A) FROM=0.07 TO=0.0701
+meas tran vgendA FIND v(POL_GATE_A) AT=590m
+meas tran vgendB FIND v(POL_GATE_B) AT=590m
+meas tran tdecA TRIG AT=0.080000000 TARG v(POL_GATE_A) VAL=0.6 FALL=1
+.endc
+.end

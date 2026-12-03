@@ -20,6 +20,14 @@
 
 The same 14 rows were uploaded to JLCPCB for the owner's test quote of 2026-11-23 (from a scratch copy of the board with the attribute removed); the operator read pin 1 of U911 and U921 in that preview at the board's pin 1. A full re-judgement of the per-part table against the assembler's preview of the order's own upload is owed at the order (`ordering-record.md`), as the method's step 3 asks.
 
+**Amended 2026-12-02, the board changed after this judgement (`layout-plan.md` amendment note of 2026-12-02; `independent-review.md` M14, M75, M76, M83):** the tables below are the record of 478d3b05 and the 2026-11-23 attributes, and no longer stand for the board file; the files are exported and judged again at the order. What changed, and what the re-judgement reads against:
+
+- J931 is the keyed shrouded JST B3B-XH-A (C144394) on `Connector_heater-wall-board:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical_EdgeSilk`, pin 1 (rounded-square pad) at (62.50, 58.20), rotation 180, pins 2 and 3 to its left at x 60.00 and 57.50, pins 1 `HEAT_C_LED_K`, 2 `+5V_WB`, 3 `HEAT_S_LED_K`; its fit to the assembler's footprint for C144394 is the placement step's to check.
+- U911 and U921 moved: their rows in `placement-overrides.yaml` are now 60.64, -48.09, 0 and 60.64, -67.31, 180 (pad 1 at board (58.10, 52.86) and (63.18, 62.55)); R911 is at (62.00, 37.60) and R921 at (51.50, 72.08).
+- The `+5V_WB` via is gone, so the drill file holds 22 holes (the 20 pad holes and the two tooling holes H2 and H3 added on 2026-11-29): 0.9 mm x4 (the varistors, from 0.6 mm), 0.95 mm x3 (J931), 1.1 mm x6 (**amended 2026-12-02**: now 1.2 mm x6, owner decision on `independent-review.md` M89), 1.4 mm x6, 1.152 mm x2 (non-plated), 3.2 mm x1 (non-plated), read from a trial export of the changed board. The smallest drill is 0.9 mm; the smallest plated ring is the triac pads' 0.20 mm (**amended 2026-12-02**: 0.18 mm, 1.56 mm pads on 1.2 mm holes), the varistors' (1.6 - 0.9) / 2 = 0.35 mm; the closest different-net copper the via made (0.60 mm) is gone.
+- The export now includes `F.Paste` and `B.Paste` (`docs/board-design-method.md`, step 1, now names them), and the board's title block carries the revision `v1`, which the trial export's job file reads (`"Revision": "v1"`; it read `rev?`). The front paste layer holds the openings of the six surface-mount parts, the back one none.
+- The front silkscreen changed: the J911 legend `OUT_C COFFEE` is one line centred over J911 at y 79.575, the header legend reads `1 HEAT_C_LED_K`, `2 +5V_WB`, `3 HEAT_S_LED_K`, `MAIN BOARD J761` (`fabrication-notes.md`, Front silkscreen), and the opto-triac pin-1 dots and three references moved with their parts.
+
 ### Parts
 (Earlier state of 2026-11-22, kept as read then: 8 rows = 8 placement rows. U911, U921, R911, R912, R921, R922 and H1 carried exclude_from_pos_files and were hand-fitted or a hole, so they had no placement row. Since 2026-11-23 the six surface-mount parts are in the position file and the section above is the current record: 14 rows, H1 alone excluded.)
 
@@ -78,17 +86,17 @@ The masks are identical because the via is tented and the copper changes lie und
 | Non-plated slots (the two outline notches) | 1.5 mm wide | 1.0 mm | meets; round ends, so no rectangular corner |
 | Smallest drill | 0.3 mm (one via) | 0.15 mm range; 0.5 mm recommended plated hole | meets the range; below the recommended size, as in the earlier judgement |
 | Non-plated hole | 3.2 mm | 0.5 mm | meets |
-| Pad hole to pad hole, edge to edge | 1.44 mm smallest between pads (T911 and T921, pin to pin); the +5V_WB via to J931 pin 3 hole is 0.90 mm | 0.45 mm pad to pad; 0.20 mm via to via | meets |
-| Annular ring, plated | 0.20 mm smallest (T911 and T921, 1.5 mm pad on 1.1 mm hole; the via 0.7 mm on 0.3 mm is 0.20 mm too) | 0.18 mm absolute minimum, 0.25 mm recommended | meets the minimum; under the recommended figure |
-| Copper to routed edge or slot | 0.97 mm smallest (J931 pin 1 pad), read from KiCad's own edge-clearance check run at a 1.3 mm probe on the committed board, zones included | 0.20 mm | meets |
+| Pad hole to pad hole, edge to edge | 1.34 mm smallest between pads (T911 and T921, pin to pin, 2.54 - 1.2; 1.44 mm with the 1.1 mm hole); J931 hole to hole 1.55 mm (2.5 mm pitch less the 0.95 mm drill), and the board has no via | 0.45 mm pad to pad; 0.20 mm via to via | meets |
+| Annular ring, plated | 0.18 mm smallest (T911 and T921, 1.56 mm pad on 1.2 mm hole; **amended 2026-12-02**, it was 0.20 mm on 1.5 mm pads and 1.1 mm holes, and the board has no via now) | 0.18 mm absolute minimum, 0.25 mm recommended | meets the minimum; under the recommended figure |
+| Copper to routed edge or slot | 0.87 mm smallest (U911 pads 1 to 3; the T911 pads 0.96 mm; J931 pin 1 pad 1.60 mm), measured on the pad and track shapes to the outline with KiCad's python on the board as it stands after the 2026-12-02 re-lay, zones not read | 0.20 mm | meets |
 | Track width | 0.2 mm smallest (signal), 0.5 and 2.1 mm others | 0.10 mm | meets |
-| Copper spacing, different nets | 0.60 mm smallest (J931 pin 2 to the +5V_WB back track), below the pad pitch pairs listed in the next paragraph | 0.10 mm track and space; 0.15 mm SMD pad to pad | meets |
-| Via hole to track | the +5V_WB via sits 0.60 mm or more from different-net copper | 0.20 mm | meets |
+| Copper spacing, different nets | 0.48 mm smallest (J931 pin 1 pad to the +5V_WB front track; the board has no back-layer +5V_WB track), below the pad pitch pairs listed in the next paragraph | 0.10 mm track and space; 0.15 mm SMD pad to pad | meets |
+| Via hole to track | the board has no via (**amended 2026-12-02**: the +5V_WB via and back track are gone, the net is four front-layer links) | 0.20 mm | meets |
 
 The ring, hole-spacing, text-height and track-width figures are read from the committed board with KiCad's Python (pcbnew), not from the Gerber files; the edge and copper-spacing figures come from kicad-cli DRC runs on a scratch copy with probe rules (edge clearance 1.3 mm, clearance 3 mm) that list every pair under the probe.
-KiCad's own DRC on the committed board reports 12 clearance violations and nothing else (no silkscreen, text, edge, hole or unconnected item). All 12 are part-pad pairs at 1.04 mm against the netclass's 1.5 mm (T911 and T921 pin pairs, U911 and U921 pin 5 against pins 4 and 6), the pairs the board's own separation-basis record carries as accepted. None involves the copper changed by passes 3 and 4.
+KiCad's own DRC on the committed board reports 12 clearance violations and nothing else (no silkscreen, text, edge, hole or unconnected item). All 12 are part-pad pairs at 1.04 mm (the T911 and T921 pin pairs at 0.98 mm since the amendment of 2026-12-02) against the netclass's 1.5 mm (T911 and T921 pin pairs, U911 and U921 pin 5 against pins 4 and 6), the pairs the board's own separation-basis record carries as accepted. None involves the copper changed by passes 3 and 4.
 
 ### Findings
 1. None blocks the order on the files. Silkscreen strokes are no longer a shortfall.
-2. Observations carried from the earlier draft, unchanged: annular ring 0.20 mm (under the 0.25 mm recommendation, over the 0.18 mm minimum); the preview is absent because the order is bare-PCB. The DRC pairs are the accepted 1.04 mm pad pairs listed above.
+2. Observations carried from the earlier draft, unchanged: annular ring 0.20 mm (under the 0.25 mm recommendation, over the 0.18 mm minimum; **amended 2026-12-02**: now 0.18 mm, at the minimum, on the enlarged triac holes); the preview is absent because the order is bare-PCB. The DRC pairs are the accepted 1.04 mm pad pairs listed above.
 3. The maker's checker may flag the 0.15 mm silkscreen, being exactly at its minimum, the 1.0 mm text, exactly at its minimum, and the 0.3 mm via under the 0.5 mm recommended plated hole size.

@@ -1,0 +1,19 @@
+id: EV-SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT-C19-ANALYSIS-4
+type: evidence
+title: analysis evidence for SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C19
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-03T15:45:00Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: 'hardware/sunbeam-em7000/main-board/leak-detection.md::Re-proof: 50 mA is resolved on the channel the shunt is on; Result'
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+  verifier: claude (AI agent)
+text: |
+  Read hardware/sunbeam-em7000/main-board/leak-detection.md (sha256 bba02beed27fb8a2f0c4e0d99e7c03332d4e801132bc1637ba81e1e0a5b43c87, at the commit in the artifact version), its section "Re-proof: 50 mA is resolved on the channel the shunt is on", against each clause of the criterion, and recomputed its arithmetic. The re-proof is on the channel the mains current shunt now occupies: R105 (1 mohm, 4-terminal) is read by channel 0 of U601 (AMC131M02) through R607 and R608 to AMC_AIN0P and AMC_AIN0N on schematic sheet E1; the mains voltage divider is on channel 1. Recomputed: the shunt signal for a 50 mA leak is 50 uV (1 uV per mA). The datasheet noise figure for channel 0 at gain 32, inputs shorted, is 1.75 uV rms, so 1.75 mA rms per sample (typical, as the datasheet states it; no maximum, nothing for pickup in the circuit). The board's data rate is 8.000 MHz crystal, NDIV 2, OSR 1024, 3906 SPS. One estimate from N samples has an error of 1.75 mA / sqrt(N); a change between two estimates taken the same way is sqrt(2) larger. For a 20 ms window, N = 78: 1.75 / 8.83 = 0.198 mA, 3 sigma 0.594 mA, of a change 0.841 mA, so 50 mA is 59 times it. For 200 ms, N = 781: 0.0626 mA, 3 sigma 0.188 mA, of a change 0.266 mA, 188 times. For 1 s, N = 3906: 0.0280 mA, 3 sigma 0.084 mA, of a change 0.119 mA, 421 times. Gain error on the 50 mA leak at the channel's stated 0.2 percent is 0.10 mA (channel 1's 1 percent would be 0.50 mA). Offset drift if the DC is kept, 30 K from the calibration temperature: 0.5 uV/K maximum gives 15 mA and global chop at 0.3 uV/K gives 9 mA, so 50 mA is 3.3 and 5.6 times these before the mean over whole mains cycles is removed and the power-up baseline is subtracted. Front end: R607 and R608 at 470 ohm with C602 4.7 nF across the pair give a corner of 1 / (2 pi x 940 ohm x 4.7 nF) = 36.0 kHz, far above 50 or 60 Hz. Every term leaves the 50 mA leak resolved with margin, and the largest term, offset drift, is removed by the baseline the criterion's idle-current comparison already assumes. The record still states what the channel does not resolve (10 mA marginal, a leak below the heater current's error while a heater is on, which output leaks, current to protective earth) and still states the idle current as an estimate until the bring-up measurement replaces it. The independent re-review at commit cdb3629e (independent-review.md, finding M49 closing row) records the same re-check on channel 0. Not claimed: any measured noise or idle current; the datasheet figures were taken as the record cites them and not re-fetched.
+links:
+  - target: SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C19
+    type: satisfies

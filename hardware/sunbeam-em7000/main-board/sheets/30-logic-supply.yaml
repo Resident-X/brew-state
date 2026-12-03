@@ -1,30 +1,43 @@
 sheet: "Logic supply"
-function: "Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a series position that is a wire link in service and takes an inrush thermistor if the entry fuse opens at cold start, 5 V rail with a three-way selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered analogue 3.3 V"
+function: "Mean Well IRM-20-5 module from LINE/NEUTRAL upstream of the interlock contact, through a branch fuse and a series position that is a wire link in service and takes an inrush thermistor if the entry fuse opens at cold start, 5 V rail with a three-way selector that joins +5V to the module or to the cable-power path and never to both, 3.3 V low-dropout regulator rated for the module's over-voltage trip, with isolating link, filtered analogue 3.3 V"
 parts:
   - ref: U301
     lib_id: Converter_ACDC:IRM-20-5
     value: "IRM-20-5"
-    rating: "85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm"
+    rating: "85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm, silicone-potted, 20-90 % RH non-condensing (maker)"
     footprint: Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT
     mpn: "IRM-20-5"
     maker: "Mean Well"
     lcsc: C6280121
     class: extended
     hand: true
-    function: "logic supply module; pins 1 AC/L, 2 AC/N, 3 -Vo, 4 +Vo; stock footprint pads match the maker's Case 219A drawing (AC/L to AC/N 20.8 mm, AC to DC columns 45 mm, +Vo 8 mm from -Vo)"
+    function: "logic supply module; pins 1 AC/L, 2 AC/N, 3 -Vo, 4 +Vo; stock footprint pads match the maker's Case 219A drawing (AC/L to AC/N 20.8 mm, AC to DC columns 45 mm, +Vo 8 mm from -Vo). Moisture: the maker's sheet states 20-90 % RH non-condensing and no condensing-rated board module was found (Mean Well IRM, Recom RAC, Hi-Link HLK, Mornsun and Lztec sheets state non-condensing or no condensation figure), so the enclosure's condensing premise is met by the documented equivalent of circuit-proof.md, row 'Logic supply module U301: moisture': the module is silicone-potted (the maker: fundamental resistance to dust and moisture), its mains and low-voltage pin columns stand 45 mm apart on the board, the 4.2 kVac isolation is inside the potting, and the module is the hottest part on the board while it runs; owner item: accept that equivalent or choose another supply"
+    mains: true
+    sim_exclude: true
+  - ref: F301
+    lib_id: Device:Fuse
+    value: "1A_T_250V"
+    rating: "Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within 60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)"
+    footprint: "Fuse:Fuse_Schurter_UMT250"
+    mpn: "40T 1A250V"
+    maker: "Hongda (Dongguan Hongda Electronic Technology)"
+    lcsc: C48392807
+    class: extended
+    hand: false
+    function: "branch fuse of the logic supply module's mains feed, in series with JP303 and RT301 at the LINE end, so it protects the LINE_BR and LINE_MOD copper, the link or thermistor and the module's input from the 10 A entry fuse F101, which does not open below 20 A in minutes. Pin 1 = LINE side, pin 2 = LINE_BR side (JP303 and RT301). 1 A against the module's 0.426 A worst input at 216 V with the 0.94 temperature factor at 70 degC air, its melting I2t of at least 1.0 A2s against the module's cold-start I2t, and its 1000 A interrupting rating against the about 680 A available at the board (circuit-proof.md, row 'Logic supply input: branch fuse F301'). Surface mount, fitted by the assembler: the 10.5 x 3.2 mm body takes the standard 10.1 x 3 mm UMT 250 land (pads 2.0 x 3.75 mm, 6.5 mm apart, courtyard 11.4 x 4.24 mm), where the 28 mm pigtail cartridge of the earlier drawing found no place in the mains cell"
     mains: true
     sim_exclude: true
   - ref: JP303
     lib_id: Connector_Generic:Conn_01x02
     value: "LINK_MOD"
-    rating: "two plated holes for a wire link between LINE and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service"
+    rating: "two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service, downstream of the branch fuse F301"
     footprint: JP101_WireLink_P10mm
     mpn: "none (owner-fitted wire)"
     maker: "none"
     lcsc: ""
     class: none
     hand: true
-    function: "series position in the module's mains feed, wire link in service so the board works with RT301 unfitted; remove the link when RT301 is fitted, never both: with both fitted the link shorts the thermistor. Open voltage across the link when the inrush thermistor RT301 replaces it is the thermistor's drop, under 253 V rms. Pin 1 = LINE side, pin 2 = LINE_MOD side (module). A 1206 0 ohm chip link was not used: its sheet gives 2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module's 40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file"
+    function: "series position in the module's mains feed, wire link in service so the board works with RT301 unfitted; remove the link when RT301 is fitted, never both: with both fitted the link shorts the thermistor. Open voltage across the link when the inrush thermistor RT301 replaces it is the thermistor's drop, under 253 V rms. Pin 1 = LINE_BR side (the load side of the branch fuse F301), pin 2 = LINE_MOD side (module). The link carries the module's input current only (0.4 A typical at 230 Vac, at most the 1 A of F301 for longer than its melting time), a twelfth of the live load current the entry feed carries, and stays a soldered 1.5 mm2 insulated wire: it is downstream of F301, which bounds a fault in it, and a retained push-on pair would add two 8 mm by 13 mm tab footprints and two 22 mm receptacle housings in the crowded tab column for a 0.4 A joint A 1206 0 ohm chip link was not used: its sheet gives 2 A rated and 10 A overload (UNI-ROYAL data sheet, 1206 row) and no duration, against the module's 40 A typical cold-start inrush (IRM-20 sheet), where the wire has no such limit; hand-fitted, listed in the bill of materials without an assembler part number (so the assembler does not fit it), not in the position file"
     mains: true
     sim_exclude: true
   - ref: RT301
@@ -38,7 +51,7 @@ parts:
     class: extended
     hand: true
     dnp: true
-    function: "inrush limiter in the module's mains feed: NOT FITTED. Fit it, and remove the link JP303, only if the entry fuse F101 opens at a cold start (bring-up, logic supply step 8). At 253 V rms (358 V crest) the module's 40 A typical cold-start at 230 Vac implies about 8.1 ohm of source resistance (325 V / 40 A); 10 ohm added gives 358 / (8.1 + 10) = 19.8 A against 44 A, a 55 % cut; steady-state the thermistor drops its 0.46 ohm residual at the 0.4 A the module draws at 230 Vac (0.18 V, 0.07 W). The maker's datasheet (Ruilon NTC series rev. A6 2023-10-16, read again 2026-10-29) states no voltage rating for the NTC10D-9: its 240 V/120 V column heads the maximum allowable capacitance (150 uF at 240 V), a test condition and not a rating, so the part's derating class is none"
+    function: "inrush limiter in the module's mains feed: NOT FITTED. Fit it, and remove the link JP303, only if the branch fuse F301 or the entry fuse F101 opens at a cold start (bring-up, logic supply step 8). At 253 V rms (358 V crest) the module's 40 A typical cold-start at 230 Vac implies about 8.1 ohm of source resistance (325 V / 40 A); 10 ohm added gives 358 / (8.1 + 10) = 19.8 A against 44 A, a 55 % cut; steady-state the thermistor drops its 0.46 ohm residual at the 0.4 A the module draws at 230 Vac (0.18 V, 0.07 W). The maker's datasheet (Ruilon NTC series rev. A6 2023-10-16, read again 2026-10-29) states no voltage rating for the NTC10D-9: its 240 V/120 V column heads the maximum allowable capacitance (150 uF at 240 V), a test condition and not a rating, so the part's derating class is none"
     mains: true
     sim_exclude: true
   - ref: C301
@@ -211,7 +224,8 @@ parts:
     mains: false
     sim_exclude: false
 nets:
-  "LINE": {scope: global, pins: [JP303.1, RT301.1]}
+  "LINE": {scope: global, pins: [F301.1]}
+  "LINE_BR": {scope: local, pins: [F301.2, JP303.1, RT301.1]}
   "LINE_MOD": {scope: local, pins: [JP303.2, RT301.2, U301.1]}
   "NEUTRAL": {scope: global, pins: [U301.2]}
   "GND": {scope: power, pins: [U301.3, C301.2, C302.2, C303.2, U302.2, C304.2, C305.2]}
@@ -227,8 +241,8 @@ custom_symbols: []
 custom_footprints: []
 power_flags: [+5V, LINE_MOD, NEUTRAL]
 notes: |
-  Left to right: LINE/NEUTRAL (mains, left) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the same two nets: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301, C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 -> +3V3_REG (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
-  Mains side is the left of U301 only (pins 1 and 2) with the link JP303 and the thermistor position RT301 in the live feed (net LINE_MOD between them and U301 pin 1 is mains class, like LINE); everything right of U301 is low voltage and the module is the barrier (4.2 kVac in-out, maker sheet). U301, JP303 and RT301 are hand-fitted through-hole; RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link is fitted in service, and the thermistor replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the first-power link's footprint (JP101_WireLink_P10mm, 7.0 mm between pad edges); both positions carry the mains net class and sit on the mains side of the board with U301's input pins.
+  Left to right: LINE/NEUTRAL (mains, left) -> F301 branch fuse (a surface-mount 1 A time-lag fuse, LINE to LINE_BR) -> JP303 wire link (RT301, the inrush thermistor, is the not-fitted alternative across the same two nets, LINE_BR and LINE_MOD: LINE_MOD joins them to U301 pin 1) -> U301 -> +5V_MOD (TP301, C301, C302) -> JP301 (pins 1-2 as drawn; pins 2-3 takes USB_VBUS_F from the Controller sheet instead) -> +5V -> U302 -> +3V3_REG (TP302, C304, C305) -> JP302 -> +3V3 -> FB301 -> +3V3A_FB (TP303) -> R301 -> +3V3A.
+  Mains side is the left of U301 only (pins 1 and 2) with the branch fuse F301, the link JP303 and the thermistor position RT301 in the live feed (nets LINE_BR, between F301 and the link, and LINE_MOD, between them and U301 pin 1, are mains class, like LINE; F301 stands at the LINE end so the tracks of both are inside its protection, and the stub from the LINE copper to F301 pin 1 is kept short); everything right of U301 is low voltage and the module is the barrier (4.2 kVac in-out, maker sheet). U301, JP303 and RT301 are hand-fitted through-hole (F301 is surface mount, assembler-fitted); RT301 is not fitted (DNP). JP303 and RT301 are alternatives: the link is fitted in service, and the thermistor replaces it only if the entry fuse opens at cold start (bring-up step 8). JP303 uses the wire-link footprint (JP101_WireLink_P10mm, a name kept from the removed first-power link, 7.0 mm between pad edges); both positions carry the mains net class and sit on the mains side of the board with U301's input pins.
   Power flags: +5V (beyond JP301 it has power_in pins only) needs a PWR_FLAG; LINE_MOD and NEUTRAL each carry one on U301's AC input pin (1 and 2), because the mains source is off the sheet and the module's inputs are power_in pins; +5V_MOD and +3V3_REG each have a power_out pin (U301.4, U302.3). +3V3 and +3V3A are flagged on the Controller sheet.
   +3V3 and +5V load-side nets are seen by every other sheet by name. +3V3A is a rail made here; the Controller sheet uses it for VDDA and for VREF+ (through R302).
   JP301 is a selector, not a link: its one shorting jumper joins +5V to +5V_MOD (module, as drawn) or to USB_VBUS_F (cable power, the fuse output USB_VBUS_F from the Controller sheet), and a shorting jumper cannot span both pairs, so no jumper position joins the module's output to the cable's supply: on pins 1-2 the cable side (pin 3) is open and nothing is driven into the cable, on pins 2-3 the module output (pin 1) is open. The selector alone stops the two feeding each other, and the board never sources current into the cable. The first-power position is the same selector: a 22 ohm 5 W resistor's leads soldered to pins 1 and 2 limit the +5V rail's draw while loads are checked (arithmetic in the proof record).

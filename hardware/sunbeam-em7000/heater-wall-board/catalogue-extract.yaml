@@ -40,15 +40,15 @@ entries:
     status: no source publishes one
     source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
     read_on: 2026-11-19
-- lcsc: C2937625
-  comment: "XFCN PZ254V-11-03P - 2.54 mm pitch 1x3 pin header"
+- lcsc: C144394
+  comment: "JST B3B-XH-A(LF)(SN) - JST XH 2.50 mm pitch 3-way vertical header"
   library_class: extended
-  stock: 1020022
-  unit_price: 0.02
+  stock: 57733
+  unit_price: 0.0481
   lifecycle:
     status: no source publishes one
     source: JLCPCB parts-library search record, which carries no lifecycle field; no maker lifecycle page read
-    read_on: 2026-11-19
+    read_on: 2026-12-01
 - lcsc: C10065
   comment: "STMicroelectronics BTA16-800BWRG - triac BTA16-800BWRG 800 V 16 A insulated TO-220"
   library_class: extended

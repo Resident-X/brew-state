@@ -22,6 +22,7 @@
 # BAT54W series data sheet Rev. 3) was read on 2026-11-07, when the clamps changed from the
 # SOT-23 BAT54S (C47546) to this SOT-323 part; its entry carries its own read_on. Its pinout and
 # its reverse voltage of 30 V are those of the part it replaced.
+# The review-fix entries read on 2026-12-01 (U520 C10425) carry their own read_on; so does the D532 to D534 entry, C77309 (Jiangsu Changjing BAS70W-04, SOT-323, read 2026-12-03), which replaced C53114121 because the assembler's footprint service holds no footprint for that number.
 #
 # A domain is a supply the pins hang from; its rail is a net of the design and
 # highest_voltage_v the most that net can reach. The rail nets of the three mains
@@ -72,9 +73,9 @@ domains:
     highest_voltage_v: 361
     rides_on: mains_neutral
     offset_v: 3.2
-  # the live between the plug-in tab and the board's input fuse F101, and the fuse's far side LINE_F up to the first-power link JP101: F101 joins LINE_IN and LINE_F, so one rail covers both; switched or unswitched mains conductor: the peak of 253 V rms, the top of the declared span (separation-basis.yaml working_voltage: 253 V rms, 358 V peak); a Mains-class rail states at least that peak
+  # the live between the plug-in tab and the board's input fuse F101 (LINE_IN); the fuse's far side is LINE, which has its own rail above, and no link stands between the fuse and LINE; switched or unswitched mains conductor: the peak of 253 V rms, the top of the declared span (separation-basis.yaml working_voltage: 253 V rms, 358 V peak); a Mains-class rail states at least that peak
   - name: mains_line_input
-    rail: /Mains entry and load feed/LINE_F
+    rail: /Mains entry and load feed/LINE_IN
     highest_voltage_v: 357.8
   # the live after the interlock relay K201 contact (pin 13), out to the load tab J101: the open contact leaves the whole mains peak across it; switched or unswitched mains conductor: the peak of 253 V rms, the top of the declared span (separation-basis.yaml working_voltage: 253 V rms, 358 V peak); a Mains-class rail states at least that peak
   - name: mains_line_switched
@@ -116,18 +117,18 @@ domains:
     highest_voltage_v: 178.9
     rides_on: mains_line
     fraction: 0.5
-  # the coffee triac's gate network between R705 and R704: MT2 - R704 (200 ohm) - this node - R705 (200 ohm) - the opto-triac, which conducts to the gate at about 1.5 V, so the two equal resistors share the MT2 peak, 0.5 x 357.8 = 178.9 V each at the instant the opto-triac fires
+  # the coffee triac's gate string between R704 and R705: MT2 - R704 (270 ohm) - this node - R705 (270 ohm) - F702 (50 mA fuse, 25 to 41 ohm cold) - the opto-triac, which conducts to the gate at about 1.5 V; the node holds the share of R705 and the fuse against the gate, at most (272.7 + 41) / (267.3 + 272.7 + 41) = 0.54 of the MT2 peak, 0.54 x 357.8 = 193.212 V at the instant the opto-triac fires
   - name: mains_pump_c_gate
     rail: /Pump drives/PUMP_C_GATE_R
-    highest_voltage_v: 178.9
+    highest_voltage_v: 193.212
     rides_on: mains_line
-    fraction: 0.5
-  # the steam triac's gate network between R715 and R714: as the coffee triac's, R714 and R715 (200 ohm each) share the MT2 peak, 0.5 x 357.8 = 178.9 V each
+    fraction: 0.54
+  # the steam triac's gate string between R714 and R715: as the coffee triac's (R714, R715 270 ohm each and the fuse F712), 0.54 x 357.8 = 193.212 V
   - name: mains_pump_s_gate
     rail: /Pump drives/PUMP_S_GATE_R
-    highest_voltage_v: 178.9
+    highest_voltage_v: 193.212
     rides_on: mains_line
-    fraction: 0.5
+    fraction: 0.54
   # the first node of the 3 x 300 kohm line divider R601 to R603 over the 750 ohm R604 (900750 ohm in all): 600750/900750 of the line-to-neutral peak, 357.8 x 0.666944213156 = 238.632639467 V
   - name: mains_divider_n1
     rail: /Supply voltage and current measurement/VMEAS_N1
@@ -184,7 +185,7 @@ domains:
   - name: gauge_step2_out
     rail: /Gauge drive/GAUGE_STEP2_B
     highest_voltage_v: 5.25
-  # the coffee heater's wall-board opto-triac LED cathode at WB_LV10 pin 2, returned through R763 (180 ohm) to the AO3400A drain; the LED anode is on +5V_WB, which is +5V through JP761 (sheet 720 notes), so the cathode cannot rise above the +5V figure
+  # the coffee heater's wall-board opto-triac LED cathode at WB_LV10 pin 1, returned through R763 (180 ohm) to the AO3400A drain; the LED anode is on +5V_WB, which is +5V through JP761 (sheet 720 notes), so the cathode cannot rise above the +5V figure
   - name: heater_led_c_cathode
     rail: /HEAT_C_LED_K
     highest_voltage_v: 5.25
@@ -220,6 +221,18 @@ domains:
   - name: amc_clock_out
     rail: /Supply voltage and current measurement/AMC_CLK_OUT
     highest_voltage_v: 3.6
+  # the wall board header's only supply, +5V_WB, which is +5V through the branch fuse F761 and the link JP761 (sheet 720 notes), so it cannot rise above the +5V figure; named so that the derated-voltage rule can read the working voltage across the header J761
+  - name: wall_board_supply
+    rail: +5V_WB
+    highest_voltage_v: 5.25
+  # the divider node of the first current sensor input, between the series resistor R570 from the sensor signal and the resistors R571, R572 and R573 (sheet 57); the sensor signal is clamped by the 5.5 V clamp D570 and the sensor is supplied from +5V through the resettable fuse F570, so the node lies between ground and the +5V figure
+  - name: current_1_divider
+    rail: /Current sensing inputs/CURR1_DIV
+    highest_voltage_v: 5.25
+  # the divider node of the second current sensor input, as the first: R574, R575, R576 and R577 (sheet 57), clamp D571, supply +5V through F571
+  - name: current_2_divider
+    rail: /Current sensing inputs/CURR2_DIV
+    highest_voltage_v: 5.25
 parts:
   # U401 controller: U401
   # All 100 pins of the LQFP100 are listed, the 22 left unconnected included. The datasheet states no tolerance for a pin driven while VDD is absent: Table 109's formula Min(VDD,...)+4.0 gives 4.0 V at VDD = 0, with the pull resistors off, and no leakage figure at VDD = 0 is stated (Table 147 gives leakage only for VIN up to Max(VDDXXX) and up to 5.5 V above it). tolerates_driven_unpowered is therefore false for every pin: not stated.
@@ -865,35 +878,36 @@ parts:
         absolute_min_v: -0.5
         tolerates_driven_unpowered: false
   # flow input buffer: U520
-  - lcsc: C7394034
+  # Pin 1 (NC) has no entry.
+  - lcsc: C10425
     source:
-      document: "UMW SN74LVC1G17 Single Schmitt-Trigger Buffer data sheet, as hosted by the LCSC listing C7394034 (the UMW part replaces the TI SN74LVC1G17DCKR, C10425)"
-      revision: "Jan.2025"
-      section: "6 Absolute Maximum Ratings; 7 Recommended Operating Conditions; 8 Electrical Characteristics (VT+, VT-, IIN, IOFF)"
-      read_on: 2026-11-14
+      document: "SN74LVC1G17 Single Schmitt-Trigger Buffer (Texas Instruments), the SN74LVC1G17DCKR"
+      revision: "SCES351Y"
+      section: "Absolute Maximum Ratings; Recommended Operating Conditions; Electrical Characteristics (Ioff)"
+      read_on: 2026-12-01
     pins:
-      # A input. 6: VI -0.5 to 7 V; recommended 0 to 5.5 V (7). Ioff: inputs and outputs take up to 5.5 V with VCC = 0 V (8, IOFF row, VIN or VOUT = 5.5 V, 1 uA typical and 10 uA at most). The pin table of section 4 lists pin 4 as VCC and pin 5 as OUT, which the sheet's own Figure 1 contradicts (pin 4 OUTY, pin 5 VCC, the TI pinout); the figure is followed here and on the board.
+      # A input. VI -0.5 to 6.5 V; recommended 0 to 5.5 V. Ioff: inputs and outputs tolerate being driven with VCC = 0 V (partial power-down).
       - pin: "2"
         domain: logic
-        absolute_max_v: 7
+        absolute_max_v: 6.5
         absolute_min_v: -0.5
         tolerates_driven_unpowered: true
       # GND
       - pin: "3"
         domain: ground
-        absolute_max_v: 7
+        absolute_max_v: 6.5
         absolute_min_v: -0.5
         tolerates_driven_unpowered: true
-      # Y output. 6: VO -0.5 to VCC + 0.5 V in the high or low state; the sheet gives no power-off or high-impedance maximum, so the Ioff test level, 5.5 V, is the figure used (TI gave 6.5 V). Ioff covers a driven output with VCC = 0 V.
+      # Y output. VO -0.5 to VCC + 0.5 V driven in the high or low state, -0.5 to 6.5 V in the power-off or high-impedance state; Ioff covers a driven output with VCC = 0 V. The driven figure is the lower of the two on this board's 3.6 V rail (3.6 + 0.5 V = 4.1 V), the power-off figure, 6.5 V, is the one written, as the pin sees the 5.5 V recommended-limit net only when unpowered.
       - pin: "4"
         domain: logic
-        absolute_max_v: 5.5
+        absolute_max_v: 6.5
         absolute_min_v: -0.5
         tolerates_driven_unpowered: true
-      # VCC. 6: -0.5 to 7 V; recommended operating 1.65 to 5.5 V (7).
+      # VCC. -0.5 to 6.5 V; recommended operating 1.65 to 5.5 V.
       - pin: "5"
         domain: logic
-        absolute_max_v: 7
+        absolute_max_v: 6.5
         absolute_min_v: -0.5
         tolerates_driven_unpowered: false
   # gauge drive buffer: U791
@@ -1562,6 +1576,32 @@ parts:
         absolute_max_v: 30
         absolute_min_v: -30
         tolerates_driven_unpowered: true
+  # dual Schottky clamps on the analogue fallback dividers: D532, D533, D534
+  - lcsc: C77309
+    source:
+      document: "BAS70W/-04/-05/-06 Schottky Barrier Diode, SOT-323 Plastic-Encapsulate Diodes (Jiangsu Changjiang Electronics Technology)"
+      revision: "E, Oct 2015"
+      section: "Maximum Ratings at Ta = 25 degC (DC voltage VR 70 V, forward continuous current IF 70 mA, non-repetitive peak forward surge current IFSM 100 mA at 8.3 ms)"
+      read_on: 2026-12-03
+    pins:
+      # A (anode of the first diode), on ground. A diode's limit is a voltage across it, not at one pin; each terminal is held to the reverse voltage in either direction, the form the reference designs use. VR 70 V.
+      - pin: "1"
+        domain: ground
+        absolute_max_v: 70
+        absolute_min_v: -70
+        tolerates_driven_unpowered: true
+      # K (cathode of the second diode), on +3V3A (the logic domain's rail; the node is held at 3.6 V at most).
+      - pin: "2"
+        domain: logic
+        absolute_max_v: 70
+        absolute_min_v: -70
+        tolerates_driven_unpowered: true
+      # COM, the centre node of the series pair, on the divider node (the converter pin, at most 3.6 V).
+      - pin: "3"
+        domain: logic
+        absolute_max_v: 70
+        absolute_min_v: -70
+        tolerates_driven_unpowered: true
   # low-leakage diodes: D202, D204, D205, D206
   # Pin 2 is unconnected on every position and has no entry.
   - lcsc: C48502
@@ -1604,7 +1644,7 @@ parts:
         absolute_max_v: 75
         absolute_min_v: -75
         tolerates_driven_unpowered: true
-  # ESD clamps on the 5 V class lines: D501, D503, D505, D520, D521, D522, D525, D526, D529, D530, D531, D570, D571
+  # ESD clamps on the 5 V class lines (D501, D503, D505, D520, D521, D522, D525, D526, D529, D530, D531, D570, D571) and on the 3.3 V panel key and knob lines (D822 to D826, D861, D862). The record holds one domain for a catalogue number, so the clamp's signal pin cannot name the supply of each line it sits on; it is listed in domain logic so that the pin-limit rule does not read a controller pin on a key or knob line as driven from the 5 V domain by a part that drives nothing. The clamp's own limit (5.5 V) is held to the highest voltage its net reaches.
   - lcsc: C45961
     source:
       document: "PESD5V0F1BL Femtofarad bidirectional ESD protection diode (Nexperia)"
@@ -1614,7 +1654,7 @@ parts:
     pins:
       # A1. Bidirectional. The limiting-values table states a pulse current (IPPM 2.5 A) and ESD ratings and no voltage maximum: not stated. The reverse stand-off voltage VRWM, 5.5 V maximum (Table 6), is used, as the highest steady voltage the part blocks.
       - pin: "1"
-        domain: supply5
+        domain: logic
         absolute_max_v: 5.5
         absolute_min_v: -5.5
         tolerates_driven_unpowered: true

@@ -1463,38 +1463,10 @@
 	)
 	(wire
 		(pts
-			(xy 58.42 40.64)
-			(xy 58.42 43.18)
-		)
-		(uuid "1ea67845-ec3e-4390-949b-c99d0c987700")
-	)
-	(wire
-		(pts
 			(xy 92.71 40.64)
 			(xy 95.25 40.64)
 		)
 		(uuid "9ed73bd2-0cba-47af-af15-c6153cd79403")
-	)
-	(wire
-		(pts
-			(xy 144.78 40.64)
-			(xy 142.24 40.64)
-		)
-		(uuid "c18a9082-7eba-4f88-aa9a-890ce86c5695")
-	)
-	(wire
-		(pts
-			(xy 119.38 40.64)
-			(xy 119.38 43.18)
-		)
-		(uuid "99cf8dfc-7181-4637-9231-250d00a69b65")
-	)
-	(wire
-		(pts
-			(xy 144.78 43.18)
-			(xy 142.24 43.18)
-		)
-		(uuid "737fa150-f971-41be-8cf1-08ccb67ac66c")
 	)
 	(wire
 		(pts
@@ -1526,24 +1498,10 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 40.64)
-			(xy 180.34 43.18)
-		)
-		(uuid "bbf55f4c-8323-4f17-a84c-9df1bc5664d0")
-	)
-	(wire
-		(pts
 			(xy 25.4 99.06)
 			(xy 22.86 99.06)
 		)
 		(uuid "4132429c-5b24-4461-b8d1-6e0f0041b6f8")
-	)
-	(wire
-		(pts
-			(xy 58.42 99.06)
-			(xy 58.42 101.6)
-		)
-		(uuid "788aaadc-698a-4587-b8e7-cf5864f0305d")
 	)
 	(wire
 		(pts
@@ -1558,13 +1516,6 @@
 			(xy 99.06 132.08)
 		)
 		(uuid "e8169be8-4b77-4e6a-81a1-28a2433f9479")
-	)
-	(wire
-		(pts
-			(xy 58.42 139.7)
-			(xy 58.42 142.24)
-		)
-		(uuid "8b656b0b-7893-4fb6-bf4f-990e590c3897")
 	)
 	(wire
 		(pts
@@ -1607,13 +1558,6 @@
 			(xy 132.08 139.7)
 		)
 		(uuid "8b289fb0-b053-44ba-bae7-a1757adff8c9")
-	)
-	(wire
-		(pts
-			(xy 167.64 139.7)
-			(xy 167.64 142.24)
-		)
-		(uuid "e484360b-c7ba-4ca3-adce-a8395a7a1d46")
 	)
 	(wire
 		(pts
@@ -1687,17 +1631,10 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 139.7)
-			(xy 73.66 142.24)
+			(xy 95.25 40.64)
+			(xy 142.24 40.64)
 		)
-		(uuid "96d59661-3feb-4a8b-8592-aeac67849f96")
-	)
-	(wire
-		(pts
-			(xy 182.88 139.7)
-			(xy 182.88 142.24)
-		)
-		(uuid "ce571807-7772-4614-9661-1a2a8e0f88e8")
+		(uuid "11dfd920-1f9a-4f02-b8ba-aeab542c414d")
 	)
 	(label "LINE_IN"
 		(at 22.86 40.64 180)
@@ -1718,46 +1655,6 @@
 			(justify right bottom)
 		)
 		(uuid "fd410bfe-0146-496c-b27a-867fbb40e7cc")
-	)
-	(label "LINE_IN"
-		(at 58.42 43.18 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "56b168f4-d885-463d-9ce7-f5fd2bcdfb47")
-	)
-	(label "LINE_F"
-		(at 95.25 40.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a8be016f-683e-4f1e-9ab3-244c4720c0b3")
-	)
-	(label "LINE_F"
-		(at 142.24 40.64 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "23b25879-6c14-4fcb-b65c-dab1b42cda1d")
-	)
-	(label "LINE_F"
-		(at 119.38 43.18 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "85eb1fad-762a-443f-8209-9136eb98b45a")
 	)
 	(label "LINE"
 		(at 210.82 44.45 0)
@@ -1799,26 +1696,6 @@
 		)
 		(uuid "38bb4dd1-66a8-4acc-8917-fb35cc66e284")
 	)
-	(label "LINE"
-		(at 180.34 43.18 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a75e9eb4-cf78-4334-b4d7-9d0856f16a27")
-	)
-	(label "LINE1"
-		(at 58.42 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f7129e39-2a00-45a3-9b3a-c8d347b06f5d")
-	)
 	(label "NEUTRAL_IN"
 		(at 22.86 139.7 180)
 		(effects
@@ -1838,16 +1715,6 @@
 			(justify left bottom)
 		)
 		(uuid "b639a035-b00d-465c-ace0-3e07a6be1290")
-	)
-	(label "NEUTRAL_IN"
-		(at 58.42 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "669508fc-8517-4afb-b661-42d300a037b6")
 	)
 	(label "NEUTRAL"
 		(at 210.82 57.15 0)
@@ -1899,16 +1766,6 @@
 		)
 		(uuid "8def0e97-698e-460e-a77d-f1de0868ff63")
 	)
-	(label "NEUTRAL"
-		(at 167.64 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6a419baf-bed8-4602-a307-8c98c717dfb4")
-	)
 	(label "DISCH_A"
 		(at 271.78 44.45 0)
 		(effects
@@ -1949,36 +1806,15 @@
 		)
 		(uuid "c9142f69-678c-458e-a238-154cce8f71b9")
 	)
-	(label "NEUTRAL_IN"
-		(at 73.66 142.24 0)
+	(label "LINE"
+		(at 95.25 40.64 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "0c6a11ea-45b8-4c25-a8e3-149400f5d92e")
-	)
-	(label "NEUTRAL"
-		(at 182.88 142.24 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c94eea9b-071b-4bd5-bc39-bd60bc6c397a")
-	)
-	(hierarchical_label "LINE"
-		(shape bidirectional)
-		(at 142.24 43.18 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "77261c67-938e-404a-a4ae-07d5dd35fbed")
+		(uuid "0d74de13-c7bd-4993-b28c-08b5732a3b51")
 	)
 	(hierarchical_label "LINE1"
 		(shape bidirectional)
@@ -2067,6 +1903,17 @@
 			(justify right)
 		)
 		(uuid "72b85fe1-5994-4f43-806b-ecefca7d5e41")
+	)
+	(hierarchical_label "LINE"
+		(shape bidirectional)
+		(at 142.24 40.64 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "45f83a4b-903a-49f8-bd22-4244f843dc41")
 	)
 	(symbol
 		(lib_id "main-board:Conn_01x01")
@@ -2165,84 +2012,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 58.42 40.64 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "4555e41e-f779-4c3b-b5ce-0fcd5c7aaf84")
-		(property "Reference" "TP101"
-			(at 58.42 33.782 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_LINE_IN"
-			(at 58.42 35.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 58.42 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 58.42 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 58.42 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 58.42 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 58.42 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:Fuse")
 		(at 88.9 40.64 90)
 		(unit 1)
@@ -2333,258 +2102,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
 					(reference "F101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 119.38 40.64 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "2af8c0f5-3dde-4165-9fba-70039e5337d9")
-		(property "Reference" "TP102"
-			(at 119.38 33.782 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_LINE_F"
-			(at 119.38 35.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 119.38 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 119.38 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 119.38 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 119.38 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 119.38 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP102")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "main-board:Conn_01x02")
-		(at 149.86 40.64 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9f9f0e21-386a-4c19-a69a-1cf699069ddb")
-		(property "Reference" "JP101"
-			(at 149.86 38.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "LINK_LIVE"
-			(at 149.86 45.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:JP101_WireLink_P10mm"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "none (owner-fitted 1.5 mm2 wire)"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "none"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "first-power link position: two plated holes for a 1.5 mm2 wire link in service, or a lamp / series resistor for first power"
-			(at 149.86 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "JP101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 180.34 40.64 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9d594085-0847-4e24-8e43-61bc9d92453c")
-		(property "Reference" "TP103"
-			(at 180.34 33.782 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_LINE"
-			(at 180.34 35.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 180.34 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 180.34 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 180.34 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 180.34 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 180.34 40.64 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP103")
 					(unit 1)
 				)
 			)
@@ -3265,84 +2782,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 58.42 99.06 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0d44aed9-1465-45c4-a768-b1ad59487661")
-		(property "Reference" "TP104"
-			(at 58.42 92.202 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_LINE1"
-			(at 58.42 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 58.42 99.06 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 58.42 99.06 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 58.42 99.06 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 58.42 99.06 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 58.42 99.06 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP104")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "main-board:Conn_01x01")
 		(at 30.48 139.7 0)
 		(unit 1)
@@ -3433,84 +2872,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
 					(reference "J103")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 58.42 139.7 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "dc3b6f27-83b9-4824-b998-c78dd00821a8")
-		(property "Reference" "TP105"
-			(at 58.42 132.842 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_NEUTRAL_IN"
-			(at 58.42 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 58.42 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 58.42 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 58.42 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 58.42 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 58.42 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP105")
 					(unit 1)
 				)
 			)
@@ -3703,84 +3064,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
 					(reference "J110")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 167.64 139.7 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "28a86c89-d126-4320-98f6-40168c673d0f")
-		(property "Reference" "TP106"
-			(at 167.64 132.842 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_NEUTRAL"
-			(at 167.64 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 167.64 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 167.64 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 167.64 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 167.64 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP106")
 					(unit 1)
 				)
 			)
@@ -4717,162 +4000,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 73.66 139.7 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "142b4057-beb8-4261-8368-94005ef33f25")
-		(property "Reference" "TP107"
-			(at 73.66 132.842 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_NEUTRAL_IN_V"
-			(at 73.66 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 73.66 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 73.66 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 73.66 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 73.66 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 73.66 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP107")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 182.88 139.7 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b24b94e9-229b-4f59-987e-b9a2de3815e9")
-		(property "Reference" "TP108"
-			(at 182.88 132.842 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_NEUTRAL_V"
-			(at 182.88 134.62 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 182.88 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 182.88 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Rating" "mains copper"
-			(at 182.88 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 182.88 139.7 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "TP108")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 182.88 190.5 0)
 		(unit 1)
@@ -4923,15 +4050,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "H5")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 182.88 190.5 0)
 			(hide yes)
@@ -4949,7 +4067,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "H5")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 203.2 190.5 0)
@@ -5001,15 +4128,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
-					(reference "H6")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 203.2 190.5 0)
 			(hide yes)
@@ -5027,5 +4145,14 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/7940377e-2ea7-4718-bab0-689683dfacca"
+					(reference "H6")
+					(unit 1)
+				)
+			)
+		)
+	)
 )

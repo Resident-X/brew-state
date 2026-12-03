@@ -30,12 +30,12 @@ ka                                        5.25
 kb                                   0.0901071
 lcoil#branch                         0.0924712
 vsense#branch                        0.0924712
-vgb#branch                        -9.37505e-07
-vga#branch                        -9.37505e-07
+vgb#branch                        -1.94444e-05
+vga#branch                        -1.94444e-05
 vsup#branch                         -0.0925237
 
 
-No. of Data Rows : 1480
+No. of Data Rows : 1482
 i0                  =  9.24712e-02
 tcoil_per_h         =  2.65800e-02 targ=  2.75810e-02 trig=  1.00100e-03
 Note: Simulation executed from .control section 

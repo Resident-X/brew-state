@@ -163,7 +163,7 @@ class WallBoardHeaderDrawn(unittest.TestCase):
         header = symbol_block("720-heater-led-drive-and-wall-board-header.kicad_sch", "J761")
         self.assertIn('(lib_id "Connector_Generic:Conn_01x10")', header)
         self.assertIn('(property "Value" "WB_LV10"', header)
-        self.assertIn("PinHeader_1x10_P2.54mm_Vertical", header)
+        self.assertIn("JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical", header)
         landing = symbol_block("101-mains-entry-and-load-feed.kicad_sch", "J110")
         self.assertIn('(property "Value" "WB_RET"', landing)
         channels = {c["channel"]: c for c in record("pin-allocation.yaml")["channels"]}
@@ -174,7 +174,7 @@ class WallBoardHeaderDrawn(unittest.TestCase):
         # The drawn header and landing, and each listed channel's controller pin, as KiCad's own netlist joins them.
         nets = schematic_pins(os.environ.get("KICAD_CLI", "kicad-cli"))
         where = {(ref, pin): name for name, pins in nets.items() for ref, pin, _ in pins}
-        header_nets = {"1": "+5V_WB", "4": "GND", "2": "HEAT_C_LED_K", "3": "HEAT_S_LED_K",
+        header_nets = {"1": "HEAT_C_LED_K", "2": "+5V_WB", "3": "HEAT_S_LED_K", "7": "GND",
                        "5": "MAINS_PRES_C_J", "6": "MAINS_PRES_S_J"}
         for pin, name in header_nets.items():
             with self.subTest(header_pin=pin):

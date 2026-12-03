@@ -18,11 +18,11 @@ pol_out                                      0
 pol_in                                       0
 pol_inv                                5.24541
 pol_buf                             2.8875e-07
-pol_node_a                         1.20469e-68
-pol_gate_a                         -4.5692e-77
+pol_node_a                        -1.73698e-72
+pol_gate_a                          3.1764e-82
 pol_mid                                  2.625
-pol_node_b                         1.20469e-68
-pol_gate_b                         -4.5692e-77
+pol_node_b                        -1.73698e-72
+pol_gate_b                          3.1764e-82
 pol_coil_lo                               5.25
 pol_clamp_1                            5.24958
 pol_clamp_2                            5.24958
@@ -30,7 +30,7 @@ vpol#branch                                  0
 vsup#branch                       -5.24646e-05
 
 
-No. of Data Rows : 160105
-tdelay_rise         =  4.13893e-07 targ=  1.04189e-05 trig=  1.00050e-05
-tdelay_fall         =  3.70020e-08 targ=  4.00420e-05 trig=  4.00050e-05
+No. of Data Rows : 160145
+tdelay_rise         =  7.03423e-06 targ=  1.70392e-05 trig=  1.00050e-05
+tdelay_fall         =  3.69915e-08 targ=  4.00420e-05 trig=  4.00050e-05
 Note: Simulation executed from .control section 

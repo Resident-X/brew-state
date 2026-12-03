@@ -21,7 +21,7 @@
 # part-by-part grading at 70 degC and at the 100 degC triac ceiling is in circuit-proof.md, "Grading every part
 # against the enclosure air", and in constraints-figures.md.
 #
-# The header J931 (XFCN PZ254V-11-03P) is graded against the class relay and connector below (design change of 2026-11-18, schematic review finding 1.7); the blade and joiner class stays as it was: no maker rating is read, so its shares stay the owner-held, carried and unsourced 15 A (open-items.md).
+# The header J931 (JST B3B-XH-A(LF)(SN)) is graded against the class relay and connector below (design change of 2026-11-18, schematic review finding 1.7); the blade and joiner class stays as it was: no maker rating is read, so its shares stay the owner-held, carried and unsourced 15 A (open-items.md).
 #
 # accepted_exceptions: the four gate resistors R911, R912, R921, R922 (schematic review round 6 finding 6.1). Their rating is
 # stated as the rated continuous working voltage, RCWV 7.07 V (= sqrt(0.25 W x 200 ohm); overload voltage 17.7 V; UNI-ROYAL V.3
@@ -87,13 +87,13 @@ classes:
 - class: relay and connector
   voltage:
     share: 1
-    source: PD-ED-1201 Table 1 states no voltage factor for relays and connectors, so the maker's rated voltage is the limit (the main board's class of that name, carried unchanged). The XFCN PZ254V-11 drawing REV A1 p.1 states 500 V AC as a withstanding voltage, a test figure and not a working rating, so the position's rating (the header J931, parts-specification.yaml) states no voltage and takes the class none that the form requires of a rating without one; the class is held here so that the header's current and temperature are graded against stated figures
+    source: PD-ED-1201 Table 1 states no voltage factor for relays and connectors, so the maker's rated voltage is the limit (the main board's class of that name, carried unchanged). The header J931's rating (parts-specification.yaml) states 3 A 250 V, the figures the main board's records carry for the same part, so the header's voltage, current and temperature are graded against stated figures
   power:
     share: 1
-    source: PD-ED-1201 Table 1, Relays and Connectors, states max of 50 % of rated current; the owner relaxed it on 2026-10-29 (hobbyist project, 'adopt'), so connectors are held to the maker's rating (main-board/derating-policy.yaml); the header's maker rating is 3 A (XFCN PZ254V-11 drawing REV A1 p.1, read in the schematic review round 1)
+    source: PD-ED-1201 Table 1, Relays and Connectors, states max of 50 % of rated current; the owner relaxed it on 2026-10-29 (hobbyist project, 'adopt'), so connectors are held to the maker's rating (main-board/derating-policy.yaml); the header's maker rating is 3 A (JST B3B-XH-A, as the main board's records carry it)
   temperature:
     share: 1
-    source: PD-ED-1201 Table 1 states no temperature factor for relays and connectors, so the maker's rated temperature is the limit; the header's is -40 to +105 degC (XFCN PZ254V-11 drawing REV A1 p.1)
+    source: PD-ED-1201 Table 1 states no temperature factor for relays and connectors, so the maker's rated temperature is the limit; the JST XH series' temperature rating is not read in this folder, so the header's temperature is held to the 70 degC enclosure air of the main board's assumption and the series rating is to be read from the maker's sheet
 accepted_exceptions:
   - position: R911
     accepted_v: 178.9

@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER-C8-TEST-3
+type: evidence
+title: test evidence for SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C8
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-03T15:44:19.038384Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_record.py::test_every_check_the_record_names_is_a_real_result_and_passed
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+attested_by: crun-9fd6512bdaa16a14
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C8
+    type: satisfies

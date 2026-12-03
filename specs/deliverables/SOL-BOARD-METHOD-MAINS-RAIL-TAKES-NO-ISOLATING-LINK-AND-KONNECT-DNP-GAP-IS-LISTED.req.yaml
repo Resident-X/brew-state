@@ -1,0 +1,31 @@
+id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
+type: deliverable
+category: solution
+title: The board design method says a mains rail takes no isolating link and lists Konnect's do-not-populate gap
+status: active
+version: 1
+text: |
+  Amends the board design method (docs/board-design-method.md) in two places where the main board's review showed it says something the board design cannot follow or leaves out something its design needs. It restores the behaviour the bring-up provision asks of the method: every board is laid out so that a first spin can be diagnosed and changed, and a board's design follows from the method's text alone.
+
+  First, the method's bring-up provision asks every rail, a mains-referenced one included, for an isolating link between where the rail is produced and everything it feeds. A mains live rail cannot carry one safely: a link in the live feed is either a soldered joint, which isolates nothing once made, or a push-on pair that keeps live AC on the board close to the hands testing it, in the full live load current. The owner decided on 2026-12-01 (main-board independent-review finding M92) that the main board's live rail takes no on-board link and is isolated at the mains cord, with first power run through a lamp in the cord; the board's open-items record states that the method's wording for a mains rail's link is the open point and is left to its own change because the history and ordering tooling read the method. This item makes that change.
+
+  Second, the method's list of what Konnect, the KiCad editing tools the agent drives, cannot do omits that it cannot set a part's do-not-populate flag, which the board's layout must carry for the check that holds the layout's do-not-populate footprints, the schematic's symbols and the parts record to one answer. A designer following the method meets the gap at the step that needs the flag.
+
+  Settled for the build:
+  - The method's rail step states that a mains-referenced rail takes no isolating link on the board, and says what stands in its place: the rail is isolated at the supply cord by unplugging it, first power runs through a current-limiting means in the cord, and the board's bring-up record names, for the rail, the probe points that remain and the parts that separate its loads. The step's check (a rail without a link fails) excepts the mains-referenced rail only on that stated condition and otherwise unchanged. The method's definition of a rail, which now says a mains-referenced supply net is a rail like any other, is amended to match, and a link on a mains-referenced rail loses its rating clause.
+  - The list under What Konnect cannot do, and the workaround gains setting a footprint's do-not-populate flag, done with KiCad's scripting like the other items.
+  - The method is read by the history and ordering tooling (hardware/tools/board_history.py, production_seed.py, review_seed.py, review_folder.py and their tests), so this change is its own change: the tests that read the method pass on the amended text, and any test that names the amended wording is updated with it.
+  - Nothing else in the method changes. The criteria that earlier solutions recorded for the every-rail wording are finished and are not edited.
+
+  Locus: docs/board-design-method.md and the tests under hardware/tools/tests that read it.
+rationale: |
+  Restores the behaviour REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 relies on the method for: a board's verification is the method's own steps, so a step the design cannot follow is a step that blocks or is bypassed. The main board bypassed the every-rail step for its live rail on the owner's reasoning, recorded in its open-items record, and the method must say what a designer does there instead of leaving each board to record an exception. The earlier solution that wrote the every-rail wording is finished evidenced work and is left as it is; this item corrects the method's behaviour, not that solution's record. Konnect's do-not-populate gap was found while the same board was finished.
+
+  Link choice: no requirement criterion states that the board design method must be followable by someone who did not write it, so the target is the nearest the graph has and is not exact. REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 is kept because the method's steps are what a board's verification consists of, which is also where the earlier solution that wrote the every-rail wording targets. REQ-PUBLISHED-BUILD-PATH-001.C1 (the sequence written as steps, not left implied) and REQ-PUBLISHED-BUILD-PATH-001.C2 (every tool obtainable by a reader who is not the author) are the two candidates considered: the first is about the sequence from a clean checkout to a working machine and not about the board method's own steps, and the second is about obtaining tools, not about stating what a tool cannot do. The requirement gap is left as the schedule signal and no requirement is authored here.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
+  - target: DEC-BOARD-TOOLCHAIN-KICAD-KONNECT
+    type: justified-by

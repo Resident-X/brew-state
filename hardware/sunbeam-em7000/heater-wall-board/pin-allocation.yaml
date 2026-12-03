@@ -12,12 +12,12 @@ channels:
   - channel: wb_5v_supply
     net: +5V_WB
     connector: J931
-    connector_pin: '1'
+    connector_pin: '2'
     rail: +5V_WB
   - channel: heat_c_drv
     net: HEAT_C_LED_K
     connector: J931
-    connector_pin: '2'
+    connector_pin: '1'
     far_channel: heat_c_drv
   - channel: heat_s_drv
     net: HEAT_S_LED_K

@@ -31,7 +31,7 @@ NETS = {
     "LINE": "/LINE",
     "LINE1": "/LINE1",
     "LINE_IN": "/Mains entry and load feed/LINE_IN",
-    "LINE_F": "/Mains entry and load feed/LINE_F",
+    "LINE_BR": "/Logic supply/LINE_BR",
     "NEUTRAL_IN": "/Mains entry and load feed/NEUTRAL_IN",
     "NEUTRAL": "/NEUTRAL",
     "DISCH_A": "/Mains entry and load feed/DISCH_A",
@@ -51,6 +51,12 @@ def R(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+# the band's centreline runs 0.4 north-west of F101.2's centre, so its south-east edge stands 5.13 from the SL_LINK slit tip (x 38.3; 4.78 from the earlier tip at x 37.8) and LINE keeps
+# the held_at_reinforced 10.0 to LINE1 round it (the band's edge through F101.2's centre stood 4.38 from the tip, 9.79 round it)
+TRUNK = [(45.573, 87.573), (33.193, 99.953), (30.081, 96.841), (42.461, 84.461)]
+TRUNK_BAR = R(22.7, 98.68, 32.86, 100.48)
+
+
 # ---------------------------------------------------------------------------------------------------------------- zones
 # name: (net, layers, [polygons]); polygons are unioned. Trunk nets are zones only, F and B in parallel through the plated pads.
 ZONES = [
@@ -59,13 +65,9 @@ ZONES = [
     ("LINE1", (F, B), [R(2.96, 103.5, 22.7, 108.7), R(22.7, 103.5, 32.86, 105.5)]),
     # LINE_IN: band over J102 (and TP101), lane to F101.1
     ("LINE_IN", (F, B), [[(14.2, 86.3), (18.4, 86.3), (18.4, 100.4), (2.96, 100.4), (2.96, 96.8), (14.2, 96.8)]]),
-    # LINE_F: one 45-degree lane from F101.2 (cut through the pad centre, edges 0.1 outside the tangents of the 3.0 ring) to JP101.1,
-    # 2.19 per layer, 4.38 F+B; the B copy also takes TP102
-    ("LINE_F", (F,), [[(43.85, 85.85), (45.4, 87.4), (38.2, 94.6), (36.65, 93.05)]]),
-    ("LINE_F", (B,), [[(43.85, 85.85), (45.4, 87.4), (38.2, 94.6), (36.65, 93.05)], R(40.0, 92.5, 42.5, 93.5)]),
-    # LINE south: JP101.2 -> funnel -> K201 pins 14 (flush with the pad boxes)
-    ("LINE", (F,), [[(27.0, 92.4), (30.0, 92.4), (30.0, 95.82), (32.86, 98.68), (32.86, 100.48), (22.7, 100.48),
-                       (22.7, 98.68), (27.0, 94.38)]]),
+    # LINE trunk: one 45-degree band 4.4 wide from F101.2 (centreline (44.3, 86.3) to (31.92, 98.68)) down to the K201 pin 14 bar
+    # (flush with the pad boxes); F and B in parallel, the B copy drawn in LINE_B below (one B zone: the south riser meets the bar)
+    ("LINE", (F,), [TRUNK, TRUNK_BAR]),
     # NEUTRAL_IN: J103 block (takes TP105, TP107), neck to R105.1
     ("NEUTRAL_IN", (F, B), [[(7.0, 86.6), (11.5, 86.6), (11.5, 94.0), (2.96, 94.0), (2.96, 88.7), (7.0, 88.7)]]),
 ]
@@ -79,28 +81,29 @@ ZONES += [
 # LINE north spine, B.Cu only: cross-bar under the R101..R104 row's north edge with the north spine through the through-hole
 # taps, the south riser to K201.14, the west spur to the R101.1/R103.1 via, the east spurs to the R601.1/R630.1 vias
 LINE_B = [
-    R(16.0, 46.2, 18.0, 73.4),      # north spine: JP303.1 RT301.1 RV101.1 C101.1 stand in it
-    R(13.2, 46.7, 16.0, 47.7),      # TP103 (spur exactly the pad box high, 1.0)
+    R(16.0, 62.3, 18.0, 73.4),      # north spine: RV101.1 C101.1 stand in it
     R(9.7, 71.4, 25.0, 73.4),       # cross-bar
     R(23.0, 71.4, 25.0, 99.5),      # south riser (under the fuse body, joins the K201.14 funnel)
-    R(18.0, 62.25, 27.05, 63.25),   # SUPPLY: bar to RT301.1 (26.55, 59.95), its top edge 3.35 from the ZC_LED_A via (22.3, 58.9): the zone's 3.0 clearance + the via radius 0.3 leaves the bar uncut
-    R(26.05, 59.95, 27.05, 62.25),  # riser into the RT301.1 ring from below (flush on the ring's bottom)
+    R(18.0, 68.2, 28.1, 69.2),      # SUPPLY: lane to the via (28.1, 68.7) in the F patch that feeds R630.1 and R601.1
+    R(12.1, 58.4, 13.1, 71.4),      # F301: the via (12.6, 59.1) of F301.1's F patch (ENTRY LINE F 11) down to the cross-bar
+    TRUNK, TRUNK_BAR,               # the trunk's B copy and the K201 pin 14 bar: in this zone, as the riser overlaps the bar (two
+                                    # overlapping zones of one priority are a zones_intersect line)
 ]
-LINE_B.append([(27.0, 92.4), (30.0, 92.4), (30.0, 95.82), (32.86, 98.68), (32.86, 100.48), (22.7, 100.48),
-               (22.7, 98.68), (27.0, 94.38)])
 ZONES += [("LINE", (B,), LINE_B)]
 
 # SMD tap patches on F (zones, 1.0 mm or wider) that join an SMD pad to its via
 ZONES += [
     ("LINE", (F,), [R(9.1, 71.9, 11.9, 75.58)]),         # R101.1 + R103.1 (one patch, via at 10.5, 72.5)
-    ("LINE", (F,), [R(27.4, 60.3, 28.85, 73.34)]),        # SUPPLY: RT301.1 ring -> R630.1 and R601.1 (right column)
+    ("LINE", (F,), [[(27.4, 65.75), (28.05, 65.1), (28.85, 65.1), (28.85, 74.44), (27.4, 74.44)]]),  # SUPPLY: via (28.1, 68.7) -> R630.1 and R601.1; corner cut 2.6 from RT301.1 (LINE_BR)
     ("NEUTRAL", (F,), [R(1.57, 73.83, 2.7, 77.5)]),      # R102.2, via 2.135, 76.9
     ("NEUTRAL", (F,), [R(18.3, 73.83, 19.43, 77.5)]),    # R104.2, via 18.865, 76.9
+    ("LINE", (F,), [R(11.9, 55.9, 13.3, 59.8)]),          # F301.1 + its via (12.6, 59.1)          (ENTRY LINE F 11)
 ]
 
 # ----------------------------------------------------------------------------------------------------------------- vias
 VIAS = [
-    ("LINE", 10.5, 72.5),
+    ("LINE", 10.5, 72.5), ("LINE", 12.6, 59.1), ("LINE", 28.1, 68.7),
+    ("LINE_BR", 3.6, 59.3),
     ("NEUTRAL", 2.135, 76.9), ("NEUTRAL", 18.865, 76.9),
     ("NEUTRAL", 11.45, 80.0),                      # NT601.1: the net tie's polygon keeps every fill 3.0 away, so a via joins the pad to the B land
     ("SSN", 5.1, 86.22), ("SSI", 11.9, 83.68),     # Kelvin dive vias, each beside its own sense pad
@@ -110,6 +113,13 @@ VIAS = [
 # (net, layer, width, [points]) ; 0 / 45 / 90 degrees only
 IN2 = pcbnew.In2_Cu
 TRACKS = [
+    # F301: pad 1 (LINE) east at (12.5, 56.5), pad 2 (LINE_BR) west at (4.0, 56.5). LINE reaches pad 1 by zones (F patch and B strip,
+    # ENTRY LINE F 11 / B 12, no trunk track below 4.2 mm); LINE_BR leaves pad 2 south to a via 3.2 from x = 0, then one B lane north,
+    # east along y 54.6, 45 degrees into JP303.1 from the south-west (2.9 from the J106 tab), out of it east, 45 degrees onto x 20.0,
+    # down x 20.0, 45 degrees to y 61.63 and east to RT301.1: one route through JP303.1 (135 degrees there), no branch
+    ("LINE_BR", F, 1.0, [(4.0, 56.5), (4.0, 58.9), (3.6, 59.3)]),
+    ("LINE_BR", B, 1.0, [(3.6, 59.3), (3.6, 55.6), (4.6, 54.6), (12.65, 54.6), (17.25, 50.0)]),
+    ("LINE_BR", B, 1.0, [(17.25, 50.0), (19.3, 50.0), (20.0, 50.7), (20.0, 60.0), (21.63, 61.63), (26.55, 61.63)]),
     ("DISCH_A", F, DISCH_W, [(5.0625, 74.7), (6.7375, 74.7)]),
     ("DISCH_B", F, DISCH_W, [(14.2625, 74.7), (15.9375, 74.7)]),
     # Kelvin pair: stub on F along each sense pad's long axis to its dive via, then In2 under R105 / J110 to the hand-over at

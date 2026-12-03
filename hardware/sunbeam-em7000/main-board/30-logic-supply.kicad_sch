@@ -1260,7 +1260,7 @@
 			)
 			(embedded_fonts no)
 		)
-				(symbol "main-board:Conn_01x02"
+		(symbol "main-board:Conn_01x02"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -2529,6 +2529,159 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 101.6 97.79)
@@ -2782,6 +2935,20 @@
 		)
 		(uuid "b38af601-8bc4-41ff-a398-b4a6c13e9f51")
 	)
+	(wire
+		(pts
+			(xy 41.91 72.39)
+			(xy 39.37 72.39)
+		)
+		(uuid "02d98650-7289-4517-819d-c560b69f3453")
+	)
+	(wire
+		(pts
+			(xy 49.53 72.39)
+			(xy 52.07 72.39)
+		)
+		(uuid "a723a1f9-7d33-44ed-9e8e-b2e908045844")
+	)
 	(label "+5V_MOD"
 		(at 76.2 97.79 0)
 		(effects
@@ -2832,16 +2999,6 @@
 		)
 		(uuid "44078c5a-014d-4324-8258-b8810f770622")
 	)
-	(label "LINE"
-		(at 17.78 92.71 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a91ee185-ea92-4a9d-9f12-f230ca6d4e16")
-	)
 	(label "LINE_MOD"
 		(at 17.78 95.25 180)
 		(effects
@@ -2852,16 +3009,6 @@
 		)
 		(uuid "dd94bfaf-1e79-4757-b061-5cca59131cb7")
 	)
-	(label "LINE"
-		(at 19.05 81.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "8681dc74-ef1b-49d6-80b5-02b1e6253f41")
-	)
 	(label "LINE_MOD"
 		(at 31.75 81.28 0)
 		(effects
@@ -2871,6 +3018,46 @@
 			(justify left bottom)
 		)
 		(uuid "115f5792-57d1-4044-9650-e81de2c1cb33")
+	)
+	(label "LINE_BR"
+		(at 17.78 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f644acde-cf9f-47e8-82e0-460b57a84f6a")
+	)
+	(label "LINE_BR"
+		(at 19.05 81.28 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8c7bc5c1-b0df-428b-9c82-e12686142512")
+	)
+	(label "LINE"
+		(at 39.37 72.39 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "01fad83f-8bb8-454a-9e8e-531eec17cc31")
+	)
+	(label "LINE_BR"
+		(at 52.07 72.39 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "221080aa-fa9e-4c25-8972-eb740a937e09")
 	)
 	(global_label "+5V"
 		(shape passive)
@@ -3027,7 +3214,7 @@
 				)
 			)
 		)
-		(property "Rating" "85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm"
+		(property "Rating" "85-305 Vac input, 5 V 4 A, 4.2 kVac in-out, 52.4x27.2x24 mm, silicone-potted, 20-90 % RH non-condensing (maker)"
 			(at 50.8 101.6 0)
 			(hide yes)
 			(effects
@@ -3301,15 +3488,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
-					(reference "TP301")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 127 93.98 0)
 			(hide yes)
@@ -3318,7 +3496,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
+					(reference "TP301")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
 		(at 152.4 101.6 0)
@@ -3768,15 +3955,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
-					(reference "TP302")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 264.16 93.98 0)
 			(hide yes)
@@ -3785,7 +3963,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
+					(reference "TP302")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
 		(at 284.48 88.9 0)
@@ -4038,15 +4225,6 @@
 				)
 			)
 		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
-					(reference "TP303")
-					(unit 1)
-				)
-			)
-		)
-	
 		(property "LCSC" "none"
 			(at 88.9 162.56 0)
 			(hide yes)
@@ -4055,7 +4233,16 @@
 					(size 1.27 1.27)
 				)
 			)
-		))
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
+					(reference "TP303")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 104.14 170.18 90)
@@ -4877,7 +5064,7 @@
 				)
 			)
 		)
-		(property "Rating" "two plated holes for a wire link between LINE and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service"
+		(property "Rating" "two plated holes for a wire link between LINE_BR and LINE_MOD: 1.5 mm2 copper wire, insulation rated for the mains working voltage of the LINE net (open-items.md, JP303 row), 70 degC enclosure air; the link is fitted in service, downstream of the branch fuse F301"
 			(at 25.4 92.71 0)
 			(hide yes)
 			(effects
@@ -5113,4 +5300,100 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 45.72 72.39 90)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "af0a3339-ed77-4df1-b597-2c261ba6a7e4")
+		(property "Reference" "F301"
+			(at 45.72 70.358 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1A_T_250V"
+			(at 45.72 74.295 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_Schurter_UMT250"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/f031f618-2775-4dd3-8aca-5dd164d386ab"
+					(reference "F301")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC" "C48392807"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "40T 1A250V"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Hongda (Dongguan Hongda Electronic Technology)"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Rating" "Hongda 40T 1 A 250 VAC time-lag surface-mount fuse, 10.5 x 3.2 mm ceramic tube (UL 248-14, UL recognised E318938; interrupting rating 1000 A at 250 VAC, the series also 1000 A at 300 and 350 VAC; 200 % opens within 60 s, 1000 % no sooner than 10 ms, so its melting I2t is at least 1.0 A2s; 94 % rating at 70 degC on the maker's curve)"
+			(at 45.72 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 )

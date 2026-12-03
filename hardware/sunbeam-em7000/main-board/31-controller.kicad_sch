@@ -9125,7 +9125,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "20 pF"
+		(property "Value" "30 pF"
 			(at 146.685 205.74 0)
 			(effects
 				(font
@@ -9161,7 +9161,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1648"
+		(property "LCSC" "C1658"
 			(at 146.05 203.2 0)
 			(hide yes)
 			(effects
@@ -9170,7 +9170,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10C200JB8NNNC"
+		(property "MPN" "0603CG300J500NT"
 			(at 146.05 203.2 0)
 			(hide yes)
 			(effects
@@ -9179,7 +9179,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "FH (Guangdong Fenghua Advanced Tech)"
 			(at 146.05 203.2 0)
 			(hide yes)
 			(effects
@@ -9223,7 +9223,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "20 pF"
+		(property "Value" "30 pF"
 			(at 172.085 205.74 0)
 			(effects
 				(font
@@ -9259,7 +9259,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1648"
+		(property "LCSC" "C1658"
 			(at 171.45 203.2 0)
 			(hide yes)
 			(effects
@@ -9268,7 +9268,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10C200JB8NNNC"
+		(property "MPN" "0603CG300J500NT"
 			(at 171.45 203.2 0)
 			(hide yes)
 			(effects
@@ -9277,7 +9277,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
+		(property "Manufacturer" "FH (Guangdong Fenghua Advanced Tech)"
 			(at 171.45 203.2 0)
 			(hide yes)
 			(effects
@@ -9985,7 +9985,7 @@
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "af2d1cc9-99bd-409c-b339-058822a1ce14")
 		(property "Reference" "Y402"
 			(at 406.4 285.75 0)
@@ -10073,15 +10073,14 @@
 					(unit 1)
 				)
 			)
-		)
-	)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 393.7 302.26 0)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "45534d34-9e1e-4ee5-a149-cd871a95d02d")
 		(property "Reference" "C416"
 			(at 394.335 299.72 0)
@@ -10092,7 +10091,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7 pF"
+		(property "Value" "18 pF"
 			(at 394.335 304.8 0)
 			(effects
 				(font
@@ -10128,7 +10127,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1669"
+		(property "LCSC" "C1647"
 			(at 393.7 302.26 0)
 			(hide yes)
 			(effects
@@ -10137,7 +10136,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603CG4R7C500NT"
+		(property "MPN" "CL10C180JB8NNNC"
 			(at 393.7 302.26 0)
 			(hide yes)
 			(effects
@@ -10146,7 +10145,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "FH (Guangdong Fenghua Advanced Tech)"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 393.7 302.26 0)
 			(hide yes)
 			(effects
@@ -10155,7 +10154,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V 0.25 pF 0603"
+		(property "Rating" "C0G 50 V 5 % 0603"
 			(at 393.7 302.26 0)
 			(hide yes)
 			(effects
@@ -10171,15 +10170,14 @@
 					(unit 1)
 				)
 			)
-		)
-	)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 419.1 302.26 0)
 		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c87e239d-dd13-4cc1-899f-29c829ecb2bc")
 		(property "Reference" "C417"
 			(at 419.735 299.72 0)
@@ -10190,7 +10188,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7 pF"
+		(property "Value" "18 pF"
 			(at 419.735 304.8 0)
 			(effects
 				(font
@@ -10226,7 +10224,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1669"
+		(property "LCSC" "C1647"
 			(at 419.1 302.26 0)
 			(hide yes)
 			(effects
@@ -10235,7 +10233,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603CG4R7C500NT"
+		(property "MPN" "CL10C180JB8NNNC"
 			(at 419.1 302.26 0)
 			(hide yes)
 			(effects
@@ -10244,7 +10242,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "FH (Guangdong Fenghua Advanced Tech)"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 419.1 302.26 0)
 			(hide yes)
 			(effects
@@ -10253,7 +10251,7 @@
 				)
 			)
 		)
-		(property "Rating" "C0G 50 V 0.25 pF 0603"
+		(property "Rating" "C0G 50 V 5 % 0603"
 			(at 419.1 302.26 0)
 			(hide yes)
 			(effects
@@ -10269,8 +10267,7 @@
 					(unit 1)
 				)
 			)
-		)
-	)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 393.7 129.54 0)
@@ -10969,7 +10966,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -10996,7 +10993,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C492404"
+		(property "LCSC" "C157991"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11005,7 +11002,7 @@
 				)
 			)
 		)
-		(property "MPN" "PZ254V-11-05P"
+		(property "MPN" "B5B-XH-A(LF)(SN)"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11014,7 +11011,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "XFCN"
+		(property "Manufacturer" "JST"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects
@@ -11023,7 +11020,7 @@
 				)
 			)
 		)
-		(property "Rating" "1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS"
+		(property "Rating" "5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness"
 			(at 393.7 222.25 0)
 			(hide yes)
 			(effects

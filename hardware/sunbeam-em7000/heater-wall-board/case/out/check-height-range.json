@@ -1,6 +1,6 @@
 {
  "criterion": "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON",
- "board_sha256": "eaa97a923541316a8c52efe0794d9d4b45073db59cab9ed6e9283c95a858e8a4",
+ "board_sha256": "6a86f69a05d9ee4958cdbff81f89b8eaa3be4fae7f137e7940b8ffecc5278ca7",
  "overrides": {},
  "skin": "flow",
  "seating": {
@@ -29,19 +29,19 @@
    "criterion": "C1",
    "kind": "check",
    "passed": true,
-   "summary": "the board-edge-to-plate gap is 0.280 to 1.715 mm: the maker's 0.785 to 1.210 mm, less and plus the outline routing tolerance 0.2 mm and the leads' play 0.305 mm; this build's gap 1.000 mm",
+   "summary": "the board-edge-to-plate gap is 0.230 to 1.765 mm: the maker's 0.785 to 1.210 mm, less and plus the outline routing tolerance 0.2 mm and the leads' play 0.355 mm; this build's gap 1.000 mm",
    "figures": {
-    "gap_min_mm": 0.28,
-    "gap_max_mm": 1.715,
+    "gap_min_mm": 0.23,
+    "gap_max_mm": 1.765,
     "gap_nominal_mm": 1.0,
     "package_range_mm": [
      0.785,
      1.21
     ],
     "outline_routing_mm": 0.2,
-    "lead_play_mm": 0.305,
+    "lead_play_mm": 0.355,
     "gap_of_this_build_mm": 1.0,
-    "arithmetic": "0.785 - 0.200 - 0.305 = 0.280; 1.210 + 0.200 + 0.305 = 1.715"
+    "arithmetic": "0.785 - 0.200 - 0.355 = 0.230; 1.210 + 0.200 + 0.355 = 1.765"
    },
    "lines": []
   },
@@ -168,7 +168,7 @@
     "least_mm": 6.3277,
     "item": "pad 1 of T911 on F.Cu",
     "required_mm": 2.6,
-    "points_measured": 4046
+    "points_measured": 4093
    },
    "lines": []
   },
@@ -738,7 +738,7 @@
    "criterion": "C11",
    "kind": "check",
    "passed": true,
-   "summary": "each triac tab screw is reached by a driver with the lid off: T921: 5.5 deg from -v, nearest tray 0.39 mm; T911: 5.5 deg from -v, nearest tray 0.39 mm",
+   "summary": "each triac tab screw is reached by a driver with the lid off: T921: 5.5 deg from -v, nearest tray 0.39 mm; T911: 6.0 deg from -v, nearest J931 0.50 mm",
    "figures": {
     "drivers": {
      "T921": {
@@ -760,32 +760,32 @@
        "R912": 25.72,
        "R921": 14.0725,
        "R922": 13.1627,
-       "J931": 21.48,
+       "J931": 19.7,
        "J941": 12.7451,
        "J921": 10.7079,
        "J911": 8.23
       }
      },
      "T911": {
-      "tilt_deg": 5.5,
-      "line": "axis from the screw head at u 37.20, z 16.50, rising toward +v at 5.5 deg",
-      "nearest": "tray",
-      "nearest_gap_mm": 0.3878,
+      "tilt_deg": 6.0,
+      "line": "axis from the screw head at u 37.20, z 16.50, rising toward +v at 6.0 deg",
+      "nearest": "J931",
+      "nearest_gap_mm": 0.4987,
       "gaps_mm": {
-       "tray": 0.3878,
-       "plate": 3.4564,
-       "board": 13.7627,
+       "tray": 1.0363,
+       "plate": 3.4325,
+       "board": 13.7651,
        "T921_body": 16.65,
        "T921_leads": 18.87,
-       "RV911": 4.6152,
+       "RV911": 4.6956,
        "RV921": 21.45,
-       "U911": 9.7627,
-       "U921": 9.7627,
-       "R911": 13.1627,
-       "R912": 13.1627,
-       "R921": 13.1627,
+       "U911": 9.7651,
+       "U921": 9.7651,
+       "R911": 13.1651,
+       "R912": 13.1651,
+       "R921": 13.1651,
        "R922": 14.92,
-       "J931": 0.4235,
+       "J931": 0.4987,
        "J941": 29.53,
        "J921": 21.43,
        "J911": 10.03
@@ -843,7 +843,7 @@
    "criterion": "C5",
    "kind": "check",
    "passed": true,
-   "summary": "installed (plate vertical, component side down): the lid screw is reached from below, the board screw from below with the lid off, both tab screws from out from the wall, 5.5 degrees below level with the lid off (a near-horizontal reach along the plate's face, not a reach from below), the two tray screws from the plate's back",
+   "summary": "installed (plate vertical, component side down): the lid screw is reached from below, the board screw from below with the lid off, both tab screws from out from the wall, 5.5 degrees below level and 6.0 degrees below level with the lid off (a near-horizontal reach along the plate's face, not a reach from below), the two tray screws from the plate's back",
    "figures": {
     "installed_frame": {
      "gravity": [
@@ -904,14 +904,14 @@
      },
      {
       "fixing": "tab screw T911",
-      "driver_from": "out from the wall, 5.5 degrees below level",
+      "driver_from": "out from the wall, 6.0 degrees below level",
       "origin_direction": [
        0.0,
-       0.9954,
-       0.0958
+       0.9945,
+       0.1045
       ],
       "needs_lid_off": true,
-      "tilt_deg": 5.5,
+      "tilt_deg": 6.0,
       "centre_uvz_mm": [
        37.2,
        -1.0,
@@ -935,7 +935,7 @@
     "lid screw                  driver from below",
     "board screw H1             driver from below, lid off",
     "tab screw T921             driver from out from the wall, 5.5 degrees below level, lid off",
-    "tab screw T911             driver from out from the wall, 5.5 degrees below level, lid off",
+    "tab screw T911             driver from out from the wall, 6.0 degrees below level, lid off",
     "tray-to-plate screws (2)   driver from behind the plate"
    ]
   },
@@ -1237,7 +1237,7 @@
       ],
       "distance_mm": 11.4632,
       "layer": "F.Cu",
-      "nearest_item": "track 6 on /Steam heater switch/OUT_S",
+      "nearest_item": "track 12 on /Steam heater switch/OUT_S",
       "per_layer_mm": {
        "F.Cu": 11.4632,
        "B.Cu": 12.313
@@ -1283,6 +1283,9 @@
       "copper_below_axis_required_mm": 4.8355,
       "tear_drop_roof_mm": 2.8355,
       "copper_below_axis_pass": true,
+      "modelled_radius_mm": 4.005,
+      "modelled_radius_required_mm": 4.005,
+      "modelled_radius_pass": true,
       "pass": true
      },
      {
@@ -1323,6 +1326,9 @@
       "copper_below_axis_required_mm": 4.8355,
       "tear_drop_roof_mm": 2.8355,
       "copper_below_axis_pass": true,
+      "modelled_radius_mm": 4.005,
+      "modelled_radius_required_mm": 4.005,
+      "modelled_radius_pass": true,
       "pass": true
      },
      {
@@ -1352,7 +1358,7 @@
    "lines": [
     "tab screw T921             centre (  12.60,   -0.98,  16.50) nearest pad 2 of T921 on F.Cu at 13.70 mm (needs 1.5)",
     "tab screw T911             centre (  37.20,   -0.98,  16.50) nearest pad 2 of T911 on F.Cu at 13.70 mm (needs 1.5)",
-    "H1 screw                   centre (  41.50,   71.50,  -1.30) nearest track 6 on /Steam heater switch/OUT_S on F.Cu at 11.46 mm (needs 2.6)",
+    "H1 screw                   centre (  41.50,   71.50,  -1.30) nearest track 12 on /Steam heater switch/OUT_S on F.Cu at 11.46 mm (needs 2.6)",
     "tray screw u-4.505 z11.65  centre (  -4.50,   -1.00,  11.65) nearest zone RET_F0 fill on F.Cu at 11.62 mm (needs 3.0)",
     "insert u-4.505 z11.65      centre (  -4.50,    2.35,  11.65) nearest zone RET_F0 fill on F.Cu at 9.10 mm (needs 2.6)",
     "tray screw u52.005 z11.65  centre (  52.01,   -1.00,  11.65) nearest pad 2 of R912 on F.Cu at 13.40 mm (needs 3.0)",
@@ -2631,7 +2637,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 20.3954,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
      {
@@ -2663,7 +2669,7 @@
       "larger_dimension_mm": 12.9245,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 20.7784,
+      "remaining_to_mains_copper_mm": 21.0163,
       "nearest": "pad 4 of U921",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
@@ -2675,7 +2681,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 20.3954,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
      {
@@ -2685,7 +2691,7 @@
       "larger_dimension_mm": 10.4442,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 20.3959,
+      "remaining_to_mains_copper_mm": 20.3969,
       "nearest": "pad 2 of R911",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
@@ -2696,8 +2702,8 @@
       "larger_dimension_mm": 12.8774,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 20.3954,
-      "nearest": "pad 1 of R911",
+      "remaining_to_mains_copper_mm": 20.3976,
+      "nearest": "track 0 on /Coffee heater switch/HEAT_C_OPTO_MT",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
      {
@@ -2707,7 +2713,7 @@
       "larger_dimension_mm": 13.0147,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 20.7655,
+      "remaining_to_mains_copper_mm": 21.0001,
       "nearest": "pad 5 of U921",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
@@ -2719,7 +2725,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 20.3954,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 1.10 mm opening"
      },
      {
@@ -2729,8 +2735,8 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 6.5004,
-      "nearest": "zone OUT_C_B0 fill",
+      "remaining_to_mains_copper_mm": 6.3747,
+      "nearest": "pad 2 of R911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -2740,7 +2746,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 6.1454,
+      "remaining_to_mains_copper_mm": 6.1504,
       "nearest": "pad 2 of R911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2751,7 +2757,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 5.4461,
+      "remaining_to_mains_copper_mm": 5.0946,
       "nearest": "pad 4 of U911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2762,7 +2768,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 5.0946,
+      "remaining_to_mains_copper_mm": 5.1532,
       "nearest": "pad 4 of U911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2773,7 +2779,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 5.8498,
+      "remaining_to_mains_copper_mm": 7.1208,
       "nearest": "pad 4 of U911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2784,7 +2790,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 8.7184,
+      "remaining_to_mains_copper_mm": 10.4945,
       "nearest": "pad 4 of U911",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2795,7 +2801,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 11.8284,
+      "remaining_to_mains_copper_mm": 12.8299,
       "nearest": "pad 6 of U921",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2806,7 +2812,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 8.239,
+      "remaining_to_mains_copper_mm": 9.1288,
       "nearest": "pad 6 of U921",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2817,7 +2823,7 @@
       "larger_dimension_mm": 4.5,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 5.5795,
+      "remaining_to_mains_copper_mm": 6.1111,
       "nearest": "pad 6 of U921",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
@@ -2829,7 +2835,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 5.0946,
-      "nearest": "pad 6 of U921",
+      "nearest": "zone OUT_S_F0 fill",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -2851,7 +2857,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 5.2568,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -2862,7 +2868,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 7.3164,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -2873,7 +2879,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 10.591,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -2884,7 +2890,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 14.3218,
-      "nearest": "track 6 on /Steam heater switch/OUT_S",
+      "nearest": "track 12 on /Steam heater switch/OUT_S",
       "path": "a 4.0 mm tip cannot enter a 2.00 mm opening"
      },
      {
@@ -3091,7 +3097,7 @@
       "larger_dimension_mm": 8.0,
       "admits": "nothing",
       "depth_mm": 0.0,
-      "remaining_to_mains_copper_mm": 21.5579,
+      "remaining_to_mains_copper_mm": 22.0036,
       "nearest": "pad 6 of U921",
       "path": "a 4.0 mm tip cannot enter a 2.50 mm opening"
      },
@@ -3114,7 +3120,7 @@
       "admits": "nothing",
       "depth_mm": 0.0,
       "remaining_to_mains_copper_mm": 21.2147,
-      "nearest": "pad 6 of U921",
+      "nearest": "pad 4 of U911",
       "path": "a 4.0 mm tip cannot enter a 0.20 mm opening"
      },
      {
@@ -3189,21 +3195,21 @@
     "finger vent 8                   louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
     "finger vent 9                   louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
     "finger vent 10                  louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
-    "finger vent 11                  louvre           1.10 mm: nothing; remaining to Mains copper 20.78 mm",
+    "finger vent 11                  louvre           1.10 mm: nothing; remaining to Mains copper 21.02 mm",
     "finger vent 12                  louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
     "finger vent 13                  louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
     "finger vent 14                  louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
-    "finger vent 15                  louvre           1.10 mm: nothing; remaining to Mains copper 20.77 mm",
+    "finger vent 15                  louvre           1.10 mm: nothing; remaining to Mains copper 21.00 mm",
     "finger vent 16                  louvre           1.10 mm: nothing; remaining to Mains copper 20.40 mm",
-    "finger outlet right 1           outlet slit      2.00 mm: nothing; remaining to Mains copper 6.50 mm",
+    "finger outlet right 1           outlet slit      2.00 mm: nothing; remaining to Mains copper 6.37 mm",
     "finger outlet right 2           outlet slit      2.00 mm: nothing; remaining to Mains copper 6.15 mm",
-    "finger outlet right 3           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.45 mm",
-    "finger outlet right 4           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.09 mm",
-    "finger outlet right 5           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.85 mm",
-    "finger outlet right 6           outlet slit      2.00 mm: nothing; remaining to Mains copper 8.72 mm",
-    "finger outlet right 7           outlet slit      2.00 mm: nothing; remaining to Mains copper 11.83 mm",
-    "finger outlet right 8           outlet slit      2.00 mm: nothing; remaining to Mains copper 8.24 mm",
-    "finger outlet right 9           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.58 mm",
+    "finger outlet right 3           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.09 mm",
+    "finger outlet right 4           outlet slit      2.00 mm: nothing; remaining to Mains copper 5.15 mm",
+    "finger outlet right 5           outlet slit      2.00 mm: nothing; remaining to Mains copper 7.12 mm",
+    "finger outlet right 6           outlet slit      2.00 mm: nothing; remaining to Mains copper 10.49 mm",
+    "finger outlet right 7           outlet slit      2.00 mm: nothing; remaining to Mains copper 12.83 mm",
+    "finger outlet right 8           outlet slit      2.00 mm: nothing; remaining to Mains copper 9.13 mm",
+    "finger outlet right 9           outlet slit      2.00 mm: nothing; remaining to Mains copper 6.11 mm",
     "finger outlet right 10          outlet slit      2.00 mm: nothing; remaining to Mains copper 5.09 mm",
     "finger outlet right 11          outlet slit      2.00 mm: nothing; remaining to Mains copper 5.09 mm",
     "finger outlet right 12          outlet slit      2.00 mm: nothing; remaining to Mains copper 5.26 mm",
@@ -3223,7 +3229,7 @@
     "finger blade bay J941           blade aperture   8.90 mm: nothing; remaining to Mains copper 22.45 mm",
     "finger blade bay J921           blade aperture   8.90 mm: nothing; remaining to Mains copper 22.45 mm",
     "finger blade bay J911           blade aperture   8.90 mm: nothing; remaining to Mains copper 22.45 mm",
-    "finger cable notch              cable notch      2.50 mm: nothing; remaining to Mains copper 21.56 mm",
+    "finger cable notch              cable notch      2.50 mm: nothing; remaining to Mains copper 22.00 mm",
     "finger left wall top seam       seam             0.20 mm: nothing; remaining to Mains copper 20.82 mm",
     "finger right wall top seam      seam             0.20 mm: nothing; remaining to Mains copper 21.21 mm",
     "finger far wall top seam        seam             0.20 mm: nothing; remaining to Mains copper 21.17 mm",
@@ -7394,7 +7400,7 @@
    "criterion": "C16",
    "kind": "check",
    "passed": true,
-   "summary": "the case's checks hold at the least plate height, 16.8 mm, and the greatest, 27.5 mm, with the lower edge unchanged, each at the nominal gap and at the narrowest and widest: 6 rebuilds, 6 pass every check; the least straight line from Mains copper to the plate is 6.182 mm against 2.6 mm",
+   "summary": "the case's checks hold at the least plate height, 16.8 mm, and the greatest, 27.5 mm, with the lower edge unchanged, each at the nominal gap and at the narrowest and widest: 6 rebuilds, 6 pass every check; the least straight line from Mains copper to the plate is 6.170 mm against 2.6 mm",
    "figures": {
     "heights_mm": [
      16.8,
@@ -7425,13 +7431,13 @@
       "all_pass": true,
       "failed": [],
       "checks_run": 47,
-      "least_creepage_mm": 6.1822,
+      "least_creepage_mm": 6.1704,
       "opening_z_mm": [
        -8.1,
        24.3
       ],
       "case_top_margin_mm": 0.25,
-      "gap_mm": 0.28
+      "gap_mm": 0.23
      },
      {
       "end": "min",
@@ -7441,13 +7447,13 @@
       "all_pass": true,
       "failed": [],
       "checks_run": 47,
-      "least_creepage_mm": 6.5097,
+      "least_creepage_mm": 6.5292,
       "opening_z_mm": [
        -8.1,
        24.3
       ],
       "case_top_margin_mm": 0.25,
-      "gap_mm": 1.715
+      "gap_mm": 1.765
      },
      {
       "end": "max",
@@ -7473,13 +7479,13 @@
       "all_pass": true,
       "failed": [],
       "checks_run": 47,
-      "least_creepage_mm": 6.1822,
+      "least_creepage_mm": 6.1704,
       "opening_z_mm": [
        -8.1,
        35.0
       ],
       "case_top_margin_mm": 10.95,
-      "gap_mm": 0.28
+      "gap_mm": 0.23
      },
      {
       "end": "max",
@@ -7489,16 +7495,16 @@
       "all_pass": true,
       "failed": [],
       "checks_run": 47,
-      "least_creepage_mm": 6.5097,
+      "least_creepage_mm": 6.5292,
       "opening_z_mm": [
        -8.1,
        35.0
       ],
       "case_top_margin_mm": 10.95,
-      "gap_mm": 1.715
+      "gap_mm": 1.765
      }
     ],
-    "worst_creepage_mm": 6.1822,
+    "worst_creepage_mm": 6.1704,
     "required_mm": 2.6,
     "states": [
      "nominal gap",
@@ -7508,11 +7514,11 @@
    },
    "lines": [
     "plate 16.8 mm (upper edge z 22.80), nominal gap (gap 1.000): pass True (47 checks), nearest copper 6.328, case-top margin 0.250, opening z -8.10 to 24.30",
-    "plate 16.8 mm (upper edge z 22.80), narrowest gap (gap 0.280): pass True (47 checks), nearest copper 6.182, case-top margin 0.250, opening z -8.10 to 24.30",
-    "plate 16.8 mm (upper edge z 22.80), widest gap (gap 1.715): pass True (47 checks), nearest copper 6.510, case-top margin 0.250, opening z -8.10 to 24.30",
+    "plate 16.8 mm (upper edge z 22.80), narrowest gap (gap 0.230): pass True (47 checks), nearest copper 6.170, case-top margin 0.250, opening z -8.10 to 24.30",
+    "plate 16.8 mm (upper edge z 22.80), widest gap (gap 1.765): pass True (47 checks), nearest copper 6.529, case-top margin 0.250, opening z -8.10 to 24.30",
     "plate 27.5 mm (upper edge z 33.50), nominal gap (gap 1.000): pass True (47 checks), nearest copper 6.328, case-top margin 10.950, opening z -8.10 to 35.00",
-    "plate 27.5 mm (upper edge z 33.50), narrowest gap (gap 0.280): pass True (47 checks), nearest copper 6.182, case-top margin 10.950, opening z -8.10 to 35.00",
-    "plate 27.5 mm (upper edge z 33.50), widest gap (gap 1.715): pass True (47 checks), nearest copper 6.510, case-top margin 10.950, opening z -8.10 to 35.00"
+    "plate 27.5 mm (upper edge z 33.50), narrowest gap (gap 0.230): pass True (47 checks), nearest copper 6.170, case-top margin 10.950, opening z -8.10 to 35.00",
+    "plate 27.5 mm (upper edge z 33.50), widest gap (gap 1.765): pass True (47 checks), nearest copper 6.529, case-top margin 10.950, opening z -8.10 to 35.00"
    ]
   }
  ]

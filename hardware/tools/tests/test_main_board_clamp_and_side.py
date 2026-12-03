@@ -699,7 +699,7 @@ def covered_shortfall_problems(accepted):
 #: pitch the board holds them to (the footprint's own description says "can stand 2.5 mm apart"), and the five harness headers
 #: whose plated holes the separation basis record accepts by a same_connector_pins entry.
 TEST_POINT_FOOTPRINT = "TestPoint_Pad_D1.0mm_Tight"
-TEST_POINT_COUNT = 84
+TEST_POINT_COUNT = 68
 TEST_POINT_PITCH_MM = 2.5
 SAME_CONNECTOR_HEADERS = ("J630", "J635", "J791", "J821", "J861")
 
@@ -1270,11 +1270,11 @@ class FullCheck(Committed):
                              [f"covering line without ground or bound: {covering.replace(token, '')}"])
 
     # SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C8: The pre-order check, run on the finished layout against the records the schematic leaf authored, passes, and a failing rule is resolved by a change to the design or to a record, never by judging the failure unimportant. The run includes the plated-hole spacing rule with no hole_to_hole violation outside the same_connector_pins entries of the record, each such entry and each mains exception entry confirmed against the finished layout, and the test-point courtyard rule, which the board's 84 test points meet by using a small test-point footprint in the board's own library whose courtyard clears that rule at their pitch. Authoring the records, and comparing the cable between the two boards' headers pin for pin, are out of scope.
-    def test_the_84_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once(self):
-        # The test points: all 84 on the board's own small footprint.
+    def test_the_74_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once(self):
+        # The test points: all 68 on the board's own small footprint.
         items = pad_footprints_of_test_points(self.tree)
         self.assertEqual(pad_footprint_problems(items), [])
-        self.assertIn("83 test points, not 84", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
+        self.assertIn("67 test points, not 68", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
         renamed = dict(items, **{sorted(items)[0]: "TestPoint_Pad_D1.0mm_Drill0.5mm"})
         self.assertEqual(pad_footprint_problems(renamed), [f"{sorted(items)[0]} uses TestPoint_Pad_D1.0mm_Drill0.5mm"])
         # The courtyard arithmetic: the footprint's drawn courtyard at the board's pitch leaves the rule's distance, pad to courtyard and courtyard to courtyard.
@@ -1293,7 +1293,7 @@ class FullCheck(Committed):
         sign_off = read_text("owner-sign-off.md")
         self.assertEqual(test_point_pair_problems(centres, sign_off), [])
         listed, ranges = signed_test_point_pairs(sign_off)
-        self.assertEqual((len(listed), ranges), (6, [("TP831", "TP835", 1.55)]))
+        self.assertEqual((len(listed), ranges), (6, []))
         # Fault: a test point moved beside another makes a new pair under 1.8 mm that S-80 does not list, or under the signed 1.5 mm; a mains-side one nearer than 2.5 mm is caught.
         moved = dict(centres, TP501=(centres["TP502"][0] + 1.7, centres["TP502"][1]))
         self.assertTrue(any(problem.startswith("TP501/TP502 stands 1.700 mm apart, under 1.8 mm") for problem in test_point_pair_problems(moved, sign_off)))

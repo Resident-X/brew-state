@@ -3,8 +3,10 @@
 # Variants: "rec"  = the 19-part drive of the division record (R205, R206 opened with alter, 1 T ohm);
 #           "fix"  = the drive as drawn on the sheet (R205, R206 100 kohm from each coupling node to ground).
 HDR = ".include A_interlock.cir\n.include A_models.inc\n"
-SLOW = dict(R="5.6896Meg", Cr="4.9645n", Cc="105.6n")   # slowest decay / highest start (removal time)
-FAST = dict(R="5.5104Meg", Cr="4.4547n", Cc="94.8n")    # shortest hold (timeout against refresh)
+SLOW = dict(R="274.32k", Cr="105.6n", Cc="417n")   # slowest decay / highest start (removal time)
+FAST = dict(R="265.68k", Cr="94.8n", Cc="240n")    # shortest hold (timeout against refresh)
+OLD = dict(R="5.6896Meg", Cr="4.9645n", Cc="105.6n")      # the values before the gate bias change, slowest corner: comparison decks only
+OLDFAST = dict(R="5.5104Meg", Cr="4.4547n", Cc="94.8n")    # the same at the shortest-hold corner
 RAILHI, RAILLO = 5.25, 4.75
 
 def var(v):
@@ -89,6 +91,35 @@ for v in ("fix",):
     hold("L3", "180n", "datasheet limits with a gate-leakage limit of 100 nA + the diode's 80 nA", v)
 hold("L0", "0", "no leakage", "rec")
 
+# minimum pulse phases: the edge pump must still hold the gate with the shortest high phase (the coupling capacitor and reservoir charge
+# through the buffer's high-side resistance) and the shortest low phase (the coupling capacitor restores through the buffer's low-side
+# resistance and the clamp diode before the next rising edge). Edges every 12 ms, shortest-hold corner, rail 4.75 V; gmin is the gate
+# minimum in the 5 ms before the last edge, once settled.
+def pulse(mode, w_us, case, ileak, c=FAST, tag="fix"):
+    per = 12e-3
+    w = w_us*1e-6
+    pts = ["0 0"]
+    for k in range(12):
+        r = 10e-3 + k*per
+        if mode == "high":
+            pts += [f"{r:.9f} 0", f"{r+10e-9:.9f} 3.3", f"{r+w:.9f} 3.3", f"{r+w+10e-9:.9f} 0"]
+        else:
+            pts += [f"{r:.9f} 0", f"{r+10e-9:.9f} 3.3", f"{r+per-w:.9f} 3.3", f"{r+per-w+10e-9:.9f} 0"]
+    last = 10e-3 + 11*per
+    t = f"Interlock pulse phases: {mode} phase {w_us} us, rest of the 12 ms period the other level, leakage case {case}, values {tag}\n" + HDR
+    t += f"Vsup +5V GND {RAILLO}\nVpol POL_OUT GND PWL({' '.join(pts)})\nRcoil +5V POL_COIL_LO 81.8\n"
+    t += f".param IL={ileak}\nBl201 POL_GATE_A GND I='IL*(v(POL_GATE_A)>0.2 ? 1 : v(POL_GATE_A)/0.2)'\nBl202 POL_GATE_B GND I='IL*(v(POL_GATE_B)>0.2 ? 1 : v(POL_GATE_B)/0.2)'\n" + OPT
+    t += ".tran 0.5u 200m 0 2u\n.control\n" + corner(c) + "run\n"
+    t += f"meas tran gminA MIN v(POL_GATE_A) FROM={last-5e-3:.9f} TO={last-1e-6:.9f}\n"
+    t += f"meas tran vpeakA MAX v(POL_GATE_A) FROM={last-1e-6:.9f} TO={last+0.5e-3:.9f}\n.endc\n.end\n"
+    write(f"A_pulse_{tag}_{mode}{w_us}us_{case}.cir", t)
+for mode, widths in (("high", (25, 50)), ("low", (50, 100))):
+    for w in widths:
+        pulse(mode, w, "L0", "0")
+        pulse(mode, w, "L2", "1.08u")
+pulse("high", 25, "L0", "0", c=OLDFAST, tag="old")
+pulse("low", 25, "L0", "0", c=OLDFAST, tag="old")
+
 # coil pick-up, gates at 1.8 V
 def pickup(name, title, vg, rail, rcoil, kp, pick):
     t = title + "\n" + HDR + f"Vsup +5V GND {rail}\nVga POL_GATE_A GND {vg}\nVgb POL_GATE_B GND {vg}\nRcoil +5V POL_COIL_LO {rcoil}\n.tran 1u 20u\n.control\n"
@@ -116,6 +147,26 @@ def rest(state, v):
 for s in ("high", "low", "float"):
     for v in ("rec", "fix"):
         rest(s, v)
+
+# surface leakage from the +5V copper to each gate node (a wet, contaminated board): the gates must stay under the lowest FET threshold
+# with the output held low after pumping, slowest corner (highest bleed resistance, rail at its top). "old" = the values the drive had before
+# the bleed was lowered (5.6 Mohm, 4.7 nF, 100 nF), kept as the comparison.
+def leak(name, rl, c=SLOW, state="low"):
+    pts = pwl_edges(10e-3, 10e-3, 8, 5e-3)
+    last = 10e-3 + 7*10e-3
+    t = f"Interlock surface leakage {rl} ohm from +5V to each gate node, output held {state} after eight edges, rail 5.25 V\n" + HDR
+    t += f"Vsup +5V GND {RAILHI}\n" + COIL55 + CG
+    t += f"Vpol POL_OUT GND PWL({' '.join(pts)} 3 0)\n"
+    t += f"Rlka POL_GATE_A +5V {rl}\nRlkb POL_GATE_B +5V {rl}\n"
+    t += OPT + ".tran 5u 600m 0 20u\n.control\n" + corner(c) + "run\n"
+    t += "meas tran vpumpA MAX v(POL_GATE_A) FROM=0.07 TO=0.0701\n"
+    t += "meas tran vgendA FIND v(POL_GATE_A) AT=590m\nmeas tran vgendB FIND v(POL_GATE_B) AT=590m\n"
+    t += f"meas tran tdecA TRIG AT={last:.9f} TARG v(POL_GATE_A) VAL=0.6 FALL=1\n.endc\n.end\n"
+    write(name, t)
+for tag, rl in (("20M", "20Meg"), ("10M", "10Meg"), ("5M", "5Meg"), ("2M", "2Meg")):
+    leak(f"A_leak_{tag}_fix.cir", rl)
+leak("A_leak_10M_old.cir", "10Meg", c=OLD)
+leak("A_leak_50M_old.cir", "50Meg", c=OLD)
 
 # buffer output peak current at an edge (informative for the output's absolute maximum): fresh start, rail top, Cc at its largest
 t = "Interlock: peak supply current of U201 at the first rising edge, Cc at its largest\n" + HDR

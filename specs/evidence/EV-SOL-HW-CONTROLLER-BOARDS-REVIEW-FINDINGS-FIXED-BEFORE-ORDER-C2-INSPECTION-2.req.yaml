@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER-C2-INSPECTION-2
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-03T15:44:18.08671Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_ordering_records.py::test_record_check_the_via_counts_and_layers_in_the_order_records_are_the_committed_layouts
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+attested_by: crun-9fd6512bdaa16a14
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C2
+    type: satisfies

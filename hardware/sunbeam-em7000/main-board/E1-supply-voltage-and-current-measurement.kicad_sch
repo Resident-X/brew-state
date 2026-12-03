@@ -1763,11 +1763,6 @@
 		(uuid "8aae4667-fa2e-4a4a-b9e3-142c3346ddf2")
 	)
 	(junction
-		(at 80.01 76.2)
-		(diameter 0)
-		(uuid "bf35da46-9655-4b59-bc12-44810082bd9f")
-	)
-	(junction
 		(at 44.45 76.2)
 		(diameter 0)
 		(uuid "726ec5ca-1c9d-46e3-9ec3-160f13992b6e")
@@ -1776,11 +1771,6 @@
 		(at 57.15 76.2)
 		(diameter 0)
 		(uuid "a29e1b07-e5a9-4fd0-b7d7-517f499e8a43")
-	)
-	(junction
-		(at 69.85 119.38)
-		(diameter 0)
-		(uuid "6741c02e-63d8-495e-b4f6-66fd9f97dbe3")
 	)
 	(no_connect
 		(at 248.92 128.27)
@@ -1813,13 +1803,6 @@
 			(xy 76.2 76.2)
 		)
 		(uuid "e165331b-223b-4385-bc0b-d1daf71e2406")
-	)
-	(wire
-		(pts
-			(xy 80.01 68.58)
-			(xy 80.01 76.2)
-		)
-		(uuid "8c7bd6fe-d149-42e7-b0b1-95c3b66e7c8d")
 	)
 	(wire
 		(pts
@@ -1883,13 +1866,6 @@
 			(xy 73.66 121.92)
 		)
 		(uuid "e49d2a4c-113b-4cee-9155-19d018b92a0a")
-	)
-	(wire
-		(pts
-			(xy 69.85 114.3)
-			(xy 69.85 119.38)
-		)
-		(uuid "6b066275-002e-4b25-b823-a31cf46513fb")
 	)
 	(wire
 		(pts
@@ -1968,26 +1944,6 @@
 		)
 		(uuid "ec8bef2b-90c6-4308-a40e-2db9b928dfaa")
 	)
-	(text "channel 0: supply voltage, gain 1"
-		(at 86.36 69.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3026ad6a-0c92-4069-8fd1-2de47c88ebfc")
-	)
-	(text "channel 1: supply current, gain 32"
-		(at 38.1 106.68 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "cad27bfa-5928-4f0c-ae6d-5533cd291818")
-	)
 	(label "AMC_DCDC_OUT"
 		(at 135.89 63.5 180)
 		(effects
@@ -2017,16 +1973,6 @@
 			(justify right bottom)
 		)
 		(uuid "f4a4fb15-2892-4bd1-9225-9db5a6960cf9")
-	)
-	(label "AMC_DCDC_OUT"
-		(at 200.66 85.09 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9fc28cd0-3561-45b1-a348-27dd4745caa6")
 	)
 	(label "AMC_DCDC_OUT"
 		(at 248.92 115.57 180)
@@ -2069,16 +2015,6 @@
 		(uuid "3d56aa60-664c-482d-9371-dc0e249e3604")
 	)
 	(label "AMC_DCDC_HGND"
-		(at 200.66 92.71 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "417aa125-33fe-41e2-bb6e-42717578c0be")
-	)
-	(label "AMC_DCDC_HGND"
 		(at 248.92 118.11 180)
 		(effects
 			(font
@@ -2119,16 +2055,6 @@
 		(uuid "4797a88a-e83d-49fd-9c8e-094d565abd6c")
 	)
 	(label "AMC_HLDO_IN"
-		(at 200.66 100.33 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eba9a6f3-b0ee-4643-b837-4c1e23fbedc4")
-	)
-	(label "AMC_HLDO_IN"
 		(at 248.92 120.65 180)
 		(effects
 			(font
@@ -2157,16 +2083,6 @@
 			(justify right bottom)
 		)
 		(uuid "aa4090c7-4abe-4fb1-9ca0-23739a38bbab")
-	)
-	(label "AMC_HLDO_OUT"
-		(at 200.66 107.95 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a6206f38-e93c-41fb-93a3-a17647c46f18")
 	)
 	(label "AMC_HLDO_OUT"
 		(at 248.92 123.19 180)
@@ -2399,7 +2315,7 @@
 		(uuid "e459f11e-0b9f-4410-b66d-740eca5b54b7")
 	)
 	(label "VMEAS_DIV"
-		(at 80.01 72.39 0)
+		(at 80.01 76.2 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2407,46 +2323,6 @@
 			(justify left bottom)
 		)
 		(uuid "0e6721f1-c72f-404b-9beb-94a72fb9cbf8")
-	)
-	(label "AMC_AIN0P"
-		(at 95.25 76.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c94a8796-ec74-47d6-8f32-45b37ca710bf")
-	)
-	(label "AMC_AIN0N"
-		(at 95.25 92.71 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fea0c486-6070-4930-8d0d-9f422e5ef772")
-	)
-	(label "AMC_AIN1P"
-		(at 57.15 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8a33d291-f441-4ac0-9fcd-7b8ffb58b52a")
-	)
-	(label "AMC_AIN1N"
-		(at 57.15 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3984a2e8-3f90-49e9-96fb-2607f621be47")
 	)
 	(label "AMC_CLK_OUT"
 		(at 340.36 137.16 0)
@@ -2558,6 +2434,46 @@
 		)
 		(uuid "e1bb3a61-774a-4f56-8477-6688a426d975")
 	)
+	(label "AMC_AIN1P"
+		(at 95.25 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8801b182-ff90-46c7-8119-56eb8fe68ca4")
+	)
+	(label "AMC_AIN1N"
+		(at 95.25 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5c5832a6-355e-4b6f-8a02-a6a8dec1b433")
+	)
+	(label "AMC_AIN0P"
+		(at 57.15 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6cb9eefd-0477-46f5-8df6-442ec731b8b1")
+	)
+	(label "AMC_AIN0N"
+		(at 57.15 132.08 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fc617d5a-f88d-4597-9203-d57f10fd8cf6")
+	)
 	(hierarchical_label "LINE"
 		(shape input)
 		(at 34.29 76.2 180)
@@ -2668,6 +2584,16 @@
 		)
 		(uuid "e1b7d19e-41db-459d-9bc4-33b741694fdd")
 	)
+  (text "channel 1: supply voltage, gain 1"
+    (at 86.36 69.85 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "031bed5f-d412-4662-b4a6-2a3691e1a034")
+  )
+  (text "channel 0 (precision): supply current, gain 32"
+    (at 38.1 106.68 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "216fbb2d-b8c1-4458-ab6b-df9ae9d18157")
+  )
 	(symbol
 		(lib_id "main-board:AMC131M02")
 		(at 266.7 127 0)
@@ -5677,144 +5603,6 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 80.01 68.58 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "5019686a-5c3c-4875-a36b-be5fcc6e7f38")
-		(property "Reference" "TP603"
-			(at 80.01 61.722 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_VMEAS_DIV"
-			(at 80.01 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 80.01 68.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 80.01 68.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 80.01 68.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 80.01 68.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP603")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 69.85 114.3 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c9126fa6-12b5-4f7c-a43e-edc39dfb4489")
-		(property "Reference" "TP604"
-			(at 69.85 107.442 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_AMC_AIN1P"
-			(at 69.85 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 69.85 114.3 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 69.85 114.3 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 69.85 114.3 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 69.85 114.3 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP604")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
 		(at 297.18 193.04 90)
 		(unit 1)
 		(in_bom yes)
@@ -6015,282 +5803,6 @@
 			(project "main-board"
 				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
 					(reference "TP610")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 200.66 85.09 90)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "edccabf1-64ac-4baf-b121-f14cde333f66")
-		(property "Reference" "TP605"
-			(at 193.802 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_AMC_DCDC_OUT"
-			(at 195.58 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 200.66 85.09 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 200.66 85.09 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 200.66 85.09 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 200.66 85.09 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP605")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 200.66 92.71 90)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "03750892-6f12-4fdf-96a3-ccb59b5dd1ad")
-		(property "Reference" "TP606"
-			(at 193.802 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_AMC_DCDC_HGND"
-			(at 195.58 92.71 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 200.66 92.71 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 200.66 92.71 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 200.66 92.71 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 200.66 92.71 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP606")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 200.66 100.33 90)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "4e641612-ebd8-429f-b772-3976d52e7c0b")
-		(property "Reference" "TP607"
-			(at 193.802 100.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_AMC_HLDO_IN"
-			(at 195.58 100.33 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 200.66 100.33 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 200.66 100.33 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 200.66 100.33 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 200.66 100.33 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP607")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 200.66 107.95 90)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "47bcd8cd-e6dd-4a3b-8d51-6430e544fe99")
-		(property "Reference" "TP608"
-			(at 193.802 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TP_AMC_HLDO_OUT"
-			(at 195.58 107.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "main-board:TestPoint_Pad_D1.0mm_Tight"
-			(at 200.66 107.95 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 200.66 107.95 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 200.66 107.95 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "none"
-			(at 200.66 107.95 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "main-board"
-				(path "/a338d47e-e900-4559-bf27-f47b8623c8bb/d82e4ee5-02af-4156-8101-fb52a7f3e96c"
-					(reference "TP608")
 					(unit 1)
 				)
 			)

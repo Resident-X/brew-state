@@ -1,0 +1,12 @@
+id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C2
+type: criterion
+title: The method lists setting a footprint's do-not-populate flag among what Konnect cannot do
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The list under What Konnect cannot do, and the workaround names setting a placed footprint's do-not-populate flag, and the workaround it gives is the same scripted edit on the board closed in every editor that the other items use. Out of scope, any change to the pre-order check that holds the do-not-populate answers together.
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
+    type: criterion-of

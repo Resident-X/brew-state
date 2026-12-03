@@ -8,7 +8,7 @@
 # courtyard, and the audit's report names the part and its verdict counts it as a stand-in. That is J862
 # (reed pads) alone: the parts list names no part for it (maker and part number not stated, no catalogue
 # number), so there is no maker document to read. J791 and J821 (JST B9B-PH-K-S),
-# J761 (BOOMELE 2.54-1*10PPin, tallest ordering height) and U401 (STM32H743VIT6, LQFP-100) carry maker
+# J761 (JST B10B-XH-A, C144400) and U401 (STM32H743VIT6, LQFP-100) carry maker
 # readings, read 2026-11-19. Every other footprint on the board, passives and small parts included, has no entry,
 # so the audit names such a part as missing when it is asked to measure it.
 #
@@ -30,16 +30,13 @@ footprints:
       KiCad footprint''s own outline draws it'
     rects:
     - {name: body, x0: -1.95, y0: -1.7, x1: 17.95, y1: 2.8, height_mm: 6.0}
-  Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical:
+  Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical:
     kind: stock/other
     hand_fitted: false
-    height_mm: 3.3
-    source: 'BOOMELE (Dongguan Boomele) 2.54 mm single-row pin header drawing (datasheet.lcsc.com
-      f7d0c675d8004d119e2e17b298ed95d4.pdf, LCSC C57369) p.1: plastic 2.5 wide, 10 positions at 2.54
-      pitch so 25.4 long, centred on the pin row; plastic height H is an ordering option of 1.5, 1.7, 2.0,
-      2.5 or 3.3 and the part number does not name it, so the rectangle takes the tallest, 3.3'
+    height_mm: 7.0
+    source: 'JLCPCB parts-library listing of LCSC C144400 (JST B10B-XH-A(LF)(SN), 27.4 long, 5.75 wide, 7 high, read 2026-12-02) with the KiCad stock footprint''s own fab outline: 2.45 beyond each end pin of the 22.5 pin row, 5.75 deep with the pin row 2.35 from the edge on -y; plug entry from above'
     rects:
-    - {name: body, x0: -1.25, y0: -1.27, x1: 1.25, y1: 24.13, height_mm: 3.3}
+    - {name: body, x0: -2.45, y0: -2.35, x1: 24.95, y1: 3.4, height_mm: 7.0}
   Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT:
     kind: acdc module
     hand_fitted: true

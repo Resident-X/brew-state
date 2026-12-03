@@ -250,28 +250,28 @@ parts:
   sim_exclude: false
 - ref: C414
   lib_id: Device:C
-  value: 20 pF
+  value: 30 pF
   rating: C0G 50 V 5 % 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: CL10C200JB8NNNC
-  maker: Samsung Electro-Mechanics
-  lcsc: C1648
+  mpn: 0603CG300J500NT
+  maker: FH (Guangdong Fenghua Advanced Tech)
+  lcsc: C1658
   class: basic
   hand: false
-  function: HSE load capacitor on HSE_IN
+  function: HSE load capacitor on HSE_IN; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
   mains: false
   sim_exclude: false
 - ref: C415
   lib_id: Device:C
-  value: 20 pF
+  value: 30 pF
   rating: C0G 50 V 5 % 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: CL10C200JB8NNNC
-  maker: Samsung Electro-Mechanics
-  lcsc: C1648
+  mpn: 0603CG300J500NT
+  maker: FH (Guangdong Fenghua Advanced Tech)
+  lcsc: C1658
   class: basic
   hand: false
-  function: HSE load capacitor on HSE_OUT
+  function: HSE load capacitor on HSE_OUT; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
   mains: false
   sim_exclude: false
 - ref: Y402
@@ -284,35 +284,38 @@ parts:
   lcsc: C32346
   class: basic
   hand: false
-  function: LSE crystal; LSEDRV must be 11 (high drive), see the proof record
+  function: 'LSE crystal, not fitted (do not populate): no function of the machine uses the 32.768 kHz clock and the proof record cannot show its start-up margin (C0 maximum not stated); the position stays for a hand-fitted crystal with C416 and C417 and LSEDRV = 11'
   mains: false
   sim_exclude: false
+  dnp: true
 - ref: C416
   lib_id: Device:C
-  value: 4.7 pF
-  rating: C0G 50 V 0.25 pF 0603
+  value: 18 pF
+  rating: C0G 50 V 5 % 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: 0603CG4R7C500NT
-  maker: FH (Guangdong Fenghua Advanced Tech)
-  lcsc: C1669
-  class: preferred
+  mpn: CL10C180JB8NNNC
+  maker: Samsung Electro-Mechanics
+  lcsc: C1647
+  class: basic
   hand: false
-  function: LSE load capacitor on LSE_IN
+  function: LSE load capacitor on LSE_IN, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
   mains: false
   sim_exclude: false
+  dnp: true
 - ref: C417
   lib_id: Device:C
-  value: 4.7 pF
-  rating: C0G 50 V 0.25 pF 0603
+  value: 18 pF
+  rating: C0G 50 V 5 % 0603
   footprint: Capacitor_SMD:C_0603_1608Metric
-  mpn: 0603CG4R7C500NT
-  maker: FH (Guangdong Fenghua Advanced Tech)
-  lcsc: C1669
-  class: preferred
+  mpn: CL10C180JB8NNNC
+  maker: Samsung Electro-Mechanics
+  lcsc: C1647
+  class: basic
   hand: false
-  function: LSE load capacitor on LSE_OUT
+  function: LSE load capacitor on LSE_OUT, not fitted (do not populate) with Y402; 18 pF gives CL 12.5 pF for a hand-fitted crystal with the controller pin's 5 pF and the routed board's 2.2 pF per node
   mains: false
   sim_exclude: false
+  dnp: true
 - ref: SW401
   lib_id: Switch:SW_Push
   value: RESET
@@ -401,7 +404,7 @@ parts:
   lcsc: C492401
   class: extended
   hand: true
-  function: fit the jumper to boot the ST system bootloader (BOOT0 to +3V3); open = boot from flash
+  function: header for the BOOT0 shorting jumper; the jumper is shipped loose and not fitted by the assembler (open = boot from flash); fit it to boot the ST system bootloader (BOOT0 to +3V3)
   mains: false
   sim_exclude: false
 - ref: J401
@@ -524,11 +527,11 @@ parts:
 - ref: J402
   lib_id: Connector_Generic:Conn_01x05
   value: USB_PANEL
-  rating: 1x5 2.54 mm header; carries D+, D-, GND, the cable shield and VBUS
-  footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
-  mpn: PZ254V-11-05P
-  maker: XFCN
-  lcsc: C492404
+  rating: '5-way 2.50 mm keyed shrouded header JST B5B-XH-A, 3 A 250 V; mates the XHP-5 housing of a new harness'
+  footprint: Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+  mpn: B5B-XH-A(LF)(SN)
+  maker: JST
+  lcsc: C157991
   class: extended
   hand: true
   function: 'panel-cable header to a panel-mounted USB connector on the side of the machine (the connector and cable are bought separately and are not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through R403 and C419 in parallel, no direct tie), 5 USB_VBUS (the cable''s supply, reaching the board only through D402, F401 and the cable position of JP301)'
@@ -1101,14 +1104,14 @@ notes: 'Signal flow left to right: supply (left) -> U401 -> signals (right, glob
   U401: draw all 100 pins; pins listed under no_connect carry a no-connect flag. Supply pins: five VDD (11, 27, 50, 75, 100) each with its own 100 nF placed at the pin, five VSS (10, 26, 49, 74, 99), VSSA
   (19) to GND, VDDA (21) on +3V3A, VREF+ (20) on VREF+, VBAT (6) on +3V3, VCAP (48 and 73) joined on net VCAP with one 2.2 uF at each pin.
 
-  Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15. Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered
+  Crystals: Y401 with C414 and C415 close to PH0/PH1; Y402 with C416 and C417 close to PC14/PC15, all three drawn and marked do-not-populate (no function uses the LSE; the positions take a hand-fitted crystal with 18 pF load capacitors and LSEDRV = 11). Probe point TP406 is on HSE_IN, a probe point on the crystal''s own node: no pin is used for a buffered
   clock (PA8 is MCO1 and is the steam pump gate; PC9 is MCO2, unconnected and available for one, which TP406 does not need today), so the clock is observed at TP406 with a 10 Mohm 10 pF-class probe and the loading noted in the bring-up record.
 
   Reset: SW401 and C418 from NRST to GND; no external pull-up (the part has one, 30 to 50 kohm, inside the 10 kohm to 1 Mohm the supervisor''s sheet asks of its RESET pull-up); J401.10 on NRST. U402 (TLV803S supervisor) on +3V3 with C422 at its VDD pin: its open-drain RESET (pin 2) is on NRST, wire-ORed with the button, the probe and the controller''s own reset, and holds the controller in reset while +3V3 is under 2.87 to 2.99 V and for 120 to 280 ms after it recovers (arithmetic in circuit-proof.md, Reset supervisor).
 
   Debug: J401 is the Cortex Debug 10-pin header: 1 VTref (through R402, TP405 and JP402), 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 7 key, 8 not connected, 9 GND detect, 10 reset.
 
-  Boot: R401 holds BOOT0 low; JP401 fitted puts BOOT0 on +3V3 for the ST bootloader. Fit the jumper only with the board in a state where the pump gates are held off by their own pull-downs (see the hold-off
+  Boot: R401 holds BOOT0 low; JP401 fitted puts BOOT0 on +3V3 for the ST bootloader. The header is fitted by the assembler and its shorting jumper is not: the jumper ships loose, so the board starts from flash. Fit the jumper only with the board in a state where the pump gates are held off by their own pull-downs (see the hold-off
   facts).
 
   USB: J402 is a five-way header for the panel cable to a side-of-machine USB connector (bought separately, not on the board): 1 USB_DP, 2 USB_DM, 3 GND, 4 cable shield (to GND through R403 and C419 in parallel), 5 USB_VBUS. D401 (USBLC6-2SC6) sits at J402 with D+ and D- passing through its pins 1/6 and 3/4, pin 2 on GND and pin 5 on USB_VBUS. USB_DP goes to PA12 and USB_DM to PA11 and to nothing else. No series resistor and no D+ pull-up: the controller''s full-speed driver manages its output impedance and has the embedded D+ pull-up (AN4879 Rev 10, 3.1 and Table 4). The shield is not tied straight to GND: R403 (1 MOhm) and C419 (4.7 nF, 1 kV) in parallel join it to GND, so a panel connector shell touching earthed machine metal cannot tie earth to controller ground, while the capacitor still returns discharge current (AN4879 states no shield arrangement in its text). PA9 stays the coffee pump gate: the controller''s VBUS sense function is not used, so VBUS reaches the board but not PA9; firmware runs the port with VBUS detection off and the B-session-valid override on (RM0433 Rev 8, 57.14.1).

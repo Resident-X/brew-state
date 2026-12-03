@@ -50,34 +50,34 @@ Error terms in the units of each path. "Now" = parts as drawn. "Better" = 0.1 %,
 
 ### 3.4 Pressure, analogue fallback (R531-R535, R537/R538 scaling, 10 k over 20 k; not the baseline sensor)
 - (a) 10 k and 20 k, 1 %, 100 ppm/K; ratio 0.667. (b) Ratio error +0.96 / -0.97 % (1.08 % of span), from tolerance and 45 K drift (C_front_ends.log, CP 281). Transducer 1 % of full scale. A 5 V ratiometric sensor read against a 3.3 V reference also carries the 5 V rail tolerance (+-2.5 %, IRM-20): by my arithmetic about 0.07 bar at 2 bar on a 7 bar sensor. Resistors cannot fix that.
-- (c) 7 bar sensor: now **0.146 bar**, better **0.081 bar** (front end 0.159 % of span); 10 bar: 0.209 vs 0.116; 25 bar: 0.523 vs 0.29. Cal removes tolerance but not the rail term.
+- (c) 7 bar sensor: now **0.146 bar**, better **0.081 bar** (front end 0.159 % of span); 10 bar: 0.209 vs 0.116; 25 bar: 0.523 vs 0.29. Cal removes tolerance but not the rail term. Since the review's fixes the sensor's 5 V pin runs through a resettable fuse (MF-NSMF020-2, R1max 2.6 ohm) and the divider node carries a BAS70-04 clamp: the fuse drops at most 52 mV at 20 mA, 0.082 bar on a 7 bar sensor at full scale, so the uncalibrated total is 0.228 bar against 0.25 (the smaller MF-NSMF012-2 would give 0.414 bar), and the clamp's leakage at 70 degC moves the span by 0.001 bar (`circuit-proof.md`, rows `Short-safe 5 V harness feeds` and `Analogue fallback divider clamps`).
 - Verdict: **no** for the 5 to 11.9 bar range any plausible sensor has (both pass +-0.25 bar already: CP 281). It matters only for a 12 to 21.6 bar sensor, which the repo does not propose.
 
-### 3.5 AMC131M02 channel 0, mains voltage (R601-R603 300 k, R604 750 ohm, R605/R606 49.9 ohm, C601). No accuracy declared.
+### 3.5 AMC131M02 channel 1, mains voltage (R601-R603 300 k, R604 750 ohm, R605/R606 49.9 ohm, C601). No accuracy declared.
 - (a) R601, R602, R603: FOJAN FRC2512F3003TS, 300 k, 1 %, 100 ppm, 2512, 200 V working (PS). R604: 750 ohm, 1 %, 100 ppm, 0603. R605/R606: 49.9 ohm, 1 %, 100 ppm (their effect is below 0.001 %: they sit in front of 275 k minimum).
-- (b) Terms (E_amc_front_end.log): resistor tolerance 2.0 % (R604 +1 %, high side -1 %) plus drift 0.9 % (100 ppm x 45 K x 2, opposite signs, worst case) plus converter input loading 0.31 % (275 k minimum; no maximum given) = **+2.94 / -3.15 %**. AMC: gain error +-0.2 % at 25 degC; drift 8 typ / 25 max ppm/K (0.11 % over 45 K); offset 330 uV max, 0.11 % of peak at 253 V (SBASA56 6.8, as quoted in CP 341). Self-heating of the divider: 24 mW in a 1 W part, 2.4 % of its rated rise, so under 0.03 % (my arithmetic). Noise and ageing: unknown.
+- (b) Terms (E_amc_front_end.log): resistor tolerance 2.0 % (R604 +1 %, high side -1 %) plus drift 0.9 % (100 ppm x 45 K x 2, opposite signs, worst case) plus converter input loading 0.31 % (275 k minimum; no maximum given) = **+2.94 / -3.15 %**. AMC channel 1: gain error +-1 % at 25 degC (channel 0 is +-0.2 %); drift 8 typ / 25 max ppm/K (0.11 % over 45 K); offset 330 uV max, 0.11 % of peak at 253 V (SBASA56 6.8, as quoted in CP 341). Self-heating of the divider: 24 mW in a 1 W part, 2.4 % of its rated rise, so under 0.03 % (my arithmetic). Noise and ageing: unknown.
 - (c) Total, worst case:
 
 | | Now | Better |
 |---|---|---|
-| Uncalibrated | 3.15 + 0.2 + 0.11 + 0.11 = **3.6 %** | 0.43 + 0.31 + 0.2 + 0.11 + 0.11 = **1.2 %** |
+| Uncalibrated | 3.15 + 1 + 0.11 + 0.11 = **4.4 %** | 0.43 + 0.31 + 1 + 0.11 + 0.11 = **2.0 %** |
 | Calibrated (gain, offset) | 0.9 + 0.11 = **1.0 %** | 0.225 + 0.11 = **0.34 %** |
 
   With 0.1 %/50 ppm parts: uncalibrated 1.6 %, calibrated 0.56 %. Offset drift: unknown.
-- Verdict: **yes, if a figure of about 1 % or better is wanted.** Better parts cut the total by 66 % (uncalibrated) or 66 % (calibrated). The calibration is the cheaper first step, but it cannot remove the 0.9 % drift term, and 1 % parts cannot meet 1 % over temperature (CP 341 says the same).
+- Verdict: **yes, if a figure of about 1 % or better is wanted.** Better parts cut the total by 55 % (uncalibrated) or 66 % (calibrated). The voltage is on the converter's channel 1, whose 1 % gain error is the largest uncalibrated term after the divider tolerance; the calibration removes it. The calibration is the cheaper first step, but it cannot remove the 0.9 % drift term, and 1 % parts cannot meet 1 % over temperature (CP 341 says the same).
 
-### 3.6 AMC131M02 channel 1, mains current (shunt R105; R607/R608 470 ohm, C602). No accuracy declared.
+### 3.6 AMC131M02 channel 0, mains current (shunt R105; R607/R608 470 ohm, C602). No accuracy declared.
 - (a) **R105**: Vishay WSK25121L000FEA, 1 mohm, **1 %**, **TCR +-250 ppm/K**, 2512 **4-terminal already** (Kelvin pins 2 and 3), P70 1.0 W, -65 to +170 degC (PS, CV line 45). R607/R608: 470 ohm, 1 %, 100 ppm (CP 343, 344): against 1 Mohm input they cost 0.094 % gain; their tolerance and drift change that by under 0.001 %. **They do not matter.**
-- (b) Shunt self-heating (I^2 x 1 mohm): **15 A: 0.225 W; 11.01 A: 0.121 W**; a single heater (4.8-5.4 A, division record) 23-29 mW. The repo gives only P70 = 1.0 W and the +170 degC limit, not the derating curve or thermal resistance (**unknown**). If the curve falls straight from 1.0 W at 70 degC to 0 W at 170 degC (my assumption), the rise is 100 K/W: **22.5 K at 15 A, 12.1 K at 11 A, about 2.5 K for one heater.** Over 25 degC: swing 67.5 K / 57 K / 47.5 K, so 250 ppm gives **1.69 % / 1.43 % / 1.19 %**. AMC channel 1: gain error **+-1 %** at 25 degC (channel 0 is +-0.2 %), drift 25 ppm/K max (0.14-0.17 %), offset 330 uV max = **2.1 % of the 15.6 mV peak at 11 A** (4.7 % at 5 A); offset can be zeroed at no current. Shunt tolerance 1 %. Thermal EMF, offset drift, noise: unknown.
+- (b) Shunt self-heating (I^2 x 1 mohm): **15 A: 0.225 W; 11.01 A: 0.121 W**; a single heater (4.8-5.4 A, division record) 23-29 mW. The repo gives only P70 = 1.0 W and the +170 degC limit, not the derating curve or thermal resistance (**unknown**). If the curve falls straight from 1.0 W at 70 degC to 0 W at 170 degC (my assumption), the rise is 100 K/W: **22.5 K at 15 A, 12.1 K at 11 A, about 2.5 K for one heater.** Over 25 degC: swing 67.5 K / 57 K / 47.5 K, so 250 ppm gives **1.69 % / 1.43 % / 1.19 %**. AMC channel 0: gain error **+-0.2 %** at 25 degC (channel 1 is +-1 %), drift 25 ppm/K max (0.14-0.17 %), offset 330 uV max = **2.1 % of the 15.6 mV peak at 11 A** (4.7 % at 5 A); offset can be zeroed at no current. Shunt tolerance 1 %. Thermal EMF, offset drift, noise: unknown.
 - (c) Total at 11 A, worst case:
 
 | | Now | Better (0.5 %, 50 ppm/K) |
 |---|---|---|
-| Uncalibrated | 1 + 1 + 0.07 + 1.43 + 0.14 + 2.1 = **5.7 %** | 0.5 + 1 + 0.07 + 0.29 + 0.14 + 2.1 = **4.1 %** |
+| Uncalibrated | 1 + 0.2 + 0.07 + 1.43 + 0.14 + 2.1 = **4.9 %** | 0.5 + 0.2 + 0.07 + 0.29 + 0.14 + 2.1 = **3.3 %** |
 | Calibrated (gain, offset) | 1.43 + 0.14 = **1.6 %** | 0.29 + 0.14 = **0.43 %** |
 
   (15 A: calibrated 1.8 % vs 0.5 %.) With the shunt at 100 ppm/K: calibrated 0.8 %.
-- Verdict: **yes, but only together with a calibration.** Uncalibrated the shunt is 1.4 of 5.7 %, the converter's gain and offset dominate (28 % gain from a better shunt, borderline). Calibrated, the shunt's drift is 90 % of what is left and a better one cuts the total by 73 %.
+- Verdict: **yes, but only together with a calibration.** Uncalibrated the shunt's drift is 1.4 of 4.9 %, the converter's offset (2.1 %) dominates (33 % gain from a better shunt, borderline). Calibrated, the shunt's drift is 90 % of what is left and a better one cuts the total by 73 %.
 
 ### 3.7 RTD channels, MAX31865 U620/U621 (R640/R645 4.02 k reference). No range or accuracy declared (CP 351)
 - (a) **R640, R645: 4.02 k, 0.1 %, 25 ppm/K thin film (Panasonic ERA3AEB4021V), already the better class.** Other parts: R641/R646 100 k pull-ups, links; not in the signal.
@@ -94,9 +94,9 @@ Error terms in the units of each path. "Now" = parts as drawn. "Better" = 0.1 %,
 
 | Path | Change from better resistors | Over 20 %? |
 |---|---|---|
-| Mains voltage, uncalibrated / calibrated | 3.6 to 1.2 % / 1.0 to 0.34 % | **yes** |
+| Mains voltage, uncalibrated / calibrated | 4.4 to 2.0 % / 1.0 to 0.34 % | **yes** |
 | Mains current (shunt), calibrated | 1.6 to 0.43 % | **yes** |
-| Mains current, uncalibrated | 5.7 to 4.1 % (28 %) | yes, but poor value without calibration |
+| Mains current, uncalibrated | 4.9 to 3.3 % (33 %) | yes, but poor value without calibration |
 | Coffee and steam NTC | front end 1.05 to 0.63 uncalibrated (40 %), 15 % calibrated; total unknown | no |
 | Analogue pressure fallback | 0.146 to 0.081 bar at 7 bar, both inside +-0.25 | no (already passes) |
 | Digital pressure, RTD, flow, level, keys, zero-cross, mains-presence, load cells | none or already in class | no |
@@ -112,4 +112,4 @@ Same footprints and pads, so **no layout change**. Each swap needs the proof row
 
 **Availability, searched 2026-11-05 in the JLCPCB catalogue:** no 300 kohm or 750 ohm 0.1 % or 25 ppm/K part is in stock in the same footprints, so there is no drop-in upgrade of R601 to R604; the 50 ppm/K 1 mohm shunts that exist are 1206 or 2010, which change the footprint of R105 (a layout and mains-spacing change, since R105 is a mains-side part). The calibration is therefore the way the repo reaches the calibrated figures with the parts as drawn.
 
-Also needed with the upgrades, none of which is a resistor: a **bring-up gain and offset step for AMC channels 0 and 1** (now `DEL-HW-BRING-UP.C22` and `DEL-HW-MAIN-BOARD-DESIGNED.C28`; section 2), and a declared supply-voltage and supply-current accuracy in CON "Sensing accuracy" (CP 341, 344). Without a declared figure the upgrades cannot be called met.
+Also needed with the upgrades, none of which is a resistor: a **bring-up gain and offset step for AMC channels 0 (the shunt) and 1 (the voltage)** (now `DEL-HW-BRING-UP.C22` and `DEL-HW-MAIN-BOARD-DESIGNED.C28`; section 2), and a declared supply-voltage and supply-current accuracy in CON "Sensing accuracy" (CP 341, 344). Without a declared figure the upgrades cannot be called met.

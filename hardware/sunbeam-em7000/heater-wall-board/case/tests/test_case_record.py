@@ -172,8 +172,8 @@ def test_c1_the_record_states_the_raised_plate_the_gap_and_the_straight_lines_wi
     assert "4.55 + sqrt(2.6^2 - 2.40^2) = %.3f mm" % lift["derived_least_mm"] in body
     gap = named(results, "c1.gap_over_tolerances")["figures"]
     assert "%.3f to %.3f mm over the" % tuple(gap["package_range_mm"]) in body or "%.3f to %.3f mm (ST DS2114" % tuple(gap["package_range_mm"]) in body
-    assert "%.3f - 0.2 - 0.305 = %.3f mm and %.3f + 0.2 + 0.305 = %.3f mm" % (gap["package_range_mm"][0], gap["gap_min_mm"], gap["package_range_mm"][1], gap["gap_max_mm"]) in body
-    assert gap["arithmetic"].startswith("0.785 - 0.200 - 0.305 = 0.280")
+    assert "%.3f - 0.2 - 0.355 = %.3f mm and %.3f + 0.2 + 0.355 = %.3f mm" % (gap["package_range_mm"][0], gap["gap_min_mm"], gap["package_range_mm"][1], gap["gap_max_mm"]) in body
+    assert gap["arithmetic"].startswith("0.785 - 0.200 - 0.355 = 0.230")
     pad = named(results, "c1.creepage_pad_to_plate")["figures"]
     lead = named(results, "c1.creepage_bare_lead_to_plate")["figures"]
     wall = named(results, "c1.straight_to_wall_plane")["figures"]
@@ -464,8 +464,8 @@ def test_c11_fitting_and_removal_order_and_wall_bolts_outside_the_case(record, r
     bolts = named(results, "c3.wall_bolts_outside_case")
     assert bolts["passed"] and all(b["washer_clear_of_case_mm"] >= 0.5 for b in bolts["figures"]["bolts"])
     drivers = named(results, "c11.tab_screw_driver_reached")["figures"]
-    tilt = {d["tilt_deg"] for d in drivers["drivers"].values()}
-    assert tilt == {5.5} and num(body, r"rising toward `\+v` at (\d\.\d) degrees") == 5.5
+    assert num(body, r"rising toward `\+v` at (\d\.\d) degrees for T921") == drivers["drivers"]["T921"]["tilt_deg"]
+    assert num(body, r"and (\d\.\d) degrees for T911") == drivers["drivers"]["T911"]["tilt_deg"]
     gap = {round(d["nearest_gap_mm"], 2) for d in drivers["drivers"].values()}
     assert num(body, r"nearest tray wall (\d\.\d+) mm") in gap
     tilts = [t for c in named(rng["checks"], "c16.seating_range")["figures"]["combinations"] for t in c["driver_tilt_deg"].values()]

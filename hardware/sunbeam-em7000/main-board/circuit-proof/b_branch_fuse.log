@@ -1,0 +1,26 @@
+PASS  F301 carries the module at full load: module input at 20 W and 216 V <= 0.426 A (0.4 A at 230 Vac scaled by 230/216; the sheet's 0.6 A at 115 Vac is the low-line figure outside the span) against 1.00 A x 0.94 = 0.94 A at 70 degC: 45 % of capacity
+   actual 5 V load 1.07 A (the controller board's budget row): 5.35 W out, 6.77 W in at 79 %, module loss 1.42 W
+   cold-start peak at 253 V: 44.0 A with 8.12 ohm of source resistance (40 A typical at 230 Vac)
+   no thermistor: charging I2t = V^2 C / (2 R); a quarter of the fuse's 1.0 A2s allows C = 32 uF, all of it 127 uF
+   RT301 fitted (10 ohm): charging I2t = V^2 C / (2 R); a quarter of the fuse's 1.0 A2s allows C = 71 uF, all of it 283 uF
+   assumed module input capacitance  22 uF: inrush I2t 0.17 A2s = 17 % of the 1.0 A2s
+   assumed module input capacitance  47 uF: inrush I2t 0.37 A2s = 37 % of the 1.0 A2s
+   assumed module input capacitance 100 uF: inrush I2t 0.79 A2s = 79 % of the 1.0 A2s
+   the module's input capacitance is not published: bring-up row M11 reads the integral and holds it to 0.25 A2s (a quarter of the 1.0 A2s lower bound)
+   clearing: 2 In = 2.0 A within 60 s; 10 In = 10 A no sooner than 10 ms (the I-T curve: about 0.1 to 0.3 s at 4 A, 15 to 40 ms at 10 A); F101 (10 A, 500 A2s) carries 10 A without opening
+PASS  F301 interrupts the fault current available at the board: interrupting rating 1000 A at 250 VAC (UL 248-14; the series also 1000 A at 300 and 350 VAC) against about 680 A estimated at the board at 253 V (independent-review.md, finding M1): x1.47; the 6 kA declared at the switchboard is not reached at the board, as for F101
+   track 0.6 mm on 1 oz outer copper (35 um)      start 70 degC to 135 degC: withstands 4.36 A2s
+   track 0.6 mm on 1 oz outer copper (35 um)      start 70 degC to 250 degC: withstands 10.46 A2s
+   track 0.6 mm on 0.5 oz inner copper (17.5 um)  start 70 degC to 135 degC: withstands 1.09 A2s
+   track 0.6 mm on 0.5 oz inner copper (17.5 um)  start 70 degC to 250 degC: withstands 2.62 A2s
+   track 1.0 mm on 1 oz outer copper              start 70 degC to 135 degC: withstands 12.11 A2s
+   track 1.0 mm on 1 oz outer copper              start 70 degC to 250 degC: withstands 29.06 A2s
+   track 1.5 mm on 1 oz outer copper              start 70 degC to 135 degC: withstands 27.24 A2s
+   track 1.5 mm on 1 oz outer copper              start 70 degC to 250 degC: withstands 65.38 A2s
+PASS  track withstands the clearing I2t at 1.0 mm: 1.0 mm of 1 oz outer copper withstands 12.1 A2s (70 to 135 degC, the laminate's lowest stated Tg) against 1.6 to 4.8 A2s clearing (the sheet gives the melting figure only; up to 3 times it is assumed for the arcing)
+   at 0.6 mm: 4.36 A2s against 1.6 to 4.8 A2s: not met at the 135 degC end; the layout holds LINE_BR and LINE_MOD at 1.0 mm or wider on a 1 oz layer
+   module body 0.0067 m2, 1.42 W loss: 213 W/m2, surface rise about 27 K above the enclosure air for h = 8 W/m2K (natural convection with radiation, an assumed textbook range)
+   module body 0.0067 m2, 1.42 W loss: 213 W/m2, surface rise about 21 K above the enclosure air for h = 10 W/m2K (natural convection with radiation, an assumed textbook range)
+   mains pin column to low-voltage pin column on the board: 45 mm (maker's Case 219A) against the declared 10 mm reinforced creepage: x4.5; AC/L to AC/N 20.8 mm
+
+SUMMARY: 0 failing checks []

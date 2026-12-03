@@ -63,6 +63,7 @@ def main(argv):
         outline.NewOutline()
         for x, y in new_points:
             outline.Append(x, y)
+    neutral_pour.unset_tap_clearances(board, strict=False)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     neutral_pour.assert_mains_zones_fill(board, out=open(os.devnull, "w"))
     neutral_pour.save_board(board, out, text)

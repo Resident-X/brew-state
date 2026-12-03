@@ -4,14 +4,14 @@ parts:
   - ref: J501
     lib_id: "Connector_Generic:Conn_01x02"
     value: "TEMP_C"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
-    mpn: "2.54mm 1x2 header"
-    maker: "not read"
-    lcsc: C32713268
+    rating: "2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)"
+    footprint: "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+    mpn: "B2B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C158012
     class: extended
     hand: true
-    function: "coffee block thermistor header TEMP_C, harness lead RT, pin 1 square pad; a thermistor has no polarity"
+    function: "coffee block thermistor header TEMP_C, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity"
     mains: false
     sim_exclude: false
     dnp: false
@@ -102,25 +102,25 @@ parts:
   - ref: J502
     lib_id: "Connector_Generic:Conn_01x02"
     value: "TEMP_S"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
-    mpn: "2.54mm 1x2 header"
-    maker: "not read"
-    lcsc: C32713268
+    rating: "2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)"
+    footprint: "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+    mpn: "B2B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C158012
     class: extended
     hand: true
-    function: "steam block thermistor header TEMP_S, harness lead RT, pin 1 square pad; a thermistor has no polarity"
+    function: "steam block thermistor header TEMP_S, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity"
     mains: false
     sim_exclude: false
     dnp: false
   - ref: R503
     lib_id: "Device:R"
     value: "10k"
-    rating: "1% 100ppm/K 0603 100mW"
-    footprint: "Resistor_SMD:R_0603_1608Metric"
-    mpn: "0603WAF1002T5E"
+    rating: "1% 100ppm/K 0402 62.5mW 50V"
+    footprint: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1002TCE"
     maker: "UNI-ROYAL"
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: "divider top resistor of the steam block thermistor, to the analogue 3.3 V"
@@ -200,25 +200,25 @@ parts:
   - ref: J503
     lib_id: "Connector_Generic:Conn_01x02"
     value: "TEMP_W"
-    rating: "2.54mm 0.63mm pins"
-    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
-    mpn: "2.54mm 1x2 header"
-    maker: "not read"
-    lcsc: C32713268
+    rating: "2-way 2.50 mm keyed header JST B2B-XH-A, 3 A; harness family inferred as JST XH from the measured 2.54 +/-0.1 mm pitch, 0.63 mm pins and boxed shroud (owner test fit of an XHP-2 housing identifies it)"
+    footprint: "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+    mpn: "B2B-XH-A(LF)(SN)"
+    maker: "JST"
+    lcsc: C158012
     class: extended
     hand: true
-    function: "steam wand disc thermistor header TEMP_W, harness lead RT, pin 1 square pad; a thermistor has no polarity"
+    function: "steam wand disc thermistor header TEMP_W, harness lead RT, pin 1 square pad, keyed: the XH plug seats one way only; a thermistor has no polarity"
     mains: false
     sim_exclude: false
     dnp: false
   - ref: R505
     lib_id: "Device:R"
     value: "10k"
-    rating: "1% 100ppm/K 0603 100mW"
-    footprint: "Resistor_SMD:R_0603_1608Metric"
-    mpn: "0603WAF1002T5E"
+    rating: "1% 100ppm/K 0402 62.5mW 50V"
+    footprint: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1002TCE"
     maker: "UNI-ROYAL"
-    lcsc: C25804
+    lcsc: C25744
     class: basic
     hand: false
     function: "divider top resistor of the steam wand disc thermistor, to the analogue 3.3 V"
@@ -242,11 +242,11 @@ parts:
   - ref: R506
     lib_id: "Device:R"
     value: "1k"
-    rating: "1% 100ppm/K 0603 100mW"
-    footprint: "Resistor_SMD:R_0603_1608Metric"
-    mpn: "0603WAF1001T5E"
+    rating: "1% 100ppm/K 0402 62.5mW 50V"
+    footprint: "Resistor_SMD:R_0402_1005Metric"
+    mpn: "0402WGF1001TCE"
     maker: "UNI-ROYAL"
-    lcsc: C21190
+    lcsc: C11702
     class: basic
     hand: false
     function: "series resistor into the converter pin and the clamp; sets the filter with C503"

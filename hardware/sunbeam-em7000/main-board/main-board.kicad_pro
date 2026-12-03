@@ -423,10 +423,6 @@
       },
       {
         "netclass": "MainsTrunk",
-        "pattern": "/Mains entry and load feed/LINE_F"
-      },
-      {
-        "netclass": "MainsTrunk",
         "pattern": "/LINE"
       },
       {
@@ -1079,10 +1075,6 @@
       },
       {
         "netclass": "Mains",
-        "pattern": "/Mains entry and load feed/LINE_F"
-      },
-      {
-        "netclass": "Mains",
         "pattern": "/LINE"
       },
       {
@@ -1140,6 +1132,18 @@
       {
         "netclass": "Mains",
         "pattern": "/Pump drives/PUMP_S_GATE_R"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/Pump drives/PUMP_C_GATE_R2"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/Pump drives/PUMP_S_GATE_R2"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/Logic supply/LINE_BR"
       },
       {
         "netclass": "Mains",

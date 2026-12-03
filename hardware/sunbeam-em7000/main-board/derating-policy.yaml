@@ -197,15 +197,15 @@ classes:
       share: 1
       source: PD-ED-1201 Table 1 has no row for mains-rated, safety-listed parts (X2 capacitors, relay contacts, tabs), so the maker's rated operating temperature is the limit; the owner accepted that on 2026-10-29
 
-# Owner-accepted derating exceptions (SOL-PRE-ORDER-CHECK-JUDGES-OWNER-ACCEPTED-DERATING-EXCEPTIONS). Every entry but the last two is signed on 2026-11-05: the owner
+# Owner-accepted derating exceptions (SOL-PRE-ORDER-CHECK-JUDGES-OWNER-ACCEPTED-DERATING-EXCEPTIONS). Every entry but the last five is signed on 2026-11-05: the owner
 # instructed Claude, in writing in the working session, to enter the owner's acceptance on the owner's behalf, so accepted_by names both.
 # accepted_v is the working voltage the rule works out, 357.8 V, the peak of the 253 V rms top of the declared supply span. The first six
 # entries carry the owner's recorded acceptance of 2026-10-29; R102 and R104 are not in that acceptance and say so. D701 and D711,
-# the pump-triac clamps, are signed on 2026-11-14; they replace the entries of the snubber resistors R706 and R716, removed that day.
+# the pump-triac clamps, are signed on 2026-11-14; they replace the entries of the snubber resistors R706 and R716, removed that day. F301, F702 and F712, the new branch and gate-string fuses of the 2026-12 board changes, are 250 VAC parts like F101 and are signed on 2026-12-02 on the owner's standing instruction of 2026-11-07.
 accepted_exceptions:
   - position: F101
     accepted_v: 357.8
-    reason: "The entry fuse F101 (SETfuse SCT520, 10 A, 250 VAC, 353.553 V peak) stands across LINE_IN and LINE_F, which swing the 357.8 V peak of the 253 V rms top of the declared supply span, about 1 % over the maker's 250 VAC rating. Owner, 2026-10-29: 'accept the fuse', on top of the earlier acceptance of the other 250 V positions, for the reasons that the machine's other factory parts are rated 250 V (DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER item (c2))."
+    reason: "The entry fuse F101 (SETfuse SCT520, 10 A, 250 VAC, 353.553 V peak) stands across LINE_IN and LINE, which swing the 357.8 V peak of the 253 V rms top of the declared supply span, about 1 % over the maker's 250 VAC rating. Owner, 2026-10-29: 'accept the fuse', on top of the earlier acceptance of the other 250 V positions, for the reasons that the machine's other factory parts are rated 250 V (DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER item (c2))."
     bounded_by: "The usual margin on 230 V and 240 V mains, and firmware voltage monitoring that may warn near the top of the span; the 253 V top of the declared span is a declared worst case that the mains does not sit at (item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER). Revisited if the declared span is widened above 253 V or monitoring shows the supply above it."
     accepted_by: "David Baker (owner), entered by Claude on the owner's written instruction"
     accepted_on: "2026-11-05"
@@ -263,3 +263,21 @@ accepted_exceptions:
     bounded_by: "The maker's own stand-off rating, 400 V against 357.8 V, and its 447 V minimum breakdown (1.25 times the peak); a clamp that failed short would run the pump uncommanded, the outcome of a shorted triac, which the interlock relay removes. Revisited if the declared span is widened above 253 V or monitoring shows the supply above it."
     accepted_by: "David Baker (owner), entered by Claude on the owner's standing instruction of 2026-11-07"
     accepted_on: "2026-11-14"
+  - position: F301
+    accepted_v: 357.8
+    reason: "The logic supply branch fuse F301 (Hongda 40T 1 A, 250 VAC time-lag surface-mount, C48392807) stands across LINE and LINE_BR, which swing the 357.8 V peak of the 253 V rms top of the declared supply span (253 x sqrt 2 = 357.8 V), above the 353.553 V peak of its 250 VAC rating (250 x sqrt 2) by 4.2 V or 1.2 %. ACCEPTED on 2026-12-02 on the owner's standing instruction of 2026-11-07, as the owner accepted the entry fuse F101 and the other 250 V positions on 2026-10-29 for the reasons that the machine's other factory parts are rated 250 V (item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER); this fuse is new since those acceptances."
+    bounded_by: "The usual margin on 230 V and 240 V mains, and firmware voltage monitoring that may warn near the top of the span; the overshoot is 357.8 V against 353.553 V peak, 4.2 V or 1.2 %, the same as the entry fuse F101's accepted overshoot (the 253 V top of the declared span is a declared worst case that the mains does not sit at, item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER). Revisited if the declared span is widened above 253 V or monitoring shows the supply above it."
+    accepted_by: "David Baker (owner), entered by Claude on the owner's standing instruction of 2026-11-07"
+    accepted_on: "2026-12-02"
+  - position: F702
+    accepted_v: 357.8
+    reason: "The coffee gate-string fuse F702 (LTC LTC2410-0050TSK, 50 mA, 250 VAC, 2410, C55318205) stands across the gate string's two ends, PUMP_C_GATE_R2 and PUMP_C_OPTO_MT, which swing the 357.8 V peak of the 253 V rms top of the declared supply span (253 x sqrt 2 = 357.8 V), above the 353.553 V peak of its 250 VAC rating (250 x sqrt 2) by 4.2 V or 1.2 %. ACCEPTED on 2026-12-02 on the owner's standing instruction of 2026-11-07, as the owner accepted the entry fuse F101 and the other 250 V positions on 2026-10-29 for the reasons that the machine's other factory parts are rated 250 V (item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER); this fuse is new since those acceptances."
+    bounded_by: "The usual margin on 230 V and 240 V mains, and firmware voltage monitoring that may warn near the top of the span; the overshoot is 357.8 V against 353.553 V peak, 4.2 V or 1.2 %, the same as the entry fuse F101's accepted overshoot (the 253 V top of the declared span is a declared worst case that the mains does not sit at, item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER). Revisited if the declared span is widened above 253 V or monitoring shows the supply above it."
+    accepted_by: "David Baker (owner), entered by Claude on the owner's standing instruction of 2026-11-07"
+    accepted_on: "2026-12-02"
+  - position: F712
+    accepted_v: 357.8
+    reason: "The steam gate-string fuse F712 (LTC LTC2410-0050TSK, 50 mA, 250 VAC, 2410, C55318205) stands across the gate string's two ends, PUMP_S_GATE_R2 and PUMP_S_OPTO_MT, which swing the 357.8 V peak of the 253 V rms top of the declared supply span (253 x sqrt 2 = 357.8 V), above the 353.553 V peak of its 250 VAC rating (250 x sqrt 2) by 4.2 V or 1.2 %. ACCEPTED on 2026-12-02 on the owner's standing instruction of 2026-11-07, as the owner accepted the entry fuse F101 and the other 250 V positions on 2026-10-29 for the reasons that the machine's other factory parts are rated 250 V (item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER); this fuse is new since those acceptances."
+    bounded_by: "The usual margin on 230 V and 240 V mains, and firmware voltage monitoring that may warn near the top of the span; the overshoot is 357.8 V against 353.553 V peak, 4.2 V or 1.2 %, the same as the entry fuse F101's accepted overshoot (the 253 V top of the declared span is a declared worst case that the mains does not sit at, item (c2) of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER). Revisited if the declared span is widened above 253 V or monitoring shows the supply above it."
+    accepted_by: "David Baker (owner), entered by Claude on the owner's standing instruction of 2026-11-07"
+    accepted_on: "2026-12-02"
