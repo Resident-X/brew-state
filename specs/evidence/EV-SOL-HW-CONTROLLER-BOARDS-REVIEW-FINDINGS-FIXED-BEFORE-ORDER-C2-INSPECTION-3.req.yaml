@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER-C2-INSPECTION-3
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-03T15:44:18.161201Z"
+artifact:
+  kind: external
+  reference: hardware/sunbeam-em7000/heater-wall-board/case/tests/test_case_plate.py::test_c1_the_gap_is_stated_over_the_package_range_the_outline_routing_tolerance_and_the_lead_play
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+attested_by: crun-9fd6512bdaa16a14
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C2
+    type: satisfies

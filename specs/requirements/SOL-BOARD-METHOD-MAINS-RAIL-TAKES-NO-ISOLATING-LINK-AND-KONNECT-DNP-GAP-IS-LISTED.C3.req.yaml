@@ -1,0 +1,12 @@
+id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C3
+type: criterion
+title: The tooling that reads the method passes on the amended text
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every test under hardware/tools/tests that reads docs/board-design-method.md passes on the amended text, and a test that named the replaced wording is updated to the new wording in the same change. The history and ordering tools that read the method run to the same result on a design as they did before the amendment, shown by running those tests. Out of scope, the full round gate.
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
+    type: criterion-of

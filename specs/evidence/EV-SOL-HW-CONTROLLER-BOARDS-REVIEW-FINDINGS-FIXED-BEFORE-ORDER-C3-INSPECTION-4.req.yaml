@@ -1,0 +1,16 @@
+id: EV-SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER-C3-INSPECTION-4
+type: evidence
+title: inspection evidence for SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-03T15:44:18.45013Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_layout_chain.py::test_every_track_via_and_zone_is_the_one_the_committed_board_holds
+  artifact_version: 286387ed508079e6d1931f58d9b98ffe8b0583dd
+attested_by: crun-9fd6512bdaa16a14
+links:
+  - target: SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3
+    type: satisfies
