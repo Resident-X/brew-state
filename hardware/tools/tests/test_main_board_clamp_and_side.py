@@ -1271,7 +1271,7 @@ class FullCheck(Committed):
 
     # SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT.C8: The pre-order check, run on the finished layout against the records the schematic leaf authored, passes, and a failing rule is resolved by a change to the design or to a record, never by judging the failure unimportant. The run includes the plated-hole spacing rule with no hole_to_hole violation outside the same_connector_pins entries of the record, each such entry and each mains exception entry confirmed against the finished layout, and the test-point courtyard rule, which the board's 84 test points meet by using a small test-point footprint in the board's own library whose courtyard clears that rule at their pitch. Authoring the records, and comparing the cable between the two boards' headers pin for pin, are out of scope.
     def test_the_74_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once(self):
-        # The test points: all 74 on the board's own small footprint.
+        # The test points: all 68 on the board's own small footprint.
         items = pad_footprints_of_test_points(self.tree)
         self.assertEqual(pad_footprint_problems(items), [])
         self.assertIn("67 test points, not 68", pad_footprint_problems({k: items[k] for k in sorted(items)[1:]}))
