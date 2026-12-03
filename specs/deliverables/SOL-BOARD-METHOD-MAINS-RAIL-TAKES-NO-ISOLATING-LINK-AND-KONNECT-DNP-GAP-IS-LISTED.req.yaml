@@ -20,6 +20,8 @@ text: |
   Locus: docs/board-design-method.md and the tests under hardware/tools/tests that read it.
 rationale: |
   Restores the behaviour REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 relies on the method for: a board's verification is the method's own steps, so a step the design cannot follow is a step that blocks or is bypassed. The main board bypassed the every-rail step for its live rail on the owner's reasoning, recorded in its open-items record, and the method must say what a designer does there instead of leaving each board to record an exception. The earlier solution that wrote the every-rail wording is finished evidenced work and is left as it is; this item corrects the method's behaviour, not that solution's record. Konnect's do-not-populate gap was found while the same board was finished.
+
+  Link choice: no requirement criterion states that the board design method must be followable by someone who did not write it, so the target is the nearest the graph has and is not exact. REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1 is kept because the method's steps are what a board's verification consists of, which is also where the earlier solution that wrote the every-rail wording targets. REQ-PUBLISHED-BUILD-PATH-001.C1 (the sequence written as steps, not left implied) and REQ-PUBLISHED-BUILD-PATH-001.C2 (every tool obtainable by a reader who is not the author) are the two candidates considered: the first is about the sequence from a clean checkout to a working machine and not about the board method's own steps, and the second is about obtaining tools, not about stating what a tool cannot do. The requirement gap is left as the schedule signal and no requirement is authored here.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
