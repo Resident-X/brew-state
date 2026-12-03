@@ -40,3 +40,7 @@ links:
     type: justified-by
   - target: SOL-HW-CONTROLLER-MCU-SELECTED
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 reviewer executor (brief review, crun-eb121bddd3f3e475)
+  fingerprint: 64aa492a5ed00c195295c4268ca0416536ea177bf2637ae9fcf81fda81c6d765
+  gating_profile: ""
