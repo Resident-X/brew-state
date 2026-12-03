@@ -41,3 +41,7 @@ links:
     type: justified-by
   - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 independent brief reviewer (executor for crun-799cd8aff1368d90)
+  fingerprint: 148243cc0700c1c6afb64ab12eb8e95ea2744cbbab6314995ec582c38d565738
+  gating_profile: ""
