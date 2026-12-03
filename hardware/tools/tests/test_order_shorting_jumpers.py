@@ -332,7 +332,8 @@ class TheRealBoards(unittest.TestCase):
 
     def test_the_main_boards_full_list_carries_every_jumper_on_its_number_row_and_the_smd_list_none(self):
         # SOL-ORDER-PARTS-LIST-CARRIES-DECLARED-SHORTING-JUMPERS-AND-REFUSES-UNEXPLAINED-POSITIONS.C3: The committed parts specification and catalogue extract of each controller board write both parts lists without refusal, the main board's full list carrying each shorting jumper line of its record as a designator on the row of the jumper's catalogue number and its surface-mount list carrying none, the pre-order check's parts rule passes each board's committed records, and the ordering records test passes over both. Out of scope: the placement sets of the real boards, which need the position export and the assembler's fetched footprints and are written at the order; placing the order; and the assembler's own acceptance of the files.
-        jumpers = {p["reference"] for p in self.record("main-board") if "jumper_on" in p}
+        # A jumper the owner fits (fitted_by owner, as JP401_JUMPER is since finding M5) is in neither list.
+        jumpers = {p["reference"] for p in self.record("main-board") if "jumper_on" in p and p.get("fitted_by") != "owner"}
         numbers = {p["lcsc"] for p in self.record("main-board") if p["reference"] in jumpers}
         self.assertEqual(len(numbers), 1)
         with tempfile.TemporaryDirectory() as out:

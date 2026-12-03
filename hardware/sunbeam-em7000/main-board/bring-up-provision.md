@@ -20,7 +20,7 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | Rail +3V3A | +3V3A_FB, +3V3A | TP303 | R301 | Derived from +3V3 by FB301 (600 ohm at 100 MHz, 0.50 ohm DC) onto +3V3A_FB with TP303; R301 (0 ohm, 1 A rated) is the isolating link. Feeds VDDA (pin 21) with C408 and C409 and the VREF+ link R302; any analogue front end that takes the converter's supply takes +3V3A. |
 | Rail VREF+ | +3V3A, VREF+ | TP403, TP402 | R302 | Reference rail for the three ADCs: pin 20 with C410 (100 nF) and C411 (1 uF), tied to +3V3A through R302 (0 ohm, AN4938 Table 9 star point). TP403 on the source side (+3V3A), TP402 on the pin side to read what the converter sees. Opening R302 lets firmware use the internal reference buffer (2.5 V class) instead; the pin is then driven by the part. |
 | Rail STMD_3V3 | STMD_3V3_SRC, STMD_3V3 | TP523 | R540 | 3.3 V feed of the digital steam-path pressure transducer: +3V3 through the PTC F520 to the test point and link R540, then pin 2 or 1 of J521; the PTC and the link are the only parts on the source side |
-| Rail BRWD_3V3 | BRWD_3V3_SRC, BRWD_3V3 | TP526 | R541 | 3.3 V feed of the digital brew-path pressure transducer: +3V3 through the PTC F521 to the test point and link R541, then pin 2 or 1 of J522; the PTC and the link are the only parts on the source side |
+| Rail BRWD_3V3 | BRWD_3V3_SRC, BRWD_3V3 | TP526 | R541 | 3.3 V feed of the display unit on the serial header J522 (not a pressure transducer; schematic-review.md amendment after round 7): +3V3 through the PTC F521 to the test point and link R541, then pin 2 or 1 of J522; the PTC and the link are the only parts on the source side |
 | Rail SPAREA_3V3 | SPAREA_3V3_SRC, SPAREA_3V3 | TP528 | R542 | 3.3 V feed of the spare analogue input header: +3V3 through the PTC F522 to the test point and link R542, then pin 2 or 1 of J523; the PTC and the link are the only parts on the source side |
 | Rail BREWA_3V3 | BREWA_3V3_SRC, BREWA_3V3 | TP530 | R543 | 3.3 V feed of the brew-path analogue header: +3V3 through the PTC F523 to the test point and link R543, then pin 2 or 1 of J524; the PTC and the link are the only parts on the source side |
 | Rail SPAN2_3V3 | SPAN2_3V3_SRC, SPAN2_3V3 | TP532 | R544 | 3.3 V feed of the second spare analogue header: +3V3 through the PTC F524 to the test point and link R544, then pin 2 or 1 of J525; the PTC and the link are the only parts on the source side |
@@ -52,7 +52,7 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | Key signal: Neutral pour above the shunt | NEUTRAL | J110 | — | mains entry / shunt: every load's return and the measurement reference; the blade of tab J110 |
 | Key signal: Shunt R105 voltage, plug-side sense pad | SHUNT_SENSE_IN | R105 | — | mains entry / shunt: the shunt's own voltage is read at its sense pad 2 (net SHUNT_SENSE_IN) against sense pad 3 (SHUNT_SENSE_NEUTRAL), which carry the shunt's own voltage and no pour; the shunt is calibrated through the sense channel (AMC_AIN0P, R607 pad 2) or from these pads. The two second pads TP107 and TP108 of the earlier drawing are removed with the other bare mains test pads |
 | Key signal: Shunt R105 voltage, neutral-side sense pad | SHUNT_SENSE_NEUTRAL | R105 | — | mains entry / shunt: sense pad 3, the reference of the reading above |
-| Key signal: Carried: Y402 shunt capacitance C0 (row M3) | LSE_IN |  | — | Applies only if a crystal is fitted by hand (Y402 is not fitted). Before mains: LCR meter at 1 kHz on a spare Y402 from the same reel, C0 at most 2.58 pF; then firmware sweeps LSEDRV 00 to 11 and records the lowest setting at which LSERDY sets; it must set at 11. Limit and source: open-items.md, Bring-up measurements carried. |
+| Key signal: Carried: Y402 shunt capacitance C0 (row M3) | LSE_IN |  | — | Applies only if a crystal is placed at the bench (Y402 is not fitted). Before mains: LCR meter at 1 kHz on a spare Y402 from the same reel, C0 at most 2.58 pF; then firmware sweeps LSEDRV 00 to 11 and records the lowest setting at which LSERDY sets; it must set at 11. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: crystal drive levels (rows M4 and M5) | HSE_IN | TP406 | — | Y401: Vrms at the crystal node with a probe of 10 pF or less, at most 0.82 V rms (drive level 100 uW max at ESR 80 ohm, C0 + CL 27 pF, 8 MHz). Y402 cannot be probed at home: worst case assumed, LSEDRV chosen as the lowest that starts it, 0.5 uW limit unproven. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: VCAP capacitance (row M8) | VCAP | TP401 | — | Before mains, board unpowered: multimeter capacitance range across C412 or C413 (in circuit; both are on the net VCAP and GND, so the reading is the pair in parallel, nominally 4.4 uF); total at least 3.52 uF (2 x 1.76 uF) and at most 5.28 uF; a total under 4.14 uF (2 x 2.07 uF) is recorded for the owner as leaving no margin to the maker's 15 percent temperature limit; the reading includes no DC-bias loss. Fallback if under 3.52 uF: replace both by hand with a 2.2 uF X7R 0603 part (CL10B225KP8NNNC, C100082) in the same footprints. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: supervisor window and load-step dip (row M19) | NRST | TP404 | — | Bench supply on +3V3 with JP302 open: falling threshold 2.87 to 2.99 V and td 120 to 280 ms; +3V3 at TP302 stays at or above 3.0 V while all peripherals are enabled and while 0.293 A is switched on the rail. Limit and source: open-items.md, Bring-up measurements carried. |
@@ -73,7 +73,7 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | Key signal: Carried: filter capacitors C501 C502 C503 C520 C522 C523 C524 C570 C571 (row M6) |  |  | — | Before mains: LCR meter and the charge-time method at the working voltage; each from 80 pF to 59.5 nF. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: sensor 3.3 V feed capacitance and plug-in dip (row M13) | STMD_3V3 | TP523 | — | LCR meter at each sensor header feed pin with the sensor connected; scope on +3V3 (TP302) and on the feed (TP523, TP526, TP528, TP530, TP532) at plug-in: +3V3 stays at or above 3.0 V and the feed charges through at most 2.67 A for at most 0.20 s. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: BAT54SW clamp forward voltage and leakage (row M33) |  |  | — | On spare BAT54SW parts from the same reel, off the board: bench supply through a series resistor, multimeter across the part; forward voltage at 1.6 mA at most 0.4 V, at 30 mA at most 0.5 V, at 0.1 A at most 0.8 V; reverse leakage at 25 V at most 2 uA. Limit and source: open-items.md, Bring-up measurements carried. |
-| Key signal: Carried: I2C bus far end (row M20) | STM_SCL | R523 | — | Line capacitance at most 400 pF (LCR meter, sensor and cable connected, unpowered); at R523 pad 2 (STM_SCL), TP522, R527 pad 2 (BREW_SCL) and TP525 rise time 30 to 70 percent at most 1000 ns and low level at most 0.4 V. Limit and source: open-items.md, Bring-up measurements carried. |
+| Key signal: Carried: I2C bus far end (row M20) | STM_SCL | R523 | — | Line capacitance at most 400 pF (LCR meter, sensor and cable connected, unpowered); at R523 pad 2 (STM_SCL) and TP522 rise time 30 to 70 percent at most 1000 ns and low level at most 0.4 V. Limit and source: open-items.md, Bring-up measurements carried. |
 | Key signal: Carried: flow meter output levels (row M21) | FLOW_F | C520 | — | Probe C520 pad 1 (FLOW_F, the input of the fitted buffer U520). Flow meter connected, flowing and stopped: low level at most 0.89 V, high level at least 2.74 V. Limit and source: open-items.md, Bring-up measurements carried (M21). |
 | Key signal: NTC_COF | NTC_COF | TP501 | — | coffee-block thermistor divider and filter (PC0) |
 | Key signal: NTC_STM | NTC_STM | TP502 | — | steam-block thermistor divider and filter (PC1) |
@@ -81,8 +81,8 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | Key signal: FLOW_IN | FLOW_IN | R522 | — | flow-meter input after the fitted buffer U520 (PB10); probed at R522 pad 2, the unfitted link position (a bare pad) |
 | Key signal: STM_SCL | STM_SCL | R523 | — | steam-path I2C clock (PB8); probed at R523 pad 2, the controller side of the 100 ohm series resistor |
 | Key signal: STM_SDA | STM_SDA | TP522 | — | steam-path I2C data (PB9) |
-| Key signal: BREW_SCL | BREW_SCL | R527 | — | brew-path I2C clock (PB6); probed at R527 pad 2, the controller side of the 100 ohm series resistor |
-| Key signal: BREW_SDA | BREW_SDA | TP525 | — | brew-path I2C data (PB7) |
+| Key signal: BREW_SCL | BREW_SCL | R527 | — | display unit serial line from the controller, USART1 TX (PB6); probed at R527 pad 2, the controller side of the 100 ohm series resistor |
+| Key signal: BREW_SDA | BREW_SDA | TP525 | — | display unit serial line to the controller, USART1 RX (PB7) |
 | Key signal: STMP_AN | STMP_AN | TP527 | — | steam-path analogue fallback after scaling and filter (PC5) |
 | Key signal: BREW_AN | BREW_AN | TP529 | — | brew-path analogue fallback after scaling and filter (PA6) |
 | Key signal: SPARE_AN2 | SPARE_AN2 | TP531 | — | second spare analogue after scaling and filter (PA0) |
@@ -189,10 +189,10 @@ Where the method requires a rating for a link on a path that carries a protectiv
 | J521.2 | GND | ground | transducer ground |
 | J521.3 | STM_SCL_X | signal | I2C clock |
 | J521.4 | STM_SDA_X | signal | I2C data |
-| J522.1 | BRWD_3V3 | power_leaving | 3.3 V supply of the digital pressure transducer through the PTC and link; nothing can power the board through it |
-| J522.2 | GND | ground | transducer ground |
-| J522.3 | BREW_SCL_X | signal | I2C clock |
-| J522.4 | BREW_SDA_X | signal | I2C data |
+| J522.1 | BRWD_3V3 | power_leaving | 3.3 V supply of the display unit through the PTC and link; nothing can power the board through it |
+| J522.2 | GND | ground | display unit ground |
+| J522.3 | BREW_SCL_X | signal | USART1 TX of the controller (PB6), 3.3 V logic |
+| J522.4 | BREW_SDA_X | signal | USART1 RX of the controller (PB7), 3.3 V logic |
 | J523.1 | +5V_SPAREA | power_leaving | 5 V supply of an analogue sensor through the PTC F526 (PTC 0.20 A hold) from +5V; nothing can power the board through it |
 | J523.2 | SPAREA_3V3 | power_leaving | 3.3 V supply of an analogue sensor through the PTC and link |
 | J523.3 | GND | ground | sensor ground |

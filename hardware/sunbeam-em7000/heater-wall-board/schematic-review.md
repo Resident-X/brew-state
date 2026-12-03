@@ -2022,3 +2022,181 @@ Round 14 closed its five findings by change, by the design owner; a further full
 ### Note after round 14 (2026-11-19): the opto-triac's catalogue number and MPN changed
 
 After round 14 the opto-triacs U911 and U921 changed from the plain surface-mount onsemi MOC3083SR2M (LCSC C111561) to the V-option MOC3083SVM (LCSC C899868), a choice the owner delegated to the layout agent (`owner-sign-off.md` W-11). Fields only: the MPN, LCSC, Value, Description and Rating text of the two parts in the sheets 100 and 200, and the same text on the placed footprints of the board. No net, pin, footprint (`heater-wall-board:SMDIP-6_W9.53mm_MOC3083SR2M`, name kept) or placement changed, so no round of this review is reopened by it. The rounds above name the part as it was when each was written and stay as written.
+
+## Round 15
+
+- **Round**: 15
+- **Round kind**: full (every item of the circuit practice catalogue against every net, part and sheet), judged afresh and not as a delta, by a reviewer who did not draw the schematic and did not judge rounds 1 to 14.
+- **Schematic judged**: git commit cdb3629e670305b9ae1ae444641d25d3cfdd0208 (hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_sch and its four sheets 100, 200, 300 and 400). The design files were unchanged from that commit to the end of the round: `git diff cdb3629e HEAD` names no `.kicad_*` file, no sheet file, no `schematic-spec.yaml` and no library file of this board, and the working tree holds none modified (HEAD at the end of the round was e5f45dc9). Round 14 judged commit ceb7a92f; the part change recorded after round 14 (the V-option MOC3083SVM, C899868) and the later changes stand in the records and are judged here as the netlist holds them.
+- **Netlist**: the command as it was run:
+
+```
+/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch export netlist --output review.net hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_sch
+```
+
+- **Pre-order check**: the report is the pre-order check (`hw:verify`) run on a git-initialised scratch copy of commit cdb3629e (`/tmp/po10`, KiCad 10.0.7): all 7 designs passed (`RESULT | PASS | all 7 designs passed`, exit 0), the heater wall board's among them.
+- **Reviewer**: one reviewer, a fresh read-only Sonnet 5.5 session at high effort (tools Read, Grep and Glob, confined to the review folder), a fork of one base session that read the shared files once; it did not draw, fix or close anything and held no note from whoever did. Every item of the checklist and every net, part and sheet has this one author; the merge is the schematic caller's own checks and render (`review_caller_schematic.py`).
+- **Netlist facts**: 17 parts (J911, R911, R912, RV911, T911, U911, J921, R921, R922, RV921, T921, U921, J931, J941 and the three pinless holes H1, H2 and H3), 5 sheets, counted from the netlist export.
+- **Records read**: each record by path, with the separation basis record's `accepted_on` where the board declares mains:
+
+  - hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md
+  - hardware/sunbeam-em7000/heater-wall-board/circuit-verdicts.md
+  - hardware/sunbeam-em7000/heater-wall-board/open-items.md
+  - hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md
+  - hardware/sunbeam-em7000/heater-wall-board/sweep-log.md
+  - hardware/sunbeam-em7000/heater-wall-board/derating-policy.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/parts-specification.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/pin-limits.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/schematic-spec.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/sheets/100-coffee-heater-switch.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/sheets/200-steam-heater-switch.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/sheets/300-low-voltage-header.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/sheets/400-return-landing.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/bring-up-provision.md
+  - hardware/sunbeam-em7000/heater-wall-board/layout-hedges.md
+  - hardware/sunbeam-em7000/heater-wall-board/constraints-figures.md
+  - hardware/sunbeam-em7000/heater-wall-board/fabrication-notes.md
+  - hardware/sunbeam-em7000/heater-wall-board/design-rules.md
+  - hardware/sunbeam-em7000/heater-wall-board/catalogue-extract.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/board-rules.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/manufacturer-limits.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml (accepted_on 2026-11-29)
+
+### Verdicts
+
+| Item | Net or part | Verdict | Rests on | Why |
+|---|---|---|---|---|
+| PINV-1 | /+5V_WB | fail | review.net /+5V_WB J931.2 U911.1 U921.1; onsemi MOC3083M/D Rev.1 p.3 (IF 60 mA, VR 6 V), p.4 (VF 1.5 V); circuit-proof.md 'LED return shorted on the cable' | Normal 5.25 V and ~21 mA are inside ratings; a cable-shorted LED return bypasses R763/Q761 on the main board, so no part limits IF below 54 ohm (60 mA): finding 4.1 (closed by REQ-SAFETY-CHAIN-001.C8, accepted_by David Baker 2026-11-19) |
+| PINV-1 | /Coffee heater switch/HEAT_C_GATE_R | fail | review.net R911.2 R912.1; UNI-ROYAL V.3 p.5; derating-policy.yaml accepted_exceptions R911,R912 | Each resistor sees up to 178.9 V against RCWV 7.07 V / overload 17.7 V, no pulse rating: finding 4.2 (overridden by DEL-HW-HEATER-WALL-BOARD-DESIGNED.C23, accepted_by David Baker 2026-11-19) |
+| PINV-1 | /Coffee heater switch/HEAT_C_OPTO_MT | fail | review.net R911.1 U911.4; onsemi Rev.1 p.3 (800 V, ITSM 1 A); UNI-ROYAL V.3 p.5 (RCWV 7.07 V, overload 17.7 V) | Follows OUT_C (finding 2.4); R911.1 sees 178.9 V against RCWV 7.07 V with no pulse rating: finding 4.2 (overridden by DEL-HW-HEATER-WALL-BOARD-DESIGNED.C23, accepted_by David Baker) |
+| PINV-1 | /Coffee heater switch/HEAT_C_TRIAC_G | fail | review.net R912.2 T911.3; ST DS2114 Rev 11 Table 1 (IGM 4 A, 20 us) and Table 4 (VGT 1.3 V); UNI-ROYAL V.3 p.5 | Gate pin: 0.90 A (1.96 A at clamp) <= IGM 4 A, ok; R912.2 is the resistor of finding 4.2 (178.9 V vs RCWV 7.07 V, accepted_by David Baker) |
+| PINV-1 | /Coffee heater switch/OUT_C | fail | review.net J911.1 RV911.1 T911.2 U911.6; ST DS2114 Rev 11 Tables 1-2; onsemi Rev.1 p.3 (VDRM 800 V, ITSM 1 A); Zhuhai p.2 | Same as RET: clamp inputs above 10 A unsourced; 775 V/396 ohm = 1.96 A through U911.6 on a dv/dt turn-on exceeds ITSM 1 A: finding 2.4 (carried, accepted_by David Baker) |
+| PINV-1 | /HEAT_C_LED_K | fail | review.net J931.1 U911.2; onsemi MOC3083M/D Rev.1 p.3 (IF 60 mA, VR 6 V) | Cathode <=5.25 V, inside VR; the shorted-on-cable fault leaves the LED current unlimited: finding 4.1 (overridden by REQ-SAFETY-CHAIN-001.C8, accepted_by David Baker) |
+| PINV-1 | /HEAT_S_LED_K | fail | review.net J931.3 U921.2; onsemi MOC3083M/D Rev.1 p.3 | As HEAT_C_LED_K: finding 4.1 (overridden by REQ-SAFETY-CHAIN-001.C8, accepted_by David Baker) |
+| PINV-1 | /RET | fail | review.net J941.1 RV911.2 RV921.2 T911.1 T921.1; ST DS2114 Rev 11 Tables 1-2 (VDRM 800 V, VDSM 900 V); Zhuhai 07D Rev 1.2 p.2 (775 V at 10 A) | 357.8 V peak and 775 V clamp at 10 A are under 800 V, but the clamp above 10 A and the surge source are unsourced: finding 2.4 (carried to REQ-ELECTRICAL-INSTALL-001.C10, accepted_by David Baker) |
+| PINV-1 | /Steam heater switch/HEAT_S_GATE_R | fail | review.net R921.2 R922.1; UNI-ROYAL V.3 p.5 | As HEAT_C_GATE_R: finding 4.2 |
+| PINV-1 | /Steam heater switch/HEAT_S_OPTO_MT | fail | review.net R921.1 U921.4; onsemi Rev.1 p.3; UNI-ROYAL V.3 p.5 | As HEAT_C_OPTO_MT: finding 2.4 and finding 4.2 |
+| PINV-1 | /Steam heater switch/HEAT_S_TRIAC_G | fail | review.net R922.2 T921.3; ST DS2114 Table 1, Table 4; UNI-ROYAL V.3 p.5 | As HEAT_C_TRIAC_G: finding 4.2 |
+| PINV-1 | /Steam heater switch/OUT_S | fail | review.net J921.1 RV921.1 T921.2 U921.6; ST DS2114 Tables 1-2; onsemi Rev.1 p.3; Zhuhai p.2 | As OUT_C: finding 2.4 (carried, accepted_by David Baker) |
+| PINV-1 | unconnected-(U911-NC-Pad3) | pass | review.net U911.3; onsemi Rev.1 p.1 Fig.1 (pin 3 N/C) | No-connect pin per datasheet carries no voltage |
+| PINV-1 | unconnected-(U911-NC-Pad5) | pass | review.net U911.5; onsemi Rev.1 p.1 Fig.1 (pin 5 DO NOT CONNECT, triac substrate) | Left open as the datasheet requires |
+| PINV-1 | unconnected-(U921-NC-Pad3) | pass | review.net U921.3; onsemi Rev.1 p.1 Fig.1 | No-connect pin per datasheet |
+| PINV-1 | unconnected-(U921-NC-Pad5) | pass | review.net U921.5; onsemi Rev.1 p.1 Fig.1 | Left open as the datasheet requires |
+| PINV-2 | none | not applicable | review.net; compact.txt parts | No part on the board has a supply pin (opto-triac LED and output are passive junctions, no triac/varistor/resistor supply), so no part can be unpowered while a net is driven |
+| PARTS-1 | U911 | pass | onsemi MOC3083M/D Rev.1 p.7 Fig.12 (360 ohm gate resistor, RIN, optional snubber); review.net R911 R912 200+200; circuit-proof.md row (a),(c) | Gate R 400 ohm vs 360 typ (0.90 A < ITSM 1 A); RIN is the main board's 180 ohm (IF 17.87 mA min vs IFT 5 mA); Fig.12 330 ohm gate-MT1 resistor and snubber not fitted, hold-off shown x4 on VGD in row (c) and snubber stated optional |
+| PARTS-1 | U921 | pass | onsemi Rev.1 p.7 Fig.12; review.net R921 R922; circuit-proof.md row (a),(c) | As U911 |
+| CAPD-1 | none | not applicable | compact.txt parts list | The schematic carries no capacitor |
+| BUSL-1 | none | not applicable | review.net nets | No bus line, logic line or wired-OR net on this board; the LED_K nets are LED returns to a main-board sink, not logic lines |
+| STRAP-1 | none | not applicable | onsemi Rev.1 p.1 Fig.1 | No boot, strap or mode pin and no input the datasheet says must not float; pin 5 DO NOT CONNECT is left open as required |
+| STRAP-2 | none | not applicable | schematic-spec.yaml controller: none | The schematic carries no controller |
+| RCFL-1 | none | not applicable | review.net | No converter input or RC filter |
+| SUPPLY-1 | /+5V_WB | pass | review.net /+5V_WB J931.2 U911.1 U921.1 (no capacitor); JST B5B-XH-A sheet p.1 (3 A) | No capacitance on the rail on this board (LED loads only), so inrush is nil against the 3 A header |
+| SUPPLY-2 | none | not applicable | review.net; onsemi Rev.1 | No controller, drive stage or part with a minimum operating voltage on any rail; LED unpowered gives held-off state (circuit-proof.md row (c)) |
+| POLAR-1 | U911 | pass | drawings/02; onsemi Rev.1 p.1 Fig.1, p.3 VR 6 V | Pin 1 anode, pin 2 cathode as datasheet; cathode <=5.25 V, no reverse state above VR 6 V |
+| POLAR-1 | U921 | pass | drawings/03; onsemi Rev.1 p.1, p.3 | As U911 |
+| CABLE-1 | J911 | fail | parts-specification.yaml J911; open-items.md D8 | finding 15.1 (no harness source for the element lead wiring) |
+| CABLE-1 | J921 | fail | parts-specification.yaml J921 | finding 15.1 |
+| CABLE-1 | J931 | fail | schematic-spec.yaml header_to_main_board; bring-up-provision.md pin table; circuit-proof.md failure-mode table and 'LED return shorted' section | finding 15.1 |
+| CABLE-1 | J941 | fail | parts-specification.yaml J941; open-items.md D8 | finding 15.1 |
+| FAULT-1 | J911 | fail | circuit-proof.md failure-mode table (blade row) | Loose blade joint detected only at bring-up thermocouple step: finding 3.1 class (chain outcomes bounded by independent elements, accepted_by David Baker); blade rating itself finding 2.9 |
+| FAULT-1 | J921 | fail | circuit-proof.md failure-mode table (blade row) | As J911: finding 3.1 |
+| FAULT-1 | J931 | fail | circuit-proof.md failure-mode table (LED return row); W-6, W-7(b) | LED return shorted on cable fires heater, current unlimited: finding 4.1 (overridden by REQ-SAFETY-CHAIN-001.C8, accepted_by David Baker) |
+| FAULT-1 | J941 | fail | circuit-proof.md failure-mode table (return blade row) | As J911: finding 3.1 |
+| FAULT-1 | R911 | fail | circuit-proof.md failure-mode table (gate resistor rows); W-6 | Shorted-one-of-pair outcome derived, not sourced, detection by controller: finding 3.1 |
+| FAULT-1 | R912 | fail | circuit-proof.md failure-mode table; W-6 | As R911: finding 3.1 |
+| FAULT-1 | R921 | fail | circuit-proof.md failure-mode table; W-6 | As R911: finding 3.1 |
+| FAULT-1 | R922 | fail | circuit-proof.md failure-mode table; W-6 | As R911: finding 3.1 |
+| FAULT-1 | RV911 | fail | circuit-proof.md failure-mode table (varistor rows); W-3, W-6 | Short and partly-failed (340.5 W, 2.7 A, 2.0 A firmware threshold) rest on controller/firmware, no series fuse: finding 3.1 and finding 2.4 (accepted_by David Baker) |
+| FAULT-1 | RV921 | fail | circuit-proof.md failure-mode table; W-3, W-6 | As RV911: finding 3.1 and finding 2.4 |
+| FAULT-1 | T911 | fail | circuit-proof.md failure-mode table; owner-sign-off.md W-6 | Short leaves heater on, bounded by element thermostats, not the chain's own means: finding 3.1 (and 1.2, 2.1; overridden by REQ-SAFETY-CHAIN-001.C8, accepted_by David Baker 2026-11-19) |
+| FAULT-1 | T921 | fail | circuit-proof.md failure-mode table; W-6 | As T911: finding 3.1 |
+| FAULT-1 | U911 | fail | circuit-proof.md failure-mode table; W-6 | Output-short leaves heater on: finding 3.1 |
+| FAULT-1 | U921 | fail | circuit-proof.md failure-mode table; W-6 | As U911: finding 3.1 |
+| INDEP-1 | none | not applicable | review.net; circuit-proof.md 'Independence of the heater chain' | The board carries no watchdog, timer or latch that removes power on loss of proof of life; K201 is on the main board |
+| BARRIER-1 | T911 | fail | ST DS2114 Rev 11 p.1 (insulated tab 2500 VRMS, UL1557 E81734); separation-basis.yaml mains-to-earthed-plate | No creepage/clearance/impulse figure for the tab: finding 2.3 (and 1.4; carried, accepted_by David Baker) |
+| BARRIER-1 | T921 | fail | ST DS2114 Rev 11 p.1; separation-basis.yaml mains-to-earthed-plate | As T911: finding 2.3 |
+| BARRIER-1 | U911 | fail | onsemi MOC3083M/D Rev.1 p.2 (creepage/clearance >=7 mm, VIORM 850 Vpk, VIOTM 6000 Vpk, CTI 175), p.4 VISO 4170 Vrms; separation-basis.yaml heater-switch (reinforced, 10.0 mm creepage, 3.0 mm clearance, 4.0 kV) | 7 mm creepage under declared 10.0 mm, sheet never says reinforced: finding 2.2 (and 1.3; carried to basis re-declaration, accepted_by David Baker 2026-11-18/19; W-14 re-confirms 7 mm) |
+| BARRIER-1 | U921 | fail | onsemi Rev.1 p.2, p.4; separation-basis.yaml heater-switch | As U911: finding 2.2 |
+| SURGE-1 | /Coffee heater switch/HEAT_C_GATE_R | fail | review.net; schematic-spec.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Coffee heater switch/HEAT_C_OPTO_MT | fail | review.net; separation-basis.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Coffee heater switch/HEAT_C_TRIAC_G | fail | review.net; schematic-spec.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Coffee heater switch/OUT_C | fail | review.net; separation-basis.yaml overvoltage_category 2; Zhuhai p.2 | Mains-referenced; finding 2.4 |
+| SURGE-1 | /RET | fail | review.net; Zhuhai p.2 | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Steam heater switch/HEAT_S_GATE_R | fail | review.net; schematic-spec.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Steam heater switch/HEAT_S_OPTO_MT | fail | review.net; schematic-spec.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Steam heater switch/HEAT_S_TRIAC_G | fail | review.net; schematic-spec.yaml mains_class_nets | Mains-referenced; finding 2.4 |
+| SURGE-1 | /Steam heater switch/OUT_S | fail | review.net; Zhuhai p.2 | Mains-referenced; finding 2.4 |
+| SURGE-1 | RV911 | fail | Zhuhai 07D Rev 1.2 p.2 (300 VAC, 775 V at 10 A, 1200 A, 29 J); circuit-proof.md row (d) | Continuous rating ok (300 VAC vs 253 V), but surge source impedance and clamp above 10 A unsourced and no series overcurrent device: finding 2.4 (and 1.5; carried, accepted_by David Baker) |
+| SURGE-1 | RV921 | fail | Zhuhai 07D Rev 1.2 p.2; circuit-proof.md row (d) | As RV911: finding 2.4 |
+| ESD-1 | J911 | fail | circuit-proof.md 'ESD at the connectors'; owner-sign-off.md W-5b | No level declared, no clamp: finding 2.5 (carried to DEL-HW-HEATER-WALL-BOARD-DESIGNED.C24 / REQ-ELECTRICAL-INSTALL-001.C11, W-5b on owner's behalf) |
+| ESD-1 | J921 | fail | circuit-proof.md 'ESD at the connectors'; W-5b | finding 2.5 |
+| ESD-1 | J931 | fail | circuit-proof.md 'ESD at the connectors'; W-5b; onsemi Rev.1 p.3 (VR 6 V) | LED pins behind J931 with no clamp or series element: finding 2.5 |
+| ESD-1 | J941 | fail | circuit-proof.md 'ESD at the connectors'; W-5b | finding 2.5 |
+| TOUCH-1 | none | not applicable | review.net; compact.txt | No mains input, filter or capacitor to protective earth on this board |
+| EMSRC-1 | none | not applicable | schematic-spec.yaml J941 drawing_notes ('No live or line feed lands on this board') | No mains input on this board; the inlet and any filter are on the main board |
+| EMSRC-2 | T911 | pass | ST DS2114 Rev 11 Table 4 p.3 (BW: (dI/dt)c 14 A/ms min without snubber, dV/dt 1000 V/us); circuit-proof.md row (c) | Resistive element 47-52 ohm: turn-off dI/dt about 2.4-2.9 A/ms vs 14 A/ms, reapplied dV/dt ~0.14 V/us; datasheet states no snubber needed at this load |
+| EMSRC-2 | T921 | pass | ST DS2114 Rev 11 Table 4 p.3; circuit-proof.md row (c) | As T911 |
+| EMSRC-3 | none | not applicable | review.net | No switching power stage or driver of an off-board line; triacs fire at zero cross |
+| DERATE-1 | H1 | pass | parts-specification.yaml H1 class none | Mechanical hole: no voltage, power or temperature rating exists to share |
+| DERATE-1 | H2 | pass | parts-specification.yaml H2 class none | As H1 |
+| DERATE-1 | H3 | pass | parts-specification.yaml H3 class none | As H1 |
+| DERATE-1 | J911 | fail | derating-policy.yaml class blade terminal and joiner; TE C-63849 drawing | Factors carry no source (15 A carried, unsourced): finding 2.6 (and 1.7; carried to DEL-HW-HEATER-WALL-BOARD-DESIGNED.C20, W-5a on owner's behalf) |
+| DERATE-1 | J921 | fail | derating-policy.yaml class blade terminal and joiner | finding 2.6 |
+| DERATE-1 | J931 | pass | derating-policy.yaml class relay and connector; JST B5B-XH-A sheet p.1 (3 A, 250 V, -25 to +85 C) | Class sourced from the maker's rating |
+| DERATE-1 | J941 | fail | derating-policy.yaml class blade terminal and joiner | finding 2.6 |
+| DERATE-1 | R911 | pass | derating-policy.yaml class resistor | Class present, PD-ED-1201 Table 1 |
+| DERATE-1 | R912 | pass | derating-policy.yaml class resistor | As R911 |
+| DERATE-1 | R921 | pass | derating-policy.yaml class resistor | As R911 |
+| DERATE-1 | R922 | pass | derating-policy.yaml class resistor | As R911 |
+| DERATE-1 | RV911 | pass | derating-policy.yaml class varistor | Class present with stated sources (maker rating is the limit) |
+| DERATE-1 | RV921 | pass | derating-policy.yaml class varistor | As RV911 |
+| DERATE-1 | T911 | pass | derating-policy.yaml class triac (0.75/0.5/0.8, sourced reasons) | Class present with factors and stated sources |
+| DERATE-1 | T921 | pass | derating-policy.yaml class triac | As T911 |
+| DERATE-1 | U911 | pass | derating-policy.yaml class integrated circuit (PD-ED-1201 Table 1) | Class present with sources |
+| DERATE-1 | U921 | pass | derating-policy.yaml class integrated circuit | As U911 |
+| DERATE-2 | H1 | pass | circuit-proof.md grading table row H1 (graded not applicable) | Pinless hole: no voltage, current, power or temperature stress; recorded row exists |
+| DERATE-2 | H2 | fail | circuit-proof.md grading table (rows: H1 only); review.net H2 | finding 15.2 |
+| DERATE-2 | H3 | fail | circuit-proof.md grading table (rows: H1 only); review.net H3 | finding 15.2 |
+| DERATE-2 | J911 | fail | TE C-63849-1 drawing (no rating stated); circuit-proof.md grading table | 4.80 A against an unsourced rating: finding 2.9 (and 1.10; carried to DEL-HW-BRING-UP.C15, W-5a on owner's behalf) |
+| DERATE-2 | J921 | fail | TE C-63849-1 drawing; circuit-proof.md grading table | 5.38 A against an unsourced rating: finding 2.9 |
+| DERATE-2 | J931 | pass | JST B5B-XH-A sheet p.1 (3 A, 250 V, -25 to +85 degC); circuit-proof.md grading table J931 | 59 mA vs 3 A, 5.25 V vs 250 V, 70 degC air vs 85 degC |
+| DERATE-2 | J941 | fail | TE C-63849-1 drawing; circuit-proof.md grading table | 10.18 A against an unsourced rating: finding 2.9 |
+| DERATE-2 | R911 | fail | UNI-ROYAL V.3 p.5 (RCWV = sqrt(PxR) = 7.07 V, overload 17.7 V); derating-policy.yaml accepted_exceptions | 178.9 V surge vs 7.07 V, no pulse rating: finding 4.2 (overridden by DEL-HW-HEATER-WALL-BOARD-DESIGNED.C23, accepted_by David Baker) |
+| DERATE-2 | R912 | fail | UNI-ROYAL V.3 p.5; derating-policy.yaml accepted_exceptions | finding 4.2 |
+| DERATE-2 | R921 | fail | UNI-ROYAL V.3 p.5; derating-policy.yaml accepted_exceptions | finding 4.2 |
+| DERATE-2 | R922 | fail | UNI-ROYAL V.3 p.5; derating-policy.yaml accepted_exceptions | finding 4.2 |
+| DERATE-2 | RV911 | pass | Zhuhai 07D Rev 1.2 p.1-2 (300 VAC/385 VDC, V1mA 423 min, 0.25 W, 29 J, -40 to +105 degC); circuit-proof.md row (d), grading table | 253 V rms <= 300 V (x1.19), 357.8 V pk <= 385 VDC, V1mA 423 V > 357.8 V; 70 degC air leaves 35 K; surge energy 0.4 J vs 29 J (surge inputs under finding 2.4) |
+| DERATE-2 | RV921 | pass | Zhuhai 07D Rev 1.2 p.1-2; circuit-proof.md row (d) | As RV911 |
+| DERATE-2 | T911 | fail | ST DS2114 Rev 11 Table 1, Fig.3 p.4; circuit-proof.md row (e), 2026-11-27 section | Case share and 100 degC junction share missed in 4 of 24 aluminium cases: finding 2.7 (and 1.8; carried to DEL-HW-BRING-UP.C11, accepted_by David Baker W-5c) |
+| DERATE-2 | T921 | fail | ST DS2114 Rev 11 Table 1, Fig.3 p.4; circuit-proof.md row (e) | As T911: finding 2.7 |
+| DERATE-2 | U911 | fail | onsemi MOC3083M/D Rev.1 p.3 (TOPR 85, TJ 100 degC); circuit-proof.md grading table | Neighbour rise unmeasured, 70 degC air not shown inside 88 degC share: finding 2.8 (and 1.9; carried to DEL-HW-BRING-UP.C11, W-5d on owner's behalf) |
+| DERATE-2 | U921 | fail | onsemi Rev.1 p.3; circuit-proof.md grading table | As U911: finding 2.8 |
+| DRAW-1 | Coffee heater switch | pass | drawings/02-coffee-heater-switch.png; review.net | One function, named, nets designer-named, left-to-right flow, rails by hierarchical label, J911 pin labelled, text clear (1.11 met) |
+| DRAW-1 | Low-voltage header | pass | drawings/04-low-voltage-header.png; review.net | J931 pins 1-3 numbered with net beside each; rails named as on other sheets; text clear |
+| DRAW-1 | Return landing | pass | drawings/05-return-landing.png; review.net | One blade J941 on RET, pin numbered and net named, nothing overlaps |
+| DRAW-1 | Steam heater switch | pass | drawings/03-steam-heater-switch.png; review.net | Same drawing as coffee sheet; same checks |
+| DRAW-1 | heater-wall-board | fail | drawings/01-root.png; schematic-spec.yaml drawing.tool_notes | finding 15.3 |
+
+### Findings
+
+| Finding | Raised by | Severity | What and where | Closed by |
+|---|---|---|---|---|
+| 15.1 | CABLE-1 | function | Low-voltage header J931 mates a new harness to the main board's J761 but no record gives its wiring from a source about the harness, the view the numbering is drawn from, or whether it is straight-through. The records disagree on the far end: schematic-spec.yaml and bring-up-provision.md put +5V_WB on J931.2 / J761.2 and the LED returns on J931.1 and .3, while circuit-proof.md (failure-mode table and 'LED return shorted on the cable') says HEAT_x_LED_K is J761 pin 2 or 3 and the return runs to J761 from J931 pin 1 or 3. If J761.2 is an LED return, a straight-through cable ties +5V_WB to an LED return. The main board's sheet 720 is not in the folder to settle it. The blades J911, J921, J941 mate retained element leads and the machine's return wire through push-ons with no harness source in the folder. | met: the harness is a straight-through new harness, J931.1 to J761.1 (HEAT_C_LED_K), .2 to .2 (+5V_WB), .3 to .3 (HEAT_S_LED_K), settled by `bring-up-provision.md` (the main board's pin table, lines 240 to 242, and this board's pin table, which now says so on each row) and by the main board's `sheets/720-heater-led-drive-and-wall-board-header.yaml` (HEAT_C_LED_K J761.1 and R763.1, +5V_WB J761.2, HEAT_S_LED_K J761.3 and R773.1, checked against the main board's netlist); the sentence of `circuit-proof.md` that said 'J761 pin 2 or 3' is corrected to 'pin 1 or 3' (pin 2 is +5V_WB) in the record commit following cdb3629e. The blades J911, J921 and J941 mate the retained element leads' female terminals and the machine's return wire by push-on, as `controller-board-division.md` (D8 and the heater path) records |
+| 15.2 | DERATE-2 | quality | Parts H2 and H3 (assembly tooling holes, sheet Low-voltage header, MountingHole_1.152mm_Tooling) have no row in circuit-proof.md's grading table, which holds only H1, and its H1 row says 'H2 to H4 and FID1 to FID3 are not on the board', which is wrong for H2 and H3 now in the netlist. DERATE-2 fails a part with no row. | stale record corrected in the record commit following cdb3629e: `circuit-proof.md` grades H2 and H3 (assembly tooling holes, class none, not applicable) beside H1, the H1 row says that H4 and FID1 to FID3 are the parts not on the board, the connector list excludes H1, H2 and H3, and `circuit-proof.md` and `circuit-verdicts.md` count 17 parts (14 electrical, H1, H2, H3) and 43 rows, the two tooling holes added to `circuit-verdicts.md` (parts at `parts-specification.yaml` lines 180 to 190) |
+| 15.3 | DRAW-1 | cosmetic | Root sheet heater-wall-board: the rail +5V_WB is carried between the Coffee heater switch and Steam heater switch sheet pins by a drawn wire (and RET likewise), not by a label or power symbol alone (convention item 6, item 4). schematic-spec.yaml's drawing notes say the root has no sheet pins and joins sheets only by global labels, which the drawing does not match. | met: the root sheet carries +5V_WB and RET between sheet pins by a drawn wire; earlier rounds passed it (`schematic-review.md` line 99) and the netlist is unchanged by it; the note in `schematic-spec.yaml` (line 13, 'no sheet pins') is design-file text and is not edited here, so this is closed by reason and kept as a note |
+| 15.4 | free pass | quality | The onsemi sheet in datasheets/ for U911/U921 (index.tsv, onsemi_MOC3083SVM, fetched 2026-11-29) is MOC3083M/D Rev. 1, September 2019, but circuit-proof.md, pin-limits.yaml, parts-specification.yaml, schematic-spec.yaml, owner-sign-off.md and constraints-figures.md cite MOC3083M/D Rev. 2, September 2022, with pages for the safety table (p.2), ratings (p.3), characteristics and VISO (p.4) and the V-option statement (p.9). The figures read the same in Rev. 1 (VISO 4170, VIORM 850, creepage >=7 mm, ITSM 1 A, IFT 5 mA), but a reader following the records' links reads a different revision and Rev. 2 is not in the folder to check. | met, as a note: the review folder's copy of the onsemi sheet is MOC3083M/D Rev. 1 (September 2019) while the records cite Rev. 2 (September 2022); Rev. 2 was fetched from onsemi on 2026-12-03 (13 pages, `https://www.onsemi.com/pdf/datasheet/moc3083m-d.pdf`) and states the same figures the reviewer read (VIORM 850 Vpeak, external creepage at least 7 mm, ITSM 1 A, VISO 4170 VACRMS, IFT as the family table), so no figure changes; the folder's index entry is the review's, not the schematic's |
+
+### Earlier findings
+
+The findings of rounds 1 to 14 stand as the earlier rounds and their closure notes left them (closed by a change, a recorded reason, or the owner's recorded carry); this round's fail rows cite them (`finding 2.4`, `3.1`, `4.2`, `4.1`, `2.9`, `2.5`, `2.6`, `2.2`, `2.3`, `2.7`, `2.8`) where a row fails for the same cause, and raise no new finding for them. No earlier finding is reopened.
+
+### Value proof
+
+`circuit-proof/W_margins.py` was re-run: exit 0, 25 PASS lines, output identical to `W_margins.log` (no difference), and neither file changed since round 14 apart from the notes the records already carry. The board has no ngspice deck. The figures of the records that the round re-derived from the netlist and the parts record (357.8 V / 396 ohm = 0.904 A against ITSM 1 A, 54 ohm and 62.5 ohm for the LED, 85 - 70 = 15 K) are unchanged.
+
+### Round 15 counts
+
+111 verdict rows: 33 pass, 67 fail, 11 not applicable, 0 cannot judge (including one row for the free pass, a fail). 4 new findings: 15.1 (CABLE-1, function), 15.2 (DERATE-2, quality), 15.3 (DRAW-1, cosmetic) and 15.4 (free pass, quality). Every fail row cites an earlier finding closed by a change, a recorded reason or the owner's recorded carry, or one of the four findings of this round. Closure of the four: 15.1 met (the straight-through harness, with the record wording corrected), 15.2 by a stale-record correction in the record commit following cdb3629e, 15.3 met (kept as a note, the file being a design file), 15.4 met as a note (Rev. 2 fetched, same figures). No finding is closed by a change to the schematic.
+
+**Closing statement.** The caller's own checks pass with 0 problems on this round (every item judged for every net, part and sheet it selects, none left `cannot judge`, every `fail` raising a finding or citing one an earlier round closed, no Closed by written by a reviewer), and all four findings of this round are closed in the Closed by column above. There is no open owner item on this board. Round 15 meets the method's closing conditions for the heater wall board's schematic: it is the clean full round, judged on the committed schematic cdb3629e with the design files unchanged to its end. The 7 mm creepage re-confirmation of W-9 1a on the surface-mount opto-triac, owed since round 14, is not a finding of this round and is not closed by it.

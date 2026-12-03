@@ -103,7 +103,7 @@ rail_loads:
   - {rail: "+5V", current_a: 0.1400, condition: "retained gauge assembly through SP2.1: four driver outputs at the +/-35 mA absolute maximum", source: "connector-pinouts.md § What the driver's control lines ask for (VID6608 datasheet rev 1, 2022, absolute maximum); the driver's supply current figure was not read"}
   - {rail: "+5V", current_a: 0.0530, condition: "buzzer shorted, through R828 (100 ohm) at 5.25 V; the buzzer's own current is pending", source: "calculation, D_margins.py section 6"}
   - {rail: "+5V", current_a: 0.1350, condition: "anode rail: five key pins sinking at the 20 mA IIO limit plus the low-water line at its 35 mA bound (indicator forward voltages pending)", source: "DS12110 Rev 11 Table 12 (20 mA per pin); D_margins.py section 8"}
-  - {rail: "+3V3", current_a: 0.0029, condition: "eight pull-ups (KEY1..KEY5, KNOB_HOT, KNOB_STEAM, TANK_LEVEL), each 3.6 V / 10 kohm, all closed", source: "calculation from the 10 kohm 1 % resistors"}
+  - {rail: "+3V3", current_a: 0.0067, condition: "eight pull-ups, all closed: KNOB_HOT, KNOB_STEAM and TANK_LEVEL through R861 to R863 (2.2 kohm) and KEY1..KEY5 (10 kohm), each at 3.6 V: 3 x 3.6/2200 + 5 x 3.6/10000 = 4.91 + 1.80 = 6.71 mA", source: "calculation from the 2.2 kohm and 10 kohm 1 % resistors"}
 first_power:
   # none: no connector or header of this package can power the board. WB_LV10 pin 2, SP2 contact 1 and 7, CON2 pins 1 and 7 are power-leaving.
   []

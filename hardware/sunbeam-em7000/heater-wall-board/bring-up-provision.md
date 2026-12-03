@@ -32,7 +32,7 @@ Test points, isolating links, first-power current limiting and the pin classific
 |---|---|---|---|
 | J911.1 | OUT_C | signal | blade: the coffee element lead landing; the new wire runs to the element's in-line joiner. The triac switches the element's neutral side, so nothing is fed in through it by this board |
 | J921.1 | OUT_S | signal | blade: the steam element lead landing, as J911 |
-| J931.1 | HEAT_C_LED_K | signal | coffee opto-triac LED return, sunk by the main board's Q761 |
-| J931.2 | +5V_WB | supply_input | LED supply from the main board's J761.2 (through JP761); the only supply that enters this board, feeding the two LED anodes |
-| J931.3 | HEAT_S_LED_K | signal | steam opto-triac LED return, sunk by the main board's Q771 |
+| J931.1 | HEAT_C_LED_K | signal | coffee opto-triac LED return, sunk by the main board's Q761; straight-through new harness to the main board's J761.1 |
+| J931.2 | +5V_WB | supply_input | LED supply from the main board's J761.2 (through JP761); the only supply that enters this board, feeding the two LED anodes; straight-through new harness (J931.1 to J761.1, .2 to .2, .3 to .3) |
+| J931.3 | HEAT_S_LED_K | signal | steam opto-triac LED return, sunk by the main board's Q771; straight-through new harness to the main board's J761.3 |
 | J941.1 | RET | signal | blade: the common triac return; the wire runs to the main board's WB_RET blade J110 on its NEUTRAL pour (owner decision D8 drawn at the blade) |
