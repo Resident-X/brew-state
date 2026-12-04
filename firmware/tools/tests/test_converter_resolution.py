@@ -40,7 +40,7 @@ def constants(**changes) -> types.SimpleNamespace:
     """Synthetic front-end constants, round numbers chosen so the arithmetic can be followed."""
     values = dict(
         CADC=4e-12, NBITS=16, VDDA_MAX=3.6, SOURCE_HZ=8e6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
-        REPEAT_MIN_S=5e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0, TOL_R=0.0, TCR=0.0, T_REF=25.0, T_HOT=70.0, TOL_C=0.0, TC_C=0.0,
+        REPEAT_MIN_S=5e-3, RAIN_REVY=50e3, RAIN_REVV=170.0, R_HI=1.0, C_LO=1.0, C_HI=1.0, TOL_R=0.0, TCR=0.0, T_REF=25.0, T_HOT=70.0, TOL_C=0.0, TC_C=0.0,
         CONTROLLER_PART="STM32H743VIT6", PACKAGE_FAMILY="LQFP", PACKAGE_PINS=100,
     )
     values.update(changes)
@@ -191,7 +191,8 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
         for clocks, boost, snr in ((dict(), 0, 60.0), (dict(SOURCE_HZ=50e6, FADC=25e6, FADC_MAX=25e6), 1, 80.0)):
             with self.subTest(boost=boost):
                 k = constants(**clocks)
-                chosen, missing = tool.applicable_figures(tool.operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)["boost"],
+                chosen, missing = tool.applicable_figures(tool.operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC, k.NBITS,
+                                                                             k.REPEAT_MIN_S)["boost"],
                                                           "single-ended", 16, figures)
                 self.assertEqual([], missing)
                 self.assertEqual([("Y", boost, snr), ("V", "11", 90.0)],
@@ -472,7 +473,25 @@ class TheSettingsFollowFromOneOperatingPoint(unittest.TestCase):
         ):
             with self.subTest(arguments=arguments):
                 with self.assertRaisesRegex(tool.Problem, re.escape(words)):
-                    tool.operating_point(*arguments)
+                    tool.operating_point(*arguments, 16, 5e-3)
+
+    def test_a_repeat_interval_shorter_than_one_conversion_or_not_above_zero_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        conversion = (810.5 + 0.5 + 8) / 1e6
+        for repeat, words in ((0.0, "is not above zero"), (-5e-3, "is not above zero"),
+                              (float("nan"), "is not above zero"), (conversion * 0.999, "shorter than one conversion")):
+            with self.subTest(repeat=repeat):
+                with self.assertRaisesRegex(tool.Problem, words):
+                    tool.operating_point(8e6, 1e6, 1.01e6, 810.5, 16, repeat)
+                with self.assertRaisesRegex(tool.Problem, words):
+                    tool.analyse(wired_synthetic(cell("TST_A")), constants(REPEAT_MIN_S=repeat))
+        tool.operating_point(8e6, 1e6, 1.01e6, 810.5, 16, conversion)
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "REPEAT_MIN_S = 5e-3", "REPEAT_MIN_S = 0.0")
+        result = copy.run()
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("is not above zero", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_the_command_refuses_a_25_mhz_clock_from_the_boards_crystal_and_writes_nothing(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
@@ -845,6 +864,65 @@ class ABuilderCanFollowEveryVerdict(unittest.TestCase):
                 self.assertEqual(step, float(row[10]))
                 self.assertAlmostEqual(step - float(row[9]), float(row[11]), delta=0.11)
                 self.assertEqual("pass" if float(row[9]) < step else "fail", row[14])
+
+    def test_the_record_states_the_makers_input_impedance_limits_and_why_they_do_not_govern(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+        settling = text[text.index("## Settling arithmetic"):text.index("## Findings")]
+        for words in ("Table 174 (rev V) gives at most 170 ohm at 16 bit, TJ = 125 degC, for a tolerance of 10 LSB (footnote 7)",
+                      "Table 77 (rev Y) gives at most 50 kohm", "8 of 8 are above the rev V figure and 0 of 8 above the rev Y figure",
+                      "a filter capacitor stands at the pin", "so RAIN is not the condition the verdicts are judged against",
+                      "**Limit**: the datasheet gives neither figure for a circuit with a capacitor at the pin"):
+            with self.subTest(words=words):
+                self.assertIn(words, settling)
+        sources = [float(row[4]) for row in self.rows(text, "| Pin | Channel (net, converter input)").values()]
+        self.assertIn(f"R_f, is {min(sources):.3f} to {max(sources):.3f} kohm", settling)
+        channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A", bottom=100e3), cell("TST_B")), constants())
+        self.assertIn("2 of 2 are above the rev V figure and 1 of 2 above the rev Y figure",
+                      tool.record(REPOSITORY, channels, findings, stated, constants()))
+
+    def test_the_record_states_the_conditions_of_the_sampling_time_figure_it_refuses_against(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+        for words in ("Table 175 (rev V) gives 172 ns for 16 bits from a 47 ohm source",
+                      "A window shorter than that figure is refused",
+                      "footnote 2 gives the data as valid at up to 125 degC with a 47 pF PCB capacitor and VDDA = 1.6 V"):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
+    def test_the_record_names_dc_bias_as_outside_the_capacitance_range_and_computes_the_margin_left(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+        ends = text[text.index("## Front ends and their worst source"):text.index("## Settling arithmetic")]
+        for words in ("**Limit of the C range:** it is tolerance times temperature only", "(47 nF nominal) lose under DC bias is **not included**",
+                      "publishes no bias curve", "`hardware/sunbeam-em7000/main-board/open-items.md`, item M6",
+                      "cut by a further 50 %", "8 of 8 channels stay below one step"):
+            with self.subTest(words=words):
+                self.assertIn(words, ends)
+        # Recomputed here from the printed figures, apart from the tool.
+        rows = self.rows(text, "| Pin | Channel (net, converter input)")
+        window = float(re.search(r"with t = ([0-9.]+) us", text).group(1)) * 1e-6
+        step = committed()["channels"]["PA6"]["step_v"]
+        margins = {}
+        for pin, row in rows.items():
+            r_filter, r_header = float(row[4]) * 1e3, float(row[5]) * 1e3
+            c_min, c_max = (float(v) * 1e-9 for v in row[6].split(" to "))
+            c_min *= 0.5
+
+            def left(c):
+                return 3.6 * 4e-12 / (c + 4e-12) * math.exp(-window / (r_filter * (c + 4e-12) + r_header * 1e-9))
+
+            a = max(left(c_min + (c_max - c_min) * i / 4000) for i in range(4001))
+            q = math.exp(-5e-3 / (r_filter * (c_max + 4e-12) + r_header * 1e-9))
+            margins[pin] = step - a - 3.6 * 4e-12 / (c_min + 4e-12) * q / (1 - q)
+        least = min(margins, key=margins.get)
+        printed = re.search(r"smallest margin is ([0-9.]+) uV \([0-9]+ % of a step\), on (P[A-K][0-9]+)", ends)
+        self.assertAlmostEqual(margins[least] * 1e6, float(printed.group(1)), delta=0.3)
+        self.assertAlmostEqual(margins[least] * 1e6, margins[printed.group(2)] * 1e6, delta=0.3)
+        failing = wired_synthetic(cell("TST_A", bottom=10e6))
+        channels, findings, stated = tool.analyse(failing, constants())
+        self.assertIn("0 of 1 channels stay below one step", tool.record(REPOSITORY, channels, findings, stated, constants()))
 
 
 if __name__ == "__main__":

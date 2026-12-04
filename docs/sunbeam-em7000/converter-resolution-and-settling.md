@@ -17,7 +17,7 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 | The board's crystal and controller package, its supply regulator, reference link and burden positions | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
 | Front-end component values | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
 | Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36` |
-| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `d336f3d4a8dc318cc8a793c2cb51844ce25b0563802f379f44f134c1325c96dc` |
+| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `205af34633dca785f7c165447174e3726a6a2322f613dce4c37283d403de930b` |
 
 Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature; supply regulator, Linear Technology LT1963A series data sheet 1963aff, Electrical Characteristics table (fixed 3.3 V output over input voltage, load and temperature: 3.200 to 3.400 V), https://www.analog.com/media/en/technical-documentation/data-sheets/1963aff.pdf.
 
@@ -101,6 +101,8 @@ Resistors are 1 % and 100 ppm/degC over 25 to 70 degC (highest value x1.0145); c
 
 R_h is the resistance to ground seen from the sensor-side node with the sensor open: the top resistor for a thermistor channel, top + bottom for a scaled channel, each at its highest.
 
+**Limit of the C range:** it is tolerance times temperature only. The capacitance the X7R filter capacitors (47 nF nominal) lose under DC bias is **not included**: their maker publishes no bias curve for the part (`hardware/sunbeam-em7000/main-board/open-items.md`, item M6). Bias lowers the capacitance, so no verdict here is guaranteed at the biased value. As a probe, not a bound on the loss, with every lowest capacitance cut by a further 50 % and the same arithmetic otherwise, 8 of 8 channels stay below one step of 232.8 uV; the smallest margin is 69.2 uV (30 % of a step), on PA0, where (a) + (b) is 163.6 uV.
+
 ## Settling arithmetic
 
 When the converter connects its sampling capacitor CADC = 4 pF (Tables 77 and 174, **typical only**: a limit of every verdict) to the pin, the two share charge. The capacitor may have been left anywhere in the supply by any earlier conversion, so at the highest supply, 3.6 V, the pin is disturbed by at most
@@ -116,7 +118,9 @@ and recovers through the source with a time constant no longer than
 - **(a) Not settled by the end of the window:** kick(C) x exp(-t / tau(C)) with t = 802.48 us, taken at the capacitance in the range where it is largest: either end of the range, or where (x + h)^2 = t x, with x = R_f (C + CADC) and h = R_h x the header allowance.
 - **(b) Left from earlier samples of the same pin:** each earlier sample shared at most one kick, at least T = 5 ms apart, so their sum is at most kick(C_min) x q / (1 - q) with q = exp(-T / tau(C_max)), which takes the largest kick with the slowest decay. It holds for any history of other channels in between.
 
-The sampling capacitor itself reaches the voltage of the filter capacitor through the converter's input switch far within the window: Table 175 (rev V) gives 172 ns for 16 bits from a 47 ohm source on a slow channel, 4666 times shorter than the window. **Limit**: the table is for revision V only and the switch resistance itself is not published here.
+The sampling capacitor itself reaches the voltage of the filter capacitor through the converter's input switch far within the window: Table 175 (rev V) gives 172 ns for 16 bits from a 47 ohm source on a slow channel (the longest of its channel kinds), 4666 times shorter than the window. A window shorter than that figure is refused. **Limit**: the table is for revision V only, its footnote 2 gives the data as valid at up to 125 degC with a 47 pF PCB capacitor and VDDA = 1.6 V, which are not this board's conditions, and the switch resistance itself is not published here.
+
+**The maker's maximum external input impedance (RAIN).** Table 174 (rev V) gives at most 170 ohm at 16 bit, TJ = 125 degC, for a tolerance of 10 LSB (footnote 7); Table 77 (rev Y) gives at most 50 kohm. The highest source resistance at the filter node, R_f, is 11.159 to 21.305 kohm on these channels: 8 of 8 are above the rev V figure and 0 of 8 above the rev Y figure. The maker's connection diagram (Figures 39 and 89) draws RAIN between the signal and the pin, with only the parasitic capacitance of board and pad at the pin (and warns that a high parasitic value lowers accuracy). Here a filter capacitor stands at the pin, at least 8989 times CADC: it supplies the sampling charge during the window, and the source resistance restores it afterwards. What that leaves in a result is bounded by (a) and (b) from the two-node network, so RAIN is not the condition the verdicts are judged against. **Limit**: the datasheet gives neither figure for a circuit with a capacitor at the pin, so the verdicts rest on the arithmetic here and not on a datasheet guarantee.
 
 A channel passes when (a) + (b) is below one step.
 

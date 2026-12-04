@@ -144,6 +144,23 @@ HEADER_CAP_ALLOWANCE_F = 1e-9
 #: DS12110 Table 175 (rev V), 16 bit, 47 ohm source, slow channels: the shortest sampling
 #: time the maker gives for the sampling capacitor itself to settle.
 TABLE_175_MIN_S = 172e-9
+#: The conditions of that figure: the table's source resistance, and its footnote 2.
+TABLE_175_SOURCE_OHM = 47
+TABLE_175_VDDA_V = 1.6
+TABLE_175_BOARD_CAP_F = 47e-12
+TABLE_175_TJ_C = 125
+
+#: DS12110 Table 174 (rev V): the junction temperature its 16-bit external input impedance
+#: is given at, and the tolerance its footnote 7 gives that impedance for.
+RAIN_REVV_TJ_C = 125
+RAIN_REVV_TOLERANCE_LSB = 10
+
+#: The further cut of the lowest filter capacitance at which the record shows what is left
+#: of each margin. A probe of the verdicts against DC bias, not a bound on it: the maker
+#: publishes no bias curve for the part.
+DC_BIAS_PROBE_CUT = 0.5
+#: Where the project records that the bias curve is unpublished.
+DC_BIAS_OPEN_ITEM = BOARD + "/open-items.md"
 
 
 class Problem(Exception):
@@ -316,9 +333,11 @@ def boost_settings(fadc_max_hz: float) -> dict:
     return chosen
 
 
-def operating_point(source_hz: float, fadc_hz: float, fadc_max_hz: float, ts_cycles: float) -> dict:
-    """Every converter setting that follows from the source clock, the converter clock and the
-    sampling time, or a refusal when the part or the clock tree cannot provide them."""
+def operating_point(source_hz: float, fadc_hz: float, fadc_max_hz: float, ts_cycles: float,
+                    bits: int, repeat_s: float) -> dict:
+    """Every converter setting that follows from the source clock, the converter clock, the
+    sampling time, the resolution and the shortest repeat interval, or a refusal when the part
+    or the clock tree cannot provide them."""
     if not 0 < fadc_hz <= fadc_max_hz:
         raise Problem(f"the nominal converter clock {fadc_hz / 1e6:g} MHz is not above zero and at most "
                       f"its stated maximum {fadc_max_hz / 1e6:g} MHz")
@@ -339,8 +358,16 @@ def operating_point(source_hz: float, fadc_hz: float, fadc_max_hz: float, ts_cyc
     if window < TABLE_175_MIN_S:
         raise Problem(f"a sampling window of {window * 1e9:.0f} ns is shorter than the {TABLE_175_MIN_S * 1e9:g} ns "
                       "the maker gives for the sampling capacitor itself to settle")
+    cycles = ts_cycles + 0.5 + bits / 2
+    conversion = cycles / fadc_hz
+    if not repeat_s > 0:
+        raise Problem(f"the shortest repeat interval of one pin, {repeat_s:g} s, is not above zero")
+    if repeat_s < conversion:
+        raise Problem(f"the shortest repeat interval of one pin, {repeat_s * 1e3:g} ms, is shorter than one "
+                      f"conversion, {conversion * 1e3:g} ms at the nominal converter clock")
     return dict(
         source_hz=source_hz, fadc_hz=fadc_hz, fadc_max_hz=fadc_max_hz, ts_cycles=ts_cycles,
+        conversion_cycles=cycles, conversion_time_nominal_s=conversion,
         acquisition_time_min_s=window, boost=boost,
         boost_limit_hz={revision: next(limit for limit, setting in BOOST_RANGES[revision] if setting == boost[revision])
                         for revision in REVISIONS},
@@ -501,7 +528,7 @@ def largest_cadc(passes, low: float, high: float = 1e-9) -> float:
 def analyse(wired: list[dict], constants, figures=NOISE_FIGURES, mode: str = INPUT_MODE) -> tuple[list[dict], list[str], dict | None]:
     """Each channel's figures and verdict, the findings raised, and the stated resolution."""
     k = constants
-    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)
+    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC, k.NBITS, k.REPEAT_MIN_S)
     applying, missing = applicable_figures(point["boost"], mode, k.NBITS, figures)
     findings = [
         f"No published noise figure applies to silicon revision {revision} at {k.NBITS}-bit resolution with a "
@@ -542,8 +569,7 @@ def settings(constants) -> dict:
     """The acquisition settings every verdict depends on: the only place the record and the
     machine-readable file take a setting from."""
     k = constants
-    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)
-    cycles = point["ts_cycles"] + 0.5 + k.NBITS / 2
+    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC, k.NBITS, k.REPEAT_MIN_S)
     return dict(
         controller_part=k.CONTROLLER_PART,
         package_family=k.PACKAGE_FAMILY,
@@ -561,8 +587,8 @@ def settings(constants) -> dict:
         sampling_time_hal_name=point["sampling_time_name"],
         sampling_time_is_longest=point["sampling_time_is_longest"],
         acquisition_time_min_s=point["acquisition_time_min_s"],
-        conversion_cycles=cycles,
-        conversion_time_nominal_s=cycles / point["fadc_hz"],
+        conversion_cycles=point["conversion_cycles"],
+        conversion_time_nominal_s=point["conversion_time_nominal_s"],
         repeat_interval_min_s=k.REPEAT_MIN_S,
         conversion_ordering="none required: any channel, internal channels included, may precede",
         discarded_conversion="none",
@@ -619,6 +645,60 @@ def rounded(value: float) -> float:
 
 def uv(volts: float) -> str:
     return f"{volts * 1e6:.1f}"
+
+
+def dc_bias_probe(channels: list[dict], constants, window_s: float, step_v: float) -> list[dict]:
+    """Each channel's total settling error and margin with its lowest filter capacitance cut
+    by a further DC_BIAS_PROBE_CUT, everything else as in its verdict."""
+    k = constants
+    probed = []
+    for item in channels:
+        total = settling(item["r_filter_ohm"], item["r_header_ohm"], item["c_min_f"] * (1 - DC_BIAS_PROBE_CUT),
+                         item["c_max_f"], k.CADC, k.VDDA_MAX, window_s, k.REPEAT_MIN_S)["total_error_v"]
+        probed.append(dict(pin=item["pin"], total_error_v=total, margin_v=step_v - total))
+    return probed
+
+
+def dc_bias_limit(channels: list[dict], constants, window_s: float, stated: dict | None) -> str:
+    """What the stated capacitance range leaves out, and what is left of the margins without it."""
+    nominal = ", ".join(f"{value:g}" for value in sorted({item["cell"]["cap"] * 1e9 for item in channels}))
+    words = (f"**Limit of the C range:** it is tolerance times temperature only. The capacitance the X7R filter "
+             f"capacitors ({nominal} nF nominal) lose under DC bias is **not included**: their maker publishes no bias "
+             f"curve for the part (`{DC_BIAS_OPEN_ITEM}`, item M6). Bias lowers the capacitance, so no verdict here is "
+             "guaranteed at the biased value.")
+    probe = f" As a probe, not a bound on the loss, with every lowest capacitance cut by a further {DC_BIAS_PROBE_CUT * 100:g} %"
+    if stated is None:
+        return words + probe + " no margin can be given, since no step is stated."
+    step = stated["step_v"]
+    probed = dc_bias_probe(channels, constants, window_s, step)
+    least = min(probed, key=lambda item: item["margin_v"])
+    below = sum(item["total_error_v"] < step for item in probed)
+    return (words + probe + f" and the same arithmetic otherwise, {below} of {len(probed)} channels stay below one step "
+            f"of {uv(step)} uV; the smallest margin is {uv(least['margin_v'])} uV "
+            f"({100 * least['margin_v'] / step:.0f} % of a step), on {least['pin']}, where (a) + (b) is "
+            f"{uv(least['total_error_v'])} uV.")
+
+
+def input_impedance_limit(channels: list[dict], constants) -> str:
+    """The maker's maximum external input impedance beside this board's sources, and why the
+    verdicts are not judged against it."""
+    k = constants
+    sources = [item["r_filter_ohm"] for item in channels]
+    count = len(sources)
+    ratio = min(item["c_min_f"] for item in channels) / k.CADC
+    return (f"**The maker's maximum external input impedance (RAIN).** Table 174 (rev V) gives at most "
+            f"{k.RAIN_REVV:g} ohm at {k.NBITS} bit, TJ = {RAIN_REVV_TJ_C} degC, for a tolerance of "
+            f"{RAIN_REVV_TOLERANCE_LSB} LSB (footnote 7); Table 77 (rev Y) gives at most {k.RAIN_REVY / 1e3:g} kohm. "
+            f"The highest source resistance at the filter node, R_f, is {min(sources) / 1e3:.3f} to "
+            f"{max(sources) / 1e3:.3f} kohm on these channels: {sum(r > k.RAIN_REVV for r in sources)} of {count} are "
+            f"above the rev V figure and {sum(r > k.RAIN_REVY for r in sources)} of {count} above the rev Y figure. "
+            "The maker's connection diagram (Figures 39 and 89) draws RAIN between the signal and the pin, with only "
+            "the parasitic capacitance of board and pad at the pin (and warns that a high parasitic value lowers "
+            f"accuracy). Here a filter capacitor stands at the pin, at least {ratio:.0f} times CADC: it supplies the "
+            "sampling charge during the window, and the source resistance restores it afterwards. What that leaves in "
+            "a result is bounded by (a) and (b) from the two-node network, so RAIN is not the condition the verdicts "
+            "are judged against. **Limit**: the datasheet gives neither figure for a circuit with a capacitor at the "
+            "pin, so the verdicts rest on the arithmetic here and not on a datasheet guarantee.")
 
 
 def record(root: str, channels: list[dict], findings: list[str], stated: dict | None, constants) -> str:
@@ -793,6 +873,8 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("R_h is the resistance to ground seen from the sensor-side node with the sensor open: the top resistor for a "
         "thermistor channel, top + bottom for a scaled channel, each at its highest.")
     say("")
+    say(dc_bias_limit(channels, k, window, stated))
+    say("")
     say("## Settling arithmetic")
     say("")
     say(f"When the converter connects its sampling capacitor CADC = {k.CADC * 1e12:g} pF (Tables 77 and 174, **typical "
@@ -816,9 +898,15 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         "which takes the largest kick with the slowest decay. It holds for any history of other channels in between.")
     say("")
     say("The sampling capacitor itself reaches the voltage of the filter capacitor through the converter's input "
-        f"switch far within the window: Table 175 (rev V) gives {TABLE_175_MIN_S * 1e9:g} ns for 16 bits from a 47 ohm "
-        f"source on a slow channel, {window / TABLE_175_MIN_S:.0f} times shorter than the window. **Limit**: the table "
-        "is for revision V only and the switch resistance itself is not published here.")
+        f"switch far within the window: Table 175 (rev V) gives {TABLE_175_MIN_S * 1e9:g} ns for 16 bits from a "
+        f"{TABLE_175_SOURCE_OHM} ohm source on a slow channel (the longest of its channel kinds), "
+        f"{window / TABLE_175_MIN_S:.0f} times shorter than the window. A window shorter than that figure is refused. "
+        f"**Limit**: the table is for revision V only, its footnote 2 gives the data as valid at up to "
+        f"{TABLE_175_TJ_C} degC with a {TABLE_175_BOARD_CAP_F * 1e12:g} pF PCB capacitor and VDDA = "
+        f"{TABLE_175_VDDA_V:g} V, which are not this board's conditions, and the switch resistance itself is not "
+        "published here.")
+    say("")
+    say(input_impedance_limit(channels, k))
     say("")
     say("A channel passes when (a) + (b) is below one step.")
     say("")
