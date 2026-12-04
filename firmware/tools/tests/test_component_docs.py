@@ -1627,9 +1627,9 @@ class AFigureOfATemplate(Project):
         self.assertEqual(0, result.returncode, result.stderr)
         listed = {entry["document"]: entry["authored"] for entry in json.loads(result.stdout)["documents"]}
         self.assertEqual({
-            ENUMERATION: [{"line": 15, "figure": "3.9 A", "reason": "derived"}],
-            SPECIFICATION: [{"line": 3, "figure": "7.5 V", "reason": "derived"},
-                            {"line": 5, "figure": "3V3", "reason": "rail"}],
+            ENUMERATION: [{"line": 15, "figure": "3.9 A", "reason": "derived", "coincidences": []}],
+            SPECIFICATION: [{"line": 3, "figure": "7.5 V", "reason": "derived", "coincidences": []},
+                            {"line": 5, "figure": "3V3", "reason": "rail", "coincidences": []}],
             PURCHASE: [], SHEET: [],
         }, listed)
         said = run(self.root, "authored")
@@ -1648,6 +1648,152 @@ class AFigureOfATemplate(Project):
         for path in (f"{FOLDER}/", f"{FOLDER}/controller-design/", f"{FOLDER}/controller-design/notes/",
                      NOTE, EVIDENCE, REFERENCE, DECLARATION, PARAMETERS, PART):
             self.assertIn(path, listed)
+
+
+CABLE = f"{FOLDER}/cable.md"
+FUSE = f"{FOLDER}/fuse.md"
+CABLED = "The cable is 7.5mm thick."
+SLEEVED = "Its sleeve is 7.5 mm long."
+FUSED = "A fuse stands 7.5 mm proud."
+
+
+def coinciding(figure: str, *pairs: tuple[str, str], reason: str = "datasheet") -> str:
+    return marker("authored", figure, reason, *(field for pair in pairs for field in pair))
+
+
+class AFigureASourceHoldsAboutAnotherMatter(Project):
+    """A declared figure whose number a source states about something else names
+    the sentence that does, in every source that does."""
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, CABLE, f"# Cable\n\n{CABLED} {SLEEVED} It is grey.\n")
+        write(self.root, FUSE, f"# Fuse\n\n| Part | Note |\n| --- | --- |\n| F1 | {FUSED} |\n")
+
+    wording = AFigureOfATemplate.wording
+    only = AFigureOfATemplate.only
+    passes = AFigureOfATemplate.passes
+
+    def refused(self, held: str, kind: str, source: str, *words: str) -> None:
+        """One failure of a kind, naming its source and line, in text and JSON."""
+        self.wording(f"a {held} x")
+        found = [error for error in self.errors() if error["kind"] == kind]
+        self.assertEqual([source], [error["source"] for error in found], self.errors())
+        self.assertEqual([3], found[0]["lines"])
+        for word in words:
+            self.assertIn(word, found[0]["message"])
+        machine = run(self.root, "check", "--format", "json")
+        self.assertEqual(1, machine.returncode)
+        self.assertIn((kind, source), [(e["kind"], e["source"]) for e in json.loads(machine.stdout)["errors"]])
+        said = run(self.root, "check")
+        self.assertEqual(1, said.returncode)
+        self.assertIn(f"ERROR [{kind}] {SPECIFICATION}\n    source: {source}\n", said.stdout)
+
+    def test_it_passes_when_every_source_holding_the_number_is_named_by_a_sentence_that_does(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        held = coinciding("7.5 mm", ("cable.md", CABLED), ("fuse.md", FUSED))
+        self.assertEqual("# S\n\na 7.5 mm x\n", self.passes(f"a {held} x"))
+        # More than one sentence of a file may be named, wrapped over lines too.
+        self.passes("a " + coinciding(
+            "7.5 mm", ("cable.md", CABLED), ("cable.md", "Its sleeve is\n7.5 mm long."), ("fuse.md", FUSED)))
+
+    def test_a_source_holding_the_number_that_is_not_named_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.refused(coinciding("7.5 mm", ("cable.md", CABLED)), "figure-stated-by-source", FUSE, f"{FUSE} states it")
+        self.refused("{{authored|7.5 mm|datasheet}}", "figure-stated-by-source", CABLE, f"{CABLE}, {FUSE} state it")
+
+    def test_a_named_sentence_that_is_not_there_once_and_whole_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        fuse = ("fuse.md", FUSED)
+        for sentence, said in (("The cable is 7.5 mm wide.", "is absent from"),
+                               ("cable is 7.5mm thick.", "is only part of a sentence")):
+            with self.subTest(sentence=sentence):
+                self.refused(coinciding("7.5 mm", ("cable.md", sentence), fuse), "coincidence-absent", CABLE, said)
+        for hidden in (f"<!-- {CABLED} -->", f"~~{CABLED}~~"):
+            with self.subTest(hidden=hidden):
+                write(self.root, CABLE, f"# Cable\n\n{hidden} {SLEEVED}\n")
+                self.refused(coinciding("7.5 mm", ("cable.md", CABLED), fuse), "coincidence-absent", CABLE,
+                             "is absent from")
+        write(self.root, CABLE, f"# Cable\n\n{CABLED}\n\n{CABLED}\n")
+        self.refused(coinciding("7.5 mm", ("cable.md", CABLED), fuse), "coincidence-absent", CABLE, "occurs 2 times")
+
+    def test_a_named_sentence_that_does_not_hold_the_number_and_unit_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for sentence in ("It is grey.", "It is 7.5 mA, 17.5 mm and 7.50 mm."):
+            with self.subTest(sentence=sentence):
+                write(self.root, CABLE, f"# Cable\n\n{CABLED} {sentence}\n")
+                self.refused(coinciding("7.5 mm", ("cable.md", sentence), ("cable.md", CABLED), ("fuse.md", FUSED)),
+                             "coincidence-figure", CABLE, "does not hold the figure")
+
+    def test_a_named_file_that_does_not_hold_the_number_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        held = coinciding("7.5 mm", ("cable.md", CABLED), ("fuse.md", FUSED), ("evidence.md", "observed"))
+        self.refused(held, "coincidence-file", EVIDENCE, "is no source that states it")
+        write(self.root, COPY, f"# Earlier\n\n{CABLED}\n")
+        held = coinciding("7.5 mm", ("cable.md", CABLED), ("fuse.md", FUSED),
+                          ("controller-design/controller-io.md", CABLED))
+        self.refused(held, "coincidence-file", COPY, "is no source that states it")
+        for written in ("component-specification.md", "templates/component-specification.md.tmpl", "../out.md"):
+            with self.subTest(written=written):
+                self.wording("a " + coinciding("7.5 mm", (written, CABLED)))
+                self.assert_error("source-malformed", template(SPECIFICATION), "a quote names")
+        self.wording("a " + coinciding("7.5 mm", ("gone.md", CABLED)))
+        self.assert_error("source-missing", f"{FOLDER}/gone.md", "is missing")
+
+    def test_a_figure_that_collides_with_nothing_names_no_coincidence(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.refused(coinciding("6.5 mm", ("cable.md", CABLED)), "coincidence-unneeded", template(SPECIFICATION),
+                     "no source it is held against states it")
+        write(self.root, CABLE, "# Cable\n\nThe rail is 5 V.\n")
+        self.refused(coinciding("5 V", ("cable.md", "The rail is 5 V."), reason="rail"), "coincidence-unneeded",
+                     template(SPECIFICATION), "name none")
+
+    def test_a_file_without_its_sentence_is_no_marker(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for fields in (("cable.md",), ("cable.md", CABLED, "fuse.md"), ("cable.md", " ")):
+            with self.subTest(fields=fields):
+                self.wording(marker("authored", "7.5 mm", "datasheet", *fields))
+                self.assert_error("source-malformed", template(SPECIFICATION), "is no marker")
+
+    def test_the_enumeration_is_named_by_the_other_documents_for_what_its_rows_hold(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.replace(template(ENUMERATION), "one is spare.", "one is spare. A boss is {{authored|6.5 bar|derived}}.")
+        self.assert_passes_once_regenerated()
+        boss = "A boss is 6.5 bar."
+        self.passes(coinciding("6.5 bar", ("controller-io.md", boss)))
+        self.refused("{{authored|6.5 bar|datasheet}}", "figure-stated-by-source", ENUMERATION, "states it")
+        self.wording("x")
+        self.replace(template(ENUMERATION), boss.replace("6.5 bar", "{{authored|6.5 bar|derived}}"),
+                     coinciding("6.5 bar", ("controller-io.md", boss)))
+        # Its own rows are no source to the enumeration, so it collides with nothing.
+        self.assert_error("coincidence-unneeded", template(ENUMERATION), "name none")
+        write(self.root, CABLE, f"# Cable\n\n{CABLED} {SLEEVED} A tube takes 6.5 bar.\n")
+        self.assert_error("source-malformed", template(ENUMERATION), "a generated document")
+
+    def test_a_bare_end_of_a_range_is_held_as_the_figure_it_is_where_it_stands(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        write(self.root, CABLE, "# Cable\n\nA kitchen reaches 35 to 41 degC.\n")
+        far = "{{authored|86 degC|datasheet}}"
+        self.refused("{{authored|41|datasheet}} to " + far, "figure-stated-by-source", CABLE, "states it")
+        named = coinciding("41", ("cable.md", "A kitchen reaches 35 to 41 degC."))
+        self.passes(f"from {named} to {far}")
+        self.wording(f"{{{{authored|41|datasheet}}}} and {far}")
+        self.assert_error("source-malformed", template(SPECIFICATION), "is not one figure")
+
+    def test_the_coincidences_are_printed_beside_their_figure_and_their_files_listed_as_read(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.passes(coinciding("7.5 mm", ("cable.md", CABLED), ("fuse.md", FUSED)))
+        report = json.loads(run(self.root, "authored", "--format", "json").stdout)
+        listed = {entry["document"]: entry["authored"] for entry in report["documents"]}
+        self.assertEqual([{"line": 3, "figure": "7.5 mm", "reason": "datasheet", "coincidences": [
+            {"file": "cable.md", "sentence": CABLED}, {"file": "fuse.md", "sentence": FUSED},
+        ]}], listed[SPECIFICATION])
+        self.assertIn(
+            f'    line 3: 7.5 mm (datasheet)\n        coincides with cable.md: "{CABLED}"\n'
+            f'        coincides with fuse.md: "{FUSED}"\n', run(self.root, "authored").stdout)
+        read_paths = run(self.root, "reads").stdout.splitlines()
+        for path in (CABLE, FUSE):
+            self.assertIn(path, read_paths)
 
 
 CITED_FILE = f"{FOLDER}/division.md"

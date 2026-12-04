@@ -92,14 +92,27 @@ A figure of class F outside every marker fails. One that no source is bound to i
 declared:
 
     {{authored|FIGURE|REASON}}  FIGURE is written as it stands and is one figure of
-                                class F, or a range of them; REASON is one of
+                                class F, a range of them, or a bare number that
+                                shares the unit of the figure a range joins it
+                                to; REASON is one of
                                 derived (the document's own working), datasheet,
                                 assumption, example, own-tally and rail
+    {{authored|FIGURE|REASON|FILE|SENTENCE...}}
+                                the same, where a source states the number about
+                                another matter: each FILE and SENTENCE pair,
+                                repeated as needed, names such a coincidence
 
 A figure declared authored that a source of the machine states verbatim, the same
 number as written and the same unit once the unit's spelling, spacing and
 thousands separators are set aside, fails and is anchored
-instead. The sources are every Markdown file of the machine's folder (the
+instead, unless what the source says is about another matter and it is declared a
+coincidence. Then every source that states it is named by at least one pair: FILE
+is relative to the machine's folder (the enumeration by its own name, for the
+other three documents), and SENTENCE stands in that file exactly once, bounded as
+an anchor's is, and holds a number and unit of FIGURE as the guard reads them. A
+SENTENCE holds no "|". A pair whose FILE states no such figure is refused, and so
+is any pair on a figure that no source states. Whether the sentence really is
+about another matter is not checked. The sources are every Markdown file of the machine's folder (the
 declared configuration included; the generated documents, the templates and the
 earlier copies of the documents kept under controller-design/ are none), the
 enumeration for the other three documents, the parameter descriptions and
@@ -107,7 +120,7 @@ declarations and the controller part record. The one exemption is a supply rail,
 declared with the reason rail and written in one of the spellings of
 RAIL_SPELLINGS; that reason on any other figure is refused. Whether a reason is
 true is not checked: the `authored` action prints every declared figure of each
-document with its reason, to be read.
+document with its reason and the coincidences it names, to be read.
 
 What else a document cites resolves too:
 
@@ -224,7 +237,7 @@ SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
 FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
-          "path": (1, 2), "external": (1,), "authored": (2,)}
+          "path": (1, 2), "external": (1,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: The extensions of files the repository keeps: a name that ends in one is a
 #: path, there or not, and no external name. The header and assembler extensions
@@ -500,7 +513,7 @@ class Sources:
         self._texts: dict[str, str] = {}
         self._nodes: dict[str, list[str]] | None = None
         self._known: set[str] | None = None
-        self._stated: dict[tuple[str, str], str] | None = None
+        self._stated: dict[tuple[str, str], list[str]] | None = None
 
     def full(self, path: str) -> str:
         return os.path.join(self.root, *path.split("/"))
@@ -679,16 +692,16 @@ class Sources:
                 "source-unreadable", folder, f"{what} {folder} cannot be read ({error.strerror or error})",
             ) from None
 
-    def stated(self) -> dict[tuple[str, str], str]:
+    def stated(self) -> dict[tuple[str, str], list[str]]:
         """Every figure the machine's sources state, the enumeration aside, and
-        the first source that states it, the declared configuration before others."""
+        each source that states it, the declared configuration before others."""
         if self._stated is None:
             reference = self.machine.reference
             paths = sorted(self.prose_files(self.machine.folder), key=lambda path: (path != reference, path))
             paths += [PARAMETER_FOLDER + name for name in self.listing(PARAMETER_FOLDER, "the parameter folder")
                       if name.endswith(PARAMETER_FILES)]
             paths.append(self.machine.part_record)
-            found: dict[tuple[str, str], str] = {}
+            found: dict[tuple[str, str], list[str]] = {}
             for path in paths:
                 with _parsing(path, "the source"):
                     try:
@@ -697,8 +710,8 @@ class Sources:
                         continue
                     if path.endswith(".md"):
                         text = _live(text)
-                    for figure in figures(text):
-                        found.setdefault(figure.key, path)
+                    for key in {figure.key for figure in figures(text)}:
+                        found.setdefault(key, []).append(path)
             self._stated = found
         return self._stated
 
@@ -1226,6 +1239,8 @@ class Renderer:
         self.spans: list[tuple[int, int, str, str]] = []
         self.problems: list[tuple[Problem, int | None]] = []
         self.output: str | None = None
+        #: The coincidences each declared figure names, by where it starts in the output.
+        self.coincidences: dict[int, list[tuple[str, str]]] = {}
 
     def malformed(self, said: str, kind: str = "source-malformed") -> Problem:
         return Problem(kind, self.template, f"the template {self.template} is malformed: {said}")
@@ -1252,6 +1267,11 @@ class Renderer:
                 source, locator = problem.source, match.group(1)
             if match.group(1).startswith("device|"):
                 locator = match.group(1)
+            if locator.startswith("authored "):
+                named = match.group(1).split("|")[3:]
+                self.coincidences[length] = [
+                    (file, " ".join(sentence.split())) for file, sentence in zip(named[::2], named[1::2])
+                ]
             self.spans.append((length, length + len(value), source, locator))
             pieces.append(value)
             length += len(value)
@@ -1353,6 +1373,10 @@ class Renderer:
                 raise unknown
             if arguments[1] == "fw" and arguments[-1] == "line":
                 raise self.malformed(f"{{{{{marker}}}}} pins a line number, which is regenerated")
+        elif kind == "authored":
+            # A figure and its reason, then any number of file and sentence pairs.
+            if len(arguments) < 2 or len(arguments) % 2:
+                raise unknown
         elif kind not in FIELDS or len(arguments) not in FIELDS[kind]:
             raise unknown
         if not all(argument.strip() for argument in arguments):
@@ -1551,7 +1575,7 @@ class Renderer:
                 return shown, candidate, "cited path"
         raise Problem("path-missing", target, f"the cited path {target} does not exist")
 
-    def marker_authored(self, figure: str, reason: str):
+    def marker_authored(self, figure: str, reason: str, *coincidences: str):
         try:
             self.declared(figure, reason)
         except Problem as problem:
@@ -1568,11 +1592,10 @@ class Renderer:
                 f'the figure "{figure}" of {self.document} is declared authored with the reason '
                 f'"{reason}", which is none of {", ".join(REASONS)}',
             )
-        if not whole_figures(figure):
-            raise self.malformed(
-                f'the authored marker holds "{figure}", which is not one figure with a unit, decimal '
-                "or currency amount, nor a range of them"
-            )
+        # A bare number is a figure only by the unit it shares where it stands,
+        # which is looked for once the document is rendered.
+        if not whole_figures(figure) and not figure.isdecimal():
+            raise self.no_figure(figure)
         if reason == "rail" and figure not in RAIL_SPELLINGS:
             raise Problem(
                 "rail-not-listed", self.template,
@@ -1580,43 +1603,119 @@ class Renderer:
                 f'one of the listed rail spellings: {", ".join(RAIL_SPELLINGS)}',
             )
 
+    def no_figure(self, held: str) -> Problem:
+        return self.malformed(
+            f'the authored marker holds "{held}", which is not one figure with a unit, decimal '
+            "or currency amount, nor a range of them"
+        )
+
     def verify_authored(self) -> None:
-        """No figure declared authored, a listed rail aside, is one a source states.
-        Its unit is the one it has where it stands, so that a unit or the end of a
-        range written outside the marker still counts."""
+        """No figure declared authored, a listed rail aside, is one a source states,
+        unless it names the coinciding sentence of every source that does. Its unit
+        is the one it has where it stands, so that a unit or the end of a range
+        written outside the marker still counts."""
         declared = [span for span in self.spans if span[3].startswith("authored ")]
         if not declared:
             return
         standing = figures(self.output, self.document.endswith(".csv"))
         for start, end, _, locator in declared:
             reason = locator.removeprefix("authored ")
-            if reason == "rail":
-                continue
             figure = self.output[start:end]
+            said = f'the figure "{figure}" at line {self.line(start)} of {self.document}'
+            named = self.coincidences[start]
             parts = [f for f in standing if f.start < end and start < f.end] or whole_figures(figure)
+            if not parts:
+                self.problems.append((self.no_figure(figure), start))
+                continue
             try:
-                source = self.stating(parts)
+                stating = {} if reason == "rail" else self.stating(parts)
             except Problem as problem:
                 self.problems.append((problem, start))
                 continue
-            if source:
+            if named and not stating:
                 self.problems.append((Problem(
-                    "figure-stated-by-source", source,
-                    f'the figure "{figure}" at line {self.line(start)} of {self.document} is declared '
-                    f"authored ({reason}) and {source} states it: anchor it to that source",
+                    "coincidence-unneeded", self.template,
+                    f"{said} is declared authored ({reason}) and names a coincidence, and no source "
+                    "it is held against states it: name none",
+                ), start))
+                continue
+            held = set()
+            for written, sentence in named:
+                try:
+                    held.add(self.coincidence(said, written, sentence, stating))
+                except Problem as problem:
+                    self.problems.append((problem, start))
+                    with contextlib.suppress(Problem):
+                        held.add(self.named_file(written))
+            unnamed = [source for source in stating if source not in held]
+            if unnamed:
+                self.problems.append((Problem(
+                    "figure-stated-by-source", unnamed[0],
+                    f"{said} is declared authored ({reason}) and {', '.join(unnamed)} "
+                    f"state{'s' if len(unnamed) == 1 else ''} it: anchor it to the source that states "
+                    "it, or, where what a source says is about another matter, name that sentence "
+                    "as a coincidence",
                 ), start))
 
-    def stating(self, parts: list[Figure]) -> str | None:
-        """The first source of the machine that states one of some figures."""
+    def stating(self, parts: list[Figure]) -> dict[str, set[tuple[str, str]]]:
+        """Each source of the machine that states one of some figures, with those it
+        states, the declared configuration first and the enumeration last."""
         stated = self.sources.stated()
-        rows: set = set()
-        if self.document != self.machine.enumeration and self.enumeration is not None:
-            rows = {found.key for found in figures(_live(self.enumeration))}
+        found: dict[str, set[tuple[str, str]]] = {}
         for part in parts:
-            source = stated.get(part.key) or (self.machine.enumeration if part.key in rows else None)
-            if source:
-                return source
-        return None
+            for source in stated.get(part.key, ()):
+                found.setdefault(source, set()).add(part.key)
+        reference = self.machine.reference
+        found = {source: found[source] for source in sorted(found, key=lambda path: (path != reference, path))}
+        if self.document != self.machine.enumeration and self.enumeration is not None:
+            rows = {row.key for row in figures(_live(self.enumeration))}
+            both = {part.key for part in parts} & rows
+            if both:
+                found[self.machine.enumeration] = both
+        return found
+
+    def named_file(self, written: str) -> str:
+        """The path of the file a coincidence names, relative to the machine's folder;
+        the enumeration is one for the other documents."""
+        path = posixpath.normpath(posixpath.join(self.machine.folder, written))
+        if path == self.machine.enumeration and self.document != path:
+            return path
+        return self.quoted_file(written)
+
+    def coincidence(self, said: str, written: str, sentence: str, stating: dict) -> str:
+        """The source a coincidence names, once its sentence is found to be there and
+        to hold what that source states of the figure."""
+        path = self.named_file(written)
+        if path != self.machine.enumeration:
+            text = self.sources.prose(path)
+        elif self.enumeration is not None:
+            text = _live(self.enumeration)
+        else:
+            raise Problem("source-missing", path, f"the enumeration {path} could not be rendered")
+        if path not in stating:
+            raise Problem(
+                "coincidence-file", path,
+                f"{said} names a coincidence in {path}, which is no source that states it",
+            )
+        bounded = _occurrences(_blocks(text), sentence)
+        if len(bounded) != 1 or not bounded[0]:
+            if not bounded:
+                why = "is absent from"
+            elif len(bounded) > 1:
+                why = f"occurs {len(bounded)} times, not once, in"
+            else:
+                why = "is only part of a sentence, bullet text or cell in"
+            raise Problem(
+                "coincidence-absent", path,
+                f'{said} names as a coincidence the sentence "{sentence}", which {why} {path}',
+            )
+        if not any(found.key in stating[path] for found in figures(sentence)):
+            raise Problem(
+                "coincidence-figure", path,
+                f'{said} names as a coincidence the sentence "{sentence}" of {path}, which does not '
+                "hold the figure",
+            )
+        return path
 
     def verify_figures(self) -> None:
         """No figure of class F stands in the document outside a marker. The
@@ -1871,7 +1970,9 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     for renderer in render_all(Sources(root, Machine(folder))):
         listed = [
             {"line": renderer.line(start), "figure": renderer.output[start:end],
-             "reason": locator.removeprefix("authored ")}
+             "reason": locator.removeprefix("authored "),
+             "coincidences": [{"file": file, "sentence": sentence}
+                              for file, sentence in renderer.coincidences[start]]}
             for start, end, _, locator in renderer.spans if locator.startswith("authored ")
         ] if renderer.output is not None else []
         report["documents"].append({"document": renderer.document, "authored": listed})
@@ -1885,7 +1986,10 @@ def authored_text(report: dict) -> str:
     lines = []
     for entry in report["documents"]:
         lines.append(f"{entry['document']}: {len(entry['authored'])} figure(s) declared authored")
-        lines += [f"    line {item['line']}: {item['figure']} ({item['reason']})" for item in entry["authored"]]
+        for item in entry["authored"]:
+            lines.append(f"    line {item['line']}: {item['figure']} ({item['reason']})")
+            lines += [f"        coincides with {named['file']}: \"{named['sentence']}\""
+                      for named in item["coincidences"]]
     if report["errors"]:
         lines.append(as_text("check", {**report, "documents": []}))
     return "\n".join(lines)
