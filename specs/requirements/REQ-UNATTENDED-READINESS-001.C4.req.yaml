@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  After a drink the machine keeps the side just used at full readiness for a declared time before it falls back to its idle hold, so a next drink made within that time needs no recovery. The time is a declared figure, initially 15 minutes, and can be changed without altering the machine's behaviour in any other respect.
+  After a drink the machine keeps the side just used at full readiness for a declared time before it falls back to its idle hold, so a next drink made within that time needs no recovery. The time is part of the operator's readiness settings that REQ-UNATTENDED-READINESS-001.C2 makes an operator setting, not a separate figure, and its default is 15 minutes.
 
   Holding readiness for this time is bounded and ends on its own, so it does not conflict with readiness that is not used ending without the operator acting (REQ-UNATTENDED-READINESS-001.C1).
 links:
