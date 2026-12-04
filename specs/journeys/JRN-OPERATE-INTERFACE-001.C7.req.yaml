@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C7
+type: criterion
+title: Switching the machine on ends with it ready or with the operator told it cannot be
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  An operator who switches the machine on is committing to a wait, and a machine that neither becomes ready nor says why it will not leaves them standing at it guessing.
+
+  The outcome of switching on is one of two things the operator can tell apart: the machine is ready, or it says in terms of coffee that it cannot be and what that means for what they can make.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

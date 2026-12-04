@@ -24,3 +24,5 @@ links:
     type: derives-from
   - target: JRN-DIAL-IN-RECIPE-001.C3
     type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from

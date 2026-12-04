@@ -32,3 +32,5 @@ links:
     type: derives-from
   - target: OBL-REALTIME-DISCIPLINE-001.C5
     type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from

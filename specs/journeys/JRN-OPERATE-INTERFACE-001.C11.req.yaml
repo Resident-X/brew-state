@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C11
+type: criterion
+title: A drink interrupted by power loss is not finished unasked and the operator is told it was interrupted
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Power can fail partway through a drink, and what was true of the cup, the group and the operator's position before the failure is not evidence about what is true after it.
+
+  When power returns the machine does not carry on delivering. The operator is told the drink was interrupted, so that they judge what is in the cup rather than assume it is what they ordered.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

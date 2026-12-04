@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C8
+type: criterion
+title: A machine held off from running tells the operator what that means for their coffee and what happens next
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  When the machine's own checks find it unsafe to run, it does not heat or pump. The operator needs to know what that costs them, which drinks are unavailable and which, if any, are not, rather than that a check failed.
+
+  The machine also says what happens next: it is waiting, it is retrying, or it needs the operator to act. An operator who cannot tell those apart either stands waiting for a machine that will not move or intervenes in one that was about to recover.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

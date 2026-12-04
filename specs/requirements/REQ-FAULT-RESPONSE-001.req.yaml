@@ -20,3 +20,13 @@ links:
     type: derives-from
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C6
     type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C8
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C9
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from
+  - target: PER-BUILDER-001.C6
+    type: derives-from
+  - target: PER-BUILDER-001.C7
+    type: derives-from

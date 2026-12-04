@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C9
+type: criterion
+title: After a fault the operator knows what to do to get service back and the machine does not return to service on its own
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  After a fault the operator is told what they must do to get service back, in terms they can act on without a model of the machine's internals.
+
+  The machine does not return to service on its own, however much the cause appears to have cleared. Service comes back because a person did something, which also means someone found out the fault happened.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

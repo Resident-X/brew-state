@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C12
+type: criterion
+title: How soon the next drink is possible after a restart reflects whether the machine was warm or cold
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A restart onto a machine that is still warm needs far less time before the next drink than a start from cold, and treating the two alike costs the operator either time or the quality of the drink.
+
+  The operator is told how soon the next drink is possible, and that figure reflects which kind of start it was.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: REQ-EXTENSIBILITY-001.C6
+type: criterion
+title: A sensing channel not yet enabled has no effect on the machine's behaviour
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  A channel that exists on the controller but has not been enabled has no sensor behind it, and the checks that guard every real channel would flag it as dead on the first drink.
+
+  Until the builder enables a channel, nothing in the machine reads it, estimates from it, faults on it or alters a drink because of it. Enabling it is what brings it under estimation and under plausibility and liveness checking.
+links:
+  - target: REQ-EXTENSIBILITY-001
+    type: criterion-of
