@@ -19,8 +19,13 @@ it on its own:
                                 number, hz (a period in milliseconds as a rate),
                                 line, name (the symbol, as cited) or, for an .ini
                                 file, section (the section's name). A definition
-                                that is commented out or under `#if 0` is absent;
-                                a definition continued over lines is read whole
+                                that is commented out, later `#undef`ined or under
+                                a false condition is absent; a condition is false
+                                only when it is a literal 0 (`0u` and `(0)`
+                                included) or an `&&` of terms one of which is, and
+                                any other condition that is no literal 0 or 1 is
+                                read as active, as is an `#undef` inside it; a
+                                definition continued over lines is read whole
     {{part|FIELD}}              the controller part record: part, lcsc or pins
                                 (how many port pins it lists)
     {{count|CHANNEL+CHANNEL}}   the leading figures of the Count cells of the
@@ -36,11 +41,15 @@ and pinned where the document's own arithmetic or argument uses it:
 
 A figure held in prose is anchored to the exact sentence it is taken from. The
 FIGURE is written as it stands, and the marker fails unless SENTENCE occurs
-exactly once where it is named, line wrapping aside and struck-through text not
-counting, as a whole sentence, bullet text or cell (or a run of them from a
-sentence's start to a sentence's end), and contains the figure, not as part of a
-longer or signed number. A count from zero to twenty is the same figure in
-digits and in words, in an anchor and in a pin:
+exactly once where it is named, line wrapping aside, struck-through text, HTML
+comments and fenced code not counting, as a whole sentence, bullet text or cell
+(or a run of them from a sentence's start to a sentence's end; the period of an
+abbreviation such as "approx." ends none), and contains the figure, not as part
+of a longer or signed number, a comma decimal or a fraction. A count from zero to
+twenty is the same figure in digits and in words, in an anchor and in a pin. A
+number word in an anchor holds a figure only as a count of its own: not joined to
+another number word, scaled (hundred, dozen, and a half), negated or made an
+ordinal, and "one" not after "no", "any", "every", "some" or "the":
 
     {{quote|machine|HEADING|FIGURE|SENTENCE}}          a section of the declared
                                                        configuration
@@ -60,14 +69,16 @@ What else a document cites resolves too:
                                 or the document's folder; SHOWN is TARGET or its
                                 trailing part; its content is not read
     {{external|NAME}}           a name that is not the repository's, such as a
-                                vendor's header or a web host; a repository path
-                                or a known declaration name or symbol is refused
+                                vendor's header or a web host; a repository path,
+                                written with ./ or .. or not, or a known
+                                declaration name or symbol is refused
 
 The enumeration is rendered first, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
 `.Cn` after one included, must resolve to a node file under specs/ whose status
-is active; an id with letters, hyphens or underscores joined to it is read as
-one longer id, and an id split over lines is refused. A section of the declared
+is active; an id with letters, digits, hyphens or underscores joined to it is read
+as one longer id (a type prefix ending a word of capitals is one only when what
+follows is numbered or names a node), and an id split over lines is refused. A section of the declared
 configuration cited as its file name followed by a section sign is written with
 the section marker.
 
@@ -81,7 +92,8 @@ each when it holds an underscore, a hyphen or a dot or has six characters or
 more (an .ini section name needs the punctuation or a colon). A backticked token
 shaped like a declaration name or a symbol that is not known is refused as
 unresolved. An unbackticked name that is not known cannot be told from prose
-and is not detected.
+and is not detected; nor, for the same reason, is an unbackticked symbol that a
+cited firmware file only includes from a header no template cites.
 
 Nothing is cached and no hash of an input is recorded: the check renders every
 document again and compares the bytes. The requirement engine is not called, so
@@ -118,10 +130,10 @@ MISSING_TOOL = "CANNOT RUN |"
 
 MARKER = re.compile(r"\{\{(.*?)\}\}(?!\})", re.DOTALL)
 #: Where a node id starts: its type's prefix and hyphen, then the id's body or the
-#: end of a line.
+#: end of a line; or the prefix at a line's end with the hyphen on the next.
 ID_START = re.compile(
-    r"(?<![A-Za-z0-9])(?:DEL|SOL|REQ|OBL|DEC|DEF|JRN|OUT|PER|MS|TSK|RM|EVD|EV)"
-    r"-(?=[A-Z0-9]|[ \t]*\r?\n)"
+    r"(?:DEL|SOL|REQ|OBL|DEC|DEF|JRN|OUT|PER|MS|TSK|RM|EVD|EV)"
+    r"(?:-(?=[A-Z0-9]|[ \t]*\r?\n)|(?=[ \t]*\r?\n[ \t>]*-[A-Z0-9]))"
 )
 #: What belongs to the token an id starts: anything joined to it, so that an
 #: extension of an id is looked up as the id it makes.
@@ -308,10 +320,16 @@ class Sources:
                     sections = re.findall(r"(?m)^\[(.+)\]\s*$", text)
                     found.update(name for name in sections if _distinct(name, "_-.:"))
                     continue
+                defined: set[str] = set()
                 for _, line, _ in _active_lines(text):
-                    match = re.match(r"\s*#\s*define\s+([A-Za-z_]\w*)", line)
-                    if match and (_distinct(match.group(1), "_") or len(match.group(1)) >= 6):
-                        found.add(match.group(1))
+                    match = re.match(r"\s*#\s*(define|undef)\s+([A-Za-z_]\w*)", line)
+                    if match is None:
+                        continue
+                    if match.group(1) == "undef":
+                        defined.discard(match.group(2))
+                    elif _distinct(match.group(2), "_") or len(match.group(2)) >= 6:
+                        defined.add(match.group(2))
+                found.update(defined)
             self._known = found
         return self._known
 
@@ -330,6 +348,17 @@ class Sources:
                 if len(fields) == 4 and fields[0] == "fw":
                     found.add(fields[1])
         return found
+
+    def reads_as_id(self, token: str) -> bool:
+        """Whether a token that starts inside a word of capitals is an id after all:
+        it is numbered, or a node has its name."""
+        if re.search(r"-\d{3}(?!\d)", token):
+            return True
+        try:
+            self.node_path(token.split(".")[0])
+        except Problem:
+            return False
+        return True
 
     def node_path(self, identifier: str) -> str:
         """Where the node of an id lives, found by its file name wherever it sits."""
@@ -409,7 +438,10 @@ class Sources:
                     found.append((match.group(1), number))
         else:
             definition = re.compile(rf"^\s*#\s*define\s+{re.escape(symbol)}(?:\s+(.*?))?\s*$")
+            undefinition = re.compile(rf"^\s*#\s*undef\s+{re.escape(symbol)}(?!\w)")
             for number, line, continued in _active_lines(text):
+                if undefinition.match(line):
+                    found.clear()
                 match = definition.match(line)
                 if match:
                     value = match.group(1) or ""
@@ -538,11 +570,34 @@ def _uncommented(line: str, inside: bool) -> tuple[str, bool]:
     return "".join(kept), inside
 
 
+def _truth(condition: str) -> bool | None:
+    """Whether a condition is known: a literal 0 or 1, or an `&&` with a literal 0
+    among its terms. Anything else is None, taken as possibly true."""
+    terms, depth, start = [], 0, 0
+    for match in re.finditer(r"[()]|&&|\|\|", condition):
+        token = match.group(0)
+        if token in "()":
+            depth += 1 if token == "(" else -1
+        elif depth == 0:
+            if token == "||":
+                return None
+            terms.append(condition[start:match.start()])
+            start = match.end()
+    terms.append(condition[start:])
+    literals = [re.fullmatch(r"[\s(]*([01])[uUlL]*[\s)]*", term) for term in terms]
+    if any(literal and literal.group(1) == "0" for literal in literals):
+        return False
+    if len(terms) == 1 and literals[0]:
+        return True
+    return None
+
+
 def _active_lines(text: str):
     """The logical lines of a C file that the preprocessor could compile, each with
     the number of the line it starts on and whether it was continued: comments
-    blanked, and what `#if 0`, or the other branch of `#if 1`, disables left out.
-    A condition that is neither is taken as possibly true."""
+    blanked, and what a condition known to be false, or the other branch of one
+    known to be true, disables left out. Any other condition is taken as possibly
+    true."""
     physical = [line.rstrip("\r") for line in text.split("\n")]
     inside = False
     #: One entry per open conditional: whether what holds it is active, whether a
@@ -565,8 +620,8 @@ def _active_lines(text: str):
             if active:
                 yield number, line, continued
             continue
-        word, condition = directive.group(1), directive.group(2).strip(" \t()")
-        known = {"0": False, "1": True}.get(condition) if word in ("if", "elif") else None
+        word = directive.group(1)
+        known = _truth(directive.group(2)) if word in ("if", "elif") else None
         if word in ("if", "ifdef", "ifndef"):
             stack.append([active, known is True, active and known is not False])
         elif stack and word == "endif":
@@ -623,26 +678,56 @@ def _same(written: str, value: str) -> bool:
         return False
 
 
+_ALTERNATIVES = "|".join(NUMBER_WORDS + "thirty forty fifty sixty seventy eighty ninety".split())
+_SCALES = r"(?:hundred|thousand|million|billion|dozen|score|half|halve|quarter)(?:th)?s?"
+_ORDINALS = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth"
+
+
+def _counts_alone(before: str, word: str, after: str) -> bool:
+    """Whether a number word between two stretches of text is a count of its own:
+    not part of a longer number, scaled, negated or made an ordinal, and not the
+    "one" of "no one" and its like."""
+    word = word.lower()
+    if re.match(
+        rf"(?:[\s\-]+(?:{_ALTERNATIVES}|{_SCALES})"
+        r"|[\s\-]+and[\s\-]+(?:a|one)[\s\-]+(?:half|quarter|third))(?![A-Za-z])",
+        after, re.IGNORECASE,
+    ):
+        return False
+    if word.endswith("ty") and re.match(rf"[\s\-]+(?:{_ORDINALS})(?![A-Za-z])", after, re.IGNORECASE):
+        return False
+    opening = (
+        rf"(?<![A-Za-z])(?:(?:{_ALTERNATIVES}|{_SCALES})[\s\-]+|{_SCALES}[\s\-]+and[\s\-]+"
+        r"|(?:minus|negative)[\s\-]+"
+    )
+    if word == "one":
+        opening += r"|(?:no|any|every|some|the)[\s\-]*"
+    return re.search(opening + r")$", before, re.IGNORECASE) is None
+
+
 def _stands(text: str, figure: str, ignore_case: bool = False, compounds: bool = True) -> bool:
     """Whether a figure stands in a text on its own: not part of a longer number,
-    its digit groups and its sign included, nor of a longer word."""
+    its digit groups, comma decimals, fractions and sign included, nor of a longer
+    word; a number word only as a count of its own."""
     for match in re.finditer(re.escape(figure), text, re.IGNORECASE if ignore_case else 0):
         before, after = text[:match.start()], text[match.end():]
         if figure[0].isdigit() and (
-            re.search(r"[A-Za-z\d.]$", before)
+            re.search(r"[A-Za-z\d.]$|\d[,/\u2044]$", before)
             or re.search(r"(?<!\w)[-\u2212]$", before)
             or (re.match(r"\d{3}(?!\d)", figure)
                 and re.search(r"(?<![\w.])\d{1,3}(?:[, \u00a0\u202f]\d{3})*[, \u00a0\u202f]$", before))
         ):
             continue
         if figure[-1].isdigit() and (
-            re.match(r"\.?\d", after)
+            re.match(r"[.,/\u2044]?\d|(?:st|nd|rd|th)(?![A-Za-z])", after)
             or (re.search(r"(?<![\d.])\d{1,3}$", figure) and re.match(r"[, \u00a0\u202f]\d{3}(?!\d)", after))
         ):
             continue
         if figure[0].isalpha() and re.search(r"[A-Za-z]$", before):
             continue
         if figure[-1].isalpha() and re.match(r"[A-Za-z]" if compounds else r"-?[A-Za-z]", after):
+            continue
+        if figure.lower() in NUMBER_WORDS and not _counts_alone(before, figure, after):
             continue
         return True
     return False
@@ -681,25 +766,44 @@ def _blocks(text: str) -> list[str]:
 #: Markup that may stand between a boundary and the words it opens or closes.
 OPENING = r"[*_`\"'(\[]*"
 CLOSING = r"[*_~`\"')\]]*"
+#: What ends in a period that ends no sentence.
+ABBREVIATION = r"(?<![A-Za-z])(?:approx|e\.g|i\.e|vs|cf|ca|fig|incl|resp|viz)"
+
+
+def _live(text: str) -> str:
+    """A piece of Markdown without what it no longer says or never said as prose:
+    fenced code, HTML comments and struck-through text, across paragraphs too."""
+    text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", "\n", text)
+    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", "", text)
+    return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", "", text)
+
+
+def _abbreviated(text: str) -> bool:
+    return re.search(rf"{ABBREVIATION}$", text, re.IGNORECASE) is not None
 
 
 def _occurrences(blocks: list[str], sentence: str) -> list[bool]:
-    """Each place a sentence stands outside struck-through text, and whether it is
-    bounded there: from the start of a sentence, bullet text or cell to the end
-    of one."""
+    """Each place a sentence stands, and whether it is bounded there: from the start
+    of a sentence, bullet text or cell to the end of one."""
     found = []
     for block in blocks:
-        struck = [match.span() for match in re.finditer(r"~~.*?~~", block)]
         start = block.find(sentence)
         while start >= 0:
-            end = start + len(sentence)
-            if not any(start < high and low < end for low, high in struck):
-                before, after = block[:start], block[end:]
-                opens = re.search(rf"(?:^|\|\s|[.!?]{CLOSING}\s+){OPENING}$", before)
-                closes = re.match(rf"{CLOSING}(?:$|\s*\||[.!?]{CLOSING}(?:\s|$))", after) or (
-                    re.search(rf"(?:[.!?]{CLOSING}|\|)$", sentence) and re.match(rf"{CLOSING}(?:\s|$)", after)
+            before, after = block[:start], block[start + len(sentence):]
+            opens = re.search(rf"(?:^|\|\s|(?P<stop>[.!?]){CLOSING}\s+){OPENING}$", before)
+            if opens and opens.group("stop") == "." and _abbreviated(before[:opens.start("stop")]):
+                opens = None
+            closes = re.match(rf"{CLOSING}(?:$|\s*\|)", after)
+            if not closes:
+                stop = re.match(rf"{CLOSING}(?P<stop>[.!?]){CLOSING}(?:\s|$)", after)
+                closes = stop and not (stop.group("stop") == "." and _abbreviated(sentence))
+            if not closes:
+                last = re.search(rf"(?:(?P<stop>[.!?]){CLOSING}|\|)$", sentence)
+                closes = (
+                    last and re.match(rf"{CLOSING}(?:\s|$)", after)
+                    and not (last.group("stop") == "." and _abbreviated(sentence[:last.start("stop")]))
                 )
-                found.append(bool(opens and closes))
+            found.append(bool(opens and closes))
             start = block.find(sentence, start + 1)
     return found
 
@@ -880,6 +984,7 @@ class Renderer:
             problem.written = figure
             raise
         sentence = " ".join(sentence.split())
+        text = _live(text)
         blocks = _blocks(text) if kind == "machine" else [" ".join(text.split())]
         bounded = _occurrences(blocks, sentence)
         if not bounded:
@@ -1017,8 +1122,12 @@ class Renderer:
 
     def marker_external(self, name: str):
         folder = posixpath.dirname(self.document)
-        if name.startswith(REPOSITORY_FOLDERS) or any(
-            os.path.exists(self.sources.full(candidate)) for candidate in (name, posixpath.join(folder, name))
+        plain = posixpath.normpath(name)
+        forms = [name, plain, re.sub(r"^(?:\.\./)+", "", plain)]
+        if re.search(r"(?:^|/)\.\.?(?:/|$)", name):
+            forms.append(posixpath.normpath(posixpath.join(folder, name)))
+        if any(form.startswith(REPOSITORY_FOLDERS) for form in forms) or any(
+            os.path.exists(self.sources.full(candidate)) for candidate in (plain, posixpath.join(folder, name))
         ):
             raise self.malformed(f"the external marker names a path of the repository, {name}: it takes the path marker")
         if name in self.sources.known():
@@ -1034,9 +1143,14 @@ class Renderer:
             if match.start() < taken:
                 continue
             start = match.start()
+            end = ID_BODY.match(self.output, match.end()).end()
+            if start and self.output[start - 1].isupper() and not self.sources.reads_as_id(
+                self.output[start:end]
+            ):
+                continue  # A word of capitals that happens to end in a type prefix.
             while start and (self.output[start - 1].isalnum() or self.output[start - 1] in "_-"):
                 start -= 1
-            taken = ID_BODY.match(self.output, match.end()).end()
+            taken = end
             found.append((start, taken, False))
         covered = [(start, end) for start, end, _ in found]
         for match in SHORT_ID.finditer(self.output):

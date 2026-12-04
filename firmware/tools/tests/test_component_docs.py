@@ -668,6 +668,9 @@ class ASourceMovingAwayFails(Project):
             f"/*\n{define}*/\n", f"/* was:\n{define}   gone */\n", f"// {define}", f"// was \\\n{define}",
             f"#if 0\n{define}#endif\n", f"#if 0 /* off */\n#ifdef X\n{define}#endif\n#endif\n",
             f"#if 1\n#else\n{define}#endif\n", f"#if 0\n#elif 0\n{define}#endif\n",
+            f"#if 0u\n{define}#endif\n", f"#if (0UL)\n{define}#endif\n", f"#if 0 && X\n{define}#endif\n",
+            f"#if defined(X) && (0)\n{define}#endif\n", f"#if 1u\n#else\n{define}#endif\n",
+            f"{define}#undef TST_STEP_MS\n", f"{define}#ifdef X\n  # undef TST_STEP_MS\n#endif\n",
         ):
             with self.subTest(disabled=disabled):
                 write(self.root, HEADER, "#pragma once\n" + disabled)
@@ -678,6 +681,9 @@ class ASourceMovingAwayFails(Project):
             f"#ifndef GUARD\n{define}#endif\n",
             f'const char *s = "/*";\n{define}',
             f"/* #if 0 */\n{define}",
+            f"#if 0 || X\n{define}#endif\n", f"#if (0 || X) && Y\n{define}#endif\n",
+            f"#if !(X && 0)\n{define}#endif\n", f"#undef TST_STEP_MS\n{define}",
+            f"{define}#if 0\n#undef TST_STEP_MS\n#endif\n", f"{define}#undef TST_STEP_MS_OLD\n",
             "#define TST_STEP_MS /* ms */ 20u // each\n",
         ):
             with self.subTest(active=active):
@@ -695,6 +701,86 @@ class ASourceMovingAwayFails(Project):
         self.replace(HEADER, "    20u", "    25u")
         self.assert_differs(SHEET, HEADER)
 
+    def anchored(self, original: str, figure: str, sentence: str) -> None:
+        write(self.root, REFERENCE, original + f"\n## Figures\n\n{sentence}\n")
+        write(self.root, template(SHEET), marker("quote", "machine", "Figures", figure, sentence) + "\n")
+
+    def test_a_number_word_holds_a_figure_only_as_a_count_of_its_own(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        for figure, sentence in (
+            ("2", "Twenty-two keys."), ("2", "Twenty two keys."), ("2", "Two hundred keys."),
+            ("2", "Two thousand keys."), ("2", "Two million keys."), ("2", "Two dozen keys."),
+            ("2", "Two and a half turns."), ("2", "Two-and-a-half turns."), ("2", "A hundred and two keys."),
+            ("20", "Twenty-one keys."), ("twenty", "Twenty one keys."), ("twenty", "Twenty-first key."),
+            ("5", "Twenty-five keys."), ("five", "Twenty-five keys."), ("5", "Minus five degrees."),
+            ("5", "Negative five degrees."), ("five", "Minus five degrees."), ("2", "A two-way valve."),
+            ("4", "The fourth key."), ("4", "The 4th key."), ("1", "Twenty one keys."),
+            ("1", "No one knows."), ("one", "No one knows."), ("1", "Any one of them."),
+            ("1", "Every one of them."), ("1", "Some one else."), ("1", "The one fitted."),
+        ):
+            with self.subTest(figure=figure, sentence=sentence):
+                self.anchored(original, figure, sentence)
+                self.assert_error("anchor-figure", REFERENCE, f'does not contain the figure "{figure}"')
+        for figure, sentence in (
+            ("1", "Count: one."), ("1", "One pump is fitted."), ("1", "No pump, 1 gauge."),
+            ("2", "Two microswitches, one on each knob."), ("5", "Ten switches, five signals."),
+            ("10", "Ten switches, five signals."), ("20", "Twenty keys."), ("two", "A two-channel converter."),
+            ("four", "A four-way connector."), ("two", "Leads are two-wire."), ("2", "2 (one per knob)"),
+            ("five", "Five and the rest."), ("2", "One of two pumps."),
+        ):
+            with self.subTest(held=figure, sentence=sentence):
+                self.anchored(original, figure, sentence)
+                self.assert_passes_once_regenerated()
+
+    def test_a_figure_is_not_found_inside_a_comma_decimal_or_a_fraction(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        for figure, sentence in (
+            ("5", "Rated 0,5 A."), ("0", "Rated 0,5 A."), ("3", "About 2/3 full."), ("2", "About 2/3 full."),
+            ("3", "About 2\u20443 full."),
+        ):
+            with self.subTest(figure=figure, sentence=sentence):
+                self.anchored(original, figure, sentence)
+                self.assert_error("anchor-figure", REFERENCE, f'does not contain the figure "{figure}"')
+        self.anchored(original, "5", "Pins 3, 5 and 7.")
+        self.assert_passes_once_regenerated()
+
+    def test_an_anchor_does_not_stand_in_what_is_struck_through_commented_out_or_fenced(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        write(self.root, template(SHEET), rated() + "\n")
+        before = "A first sentence. Element\nrated 470 W. A last one."
+        for text, kind in (
+            ("~~Old.\n\nElement rated 470 W.\n\nGone.~~", "anchor-absent"),
+            ("<!-- Element rated 470 W. -->", "anchor-absent"),
+            ("<!--\n\nElement rated 470 W.\n\n-->", "anchor-absent"),
+            ("```\nElement rated 470 W.\n```", "anchor-absent"),
+            ("~~~text\n\nElement rated 470 W.\n~~~", "anchor-absent"),
+            ("Rated approx. Element rated 470 W.", "anchor-unbounded"),
+            ("As in e.g. Element rated 470 W.", "anchor-unbounded"),
+        ):
+            with self.subTest(text=text):
+                write(self.root, REFERENCE, original.replace(before, text).replace("Still rated 470 W.", "Same."))
+                self.assert_error(kind, REFERENCE, '"Element rated 470 W."')
+        for text in (
+            "```\ncode\n```\nElement rated 470 W.", "<!-- note -->\n\nElement rated 470 W.",
+            "~~Old\n\ngone.~~\n\nElement rated 470 W.",
+        ):
+            with self.subTest(live=text):
+                write(self.root, REFERENCE, original.replace(before, text).replace("Still rated 470 W.", "Same."))
+                self.assert_passes_once_regenerated()
+        for sentence, text in (
+            ("Rated approx.", "Rated approx. 470 W."), ("470 W.", "Not approx. 470 W."),
+        ):
+            with self.subTest(sentence=sentence):
+                write(self.root, REFERENCE, original + f"\n## Figures\n\n{text}\n")
+                write(self.root, template(SHEET),
+                      marker("quote", "machine", "Figures", "470" if "470" in sentence else "approx", sentence) + "\n")
+                self.assert_error("anchor-unbounded", REFERENCE, "is only part of a sentence")
+        self.anchored(original, "470", "Rated approx. 470 W.")
+        self.assert_passes_once_regenerated()
+
     def test_an_id_hidden_by_what_is_joined_to_it_or_by_a_line_break_does_not_resolve(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         for wording, token, words in (
@@ -710,6 +796,10 @@ class ASourceMovingAwayFails(Project):
             ("DEC-\nTEST-777", "DEC-", "split across a line break"),
             ("DEC-TEST\n-777", "DEC-TEST", "split across a line break"),
             ("REQ-TEST-001.\nC9", "REQ-TEST-001", "split across a line break"),
+            ("DEC\n-TEST-001", "DEC", "split across a line break"),
+            ("xDEC-TEST-777", "xDEC-TEST-777", "does not resolve"),
+            ("7DEC-TEST-001", "7DEC-TEST-001", "does not resolve"),
+            ("XDEC-TEST-001", "XDEC-TEST-001", "does not resolve"),
         ):
             with self.subTest(wording=wording):
                 write(self.root, template(SPECIFICATION), f"# S\n\n{wording}\n")
@@ -741,7 +831,11 @@ class ASourceMovingAwayFails(Project):
 
     def test_the_external_marker_refuses_a_path_of_the_repository(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        for name in ("firmware/src/gone.c", "hardware/nowhere", "firmware/src/tst.c", "evidence.md"):
+        for name in (
+            "firmware/src/gone.c", "hardware/nowhere", "firmware/src/tst.c", "evidence.md",
+            "./firmware/src/gone.c", "../firmware/src/gone.c", "../../firmware/src/gone.c",
+            "x/../firmware/src/gone.c", "firmware/./src/gone.c", "./gone.c",
+        ):
             with self.subTest(name=name):
                 self.refused(marker("external", name), "source-malformed", f"a path of the repository, {name}")
 
