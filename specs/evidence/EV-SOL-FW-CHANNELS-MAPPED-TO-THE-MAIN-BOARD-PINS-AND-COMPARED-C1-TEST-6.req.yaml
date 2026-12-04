@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED-C1-TEST-6
+type: evidence
+title: test evidence for SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:55:49.444046Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_firmware_drive_records.py::test_a_seeded_swap_of_a_timer_channel_with_output_fails
+  artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
+attested_by: crun-9fbd840d8bb0f737
+links:
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C1
+    type: satisfies

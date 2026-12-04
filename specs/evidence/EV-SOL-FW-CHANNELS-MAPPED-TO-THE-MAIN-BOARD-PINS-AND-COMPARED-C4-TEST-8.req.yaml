@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED-C4-TEST-8
+type: evidence
+title: test evidence for SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:55:52.967623Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_sensor_assignment_checks.py::test_a_converter_channel_table_shorter_than_the_enumeration_fails_without_a_record_entry
+  artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
+attested_by: crun-9fbd840d8bb0f737
+links:
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4
+    type: satisfies
