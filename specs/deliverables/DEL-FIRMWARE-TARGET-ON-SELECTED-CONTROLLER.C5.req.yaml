@@ -7,7 +7,7 @@ measurement_type: binary
 verification: analysis
 closes_by: cascade
 text: |
-  The calibration step the firmware runs on the converter and the acquisition time it sets are shown suitable for the source impedance of each channel the controller reads directly, and the effective resolution each such channel then delivers is stated with its source and the conditions it holds under. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
+  The converter is calibrated before its first reading, and for each channel the controller reads directly the acquisition time the firmware sets leaves a settling error, at that channel's source impedance, below one step of the effective resolution that channel delivers. That effective resolution is stated with its source and the conditions it holds under. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
 links:
   - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: criterion-of

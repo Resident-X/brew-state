@@ -7,7 +7,7 @@ measurement_type: binary
 verification: analysis
 closes_by: cascade
 text: |
-  Each sensor's necessity verdict is computed at the effective resolution established for its channel by DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5, and for a sensor read by a dedicated converter at the resolution that converter states, and not at an ideal count. The record names every verdict that differs between the two readings, and its pinned inputs name the resolution used, so the record goes stale when that figure changes.
+  Each sensor's necessity verdict is computed at the noise-limited effective resolution established for its channel by DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5, for a sensor read by a dedicated converter at the noise-limited resolution its maker states, and for any other measurement path at that path's own stated resolution with its source, and not at an ideal count. The record names every verdict that differs between the effective and the ideal reading, and its pinned inputs name the resolution used, so the record goes stale when that figure changes.
 links:
   - target: DEL-SENSOR-NECESSITY-PROVEN
     type: criterion-of

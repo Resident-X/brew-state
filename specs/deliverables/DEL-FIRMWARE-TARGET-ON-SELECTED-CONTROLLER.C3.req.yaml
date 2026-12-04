@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |-
-  Each modelled peripheral reads and writes the selected part's registers and offsets. The emulation tier's checks on addressing and the closed-loop run are recorded again on that machine, on this task's own solutions, none of which describes the stand-in.
+  Each modelled peripheral reads and writes the selected part's registers and offsets. The emulation tier's checks on addressing and the closed-loop run are recorded again on that machine, none of that evidence having been recorded on the stand-in.
 links:
   - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: criterion-of
