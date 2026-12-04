@@ -1,12 +1,12 @@
 id: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1
 type: criterion
-title: One task-runner command regenerates all three documents from repository-held sources
+title: One task-runner command regenerates all four documents from repository-held sources
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  A single task-runner command regenerates the component specification, the controller I/O enumeration and the purchase list from the requirement graph, the committed parameter descriptions and the reference machine's declared configuration, each served figure drawn from a named source, deterministically and from files held in the repository alone. The authored wording the documents carry, including every pending mark, lives in committed source inputs the generator reads, and the regenerated documents are byte-identical to the committed ones at the point the generator lands, so no figure, selection, mark or wording changes. The controller I/O enumeration is regenerated as well as the two documents the parent names because the specification and the purchase list are derived from it. Out of scope: changing any figure, selection or wording the documents currently state, and selecting the controller.
+  A single task-runner command regenerates the component specification, the controller I/O enumeration, the purchase list and the control-board electrical requirements sheet from the requirement graph, the committed parameter descriptions and the reference machine's declared configuration, deterministically and from files held in the repository alone. Every figure a document states that one of those sources holds (a declared parameter value with its unit, a cited node's title and status, a declared device and its fitted status, a controller part figure, a row of the enumeration, a cited firmware line located by its named symbol) is substituted by the generator from that named source, and the authored wording, including every pending mark, lives in committed template files the generator reads. A cited path that is evidence only is checked to exist and its content is not read. The regenerated documents are byte-identical to the committed ones at the point the generator lands, so no figure, selection, mark or wording changes. The purchase list and the electrical requirements sheet are derived from the controller I/O enumeration, so the enumeration is regenerated too. Out of scope: changing any figure, selection or wording the documents currently state, regenerating the kept-history copies under the controller-design folder, and selecting the controller.
 links:
   - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
     type: criterion-of
