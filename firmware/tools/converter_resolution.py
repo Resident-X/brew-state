@@ -10,12 +10,14 @@ a record a builder reads, and a machine-readable file other tools pin.
 Which channels there are is read from the board's pin allocation record and the
 controller's converter-input map; component values from the parts table that
 writes the sheets, and tolerances and acquisition settings from the front-end
-constants module. The datasheet noise figures are the cited constants below.
+constants module. The datasheet noise figures, with the conditions the maker
+states for each, are the cited constants below. Every converter setting stated is
+derived from one operating point; one the part does not support is refused.
 
 Exit status: 0 when every channel passes (and, with --check, the committed files
 equal what the inputs regenerate); 1 when a channel fails, a finding is raised,
-the records disagree about the channels or the committed files differ; 2 when an
-input cannot be read.
+the records disagree about the channels, the operating point is refused or the
+committed files differ; 2 when an input cannot be read.
 
 Usage: converter_resolution.py [--root <repository>] [--check]
 """
@@ -63,19 +65,49 @@ DOCUMENT = (
 INPUT_MODE = "single-ended"
 #: The voltage the datasheet's noise figures are specified at, supply and reference alike.
 VREF = 3.3
-#: Rev Y: the converter's BOOST bit is clear up to this converter clock (Table 77).
-REVY_BOOST_0_MAX_HZ = 20e6
-REVY_MAX_HZ = 36e6
+#: The board's analogue supply and reference, nominal and highest (a 3.3 V linear regulator,
+#: the reference pin tied to its output).
+BOARD_SUPPLY_V = (3.3, 3.4)
+BOARD_PACKAGE = "LQFP100"
 
-#: Every signal-to-noise ratio the datasheet publishes for the 16-bit converter, all of
-#: them typical. `boost` is None where the table gives one figure with no choice of it.
+#: The fastest converter clock each BOOST setting covers, per silicon revision, as
+#: (clock, setting): Table 77 (rev Y, the BOOST bit) and Table 174 (rev V, BOOST[1:0]).
+BOOST_RANGES = {
+    "Y": ((20e6, 0), (36e6, 1)),
+    "V": ((6.25e6, "00"), (12.5e6, "01"), (25e6, "10"), (50e6, "11")),
+}
+#: The divisions the converter's clock prescaler offers (RM0433 Rev 8, ADC_CCR PRESC).
+PRESCALERS = (1, 2, 4, 6, 8, 10, 12, 16, 32, 64, 128, 256)
+#: How much each revision divides the clock again after the prescaler (RM0433 Rev 8, ADC clock scheme).
+FIXED_DIVIDER = {"Y": 1, "V": 2}
+#: The sampling times the converter offers, in converter clock cycles, each with its
+#: name in ST's STM32H7 HAL.
+SAMPLING_TIMES = {
+    1.5: "ADC_SAMPLETIME_1CYCLE_5", 2.5: "ADC_SAMPLETIME_2CYCLES_5", 8.5: "ADC_SAMPLETIME_8CYCLES_5",
+    16.5: "ADC_SAMPLETIME_16CYCLES_5", 32.5: "ADC_SAMPLETIME_32CYCLES_5", 64.5: "ADC_SAMPLETIME_64CYCLES_5",
+    387.5: "ADC_SAMPLETIME_387CYCLES_5", 810.5: "ADC_SAMPLETIME_810CYCLES_5",
+}
+
+
+def _figures(revision: str, table: str, notes: str, conditions: dict, rows) -> tuple[dict, ...]:
+    return tuple(
+        dict(revision=revision, table=table, notes=notes, bits=16, mode=mode, snr_db=snr_db,
+             conditions=dict(conditions, boost=boost))
+        for mode, boost, snr_db in rows
+    )
+
+
+#: Every signal-to-noise ratio the datasheet publishes for the converter, all of them
+#: typical, each with the conditions the maker states for it. `clock_hz` is the range
+#: the converter clock must lie in, `rate_sps` the sampling rate the figure is given at
+#: (absent where the table states none), `supply_v` the supply and reference.
 NOISE_FIGURES = (
-    dict(revision="Y", table="Table 78 (ADC accuracy, rev Y)", mode="single-ended", boost=1, snr_db=72.0),
-    dict(revision="Y", table="Table 78 (ADC accuracy, rev Y)", mode="single-ended", boost=0, snr_db=74.0),
-    dict(revision="Y", table="Table 78 (ADC accuracy, rev Y)", mode="differential", boost=1, snr_db=82.0),
-    dict(revision="Y", table="Table 78 (ADC accuracy, rev Y)", mode="differential", boost=0, snr_db=83.0),
-    dict(revision="V", table="Table 176 (ADC accuracy, rev V)", mode="single-ended", boost=None, snr_db=77.0),
-    dict(revision="V", table="Table 176 (ADC accuracy, rev V)", mode="differential", boost=None, snr_db=81.0),
+    _figures("Y", "Table 78 (ADC accuracy, rev Y)", "footnotes 1, 4 and 5",
+             dict(clock_hz=(0.0, 36e6), rate_sps=2e6, supply_v=VREF, io_booster="enabled", package="BGA"),
+             (("single-ended", 1, 72.0), ("single-ended", 0, 74.0), ("differential", 1, 82.0), ("differential", 0, 83.0)))
+    + _figures("V", "Table 176 (ADC accuracy, rev V)", "footnotes 1 and 3",
+               dict(clock_hz=(25e6, 25e6), supply_v=VREF, package="BGA"),
+               (("single-ended", "11", 77.0), ("differential", "11", 81.0)))
 )
 REVISIONS = ("Y", "V")
 
@@ -89,7 +121,8 @@ TABLE_175_MIN_S = 172e-9
 
 
 class Problem(Exception):
-    """The records disagree about the channels, so no figure can be stated for them."""
+    """The records disagree about the channels, or ask for an operating point the part does
+    not support, so no figure can be stated."""
 
 
 def load_module(root: str, relative: str, name: str):
@@ -176,25 +209,122 @@ def wired_channels(entries: list[dict], inputs: dict[str, list[str]], cells: lis
     return sorted(wired, key=lambda item: (item["pin"][1], int(item["pin"][2:])))
 
 
-def applicable_figures(fadc_max_hz: float, mode: str, figures=NOISE_FIGURES) -> tuple[list[dict], list[str]]:
-    """The published figures that apply under the settings, and the revisions none applies to."""
+def boost_settings(fadc_max_hz: float) -> dict:
+    """The BOOST setting each silicon revision needs at a converter clock of up to `fadc_max_hz`."""
+    chosen = {}
+    for revision in REVISIONS:
+        covering = [setting for limit, setting in BOOST_RANGES[revision] if fadc_max_hz <= limit]
+        if not covering:
+            raise Problem(
+                f"a converter clock of up to {fadc_max_hz / 1e6:g} MHz is above the "
+                f"{BOOST_RANGES[revision][-1][0] / 1e6:g} MHz silicon revision {revision} supports"
+            )
+        chosen[revision] = covering[0]
+    return chosen
+
+
+def operating_point(source_hz: float, fadc_hz: float, fadc_max_hz: float, ts_cycles: float) -> dict:
+    """Every converter setting that follows from the source clock, the converter clock and the
+    sampling time, or a refusal when the part or the clock tree cannot provide them."""
+    if not 0 < fadc_hz <= fadc_max_hz:
+        raise Problem(f"the nominal converter clock {fadc_hz / 1e6:g} MHz is not above zero and at most "
+                      f"its stated maximum {fadc_max_hz / 1e6:g} MHz")
+    boost = boost_settings(fadc_max_hz)
+    prescaler = {}
+    for revision in REVISIONS:
+        division = source_hz / (fadc_hz * FIXED_DIVIDER[revision])
+        whole = round(division)
+        if whole not in PRESCALERS or not math.isclose(division, whole, rel_tol=1e-9):
+            raise Problem(f"a converter clock of {fadc_hz / 1e6:g} MHz cannot be divided from a "
+                          f"{source_hz / 1e6:g} MHz source on silicon revision {revision}: it needs a "
+                          f"prescaler of {division:g}, which the part does not offer")
+        prescaler[revision] = whole
+    if ts_cycles not in SAMPLING_TIMES:
+        raise Problem(f"{ts_cycles:g} cycles is not a sampling time the part offers "
+                      f"({', '.join(f'{value:g}' for value in SAMPLING_TIMES)})")
+    window = ts_cycles / fadc_max_hz
+    if window < TABLE_175_MIN_S:
+        raise Problem(f"a sampling window of {window * 1e9:.0f} ns is shorter than the {TABLE_175_MIN_S * 1e9:g} ns "
+                      "the maker gives for the sampling capacitor itself to settle")
+    return dict(
+        source_hz=source_hz, fadc_hz=fadc_hz, fadc_max_hz=fadc_max_hz, ts_cycles=ts_cycles,
+        acquisition_time_min_s=window, boost=boost,
+        boost_limit_hz={revision: next(limit for limit, setting in BOOST_RANGES[revision] if setting == boost[revision])
+                        for revision in REVISIONS},
+        prescaler=prescaler, sampling_time_name=SAMPLING_TIMES[ts_cycles],
+        sampling_time_is_longest=ts_cycles == max(SAMPLING_TIMES),
+    )
+
+
+def applicable_figures(boost: dict, mode: str, bits: int, figures=NOISE_FIGURES) -> tuple[list[dict], list[str]]:
+    """The published figures that apply, and the revisions that publish none.
+
+    A figure applies to a revision when the maker gives it for that revision at the
+    resolution and input mode. Where a revision publishes one for the configured BOOST
+    setting, that one is taken; otherwise those it does publish are, and their unmet
+    conditions are limits.
+    """
     chosen, missing = [], []
     for revision in REVISIONS:
-        found = []
-        for figure in figures:
-            if figure["revision"] != revision or figure["mode"] != mode:
-                continue
-            if revision == "Y":
-                if fadc_max_hz > REVY_MAX_HZ:
-                    continue
-                if figure["boost"] != (0 if fadc_max_hz <= REVY_BOOST_0_MAX_HZ else 1):
-                    continue
-            found.append(figure)
-        if found:
-            chosen.extend(found)
-        else:
+        published = [f for f in figures if (f["revision"], f["mode"], f["bits"]) == (revision, mode, bits)]
+        if not published:
             missing.append(revision)
+            continue
+        chosen.extend([f for f in published if f["conditions"]["boost"] == boost[revision]] or published)
     return chosen, missing
+
+
+def megahertz(low: float, high: float) -> str:
+    return f"{high / 1e6:g} MHz" if low in (0.0, high) else f"{low / 1e6:g} to {high / 1e6:g} MHz"
+
+
+def rate(samples_per_second: float) -> str:
+    for scale, unit in ((1e6, "MSPS"), (1e3, "kSPS")):
+        if samples_per_second >= scale:
+            return f"{samples_per_second / scale:.3g} {unit}"
+    return f"{samples_per_second:.3g} SPS"
+
+
+def stated_conditions(figure: dict) -> str:
+    """The conditions the maker states for a figure, in words."""
+    c = figure["conditions"]
+    low, high = c["clock_hz"]
+    words = [f"converter clock {'at most ' if low == 0 else ''}{megahertz(low, high)}", f"BOOST {c['boost']}"]
+    if "rate_sps" in c:
+        words.append(f"sampling rate {rate(c['rate_sps'])}")
+    words.append(f"VDDA = VREF+ = {c['supply_v']:g} V")
+    if "io_booster" in c:
+        words.append(f"I/O analog switch booster {c['io_booster']}")
+    words.append(f"{c['package']} package")
+    return "; ".join(words)
+
+
+def unmet_conditions(figure: dict, chosen: dict) -> list[str]:
+    """Each condition the maker states for a figure that the board or the settings do not meet."""
+    c = figure["conditions"]
+    unmet = []
+    low, high = c["clock_hz"]
+    nominal, fastest = chosen["converter_clock_nominal_hz"], chosen["converter_clock_max_hz"]
+    if not (low <= nominal and fastest <= high):
+        unmet.append(f"converter clock (here {nominal / 1e6:g} MHz nominal, at most {fastest / 1e6:g} MHz)")
+    boost = chosen["boost_rev_" + figure["revision"].lower()]
+    if c["boost"] != boost:
+        unmet.append(f"BOOST setting (here {boost})")
+    highest_rate = 1 / (chosen["conversion_cycles"] / fastest)
+    if "rate_sps" in c and not math.isclose(highest_rate, c["rate_sps"], rel_tol=0.01):
+        unmet.append(f"sampling rate (here at most {rate(highest_rate)} on one converter)")
+    if any(volts != c["supply_v"] for volts in BOARD_SUPPLY_V):
+        unmet.append(f"supply and reference (here {BOARD_SUPPLY_V[0]:g} V nominal, up to {BOARD_SUPPLY_V[1]:g} V)")
+    if "io_booster" in c and chosen["io_analog_switch_booster"] != c["io_booster"]:
+        unmet.append(f"I/O analog switch booster (here {chosen['io_analog_switch_booster']})")
+    if not BOARD_PACKAGE.startswith(c["package"]):
+        unmet.append(f"package (here {BOARD_PACKAGE})")
+    return unmet
+
+
+def condition_status(figure: dict, chosen: dict) -> str:
+    unmet = unmet_conditions(figure, chosen)
+    return f"used outside stated condition: {', '.join(unmet)} (limit)" if unmet else "within stated condition"
 
 
 def resolution(figures: list[dict], vref: float = VREF) -> dict:
@@ -276,14 +406,15 @@ def largest_cadc(passes, low: float, high: float = 1e-9) -> float:
 def analyse(wired: list[dict], constants, figures=NOISE_FIGURES, mode: str = INPUT_MODE) -> tuple[list[dict], list[str], dict | None]:
     """Each channel's figures and verdict, the findings raised, and the stated resolution."""
     k = constants
-    chosen, missing = applicable_figures(k.FADC_MAX, mode, figures)
+    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)
+    applying, missing = applicable_figures(point["boost"], mode, k.NBITS, figures)
     findings = [
-        f"No published noise figure applies to silicon revision {revision} with a {mode} input and a converter "
-        f"clock of up to {k.FADC_MAX / 1e6:g} MHz; no figure is assumed, so no channel has a resolution."
+        f"No published noise figure applies to silicon revision {revision} at {k.NBITS}-bit resolution with a "
+        f"{mode} input; no figure is assumed, so no channel has a resolution."
         for revision in missing
     ]
-    stated = None if missing else resolution(chosen)
-    window = k.TS_CYC / k.FADC_MAX
+    stated = None if missing else resolution(applying)
+    window = point["acquisition_time_min_s"]
     channels = []
     for item in wired:
         cell = item["cell"]
@@ -313,24 +444,35 @@ def analyse(wired: list[dict], constants, figures=NOISE_FIGURES, mode: str = INP
 
 
 def settings(constants) -> dict:
-    """The acquisition settings every verdict depends on."""
+    """The acquisition settings every verdict depends on: the only place the record and the
+    machine-readable file take a setting from."""
     k = constants
+    point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)
+    cycles = point["ts_cycles"] + 0.5 + k.NBITS / 2
     return dict(
         input_mode=INPUT_MODE,
         resolution_bits_configured=k.NBITS,
         oversampling="none",
         averaging="none",
-        converter_clock_nominal_hz=k.FADC,
-        converter_clock_max_hz=k.FADC_MAX,
-        sampling_time_cycles=k.TS_CYC,
-        acquisition_time_min_s=k.TS_CYC / k.FADC_MAX,
-        conversion_time_nominal_s=(k.TS_CYC + 0.5 + k.NBITS / 2) / k.FADC,
+        converter_clock_source_hz=point["source_hz"],
+        converter_clock_nominal_hz=point["fadc_hz"],
+        converter_clock_max_hz=point["fadc_max_hz"],
+        prescaler_rev_y=point["prescaler"]["Y"],
+        prescaler_rev_v=point["prescaler"]["V"],
+        sampling_time_cycles=point["ts_cycles"],
+        sampling_time_hal_name=point["sampling_time_name"],
+        sampling_time_is_longest=point["sampling_time_is_longest"],
+        acquisition_time_min_s=point["acquisition_time_min_s"],
+        conversion_cycles=cycles,
+        conversion_time_nominal_s=cycles / point["fadc_hz"],
         repeat_interval_min_s=k.REPEAT_MIN_S,
         conversion_ordering="none required: any channel, internal channels included, may precede",
         discarded_conversion="none",
         wait_before_sampling="none",
-        boost_rev_y=0,
-        boost_rev_v="00",
+        boost_rev_y=point["boost"]["Y"],
+        boost_rev_v=point["boost"]["V"],
+        boost_limit_rev_y_hz=point["boost_limit_hz"]["Y"],
+        boost_limit_rev_v_hz=point["boost_limit_hz"]["V"],
         io_analog_switch_booster="enabled",
         voltage_reference_buffer="off (high impedance); the reference pin is driven by the analogue supply",
         internal_calibration="run before first use",
@@ -422,47 +564,66 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("")
     say("| Setting | Value |")
     say("|---|---|")
-    say(f"| Input mode and resolution | {chosen['input_mode']}, {k.NBITS} bit |")
-    say("| Oversampling and averaging | none |")
-    say(f"| Converter (analogue) clock | {k.FADC / 1e6:g} MHz nominal, never above {k.FADC_MAX / 1e6:g} MHz |")
-    say(f"| Sampling time | {k.TS_CYC} converter clock cycles, the longest the part offers (Tables 77 and 174) |")
-    say(f"| Acquisition time (sampling window) | at least {window * 1e6:.2f} us: {k.TS_CYC} cycles at the fastest clock, "
-        f"{k.FADC_MAX / 1e6:g} MHz |")
-    say(f"| Conversion time | tS + 0.5 + {k.NBITS}/2 cycles = {conversion * 1e6:.1f} us at {k.FADC / 1e6:g} MHz; "
+    clock, fastest = chosen["converter_clock_nominal_hz"] / 1e6, chosen["converter_clock_max_hz"] / 1e6
+    cycles = f"{chosen['sampling_time_cycles']:g}"
+    offered = ("the longest the part offers" if chosen["sampling_time_is_longest"]
+               else f"one of the times the part offers, the longest being {max(SAMPLING_TIMES):g}")
+    say(f"| Input mode and resolution | {chosen['input_mode']}, {chosen['resolution_bits_configured']} bit |")
+    say(f"| Oversampling and averaging | {chosen['oversampling']}, {chosen['averaging']} |")
+    say(f"| Converter (analogue) clock | {clock:g} MHz nominal, never above {fastest:g} MHz |")
+    say(f"| Sampling time | {cycles} converter clock cycles, {offered} (Tables 77 and 174) |")
+    say(f"| Acquisition time (sampling window) | at least {window * 1e6:.2f} us: {cycles} cycles at the fastest clock, "
+        f"{fastest:g} MHz |")
+    say(f"| Conversion time | tS + 0.5 + {chosen['resolution_bits_configured']}/2 cycles = {conversion * 1e6:.1f} us at {clock:g} MHz; "
         f"{len(channels)} channels in turn take {len(channels) * conversion * 1e3:.2f} ms on one converter |")
-    say(f"| Shortest repeat interval of one pin | {k.REPEAT_MIN_S * 1e3:g} ms between the starts of two samples of the "
-        f"same pin, by any converter. Once per {k.STEP_S * 1e3:g} ms control step leaves {k.STEP_S / k.REPEAT_MIN_S:g} times that |")
+    say(f"| Shortest repeat interval of one pin | {chosen['repeat_interval_min_s'] * 1e3:g} ms between the starts of two samples of the "
+        "same pin, by any converter. The verdicts require this; the record makes no claim that any firmware keeps it |")
     say(f"| Conversion ordering | {chosen['conversion_ordering']} |")
-    say("| Discarded conversion, wait before sampling | none, none |")
-    say("| BOOST | rev Y: BOOST bit 0 (clock at most 20 MHz); rev V: BOOST = 00 (clock at most 6.25 MHz) |")
-    say("| I/O analog switch voltage booster | enabled (BOOSTEN, a condition of Table 78, footnote 4) |")
+    say(f"| Discarded conversion, wait before sampling | {chosen['discarded_conversion']}, {chosen['wait_before_sampling']} |")
+    say(f"| BOOST | rev Y: BOOST bit {chosen['boost_rev_y']} (clock at most {chosen['boost_limit_rev_y_hz'] / 1e6:g} MHz); "
+        f"rev V: BOOST = {chosen['boost_rev_v']} (clock at most {chosen['boost_limit_rev_v_hz'] / 1e6:g} MHz) |")
+    say(f"| I/O analog switch voltage booster | {chosen['io_analog_switch_booster']} (BOOSTEN, a condition of Table 78, footnote 4) |")
     say(f"| Voltage reference buffer | {chosen['voltage_reference_buffer']} |")
-    say("| Converter calibration | the part's internal calibration run before first use (Table 78 footnote 2, Table 176 footnote 2) |")
+    say(f"| Converter calibration | the part's internal calibration {chosen['internal_calibration']} (Table 78 footnote 2, Table 176 footnote 2) |")
     say("")
-    say("The clock is reached from the board's 8 MHz crystal as the asynchronous converter clock (per_ck sourced from "
-        "the external oscillator) with a prescaler of 8 on silicon revision Y and of 4 on revision V, which halves "
-        "the clock once more by itself (ST's STM32H7 HAL, `ADC_ConfigureBoostMode`). The sampling time is "
-        "`ADC_SAMPLETIME_810CYCLES_5` there.")
+    say(f"The clock is reached from the board's {chosen['converter_clock_source_hz'] / 1e6:g} MHz crystal as the asynchronous "
+        f"converter clock (per_ck sourced from the external oscillator) with a prescaler of {chosen['prescaler_rev_y']} on "
+        f"silicon revision Y and of {chosen['prescaler_rev_v']} on revision V, which divides the clock by {FIXED_DIVIDER['V']} "
+        "once more by itself (ST's STM32H7 HAL, `ADC_ConfigureBoostMode`). The sampling time is "
+        f"`{chosen['sampling_time_hal_name']}` there.")
     say("")
     say("## Noise-limited effective resolution")
     say("")
     say("The datasheet publishes the converter's noise as a signal-to-noise ratio (SNR). Every published figure "
         "is **typical only**; the maker guarantees no minimum.")
     say("")
-    say("| Silicon revision | Table | Input mode | BOOST | SNR (dB, typ) | Applies under these settings |")
-    say("|---|---|---|---|---|---|")
-    applying, _ = applicable_figures(k.FADC_MAX, INPUT_MODE)
+    say("A published figure applies to a silicon revision when the maker gives it for that revision at the "
+        "configured resolution and input mode; where a revision publishes one for the configured BOOST setting, "
+        "that one is used. Each condition the maker states for a used figure that this board or these settings do "
+        "not meet is named beside it, and is a limit of the result.")
+    say("")
+    say("| Silicon revision | Table | Bits | Input mode | SNR (dB, typ) | Conditions the maker states | This board and these settings |")
+    say("|---|---|---|---|---|---|---|")
+    applying, _ = applicable_figures({revision: chosen["boost_rev_" + revision.lower()] for revision in REVISIONS},
+                                     chosen["input_mode"], chosen["resolution_bits_configured"])
     for figure in NOISE_FIGURES:
-        say(f"| {figure['revision']} | {figure['table']} | {figure['mode']} | "
-            f"{'not split' if figure['boost'] is None else figure['boost']} | {figure['snr_db']:g} | "
-            f"{'yes' if figure in applying else 'no: ' + ('other input mode' if figure['mode'] != INPUT_MODE else 'other BOOST setting')} |")
+        if figure in applying:
+            status = condition_status(figure, chosen)
+        elif figure["bits"] != chosen["resolution_bits_configured"]:
+            status = "not used: other resolution"
+        elif figure["mode"] != chosen["input_mode"]:
+            status = "not used: other input mode"
+        else:
+            status = "not used: the revision's figure for the configured BOOST setting is used"
+        say(f"| {figure['revision']} | {figure['table']}, {figure['notes']} | {figure['bits']} | {figure['mode']} | "
+            f"{figure['snr_db']:g} | {stated_conditions(figure)} | {status} |")
     say("")
     if stated is None:
         say("No resolution is stated: see Findings.")
     else:
         figure = stated["figure"]
         ratio = 10 ** (figure["snr_db"] / 20)
-        say(f"The board may carry either revision, so the **coarser** applying figure is stated: {figure['snr_db']:g} dB "
+        say(f"The board may carry either revision, so the **coarser** applying figure is stated, with the limits named beside it above: {figure['snr_db']:g} dB "
             f"({figure['table']}), at VREF+ = {VREF} V. Noise alone, with no oversampling or averaging:")
         say("")
         say(f"- full-scale sine, RMS = VREF+ / (2 x sqrt 2) = {VREF} / 2.82843 = {VREF / (2 * math.sqrt(2)):.5f} V")
@@ -470,24 +631,21 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
             f"{VREF / (2 * math.sqrt(2)):.5f} / {ratio:.1f} = {uv(stated['noise_v_rms'])} uV")
         say(f"- **one step = the RMS noise = {uv(stated['step_v'])} uV**")
         say(f"- **effective resolution = log2({VREF} V / {uv(stated['step_v'])} uV) = {stated['bits']:.2f} bits** "
-            f"(the ideal {k.NBITS}-bit count is {uv(VREF / 2 ** k.NBITS)} uV)")
+            f"(the ideal {chosen['resolution_bits_configured']}-bit count is {uv(VREF / 2 ** chosen['resolution_bits_configured'])} uV)")
         say("")
         say("It is the same for every channel. It is fixed by the datasheet and the settings above, and does not depend "
             "on the settling error.")
     say("")
-    say("### Conditions the figure holds under, and how they match")
+    say("### What else bears on the figures")
     say("")
-    say("| Condition | The datasheet's | This board and these settings |")
+    say("| Matter | The datasheet's | This board and these settings |")
     say("|---|---|---|")
-    say("| Supply and reference | VDDA = VREF+ = 3.3 V (Table 78 footnote 5; Table 176 footnote 3) | VDDA from a 3.3 V "
-        "linear regulator (3.4 V at most), VREF+ tied to it through a 0 ohm link. Matches at nominal; **limit**: no figure for other voltages |")
-    say("| Reference buffer | external reference voltage; the table names no use of the internal buffer | buffer off |")
-    say(f"| Converter clock | rev Y: at most 36 MHz (Table 78 footnote 4), SNR measured at 2 MSPS; rev V: 25 MHz, BOOST 11 "
-        f"(Table 176 footnote 3) | at most {k.FADC_MAX / 1e6:g} MHz. Within rev Y's range; **limit**: neither table gives a figure at this clock and rate, "
-        "and rev V's is outside its stated condition; the coarser rev Y figure is stated for both |")
-    say("| Input mode | single-ended and differential published apart | single-ended |")
+    say(f"| Supply and reference | stated with each figure above | VDDA from a {BOARD_SUPPLY_V[0]:g} V linear regulator "
+        f"({BOARD_SUPPLY_V[1]:g} V at most), VREF+ tied to it through a 0 ohm link |")
+    say(f"| Reference buffer | external reference voltage; the tables name no use of the internal buffer | {chosen['voltage_reference_buffer']} |")
+    say(f"| Input mode | single-ended and differential published apart | {chosen['input_mode']} |")
     say("| Package | figures characterised on BGA packages; \"the values for LQFP packages might differ\" (Table 78 footnote 1, "
-        "Table 176 footnote 1) | LQFP100. **Limit**: no LQFP figure is published |")
+        f"Table 176 footnote 1) | {BOARD_PACKAGE}. **Limit**: no LQFP figure is published |")
     say("| Silicon revision | Table 78 is revision Y, Table 176 revision V | not fixed by the order; both read, coarser stated |")
     say("| Statistic | typical | **limit**: no maximum noise is published |")
     say("| Input level of the SNR | not stated | taken as a full-scale sine. **Limit**: a smaller test signal would mean less noise than stated |")
@@ -542,7 +700,7 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         "the capacitance in the range where it is largest: either end of the range, or where (x + h)^2 = t x, with "
         "x = R_f (C + CADC) and h = R_h x the header allowance.")
     say(f"- **(b) Left from earlier samples of the same pin:** each earlier sample shared at most one kick, at least "
-        f"T = {k.REPEAT_MIN_S * 1e3:g} ms apart, so their sum is at most kick(C_min) x q / (1 - q) with q = exp(-T / tau(C_max)), "
+        f"T = {chosen['repeat_interval_min_s'] * 1e3:g} ms apart, so their sum is at most kick(C_min) x q / (1 - q) with q = exp(-T / tau(C_max)), "
         "which takes the largest kick with the slowest decay. It holds for any history of other channels in between.")
     say("")
     say("The sampling capacitor itself reaches the voltage of the filter capacitor through the converter's input "

@@ -19,6 +19,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
@@ -38,8 +39,8 @@ def read(relative: str, root: str = REPOSITORY) -> str:
 def constants(**changes) -> types.SimpleNamespace:
     """Synthetic front-end constants, round numbers chosen so the arithmetic can be followed."""
     values = dict(
-        CADC=4e-12, NBITS=16, VDDA_MAX=3.6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
-        REPEAT_MIN_S=5e-3, STEP_S=10e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0,
+        CADC=4e-12, NBITS=16, VDDA_MAX=3.6, SOURCE_HZ=8e6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
+        REPEAT_MIN_S=5e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0,
     )
     values.update(changes)
     return types.SimpleNamespace(**values)
@@ -173,28 +174,79 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
         for clock, boost, snr in ((1e6, 0, 74.0), (20e6, 0, 74.0), (21e6, 1, 72.0)):
             with self.subTest(clock=clock):
-                chosen, missing = tool.applicable_figures(clock, "single-ended")
+                chosen, missing = tool.applicable_figures(tool.boost_settings(clock), "single-ended", 16)
                 self.assertEqual([], missing)
-                self.assertEqual([(boost, snr)], [(f["boost"], f["snr_db"]) for f in chosen if f["revision"] == "Y"])
+                self.assertEqual([(boost, snr)], [(f["conditions"]["boost"], f["snr_db"]) for f in chosen if f["revision"] == "Y"])
                 self.assertEqual([77.0], [f["snr_db"] for f in chosen if f["revision"] == "V"])
                 self.assertEqual({"single-ended"}, {f["mode"] for f in chosen})
 
-    def test_a_revision_with_no_applying_figure_raises_a_finding_and_assumes_none(self):
+    def test_a_revision_with_no_figure_at_the_resolution_and_input_mode_raises_a_finding_and_assumes_none(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
-        self.assertEqual(["Y"], tool.applicable_figures(40e6, "single-ended")[1])
+        self.assertEqual(([], ["Y", "V"]), tool.applicable_figures(tool.boost_settings(1e6), "single-ended", 14))
         only_v = tuple(f for f in tool.NOISE_FIGURES if f["revision"] == "V")
-        channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A")), constants(), figures=only_v)
-        self.assertIsNone(stated)
-        self.assertEqual(1, len(findings))
-        self.assertIn("No published noise figure applies to silicon revision Y", findings[0])
-        self.assertEqual("fail", channels[0]["verdict"])
-        self.assertIsNone(channels[0]["margin_v"])
-        machine = tool.data(REPOSITORY, channels, findings, stated, constants())
-        self.assertIsNone(machine["channels"]["PA1"]["step_v"])
-        self.assertIsNone(machine["channels"]["PA1"]["effective_resolution_bits"])
-        text = tool.record(REPOSITORY, channels, findings, stated, constants())
-        self.assertIn("No resolution is stated", text)
-        self.assertNotIn("one step = the RMS noise", text)
+        for changes, figures, revisions in ((dict(), only_v, ["Y"]), (dict(NBITS=14), tool.NOISE_FIGURES, ["Y", "V"])):
+            with self.subTest(changes=changes):
+                k = constants(**changes)
+                channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A")), k, figures=figures)
+                self.assertIsNone(stated)
+                self.assertEqual(len(revisions), len(findings))
+                for revision, finding in zip(revisions, findings):
+                    self.assertIn(f"No published noise figure applies to silicon revision {revision} at {k.NBITS}-bit", finding)
+                self.assertEqual("fail", channels[0]["verdict"])
+                self.assertIsNone(channels[0]["margin_v"])
+                machine = tool.data(REPOSITORY, channels, findings, stated, k)
+                self.assertIsNone(machine["channels"]["PA1"]["step_v"])
+                self.assertIsNone(machine["channels"]["PA1"]["effective_resolution_bits"])
+                text = tool.record(REPOSITORY, channels, findings, stated, k)
+                self.assertIn("No resolution is stated", text)
+                self.assertNotIn("one step = the RMS noise", text)
+
+    def test_each_condition_the_maker_states_and_the_settings_miss_is_named_for_either_revision(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        chosen = tool.settings(constants())
+        rate = 1e6 / 819.0
+        for revision, boost in (("Y", 0), ("V", "00")):
+            met = dict(clock_hz=(0.0, 36e6), boost=boost, rate_sps=rate, supply_v=3.3, io_booster="enabled", package="BGA")
+            misses = (
+                (dict(), None),
+                (dict(clock_hz=(25e6, 25e6)), "converter clock (here 1 MHz nominal, at most 1 MHz)"),
+                (dict(boost="11"), f"BOOST setting (here {boost})"),
+                (dict(rate_sps=2e6), "sampling rate (here at most 1.22 kSPS on one converter)"),
+                (dict(supply_v=2.5), "supply and reference (here 3.3 V nominal, up to 3.3 V)"),
+                (dict(io_booster="disabled"), "I/O analog switch booster (here enabled)"),
+                (dict(package="TFBGA"), "package (here BGA176)"),
+            )
+            for change, difference in misses:
+                with self.subTest(revision=revision, change=change), \
+                        mock.patch.object(tool, "BOARD_SUPPLY_V", (3.3, 3.3)), mock.patch.object(tool, "BOARD_PACKAGE", "BGA176"):
+                    status = tool.condition_status(dict(revision=revision, conditions=dict(met, **change)), chosen)
+                    expected = ("within stated condition" if difference is None
+                                else f"used outside stated condition: {difference} (limit)")
+                    self.assertEqual(expected, status)
+
+    def test_the_committed_record_describes_no_used_figure_as_holding_where_a_stated_condition_is_missed(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        text = read(tool.RECORD)
+        table = text[text.index("| Silicon revision | Table | Bits"):].split("\n\n")[0]
+        rows = [[c.strip() for c in line.strip("|").split("|")] for line in table.splitlines()[2:]]
+        self.assertEqual(len(tool.NOISE_FIGURES), len(rows))
+        used = {row[0]: row for row in rows if not row[6].startswith("not used: ")}
+        self.assertEqual({"Y", "V"}, set(used))
+        self.assertEqual(("74", "77"), (used["Y"][4], used["V"][4]))
+        for revision, differences in (
+            ("Y", ("sampling rate", "supply and reference", "package (here LQFP100)")),
+            ("V", ("converter clock (here 1 MHz nominal, at most 1.01 MHz)", "BOOST setting (here 00)",
+                   "supply and reference", "package (here LQFP100)")),
+        ):
+            status = used[revision][6]
+            self.assertTrue(status.startswith("used outside stated condition: "), status)
+            self.assertTrue(status.endswith("(limit)"), status)
+            for difference in differences:
+                with self.subTest(revision=revision, difference=difference):
+                    self.assertIn(difference, status)
+        self.assertNotIn("converter clock", used["Y"][6])
+        self.assertNotIn("BOOST setting", used["Y"][6])
+        self.assertIn("converter clock 25 MHz; BOOST 11; VDDA = VREF+ = 3.3 V", used["V"][5])
 
     def test_the_step_does_not_move_with_the_settling_error(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
@@ -211,7 +263,7 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
                 self.assertAlmostEqual(math.log2(3.3 / step), channel["effective_resolution_bits"], places=3)
         text = read(tool.RECORD)
         for words in (
-            "DS12110 Rev 11", "Table 78", "Table 176", "VDDA = VREF+ = 3.3 V", "Reference buffer", "Converter clock",
+            "DS12110 Rev 11", "Table 78", "Table 176", "VDDA = VREF+ = 3.3 V", "Reference buffer", "converter clock at most 36 MHz",
             "single-ended", "LQFP100", "revision Y", "revision V", "**typical only**", "no oversampling or averaging",
             "**limit**: no maximum noise is published", "**coarser** applying figure",
         ):
@@ -365,6 +417,102 @@ class TheRecordStatesTheSettings(unittest.TestCase):
         self.assertGreater(tool.analyse(wired, faster)[0][0]["settling"]["window_error_v"], at_nominal)
 
 
+class TheSettingsFollowFromOneOperatingPoint(unittest.TestCase):
+    def test_each_revisions_boost_setting_turns_at_the_makers_clock_limits(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        for clock, rev_y, rev_v in (
+            (6.25e6, 0, "00"), (6.26e6, 0, "01"), (12.5e6, 0, "01"), (12.6e6, 0, "10"), (20e6, 0, "10"),
+            (20.1e6, 1, "10"), (25e6, 1, "10"), (25.1e6, 1, "11"), (36e6, 1, "11"),
+        ):
+            with self.subTest(clock=clock):
+                self.assertEqual({"Y": rev_y, "V": rev_v}, tool.boost_settings(clock))
+        with self.assertRaisesRegex(tool.Problem, "above the 36 MHz silicon revision Y supports"):
+            tool.boost_settings(36.1e6)
+
+    def test_an_operating_point_the_part_or_the_clock_tree_cannot_provide_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        for arguments, words in (
+            ((8e6, 25e6, 25.25e6, 810.5), "25 MHz cannot be divided from a 8 MHz source on silicon revision Y"),
+            ((8e6, 8e6, 8e6, 810.5), "on silicon revision V: it needs a prescaler of 0.5"),
+            ((14e6, 1e6, 1e6, 810.5), "needs a prescaler of 14"),
+            ((8e6, 1e6, 1.01e6, 100.5), "100.5 cycles is not a sampling time the part offers"),
+            ((8e6, 1e6, 0.99e6, 810.5), "at most its stated maximum"),
+            ((50e6, 25e6, 25e6, 1.5), "shorter than the 172 ns"),
+        ):
+            with self.subTest(arguments=arguments):
+                with self.assertRaisesRegex(tool.Problem, re.escape(words)):
+                    tool.operating_point(*arguments)
+
+    def test_the_command_refuses_a_25_mhz_clock_from_the_boards_crystal_and_writes_nothing(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "FADC = 1.0e6", "FADC = 25e6")
+        copy.edit(tool.CONSTANTS, "FADC_MAX = 1.01e6", "FADC_MAX = 25.25e6")
+        before = read(tool.RECORD, copy.root), read(tool.DATA, copy.root)
+        for arguments in ((), ("--check",)):
+            result = copy.run(*arguments)
+            self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+            self.assertIn("cannot be divided from a 8 MHz source", result.stdout)
+        self.assertEqual(before, (read(tool.RECORD, copy.root), read(tool.DATA, copy.root)))
+
+    def test_the_record_and_the_machine_readable_file_follow_a_different_operating_point(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        k = constants(SOURCE_HZ=50e6, FADC=25e6, FADC_MAX=25e6, TS_CYC=64.5)
+        channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A")), k)
+        self.assertEqual(72.0, stated["figure"]["snr_db"])
+        machine = tool.data(REPOSITORY, channels, findings, stated, k)["settings"]
+        self.assertEqual((1, "10", 2, 1, "ADC_SAMPLETIME_64CYCLES_5", False),
+                         tuple(machine[name] for name in (
+                             "boost_rev_y", "boost_rev_v", "prescaler_rev_y", "prescaler_rev_v",
+                             "sampling_time_hal_name", "sampling_time_is_longest")))
+        text = tool.record(REPOSITORY, channels, findings, stated, k)
+        for words in (
+            "rev Y: BOOST bit 1 (clock at most 36 MHz); rev V: BOOST = 10 (clock at most 25 MHz)",
+            "board's 50 MHz crystal", "prescaler of 2 on silicon revision Y and of 1 on revision V",
+            "64.5 converter clock cycles, one of the times the part offers, the longest being 810.5",
+            "`ADC_SAMPLETIME_64CYCLES_5`", "BOOST setting (here 10)",
+        ):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+        for words in ("the longest the part offers", "810CYCLES", "at most 20 MHz", "at most 6.25 MHz"):
+            with self.subTest(absent=words):
+                self.assertNotIn(words, text)
+
+
+class TheControlStepIsTheFirmwaresOwn(unittest.TestCase):
+    HEADER = "firmware/src/control/control.h"
+
+    @staticmethod
+    def problem(header: str, step_s: float, repeat_s: float) -> str | None:
+        declared = re.findall(r"(?m)^#define\s+CONTROL_STEP_INTERVAL_MS\s+([0-9]+)u?\b", header)
+        if len(declared) != 1:
+            return "the header does not declare the control step once"
+        if not math.isclose(int(declared[0]) / 1e3, step_s):
+            return "the front-end analysis uses another control step"
+        if step_s < repeat_s:
+            return "the control step is shorter than the repeat interval the verdicts require"
+        return None
+
+    def test_the_front_end_analysis_uses_the_declared_control_step_and_it_is_no_shorter_than_the_repeat_interval(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
+        k = tool.load_module(REPOSITORY, tool.CONSTANTS, "converter_constants_under_test")
+        self.assertIsNone(self.problem(read(self.HEADER), k.STEP_S, k.REPEAT_MIN_S))
+
+    def test_a_changed_or_too_short_control_step_is_noticed(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
+        header = "#define CONTROL_STEP_INTERVAL_MS 10u\n"
+        self.assertIsNone(self.problem(header, 10e-3, 5e-3))
+        self.assertIn("another control step", self.problem(header.replace("10u", "2u"), 10e-3, 5e-3))
+        self.assertIn("shorter than the repeat interval", self.problem(header.replace("10u", "2u"), 2e-3, 5e-3))
+        self.assertIn("does not declare", self.problem("", 10e-3, 5e-3))
+
+    def test_the_record_claims_nothing_about_the_firmwares_cadence(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        text = read(tool.RECORD)
+        self.assertNotIn("control step", text)
+        self.assertIn("the record makes no claim that any firmware keeps it", text)
+
+
 class TheRecordIsGeneratedAndPinned(unittest.TestCase):
     def test_the_committed_files_are_what_their_inputs_regenerate(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
@@ -480,6 +628,9 @@ class EveryChannelPassesOrIsRaised(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("finding: Channel brew_an (PA6, net BREW_AN) fails", result.stdout)
         self.assertEqual("fail", json.loads(read(tool.DATA, copy.root))["channels"]["PA6"]["verdict"])
+        text = read(tool.RECORD, copy.root)
+        self.assertIn("ADC_SAMPLETIME_64CYCLES_5", text)
+        self.assertNotIn("the longest the part offers", text)
         checked = copy.run("--check")
         self.assertEqual(1, checked.returncode, "a record that matches its inputs but holds a failure still fails")
         self.assertNotIn("stale:", checked.stdout)

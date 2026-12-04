@@ -15,8 +15,8 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 | Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
 | Front-end component values | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
-| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `3de7c4800d7334b032e0d4d1f292f1d1160be45970d9a692755eaa9b01527517` |
-| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `958b4b53e3fbc5ab01fff22241203687be75003aa62e0d31dce070f4fb588211` |
+| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `d2ca55f957c8f0d0c6f602e04203e7efc4272a831cb2bfdc74620443927b9174` |
+| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `d8c1bd953cee4f0d2ccb85f33b31c0ef3f4c9c31f0612a862c5c1ca1a05f9800` |
 
 Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature.
 
@@ -25,12 +25,12 @@ Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32
 | Setting | Value |
 |---|---|
 | Input mode and resolution | single-ended, 16 bit |
-| Oversampling and averaging | none |
+| Oversampling and averaging | none, none |
 | Converter (analogue) clock | 1 MHz nominal, never above 1.01 MHz |
 | Sampling time | 810.5 converter clock cycles, the longest the part offers (Tables 77 and 174) |
 | Acquisition time (sampling window) | at least 802.48 us: 810.5 cycles at the fastest clock, 1.01 MHz |
 | Conversion time | tS + 0.5 + 16/2 cycles = 819.0 us at 1 MHz; 8 channels in turn take 6.55 ms on one converter |
-| Shortest repeat interval of one pin | 5 ms between the starts of two samples of the same pin, by any converter. Once per 10 ms control step leaves 2 times that |
+| Shortest repeat interval of one pin | 5 ms between the starts of two samples of the same pin, by any converter. The verdicts require this; the record makes no claim that any firmware keeps it |
 | Conversion ordering | none required: any channel, internal channels included, may precede |
 | Discarded conversion, wait before sampling | none, none |
 | BOOST | rev Y: BOOST bit 0 (clock at most 20 MHz); rev V: BOOST = 00 (clock at most 6.25 MHz) |
@@ -38,22 +38,24 @@ Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32
 | Voltage reference buffer | off (high impedance); the reference pin is driven by the analogue supply |
 | Converter calibration | the part's internal calibration run before first use (Table 78 footnote 2, Table 176 footnote 2) |
 
-The clock is reached from the board's 8 MHz crystal as the asynchronous converter clock (per_ck sourced from the external oscillator) with a prescaler of 8 on silicon revision Y and of 4 on revision V, which halves the clock once more by itself (ST's STM32H7 HAL, `ADC_ConfigureBoostMode`). The sampling time is `ADC_SAMPLETIME_810CYCLES_5` there.
+The clock is reached from the board's 8 MHz crystal as the asynchronous converter clock (per_ck sourced from the external oscillator) with a prescaler of 8 on silicon revision Y and of 4 on revision V, which divides the clock by 2 once more by itself (ST's STM32H7 HAL, `ADC_ConfigureBoostMode`). The sampling time is `ADC_SAMPLETIME_810CYCLES_5` there.
 
 ## Noise-limited effective resolution
 
 The datasheet publishes the converter's noise as a signal-to-noise ratio (SNR). Every published figure is **typical only**; the maker guarantees no minimum.
 
-| Silicon revision | Table | Input mode | BOOST | SNR (dB, typ) | Applies under these settings |
-|---|---|---|---|---|---|
-| Y | Table 78 (ADC accuracy, rev Y) | single-ended | 1 | 72 | no: other BOOST setting |
-| Y | Table 78 (ADC accuracy, rev Y) | single-ended | 0 | 74 | yes |
-| Y | Table 78 (ADC accuracy, rev Y) | differential | 1 | 82 | no: other input mode |
-| Y | Table 78 (ADC accuracy, rev Y) | differential | 0 | 83 | no: other input mode |
-| V | Table 176 (ADC accuracy, rev V) | single-ended | not split | 77 | yes |
-| V | Table 176 (ADC accuracy, rev V) | differential | not split | 81 | no: other input mode |
+A published figure applies to a silicon revision when the maker gives it for that revision at the configured resolution and input mode; where a revision publishes one for the configured BOOST setting, that one is used. Each condition the maker states for a used figure that this board or these settings do not meet is named beside it, and is a limit of the result.
 
-The board may carry either revision, so the **coarser** applying figure is stated: 74 dB (Table 78 (ADC accuracy, rev Y)), at VREF+ = 3.3 V. Noise alone, with no oversampling or averaging:
+| Silicon revision | Table | Bits | Input mode | SNR (dB, typ) | Conditions the maker states | This board and these settings |
+|---|---|---|---|---|---|---|
+| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | single-ended | 72 | converter clock at most 36 MHz; BOOST 1; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: the revision's figure for the configured BOOST setting is used |
+| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | single-ended | 74 | converter clock at most 36 MHz; BOOST 0; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | used outside stated condition: sampling rate (here at most 1.23 kSPS on one converter), supply and reference (here 3.3 V nominal, up to 3.4 V), package (here LQFP100) (limit) |
+| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | differential | 82 | converter clock at most 36 MHz; BOOST 1; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: other input mode |
+| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | differential | 83 | converter clock at most 36 MHz; BOOST 0; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: other input mode |
+| V | Table 176 (ADC accuracy, rev V), footnotes 1 and 3 | 16 | single-ended | 77 | converter clock 25 MHz; BOOST 11; VDDA = VREF+ = 3.3 V; BGA package | used outside stated condition: converter clock (here 1 MHz nominal, at most 1.01 MHz), BOOST setting (here 00), supply and reference (here 3.3 V nominal, up to 3.4 V), package (here LQFP100) (limit) |
+| V | Table 176 (ADC accuracy, rev V), footnotes 1 and 3 | 16 | differential | 81 | converter clock 25 MHz; BOOST 11; VDDA = VREF+ = 3.3 V; BGA package | not used: other input mode |
+
+The board may carry either revision, so the **coarser** applying figure is stated, with the limits named beside it above: 74 dB (Table 78 (ADC accuracy, rev Y)), at VREF+ = 3.3 V. Noise alone, with no oversampling or averaging:
 
 - full-scale sine, RMS = VREF+ / (2 x sqrt 2) = 3.3 / 2.82843 = 1.16673 V
 - RMS noise = 1.16673 V / 10^(74/20) = 1.16673 / 5011.9 = 232.8 uV
@@ -62,13 +64,12 @@ The board may carry either revision, so the **coarser** applying figure is state
 
 It is the same for every channel. It is fixed by the datasheet and the settings above, and does not depend on the settling error.
 
-### Conditions the figure holds under, and how they match
+### What else bears on the figures
 
-| Condition | The datasheet's | This board and these settings |
+| Matter | The datasheet's | This board and these settings |
 |---|---|---|
-| Supply and reference | VDDA = VREF+ = 3.3 V (Table 78 footnote 5; Table 176 footnote 3) | VDDA from a 3.3 V linear regulator (3.4 V at most), VREF+ tied to it through a 0 ohm link. Matches at nominal; **limit**: no figure for other voltages |
-| Reference buffer | external reference voltage; the table names no use of the internal buffer | buffer off |
-| Converter clock | rev Y: at most 36 MHz (Table 78 footnote 4), SNR measured at 2 MSPS; rev V: 25 MHz, BOOST 11 (Table 176 footnote 3) | at most 1.01 MHz. Within rev Y's range; **limit**: neither table gives a figure at this clock and rate, and rev V's is outside its stated condition; the coarser rev Y figure is stated for both |
+| Supply and reference | stated with each figure above | VDDA from a 3.3 V linear regulator (3.4 V at most), VREF+ tied to it through a 0 ohm link |
+| Reference buffer | external reference voltage; the tables name no use of the internal buffer | off (high impedance); the reference pin is driven by the analogue supply |
 | Input mode | single-ended and differential published apart | single-ended |
 | Package | figures characterised on BGA packages; "the values for LQFP packages might differ" (Table 78 footnote 1, Table 176 footnote 1) | LQFP100. **Limit**: no LQFP figure is published |
 | Silicon revision | Table 78 is revision Y, Table 176 revision V | not fixed by the order; both read, coarser stated |

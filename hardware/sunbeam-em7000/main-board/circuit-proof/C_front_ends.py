@@ -43,11 +43,11 @@ print("== common inputs")
 print("  converter settings and the sampling-window verdicts: docs/sunbeam-em7000/converter-resolution-and-settling.md")
 print("  tCONV = (%.1f + 0.5 + %d/2) / %.0f MHz = %.2f us" % (TS_CYC, NBITS, FADC / 1e6, TCONV * 1e6))
 TACQ = STEP_S - TCONV
-print("  signal settling interval between conversions = 10 ms - tCONV = %.4f ms" % (TACQ * 1e3))
+print("  signal settling interval between conversions = %g ms - tCONV = %.4f ms" % (STEP_S * 1e3, TACQ * 1e3))
 TAU_MAX = TACQ / LN_LSB
 TAU_MAX_HALF = TACQ / LN_HALF
 print("  tau allowed = interval / ln(2^16) = %.4f ms ; with the half-LSB reading ln(2^17) = %.4f ms" % (TAU_MAX * 1e3, TAU_MAX_HALF * 1e3))
-print("  highest frequency of interest = Nyquist of the 10 ms update = %.0f Hz" % F_NYQ)
+print("  highest frequency of interest = Nyquist of the %g ms update = %.0f Hz" % (STEP_S * 1e3, F_NYQ))
 print("  resistor extremes over 25..70 degC: x%.4f .. x%.4f ; capacitor extremes x%.4f .. x%.4f" % (R_LO, R_HI, C_LO, C_HI))
 
 # ================================================================= RCFL-1 rows

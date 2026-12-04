@@ -7,7 +7,6 @@ nothing.  Every constant states the document it is read from.
 
 # ---------------------------------------------------------------- converter
 # DS12110 Rev 11 (STMicroelectronics, January 2026), https://www.st.com/resource/en/datasheet/stm32h743vi.pdf
-# (read 2026-10-29 from the copy of ST's PDF under the scratchpad, which the st.com site refuses to a script).
 CADC = 4e-12            # Table 77 (rev Y) and Table 174 (rev V): internal sample and hold capacitor, "Typ" 4 pF; no min or max printed
 NBITS = 16              # Table 77: 16-bit resolution
 VDDA_MAX = 3.6          # Table 14 / Table 77: VDDA analogue supply 1.62 to 3.6 V
@@ -15,13 +14,15 @@ RAIN_REVY = 50e3        # Table 77 (rev Y): external input impedance max 50 kOhm
 RAIN_REVV = 170.0       # Table 174 (rev V): external input impedance max, 16-bit, TJ = 125 degC
 # The acquisition settings, chosen for the front ends below; their verdicts are in
 # docs/sunbeam-em7000/converter-resolution-and-settling.md
-TS_CYC = 810.5          # Table 77 / Table 174: the longest sampling time, ADC clock cycles
+SOURCE_HZ = 8e6         # the board's high-speed crystal (sheet 31-controller, Y401), which clocks the converter
+TS_CYC = 810.5          # Table 77 / Table 174: sampling time, ADC clock cycles
 FADC = 1.0e6            # converter (analogue) clock, nominal
 FADC_MAX = 1.01e6       # the fastest the converter clock may run: nominal plus 1 % for its source
 REPEAT_MIN_S = 5e-3     # the shortest interval at which one pin may be sampled again
 
-# Record: controller-io.md, sensing channels, "Update rate" column: every control step, x1 of the 10 ms
-# (100 Hz) step-interval-ms (firmware/params/cadence.declaration)
+# The control step, for the signal-settling interval between conversions in C_front_ends.py.  Declared as
+# CONTROL_STEP_INTERVAL_MS in firmware/src/control/control.h; a host test holds this copy to that figure and
+# to being no shorter than REPEAT_MIN_S.  controller-io.md, sensing channels, "Update rate": every control step.
 STEP_S = 10e-3
 
 # ---------------------------------------------------------------- tolerances
