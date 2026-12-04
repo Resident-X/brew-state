@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C19
+type: criterion
+title: The connected interface reaches the simulated machine through the same protocol it uses on the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  A delivery in the simulated machine starts only on a press of the simulated panel.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

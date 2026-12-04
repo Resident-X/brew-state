@@ -1,0 +1,77 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+type: deliverable
+category: task
+title: The controller speaks one protocol on the display link and the cabled link, starts a delivery only on a panel press, and holds stored profiles and presets verified intact
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The protocol thread. The controller reaches every consumer through one defined protocol, over the display port or the cabled link, and has no network stack. The protocol specification is owned here: it enumerates the controller's requests and the state it publishes, marks each quantity as measured or estimated, and is the same on both links. Any connected interface can prepare and arm a delivery or routine without starting it; a delivery or bench routine starts only on a press of the machine's own panel key; and a delivery can be stopped from the panel and from any connected interface. No interface accepts a command to deliver, an added interface inherits that rule rather than deciding it again, and a consumer that stops responding does not affect delivery. The bench interface commands actuators directly within bounds the machine enforces independently, streams telemetry timed by the machine, ends a routine and returns to rest when the bench stops responding, and stays available in normal operation.
+
+  The controller holds at least two stored profiles and the presets as complete recipes, so a preset works with nothing else connected, and the panel alone chooses which stored profile the preset keys run (DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER). Stored data is verified intact before it is acted on, data that fails is treated as absent, a failing supply budget resolves to the most restrictive supported value, and a failure is reported rather than silently repaired. The simulated panel gives every control the machine's own panel gives, and the simulated machine is reached by the connected interface through the same surface as the real one.
+
+  The display-unit task and the cabled laptop host the machine service on the other side of this protocol and depend on this increment for its specification. Criteria another node already targets (REQ-MACHINE-INTERFACE-001.C8, REQ-RECIPE-CUSTODY-001.C8, .C11 and .C12, and REQ-NO-REMOTE-ACTUATION-001.C1 and .C4) are exercised here and not targeted again.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C8
+    type: derives-from
+  - target: REQ-MACHINE-INTERFACE-001.C1
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C2
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C3
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C4
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C5
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C7
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C9
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C10
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C17
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C18
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C19
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C20
+    type: targets
+  - target: REQ-NO-REMOTE-ACTUATION-001.C2
+    type: targets
+  - target: REQ-NO-REMOTE-ACTUATION-001.C3
+    type: targets
+  - target: REQ-BENCH-INTERFACE-001.C1
+    type: targets
+  - target: REQ-BENCH-INTERFACE-001.C2
+    type: targets
+  - target: REQ-BENCH-INTERFACE-001.C3
+    type: targets
+  - target: REQ-BENCH-INTERFACE-001.C4
+    type: targets
+  - target: REQ-BENCH-INTERFACE-001.C5
+    type: targets
+  - target: REQ-STORED-DATA-INTEGRITY-001.C1
+    type: targets
+  - target: REQ-STORED-DATA-INTEGRITY-001.C2
+    type: targets
+  - target: REQ-STORED-DATA-INTEGRITY-001.C3
+    type: targets
+  - target: REQ-STORED-DATA-INTEGRITY-001.C4
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C3
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C4
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C5
+    type: targets
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: depends-on
+  - target: DEC-NETWORK-SURFACE-IS-A-SEPARATE-DISPLAY-UNIT
+    type: justified-by
+  - target: DEC-NO-REMOTE-ACTUATION
+    type: justified-by
+  - target: DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER
+    type: justified-by

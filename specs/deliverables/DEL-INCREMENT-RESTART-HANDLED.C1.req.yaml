@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-RESTART-HANDLED.C1
+type: criterion
+title: An interrupted delivery is recorded as interrupted rather than as completed or absent
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The record survives the restart.
+links:
+  - target: DEL-INCREMENT-RESTART-HANDLED
+    type: criterion-of

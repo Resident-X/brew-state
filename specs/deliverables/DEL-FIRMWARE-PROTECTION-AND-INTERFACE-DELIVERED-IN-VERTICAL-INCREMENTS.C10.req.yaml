@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C10
+type: criterion
+title: The three-dimensional twin shows the simulated and the real machine side by side from the published state
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The model, the boards as designed and the live view are demonstrated when each contributing task criterion closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+    type: criterion-of

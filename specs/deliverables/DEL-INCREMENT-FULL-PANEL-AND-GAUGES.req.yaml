@@ -1,0 +1,41 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+type: deliverable
+category: task
+title: The simulated panel shows side-owned gauges that borrow without ambiguity, a heat-up indication that never lies, stay-hot readiness, and held-off messages in drink terms
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The panel thread. Each gauge reports the state of the side of the machine it belongs to for the activity in progress, serves one side at a time while both sides are active, and has an unambiguous meaning at every moment. A heat-up indication reaches its ready position only when that side is ready, does not move backward during warm-up and is not presented as a measured value. An indication whose state cannot be established shows nothing. After a drink the side just used stays at full readiness for the declared time before falling back to its idle hold. A machine held off from running says what it leaves available in terms of the drinks the operator can still make, and whether it is waiting, retrying or needs the operator.
+
+  The mapping of keys, indicators and gauges is the initial one and changes by amendment of the decision that records it (DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING), and the keys and announcements are reproduced as the wiring record defines them (DEC-OPERATOR-INTERFACE-REPRODUCED). The emulation gains the gauge driver and the buzzer from the boards' records.
+
+  REQ-UNATTENDED-READINESS-001.C1 to C3 have no delivery owner in the graph and are left for a decision on where they belong; this increment owns only C4, the stay-hot time, which it completes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C7
+    type: derives-from
+  - target: REQ-MACHINE-INTERFACE-001.C6
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C11
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C12
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C13
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C14
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C15
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C16
+    type: targets
+  - target: REQ-UNATTENDED-READINESS-001.C4
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C7
+    type: targets
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: depends-on
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-OPERATOR-INTERFACE-REPRODUCED
+    type: justified-by

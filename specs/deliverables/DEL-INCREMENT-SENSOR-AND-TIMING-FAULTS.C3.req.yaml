@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C3
+type: criterion
+title: A stuck sensor and an unresponsive load are reported as indistinguishable when they are
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The report does not guess.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of

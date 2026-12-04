@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C2
+type: criterion
+title: A detected actuation fault removes power from the affected load and anything depending on it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The safe state is reached in the simulated machine.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

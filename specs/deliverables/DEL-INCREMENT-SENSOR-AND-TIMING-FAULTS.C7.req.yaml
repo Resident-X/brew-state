@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C7
+type: criterion
+title: State shared between concurrent activities is never observed part-updated
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The check runs under the host tier's analysis.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of

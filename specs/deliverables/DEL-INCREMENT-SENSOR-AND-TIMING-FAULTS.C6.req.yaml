@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C6
+type: criterion
+title: Persistent overrun of the control period is treated as a fault rather than absorbed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  A single overrun is not.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of

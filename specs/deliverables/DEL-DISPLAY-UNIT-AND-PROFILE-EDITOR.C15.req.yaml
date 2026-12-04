@@ -1,0 +1,13 @@
+id: DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR.C15
+type: criterion
+title: A home-automation system can observe the machine and bring it to readiness through the machine service
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  It shows the machine state and history and can ask the machine to get ready, and is offered no request that causes a delivery.
+links:
+  - target: DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C3
+type: criterion
+title: Each failure the checks exist to catch is shown caught before first energisation
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The evidence is a run of the whole set.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

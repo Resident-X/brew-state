@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C4
+type: criterion
+title: Brew and steam share the supply within its budget in the simulated machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Allocation, the budget window and the reported shortfall are exercised when each contributing task criterion closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+    type: criterion-of

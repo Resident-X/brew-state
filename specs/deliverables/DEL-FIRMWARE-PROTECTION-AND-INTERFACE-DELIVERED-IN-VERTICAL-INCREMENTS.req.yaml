@@ -1,0 +1,48 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+type: deliverable
+category: epic
+title: The firmware's protection and the machine interface are delivered in vertical increments, each verified end to end in the simulated machine before energisation
+status: active
+level: epic
+version: 1
+text: |
+  The firmware's protective behaviour and the controller's side of the machine interface are delivered as a chain of thin end-to-end increments. Each increment is a thread through the plant model, the emulated peripherals, the real firmware image, the simulated machine and an observable result, and extends the models only as far as its own thread needs. The simulated machine is the emulated controller running the real firmware image against the plant model in real time, with a simulated panel and a way to inject each failure the machine's checks exist to catch.
+
+  A requirement criterion is not closed in one increment unless the increment says so. A criterion is targeted by the increment that completes it; an increment that only moves a criterion forward names it in its text and leaves it to the closing increment. The last increment verifies that every criterion the epic targets is closed and carries any remaining gap as an increment of its own before the epic closes.
+rationale: |
+  Why this epic exists: the roadmap's criterion for verification before any energisation has tasks for the target build, the emulation tier and the mains-phased actuation layer, and the hardware epic for the boards. Nothing owned the protective behaviour the start-up, actuation-confirmation, fault-response, sensor-liveness and timing-fault requirements describe, the controller's side of the machine interface, or the whole-machine simulation and its three-dimensional view. Those criteria had no delivery-side targeter, so the firmware could have been built and energised with no criterion requiring its checks to be seen to fire.
+
+  Why increments rather than layers: delivery is iterative. It does not have to reach a requirement's final state in one shot, but each step heads there and the close-off closes things off. A models-first layer would build plant and peripheral models for every check before any firmware used them, and would show nothing end to end until all of it existed. A thin thread proves the whole path first, finds the wrong assumption early, and leaves every later increment adding one more behaviour to a machine that already runs.
+
+  Placement: directly under the roadmap's criterion for verification before energisation, beside the controller-hardware epic. Increments are chained by depends-on in the order they are built. The first increment depends on the selected-controller target build and on the firmware's channel map, because the models and the emulation take their channels from the boards' own records. The first increments need only on and off load control and so do not wait for the mains-phased actuation task; the increment that shares the supply between brew and steam does, because sharing depends on per-half-cycle decisions.
+
+  The hardware protective chain is a separate layer, and the firmware fault path is exercised with that chain absent from the models, so neither layer's success hides the other's failure (DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT). The interlock that makes heater power depend on the controller running is a board feature (DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE). Where each check runs follows the verification cadence (DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL) and the three-tier toolchain (DEC-SIM-VERIFICATION-TOOLCHAIN); peripheral models follow the emulation tier's decision (DEC-EMULATION-TIER-RENODE). The twin's model is authored and rendered as its decision states (DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF). The interface decisions that bind the panel, the protocol, the presets and the maintenance gate are named on the increments that deliver them.
+
+  Left to other nodes by design: worst-case timing, which needs the real board; first energisation; the confirmation hardware, which the controller-hardware epic owns; and the machine service on the other side of the protocol, which the display-unit task owns. Two criteria are left unplaced because they describe the enclosure rather than the firmware: the maintenance connection's reachability and its lack of a physical gate.
+links:
+  - target: DEL-BREW-STATE-DELIVERY.C4
+    type: derives-from
+  - target: DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT
+    type: justified-by
+  - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
+    type: justified-by
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by
+  - target: DEC-EMULATION-TIER-RENODE
+    type: justified-by
+  - target: DEC-SIM-VERIFICATION-TOOLCHAIN
+    type: justified-by
+  - target: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-NETWORK-SURFACE-IS-A-SEPARATE-DISPLAY-UNIT
+    type: justified-by
+  - target: DEC-NO-REMOTE-ACTUATION
+    type: justified-by
+  - target: DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER
+    type: justified-by
+  - target: DEC-REMOTE-MAINTENANCE-LOCAL-GATE
+    type: justified-by
+  - target: DEC-OPERATOR-INTERFACE-REPRODUCED
+    type: justified-by

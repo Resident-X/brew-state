@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C1
+type: criterion
+title: The machine's observable state and every command it accepts are available through one defined protocol
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The protocol specification enumerates the requests and the state.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

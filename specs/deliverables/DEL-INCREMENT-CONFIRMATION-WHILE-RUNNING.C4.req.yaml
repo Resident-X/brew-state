@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C4
+type: criterion
+title: A commanded actuation that cannot be confirmed is treated as a fault
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The fault takes the machine to the safe state.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of

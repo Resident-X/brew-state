@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C4
+type: criterion
+title: A simulated machine and a real machine can be shown side by side
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The two are compared in one view.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: criterion-of

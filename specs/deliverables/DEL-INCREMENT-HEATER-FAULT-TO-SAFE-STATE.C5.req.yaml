@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C5
+type: criterion
+title: The fault and what was observed reach the operator and are retained for the builder
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The panel shows the fault and the retained record names the observation.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

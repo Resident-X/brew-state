@@ -4,7 +4,7 @@ category: task
 title: A brew delivery is commanded as segments that each command pressure or flow, and everything that treated the command as flow alone follows
 status: active
 level: task
-version: 2
+version: 3
 text: |
   A brew delivery is commanded as an ordered list of segments. Each segment commands one of pressure or flow and holds the other as a limit, and states the shape of the transition into it, the condition on which it ends and the water temperature the brew loop holds through it. The choice of primary variable belongs to the segment, not to the machine, so a profile can fill and wet a puck on flow and hold the extraction on pressure.
 
@@ -12,7 +12,7 @@ text: |
 
   The reason a delivery is commanded as segments is that operators shape how a drink is delivered (JRN-DESIGN-PROFILE-001). A household member presses a preset and gets the usual drink; an operator who wants to shape it states each segment's aims and keeps what they arrive at. A segment's aims are stated as outcomes at the group, never as anything specific to one machine: a pressure or a flow, a limit on the other, and a water temperature. A segment ends on elapsed time, delivered volume, delivered weight where weight is measured, or a pressure or flow threshold. Because a profile states nothing specific to one machine, it can be passed on as a file, and the machine decides whether it can deliver it (DEC-PROFILE-IS-RECIPE-DATA).
 
-  The presets ONE and TWO, and possibly MAN, each hold a complete recipe on the controller, start on one press and stop on a second, and work with nothing else connected; the library of profiles lives with the display unit (DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER). Upkeep routines that move water, a back-flush and a flush, are profiles of the same kind (DEC-UPKEEP-ROUTINES-THAT-MOVE-WATER-ARE-PROFILES).
+  The presets ONE and TWO, and possibly MAN, each hold a complete recipe on the controller, start on one press and stop on a second, and work with nothing else connected; the library of profiles lives with the machine service (DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER). Upkeep routines that move water, a back-flush and a flush, are profiles of the same kind (DEC-UPKEEP-ROUTINES-THAT-MOVE-WATER-ARE-PROFILES).
 rationale: |
   The owner decided that the choice of pressure or flow belongs to each segment, and the decision recording it supersedes the earlier decision that a profile commands flow and caps pressure mechanically. Work built under the earlier decision is sealed or finished, so nothing in the graph owned bringing it up to the new command surface; this task owns it.
 

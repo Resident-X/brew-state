@@ -5,9 +5,9 @@ title: An operator builds, checks, keeps and shares profiles on a display and th
 status: active
 priority: should
 level: task
-version: 2
+version: 3
 text: |
-  A separate display unit gives the operator a display on the machine and a signed-in connected interface, through which profiles are built, checked, kept, shared and placed on the presets, and through which the machine's state is watched. The unit owns the display, the connected interface, sign-in, the right to view and the right to change, and the library of profiles. It reaches the controller only through the controller's defined serial protocol, and the controller works identically with the unit absent.
+  The machine service is the one piece of software that carries the connected interface, the display, sign-in, the right to view and the right to change, the library of profiles, history, and the connection to a home-automation system. It is hosted by the display unit or by a laptop cabled to the machine by USB, and it runs the same on either, with the same profiles and the same history. Through it the operator builds, checks, keeps and shares profiles, places them on the presets and watches the machine's state, and a home-automation system observes the machine and asks it to get ready. It reaches the controller only through the one protocol the controller's interface specifies, and the controller works identically with the service absent. This task does not specify that protocol: the controller-interface increment owns its specification, and this task depends on it.
 
   The sign-in scheme and how access is established and reset at the machine are decided in this task. The display unit's hardware channel is serial header J522 on the main controller board, as DEC-NETWORK-SURFACE-IS-A-SEPARATE-DISPLAY-UNIT records, and the controller design's enumerated channels do not yet include a display, so this task records that channel there.
 rationale: |
@@ -54,4 +54,12 @@ links:
   - target: REQ-RECIPE-CUSTODY-001.C12
     type: targets
   - target: JRN-DESIGN-PROFILE-001.C9
+    type: targets
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: depends-on
+  - target: REQ-EXTERNAL-MONITORING-001.C6
+    type: targets
+  - target: JRN-OPERATE-INTERFACE-001.C21
+    type: targets
+  - target: JRN-OPERATE-INTERFACE-001.C22
     type: targets

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C6
+type: criterion
+title: A response exceeding what the plant model allows is treated as a fault
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The bound is the model's.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of

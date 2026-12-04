@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C1
+type: criterion
+title: A heater commanded off that carries current is detected down to the current a partly failed part of its chain passes
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  One half cycle of conduction does not count as a detection.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

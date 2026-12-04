@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C7
+type: criterion
+title: A commanded delivery that does not arrive is a fault and the heat fed forward for it is withdrawn
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The withdrawal is observable in the heater command.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of

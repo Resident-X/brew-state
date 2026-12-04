@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-RESTART-HANDLED.C2
+type: criterion
+title: An interrupted delivery is not resumed after a restart
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The firmware starts nothing the operator did not press.
+links:
+  - target: DEL-INCREMENT-RESTART-HANDLED
+    type: criterion-of

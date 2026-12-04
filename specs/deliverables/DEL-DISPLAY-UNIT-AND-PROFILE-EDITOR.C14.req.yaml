@@ -1,0 +1,13 @@
+id: DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR.C14
+type: criterion
+title: The machine service behaves the same on the display unit and on a laptop cabled to the machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The same service, with the same profiles and history, serves the operator on the display unit and on a laptop cabled to the machine.
+links:
+  - target: DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR
+    type: criterion-of

@@ -1,0 +1,25 @@
+id: DEL-INCREMENT-RESTART-HANDLED
+type: deliverable
+category: task
+title: A restart does not finish an interrupted drink, is told apart as warm or cold, and the operator is told how soon the next drink is possible
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The restart thread. After the simulated machine loses power and restarts, an interrupted delivery is recorded as interrupted rather than as completed or absent, and it is not resumed. The firmware distinguishes a warm restart from a cold start, using what the machine retains and what it measures, since the board has no clock battery and time is lost with power. The operator is told that the machine restarted and how soon the next drink is possible according to whether the start was warm or cold.
+
+  The plant gains thermal state that survives a power interruption in the plant while the controller's state does not; the emulation gains the power-loss and reset path. Not resuming an interrupted delivery is REQ-STARTUP-STATE-001.C2, which another node owns and which this increment does not target again; it is exercised here as part of the thread.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C5
+    type: derives-from
+  - target: REQ-STARTUP-STATE-001.C3
+    type: targets
+  - target: REQ-STARTUP-STATE-001.C4
+    type: targets
+  - target: REQ-STARTUP-STATE-001.C5
+    type: targets
+  - target: REQ-STARTUP-STATE-001.C8
+    type: targets
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: depends-on
