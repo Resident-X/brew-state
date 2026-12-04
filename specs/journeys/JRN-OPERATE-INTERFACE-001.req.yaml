@@ -4,7 +4,7 @@ category: journey
 title: Operator sets up, starts and judges a drink through the interface
 status: active
 priority: must
-version: 3
+version: 4
 text: |
   Everything the operator knows about the machine arrives through the interface, and everything they ask of it goes out the same way. It is the whole of their relationship with a machine whose internals are deliberately closed to them.
 
@@ -15,19 +15,43 @@ text: |
   1. The operator selects what they want to make.
   2. The machine shows whether it can make that now, and if not, how long until it can.
   3. The operator adjusts the recipe if they want something different from last time.
-  4. The operator starts the drink and follows progress against what they asked for.
+  4. The operator starts the drink with a press at the machine's panel, having prepared it there or on a connected interface, and follows progress against what they asked for.
   5. The machine shows the outcome as delivery ends.
   6. The operator repeats it, adjusts it, or moves to the next drink.
 
   ## Extensions
 
+  1a. The operator has just switched the machine on. The machine becomes ready, or tells the operator in terms of coffee that it cannot and what that means for what they can make, rather than leaving them waiting at it.
+
+  1b. There is no display and no connected device. The operator runs, maintains and recovers the machine from its own panel alone, and anything richer only adds to it.
+
+  1c. The operator wants the display, profiles and history on a laptop rather than the display unit. The same software runs on a laptop cabled to the machine and behaves the same, and the laptop can prepare and arm a drink there, which the operator then starts at the machine's panel.
+
+  1d. The operator's home-automation system wants to watch the machine and have it ready on arrival. It can watch, can ask for readiness and can arm a prepared drink, and cannot make the drink start; the press at the machine's panel does.
+
   2a. The machine cannot make the selection at all. The machine says so and why, rather than offering it and failing partway through.
+
+  2b. The machine's own checks find it unsafe to run. It does not heat or pump, tells the operator what that means for their coffee, and says whether it is waiting, retrying or needs them.
+
+  2c. A fault has stopped the machine. The operator is told what they must do to get service back, and the machine does not return to service on its own.
 
   3a. The operator enters a value the machine cannot honour. The machine refuses it where it was entered, rather than accepting it and missing it during delivery.
 
   4a. The operator is watching the cup rather than the screen. The machine conveys progress and outcome without requiring them to be looking at it.
 
+  4b. Power is lost partway through the drink. The machine does not finish the drink unasked and tells the operator it was interrupted, and how soon the next drink is possible depends on whether the machine restarted warm or cold.
+
+  4c. A sensing or timing fault means the machine can no longer trust something the drink depends on. It stops or degrades safely and tells the operator what that means for this drink.
+
+  4d. Brew and steam are running together. Each gauge shows the state of its own side, and a gauge serving the other side says so; a warm-up indication reaches ready only when that side is, never falls back, and is never mistaken for a measurement.
+
+  4e. The operator arms a drink on a connected interface and does not press at the machine. Nothing is delivered, and the armed drink lapses after a stated time or when the operator withdraws it.
+
+  4f. The operator wants a delivery in progress to stop and is at a connected interface rather than at the panel. The interface can stop it.
+
   5a. Delivery was interrupted or faulted. The machine shows what happened and what state it is now in, and holds that message until the operator acknowledges it.
+
+  5b. The operator makes another drink soon after the last. The side just used is still ready, and the next drink needs no recovery wait.
 
   6a. The operator wants a drink they made earlier. The machine offers it from what it recorded rather than asking them to remember it.
 rationale: |

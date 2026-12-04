@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C17
+type: criterion
+title: The connected interface software runs unchanged on the display unit and on a laptop cabled to the machine
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The one piece of software that serves the display, the profile library, sign-in, history and the home-automation link runs unchanged on the display unit and on a laptop cabled to the machine, and reaches the machine in each case only through the machine's defined surface.
+
+  A consumer whose behaviour depends on where it runs is a different consumer in each place, which would make the surface two interfaces.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

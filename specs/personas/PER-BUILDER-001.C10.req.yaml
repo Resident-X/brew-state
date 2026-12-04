@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C10
+type: criterion
+title: A firmware update is possible without opening the machine and happens only when the builder means it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder can replace the machine's firmware without opening it, and only when they stand at the machine and mean it. Nothing that arrives over a link, however well formed, replaces the firmware on its own, and a failed update leaves the machine as it was.
+
+  A machine whose firmware could be replaced by a stray or hostile transfer, or left unable to start by an interrupted one, would make every update a risk to the one person who maintains it.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

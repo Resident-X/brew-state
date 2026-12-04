@@ -4,7 +4,7 @@ category: constraint
 title: Total electrical draw is planned within a declared supply budget
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   The two heated masses together can ask for more than an ordinary domestic circuit provides. Nothing in the machine prevents that on its own, so the constraint has to live in what the controller is willing to command.
 
@@ -18,11 +18,11 @@ rationale: |
 
   Requires the budget spent against the worst of the declared supply span because the allocation has no feedback to correct it. Constraining what is commanded rather than what is measured is deliberate and is kept, but its price is that the figures going in have to be pessimistic: a resistive load draws more as the supply rises, and the protecting device responds to the current that flowed rather than to the arithmetic that authorised it.
 links:
-  - target: JRN-SERVE-GROUP-001.C2
-    type: derives-from
-  - target: JRN-SERVE-GROUP-001.C3
-    type: derives-from
-  - target: JRN-SERVE-GROUP-001.C5
-    type: derives-from
   - target: OBL-ELECTRICAL-THERMAL-SAFETY-001.C3
+    type: derives-from
+  - target: JRN-STEAM-JUG-001.C5
+    type: derives-from
+  - target: JRN-STEAM-JUG-001.C6
+    type: derives-from
+  - target: JRN-STEAM-JUG-001.C8
     type: derives-from

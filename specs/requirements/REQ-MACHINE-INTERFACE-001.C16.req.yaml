@@ -1,0 +1,12 @@
+id: REQ-MACHINE-INTERFACE-001.C16
+type: criterion
+title: A heat-up indication is not presented as a measured value
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A warm-up progress indication is identified as derived progress wherever it is reported and never carries the mark of a measured quantity (see REQ-MACHINE-INTERFACE-001.C7).
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

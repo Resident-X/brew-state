@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C19
+type: criterion
+title: A heat-up indication only moves forward during warm-up
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  While a side warms up, its indication advances and does not fall back, even when the underlying figures fluctuate.
+
+  A needle that wanders backwards reads as a fault or as a machine that has lost ground, and the operator cannot tell which.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

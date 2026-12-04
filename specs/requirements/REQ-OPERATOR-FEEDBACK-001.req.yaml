@@ -4,7 +4,7 @@ category: interface
 title: The machine tells the operator when it could not deliver what was asked
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   Not every shortfall can be prevented once delivery is under way, but every one can be admitted. Silence converts a known-bad drink into an unexplained inconsistency and sends the operator looking for the cause in their own technique.
 
@@ -20,7 +20,9 @@ links:
     type: derives-from
   - target: JRN-PULL-SHOT-001.C3
     type: derives-from
-  - target: JRN-SERVE-GROUP-001.C4
-    type: derives-from
   - target: JRN-DIAL-IN-RECIPE-001.C3
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from
+  - target: JRN-STEAM-JUG-001.C7
     type: derives-from

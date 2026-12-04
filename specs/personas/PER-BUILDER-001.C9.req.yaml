@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C9
+type: criterion
+title: The builder can program, update and take data from the machine from a laptop cabled to it without opening it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder connects a laptop to the machine as it stands in service, with its enclosure closed, and from it programs the machine, updates it, takes its data, sets up profiles and runs live sessions. A machine that has to be opened for each of these gets them done rarely and reassembled carelessly.
+
+  The connection is occasional and is absent in daily use.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

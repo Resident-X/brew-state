@@ -1,0 +1,14 @@
+id: REQ-EXTERNAL-MONITORING-001.C6
+type: criterion
+title: A home-automation system can observe the machine and bring it to readiness
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A home-automation system can read the machine's state and history and can ask it to become ready, through the connected interface and after signing in. It is offered no request that causes a delivery.
+
+  Integration with a home-automation system is the main reason an operator exposes the machine to a network, so it is stated as something that works and not only as something permitted.
+links:
+  - target: REQ-EXTERNAL-MONITORING-001
+    type: criterion-of

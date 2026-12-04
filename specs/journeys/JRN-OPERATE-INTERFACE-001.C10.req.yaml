@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C10
+type: criterion
+title: A sensing or timing fault reaches the operator as a consequence for the drink
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A sensing or timing fault means the machine can no longer trust something it was relying on for the drink. What reaches the operator is the effect on the drink in front of them, such as that it cannot be made, or can be made but is not trustworthy, and not the name of the failed channel.
+
+  The machine stops or degrades to a safe condition for what the untrusted reading or timing guarded, and tells the operator which it has done.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

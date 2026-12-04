@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C8
+type: criterion
+title: Sensing fitted but not yet committed to can be switched on later without changing the controller hardware
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  Some sensing is fitted to the controller before anyone has committed to using it, such as weighing the delivered drink, probes in the water or steam leaving the machine, and spare inputs. The builder decides later whether to use it.
+
+  Switching such sensing on later is a change the builder makes as a feature, not a change to the controller hardware. Until then the machine behaves as though the sensing were absent, so an unused input neither raises faults nor alters any drink.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C7
+type: criterion
+title: The builder can show before first energisation that the machine's own checks catch the failures they exist for
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  The machine's own checks exist to catch particular failures: a load that stays powered when commanded off, power that cannot be made available to the loads that cannot be removed from it, a protective input stuck in one state. A check never seen to fire on its failure is not known to work.
+
+  Before the machine is first energised the builder can inject each such failure deliberately and see the check catch it, rather than waiting for the failure to occur on a live machine.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

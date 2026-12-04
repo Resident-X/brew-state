@@ -4,9 +4,11 @@ category: interface
 title: A bench interface drives characterisation and streams the machine's own record
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   Characterisation has to drive the machine in ways normal operation never would, and route around the control law rather than through it. A response shaped by the controller being characterised does not describe the machine.
+
+  A routine, a characterisation or commissioning sequence run through this interface, starts only on a press of the machine's own panel (REQ-MACHINE-INTERFACE-001.C18); the bench can load and arm one, and direct actuator commands act only inside a routine that is running. At bench work and bring-up the panel is connected through its own harness.
 
   This is a permanent interface, not a commissioning build. The same path serves live comparison against the model and diagnosis of a machine misbehaving in service.
 rationale: |

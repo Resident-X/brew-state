@@ -1,0 +1,12 @@
+id: JRN-OPERATE-INTERFACE-001.C22
+type: criterion
+title: A home-automation system can watch the machine and ask it to get ready
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  An operator's home-automation system shows the machine's state and history and can ask the machine to get ready, so that it is warm when the operator arrives. It cannot make the machine deliver a drink, because nobody is holding a cup.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

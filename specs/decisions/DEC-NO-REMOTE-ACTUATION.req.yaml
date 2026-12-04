@@ -2,7 +2,7 @@ id: DEC-NO-REMOTE-ACTUATION
 type: decision
 title: Remote interfaces are limited to observation and readiness, never delivery
 status: active
-version: 3
+version: 4
 decided_by: david
 rationale: |
   Context: Every safety criterion in this graph was written assuming a person is standing at the machine. The obligations talk about an operator who can see a message, notice a smell, or pull the plug, and none of them says so explicitly because it never needed saying. A remote request removes that assumption silently, across the whole safety argument at once, without any individual criterion appearing to change. The machine is kilowatt-scale heating attached to near-boiling water in a domestic kitchen.
@@ -16,6 +16,8 @@ rationale: |
   Reversibility: Cheap to tighten, expensive to loosen. Withdrawing remote readiness later is a configuration change, since the capability is required to be disableable. Adding remote delivery later means re-deriving the safety argument under an unattended assumption and probably adding presence hardware — substantial, but not foreclosed. Removing delivery once consumers have been built against it is the expensive direction, which is the asymmetry that argues for starting closed.
 
   Consequences: The interface surface exposes state and history outward, accepts requests that bring the machine to readiness, and accepts nothing that causes a delivery. Downstream interface work need not carry authorisation or rate limiting for delivery, because delivery is not reachable. Future extensions adding network capability inherit this boundary rather than deciding it again. Configuration and firmware maintenance are a separate question, answered by their own decision, and are gated locally rather than by this boundary.
+
+  Update, 2026-12-04, owner: what stops a delivery being started remotely is stated here. Every delivery and every bench routine starts only with a press on the machine's own panel. Any connected interface, whether the display unit, a laptop cabled to the machine, anything on the home network through either, or a home-automation system, can only prepare: it can load a profile or routine and arm it ready, and the panel's key then starts what is armed. Stopping a delivery or routine is allowed from the panel and from any interface, because stopping ends a release of energy and begins none. The machine enforces this itself and refuses a start that is not a panel press (REQ-MACHINE-INTERFACE-001.C18), so what software runs on a connected host does not matter.
 options_considered:
   - option: Remote readiness permitted, remote delivery withheld
     reason_rejected: ""

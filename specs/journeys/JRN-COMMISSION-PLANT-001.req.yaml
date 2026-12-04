@@ -4,7 +4,7 @@ category: journey
 title: Builder commissions the machine and establishes its description
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   The journey that has to happen before any of the operator journeys can. The builder is establishing what this particular machine actually does, and doing it in an order that keeps every mistake cheap and survivable.
 
@@ -12,7 +12,7 @@ text: |
 
   1. The builder assembles the retrofit with the machine's protective chain in place and independent of anything the builder has written.
   2. The builder verifies the control behaviour, including its timing behaviour, with nothing energised in the loop.
-  3. The builder runs the machine through a characterisation sequence from the bench.
+  3. The builder runs the machine through a characterisation sequence from the bench, which arms the sequence and leaves it to the builder to start it with a press at the machine's panel.
   4. The machine records what it was asked to do and what happened, timed by its own clock rather than by the clock of whatever is recording it.
   5. The builder fits a description of the machine to the recorded response and checks it against data deliberately held back from the fit.
   6. The builder commits the resulting description to the machine, and the machine keeps it across power cycles.
@@ -24,6 +24,8 @@ text: |
   3a. The characterisation sequence asks the machine for something unsafe. The protective chain acts regardless of what the sequence intended, because the sequence has no authority over it and no ability to suspend it.
 
   3b. The bench stops responding partway through the sequence. The machine ends the sequence and returns itself to a resting state without waiting to be told.
+
+  3c. The bench arms a characterisation sequence and nobody presses at the machine. The machine does not start it.
 
   5a. The fitted description does not predict the held-back data. The builder is told the description is not trustworthy, and does not commit it to the machine on the strength of how well it fitted the data it was derived from.
 

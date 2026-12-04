@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C19
+type: criterion
+title: Any connected interface can prepare and arm a delivery or routine without starting it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Any interface connected to the machine can load a profile or a routine and arm it ready: the display unit, a laptop cabled to the machine, anything on the home network through either, and a home-automation system. Arming starts nothing. The key on the machine's panel then starts what is armed, and an armed profile or routine that is not started lapses after the time stated in DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING or when the interface that armed it withdraws it.
+
+  Preparation can come from anywhere because it releases no energy at the moment of the request.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

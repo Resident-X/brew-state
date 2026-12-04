@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C6
+type: criterion
+title: The builder can retrieve from the machine what a past fault was, what was observed and when
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A fault the builder was not present for is diagnosed months later, after the machine has been switched off and on many times, from what the machine kept.
+
+  What the machine kept says what the fault was, what was observed, and when. Where the observation cannot separate two causes, the record names the ambiguity rather than guessing one, because a confident wrong cause sends the builder to the wrong part of the machine.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

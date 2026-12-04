@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C17
+type: criterion
+title: A gauge's meaning is never ambiguous to the operator
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  At every moment the operator can tell which side and which quantity a gauge is showing, including when it serves the side it does not belong to.
+
+  A needle with two possible meanings and no way to tell which applies is read with the confidence of a correct reading and is wrong half the time.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

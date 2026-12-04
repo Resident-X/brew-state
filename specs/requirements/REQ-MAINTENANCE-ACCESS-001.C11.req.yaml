@@ -1,0 +1,12 @@
+id: REQ-MAINTENANCE-ACCESS-001.C11
+type: criterion
+title: Whoever is at the machine can see that it is in update mode
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Whoever is at the machine can tell, without reading a screen or a connected device, that it is in update mode, and cannot mistake it for a machine at rest or one that is faulted. An update mode nobody knows is open is a machine nobody expects to be unresponsive.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

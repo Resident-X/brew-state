@@ -4,14 +4,14 @@ category: journey
 title: Operator keeps the machine in serviceable condition
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   The journey nobody looks forward to. Scale and residue build up invisibly, change the machine's behaviour before they break anything, and the machine is the only party in a position to notice.
 
   ## Main success scenario
 
   1. The machine recognises from its own use that attention is due, and says so.
-  2. The operator sets aside what the routine needs and starts it.
+  2. The operator sets aside what the routine needs and starts it with a press at the machine's panel.
   3. The machine works through the routine itself, telling the operator what it needs and when.
   4. The machine returns to service, and records what was done to it.
   5. The operator gets the machine back in the condition it had when it was new.

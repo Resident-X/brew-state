@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C14
+type: criterion
+title: A display or connected device adds to the panel and is never needed
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Whatever the panel does, a display or connected device may do as well or in more detail, and nothing the operator needs for their daily and recovery acts, running a drink, keeping the machine in order and getting it back after a fault, is available only there. The builder's laptop tasks, such as programming, updates, data and live sessions, are outside this and may need the laptop.
+
+  The panel is the one surface the operator can always rely on; anything richer is a convenience layered on it, not a dependency.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

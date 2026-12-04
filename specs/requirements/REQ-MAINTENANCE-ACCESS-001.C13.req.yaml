@@ -1,0 +1,14 @@
+id: REQ-MAINTENANCE-ACCESS-001.C13
+type: criterion
+title: A firmware image not built by the builder is refused
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The machine refuses a firmware image that was not built by the builder, whichever link delivered it and however intact it is. This is separate from checking that the image arrived whole: a whole image from the wrong source is still the wrong image.
+
+  Firmware replaces what enforces every protective behaviour, so the machine runs only what its builder produced.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

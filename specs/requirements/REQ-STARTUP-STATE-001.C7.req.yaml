@@ -1,0 +1,12 @@
+id: REQ-STARTUP-STATE-001.C7
+type: criterion
+title: Power-on ends with the machine ready or with the operator told it cannot become ready and why in terms of the drink
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Power-on ends in one of two states the operator can tell apart: the machine is ready, or the machine tells them it cannot become ready and says why in terms of what that means for the drink they can make. A machine that neither becomes ready nor says so leaves the operator standing at it, guessing.
+links:
+  - target: REQ-STARTUP-STATE-001
+    type: criterion-of

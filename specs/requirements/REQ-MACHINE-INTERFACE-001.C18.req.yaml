@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C18
+type: criterion
+title: The machine starts a delivery or a bench routine only on a press of its own panel's key
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A bench routine is a characterisation or commissioning sequence run through the bench interface (REQ-BENCH-INTERFACE-001). A delivery and a bench routine start only when a person at the machine presses the key on the machine's own panel. A request to start either, arriving by any other route, the display unit, a laptop cabled to the machine, a network or a home-automation system included, is refused by the machine, whatever signs in and whatever is claimed on it. The bench interface's direct actuator commands may be used only inside a routine started that way. At bench work and bring-up the panel is connected to the controller through its own harness, so the press is still made at the machine's panel.
+
+  The machine enforces this itself, so what software runs on a connected host does not change what the machine will start. A restriction held only by the consumer is a restriction a compromised consumer removes.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

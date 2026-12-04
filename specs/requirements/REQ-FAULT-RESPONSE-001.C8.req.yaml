@@ -1,0 +1,12 @@
+id: REQ-FAULT-RESPONSE-001.C8
+type: criterion
+title: After a fault the operator is told what act restores service
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  After a fault the operator is told the act that restores service, in terms they can carry out without a model of the machine's internals. The machine does not return to service on its own assessment, so what restores it is something a person does.
+links:
+  - target: REQ-FAULT-RESPONSE-001
+    type: criterion-of

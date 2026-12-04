@@ -1,27 +1,29 @@
 id: DEC-PRESETS-ARE-HELD-ON-THE-CONTROLLER
 type: decision
-title: Only the presets are held on the controller, as complete recipes, and the library lives with the display unit
+title: The controller holds at least two stored profiles and the presets as complete recipes, and the library lives with the machine service
 status: active
-version: 1
+version: 2
 decided_by: david
-text: |-
-  The controller holds one complete recipe per preset control. The profile library, names, history and sharing live with the display unit.
+text: |
+  The controller holds at least two stored profiles that the machine's panel can place on its preset keys, and holds each preset as a complete recipe. The profile library, names, history and sharing live with the machine service, which is hosted by the display unit or by a laptop cabled to the machine (DEC-NETWORK-SURFACE-IS-A-SEPARATE-DISPLAY-UNIT).
 rationale: |
-  Context: A preset must work when nothing else is connected (REQ-RECIPE-CUSTODY-001.C8), and the controller's storage is small and fixed by the number of preset controls. Sharing and backing up profiles creates a library that grows without bound.
+  Context: A preset must work when nothing else is connected (REQ-RECIPE-CUSTODY-001.C8), and the panel alone must be able to choose which stored profile its preset keys run (REQ-MACHINE-INTERFACE-001.C9). The controller's storage is small and fixed by the number of preset controls and the few stored profiles; sharing and backing up profiles creates a library that grows without bound.
 
-  Trade-offs: Holding the whole library on the controller bounds it by controller storage and puts file handling there. Holding everything on the display unit makes every preset press depend on that unit starting. Holding only the presets on the controller, as copies of complete recipes, bounds its storage by the preset controls and keeps a press independent of every other unit, while the library, names, history and sharing live with the display unit.
+  Trade-offs: Holding the whole library on the controller bounds it by controller storage and puts file handling there. Holding everything with the machine service makes every preset press depend on a host starting. Holding only the presets, with no stored profile to choose from, keeps a press independent of every other unit but leaves the panel nothing to choose between, so changing what a key runs would need the machine service. Holding at least two stored profiles plus the presets as complete recipes keeps a press working with nothing else connected, lets the panel alone choose between stored profiles, and still bounds the controller's storage by a small fixed number, while the library, names, history and sharing live with the machine service.
 
-  Reversibility: Reversible without touching the profile format: a larger store on the controller would only raise the number of presets.
+  Reversibility: Reversible without touching the profile format: a larger store on the controller would only raise the number of stored profiles.
 
-  Consequences: Each preset control holds a complete recipe, including its profile and its end condition. The controller checks a profile when it is placed on a preset and runs it from its own memory. Losing the display unit loses the library and editing, not the presets.
+  Consequences: Each preset control holds a complete recipe, including its profile and its end condition. The controller holds at least two stored profiles that the panel can place on its preset keys, checks a profile when it is stored or placed on a preset, and runs it from its own memory. Losing the machine service, whichever unit hosts it, loses the library and editing, not the presets or the stored profiles.
 options_considered:
-  - option: Only presets are held on the controller as complete recipes, and the library lives with the display unit
+  - option: The controller holds at least two stored profiles the panel can place on its preset keys and the presets as complete recipes, and the library lives with the machine service
     reason_rejected: ""
+  - option: Only presets are held on the controller as complete recipes, and the library lives with the display unit
+    reason_rejected: leaves the panel no stored profile to choose between, so changing what a preset key runs needs the display unit, and the display unit is no longer the only host of the library
   - option: The whole library is held on the controller
-    reason_rejected: bounded by controller storage and puts file handling and growth on the unit that must stay simple
+    reason_rejected: bounds the library by controller storage and puts file handling on the unit that must stay simple
   - option: Everything is held on the display unit
-    reason_rejected: every preset press would depend on that unit being present and started
-chosen: Only presets are held on the controller as complete recipes, and the library lives with the display unit
+    reason_rejected: makes every preset press depend on that unit starting
+chosen: The controller holds at least two stored profiles the panel can place on its preset keys and the presets as complete recipes, and the library lives with the machine service
 links:
   - target: REQ-RECIPE-CUSTODY-001.C8
     type: addresses

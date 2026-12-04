@@ -1,14 +1,14 @@
 id: REQ-MAINTENANCE-ACCESS-001.C2
 type: criterion
-title: Firmware replacement additionally requires a physical control that software cannot assert
+title: Firmware replacement is gated by an update mode that a person enters and accepts at the machine's own panel
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
   Configuration is bounded by limits the firmware still enforces, whereas firmware replacement replaces the thing doing the enforcing, so the two do not warrant the same gate.
 
-  A defect able to enter the software gate must not be able to reach the firmware path on its own.
+  The firmware path is gated by the update mode that a person enters and accepts at the machine's own panel (REQ-MAINTENANCE-ACCESS-001.C9 to C13), not by a control inside the enclosure, because the machine is not opened to be updated. A defect able to enter the software gate must not be able to reach the firmware path on its own.
 links:
   - target: REQ-MAINTENANCE-ACCESS-001
     type: criterion-of

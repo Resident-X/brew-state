@@ -1,7 +1,7 @@
 id: JRN-SERVE-GROUP-001.C3
 type: criterion
 title: The machine arbitrates contention between simultaneous demands without operator direction
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: demonstration

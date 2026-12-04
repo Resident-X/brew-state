@@ -1,0 +1,12 @@
+id: REQ-FAULT-RESPONSE-001.C7
+type: criterion
+title: A machine held off from running says what it leaves available and whether it is waiting, retrying or needs the operator
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A machine whose own checks hold it off from running does not heat or pump, and says what that leaves available: which drinks the operator can still make and which they cannot. It also says which of three things is true: it is waiting, it is retrying, or it needs the operator to act. An operator who is told only that a check failed cannot plan their coffee, and one who cannot tell the three apart either stands waiting for a machine that will not move or intervenes in one that was about to recover.
+links:
+  - target: REQ-FAULT-RESPONSE-001
+    type: criterion-of

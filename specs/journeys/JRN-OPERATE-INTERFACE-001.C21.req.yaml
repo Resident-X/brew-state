@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C21
+type: criterion
+title: The operator runs the connected interface on the display unit or on a laptop cabled to the machine and it behaves the same on either
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The operator can run the software that serves the display, the profile library, sign-in, history and the home-automation link on the display unit or on a laptop cabled to the machine. It behaves the same on either, with the same profiles and the same history.
+
+  Where it runs follows from how the host is linked to the machine, so the operator has one thing to learn and not two. A home-automation system elsewhere on the network reaches it through that link and not around it.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

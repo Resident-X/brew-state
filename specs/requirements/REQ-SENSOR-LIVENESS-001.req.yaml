@@ -4,7 +4,7 @@ category: functional
 title: A sensor that has stopped responding is detected despite reading plausibly
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   A frozen sensor reports a value inside every plausibility bound and satisfies every range check that could be made of it. Nothing about the reading itself reveals that the channel is dead.
 
@@ -19,4 +19,8 @@ links:
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C3
     type: derives-from
   - target: REQ-MEASUREMENT-001.C3
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from
+  - target: PER-BUILDER-001.C6
     type: derives-from

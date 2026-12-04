@@ -1,7 +1,7 @@
 id: JRN-SERVE-GROUP-001.C2
 type: criterion
 title: Pace yields to the supply limit whenever both cannot be met
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

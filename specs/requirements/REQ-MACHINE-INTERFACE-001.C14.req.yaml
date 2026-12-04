@@ -1,0 +1,12 @@
+id: REQ-MACHINE-INTERFACE-001.C14
+type: criterion
+title: A heat-up indication reaches its ready position only when that side is ready
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The ready position of a warm-up indication is reached only when the side it reports on meets the machine's own definition of ready, and never on elapsed time alone.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

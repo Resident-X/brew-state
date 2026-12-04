@@ -1,0 +1,12 @@
+id: JRN-STEAM-JUG-001.C5
+type: criterion
+title: The supply limit holds when brew and steam run together
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When brew and steam run together, the machine stays within the supply it has been told it has. Together the two heated masses can ask for more than an ordinary circuit provides, and the operator asking for both is not an authorisation to exceed it: the machine slows what it must, and never borrows against the supply to keep up.
+links:
+  - target: JRN-STEAM-JUG-001
+    type: criterion-of

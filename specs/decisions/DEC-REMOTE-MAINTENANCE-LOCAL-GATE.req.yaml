@@ -1,30 +1,34 @@
 id: DEC-REMOTE-MAINTENANCE-LOCAL-GATE
 type: decision
-title: Remote configuration and update are permitted behind a local act, with firmware gated physically
+title: Remote configuration and update are permitted behind a local act, with firmware gated by an update mode entered and accepted at the machine's own panel
 status: active
-version: 2
+version: 3
 decided_by: david
 rationale: |
   Context: The no-remote-actuation decision withholds the ability to make the machine do something. It says nothing about changing what the machine would do next time, and read literally it risked forbidding that too. Configuration and firmware maintenance release no energy at the moment of the request, which puts them in a different risk class from actuation. The practical alternative is disassembling the machine to adjust a parameter, and a build that must be opened to be tuned will be tuned rarely and reassembled carelessly — and careless reassembly is what breaks the mains-to-low-voltage separation the install requirement exists to protect.
 
-  Trade-offs: A single maintenance mode covering configuration and firmware alike is simplest to build and explain, but a firmware defect able to enter that mode could accept a firmware push, and firmware replacement is the one change that removes every other software safeguard at once. Requiring a physical control for both closes the question completely and costs the ability to adjust a brew parameter without walking to the machine, which is most of the value on offer. Allowing configuration with no gate at all rests entirely on configuration validation being airtight, so any validation gap becomes a remote change to what the machine does next. Forbidding remote maintenance entirely is consistent with the actuation decision but produces the disassembly problem above. The chosen split matches the gate to what each change can reach: configuration is bounded by limits the firmware still enforces, so a software gate suffices; firmware replaces the enforcer, so it needs a gate software cannot assert.
+  Trade-offs: A single maintenance mode covering configuration and firmware alike is simplest to build and explain, but a firmware defect able to enter that mode could accept a firmware push, and firmware replacement is the one change that removes every other software safeguard at once. Requiring a physical control for both closes the question completely and costs the ability to adjust a brew parameter without walking to the machine, which is most of the value on offer. Allowing configuration with no gate at all rests entirely on configuration validation being airtight, so any validation gap becomes a remote change to what the machine does next. Forbidding remote maintenance entirely is consistent with the actuation decision but produces the disassembly problem above. The chosen split matches the gate to what each change can reach: configuration is bounded by limits the firmware still enforces, so a software gate suffices; firmware replaces the enforcer, so it needs a gate that no software message can open: an update mode entered and accepted by a person at the machine's own panel (REQ-MAINTENANCE-ACCESS-001.C9 to C13), with the image's authenticity checked (C13) and the previous firmware kept as the fallback when an update fails (C8).
+
+  A control inside the enclosure for firmware, which software could not assert, was the earlier choice and is rejected on the owner's decision of 2026-12-04: "I'm not requiring opening the machine to get to the board. Amend. This is a limitation we kind of have to accept for a home machine." Reaching a control on the board means opening the machine, which is the cost this decision exists to avoid. The accepted limitation is that a firmware defect able to reach the update path, through the panel gate, is not stopped by a control software cannot assert. It is bounded because heater safety rests on the hardware chain and not on firmware (REQ-SAFETY-CHAIN-001.C6: no firmware state or configuration can disable, delay or bypass any element of the chain), the image must be one the builder built (REQ-MAINTENANCE-ACCESS-001.C13), and a failed update leaves a machine that still starts on the previous firmware (C8). The board's BOOT0 jumper stays as the recovery path for a machine that will not start; it is not the update gate, and using it means opening the machine.
 
   The asymmetry with the actuation decision is deliberate. A hardware arming switch was rejected there because requiring presence destroys the value of remote start entirely — the point was a hot machine on arrival. Here presence costs nothing, because the person deciding to update the machine was going to be at it anyway; what they wanted to avoid was opening it, not visiting it.
 
-  Reversibility: Straightforward in both directions. Tightening later means adding a physical gate to the configuration path, which is additive. Loosening means removing the physical firmware gate, which is a decision to supersede rather than a rebuild. The externally accessible connection point is the least reversible part, since it is a hole in the enclosure.
+  Reversibility: Straightforward in both directions. Tightening later means adding a physical gate to the configuration path, which is additive. Loosening means removing the update-mode gate, which is a decision to supersede rather than a rebuild. The externally accessible connection point is the least reversible part, since it is a hole in the enclosure.
 
-  Consequences: Downstream interface work carries a maintenance path distinct from both the operator interface and the read-only monitoring surface, with its own gate. The physical firmware control is deliberately not the external connection point: that port sits on the outside of the machine where anyone can reach it, so it carries no physical authority. The enclosure gains a penetration, which the install requirement's ingress and isolation criteria continue to govern rather than being relaxed for it.
+  Consequences: Downstream interface work carries a maintenance path distinct from both the operator interface and the read-only monitoring surface, with its own gate. The firmware gate is the update mode at the machine's own panel, and is deliberately not the external connection point: that port sits on the outside of the machine where anyone can reach it, so it carries no physical authority. The enclosure gains a penetration, which the install requirement's ingress and isolation criteria continue to govern rather than being relaxed for it.
 
   Update: a profile is recipe data and lies outside this gate (DEC-PROFILE-IS-RECIPE-DATA). The gate governs configuration and firmware, which change limits the firmware enforces.
 options_considered:
-  - option: Local act for configuration, additional physical control for firmware
+  - option: Local act for configuration, update mode entered and accepted at the machine's own panel for firmware
     reason_rejected: ""
+  - option: Local act for configuration, additional physical control for firmware
+    reason_rejected: 'owner decision 2026-12-04: not requiring the machine to be opened to get to the board; a limitation accepted for a home machine'
   - option: One maintenance mode covering configuration and firmware alike
-    reason_rejected: A firmware defect able to enter the mode could accept a firmware push, and firmware replacement is the one change that removes every other software safeguard at once.
+    reason_rejected: a firmware defect able to enter that mode could accept a firmware push
   - option: Physical control required for both
-    reason_rejected: Closes the question completely but costs the ability to adjust a brew parameter without walking to the machine, which is most of the value on offer.
+    reason_rejected: costs adjusting a brew parameter without walking to the machine, most of the value on offer
   - option: Configuration remote with no gate, firmware behind a local act
-    reason_rejected: Rests entirely on configuration validation being airtight, so any validation gap becomes a remote change to what the machine does next.
+    reason_rejected: rests entirely on configuration validation being airtight
   - option: No remote maintenance at all
-    reason_rejected: Consistent with the actuation decision but means opening the machine to change a parameter, which guarantees infrequent maintenance and careless reassembly.
-chosen: Local act for configuration, additional physical control for firmware
+    reason_rejected: produces the disassembly problem of tuning only by opening the machine
+chosen: Local act for configuration, update mode entered and accepted at the machine's own panel for firmware

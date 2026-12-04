@@ -4,7 +4,7 @@ category: functional
 title: Readiness held without use ends on its own
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   Readiness that was reached and then not used costs energy for as long as it is held, and holds a heated machine in a room nobody is in.
 
@@ -17,4 +17,6 @@ rationale: |
   Requires ending readiness to reach the same state as a machine that was never switched on, so that there is one resting state to reason about rather than two that differ in ways nobody has enumerated.
 links:
   - target: PER-OPERATOR-001.C7
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C24
     type: derives-from

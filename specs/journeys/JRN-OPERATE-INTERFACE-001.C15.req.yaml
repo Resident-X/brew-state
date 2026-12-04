@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C15
+type: criterion
+title: Each gauge shows the state of the side of the machine it belongs to for the activity in progress
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Each gauge reports on one side of the machine, brew or steam, as that side warms up, becomes ready and is in use.
+
+  An operator glancing at a gauge reads the side it belongs to, not whichever activity started last.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

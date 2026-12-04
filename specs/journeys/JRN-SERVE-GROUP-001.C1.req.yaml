@@ -1,7 +1,7 @@
 id: JRN-SERVE-GROUP-001.C1
 type: criterion
 title: Every drink in a run meets the standard set by the first
-status: active
+status: deprecated
 version: 1
 measurement_type: threshold
 verification: test

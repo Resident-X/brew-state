@@ -4,7 +4,7 @@ category: functional
 title: Every output that acts on the process is confirmed against an independent observation
 status: active
 priority: must
-version: 5
+version: 6
 text: |
   The controller commands heaters, pumps and valves, and can observe what followed through sensing that does not depend on the command having been believed. Confirmation is the comparison between the two.
 
@@ -27,4 +27,10 @@ links:
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C3
     type: derives-from
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C4
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C7
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C8
+    type: derives-from
+  - target: PER-BUILDER-001.C6
     type: derives-from

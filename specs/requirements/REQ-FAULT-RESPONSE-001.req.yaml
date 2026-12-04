@@ -4,7 +4,7 @@ category: functional
 title: A detected fault takes the machine to a safe state and keeps it there
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   Detecting a fault is only half of it. What makes detection worth building is that the machine acts on it immediately, without waiting to understand it, and stays stopped afterwards.
 
@@ -19,4 +19,14 @@ links:
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C5
     type: derives-from
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C6
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C8
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C9
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C10
+    type: derives-from
+  - target: PER-BUILDER-001.C6
+    type: derives-from
+  - target: PER-BUILDER-001.C7
     type: derives-from

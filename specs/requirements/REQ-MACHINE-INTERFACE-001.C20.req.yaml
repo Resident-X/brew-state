@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C20
+type: criterion
+title: A delivery or routine can be stopped from the panel and from any connected interface
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A delivery or bench routine in progress stops when the key on the machine's panel is pressed and when any connected interface asks for it, whatever signs in.
+
+  Stopping needs no one at the machine, because it ends a release of energy and begins none.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of
