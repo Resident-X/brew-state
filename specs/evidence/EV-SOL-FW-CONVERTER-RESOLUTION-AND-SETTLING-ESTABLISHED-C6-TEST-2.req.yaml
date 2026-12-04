@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED-C6-TEST-2
+type: evidence
+title: test evidence for SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:07:52.008919Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_converter_resolution.py::test_a_changed_or_too_short_control_step_is_noticed
+  artifact_version: 1134a673873a69e9705f30d002b3c9ef79f8c0ba
+attested_by: crun-25a0fd16174fda75
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6
+    type: satisfies
