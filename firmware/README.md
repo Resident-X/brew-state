@@ -373,7 +373,8 @@ problem or could not look. Its exit status is the verdict.
 
 The round also runs the component document check (`task docs:check`), a unit of
 the host group that is not a host-tier task, when the branch changes a path the
-document generator lists as read (`task docs:reads`) or the round gate's
+document generator lists as read (`task docs:reads`, which holds every path the
+documents cite as well as every file they are drawn from) or the round gate's
 selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
 
 The complete verification, `fw:verify`, runs nightly against `main`: the

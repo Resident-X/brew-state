@@ -11,6 +11,9 @@ documents or the real graph; the comparison of those is its own task.
 
 from __future__ import annotations
 
+import builtins
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -19,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml  # noqa: F401  -- required; an import failure is the failure
 
@@ -1282,12 +1286,14 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
 
 class TheGeneratorListsWhatItReads(Project):
     EXPECTED = sorted((
+        # Cited paths: the first is asked after at the root and found beside the documents.
+        "evidence.md", EVIDENCE, "reference-machine.md",
         *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
         generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
     ))
 
-    def test_the_listing_holds_every_file_read_and_neither_evidence_nor_an_uncited_node(self):
+    def test_the_listing_holds_every_file_read_and_cited_path_and_no_uncited_node(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         result = run(self.root, "reads")
         self.assertEqual(0, result.returncode, result.stderr)
@@ -1307,6 +1313,98 @@ class TheGeneratorListsWhatItReads(Project):
         self.assertEqual("fail", report["verdict"])
         self.assertNotIn("reads", report)
         self.assertIn("node-unresolved", [error["kind"] for error in report["errors"]])
+
+
+CITED_FILE = f"{FOLDER}/division.md"
+CITED_FOLDER = "hardware/tst-machine/board/"
+IN_CITED_FOLDER = CITED_FOLDER + "sheet.txt"
+VENDOR = "vendor.example"
+CITATIONS = (
+    "\nSee {{path|division.md}}, {{path|" + CITED_FOLDER + "}} and {{path|board/|hardware/tst-machine/board}}"
+    " from {{external|" + VENDOR + "}}.\n"
+)
+
+
+def cite(root: str) -> None:
+    """Gives the synthetic project a cited file, a cited folder and a vendor's name."""
+    write(root, CITED_FILE, "divided\n")
+    write(root, IN_CITED_FOLDER, "a sheet\n")
+    write(root, template(SPECIFICATION), SPECIFICATION_TEMPLATE + CITATIONS)
+    report = generate(root, True)
+    assert report["verdict"] == "pass", report["errors"]
+
+
+@contextlib.contextmanager
+def recorded(root: str):
+    """Every path under the root that is opened, stat'ed or listed while this holds,
+    however the program asks: the calls are wrapped beneath its own helpers."""
+    seen: set[str] = set()
+
+    def wrap(real):
+        def call(path=".", *args, **kwargs):
+            if isinstance(path, (str, os.PathLike)):
+                full = os.path.normpath(os.fspath(path))
+                if full.startswith(root + os.sep):
+                    seen.add(os.path.relpath(full, root).replace(os.sep, "/"))
+            return real(path, *args, **kwargs)
+        return call
+
+    targets = [(builtins, "open"), (io, "open"), *((os, name) for name in ("open", "stat", "lstat", "listdir", "scandir")),
+               *((os.path, name) for name in ("exists", "lexists", "isfile", "isdir", "getsize", "getmtime"))]
+    with contextlib.ExitStack() as patches:
+        for owner, name in targets:
+            patches.enter_context(mock.patch.object(owner, name, wrap(getattr(owner, name))))
+        yield seen
+
+
+def covered(path: str, listed: list[str]) -> bool:
+    return round_gate.reads_listed(path, listed) or path + "/" in listed
+
+
+class TheListingHoldsWhateverTheCheckDependsOn(Project):
+    def setUp(self):
+        super().setUp()
+        cite(self.root)
+
+    def test_every_path_the_commands_open_stat_or_list_is_in_the_listing(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        with recorded(self.root) as seen:
+            self.assertEqual("pass", generator.run(self.root, write=False, folder=FOLDER)["verdict"])
+            self.assertEqual("pass", generator.run(self.root, write=True, folder=FOLDER)["verdict"])
+            listed, report = generator.reads(self.root, FOLDER)
+        self.assertEqual("pass", report["verdict"], report["errors"])
+        for path in (CITED_FILE, CITED_FOLDER.rstrip("/"), EVIDENCE, SOURCE, FIRST, DECLARATION, PART, REFERENCE):
+            self.assertIn(path, seen)  # The recorder sees each kind of dependency.
+        # Left out by design, and shown below to fail the listing when they come to matter:
+        # the search of the graph by node name, and a vendor's name that is no path.
+        search = {path for path in seen
+                  if (path == "specs" or path.startswith("specs/")) and os.path.isdir(os.path.join(self.root, path))}
+        vendor = {VENDOR, f"{FOLDER}/{VENDOR}"}
+        self.assertEqual([], sorted(p for p in seen - search - vendor if not covered(p, listed)))
+        self.assertIn(CITED_FILE, listed)
+        self.assertIn(CITED_FOLDER, listed)
+        self.assertNotIn(CITED_FOLDER.rstrip("/"), listed)
+        self.assertFalse([p for p in listed if VENDOR in p])
+        self.assertNotIn(UNRELATED, listed)
+
+    def test_what_the_listing_leaves_out_fails_it_when_it_comes_to_matter(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        for path, content, kind in (
+            (VENDOR, "now a file\n", "source-malformed"),
+            ("specs/other/DEC-TEST-001.req.yaml", node("DEC-TEST-001", "Doubled"), "source-malformed"),
+        ):
+            with self.subTest(path=path):
+                write(self.root, path, content)
+                _, report = generator.reads(self.root, FOLDER)
+                self.assertEqual("fail", report["verdict"])
+                self.assertIn(kind, [error["kind"] for error in report["errors"]])
+                os.remove(os.path.join(self.root, path))
+
+    def test_a_cited_path_outside_the_repository_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        outside = os.path.basename(self.root)
+        write(self.root, template(SPECIFICATION), SPECIFICATION_TEMPLATE + "{{path|../" + outside + "}}\n")
+        self.assert_error("path-missing", f"../{outside}", "does not exist")
 
 
 # --- The round's selection ---------------------------------------------------
@@ -1335,14 +1433,14 @@ class RoundProject(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.log = os.path.join(scratch.name, "asked.log")
-        self.fail = os.path.join(scratch.name, "failing")
+        self.failing = os.path.join(scratch.name, "failing")
         self.task = os.path.join(scratch.name, "task")
         with open(self.task, "w", encoding="utf-8") as handle:
             handle.write(
                 "#!/bin/sh\n"
                 f'echo "$1" >> "{self.log}"\n'
-                f'if [ "$1" = "{DOCS_READS}" ] && [ -f "{self.fail}.empty" ]; then exit 0; fi\n'
-                f'if [ -f "{self.fail}" ] && grep -qx "$1" "{self.fail}"; then exit 3; fi\n'
+                f'if [ "$1" = "{DOCS_READS}" ] && [ -f "{self.failing}.empty" ]; then exit 0; fi\n'
+                f'if [ -f "{self.failing}" ] && grep -qx "$1" "{self.failing}"; then exit 3; fi\n'
                 f'case "$1" in\n'
                 f'  {DOCS_READS}) exec "{sys.executable}" "{SCRIPT}" reads --root . --machine {FOLDER} ;;\n'
                 f'  {DOCS_CHECK}) exec "{sys.executable}" "{SCRIPT}" check --root . --machine {FOLDER} ;;\n'
@@ -1357,7 +1455,7 @@ class RoundProject(unittest.TestCase):
     def gate(self, failing: tuple[str, ...] = (), env: dict | None = None):
         if os.path.exists(self.log):
             os.remove(self.log)
-        with open(self.fail, "w", encoding="utf-8") as handle:
+        with open(self.failing, "w", encoding="utf-8") as handle:
             handle.write("".join(f"{name}\n" for name in failing))
         arguments = [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", self.task]
         for option, names in (("--host", HOST), ("--emulation", EMULATION), ("--board", BOARD)):
@@ -1458,7 +1556,7 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
     def test_a_listing_that_succeeds_and_names_no_file_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, UNRELATED, node("DEC-TEST-099", "Reworded"))
-        write(os.path.dirname(self.fail), os.path.basename(self.fail) + ".empty", "")
+        write(os.path.dirname(self.failing), os.path.basename(self.failing) + ".empty", "")
         result, asked = self.gate()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn(DOCS_CHECK, asked)
@@ -1521,6 +1619,44 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         closing = self.closing(result)
         self.assertIn(f"the {UNIT} COULD NOT RUN at docs:check", closing)
         self.assertIn("    CANNOT RUN | PyYAML is needed", closing)
+
+
+class TheRoundChecksTheDocumentsWhenACitedPathChanges(RoundProject):
+    def setUp(self):
+        super().setUp()
+        self.repository.git("checkout", "-q", "main")
+        cite(self.repository.root)
+        self.repository.commit("cited paths")
+        self.repository.track("main")
+        self.repository.git("checkout", "-q", "-B", "feature")
+
+    def test_a_changed_cited_file_or_a_path_under_a_cited_folder_runs_the_check(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        for path in (CITED_FILE, IN_CITED_FOLDER, CITED_FOLDER + "added.txt"):
+            with self.subTest(path=path):
+                write(self.repository.root, path, "changed\n")
+                self.assert_ran(path)
+                self.repository.git("checkout", "-q", "--", ".")
+                self.repository.git("clean", "-qfd")
+
+    def test_a_renamed_or_deleted_cited_path_runs_the_check_which_names_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        for path, moved, named in (
+            (CITED_FILE, f"{FOLDER}/renamed.md", "division.md"),
+            (IN_CITED_FOLDER, None, CITED_FOLDER),
+        ):
+            with self.subTest(path=path):
+                full = os.path.join(self.repository.root, path)
+                if moved:
+                    os.rename(full, os.path.join(self.repository.root, moved))
+                else:
+                    shutil.rmtree(os.path.dirname(full))
+                result, asked = self.gate()
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn(DOCS_CHECK, asked)
+                self.assertIn(f"the cited path {named} does not exist", result.stdout)
+                self.repository.git("checkout", "-q", "--", ".")
+                self.repository.git("clean", "-qfd")
 
 
 class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):

@@ -70,9 +70,9 @@ What else a document cites resolves too:
     {{section|HEADING}}         a section of the declared configuration, which must
                                 be one of its headings
     {{path|SHOWN|TARGET}}       a cited path: SHOWN is written, and TARGET (SHOWN
-                                when left out) must exist from the repository root
-                                or the document's folder; SHOWN is TARGET or its
-                                trailing part; its content is not read
+                                when left out) must exist in the repository, from
+                                its root or the document's folder; SHOWN is TARGET
+                                or its trailing part; its content is not read
     {{external|NAME}}           a name that is not the repository's, such as a
                                 vendor's header or a web host; a repository path,
                                 written with ./ or .. or not, or a known
@@ -104,6 +104,12 @@ record; where one of those holds an odd number of backticks, what stands between
 each backtick and the next is read as backticked. An unbackticked name that is
 not known cannot be told from prose and is not detected; nor, for the same reason, is an unbackticked symbol that a
 cited firmware file only includes from a header no template cites.
+
+The `reads` action lists what the check's verdict depends on, gathered from the
+check itself: every file it reads and every path it asks after, a cited file as
+itself and a cited folder as the folder, ending in a slash. The search of specs/
+for a node by its name and a name written as external that is no path are not
+listed; a change there that alters the verdict makes the listing fail instead.
 
 Nothing is cached and no hash of an input is recorded: the check renders every
 document again and compares the bytes. The requirement engine is not called, so
@@ -272,13 +278,15 @@ class Machine:
 class Sources:
     """The files under a repository root that the documents are drawn from.
 
-    Every file whose content is read is remembered in `read`.
+    This is the only way to the filesystem: every path whose content or existence
+    is asked after is remembered in `consulted`, a folder ending in a slash, and
+    that is what the listing of what the generator reads is made of.
     """
 
     def __init__(self, root: str, machine: Machine):
         self.root = root
         self.machine = machine
-        self.read: set[str] = set()
+        self.consulted: set[str] = set()
         self._texts: dict[str, str] = {}
         self._nodes: dict[str, list[str]] | None = None
         self._known: set[str] | None = None
@@ -286,14 +294,51 @@ class Sources:
     def full(self, path: str) -> str:
         return os.path.join(self.root, *path.split("/"))
 
+    def consult(self, path: str) -> None:
+        """Remember that the verdict depends on a path: a folder is remembered as
+        one, so that a change to anything under it counts."""
+        plain = posixpath.normpath(path).lstrip("/")
+        folder = path.endswith("/") or os.path.isdir(self.full(plain))
+        self.consulted.add(plain + "/" if folder else plain)
+
+    def content(self, path: str) -> bytes:
+        self.consult(path)
+        with open(self.full(path), "rb") as handle:
+            return handle.read()
+
+    def folder_names(self, path: str) -> list[str]:
+        """The names in a folder, none when it is not there."""
+        self.consult(path)
+        if not os.path.isdir(self.full(path)):
+            return []
+        return sorted(os.listdir(self.full(path)))
+
+    def cited(self, path: str) -> bool:
+        """Whether a path a document cites is there in the repository; one that
+        leaves the repository is not, as no change to it could be told. Asking is
+        remembered whether or not it is there."""
+        plain = posixpath.normpath(path)
+        if plain == ".." or plain.startswith(("../", "/")):
+            return False
+        self.consult(path)
+        return os.path.exists(self.full(path))
+
+    def occupied(self, path: str) -> bool:
+        """Whether a name that is meant to be outside the repository is a path in
+        it. Only one that is there is remembered: a name that is none, such as a
+        vendor's, is no file of the repository, and one that appears fails the
+        listing itself."""
+        if not os.path.exists(self.full(path)):
+            return False
+        self.consult(path)
+        return True
+
     def text(self, path: str, what: str) -> str:
         """The text of a source, which must be there, readable, text and not empty."""
-        self.read.add(path)
         if path not in self._texts:
             with _parsing(path, what):
                 try:
-                    with open(self.full(path), "rb") as handle:
-                        content = handle.read()
+                    content = self.content(path)
                 except FileNotFoundError:
                     raise Problem("source-missing", path, f"{what} {path} is missing") from None
                 except OSError as error:
@@ -341,22 +386,20 @@ class Sources:
         section names of the firmware files the templates cite."""
         if self._known is None:
             names: set[str] = set()
-            folder = self.full(PARAMETER_FOLDER.rstrip("/"))
-            if os.path.isdir(folder):
-                try:
-                    listing = sorted(os.listdir(folder))
-                except OSError as error:
-                    raise Problem(
-                        "source-unreadable", PARAMETER_FOLDER,
-                        f"the parameter folder {PARAMETER_FOLDER} cannot be read ({error.strerror or error})",
-                    ) from None
-                for name in listing:
-                    if not name.endswith(PARAMETER_FILES):
-                        continue
-                    for line in self.text(PARAMETER_FOLDER + name, "the parameter declaration").split("\n"):
-                        match = None if line.startswith("#") else DECLARATION.match(line.rstrip())
-                        if match:
-                            names.add(match.group("name"))
+            try:
+                listing = self.folder_names(PARAMETER_FOLDER)
+            except OSError as error:
+                raise Problem(
+                    "source-unreadable", PARAMETER_FOLDER,
+                    f"the parameter folder {PARAMETER_FOLDER} cannot be read ({error.strerror or error})",
+                ) from None
+            for name in listing:
+                if not name.endswith(PARAMETER_FILES):
+                    continue
+                for line in self.text(PARAMETER_FOLDER + name, "the parameter declaration").split("\n"):
+                    match = None if line.startswith("#") else DECLARATION.match(line.rstrip())
+                    if match:
+                        names.add(match.group("name"))
             found = {name for name in names if _distinct(name, "_-.") or len(name) >= 6}
             for path in sorted(self.cited_firmware()):
                 try:
@@ -408,7 +451,11 @@ class Sources:
         return True
 
     def node_path(self, identifier: str) -> str:
-        """Where the node of an id lives, found by its file name wherever it sits."""
+        """Where the node of an id lives, found by its file name wherever it sits.
+
+        The search goes by name through the whole graph, which is not remembered
+        as consulted: the node file it finds is, when read, and a node that is
+        gone or doubled fails the listing itself."""
         if self._nodes is None:
             if not os.path.isdir(self.full(SPECS)):
                 raise Problem("source-missing", SPECS, f"the requirement graph folder {SPECS} is missing")
@@ -1220,7 +1267,7 @@ class Renderer:
             raise self.malformed(f"the path marker writes {shown}, which is not {target} or its trailing part")
         folder = posixpath.dirname(self.document)
         for candidate in (target, posixpath.join(folder, target)):
-            if os.path.exists(self.sources.full(candidate)):
+            if self.sources.cited(candidate):
                 return shown, candidate, "cited path"
         raise Problem("path-missing", target, f"the cited path {target} does not exist")
 
@@ -1231,7 +1278,7 @@ class Renderer:
         if re.search(r"(?:^|/)\.\.?(?:/|$)", name):
             forms.append(posixpath.normpath(posixpath.join(folder, name)))
         if any(form.startswith(REPOSITORY_FOLDERS) for form in forms) or any(
-            os.path.exists(self.sources.full(candidate)) for candidate in (plain, posixpath.join(folder, name))
+            [self.sources.occupied(candidate) for candidate in (plain, posixpath.join(folder, name))]
         ):
             raise self.malformed(f"the external marker names a path of the repository, {name}: it takes the path marker")
         if name in self.sources.known():
@@ -1378,8 +1425,12 @@ def run(root: str, write: bool, folder: str = DEFAULT_MACHINE) -> dict:
     Nothing is written when any source fails, so a regeneration never leaves
     some documents new and others old.
     """
-    machine = Machine(folder)
-    sources = Sources(root, machine)
+    return _compare(Sources(root, Machine(folder)), write)
+
+
+def _compare(sources: Sources, write: bool) -> dict:
+    """The report of `run` over sources that remember what it consulted."""
+    machine = sources.machine
     rendered = render_all(sources)
     failed = any(renderer.problems for renderer in rendered)
     report = {"verdict": "pass", "command": machine.command, "documents": [], "errors": []}
@@ -1394,8 +1445,7 @@ def run(root: str, write: bool, folder: str = DEFAULT_MACHINE) -> dict:
             continue
         committed = None
         try:
-            with open(sources.full(renderer.document), "rb") as handle:
-                committed = handle.read()
+            committed = sources.content(renderer.document)
         except FileNotFoundError:
             pass
         except OSError as error:
@@ -1444,22 +1494,24 @@ def run(root: str, write: bool, folder: str = DEFAULT_MACHINE) -> dict:
 
 
 def reads(root: str, folder: str = DEFAULT_MACHINE) -> tuple[list[str], dict]:
-    """Every file the generator reads, a folder read whole ending in a slash, and the report.
+    """Every file and folder the check's verdict depends on, a folder ending in a slash,
+    and the report.
 
+    It is what the check itself consults, run here over the same sources: the
+    files whose content it reads and the paths whose existence it asks after.
     The listing is whole only when the report holds no error: a source that
-    fails may hide what would have been read after it, or a cited path may be
-    gone.
+    fails may hide what would have been consulted after it, or a cited path may
+    be gone.
     """
-    machine = Machine(folder)
-    sources = Sources(root, machine)
-    rendered = render_all(sources)
-    report = {"verdict": "pass", "command": machine.command, "documents": [],
-              "errors": [error for renderer in rendered for error in renderer.failures()]}
-    if report["errors"]:
-        report["verdict"] = "fail"
-    listed = set(sources.read) | set(machine.documents) | {
+    sources = Sources(root, Machine(folder))
+    compared = _compare(sources, write=False)
+    report = {"verdict": "fail" if compared["errors"] else "pass", "command": compared["command"],
+              "documents": [], "errors": compared["errors"]}
+    machine = sources.machine
+    listed = sources.consulted | set(machine.documents) | {
+        # The program and its tests, and what selects the check though no marker
+        # may draw on it: a new template, the configuration and the part record.
         machine.templates, GENERATOR, TESTS, machine.reference, machine.part_record,
-        # Read whole: a file added there can make a template's wording a citation.
         PARAMETER_FOLDER,
     }
     return sorted(listed), report
