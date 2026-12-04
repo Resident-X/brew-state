@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C9
+type: criterion
+title: The twin's fidelity is judged against the owner's reference photographs and the machine record's measurements
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The twin's shapes and positions are compared with photographs of the real machine supplied by the owner and with the dimensions in the machine record, and the comparison and what was found are kept.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

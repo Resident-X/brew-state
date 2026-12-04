@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C5
+type: criterion
+title: The view works wherever the connected interface runs, away from the machine included
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The view is available from the display unit, from a laptop cabled to the machine and from a device on a network the connected interface is reachable on, with the same behaviour in each place.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

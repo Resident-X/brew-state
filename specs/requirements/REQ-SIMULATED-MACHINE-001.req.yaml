@@ -1,0 +1,18 @@
+id: REQ-SIMULATED-MACHINE-001
+type: requirement
+category: functional
+title: The whole machine can be run simulated on a laptop and operated as if real
+status: active
+priority: must
+version: 1
+text: |
+  The builder has to be able to run the whole machine without any of it existing: the controller's own firmware, the plant it controls, the connected interface used with the real machine, and a panel to press. Anything less leaves the first run of some part on live hardware, and the builder is the one standing next to it.
+
+  The simulated machine is a machine, not a test harness. It is operated the way the real one is, it starts a delivery only the way the real one does, and the failures its checks exist to catch can be made to happen in it on purpose. It keeps pace with the real machine, so that what is seen is what the real machine would do.
+rationale: |
+  Separates running the machine whole from verifying its parts, which the pre-energisation verification requirement already covers, because the builder's need here is to operate and break it, not only to prove a property. Holds the simulated machine to the same defined surface and the same panel rule as the real one, so that what the builder learns on it transfers; a simulation that accepted commands the real machine refuses would teach the wrong thing.
+
+  Silent on what emulates the controller, how the plant is driven and how the panel is presented. Those are decisions with alternatives.
+links:
+  - target: JRN-COMMISSION-PLANT-001.C8
+    type: derives-from

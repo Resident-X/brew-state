@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C1
+type: criterion
+title: A three-dimensional view shows the machine's state as it runs
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The view changes as the machine changes: the state of each part the machine reports is shown on the part it belongs to, and follows the machine as it heats, delivers, trips and rests.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: JRN-COMMISSION-PLANT-001.C9
+type: criterion
+title: The builder can watch the machine's state in a three-dimensional twin of the simulated and the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder looks at the machine's state as a three-dimensional model as it runs. The same view serves the simulated machine now and the real machine later, near or away from it, and shows the two together so the model can be tested against the machine it models.
+links:
+  - target: JRN-COMMISSION-PLANT-001
+    type: criterion-of

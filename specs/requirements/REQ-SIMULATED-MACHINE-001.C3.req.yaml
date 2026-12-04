@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C3
+type: criterion
+title: The connected interface reaches the simulated machine through the same defined surface it uses on the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The connected interface software runs unchanged against the simulated machine and the real one, and reaches either only through the machine's defined surface. Pointing it at one rather than the other changes where it connects and nothing else.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of

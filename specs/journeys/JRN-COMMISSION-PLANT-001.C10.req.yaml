@@ -1,0 +1,12 @@
+id: JRN-COMMISSION-PLANT-001.C10
+type: criterion
+title: The twin is modelled faithfully enough that its parts are recognisable against the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The model is built against the owner's photographs and the machine record's measurements, so that a part the builder would handle or inspect, outside or inside, is recognisable against the real machine, boards included as designed.
+links:
+  - target: JRN-COMMISSION-PLANT-001
+    type: criterion-of

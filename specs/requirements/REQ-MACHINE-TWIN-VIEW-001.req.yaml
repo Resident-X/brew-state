@@ -1,0 +1,26 @@
+id: REQ-MACHINE-TWIN-VIEW-001
+type: requirement
+category: interface
+title: The machine's state is viewable as a three-dimensional twin that shows a simulated or a real machine alike
+status: active
+priority: must
+version: 1
+text: |
+  The builder wants to see the machine, not only its figures: a three-dimensional model that shows the machine's state as it runs. The same view has to serve the simulated machine now and the real machine later, so the model can be set beside the machine it models and the two compared.
+
+  The view is for looking. It observes the machine through what the machine publishes and has no means of asking it to do anything, so it can run wherever the connected interface runs, away from the machine included, without altering who may start a delivery. The model is built to be recognised against the real machine, boards included as designed.
+rationale: |
+  Feeds the view only from the machine's published state, so that it cannot tell a simulated machine from a real one; that is what lets one view serve both and lets the two be compared side by side as a test of the model against reality. A view with a private route to the simulation would flatter the model.
+
+  Held to observation, because the machine delivers only for a person at it and a view that could start anything would carry that line to wherever it is watched from. Fidelity is judged against the owner's photographs and the machine record's measurements, not against the builder's impression, and the boards are generated from their own design files so the twin cannot drift from what is committed to be built.
+
+  Silent on how the model is authored, in what format it is held and how it is drawn, which are decisions.
+links:
+  - target: JRN-COMMISSION-PLANT-001.C9
+    type: derives-from
+  - target: JRN-COMMISSION-PLANT-001.C10
+    type: derives-from
+  - target: DEC-NO-REMOTE-ACTUATION
+    type: justified-by
+  - target: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
+    type: justified-by

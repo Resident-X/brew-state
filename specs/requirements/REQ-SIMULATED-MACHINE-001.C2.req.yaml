@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C2
+type: criterion
+title: The control logic in the simulated machine is the firmware built for the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  What runs as the controller in the simulated machine is the image the real machine's controller runs, not a re-expression of it, so that behaviour seen in simulation is behaviour of the real firmware.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of

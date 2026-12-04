@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C1
+type: criterion
+title: The whole machine runs simulated on a laptop with no machine hardware attached
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The controller's own firmware, the plant it controls, the connected interface and the machine's panel all run on the builder's laptop. Nothing of the machine is connected, and nothing is built or energised for the simulated machine to run.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of

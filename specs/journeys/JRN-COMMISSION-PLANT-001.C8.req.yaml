@@ -1,0 +1,12 @@
+id: JRN-COMMISSION-PLANT-001.C8
+type: criterion
+title: The builder can run the whole machine simulated on a laptop and operate it as if real
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Before any mains is connected the builder can run the entire machine on a laptop, press the simulated panel to start a delivery, and break the machine on purpose to see its checks catch what they exist to catch. A machine that can only be exercised once it is built puts the builder's first mistake on live hardware.
+links:
+  - target: JRN-COMMISSION-PLANT-001
+    type: criterion-of

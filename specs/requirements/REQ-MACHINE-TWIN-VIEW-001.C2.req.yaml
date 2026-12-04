@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C2
+type: criterion
+title: The view is fed only by the state the machine publishes
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Everything the view shows comes from what the machine publishes through its defined surface. It has no other route to the machine or to the simulation behind it.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

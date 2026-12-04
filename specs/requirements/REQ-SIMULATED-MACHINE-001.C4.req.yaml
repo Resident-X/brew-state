@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C4
+type: criterion
+title: A simulated panel gives the builder every control the machine's own panel gives
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder operates the simulated machine from a panel that offers what the machine's own panel offers, so that nothing the operator does at the real machine is unavailable in simulation.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of
