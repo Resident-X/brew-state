@@ -27,6 +27,10 @@ links:
     type: justified-by
   - target: SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 independent brief reviewer
+  fingerprint: 1ff574cb5320aeee3ddc9fe94fd737071cd80a3324052772a2fa471e7ef7d990
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1
     class: whole-set
