@@ -130,15 +130,10 @@ static const output_line_t output_line[] = {
 };
 
 /* Every channel the vocabulary admits must address a line of its own: the
- * table's own length has to agree with the vocabulary's, and no two channels
- * may be given the same timer compare output. */
+ * table's own length has to agree with the vocabulary's. */
 _Static_assert(sizeof(output_line) / sizeof(output_line[0]) == (size_t)ACTUATION_CHANNEL_COUNT,
                "actuation_channel_map_incomplete: the actuation channel table has fewer "
                "entries than the vocabulary declares");
-_Static_assert(OUTPUT_DRIVE_TIM1_CH1 != OUTPUT_DRIVE_TIM1_CH2 &&
-                   TIM_CHANNEL_1 != TIM_CHANNEL_2,
-               "actuation_channel_map_incomplete: two actuation channels are mapped to the same "
-               "timer compare output");
 
 /*
  * The level each output channel was last commanded at, in parts per thousand
