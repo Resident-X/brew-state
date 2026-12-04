@@ -3,17 +3,17 @@ type: deliverable
 category: solution
 title: The firmware's pin checks read the main board's pin allocation record and converter-input map, and a change to either runs the host tier
 status: active
-version: 3
+version: 5
 text: |
   Wires the firmware's output-channel and sensor-channel pin checks to the main board's pin allocation record and converter-input map, so a pin assignment in the firmware that disagrees with the board fails a check once the firmware names the selected controller's pins. The checks already exist and are proven on synthetic input; this leaf points them at the real records once the firmware names the selected controller's pins, and makes the host tier of the round gate read those records.
 
   Settled for the build:
   - The wiring waits on two leaves: the firmware's target build moving to the selected controller part (SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER), because the firmware's pin and converter-input tables had to name the selected part's pins before a truthfully drawn board could pass both checks against them, which that leaf has delivered, and the channel-mapping leaf (SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED), which names each firmware channel in the board's record and widens the checks to the board's pin shapes. This leaf depends on those two and on the main board's proof, and does not change the firmware's tables or the checks' comparison itself.
   - The two checks join the firmware's check target, read the board's records at the paths the board's folder holds them, and keep their reader strict and their exit statuses as they are.
-  - The two records are added to the paths the round gate's host tier reads, and the project instructions and firmware README that list those paths and the checks are updated in the same change, so a change to either record runs the host tier.
+  - The two records are in the paths the round gate's host tier reads, which the channel-mapping leaf adds because its test opens them; this leaf verifies that a change to either record selects the host tier (the paths are already in HOST_READS from the channel-mapping leaf), and updates the project instructions and firmware README that describe the two checks in the firmware check target.
   - The checks' comparison logic is not changed here; the channel-mapping leaf widens it.
 
-  Locus: the firmware check target in the Taskfile, the round gate's host-read paths in firmware/tools/round_gate.py, firmware/README.md, and the project instructions' list of hardware files the host tier reads.
+  Locus: the firmware check target in the Taskfile, the round gate's host-read selection in firmware/tools/round_gate.py (the two records' paths are added there by the channel-mapping leaf), firmware/README.md, and the project instructions' description of the checks.
 rationale: |
   Split from the main board's design leaf because the wiring cannot go green until the firmware named the selected controller's pins: keeping it there would have held the board's proof behind a firmware retarget that is a separate task, or drawn the board around pins the selected controller does not have. Held to its own leaf, it depends on both and closes the parent criterion that asks the checks to read the board's record. The board order does not wait on it: the firmware follows the board's pins, so a disagreement the checks find after the boards are ordered is corrected in the firmware.
 links:

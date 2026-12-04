@@ -357,6 +357,7 @@ class TheHostTierRunsInATreeOfTheDeclaredPathsOnly(unittest.TestCase):
 
 class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
     def test_without_paths_given_the_tree_holds_exactly_what_the_round_gate_declares(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
         files = {
             "firmware/src/a.c": "a\n",
@@ -371,6 +372,9 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
             "hardware/tools/board_other.py": "other\n",
             "hardware/tools/board_views.py": "views\n",
             "hardware/tools/tests/board_kicad_fixtures.py": "test\n",
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "channels: []\n",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "inputs: []\n",
+            "hardware/sunbeam-em7000/main-board/other.yaml": "other\n",
             "CLAUDE.md": "instructions\n",
             ".gitattributes": "* text=auto\n",
             "Taskfile.yml.orig": "o\n",

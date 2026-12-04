@@ -19,8 +19,15 @@
 # listed as the rail entry NRST because NRST is not a port pin and so has no
 # controller_pin to give.
 #
-# No firmware_channel or firmware_sensor key is written: no source maps the firmware's
-# channel enumerations to these nets.
+# The firmware's channels are named against the pins this record already gives, read by the
+# firmware's pin checks (firmware/tools/check_pin_assignment.py and
+# check_sensor_assignment.py); the board check reads none of these keys. firmware_channel
+# names an output channel by its actuation_channel_t enumerator and firmware_drive says how
+# its pin is driven: a timer channel as the pin table's function column names it (TIM1_CH2),
+# or the word output for a plain GPIO output. firmware_sensor names a sensor channel by its
+# hw_sensor_channel_t enumerator, on the pin its converter input arrives on. A channel the
+# firmware does not back with a pin here, such as the flow input and the steam knob, which
+# are not converter inputs, and an entry the firmware has no channel for, carry none of them.
 channels:
   - channel: key1
     net: KEY1
@@ -62,9 +69,11 @@ channels:
   - channel: ntc_cof
     net: NTC_COF
     controller_pin: PC0
+    firmware_sensor: HW_SENSOR_BREW_TEMPERATURE
   - channel: ntc_stm
     net: NTC_STM
     controller_pin: PC1
+    firmware_sensor: HW_SENSOR_STEAM_TEMPERATURE
   - channel: spare_an2
     net: SPARE_AN2
     controller_pin: PA0
@@ -77,12 +86,14 @@ channels:
   - channel: brew_an
     net: BREW_AN
     controller_pin: PA6
+    firmware_sensor: HW_SENSOR_BREW_PRESSURE
   - channel: ntc_wand
     net: NTC_WAND
     controller_pin: PC4
   - channel: stmp_an
     net: STMP_AN
     controller_pin: PC5
+    firmware_sensor: HW_SENSOR_STEAM_PRESSURE
   - channel: tank_level
     net: TANK_LEVEL
     controller_pin: PE0
@@ -152,9 +163,13 @@ channels:
   - channel: pump_s_gate
     net: PUMP_S_GATE
     controller_pin: PA8
+    firmware_channel: ACTUATION_CHANNEL_STEAM_PUMP
+    firmware_drive: TIM1_CH1
   - channel: pump_c_gate
     net: PUMP_C_GATE
     controller_pin: PA9
+    firmware_channel: ACTUATION_CHANNEL_PUMP
+    firmware_drive: TIM1_CH2
   - channel: zc_in
     net: ZC_IN
     controller_pin: PA10
@@ -193,9 +208,13 @@ channels:
   - channel: heat_c_drv
     net: HEAT_C_DRV
     controller_pin: PD11
+    firmware_channel: ACTUATION_CHANNEL_BREW_HEATER
+    firmware_drive: output
   - channel: heat_s_drv
     net: HEAT_S_DRV
     controller_pin: PD12
+    firmware_channel: ACTUATION_CHANNEL_STEAM_HEATER
+    firmware_drive: output
   - channel: valve_2w_drv
     net: VALVE_2W_DRV
     controller_pin: PD13

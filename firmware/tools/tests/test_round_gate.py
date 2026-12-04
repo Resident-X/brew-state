@@ -699,6 +699,7 @@ class TheHostPathSelection(unittest.TestCase):
         return host.run, round_gate.scope(change).run_emulation, host
 
     def test_the_host_tier_reads_the_firmware_tree_the_task_runner_declaration_and_the_workflows(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
         self.assertEqual(
             (
@@ -2486,6 +2487,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
                     self.assertIsNone(re.search(stale, text), stale)
 
     def test_the_project_instructions_name_the_host_tier_s_reads_and_what_checks_them_at_night(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C3: The project's instructions and the firmware documentation name the round gate as the build round's verification
         text = self.read("CLAUDE.md")
         gates = text[text.index("**Gates.**"): text.index("**Generated records pin their inputs.**")]
@@ -2502,6 +2504,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
         self.assertIn("`HOST_READS`", text[text.index("**Host.**"): text.index("**Emulation.**")])
 
     def test_the_firmware_notes_name_the_declaration_and_the_check_that_holds_it(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C3: The project's instructions and the firmware documentation name the round gate as the build round's verification
         text = self.read("firmware/README.md")
         for words in (

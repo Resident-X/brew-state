@@ -34,9 +34,14 @@ ADC1_BASE = 0x40022000
 ADC1_INJECT = ADC1_BASE + 0xF0
 ADC1_CONVERSIONS = ADC1_BASE + 0xE0
 
-TIM3_BASE = 0x40000400
-TIM3_CCR1 = TIM3_BASE + 0x34
-TIM3_WRITES = TIM3_BASE + 0x100
+TIM1_BASE = 0x40010000
+TIM1_CCR1 = TIM1_BASE + 0x34
+TIM1_WRITES = TIM1_BASE + 0x100
+
+GPIOD_BASE = 0x58020C00
+GPIOD_ODR = GPIOD_BASE + 0x14
+GPIOD_WRITES = GPIOD_BASE + 0x100
+GPIO_PINS = 16
 
 # How many channels of each kind the seam declares. This script runs inside the
 # emulator's own interpreter and cannot read the headers, so the numbers are
@@ -46,6 +51,19 @@ TIM3_WRITES = TIM3_BASE + 0x100
 SENSOR_CHANNEL_COUNT = 6
 OUTPUT_CHANNEL_COUNT = 4
 CONVERTER_INPUTS = 4
+
+# The modelled timer's compare channels. Which output channel each one backs,
+# and which output channel is a plain output on which pin, is not written here:
+# this script reports the whole modelled state of the timer and the port, and
+# the suite outside reads each channel's own part of it through the seam's
+# output line table.
+COMPARE_CHANNELS = 4
+
+# The output channel driven at no level, the least level and full scale to show
+# a plain output's pin is on for any level but none. The suite holds it to being
+# a plain output in the seam's table.
+PLAIN_OUTPUT_CHANNEL = 0
+PLAIN_OUTPUT_LEVELS = [0, 1, 1000]
 
 # The channel driven into reporting a failed sample, and the conversion result
 # its input is put into to do it. Sensor channel n is read through converter
@@ -108,18 +126,24 @@ def read_sensor(channel):
 
 
 def compare_values():
-    return [bus.ReadDoubleWord(TIM3_CCR1 + 4 * i) for i in range(OUTPUT_CHANNEL_COUNT)]
+    return [bus.ReadDoubleWord(TIM1_CCR1 + 4 * i) for i in range(COMPARE_CHANNELS)]
 
 
 def compare_writes():
-    return [bus.ReadDoubleWord(TIM3_WRITES + 4 * i) for i in range(OUTPUT_CHANNEL_COUNT)]
+    return [bus.ReadDoubleWord(TIM1_WRITES + 4 * i) for i in range(COMPARE_CHANNELS)]
+
+
+def pin_writes():
+    return [bus.ReadDoubleWord(GPIOD_WRITES + 4 * i) for i in range(GPIO_PINS)]
 
 
 def report_outputs(label, level, accepted):
-    print("EMU output %s %d %d %s %s" % (
+    print("EMU output %s %d %d %s %s %d %s" % (
         label, level, accepted,
         ",".join([str(v) for v in compare_values()]),
-        ",".join([str(v) for v in compare_writes()])))
+        ",".join([str(v) for v in compare_writes()]),
+        bus.ReadDoubleWord(GPIOD_ODR),
+        ",".join([str(v) for v in pin_writes()])))
 
 
 # The image as the emulator holds it, before a single instruction has run.
@@ -209,6 +233,15 @@ while call("HAL_GetTick", []) == tick_before and taken < TICK_STEP_BUDGET:
     taken += 1
 tick_after = call("HAL_GetTick", [])
 print("EMU tick %d %d %d" % (tick_before, tick_after, taken))
+
+# A plain output at no level, at the least level and at full scale: its pin is
+# off at zero and on for any level above it. Commanded after the tick is read,
+# so the tick's wait above runs as it did before these commands existed: the
+# wait single-steps the core between calls, and a SysTick taken during such a
+# step rather than inside a call is left unfinished by the next call.
+for level in PLAIN_OUTPUT_LEVELS:
+    accepted = call("hw_output_set", [PLAIN_OUTPUT_CHANNEL, level])
+    report_outputs("plain-%d" % level, level, accepted)
 
 # Every vector this build does not otherwise give a purposeful handler is
 # wired to a shared trap that records itself before halting, rather than left

@@ -8,9 +8,10 @@ above the seam can reach. The first two are about addressing:
 
 - does every sensor channel the seam declares have a peripheral behind it, and
   does each one read its own converter input rather than a neighbour's?
-- does every output channel the seam declares reach a compare register of its
-  own, so that no two commands land on the same output and none lands on
-  nothing?
+- does every output channel the seam declares reach an output of its own — a
+  timer compare register for a pump, a port pin for a heater, which is a plain
+  output on for any level above zero — so that no two commands land on the same
+  output and none lands on nothing?
 
 The second of those is the reason the tier exists. A comparison between a
 control law and a plant model is taken above the addressing, so both sides of it
@@ -76,7 +77,8 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in |
 | `peripherals/adc1.py` | the first converter, behind the seam's sensor channels, as a register model |
 | `peripherals/adc12_common.py` | the control block the first two converters share, as plain storage |
-| `peripherals/tim3.py` | the timer behind the seam's output channels, as a register model |
+| `peripherals/tim1.py` | the timer behind the seam's pump outputs, as a register model |
+| `peripherals/gpiod.py` | the port behind the seam's heater outputs, plain outputs, as a register model |
 | `peripherals/dbgmcu.py` | the debug block's identity register, which the vendor's code asks the silicon revision of |
 | `peripherals/plant_bridge.py` | closes the loop between the converter and timer models and the plant model, over the closed-loop run's own environment variables |
 | `scripts/emulation_check.resc.in` | the channel-addressing run, as the emulator is given it |
@@ -166,10 +168,12 @@ access to one of them by the firmware is reported like any other undeclared one:
   trustworthy value, one above it is a sample that came back unusable, which the
   seam answers as a failure. Absence needs no driving — it is the channel this
   board wires no input to.
-- **TIM3 `+0x100`…** how many writes have reached each compare register. A
-  channel written the value it already held is otherwise indistinguishable from
-  one that was never written — which is exactly what a mis-addressed channel
-  looks like.
+- **TIM1 `+0x100`…** how many writes have reached each compare register, and
+  **GPIOD `+0x100`…** how many writes have named each pin. A channel written the
+  value it already held is otherwise indistinguishable from one that was never
+  written — which is exactly what a mis-addressed channel looks like. Which
+  compare register or pin backs each output channel is read from the seam's own
+  output line table.
 
 The suite checks against the manufacturer's description that none of these
 windows covers a register the part actually declares, so a model can never shadow
@@ -186,8 +190,9 @@ graph — nothing on the machine has been asked for a delivery yet — so
 `tools/pio_retain_closed_loop_entry.py` keeps it in the linked artefact for
 this one caller from outside it.
 
-Each control interval, `tim3.py` reports a compare-register write to
-`plant_bridge.py`, which steps the plant model — `src/plant/common` and the
+Each control interval, `tim1.py` reports the pump's compare-register write to
+`plant_bridge.py`, which reads each heater's commanded level from the seam's
+`output_commanded_permille[]` (a heater's pin says only on or off) and steps the plant model — `src/plant/common` and the
 thermoblock structure, called through `ctypes` against the shared library
 `tools/build_plant_library.py` compiles, not re-derived in Python — and
 refreshes the converter counts `adc1.py` reads back. Simulated time between
@@ -196,7 +201,7 @@ than by free-running the core for the interval, which is also possible but
 costs minutes rather than seconds for a run this tier's gate can afford.
 
 Both harnesses are opt-in on the same environment variables: the
-channel-addressing run configures neither, so `tim3.py` and `adc1.py` are the
+channel-addressing run configures neither, so `tim1.py` and `adc1.py` are the
 same pure register models on that run they always were.
 
 ## The same draw, put to both tiers

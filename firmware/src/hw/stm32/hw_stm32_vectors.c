@@ -14,7 +14,7 @@
  * SysTick is one of those aliases and is given the handler the tick counter
  * needs. Every other alias that startup file declares is written out below
  * rather than derived, in the same spirit as the seam's other vocabulary
- * tables (see hw_stm32.c's sensor_adc_channel and output_timer_channel): a
+ * tables (see hw_stm32.c's sensor_adc_channel and output_line): a
  * vector the vendor's next device revision adds and this list does not name
  * would otherwise fall through to the silent default unnoticed, rather than
  * fail a build that should have named it.

@@ -46,46 +46,77 @@ typedef enum {
 """
 
 
-def firmware_source(pins=("GPIO_PIN_3", "GPIO_PIN_4", "GPIO_PIN_5"), port="GPIOB", labels=None):
-    """A firmware source with one positional pin table and the init call consuming it."""
+#: The lines of the synthetic table, after its port and pin: a plain output and
+#: two outputs on compare channels of one timer.
+DEFAULT_LINES = [
+    ("OUTPUT_DRIVE_PLAIN", "NULL", "0u", "0u"),
+    ("OUTPUT_DRIVE_TIM1_CH1", "TIM1", "TIM_CHANNEL_1", "GPIO_AF1_TIM1"),
+    ("OUTPUT_DRIVE_TIM1_CH2", "TIM1", "TIM_CHANNEL_2", "GPIO_AF1_TIM1"),
+]
+
+#: The drive form the synthetic record states for each channel.
+DRIVES = {
+    "TEST_CHANNEL_ALPHA": "output",
+    "TEST_CHANNEL_BETA": "TIM1_CH1",
+    "TEST_CHANNEL_GAMMA": "TIM1_CH2",
+}
+
+
+def firmware_source(
+    pins=("GPIO_PIN_3", "GPIO_PIN_4", "GPIO_PIN_5"), port="GPIOB", labels=None, ports=None, lines=None
+):
+    """A firmware source with one positional output line table and the function consuming it.
+
+    `ports` gives each entry its own port; otherwise every entry is on `port`.
+    `lines` gives each entry's drive, timer, compare channel and alternate
+    function; a place past the default lines is a plain output.
+    """
     labels = labels or CHANNELS
-    rows = ",\n".join(
-        f"    {pin} /* {label} */" for pin, label in zip(pins, labels)
-    )
+    ports = ports or [port] * len(pins)
+    lines = lines or DEFAULT_LINES
+    rows = []
+    for place, (pin, label) in enumerate(zip(pins, labels)):
+        drive = lines[place] if place < len(lines) else DEFAULT_LINES[0]
+        rows.append(f"    /* {label} */\n    {{ {ports[place]}, {pin}, {', '.join(drive)} }}")
+    body = ",\n".join(rows)
     return f"""
 #include "hal.h"
-/* output_pin[] = {{ GPIO_PIN_9 }} is only a comment */
-static const uint16_t output_pin[] = {{
-{rows}
+/* output_line[] = {{ {{ GPIOB, GPIO_PIN_9, OUTPUT_DRIVE_PLAIN, NULL, 0u, 0u }} }} is only a comment */
+static const output_line_t output_line[] = {{
+{body}
 }};
 
 static bool init_outputs(void)
 {{
-    GPIO_InitTypeDef init = {{ 0 }};
-    uint32_t mask = 0;
     for (int i = 0; i < 3; i++) {{
-        mask |= output_pin[i];
+        HAL_GPIO_Init(output_line[i].port, &init);
     }}
-    init.Pin = mask;
-    HAL_GPIO_Init({port}, &init);
     return true;
 }}
 """
 
 
 def record_text(entries=None, extra=""):
-    """A pin allocation record; `entries` are (channel, pin) pairs."""
+    """A pin allocation record; `entries` are (channel, pin) or (channel, pin, drive).
+
+    A pair takes the channel's drive form from DRIVES; a drive of None writes
+    no firmware_drive.
+    """
     entries = entries if entries is not None else [
         ("TEST_CHANNEL_ALPHA", "PB3"),
         ("TEST_CHANNEL_BETA", "PB4"),
         ("TEST_CHANNEL_GAMMA", "PB5"),
     ]
     lines = ["channels:"]
-    for channel, pin in entries:
+    for entry in entries:
+        channel, pin = entry[0], entry[1]
+        drive = entry[2] if len(entry) > 2 else DRIVES.get(channel, "output")
         lines.append(f"  - net: NET_{channel}")
         lines.append(f"    firmware_channel: {channel}")
         if pin is not None:
             lines.append(f"    controller_pin: {pin}")
+        if drive is not None:
+            lines.append(f"    firmware_drive: '{drive}'")
     return "\n".join(lines) + "\n" + extra
 
 
@@ -191,7 +222,7 @@ class PinDisagreement(PinAssignmentCase):
         result = self.failing("TEST_CHANNEL_BETA", "PB8", "PB4")
         self.assertNotIn("TEST_CHANNEL_ALPHA:", result.stderr)
 
-    def test_the_port_is_read_from_the_init_call_and_not_fixed_in_the_check(self):
+    def test_the_port_is_read_from_each_entry_and_not_fixed_in_the_check(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C1: The pin is the controller pin's own name, port letter then number; the check reads it from the firmware table's port and pin constants.
         self.firmware(port="GPIOD")
         self.failing("TEST_CHANNEL_ALPHA", "PD3", "PB3")
@@ -243,6 +274,103 @@ class PinDisagreement(PinAssignmentCase):
                 self.failing("TEST_CHANNEL_ALPHA", "cannot be read")
 
 
+class DriveDisagreement(PinAssignmentCase):
+    """The drive form, held between the table and the record, and within a table entry."""
+
+    def test_a_timer_output_the_record_names_a_plain_output_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel sits on a different drive form from the record's entry (output against a timer channel).
+        self.record([("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_BETA", "PB4", "output"), ("TEST_CHANNEL_GAMMA", "PB5")])
+        result = self.failing("channel TEST_CHANNEL_BETA: firmware drives it as TIM1_CH1, record names output")
+        self.assertNotIn("TEST_CHANNEL_GAMMA", result.stderr)
+
+    def test_a_plain_output_the_record_names_a_timer_channel_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel sits on a different drive form from the record's entry (output against a timer channel).
+        self.record([("TEST_CHANNEL_ALPHA", "PB3", "TIM1_CH3"), ("TEST_CHANNEL_BETA", "PB4"), ("TEST_CHANNEL_GAMMA", "PB5")])
+        self.failing("channel TEST_CHANNEL_ALPHA: firmware drives it as output, record names TIM1_CH3")
+
+    def test_a_different_timer_than_the_record_names_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel sits on a different drive form from the record's entry (a different timer or channel).
+        self.record([("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_BETA", "PB4"), ("TEST_CHANNEL_GAMMA", "PB5", "TIM8_CH2")])
+        self.failing("channel TEST_CHANNEL_GAMMA: firmware drives it as TIM1_CH2, record names TIM8_CH2")
+
+    def test_a_different_timer_channel_than_the_record_names_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel sits on a different drive form from the record's entry (a different timer or channel).
+        self.record([("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_BETA", "PB4", "TIM1_CH2"), ("TEST_CHANNEL_GAMMA", "PB5", "TIM1_CH1")])
+        result = self.failing(
+            "channel TEST_CHANNEL_BETA: firmware drives it as TIM1_CH1, record names TIM1_CH2",
+            "channel TEST_CHANNEL_GAMMA: firmware drives it as TIM1_CH2, record names TIM1_CH1",
+        )
+        self.assertNotIn("TEST_CHANNEL_ALPHA", result.stderr)
+
+    def test_an_alternate_function_naming_another_timer_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel has a timer entry whose alternate function names a different timer from its own timer field, shown by a synthetic table entry such as timer TIM1 with alternate function GPIO_AF2_TIM3.
+        lines = list(DEFAULT_LINES)
+        lines[2] = ("OUTPUT_DRIVE_TIM1_CH2", "TIM1", "TIM_CHANNEL_2", "GPIO_AF2_TIM3")
+        self.firmware(lines=lines)
+        self.failing(
+            "output_line[2] (TEST_CHANNEL_GAMMA): its alternate function GPIO_AF2_TIM3 names TIM3, "
+            "another timer than its timer TIM1"
+        )
+
+    def test_a_timer_field_disagreeing_with_the_drive_form_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel has a timer entry whose timer field disagrees with the timer in its drive form.
+        lines = list(DEFAULT_LINES)
+        lines[1] = ("OUTPUT_DRIVE_TIM1_CH1", "TIM3", "TIM_CHANNEL_1", "GPIO_AF2_TIM3")
+        self.firmware(lines=lines)
+        self.failing(
+            "output_line[1] (TEST_CHANNEL_BETA): its timer TIM3 disagrees with the timer TIM1 its "
+            "drive form TIM1_CH1 names"
+        )
+
+    def test_a_compare_channel_field_disagreeing_with_the_drive_form_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a table entry's drive cannot be read as the one timer channel it names.
+        lines = list(DEFAULT_LINES)
+        lines[1] = ("OUTPUT_DRIVE_TIM1_CH1", "TIM1", "TIM_CHANNEL_2", "GPIO_AF1_TIM1")
+        self.firmware(lines=lines)
+        self.failing(
+            "output_line[1] (TEST_CHANNEL_BETA): its compare channel TIM_CHANNEL_2 disagrees with "
+            "the channel its drive form TIM1_CH1 names"
+        )
+
+    def test_a_channel_on_a_different_port_than_the_record_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel sits on a different port from the record's entry.
+        self.firmware(ports=["GPIOB", "GPIOC", "GPIOB"])
+        result = self.failing("channel TEST_CHANNEL_BETA: firmware assigns PC4, record names PB4")
+        self.assertNotIn("TEST_CHANNEL_ALPHA", result.stderr)
+
+    def test_a_record_entry_whose_drive_form_cannot_be_read_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a record entry's channel or drive form cannot be read.
+        for drive in (None, "TIM1", "pwm", "TIM1_CH7", "Output", ""):
+            with self.subTest(drive=drive):
+                self.record([("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_BETA", "PB4", drive), ("TEST_CHANNEL_GAMMA", "PB5")])
+                self.failing("record entry 2 (TEST_CHANNEL_BETA): 'firmware_drive'", "is not a drive form")
+
+    def test_a_record_entry_whose_channel_cannot_be_read_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a record entry's channel or drive form cannot be read.
+        self.record(extra="  - firmware_channel: [a, b]\n    controller_pin: PB6\n    firmware_drive: output\n")
+        self.failing("record entry 4: its 'firmware_channel' is empty or not a name")
+
+    def test_a_channel_with_no_record_entry_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is assigned and not recorded, or a channel has no record entry.
+        self.record([("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_GAMMA", "PB5")])
+        self.failing("channel TEST_CHANNEL_BETA: firmware assigns PB4, no record entry names it")
+
+    def test_a_channel_recorded_and_not_assigned_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is recorded and not assigned.
+        self.firmware(pins=("GPIO_PIN_3", "GPIO_PIN_4"))
+        self.failing("so no line is stated for TEST_CHANNEL_GAMMA")
+
+    def test_a_channel_named_twice_and_a_shared_pin_fail(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is named twice, or shares a pin with another channel.
+        self.record(
+            [("TEST_CHANNEL_ALPHA", "PB3"), ("TEST_CHANNEL_BETA", "PB4"), ("TEST_CHANNEL_GAMMA", "PB5"), ("TEST_CHANNEL_BETA", "PB4")]
+        )
+        self.failing("channel TEST_CHANNEL_BETA: record names it 2 times (PB4, PB4)")
+        self.record()
+        self.firmware(pins=("GPIO_PIN_3", "GPIO_PIN_5", "GPIO_PIN_5"))
+        self.failing("pin PB5: firmware assigns it to TEST_CHANNEL_BETA, TEST_CHANNEL_GAMMA")
+
+
 class OneSided(PinAssignmentCase):
     def test_a_firmware_channel_no_record_entry_names_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: A channel the firmware assigns that no record entry names fails the check, naming the channel.
@@ -252,7 +380,14 @@ class OneSided(PinAssignmentCase):
     def test_a_record_entry_for_a_channel_the_firmware_does_not_assign_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a channel the firmware does not assign fails the check, naming the channel.
         self.firmware(pins=("GPIO_PIN_3", "GPIO_PIN_4"))
-        self.failing("TEST_CHANNEL_GAMMA", "PB5", "the firmware does not assign it")
+        self.failing("TEST_CHANNEL_GAMMA", "so no line is stated for")
+
+    def test_a_line_table_shorter_than_the_vocabulary_fails_though_the_record_omits_the_channel_too(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is recorded and not assigned.
+        self.firmware(pins=("GPIO_PIN_3",))
+        self.record([("TEST_CHANNEL_ALPHA", "PB3")])
+        result = self.failing("firmware output_line lists 1 line(s) for a vocabulary of 3")
+        self.assertIn("TEST_CHANNEL_BETA, TEST_CHANNEL_GAMMA", result.stderr)
 
     def test_a_record_entry_for_a_channel_outside_the_vocabulary_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a channel the firmware does not assign fails the check, naming the channel.
@@ -272,7 +407,7 @@ class OneSided(PinAssignmentCase):
             pins=("GPIO_PIN_3", "GPIO_PIN_4", "GPIO_PIN_5", "GPIO_PIN_6"),
             labels=CHANNELS + ["EXTRA"],
         )
-        self.failing("4 pin(s) for a vocabulary of 3")
+        self.failing("4 line(s) for a vocabulary of 3")
 
     def test_every_one_sided_channel_is_named_in_the_one_run(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: Each fault names the channel.
@@ -352,46 +487,58 @@ class UnusableFirmware(PinAssignmentCase):
     def test_firmware_with_no_pin_table_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: Firmware in which no pin table is found fails.
         self.pair.write(self.pair.firmware, "static bool init_outputs(void) { return true; }\n")
-        self.failing("no pin table")
+        self.failing("no line table")
 
     def test_a_table_only_inside_a_comment_is_not_a_table(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: Firmware in which no pin table is found fails.
         self.pair.write(
             self.pair.firmware,
-            "/* static const uint16_t output_pin[] = { GPIO_PIN_3, GPIO_PIN_4, GPIO_PIN_5 }; */\n",
+            "/* static const output_line_t output_line[] = { { GPIOB, GPIO_PIN_3, "
+            "OUTPUT_DRIVE_PLAIN, NULL, 0u, 0u } }; */\n",
         )
-        self.failing("no pin table")
+        self.failing("no line table")
 
     def test_an_empty_pin_table_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: Firmware in which no pin table is found fails.
-        self.pair.write(self.pair.firmware, "static const uint16_t output_pin[] = { };\n")
-        self.failing("lists no pin")
+        self.pair.write(self.pair.firmware, "static const output_line_t output_line[] = { };\n")
+        self.failing("lists no line")
 
-    def test_a_table_no_function_uses_leaves_no_port_to_read_and_fails(self):
-        # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C1: The port is read from the source and never fixed in the check.
+    def test_a_table_spanning_two_ports_passes(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: No refusal the check had before is dropped, except the refusal of a table whose pins are initialised on other than exactly one port, which each entry's own port replaces; a test shows a table spanning two ports now passes.
+        self.firmware(ports=["GPIOD", "GPIOA", "GPIOA"])
+        self.record([("TEST_CHANNEL_ALPHA", "PD3"), ("TEST_CHANNEL_BETA", "PA4"), ("TEST_CHANNEL_GAMMA", "PA5")])
+        result = self.pair.run()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("3 channel(s) are assigned the pins and drive forms", result.stdout)
+        self.assertEqual("", result.stderr)
+
+    def test_an_entry_whose_port_cannot_be_read_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a table entry's port, pin or drive cannot be read.
+        for written in ("OUTPUT_PORT", "GPIOZ", "(GPIO_TypeDef *)0x58020400", "NULL"):
+            with self.subTest(written=written):
+                self.firmware(ports=[written, "GPIOB", "GPIOB"])
+                self.failing("output_line[0] (TEST_CHANNEL_ALPHA)", "port cannot be read")
+
+    def test_an_entry_whose_drive_cannot_be_read_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a table entry's port, pin or drive cannot be read.
+        for drive in ("OUTPUT_DRIVE_PWM", "OUTPUT_DRIVE_TIM1", "1", "OUTPUT_DRIVE_TIM1_CH9"):
+            with self.subTest(drive=drive):
+                lines = list(DEFAULT_LINES)
+                lines[1] = (drive,) + DEFAULT_LINES[1][1:]
+                self.firmware(lines=lines)
+                self.failing("output_line[1] (TEST_CHANNEL_BETA)", "drive cannot be read")
+
+    def test_an_entry_with_the_wrong_number_of_fields_cannot_be_read_and_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a table entry's port, pin or drive cannot be read.
         self.pair.write(
             self.pair.firmware,
-            "static const uint16_t output_pin[] = { GPIO_PIN_3, GPIO_PIN_4, GPIO_PIN_5 };\n",
+            "static const output_line_t output_line[] = {\n"
+            "    { GPIOB, GPIO_PIN_3, OUTPUT_DRIVE_PLAIN, NULL, 0u, 0u },\n"
+            "    { GPIOB, GPIO_PIN_4 },\n"
+            "    GPIO_PIN_5\n};\n",
         )
-        self.failing("never used inside a function")
-
-    def test_a_table_used_with_no_recognisable_port_fails(self):
-        # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C1: The port is read from the source and never fixed in the check.
-        self.pair.write(
-            self.pair.firmware,
-            firmware_source().replace("HAL_GPIO_Init(GPIOB,", "HAL_GPIO_Init(OUTPUT_PORT,"),
-        )
-        self.failing("exactly one port")
-
-    def test_a_table_initialised_on_two_ports_fails(self):
-        # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C1: The port is read from the source and never fixed in the check.
-        self.pair.write(
-            self.pair.firmware,
-            firmware_source().replace(
-                "return true;", "HAL_GPIO_Init(GPIOC, &init);\n    return true;"
-            ),
-        )
-        self.failing("GPIOB, GPIOC", "exactly one port")
+        result = self.failing("output_line[1] (TEST_CHANNEL_BETA)", "states 2 field(s)")
+        self.assertIn("output_line[2] (TEST_CHANNEL_GAMMA): 'GPIO_PIN_5' is not a brace-enclosed", result.stderr)
 
     def test_a_table_declared_twice_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: Firmware in which no pin table is found fails (and two are not one).
@@ -470,7 +617,7 @@ class SeededFaults(PinAssignmentCase):
     def test_a_firmware_source_with_no_pin_table_is_caught(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C3: The tests introduce a firmware source with no pin table and require the check to fail on it and to name it.
         self.pair.write(self.pair.firmware, "int main(void) { return 0; }\n")
-        self.failing("firmware", "no pin table")
+        self.failing("firmware", "no line table")
 
     def test_a_run_without_pyyaml_reports_it_could_not_inspect_rather_than_passing(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C3: A run without PyYAML reports that it could not inspect rather than passing.
@@ -479,7 +626,7 @@ class SeededFaults(PinAssignmentCase):
         self.assertIn("could not inspect", result.stderr)
         self.assertIn("PyYAML", result.stderr)
         self.assertIn("pip install pyyaml", result.stderr)
-        self.assertNotIn("assigned the pins the record names", result.stdout)
+        self.assertNotIn("channel(s) are assigned", result.stdout)
 
 
 if __name__ == "__main__":
