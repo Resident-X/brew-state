@@ -37,3 +37,7 @@ links:
     type: justified-by
   - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
     type: justified-by
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET
+    type: depends-on
+  - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK
+    type: depends-on
