@@ -69,6 +69,18 @@ def setUpModule():
     FINDINGS = runner.run()
 
 
+def observed(channel, level):
+    """What a channel's own modelled state holds once commanded at `level`.
+
+    A timer-driven channel's compare register holds the level itself; a plain
+    output's pin is on for any level above zero and off at zero. Which a
+    channel is, is the seam's own output line table's to say.
+    """
+    if seam_channels.output_lines()[channel]["compare"] is None:
+        return 1 if level else 0
+    return level
+
+
 def command_steps():
     """Just the per-channel commands, in the order they were issued."""
     return [entry for entry in FINDINGS["compare"] if entry["label"].isdigit()]
@@ -376,7 +388,7 @@ class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):
             channel = int(entry["label"])
             with self.subTest(channel=OUTPUT_CHANNELS[channel]):
                 self.assertEqual(
-                    entry["values"][channel], entry["level"],
+                    entry["values"][channel], observed(channel, entry["level"]),
                     "%s did not take the level it was commanded" % OUTPUT_CHANNELS[channel])
                 self.assertEqual(
                     entry["writes"][channel], previous["writes"][channel] + 1,
@@ -403,8 +415,8 @@ class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):
         self.assertEqual(len(set(levels)), len(levels),
                          "the run commanded two channels the same level, so it could not tell them apart")
         self.assertEqual(
-            final["values"], levels,
-            "the modelled compare state does not hold one commanded level per channel")
+            final["values"], [observed(channel, level) for channel, level in enumerate(levels)],
+            "the modelled output state does not hold one commanded level per channel")
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C3: ... only the addressed
     # channel's recorded state changes: no two channels share a model ...
@@ -431,6 +443,21 @@ class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):
                                  "a refused command moved a modelled output")
                 self.assertEqual(after["writes"], settled["writes"],
                                  "a refused command reached a compare register")
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: A test under emulation commands a plain-output channel at 0, 1 permille and full scale and asserts the modelled GPIOD pin reads off, on and on.
+    def test_a_plain_output_pin_is_off_at_zero_and_on_at_one_permille_and_full_scale(self):
+        constants = register_map.source_constants(EXERCISE)
+        channel = constants["PLAIN_OUTPUT_CHANNEL"]
+        line = seam_channels.output_lines()[channel]
+        self.assertEqual(("output", "D"), (line["drive"], line["port"]),
+                         "the channel the run drives as a plain output is not one on the modelled port")
+        self.assertEqual([0, 1, 1000], constants["PLAIN_OUTPUT_LEVELS"])
+        states = []
+        for level in constants["PLAIN_OUTPUT_LEVELS"]:
+            entry = labelled("plain-%d" % level)
+            self.assertTrue(entry["accepted"], "the seam refused level %d" % level)
+            states.append((entry["pins"] >> line["pin"]) & 1)
+        self.assertEqual([0, 1, 1], states, "the plain output's pin did not read off, on and on")
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C3: ... no command is
     # silently absorbed by none. This demonstrates, for the emulation tier, that
@@ -477,8 +504,8 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
     # the hardware interface enumerates, the emulation harness backs the
     # corresponding peripheral with a model ...
     def test_the_timer_model_answers_the_parts_own_compare_register_offsets(self):
-        _, registers, _ = register_map.peripheral_map(self.svd, "TIM3")
-        constants = register_map.model_constants("tim3")
+        _, registers, _ = register_map.peripheral_map(self.svd, "TIM1")
+        constants = register_map.model_constants("tim1")
         self.assertEqual(
             constants["CCR1"], registers["CCR1"],
             "the timer model answers the first compare register at an offset the part does not use")
@@ -519,14 +546,41 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
     # corresponding peripheral with a model that records only the level last
     # commanded on that channel.
     def test_the_timers_harness_window_shadows_no_register_the_part_declares(self):
-        occupied = register_map.declared_offsets(self.svd, "TIM3")
-        constants = register_map.model_constants("tim3")
+        occupied = register_map.declared_offsets(self.svd, "TIM1")
+        constants = register_map.model_constants("tim1")
         base = constants["COUNT_BASE"]
         for offset in range(base, base + 4 * constants["COMPARE_CHANNELS"]):
             with self.subTest(offset=hex(offset)):
                 self.assertNotIn(
                     offset, occupied,
                     "the harness window at %s covers a register the part really has" % hex(offset))
+
+
+class ThePortModelIsThePartsPort(unittest.TestCase):
+    """The plain outputs' port model, held to the part's own GPIOD registers."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.svd = FINDINGS["svd"]
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: A test under emulation commands a plain-output channel at 0, 1 permille and full scale and asserts the modelled GPIOD pin reads off, on and on.
+    def test_the_port_model_answers_the_parts_own_register_offsets(self):
+        _, registers, _ = register_map.peripheral_map(self.svd, "GPIOD")
+        constants = register_map.model_constants("gpiod")
+        for name in ("MODER", "IDR", "ODR", "BSRR"):
+            with self.subTest(register=name):
+                self.assertEqual(constants[name], registers[name],
+                                 "the port model answers %s at an offset the part does not use" % name)
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: A test under emulation commands a plain-output channel at 0, 1 permille and full scale and asserts the modelled GPIOD pin reads off, on and on.
+    def test_the_ports_harness_window_shadows_no_register_the_part_declares(self):
+        occupied = register_map.declared_offsets(self.svd, "GPIOD")
+        constants = register_map.model_constants("gpiod")
+        base = constants["COUNT_BASE"]
+        for offset in range(base, base + 4 * constants["PINS"]):
+            with self.subTest(offset=hex(offset)):
+                self.assertNotIn(offset, occupied,
+                                 "the harness window at %s covers a register the part really has" % hex(offset))
 
 
 class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
@@ -592,20 +646,43 @@ class FindingsAreReadHonestly(unittest.TestCase):
         # What the seam did before its fourth channel was given a compare
         # register of its own: the fourth command lands on the first channel's
         # register, so that register is written twice and the fourth never.
+        # The two plain outputs are on GPIOD pins 11 and 12; the timer channels
+        # are compare channels 2 and 1.
+        lines = seam_channels.output_lines()
+        idle_pins = "0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0"
         parsed = runner.parse_findings("\n".join([
-            "EMU output after-init 0 1 0,0,0,0 1,1,1,1",
-            "EMU output 0 137 1 137,0,0,0 2,1,1,1",
-            "EMU output 3 908 1 908,0,0,0 3,1,1,1",
+            "EMU output after-init 0 1 0,0,0,0 1,1,0,0 0 " + idle_pins,
+            "EMU output 2 651 1 0,651,0,0 1,2,0,0 0 " + idle_pins,
+            "EMU output 3 908 1 0,908,0,0 1,3,0,0 0 " + idle_pins,
             "EMU done",
-        ]))
+        ]), lines)
         self.assertTrue(parsed["completed"])
         steps = [entry for entry in parsed["compare"] if entry["label"].isdigit()]
-        self.assertEqual(steps[-1]["writes"], [3, 1, 1, 1])
-        self.assertEqual(steps[-1]["values"][0], 908,
+        self.assertEqual(steps[-1]["writes"], [1, 1, 3, 1])
+        self.assertEqual(steps[-1]["values"][2], 908,
                          "a command reaching another channel's register was not read as reaching it")
         self.assertNotEqual(
             len(set(steps[-1]["writes"])), 1,
             "a run in which one register absorbed two channels was read as if every channel had its own")
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: A test under emulation commands a plain-output channel at 0, 1 permille and full scale and asserts the modelled GPIOD pin reads off, on and on.
+    def test_a_plain_output_is_read_from_its_own_pin_of_the_port(self):
+        lines = [
+            {"port": "D", "pin": 3, "drive": "output", "timer": None, "compare": None},
+            {"port": "A", "pin": 9, "drive": "TIM1_CH2", "timer": "TIM1", "compare": 1},
+        ]
+        pin_writes = ",".join("1" if pin == 3 else "0" for pin in range(16))
+        parsed = runner.parse_findings(
+            "EMU output plain-1 1 1 0,0,0,0 0,1,0,0 %d %s" % (1 << 3, pin_writes), lines)
+        self.assertEqual([1, 0], parsed["compare"][0]["values"])
+        self.assertEqual([1, 1], parsed["compare"][0]["writes"])
+        parsed = runner.parse_findings(
+            "EMU output plain-1 1 1 0,0,0,0 0,1,0,0 %d %s" % (1 << 4, pin_writes), lines)
+        self.assertEqual([0, 0], parsed["compare"][0]["values"],
+                         "another pin of the port was read as the channel's own")
+        with self.assertRaises(runner.EmulationError):
+            runner.parse_findings("EMU output x 0 1 0,0,0,0 0,0,0,0 0 " + pin_writes,
+                                  [{"port": "E", "pin": 3, "drive": "output", "timer": None, "compare": None}])
 
     # Untraced: this is about the harness's own honesty, not about a channel or
     # an artefact. No criterion of the solution says a run must report whether

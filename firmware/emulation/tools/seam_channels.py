@@ -154,3 +154,75 @@ def converter_inputs(path=CONVERTER_TABLE_SOURCE):
     if not wired:
         raise Unreadable("%s: %s wires no converter input" % (path, CONVERTER_TABLE))
     return wired
+
+
+#: The table in the target implementation naming the line behind each output
+#: channel, and the one naming the pin each sensor channel's input arrives on.
+OUTPUT_LINE_TABLE = "output_line"
+SENSOR_PIN_TABLE = "sensor_input_pin"
+
+#: How a plain output's drive form is written once read.
+PLAIN_OUTPUT = "output"
+
+_TIMER_DRIVE = re.compile(r"^TIM([0-9]+)_CH([1-6])$")
+_PIN_ENTRY = re.compile(r"^\{\s*GPIO([A-K])\s*,\s*GPIO_PIN_([0-9]+)\s*\}$")
+_NO_PIN_ENTRY = re.compile(r"^\{\s*NULL\s*,\s*0[uU]?\s*\}$")
+
+
+def _table_elements(path, name):
+    """The top-level entries of one of the target implementation's tables."""
+    import check_pin_assignment
+
+    if not os.path.isfile(path):
+        raise Unreadable("no source at %s to read %s out of" % (path, name))
+    with open(path, "r", encoding="utf-8") as handle:
+        cleaned = strip_comments_and_strings(handle.read())
+    declaration = re.search(r"\b%s\s*\[[^\]]*\]\s*=\s*\{" % name, cleaned)
+    if declaration is None:
+        raise Unreadable("%s defines no %s table" % (path, name))
+    elements, _ = check_pin_assignment.table_entries(cleaned, declaration.end())
+    if not elements:
+        raise Unreadable("%s: %s lists nothing, or is never closed" % (path, name))
+    return elements
+
+
+def output_lines(path=CONVERTER_TABLE_SOURCE):
+    """[{port, pin, drive, compare}] for each output channel, in enumerator order.
+
+    Read out of the output line table with the output check's own reader, so the
+    emulation is held to the same reading of each entry the check compares with
+    the board's record. `compare` is the timer compare channel's index from zero
+    for a timer drive, and None for a plain output.
+    """
+    import check_pin_assignment
+
+    lines = []
+    for index, element in enumerate(_table_elements(path, OUTPUT_LINE_TABLE)):
+        line, unreadable = check_pin_assignment.read_line(element)
+        if unreadable is not None or "fault" in line:
+            raise Unreadable("%s: entry %d of %s: %s"
+                             % (path, index, OUTPUT_LINE_TABLE, unreadable or line["fault"]))
+        drive = _TIMER_DRIVE.match(line["drive"])
+        lines.append({
+            "port": line["pin"][1],
+            "pin": int(line["pin"][2:]),
+            "drive": line["drive"],
+            "timer": None if drive is None else "TIM%s" % drive.group(1),
+            "compare": None if drive is None else int(drive.group(2)) - 1,
+        })
+    return lines
+
+
+def sensor_input_pins(path=CONVERTER_TABLE_SOURCE):
+    """{sensor channel index: (port letter, pin number)} for every channel the
+    sensor pin table states a pin for, read out of the table itself."""
+    pins = {}
+    for index, element in enumerate(_table_elements(path, SENSOR_PIN_TABLE)):
+        if _NO_PIN_ENTRY.match(element):
+            continue
+        matched = _PIN_ENTRY.match(element)
+        if matched is None:
+            raise Unreadable("%s: entry %d of %s is %r, which is neither a port and pin nor "
+                             "NULL and 0" % (path, index, SENSOR_PIN_TABLE, element))
+        pins[index] = (matched.group(1), int(matched.group(2)))
+    return pins

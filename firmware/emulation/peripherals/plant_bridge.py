@@ -1,14 +1,21 @@
 # The bridge between the two register models and the plant model they are
 # supposed to be closing a loop with.
 #
-# tim3.py and adc1.py are two separate PythonPeripheral scripts, each with its
+# tim1.py and adc1.py are two separate PythonPeripheral scripts, each with its
 # own execution namespace, and neither can call the other's -- so what closes
 # the loop between them has to live somewhere both reach. This module is that
 # somewhere: a plain Python module, not a peripheral itself, imported by name
 # from both. Renode loads every PythonPeripheral into the one process, so the
 # singleton this module holds is the same object however many peripherals
-# import it, which is what lets a TIM3 write reach ADC1's state without either
+# import it, which is what lets a TIM1 write reach ADC1's state without either
 # script naming the other.
+#
+# The pumps reach the plant from their TIM1 compare writes. The heaters are plain
+# outputs, on or off at their pins, so the level the control law commanded is
+# not at a pin to be read: the seam holds it in output_commanded_permille[], and
+# the driving script hands this bridge a reader of that array, which the bridge
+# reads when it steps. The plant is therefore handed the level the host seam
+# hands its own plant, which passes the commanded level straight through.
 #
 # It calls the plant model through firmware/src/plant/common/plant_step.c and
 # the thermoblock structure's own plant_structure.c, compiled to a host-native
@@ -73,14 +80,28 @@ SENSOR_QUANTITY_BY_CONVERTER_INPUT = {
     3: PLANT_QUANTITY_STEAM_PRESSURE_BAR,
 }
 
-# machine_actuation.h's channel order, which output_timer_channel in
-# hw_stm32.c maps to TIM3 compare channels 1..4 in the same order. The pump is
-# the last channel this build's control law ever writes in one iteration
-# (control.c always writes the brew heater before the pump, on every path),
-# which is what makes a write landing here the signal that one control
-# interval's actuation is now fully written and ready to be stepped.
+# machine_actuation.h's channel order. The pump is the last channel this
+# build's control law ever writes in one iteration (control.c always writes the
+# brew heater before the pump, on every path), which is what makes a write
+# landing on its compare register the signal that one control interval's
+# actuation is now fully written and ready to be stepped.
 ACTUATION_CHANNEL_BREW_HEATER = 0
+ACTUATION_CHANNEL_STEAM_HEATER = 1
 ACTUATION_CHANNEL_PUMP = 2
+ACTUATION_CHANNEL_STEAM_PUMP = 3
+
+# The output channel each TIM1 compare channel backs, by its index from zero,
+# as output_line in hw_stm32.c drives them: the pump on TIM1_CH2, the steam pump
+# on TIM1_CH1. Mirrored here on the terms of the vocabulary above, and held to
+# the seam's own table by the closed-loop suite.
+ACTUATION_CHANNEL_BY_COMPARE = {
+    1: ACTUATION_CHANNEL_PUMP,
+    0: ACTUATION_CHANNEL_STEAM_PUMP,
+}
+
+# The output channels output_line drives as plain outputs, whose level the
+# plant is handed from the seam's commanded levels rather than from a pin.
+PLAIN_OUTPUT_CHANNELS = (ACTUATION_CHANNEL_BREW_HEATER, ACTUATION_CHANNEL_STEAM_HEATER)
 
 
 class PlantActuation(ctypes.Structure):
@@ -107,7 +128,7 @@ def _quantity_to_counts(value):
 
 
 class PlantBridge(object):
-    """One plant model instance, stepped from TIM3 writes and read by ADC1."""
+    """One plant model instance, stepped from TIM1 writes and read by ADC1."""
 
     def __init__(self):
         library_path = os.environ[LIBRARY_ENV]
@@ -130,16 +151,22 @@ class PlantBridge(object):
         if not self._lib.plant_model_init(self._model, self._parameters):
             raise RuntimeError("plant_bridge: the plant model could not be initialised")
 
-        # Every TIM3 compare register's held level, in machine_actuation.h
-        # order. Answers with zero for a channel this structure does not
-        # answer, and zero is always admissible -- plant_step_admissible
-        # refuses only a non-zero command on an unanswered channel.
+        # Every output channel's level as the plant was last handed it, in
+        # machine_actuation.h order: a pump's from its compare register, a
+        # heater's from the seam's commanded levels. Answers with zero for a
+        # channel this structure does not answer, and zero is always
+        # admissible -- plant_step_admissible refuses only a non-zero command
+        # on an unanswered channel.
         self.actuation_levels = [0] * ACTUATION_CHANNEL_COUNT
+
+        # Reads the seam's commanded levels out of the emulated firmware; set
+        # by the driving script, which alone holds the machine's bus.
+        self._commanded_levels = None
 
         # Converter counts for each converter input, refreshed on every step
         # and read by adc1.py in place of a value the harness injected by
         # hand. Seeded from the model's own initial quantities so the first
-        # sample taken before any TIM3 write has occurred reads the model's
+        # sample taken before any TIM1 write has occurred reads the model's
         # cold-start state rather than an arbitrary placeholder.
         self.injected_counts = {}
         self.step_count = 0
@@ -174,6 +201,15 @@ class PlantBridge(object):
         self._refresh_injected_counts()
         return discarded
 
+    def attach_commanded_levels(self, reader):
+        """Hand the bridge a reader of the seam's commanded levels.
+
+        `reader` returns the level each output channel was last commanded at,
+        in machine_actuation.h order, as the firmware holds it. Read at every
+        step, for the plain outputs, whose pins say only on or off.
+        """
+        self._commanded_levels = reader
+
     def _bind(self):
         lib = self._lib
         lib.plant_parameters_load.argtypes = [
@@ -205,17 +241,30 @@ class PlantBridge(object):
         for converter_input, quantity in SENSOR_QUANTITY_BY_CONVERTER_INPUT.items():
             self.injected_counts[converter_input] = _quantity_to_counts(self.quantity(quantity))
 
-    def on_compare_write(self, channel_index, level_permille):
-        """A TIM3 compare register was written. Steps the plant on the pump
+    def on_compare_write(self, compare_index, level_permille):
+        """A TIM1 compare register was written. Steps the plant on the pump
         channel, which every path through this build's control law writes
         last within one iteration -- so a write reaching it is the signal that
         the whole interval's actuation is now held and ready to act on.
-        """
-        if 0 <= channel_index < ACTUATION_CHANNEL_COUNT:
-            self.actuation_levels[channel_index] = level_permille
 
-        if channel_index != ACTUATION_CHANNEL_PUMP:
+        A step taken with no reader of the commanded levels attached would
+        hand the plant heaters it never commanded, so it is refused and
+        reported as a step that was not admissible.
+        """
+        channel = ACTUATION_CHANNEL_BY_COMPARE.get(compare_index)
+        if channel is None:
             return
+        self.actuation_levels[channel] = level_permille
+
+        if channel != ACTUATION_CHANNEL_PUMP:
+            return
+
+        if self._commanded_levels is None:
+            self.last_step_ok = False
+            return
+        commanded = self._commanded_levels()
+        for plain in PLAIN_OUTPUT_CHANNELS:
+            self.actuation_levels[plain] = commanded[plain]
 
         actuation = PlantActuation()
         for index in range(ACTUATION_CHANNEL_COUNT):

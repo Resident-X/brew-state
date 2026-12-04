@@ -1,5 +1,7 @@
-# Peripheral model for TIM3, the timer whose compare channels the STM32
-# hardware-seam implementation drives every output channel through.
+# Peripheral model for TIM1, the timer whose compare channels the STM32
+# hardware-seam implementation drives the pump outputs through (TIM1_CH2 on PA9
+# for the pump, TIM1_CH1 on PA8 for the steam pump). The heater outputs are
+# plain outputs on GPIOD, modelled by gpiod.py.
 #
 # One modelled state per compare channel, and each is moved only by a write to
 # its own compare register. That separation is the whole point of modelling the
@@ -13,7 +15,7 @@
 # written the value it already held, which a value on its own cannot -- and the
 # second of those is exactly what a mis-addressed channel looks like.
 #
-# Register offsets are those of the STM32H743's TIM3; the part's register
+# Register offsets are those of the STM32H743's TIM1; the part's register
 # description is applied over the same window so every access is named in the
 # emulator's log by the register it lands on.
 #
