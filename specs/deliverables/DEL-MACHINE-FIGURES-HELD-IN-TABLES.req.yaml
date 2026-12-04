@@ -1,0 +1,27 @@
+id: DEL-MACHINE-FIGURES-HELD-IN-TABLES
+type: deliverable
+category: task
+title: The machine record's figures are held in tables in the machine's folder and its documents substitute from them
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  The figures the machine's record holds stop being restated in prose and become rows in tables in the machine's folder, which the record's documents substitute from, in four end-to-end increments as DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE settles. Each increment moves one family of figures into its table, makes the documents that state those figures render them from the rows, retires the anchors and authored declarations that stood in for an owner, and leaves the machine record regenerating and its check passing. In order: the channels the controller serves; the machine's declared configuration and the devices it has fitted, with the listing of what cites a row; the harness pin maps; and the parts, their catalogue readings and the cost the build comes to, with its arithmetic computed. Each increment completes the requirement criteria it targets and names in its text those it only advances; the last increment completes the ones that need every family in a table.
+
+  Done means a person rebuilding this on another machine of the same shape replaces the rows of the machine's folder, regenerates, and gets documents that agree with those rows, using only the repository and the task runner; that substituting a row surfaces every document, computed figure and criterion that relied on it; and that a figure a table holds has that one owner.
+
+  Out of scope: the requirement graph's own wording, the board design records kept with each board design, the kept-history copies of the earlier design folder, which are neither rendered nor edited, and selecting any part.
+links:
+  - target: DEL-COMPONENT-SPECIFICATION.C6
+    type: derives-from
+  - target: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+    type: justified-by
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: depends-on
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: depends-on
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: depends-on
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: depends-on

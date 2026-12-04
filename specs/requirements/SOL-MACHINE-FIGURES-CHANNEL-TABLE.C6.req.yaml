@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6
+type: criterion
+title: Each channel row's grade and basis agree with the source its figure was moved from
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each row of the real channel table is read against the enumeration cell, the wiring record or the decision its figures were moved from, and its grade against the shared evidence grades; the reading is recorded per row in the evidence, and a row whose grade claims more than its source supports is corrected before the increment closes. Out of scope: whether the source itself is right.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

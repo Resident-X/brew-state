@@ -1,0 +1,14 @@
+id: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+type: criterion
+title: Every figure the machine record holds in a table is substituted wherever the record's documents state it
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |+
+  Closes by cascade when every criterion of the channel table, the configuration and device tables, the harness table and the parts and cost tables solutions closes. At that point the machine folder's documents render from templates, no template anchors or declares authored a figure a table row holds, no template anchors into the earlier design folder, no prose note of the machine folder restates a row's figure outside a substitution or a declared coincidence, and the check over the machine folder passes.
+
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES
+    type: criterion-of

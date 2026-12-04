@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C4
+type: criterion
+title: Each harness row's grade and basis agree with the inspection or document it came from
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each connector and contact row of the real harness table is read against the wiring record's grade for it before this increment and against the as-found inspection item, sheet or measurement that grade names; the reading is recorded per row, and a row whose grade claims more than its source supports is corrected before the increment closes. Out of scope: re-inspecting the machine.
+links:
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: criterion-of

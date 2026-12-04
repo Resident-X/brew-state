@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C6
+type: criterion
+title: The machine record regenerates in agreement with the harness table
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the regeneration this increment commits, the check over the real machine folder passes with the wiring record among the rendered documents, and the reads listing names tables/harness.yaml, the wiring record's template and every prose note made a template. Out of scope: the parts and cost family.
+links:
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: criterion-of

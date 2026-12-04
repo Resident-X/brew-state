@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C6
+type: criterion
+title: Each configuration and device row states whether it was established on this machine or taken on trust
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each row of the real configuration and device tables, the supply rails among them, is read against the provenance the declaration gave it before this increment and against the source that provenance names; the reading records per row whether the shared grade it carries is one established on this machine (measured or inspected) or one taken on trust (a document, a person, an assumption or an inference), and a row whose grade claims more than its source supports is corrected before the increment closes. Out of scope: re-measuring any value.
+links:
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: criterion-of

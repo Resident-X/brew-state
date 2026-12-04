@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C2
+type: criterion
+title: A marker renders a cell as written and a computed figure from the cells it names
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, tests show that a row marker renders the cell's spelling exactly (trailing zeros, thousands spaces and range dashes kept); that a total adds the selected rows as they render, subtracting a term marked so, and a product and a ratio convert between prefixed spellings of one unit and round half away from zero to the stated places; that a computed column renders likewise; that a marker naming an absent table, row or column, or a computation stating no places, is refused; and that changing one row and regenerating changes every document at every marker that names the row or a computation over it, while the check fails before regenerating, naming the row and each document it reaches. Out of scope: any operation beyond sum, difference, product and ratio.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

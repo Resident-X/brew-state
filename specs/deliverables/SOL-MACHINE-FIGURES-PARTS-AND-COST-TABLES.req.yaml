@@ -1,0 +1,35 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+type: deliverable
+category: solution
+title: The parts, their catalogue readings and the cost lines are tables, the cost estimate renders from them, and its arithmetic is computed
+status: active
+version: 1
+text: |
+  The fourth and last increment of DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE, on everything SOL-MACHINE-FIGURES-HARNESS-TABLE leaves in place. It moves the parts, their catalogue readings and the cost the build comes to into tables, computes the cost arithmetic, makes the cost estimate a template, and closes the family-by-family retirement: after it, no template anchors into the earlier design folder and no prose note of the machine folder restates a row.
+
+  Parts table. tables/parts.yaml holds one row per part the documents name: what it is, its maker and maker's number, its catalogue number, and its catalogue reading (library class, stock, unit price with its currency and quantity tier, and the date read), each row with its grade and basis. A part that a board's catalogue extract under hardware/ already holds is not copied: its row names that board's extract and the catalogue number, and the generator reads class, stock, price and date from the extract, which stays the one owner of that reading. A row that restates a figure such an extract holds is refused. A part no extract holds (one the owner fits by hand, an off-board assembly, an estimate for a part not yet chosen) carries its own reading, graded and dated.
+
+  Cost table. tables/costs.yaml holds the cost lines, a different kind of fact from the parts and so its own table: each line names a part row or states an estimate, the board or assembly it belongs to, the count a board needs, the build quantity and the charged quantity, each with its basis. A charged quantity set by the manufacturer's rule (the larger of the count and the least patch number, plus the loss number) is a row figure graded as derived with the rule named in its basis, because a larger-of is outside the operations the generator computes. Each line's cost is a computed column, the charged quantity times the unit price rounded to cents; each board's and assembly's subtotal, the estimate's total and its share terms are totals over the lines; and what remains of the declared spend is a total that subtracts the estimate from the configuration table's declared spend row.
+
+  The cost estimate becomes a template. controller-board-cost-estimate.md renders from templates/controller-board-cost-estimate.md.tmpl: its parts tables render from the cost and parts rows, every sum the estimate shows is a computed marker so it cannot disagree with its lines, and its prose keeps the argument with the figures substituted. The component specification's purchase rows substitute their prices from the parts rows.
+
+  What it retires. Every anchor into the cost estimate and every authored declaration whose figure is a part, price, quantity or cost becomes a substitution or a computed marker. No anchor into the earlier design folder (controller-design/) remains in any template: those left after the earlier increments get a row of the table their figure belongs to, or are removed from the document with the change named in the evidence. A prose note of the machine folder that restates a row of any table becomes a template that substitutes it or declares the coincidence, so every table row then has one owner.
+
+  Out of scope: the board design records' own parts records, catalogue extracts and production files, which are only read; re-reading any catalogue; the requirement graph's wording other than the rationale this increment brings current; the kept-history copies under controller-design/; selecting any part.
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+    type: derives-from
+  - target: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+    type: justified-by
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: depends-on
+  - target: REQ-MACHINE-RECORD-001.C2
+    type: targets
+  - target: REQ-MACHINE-RECORD-001.C6
+    type: targets
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C6
+    type: targets
+  - target: OBL-PHYSICAL-CONFIGURATION-001.C5
+    type: targets
+  - target: REQ-COST-DISCIPLINE-001.C6
+    type: targets

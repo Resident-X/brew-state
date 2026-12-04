@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C5
+type: criterion
+title: A figure a table row holds is refused as an anchor, as an authored declaration or as a restatement in a prose note
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, the check fails when a template anchors or declares authored a figure of class F that a row holds verbatim, naming the row to substitute; it passes when the figure is declared a coincidence naming a row that holds the number, and fails when the named row does not hold it. It fails when a Markdown prose note of the folder that is not a generated document states such a figure outside a marker, naming the file, the line and the row, and passes when that note is a template substituting the row or declaring the coincidence; a note made a template is not required to declare its other figures. An anchor into a rendered prose note passes and one whose sentence holds a substituted figure fails. Out of scope: bare integers and number words, and the real machine's notes.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

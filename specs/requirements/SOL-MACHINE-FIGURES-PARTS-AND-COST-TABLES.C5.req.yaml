@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C5
+type: criterion
+title: No prose note of the machine folder restates a figure a table holds
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over the real machine folder, the scan for figures of class F a table row holds finds none stated outside a marker in any Markdown prose note of the folder, each former restatement now a substitution in a note made a template or a declared coincidence naming the row; the check passes and every document of the record regenerates byte-identical to its committed form. Out of scope: the board design records under hardware/ and the kept-history copies under controller-design/.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

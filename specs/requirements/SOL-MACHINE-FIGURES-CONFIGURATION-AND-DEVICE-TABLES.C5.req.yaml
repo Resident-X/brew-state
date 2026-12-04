@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C5
+type: criterion
+title: No template anchors a configuration or device figure or looks a device up by its bullet
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A synthetic test shows the generator refuses an anchor into a section of the declaration, a device marker resolved against a bullet, and a figure declared with the rail reason, each naming the row to use instead; the check over the real machine folder passes, so none remains in any template. The anchors into the earlier design folder whose figure is a configuration or device figure are replaced by substitutions or computed markers, and the evidence lists each retired anchor and declaration with the row that now supplies it. Out of scope: harness, parts and cost figures.
+links:
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: criterion-of

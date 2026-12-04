@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C7
+type: criterion
+title: Substituting a device or a part in a copy of the machine folder surfaces what relied on it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  In a scratch copy of the real repository, a protective device's trip point in the device table and a part's catalogue number in the parts table are each changed; the cites listing for each row and the check run before regenerating are recorded, and they name every document, computed figure, row and graph criterion that relied on the row, which the recording compares against a reading of the record. The committed repository is not changed by the demonstration. Out of scope: substitutions on the board design records.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

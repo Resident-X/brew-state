@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C4
+type: criterion
+title: The cites listing names everything that relies on a row
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, a test shows the cites action, for a row and for a whole table, lists each document and line that substitutes the row, each computed figure over it with where it renders, each row of another table referencing it, each graph criterion it lists, and each prose note stating its figure verbatim outside a marker, in text and in JSON; that a row nothing cites is reported as cited by nothing; that an absent table or row is refused; and that a changed row left unregenerated fails the check naming the row and each document it reaches. A task-runner command runs it. Out of scope: graph nodes that state a figure in their own prose, which the generator does not read.
+links:
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: criterion-of

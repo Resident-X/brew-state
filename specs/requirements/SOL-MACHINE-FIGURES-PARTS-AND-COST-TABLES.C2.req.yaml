@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C2
+type: criterion
+title: The cost estimate's line costs, subtotals, total and remaining spend are computed from the rows
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  In the real cost estimate template every line cost is the computed column, every subtotal, total and share is a total over the lines, and what remains of the declared spend is the declared spend row less the estimate's total; a test over the real machine folder passes the check, and a synthetic test shows that changing one unit price and regenerating changes its line, every subtotal and total over it and the remaining spend, each by the rounded amount. Out of scope: the manufacturer's charged-quantity rule, which stays a graded row figure.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

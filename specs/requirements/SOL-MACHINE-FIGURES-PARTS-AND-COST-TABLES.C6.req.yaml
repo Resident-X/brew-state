@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C6
+type: criterion
+title: Each parts and cost row's grade and basis agree with the reading or rule it came from
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each row of the real parts and cost tables is read against the catalogue reading, extract or manufacturer's rule its basis names, and each charged quantity against that rule; the reading is recorded per row, and a row whose grade claims more than its source supports is corrected before the increment closes. Out of scope: whether the catalogue's own figures are right.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C2
+type: criterion
+title: A figure worked from configuration and device rows renders as a computed marker
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  In the real templates every current, power or dissipation worked from a supply figure and a device's resistance, rating or demand is a computed marker over those rows with its rounding stated, and a test over the real machine folder passes the check; a synthetic test shows that changing the supply span's upper end and regenerating changes each such figure in every document that renders it. The evidence lists each figure turned from an anchor or an authored declaration into a computed marker. Out of scope: judgements such as a margin or a worst case chosen, which stay authored with their inputs substituted.
+links:
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: criterion-of

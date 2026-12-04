@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C5
+type: criterion
+title: Every reference the graph makes into the wiring record resolves to a row
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each active graph node that obliges behaviour by referring to the wiring record rather than restating it, found by searching the graph for references to the wiring record and its connectors, is read against the harness, device and channel rows; the reading records per node the rows its reference resolves to, and a reference that resolves to no row is resolved by adding the row or correcting the reference before the increment closes. Out of scope: rewording a node whose reference already resolves.
+links:
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C1
+type: criterion
+title: A parts row that copies a board catalogue extract's reading is refused
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir project with generic ids, a synthetic board catalogue extract and a synthetic machine folder, a test fails the check when a parts row states a class, stock, price or date that the named extract holds for its catalogue number, when it names an extract or a number that does not exist, when a row no extract holds carries no reading date, and when a cost line names an absent part row; it passes when the row names the extract and the rendered figures equal the extract's, and when the extract's price changes and the documents are regenerated. Out of scope: the board checks that own the extracts.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

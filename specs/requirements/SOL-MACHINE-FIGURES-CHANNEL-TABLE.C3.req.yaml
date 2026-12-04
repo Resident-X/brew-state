@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
+type: criterion
+title: The enumeration, the purchase list and the electrical requirements sheet render their channel rows from the channel table
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The reference machine's tables/channels.yaml holds one row per enumerated channel, and the enumeration tables of controller-io.md, the purchase list and the electrical requirements sheet render each channel's row from it; a test over the real machine folder passes the check. The regenerated documents are byte-identical to those committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the configuration, device, harness, parts and cost figures, and wording no channel row supplies.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

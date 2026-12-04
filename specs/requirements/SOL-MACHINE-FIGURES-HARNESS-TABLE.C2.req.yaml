@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C2
+type: criterion
+title: The wiring record renders its pin maps from the harness table
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  connector-pinouts.md renders from templates/connector-pinouts.md.tmpl, each pin map table from the contact rows of its connector with the row's grade as its grade column and its prose figures substituted from contact, device and configuration rows; a test over the real machine folder passes the check, and the rendered record is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: rewording the record's argument.
+links:
+  - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
+    type: criterion-of
