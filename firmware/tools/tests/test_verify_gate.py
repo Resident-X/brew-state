@@ -328,6 +328,7 @@ class TheTaskRunnerDeclaresTheCompleteVerification(unittest.TestCase):
 
     def test_the_declaration_is_one_driver_call_over_every_gate_in_order(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         (command,) = task_commands(self.taskfile, "fw:verify")
         self.assertIn("tools/verify_gate.py", command)
         # What is passed on comes after the end of the declaration and nowhere

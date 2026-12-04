@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The component documents are regenerated from their sources, checked, and selected by the round.
 
-Every case is driven against a synthetic project in a temporary directory: four
-templates, a requirement graph of generic ids, a parameter description and a
-declaration, two firmware files and a build configuration, a declared
-configuration, a controller part record and a file cited as evidence, all laid
-out where the generator looks. Nothing here reads the real documents or the real
-graph; the comparison of those is its own task.
+Every case is driven against a synthetic project in a temporary directory: a
+machine record folder of its own holding four templates, a declared
+configuration and a file cited as evidence, beside a requirement graph of
+generic ids, a parameter description and a declaration, two firmware files, a
+build configuration and a controller part record. Nothing here reads the real
+documents or the real graph; the comparison of those is its own task.
 """
 
 from __future__ import annotations
@@ -34,14 +34,14 @@ from test_round_gate import (  # noqa: E402
 )
 
 SCRIPT = os.path.join(TOOLS, "generate_component_docs.py")
-FOLDER = "docs/sunbeam-em7000"
+FOLDER = "docs/tst-machine"
 ENUMERATION = f"{FOLDER}/controller-io.md"
 SPECIFICATION = f"{FOLDER}/component-specification.md"
 PURCHASE = f"{FOLDER}/controller-io-bom.csv"
 SHEET = f"{FOLDER}/control-board-electrical-requirements.csv"
 DOCUMENTS = (ENUMERATION, SPECIFICATION, PURCHASE, SHEET)
 REFERENCE = f"{FOLDER}/reference-machine.md"
-PART = "hardware/sunbeam-em7000/controller-part.yaml"
+PART = "hardware/tst-machine/controller-part.yaml"
 EVIDENCE = f"{FOLDER}/evidence.md"
 DECLARATION = "firmware/params/tst.declaration"
 PARAMETERS = "firmware/params/tst.params"
@@ -53,23 +53,42 @@ FIRST = "specs/requirements/REQ-TEST-001.C1.req.yaml"
 SECOND = "specs/requirements/REQ-TEST-001.C2.req.yaml"
 DECISION = "specs/decisions/DEC-TEST-001.req.yaml"
 UNRELATED = "specs/decisions/DEC-TEST-099.req.yaml"
+COMMAND = f"task docs:regenerate -- --machine {FOLDER}"
 
 
-def template(document: str) -> str:
-    return f"firmware/tools/component_docs/{os.path.basename(document)}.tmpl"
+def template(document: str, folder: str = FOLDER) -> str:
+    return f"{folder}/templates/{os.path.basename(document)}.tmpl"
 
 
 def node(identifier: str, title: str, status: str = "active") -> str:
     return f"id: {identifier}\ntype: criterion\ntitle: {title}\nstatus: {status}\ntext: synthetic\n"
 
 
+def marker(*fields: str) -> str:
+    return "{{" + "|".join(fields) + "}}"
+
+
 def p(path: str, name: str, field: str) -> str:
-    return f"{{{{param|{path}|{name}|{field}}}}}"
+    return marker("param", path, name, field)
 
 
 def fw(path: str, symbol: str, field: str) -> str:
-    return f"{{{{fw|{path}|{symbol}|{field}}}}}"
+    return marker("fw", path, symbol, field)
 
+
+def pin(figure: str, *source: str) -> str:
+    return marker("pin", figure, *source)
+
+
+def rated(figure: str = "470", sentence: str = "Element rated 470 W.") -> str:
+    return marker("quote", "machine", "Heating and load", figure, sentence)
+
+
+def cell(channel: str, figure: str, sentence: str, column: str = "Signal") -> str:
+    return marker("quote", "row", channel, column, figure, sentence)
+
+
+POWER = pin("900", "param", PARAMETERS, "tst.power_w", "number")
 
 ENUMERATION_TEMPLATE = (
     "# Enumeration\n\n"
@@ -82,30 +101,33 @@ ENUMERATION_TEMPLATE = (
     f"`{{{{path|{SOURCE}}}}}:{fw(SOURCE, 'TST_ERROR', 'line')}`.\n"
     f"Step {fw(HEADER, 'TST_STEP_MS', 'number')} ms ({fw(HEADER, 'TST_STEP_MS', 'hz')} Hz), "
     f"board {fw(BUILD, 'tst_base:board', 'value')}.\n"
-    "Node {{node|REQ-TEST-001|title}} is {{node|REQ-TEST-001|status}}.\n"
+    f"Names `{p(DECLARATION, 'tst-step', 'name')}`, `{fw(HEADER, 'TST_STEP_MS', 'name')}` and "
+    f"`{p(PARAMETERS, 'tst.power_w', 'name')}`.\n"
     "Cites `REQ-TEST-001.C1` and `.C2`, and `DEC-TEST-001`.\n"
     "Part {{part|part}} ({{part|lcsc}}), {{part|pins}} pins.\n"
     "See [`{{path|reference-machine.md}}`]({{path|reference-machine.md}}) § {{section|Already\nfitted}}, "
     "§ {{section|Heating and load}}.\n"
     "Evidence {{path|evidence.md}}. Rating pending (not yet read).\n\n"
+    f"At {POWER} W it draws about 3.9 A; of {pin('2', 'part', 'pins')} pins one is spare.\n"
+    f"The element is {rated()} W.\n\n"
     "| Channel | Signal | Count |\n"
     "| --- | --- | --- |\n"
     "| {{device|Tst pump}} | `AB123` driver | 2 (one each) |\n"
     "| {{device|Tst key|Two tst keys}} | contact closure | 3 keys |\n"
-    "| Tst heater | {{machine|Heating and load|rated (\\d+) W}} W, held within "
-    f"±{p(DECLARATION, 'tst-band', 'scaled')} C | 1 |\n"
+    f"| Tst heater | {rated()} W element. Held within ±{p(DECLARATION, 'tst-band', 'scaled')} C | 1 |\n"
 )
 
 SPECIFICATION_TEMPLATE = (
     "# Specification\n\n{{device|Tst pump}} follows `DEC-TEST-001`; part {{part|part}}.\n"
+    f"It draws {rated()} W,\nthat is {rated()} W again, from {POWER} W.\n"
 )
 PURCHASE_TEMPLATE = (
-    "Ref,Qty,Item\nP1,{{count|Tst pump}},{{row|Tst pump|Signal|`(AB\\d+)`}} driver\n"
-    "P2,1,{{row|Tst heater|Signal|^(\\d+) W}} W heater within {{row|Tst heater|Signal|±([\\d.]+) C}} C\n"
+    "Ref,Qty,Item\nP1,{{count|Tst pump}}," + cell("Tst pump", "AB123", "`AB123` driver") + " driver\n"
+    "P2,1," + cell("Tst heater", "470", "470 W element.") + " W heater\n"
 )
 SHEET_TEMPLATE = (
-    "Ref,Qty,Serves\nE1,{{count|Tst pump+Tst key}},REQ-TEST-001\n"
-    "E2,1,{{row|Tst heater|Signal|^(\\d+) W}} W within {{row|Tst heater|Signal|±([\\d.]+) C}} C\n"
+    f"Ref,Qty,Serves\nE1,{pin('3', 'count', 'Tst key')},REQ-TEST-001\n"
+    "E2,1," + cell("Tst heater", "470", "470 W element.") + " W\n"
 )
 
 PROJECT = {
@@ -121,7 +143,8 @@ PROJECT = {
     BUILD: "[other]\nboard = wrongboard\n\n[tst_base]\nboard = tstboard1\n",
     REFERENCE: "# Machine\n\n## Supply\n\n- Tst lamp, not fitted here\n\n## Already fitted\n\nSensing:\n\n"
                "- Tst pump, one only, with a Tst impeller\n- Two tst keys (a pair)\n\n## Heating and load\n\n"
-               "Element rated 470 W.\n\n### Detail\n\nStill rated 470 W.\n\n## Other\n\nElsewhere rated 999 W.\n",
+               "A first sentence. Element\nrated 470 W. A last one.\n\n### Detail\n\nStill rated 470 W.\n\n"
+               "## Other\n\nElsewhere rated 999 W.\n",
     PART: "part: \"TSTPART9\"\nlcsc: \"C000001\"\npins:\n  - PA0\n  - PA1\n",
     EVIDENCE: "observed\n",
     REQUIREMENT: node("REQ-TEST-001", "A synthetic requirement"),
@@ -146,9 +169,13 @@ def read(root: str, path: str) -> str:
 
 def run(root: str, action: str, *extra: str, env: dict | None = None):
     return subprocess.run(
-        [sys.executable, SCRIPT, action, "--root", root, *extra],
+        [sys.executable, SCRIPT, action, "--root", root, "--machine", FOLDER, *extra],
         capture_output=True, text=True, check=False, env=env,
     )
+
+
+def generate(root: str, write_documents: bool, folder: str = FOLDER) -> dict:
+    return generator.run(root, write=write_documents, folder=folder)
 
 
 class Project(unittest.TestCase):
@@ -160,7 +187,7 @@ class Project(unittest.TestCase):
         self.root = directory.name
         for path, content in PROJECT.items():
             write(self.root, path, content)
-        report = generator.run(self.root, write=True)
+        report = generate(self.root, True)
         self.assertEqual("pass", report["verdict"], report["errors"])
 
     def replace(self, path: str, old: str, new: str) -> None:
@@ -168,8 +195,11 @@ class Project(unittest.TestCase):
         self.assertIn(old, text)
         write(self.root, path, text.replace(old, new))
 
+    def documents(self) -> dict:
+        return {document: read(self.root, document) for document in DOCUMENTS}
+
     def check(self) -> dict:
-        return generator.run(self.root, write=False)
+        return generate(self.root, False)
 
     def assert_differs(self, document: str, source: str) -> dict:
         report = self.check()
@@ -181,7 +211,8 @@ class Project(unittest.TestCase):
         return entry
 
     def assert_passes_once_regenerated(self) -> None:
-        self.assertEqual("pass", generator.run(self.root, write=True)["verdict"])
+        report = generate(self.root, True)
+        self.assertEqual("pass", report["verdict"], report["errors"])
         self.assertEqual("pass", self.check()["verdict"])
 
     def errors(self) -> list[dict]:
@@ -195,13 +226,21 @@ class Project(unittest.TestCase):
         self.assertTrue(matching, found)
         saying = [e for e in matching if words in e["message"]]
         self.assertTrue(saying, f"{words!r} in none of {matching}")
-        self.assertEqual("task docs:regenerate", saying[0]["command"])
+        self.assertEqual(COMMAND, saying[0]["command"])
         return saying[0]
 
+    def relied_on(self, kind: str) -> dict:
+        """Every line each document relies on a failure of one kind at."""
+        found: dict[str, list[int]] = {}
+        for error in self.errors():
+            if error["kind"] == kind:
+                found.setdefault(error["document"], []).extend(error["lines"])
+        return {document: sorted(lines) for document, lines in found.items()}
 
-class OneCommandRegeneratesAllFour(Project):
-    def test_every_value_is_substituted_from_its_source_and_the_authored_wording_is_kept(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+
+class OneCommandRendersAllFour(Project):
+    def test_every_marker_renders_from_its_source_and_the_authored_wording_is_kept(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
         self.assertEqual(
             "# Enumeration\n\n"
             "Band 1500 milli-c, that is 1.5 C, @document.\n"
@@ -209,27 +248,28 @@ class OneCommandRegeneratesAllFour(Project):
             "Power 900 W, written 900.0 ~ 0.2.\n"
             f"Error `3.0f` (3) at `{SOURCE}:2`.\n"
             "Step 20 ms (50 Hz), board tstboard1.\n"
-            "Node A synthetic requirement is active.\n"
+            "Names `tst-step`, `TST_STEP_MS` and `tst.power_w`.\n"
             "Cites `REQ-TEST-001.C1` and `.C2`, and `DEC-TEST-001`.\n"
             "Part TSTPART9 (C000001), 2 pins.\n"
             "See [`reference-machine.md`](reference-machine.md) § Already\nfitted, § Heating and load.\n"
             "Evidence evidence.md. Rating pending (not yet read).\n\n"
+            "At 900 W it draws about 3.9 A; of 2 pins one is spare.\n"
+            "The element is 470 W.\n\n"
             "| Channel | Signal | Count |\n| --- | --- | --- |\n"
             "| Tst pump | `AB123` driver | 2 (one each) |\n| Tst key | contact closure | 3 keys |\n"
-            "| Tst heater | 470 W, held within ±1.5 C | 1 |\n",
+            "| Tst heater | 470 W element. Held within ±1.5 C | 1 |\n",
             read(self.root, ENUMERATION),
         )
         self.assertEqual(
-            "# Specification\n\nTst pump follows `DEC-TEST-001`; part TSTPART9.\n", read(self.root, SPECIFICATION)
+            "# Specification\n\nTst pump follows `DEC-TEST-001`; part TSTPART9.\n"
+            "It draws 470 W,\nthat is 470 W again, from 900 W.\n", read(self.root, SPECIFICATION)
         )
-        self.assertEqual(
-            "Ref,Qty,Item\nP1,2,AB123 driver\nP2,1,470 W heater within 1.5 C\n", read(self.root, PURCHASE)
-        )
-        self.assertEqual("Ref,Qty,Serves\nE1,5,REQ-TEST-001\nE2,1,470 W within 1.5 C\n", read(self.root, SHEET))
+        self.assertEqual("Ref,Qty,Item\nP1,2,AB123 driver\nP2,1,470 W heater\n", read(self.root, PURCHASE))
+        self.assertEqual("Ref,Qty,Serves\nE1,3,REQ-TEST-001\nE2,1,470 W\n", read(self.root, SHEET))
 
     def test_regeneration_from_nothing_writes_all_four_and_a_second_run_changes_no_byte(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        first = {document: read(self.root, document) for document in DOCUMENTS}
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        first = self.documents()
         for document in DOCUMENTS:
             os.remove(os.path.join(self.root, document))
         # No engine and nothing else on the path: the files of the repository are all it needs.
@@ -237,62 +277,126 @@ class OneCommandRegeneratesAllFour(Project):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(["written"] * 4, [entry["status"] for entry in report["documents"]])
-        self.assertEqual(first, {document: read(self.root, document) for document in DOCUMENTS})
+        self.assertEqual(first, self.documents())
         again = json.loads(run(self.root, "regenerate", "--format", "json").stdout)
         self.assertEqual(["current"] * 4, [entry["status"] for entry in again["documents"]])
-        self.assertEqual(first, {document: read(self.root, document) for document in DOCUMENTS})
+        self.assertEqual(first, self.documents())
+
+    def test_another_machine_folder_brings_its_own_templates_and_record(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        other = "docs/tst-other"
+        shutil.copytree(os.path.join(self.root, FOLDER), os.path.join(self.root, other))
+        write(self.root, "hardware/tst-other/controller-part.yaml", "part: OTHER7\nlcsc: C2\npins: [PB0, PB1]\n")
+        self.replace(template(SPECIFICATION, other), "# Specification", "# Another specification")
+        self.replace(f"{other}/reference-machine.md", "- Tst pump, one only", "- Tst pump, a second one")
+        before = self.documents()
+        report = generate(self.root, True, other)
+        self.assertEqual("pass", report["verdict"], report["errors"])
+        written = read(self.root, f"{other}/component-specification.md")
+        self.assertTrue(written.startswith("# Another specification\n"), written)
+        self.assertIn("part OTHER7.", written)
+        self.assertEqual(f"task docs:regenerate -- --machine {other}", report["command"])
+        self.assertEqual(before, self.documents())
+        # The default folder is not read for a folder that is given.
+        shutil.rmtree(os.path.join(self.root, other, "templates"))
+        missing = generate(self.root, False, other)
+        self.assertEqual(
+            {template(document.replace(FOLDER, other), other) for document in DOCUMENTS},
+            {error["source"] for error in missing["errors"] if error["kind"] == "source-missing"
+             and error["source"].endswith(".tmpl")},
+        )
 
     def test_line_endings_and_quoting_of_a_template_are_carried_byte_for_byte(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
         write(self.root, template(SHEET), b'Ref,Qty\r\n"E,1","{{count|Tst key}} ""keys"""\r\n')
         self.assert_differs(SHEET, template(SHEET))
         self.assert_passes_once_regenerated()
         with open(os.path.join(self.root, SHEET), "rb") as handle:
             self.assertEqual(b'Ref,Qty\r\n"E,1","3 ""keys"""\r\n', handle.read())
 
+    def test_an_anchor_holds_its_sentence_across_line_wrapping_and_with_a_separator_in_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        self.replace(REFERENCE, "Element\nrated 470 W.", "Element rated\n   470\nW.")
+        self.assertEqual("pass", self.check()["verdict"])
+        self.replace(REFERENCE, "## Other\n\n", "## Other\n\n| Tst lead | 12 A |\n\n")
+        write(self.root, template(SHEET), marker("quote", "machine", "Other", "12", "| Tst lead | 12 A |") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("12\n", read(self.root, SHEET))
+
+    def test_a_pin_holds_while_its_source_gives_the_same_number(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        write(self.root, template(SHEET), pin("900.00", "param", PARAMETERS, "tst.power_w", "value") + " "
+              + pin("tstboard1", "fw", BUILD, "tst_base:board", "value") + " "
+              + pin("TSTPART9", "part", "part") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("900.00 tstboard1 TSTPART9\n", read(self.root, SHEET))
+
+    def test_a_count_takes_an_authored_addend_and_a_pin_may_write_it_in_words(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        write(self.root, template(SHEET), marker("count", "Tst key+1") + " "
+              + pin("six", "count", "Tst pump+Tst key+1") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("4 six\n", read(self.root, SHEET))
+        self.replace(template(ENUMERATION), "| 3 keys |", "| 4 keys |")
+        self.assert_error("pin-differs", ENUMERATION, 'now gives "7"')
+        write(self.root, template(SHEET), marker("count", "1+2") + "\n")
+        self.assert_error("source-malformed", template(SHEET), "names no channel")
+
+    def test_an_ini_section_name_is_written_from_its_setting(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        write(self.root, template(SHEET), fw(BUILD, "tst_base:board", "section") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("tst_base\n", read(self.root, SHEET))
+        self.replace(BUILD, "[tst_base]", "[tst_other]")
+        self.assert_error("symbol-absent", BUILD, "tst_base:board is absent")
+        write(self.root, template(SHEET), fw(HEADER, "TST_STEP_MS", "section") + "\n")
+        self.assert_error("source-malformed", template(SHEET), "has a section")
+
     def test_a_node_is_found_by_its_id_wherever_its_file_sits(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
         os.makedirs(os.path.join(self.root, "specs/elsewhere/deeper"))
         os.rename(os.path.join(self.root, REQUIREMENT),
                   os.path.join(self.root, "specs/elsewhere/deeper/REQ-TEST-001.req.yaml"))
         self.assertEqual("pass", self.check()["verdict"])
 
-    def test_a_cited_evidence_path_must_exist_and_its_content_is_not_read(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        write(self.root, EVIDENCE, b"\xff\xfe not text at all")
-        self.assertEqual("pass", self.check()["verdict"])
-        write(self.root, EVIDENCE, "")
-        self.assertEqual("pass", self.check()["verdict"])
-        os.remove(os.path.join(self.root, EVIDENCE))
-        self.assert_error("path-missing", "evidence.md", "the cited path evidence.md does not exist")
-
-    def test_every_cited_section_of_the_declared_configuration_must_be_a_heading(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        # The second of a chain, cited across a line break, is held as the first is.
-        # A heading cut short is not the one cited.
-        self.replace(REFERENCE, "## Heating and load", "## Heating")
-        self.assert_error("heading-missing", REFERENCE, "§ Heating and load")
-        self.replace(REFERENCE, "## Heating", "## Heating and load")
+    def test_every_cited_section_of_the_declared_configuration_is_written_with_its_marker(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
         for unmarked in ("§ Supply", "§ {{section|Supply}}, § Heating and load"):
             with self.subTest(unmarked=unmarked):
                 write(self.root, template(SPECIFICATION),
                       f"# S\n\nSee `{{{{path|reference-machine.md}}}}` {unmarked}.\n")
-                self.assert_error("source-malformed", template(SPECIFICATION), "without a section marker")
+                error = self.assert_error("source-malformed", template(SPECIFICATION), "without a section marker")
+                self.assertEqual([3], error["lines"])
+
+    def test_a_device_name_ends_at_punctuation_or_at_the_end_of_its_bullet(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
+        original = read(self.root, REFERENCE)
+        for ending in ("", ", one", " (one)", " — one", " -- one", " - one", ".", ": one"):
+            with self.subTest(ending=ending):
+                write(self.root, REFERENCE,
+                      original.replace("- Tst pump, one only, with a Tst impeller", f"- Tst pump{ending}"))
+                self.assertEqual("pass", self.check()["verdict"])
 
     def test_the_task_runner_declares_one_command_that_regenerates(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
         with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         for task, action in (("docs:regenerate", "regenerate"), ("docs:check", "check"), ("docs:reads", "reads")):
             (command,) = task_commands(taskfile, task)
             self.assertIn(f"tools/generate_component_docs.py {action} --root .", command)
             self.assertTrue(command.endswith("{{.CLI_ARGS}}"), command)
-        self.assertEqual(set(DOCUMENTS), set(generator.DOCUMENTS))
+        default = generator.Machine()
+        self.assertEqual("task docs:regenerate", default.command)
+        self.assertEqual(f"{default.folder}/templates/", default.templates)
+        self.assertEqual(
+            [os.path.basename(document) for document in DOCUMENTS],
+            [os.path.basename(document) for document in default.documents],
+        )
 
 
-class ADocumentThatDiffersFails(Project):
+class ASourceMovingAwayFails(Project):
     def test_a_hand_edit_to_each_of_the_four_documents_fails_and_passes_when_regenerated(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         for document in DOCUMENTS:
             with self.subTest(document=document):
                 write(self.root, document, read(self.root, document) + "by hand\n")
@@ -304,29 +408,23 @@ class ADocumentThatDiffersFails(Project):
                 self.assertEqual(0, run(self.root, "check").returncode)
 
     def test_a_missing_document_fails(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         os.remove(os.path.join(self.root, SHEET))
         report = self.check()
         self.assertEqual("fail", report["verdict"])
         self.assertEqual(["current", "current", "current", "missing"], [e["status"] for e in report["documents"]])
         self.assert_passes_once_regenerated()
 
-    def test_a_change_to_each_source_without_regenerating_fails_and_passes_when_regenerated(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+    def test_a_substituted_source_that_changes_fails_and_passes_once_regenerated(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         changes = (
-            ("graph title", REQUIREMENT, "A synthetic requirement", "A renamed requirement", ENUMERATION),
-            ("graph status", REQUIREMENT, "status: active", "status: deprecated", ENUMERATION),
             ("declaration value", DECLARATION, "1500", "2500", ENUMERATION),
             ("declaration kind", DECLARATION, "tst-step @estimated", "tst-step @measured", ENUMERATION),
-            ("description value", PARAMETERS, "900.0", "950.0", ENUMERATION),
             ("description spread", PARAMETERS, "~ 0.2", "~ 0.3", ENUMERATION),
             ("part number", PART, "TSTPART9", "TSTPART8", SPECIFICATION),
-            ("part pins", PART, "  - PA1\n", "  - PA1\n  - PA2\n", ENUMERATION),
             ("firmware value", HEADER, "20u", "25u", ENUMERATION),
             ("firmware source value", SOURCE, "3.0f", "4.0f", ENUMERATION),
             ("build setting", BUILD, "tstboard1", "tstboard2", ENUMERATION),
-            ("declared configuration", REFERENCE, "rated 470 W.\n\n### Detail\n\nStill rated 470 W",
-             "rated 480 W.\n\n### Detail\n\nStill rated 480 W", ENUMERATION),
         )
         for name, path, old, new, document in changes:
             with self.subTest(change=name):
@@ -334,84 +432,154 @@ class ADocumentThatDiffersFails(Project):
                 self.assert_differs(document, path)
                 self.assertEqual(1, run(self.root, "check").returncode)
                 self.assert_passes_once_regenerated()
+                self.assertIn(new.split()[-1].rstrip("u"), read(self.root, document))
 
-    def test_a_changed_enumeration_row_leaves_both_views_differing(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
-        self.replace(template(ENUMERATION), "`AB123` driver | 2 (one each)", "`AB999` driver | 4 (two each)")
-        purchase = self.assert_differs(PURCHASE, ENUMERATION)
-        self.assertIn('row "Tst pump", column Signal', [d["locator"] for d in purchase["differences"]])
-        self.assert_differs(SHEET, ENUMERATION)
+    def test_a_substituted_count_that_changes_passes_once_regenerated(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.replace(template(ENUMERATION), "| 2 (one each) |", "| 4 (two each) |")
+        self.assert_differs(PURCHASE, ENUMERATION)
         self.assert_passes_once_regenerated()
-        self.assertIn("P1,4,AB999 driver\n", read(self.root, PURCHASE))
-        self.assertIn("E1,7,REQ-TEST-001\n", read(self.root, SHEET))
-
-    def test_a_figure_changed_in_an_enumeration_row_or_where_it_is_held_changes_both_views(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        changes = (
-            ("row figure", template(ENUMERATION), "| Tst heater | {{machine|Heating and load|rated (\\d+) W}} W",
-             "| Tst heater | 530 W", ENUMERATION, "530 W", "1.5 C"),
-            ("declaration behind a row", DECLARATION, "1500", "2500", DECLARATION, "530 W", "2.5 C"),
-        )
-        for name, path, old, new, source, watts, band in changes:
-            with self.subTest(change=name):
-                self.replace(path, old, new)
-                self.assert_differs(ENUMERATION, template(ENUMERATION) if name == "row figure" else source)
-                for view in (PURCHASE, SHEET):
-                    self.assert_differs(view, ENUMERATION)
-                self.assertEqual(1, run(self.root, "check").returncode)
-                self.assert_passes_once_regenerated()
-                for view in (PURCHASE, SHEET):
-                    self.assertRegex(read(self.root, view), rf"{watts}.* within {band}")
-
-    def test_a_figure_of_the_declared_configuration_is_read_from_its_section_alone(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        self.replace(REFERENCE, "Elsewhere rated 999 W", "Elsewhere rated 111 W")
-        self.assertEqual("pass", self.check()["verdict"])
-        original = read(self.root, REFERENCE)
-        for old, new, kind, words in (
-            ("Still rated 470 W", "Still rated 471 W", "value-absent", "gives 2 values"),
-            ("rated 470 W", "of 470 W", "value-absent", "gives 0 values"),
-            ("## Heating and load", "## Heating", "heading-missing", '0 headings "Heating and load"'),
-            ("## Other", "## Heating and load", "heading-missing", '2 headings "Heating and load"'),
-        ):
-            with self.subTest(words=words):
-                write(self.root, REFERENCE, original.replace(old, new))
-                self.assert_error(kind, REFERENCE, words)
-                write(self.root, REFERENCE, original)
-                self.assertEqual("pass", self.check()["verdict"])
+        self.assertIn("P1,4,AB123 driver\n", read(self.root, PURCHASE))
 
     def test_a_cited_firmware_line_that_moves_with_its_value_unchanged_fails_until_regenerated(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         self.replace(SOURCE, "/* a source */\n", "/* a source */\n\n")
         entry = self.assert_differs(ENUMERATION, SOURCE)
         self.assertEqual(["TST_ERROR line"], [d["locator"] for d in entry["differences"]])
         self.assert_passes_once_regenerated()
         self.assertIn(f"`{SOURCE}:3`", read(self.root, ENUMERATION))
 
-    def test_a_cited_firmware_symbol_that_is_gone_fails(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
-        self.replace(HEADER, "TST_STEP_MS", "TST_STEP_US")
-        self.assert_error("symbol-absent", HEADER, "TST_STEP_MS is absent")
+    def test_a_pinned_value_whose_source_differs_fails_and_writes_nothing(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        before = self.documents()
+        for name, path, old, new, figure, given in (
+            ("parameter", PARAMETERS, "900.0", "950.0", "900", "950"),
+            ("part record", PART, "  - PA1\n", "  - PA1\n  - PA2\n", "2", "3"),
+            ("count", template(ENUMERATION), "| 3 keys |", "| 4 keys |", "3", "4"),
+        ):
+            with self.subTest(source=name):
+                original = read(self.root, path)
+                self.replace(path, old, new)
+                source = ENUMERATION if name == "count" else path
+                error = self.assert_error("pin-differs", source, f'the pinned figure "{figure}" no longer holds')
+                self.assertIn(f'now gives "{given}"', error["message"])
+                for action in ("check", "regenerate"):
+                    self.assertEqual(1, run(self.root, action).returncode)
+                self.assertEqual(before, self.documents())
+                write(self.root, path, original)
+                self.assert_passes_once_regenerated()
+
+    def test_a_pinned_firmware_value_whose_source_differs_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, template(SHEET), pin("20", "fw", HEADER, "TST_STEP_MS", "number") + "\n")
+        self.assert_passes_once_regenerated()
+        self.replace(HEADER, "20u", "25u")
+        self.assert_error("pin-differs", HEADER, 'now gives "25"')
+
+    def test_an_anchored_sentence_that_is_absent_repeated_or_without_its_figure_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        for name, old, new, kind, words in (
+            ("reworded", "rated 470 W. A last", "rated at 470 W. A last", "anchor-absent", "is absent from"),
+            ("figure changed", "rated 470 W. A last", "rated 480 W. A last", "anchor-absent", "is absent from"),
+            ("moved to another section", "Element\nrated 470 W. A last one.", "A last one.\n\n## Moved\n\n"
+             "Element rated 470 W.", "anchor-absent", "is absent from"),
+            ("repeated", "A last one.", "A last one. Element rated 470 W.", "anchor-ambiguous", "occurs 2 times"),
+        ):
+            with self.subTest(change=name):
+                write(self.root, REFERENCE, original.replace(old, new))
+                error = self.assert_error(kind, REFERENCE, words)
+                self.assertIn('"Element rated 470 W."', error["message"])
+                self.assertEqual(1, run(self.root, "check").returncode)
+                write(self.root, REFERENCE, original)
+                self.assertEqual("pass", self.check()["verdict"])
+        for figure, sentence in (("999", "Element rated 470 W."), ("47", "Element rated 470 W."),
+                                 ("70", "Element rated 470 W."), ("5", "Element rated 4.5 W."),
+                                 ("4", "Element rated 4.5 W.")):
+            with self.subTest(figure=figure, sentence=sentence):
+                write(self.root, REFERENCE, original.replace("rated 470 W. A last", sentence[len("Element "):] + " A last"))
+                write(self.root, template(SHEET), rated(figure, sentence) + "\n")
+                self.assert_error("anchor-figure", REFERENCE, f'does not contain the figure "{figure}"')
+
+    def test_an_anchored_enumeration_cell_that_moves_away_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, template(ENUMERATION))
+        for name, old, new, kind, words in (
+            ("reworded", "`AB123` driver |", "`AB999` driver |", "anchor-absent", "is absent from the Signal cell"),
+            ("repeated", "`AB123` driver |", "`AB123` driver, `AB123` driver |", "anchor-ambiguous",
+             "occurs 2 times"),
+            ("moved to another cell", "| `AB123` driver | 2 (one each) |", "| driver | 2 `AB123` driver |",
+             "anchor-absent", "is absent from the Signal cell"),
+        ):
+            with self.subTest(change=name):
+                write(self.root, template(ENUMERATION), original.replace(old, new))
+                self.assert_error(kind, ENUMERATION, words)
+                write(self.root, template(ENUMERATION), original)
+                self.assert_passes_once_regenerated()
+
+    def test_a_substituted_value_inside_an_anchored_cell_sentence_fails_the_anchor(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, template(SHEET), cell("Tst heater", "1.5", "Held within ±1.5 C") + "\n")
+        self.assert_passes_once_regenerated()
+        self.replace(DECLARATION, "1500", "2500")
+        self.assert_error("anchor-absent", ENUMERATION, '"Held within ±1.5 C"')
+
+    def test_a_cited_node_id_that_is_unresolved_or_deprecated_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for path, identifier in ((DECISION, "DEC-TEST-001"), (FIRST, "REQ-TEST-001.C1"),
+                                 (SECOND, "REQ-TEST-001.C2")):
+            content = read(self.root, path)
+            for how in ("removed", "deprecated"):
+                with self.subTest(identifier=identifier, how=how):
+                    if how == "removed":
+                        os.remove(os.path.join(self.root, path))
+                        self.assert_error("node-unresolved", identifier, f"{identifier} does not resolve")
+                    else:
+                        write(self.root, path, content.replace("status: active", "status: deprecated"))
+                        error = self.assert_error("node-inactive", identifier, f"{identifier} is not active")
+                        self.assertIn(f"{path} gives its status as deprecated", error["message"])
+                    self.assertEqual(1, run(self.root, "check").returncode)
+                    write(self.root, path, content)
+                    self.assertEqual("pass", self.check()["verdict"])
+        self.replace(UNRELATED, "status: active", "status: deprecated")
+        self.assertEqual("pass", self.check()["verdict"])
+
+    def test_a_cited_declaration_name_or_firmware_symbol_that_is_gone_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, template(SHEET), f"`{p(DECLARATION, 'tst-step', 'name')}` "
+              f"`{p(PARAMETERS, 'tst.power_w', 'name')}` `{fw(HEADER, 'TST_STEP_MS', 'name')}`\n")
+        self.assert_passes_once_regenerated()
+        for path, old, new, kind, words in (
+            (DECLARATION, "tst-step @", "tst-stride @", "value-absent", "declares no tst-step"),
+            (PARAMETERS, "tst.power_w", "tst.watts_w", "value-absent", "declares no tst.power_w"),
+            (HEADER, "TST_STEP_MS", "TST_STEP_US", "symbol-absent", "TST_STEP_MS is absent"),
+        ):
+            with self.subTest(path=path):
+                original = read(self.root, path)
+                self.replace(path, old, new)
+                self.assert_error(kind, path, words)
+                write(self.root, path, original)
 
     def test_a_setting_in_another_section_does_not_stand_for_the_cited_one(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         self.replace(BUILD, "board = tstboard1\n", "")
         self.assert_error("symbol-absent", BUILD, "tst_base:board is absent")
 
-    def test_a_cited_node_id_that_no_longer_resolves_fails(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
-        for path, identifier in ((DECISION, "DEC-TEST-001"), (FIRST, "REQ-TEST-001.C1"),
-                                 (SECOND, "REQ-TEST-001.C2")):
-            with self.subTest(identifier=identifier):
-                content = read(self.root, path)
-                os.remove(os.path.join(self.root, path))
-                self.assert_error("node-unresolved", identifier, f"{identifier} does not resolve")
-                self.assertEqual(1, run(self.root, "check").returncode)
-                write(self.root, path, content)
-                self.assertEqual("pass", self.check()["verdict"])
+    def test_a_cited_heading_that_no_longer_exists_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        for old, new, words in (
+            ("## Heating and load", "## Heating, and load", "no heading"),
+            ("## Heating and load", "## Heating", "no heading"),
+            ("## Heating and load", "## Heating, and load", '0 headings "Heating and load"'),
+            ("## Other", "## Heating and load", '2 headings "Heating and load"'),
+        ):
+            with self.subTest(words=words, new=new):
+                write(self.root, REFERENCE, original.replace(old, new))
+                self.assert_error("heading-missing", REFERENCE, words)
 
     def test_a_device_no_longer_leading_a_fitted_bullet_fails(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         original = read(self.root, REFERENCE)
         for device, bullet in (("Tst pump", "- Tst pump, one only, with a Tst impeller\n"),
                                ("Two tst keys", "- Two tst keys (a pair)\n")):
@@ -431,20 +599,219 @@ class ADocumentThatDiffersFails(Project):
                     write(self.root, REFERENCE, original)
                     self.assert_passes_once_regenerated()
 
-    def test_a_device_name_ends_at_punctuation_or_at_the_end_of_its_bullet(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+    def test_a_cited_path_must_exist_and_its_content_is_not_read(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, EVIDENCE, b"\xff\xfe not text at all")
+        self.assertEqual("pass", self.check()["verdict"])
+        write(self.root, EVIDENCE, "")
+        self.assertEqual("pass", self.check()["verdict"])
+        os.remove(os.path.join(self.root, EVIDENCE))
+        self.assert_error("path-missing", "evidence.md", "the cited path evidence.md does not exist")
+
+    def refused(self, wording: str, kind: str, words: str) -> dict:
+        write(self.root, template(SPECIFICATION), f"# S\n\n{wording}\n")
+        error = self.assert_error(kind, template(SPECIFICATION), words)
+        self.assertEqual(1, run(self.root, "check").returncode)
+        return error
+
+    def test_a_known_declaration_name_or_symbol_outside_a_marker_is_refused_backticked_or_not(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording, name in (
+            ("See `tst-step`.", "tst-step"), ("See tst-step here.", "tst-step"),
+            ("See _tst-step_.", "tst-step"), ("A tst-step-like thing.", "tst-step"),
+            ("See `tst.power_w`", "tst.power_w"), ("Ends with tst.power_w.", "tst.power_w"),
+            ("Call TST_STEP_MS() now.", "TST_STEP_MS"), ("`TST_STEP_MS = 5`", "TST_STEP_MS"),
+            ("Bare TST_ERROR here.", "TST_ERROR"), ("environment `tst_base`", "tst_base"),
+            ("{{device|Tst pump}} and\n\ntst-band", "tst-band"),
+            ("{{device|tst-band|Tst pump}}", "tst-band"),
+        ):
+            with self.subTest(wording=wording):
+                line = 2 + len(wording.split("\n"))
+                error = self.refused(wording, "unmarked-citation",
+                                     f"symbol {name} stands outside a marker at line {line}")
+                self.assertTrue(error["message"].startswith("unmarked citation"), error)
+        text = run(self.root, "check")
+        self.assertIn("ERROR [unmarked-citation]", text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn("unmarked-citation", [e["kind"] for e in machine["errors"]])
+        self.refused("{{external|tst-step}}", "source-malformed", "a known declaration name or symbol, tst-step")
+
+    def test_a_backticked_name_shaped_token_that_is_not_known_is_refused_as_unresolved(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording, name in (
+            ("`tst-gone-band`", "tst-gone-band"), ("`tst_gone_run`", "tst_gone_run"),
+            ("`tst_gone_run()`", "tst_gone_run"), ("`TST_GONE_2`", "TST_GONE_2"),
+            ("`TST_GONE_MS = 5`", "TST_GONE_MS"),
+        ):
+            with self.subTest(wording=wording):
+                self.refused(wording, "name-unresolved", f"`{name}` at template line 3 is unresolved")
+        # A dotted name that is gone has the look of a file's, and is refused as one.
+        for name in ("tst.gain", "tst.gone_w"):
+            with self.subTest(name=name):
+                self.refused(f"`{name}`", "source-malformed", f"it cites {name} without a path marker")
+
+    def test_short_declared_words_prose_and_unbackticked_unknown_names_are_not_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, DECLARATION, read(self.root, DECLARATION) + "\nflow @estimated A short word.\n")
+        write(self.root, BUILD, read(self.root, BUILD) + "\n[common]\nx = 1\n")
+        # An unknown name without backticks cannot be told from prose.
+        write(self.root, template(SPECIFICATION),
+              "# S\n\nThe flow is common: `@estimated`, `board = x`, `PA3`, `R51`, `e.g.` x, TST_GONE_2, "
+              "tst-gone-band, xTST_ERRORS.\n")
+        self.assert_passes_once_regenerated()
+
+    def test_a_definition_that_is_commented_out_or_disabled_is_absent(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, template(SHEET), fw(HEADER, "TST_STEP_MS", "number") + "\n")
+        define = "#define TST_STEP_MS 20u\n"
+        for disabled in (
+            f"/*\n{define}*/\n", f"/* was:\n{define}   gone */\n", f"// {define}", f"// was \\\n{define}",
+            f"#if 0\n{define}#endif\n", f"#if 0 /* off */\n#ifdef X\n{define}#endif\n#endif\n",
+            f"#if 1\n#else\n{define}#endif\n", f"#if 0\n#elif 0\n{define}#endif\n",
+        ):
+            with self.subTest(disabled=disabled):
+                write(self.root, HEADER, "#pragma once\n" + disabled)
+                self.assert_error("symbol-absent", HEADER, "TST_STEP_MS is absent")
+        for active in (
+            f"#if 0\n#define TST_STEP_MS 99u\n#else\n{define}#endif\n",
+            f"#if 0\n#elif defined(X)\n{define}#endif\n",
+            f"#ifndef GUARD\n{define}#endif\n",
+            f'const char *s = "/*";\n{define}',
+            f"/* #if 0 */\n{define}",
+            "#define TST_STEP_MS /* ms */ 20u // each\n",
+        ):
+            with self.subTest(active=active):
+                write(self.root, HEADER, "#pragma once\n" + active)
+                self.assert_passes_once_regenerated()
+                self.assertEqual("20\n", read(self.root, SHEET))
+
+    def test_a_definition_continued_over_lines_is_read_whole_for_every_field(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, HEADER, "#pragma once\n#define \\\n    TST_STEP_MS \\\n    20u\n")
+        write(self.root, template(SHEET), " ".join(
+            fw(HEADER, "TST_STEP_MS", field) for field in ("value", "number", "hz", "line", "name")) + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("20u 20 50 2 TST_STEP_MS\n", read(self.root, SHEET))
+        self.replace(HEADER, "    20u", "    25u")
+        self.assert_differs(SHEET, HEADER)
+
+    def test_an_id_hidden_by_what_is_joined_to_it_or_by_a_line_break_does_not_resolve(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording, token, words in (
+            ("DEC-TEST-777-style", "DEC-TEST-777-style", "does not resolve"),
+            ("DEC-TEST-001-style", "DEC-TEST-001-style", "does not resolve"),
+            ("_DEC-TEST-777_", "_DEC-TEST-777_", "does not resolve"),
+            ("pre-DEC-TEST-001", "pre-DEC-TEST-001", "does not resolve"),
+            ("REQ-TEST-001.C9_", "REQ-TEST-001.C9_", "does not resolve"),
+            ("REQ-TEST-001.C1-like", "REQ-TEST-001.C1-like", "does not resolve"),
+            ("REQ-TEST-001.C1 and `.C9-like`", "REQ-TEST-001.C9-like", "does not resolve"),
+            ("REQ-TEST-001.C1 and _.C2_", "REQ-TEST-001.C2_", "does not resolve"),
+            ("DEC-TEST-\n777", "DEC-TEST", "split across a line break"),
+            ("DEC-\nTEST-777", "DEC-", "split across a line break"),
+            ("DEC-TEST\n-777", "DEC-TEST", "split across a line break"),
+            ("REQ-TEST-001.\nC9", "REQ-TEST-001", "split across a line break"),
+        ):
+            with self.subTest(wording=wording):
+                write(self.root, template(SPECIFICATION), f"# S\n\n{wording}\n")
+                self.assertIn(words, self.assert_error("node-unresolved", token, words)["message"])
+                self.assertEqual(1, run(self.root, "check").returncode)
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n`REQ-TEST-001.C1`-`.C2`, REQ-TEST-001.C1\u2013.C2, DEC-TEST-001.\n- item, ARM-BASED, DEC-TEST-001\n")
+        self.assert_passes_once_regenerated()
+
+    def test_a_file_cited_in_a_templates_own_wording_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for cited, named in (
+            ("see missing.md here", "missing.md"),
+            ("see [it](evidence.md).", "evidence.md"),
+            ("`firmware/src/gone.c:3`", "firmware/src/gone.c"),
+            ("under hardware/nowhere", "hardware/nowhere"),
+            ("the `photos/` folder", "photos/"),
+            ("`other.declaration`", "other.declaration"),
+            ("gone.cpp", "gone.cpp"), ("gone.png", "gone.png"), ("`startup_tst.s`", "startup_tst.s"),
+            ("host www.tst.example did not answer", "www.tst.example"),
+        ):
+            with self.subTest(cited=cited):
+                self.refused(cited, "source-malformed", f"it cites {named}")
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. i.e. 4.36 A, 3.0-3.6V, "
+              "1.2\u20131.4V, https://example.org/a.pdf\n")
+        self.assert_passes_once_regenerated()
+        self.assertIn("vendor_hal.h, evidence.md", read(self.root, SPECIFICATION))
+
+    def test_the_external_marker_refuses_a_path_of_the_repository(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for name in ("firmware/src/gone.c", "hardware/nowhere", "firmware/src/tst.c", "evidence.md"):
+            with self.subTest(name=name):
+                self.refused(marker("external", name), "source-malformed", f"a path of the repository, {name}")
+
+    def test_a_path_marker_writes_its_target_or_the_targets_trailing_part(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for shown, target in (("firmware/src/gone.c", "evidence.md"), ("st.c", SOURCE), ("other.c", SOURCE)):
+            with self.subTest(shown=shown):
+                self.refused(marker("path", shown, target), "source-malformed", "or its trailing part")
+        write(self.root, template(SPECIFICATION), " ".join(
+            marker("path", shown, target) for shown, target in
+            (("tst.c", SOURCE), ("src/tst.c", SOURCE), ("src/", "firmware/src"), (SOURCE, SOURCE))) + "\n")
+        self.assert_passes_once_regenerated()
+
+    def test_an_anchor_that_is_only_part_of_a_sentence_or_is_struck_through_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         original = read(self.root, REFERENCE)
-        for ending in ("", ", one", " (one)", " — one", " -- one", " - one", ".", ": one"):
-            with self.subTest(ending=ending):
-                write(self.root, REFERENCE,
-                      original.replace("- Tst pump, one only, with a Tst impeller", f"- Tst pump{ending}"))
-                self.assertEqual("pass", self.check()["verdict"])
+        write(self.root, template(SHEET), rated() + "\n")
+        before = "A first sentence. Element\nrated 470 W. A last one."
+        for text, kind in (
+            ("Spare Element rated 470 W.", "anchor-unbounded"),
+            ("Spare\nElement rated 470 W.", "anchor-unbounded"),
+            ("Note: Element rated 470 W.", "anchor-unbounded"),
+            ("~~Element rated 470 W.~~ Now 480 W.", "anchor-absent"),
+            ("Old. ~~Gone. Element rated 470 W. Too.~~", "anchor-absent"),
+        ):
+            with self.subTest(text=text):
+                write(self.root, REFERENCE, original.replace(before, text))
+                self.assert_error(kind, REFERENCE, '"Element rated 470 W."')
+        once = original.replace("Still rated 470 W.", "Still the same.")
+        for figure, sentence in (("470", "470"), ("470", "rated 470 W."), ("470", "Element rated 470")):
+            with self.subTest(fragment=sentence):
+                write(self.root, REFERENCE, once)
+                write(self.root, template(SHEET), rated(figure, sentence) + "\n")
+                self.assert_error("anchor-unbounded", REFERENCE, "is only part of a sentence")
+        write(self.root, template(SHEET), rated() + "\n")
+        for text in (
+            "Intro:\n- Element rated 470 W.", "**Element rated 470 W.** More.", "Done.** Element rated 470 W.",
+            "| a | Element rated 470 W. |", "Lead\n\nElement rated 470 W.\n\nTail", "~~Old.~~ Element rated 470 W.",
+        ):
+            with self.subTest(bounded=text):
+                write(self.root, REFERENCE, original.replace(before, text))
+                self.assert_passes_once_regenerated()
+        write(self.root, REFERENCE, original)
+        write(self.root, template(SHEET), cell("Tst heater", "470", "470 W element") + "\n")
+        self.assert_passes_once_regenerated()
+        write(self.root, template(SHEET), cell("Tst heater", "470", "W element.") + "\n")
+        self.assert_error("anchor-unbounded", ENUMERATION, "is only part of a sentence")
 
-    def test_a_cited_heading_that_no_longer_exists_fails(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
-        self.replace(REFERENCE, "## Heating and load", "## Heating, and load")
-        self.assert_error("heading-missing", REFERENCE, "no heading")
-
+    def test_an_anchored_figure_is_not_part_of_a_longer_or_signed_number(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        def anchored(figure: str, sentence: str) -> None:
+            write(self.root, REFERENCE, original + f"\n## Figures\n\n{sentence}\n")
+            write(self.root, template(SHEET), marker("quote", "machine", "Figures", figure, sentence) + "\n")
+        for figure, sentence in (
+            ("470", "Rated 1,470 W."), ("287", "Stock of 3 287."), ("3", "Stock of 3 287."),
+            ("1", "Rated 1,470 W."), ("40", "Down to -40 C."), ("40", "Down to \u221240 C."),
+            ("2", "A two-way valve."), ("ten", "It is often so."), ("3", "Rated 3.5 W."),
+        ):
+            with self.subTest(figure=figure, sentence=sentence):
+                anchored(figure, sentence)
+                self.assert_error("anchor-figure", REFERENCE, f'does not contain the figure "{figure}"')
+        for figure, sentence in (
+            ("40", "From 9-40 C."), ("1,470", "Rated 1,470 W."), ("-40", "Down to -40 C."),
+            ("253", "Span 216\u2013253 V."), ("2", "Two microswitches."), ("five", "Ten switches, 5 signals."),
+            ("ten", "Ten switches."), ("nine", "A nine-way harness."),
+        ):
+            with self.subTest(held=figure, sentence=sentence):
+                anchored(figure, sentence)
+                self.assert_passes_once_regenerated()
 
 class TheVerdictNamesDocumentSourceAndCommand(Project):
     def test_a_difference_is_reported_in_text_and_json_with_its_document_source_and_command(self):
@@ -453,35 +820,68 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
         text = run(self.root, "check")
         self.assertEqual(1, text.returncode)
         for words in (f"{ENUMERATION} DIFFERS", f"from {DECLARATION} (tst-band value)",
-                      f"from {DECLARATION} (tst-band scaled)", "regenerate with: task docs:regenerate"):
+                      f"from {DECLARATION} (tst-band scaled)", f"regenerate with: {COMMAND}"):
             self.assertIn(words, text.stdout)
         machine = run(self.root, "check", "--format", "json")
         self.assertEqual(1, machine.returncode)
         report = json.loads(machine.stdout)
         self.assertEqual("fail", report["verdict"])
         entry = report["documents"][0]
-        self.assertEqual((ENUMERATION, "differs", "task docs:regenerate"),
+        self.assertEqual((ENUMERATION, "differs", COMMAND),
                          (entry["document"], entry["status"], entry["command"]))
         # Only the substitutions that differ are named, not their neighbours on the line.
         self.assertEqual(
             {(DECLARATION, "tst-band value"), (DECLARATION, "tst-band scaled")},
             {(d["source"], d["locator"]) for d in entry["differences"]},
         )
-        self.assertEqual([3, 3, 19], [d["line"] for d in entry["differences"]])
+        self.assertEqual([3, 3, 22], [d["line"] for d in entry["differences"]])
 
     def test_regeneration_reports_in_text_and_json_what_it_rewrote_and_from_where(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
         self.replace(PART, "TSTPART9", "TSTPART8")
         text = run(self.root, "regenerate")
         self.assertEqual(0, text.returncode, text.stdout)
-        for words in (f"{SPECIFICATION} was REGENERATED", f"from {PART} (part)", "task docs:regenerate"):
+        for words in (f"{SPECIFICATION} was REGENERATED", f"from {PART} (part)", COMMAND):
             self.assertIn(words, text.stdout)
         self.replace(PART, "TSTPART8", "TSTPART7")
         report = json.loads(run(self.root, "regenerate", "--format", "json").stdout)
         entry = next(e for e in report["documents"] if e["document"] == SPECIFICATION)
         self.assertEqual("written", entry["status"])
         self.assertEqual([PART], [d["source"] for d in entry["differences"]])
-        self.assertEqual("task docs:regenerate", entry["command"])
+        self.assertEqual(COMMAND, entry["command"])
+
+    def assert_reported_in_both_forms(self, kind: str, expected: dict) -> None:
+        self.assertEqual(expected, self.relied_on(kind))
+        for action in ("check", "regenerate"):
+            text = run(self.root, action)
+            machine = run(self.root, action, "--format", "json")
+            self.assertEqual((1, 1), (text.returncode, machine.returncode))
+            errors = [e for e in json.loads(machine.stdout)["errors"] if e["kind"] == kind]
+            self.assertEqual(set(expected), {e["document"] for e in errors})
+            for error in errors:
+                block = (f"ERROR [{kind}] {error['document']}\n    source: {error['source']}\n"
+                         f"    relied on at line(s): {', '.join(str(line) for line in error['lines'])}\n"
+                         f"    {error['message']}\n"
+                         f"    once the source is put right, regenerate with: {COMMAND}")
+                self.assertIn(block, text.stdout)
+
+    def test_a_failing_anchor_names_every_document_line_that_relies_on_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        self.replace(REFERENCE, "A last one.", "A last one. Element rated 470 W.")
+        self.assert_reported_in_both_forms(
+            "anchor-ambiguous", {ENUMERATION: [16, 22], SPECIFICATION: [4, 5]},
+        )
+
+    def test_a_failing_row_anchor_names_every_view_line_that_relies_on_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        self.replace(template(ENUMERATION), "W element. Held", "W heating element. Held")
+        self.assert_reported_in_both_forms("anchor-absent", {PURCHASE: [3], SHEET: [3]})
+
+    def test_a_failing_pin_names_every_document_line_that_relies_on_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        self.replace(PARAMETERS, "900.0", "950.0")
+        self.assert_reported_in_both_forms("pin-differs", {ENUMERATION: [15], SPECIFICATION: [5]})
+        self.assertEqual(2, len(self.errors()))
 
     def broken(self, path: str, how: str) -> None:
         full = os.path.join(self.root, path)
@@ -513,7 +913,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
                     self.assertEqual(1, text.returncode, text.stderr)
                     self.assertIn(error["message"], text.stdout)
                     self.assertIn(f"source: {source}", text.stdout)
-                    self.assertIn("task docs:regenerate", text.stdout)
+                    self.assertIn(COMMAND, text.stdout)
                     machine = json.loads(run(self.root, "check", "--format", "json").stdout)
                     self.assertIn(error, machine["errors"])
                     regeneration = json.loads(run(self.root, "regenerate", "--format", "json").stdout)
@@ -540,17 +940,29 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
             (DECISION, "id: DEC-TEST-002\ntitle: other\n", DECISION, "its id is not DEC-TEST-001"),
             (SOURCE, "#define TST_ERROR 3.0f\n#define TST_ERROR 4.0f\n", SOURCE, "defines TST_ERROR 2 times"),
             (REFERENCE, "no headings\n", REFERENCE, "holds no heading"),
-            (template(SPECIFICATION), "{{wrong|marker}}\n", template(SPECIFICATION), "is no marker"),
-            (template(SPECIFICATION), "{{device|Tst pump\n", template(SPECIFICATION), "opened and not closed"),
-            (template(SPECIFICATION), "part|part}}\n", template(SPECIFICATION), "closed and not opened"),
-            (template(SPECIFICATION), "{{part|part}} lcsc}}\n", template(SPECIFICATION), "closed and not opened"),
-            (template(SPECIFICATION), "{{path|}}\n", template(SPECIFICATION), "is no marker"),
-            (template(SPECIFICATION), "{{device|Tst pump| }}\n", template(SPECIFICATION), "is no marker"),
-            (template(SPECIFICATION), "{{machine|Heating and load|rated}}\n", template(SPECIFICATION),
-             "one group is needed"),
+            *((template(SPECIFICATION), content, template(SPECIFICATION), words) for content, words in (
+                ("{{wrong|marker}}\n", "is no marker"),
+                ("{{machine|Heating and load|rated (\\d+)}}\n", "is no marker"),
+                ("{{row|Tst pump|Signal|(AB)}}\n", "is no marker"),
+                ("{{quote|machine|Heating and load|470}}\n", "is no marker"),
+                ("{{quote|elsewhere|Heating and load|470|Element rated 470 W.}}\n", "is no marker"),
+                ("{{quote|row|Tst pump|Signal|AB123}}\n", "is no marker"),
+                ("{{quote|machine|Heating and load| |Element rated 470 W.}}\n", "is no marker"),
+                ("{{pin|1|external|x}}\n", "is no marker"),
+                ("{{pin|1|part}}\n", "is no marker"),
+                (pin("2", "fw", SOURCE, "TST_ERROR", "line") + "\n", "pins a line number"),
+                ("{{device|Tst pump\n", "opened and not closed"),
+                ("part|part}}\n", "closed and not opened"),
+                ("{{part|part}} lcsc}}\n", "closed and not opened"),
+                ("{{path|}}\n", "is no marker"),
+                ("{{device|Tst pump| }}\n", "is no marker"),
+                ("{{part|colour}}\n", "has no field colour"),
+            )),
+            (template(ENUMERATION), cell("Tst pump", "AB123", "`AB123` driver") + "\n",
+             template(ENUMERATION), "cannot draw from its own rows"),
         )
         for path, content, source, words in cases:
-            with self.subTest(path=path, words=words):
+            with self.subTest(path=path, words=words, content=content):
                 original = read(self.root, path)
                 write(self.root, path, content)
                 self.assert_error("source-malformed", source, words)
@@ -558,7 +970,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
 
     def test_an_empty_or_blank_field_of_the_part_record_is_refused_naming_it(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
-        before = {document: read(self.root, document) for document in DOCUMENTS}
+        before = self.documents()
         for content, field in (
             ('part: ""\nlcsc: C1\npins: [PA0]\n', "part"),
             ('part: "  "\nlcsc: C1\npins: [PA0]\n', "part"),
@@ -575,30 +987,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
                 result = run(self.root, "regenerate")
                 self.assertEqual(1, result.returncode)
                 self.assertIn(f"is empty in its field {field}", result.stdout)
-                self.assertEqual(before, {document: read(self.root, document) for document in DOCUMENTS})
-
-    def test_no_marker_stands_for_a_blank(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
-        write(self.root, template(PURCHASE), "Ref\n{{row|Tst pump|Signal|AB123`( *)}}\n")
-        self.assert_error("value-absent", ENUMERATION, "gives a blank for")
-
-    def test_a_file_cited_in_a_templates_own_wording_is_refused(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
-        for cited, named in (
-            ("see missing.md here", "missing.md"),
-            ("see [it](evidence.md).", "evidence.md"),
-            ("`firmware/src/gone.c:3`", "firmware/src/gone.c"),
-            ("under hardware/nowhere", "hardware/nowhere"),
-            ("the `photos/` folder", "photos/"),
-            ("`tst.declaration`", "tst.declaration"),
-        ):
-            with self.subTest(cited=cited):
-                write(self.root, template(SPECIFICATION), f"# S\n\n{cited}\n")
-                self.assert_error("source-malformed", template(SPECIFICATION), f"it cites {named}")
-        write(self.root, template(SPECIFICATION),
-              "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. https://example.org/a.pdf\n")
-        self.assert_passes_once_regenerated()
-        self.assertIn("vendor_hal.h, evidence.md", read(self.root, SPECIFICATION))
+                self.assertEqual(before, self.documents())
 
     def test_an_unresolved_id_and_an_absent_symbol_have_messages_of_their_own(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
@@ -623,13 +1012,13 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
 
     def test_a_failing_source_writes_no_document_at_all(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
-        before = {document: read(self.root, document) for document in DOCUMENTS}
+        before = self.documents()
         self.replace(PART, "TSTPART9", "TSTPART8")
         os.remove(os.path.join(self.root, PARAMETERS))
         result = run(self.root, "regenerate")
         self.assertEqual(1, result.returncode)
         self.assertIn("FAILED: nothing was written", result.stdout)
-        self.assertEqual(before, {document: read(self.root, document) for document in DOCUMENTS})
+        self.assertEqual(before, self.documents())
 
     def test_a_missing_yaml_reader_is_reported_as_a_missing_tool(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
@@ -641,8 +1030,8 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
 
 class TheGeneratorListsWhatItReads(Project):
     EXPECTED = sorted((
-        *DOCUMENTS, "firmware/tools/component_docs/", *(template(d) for d in DOCUMENTS),
-        generator.GENERATOR, generator.TESTS, DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
+        *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
+        generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
     ))
 
@@ -687,7 +1076,7 @@ class RoundProject(unittest.TestCase):
         for path, content in PROJECT.items():
             write(root, path, content)
         write(root, generator.GENERATOR, "# stands where the generator sits\n")
-        self.assertEqual("pass", generator.run(root, write=True)["verdict"])
+        self.assertEqual("pass", generate(root, True)["verdict"])
         self.repository.commit("the synthetic project")
         self.repository.track("main")
         self.repository.git("checkout", "-q", "-B", "feature")
@@ -700,10 +1089,11 @@ class RoundProject(unittest.TestCase):
             handle.write(
                 "#!/bin/sh\n"
                 f'echo "$1" >> "{self.log}"\n'
+                f'if [ "$1" = "{DOCS_READS}" ] && [ -f "{self.fail}.empty" ]; then exit 0; fi\n'
                 f'if [ -f "{self.fail}" ] && grep -qx "$1" "{self.fail}"; then exit 3; fi\n'
                 f'case "$1" in\n'
-                f'  {DOCS_READS}) exec "{sys.executable}" "{SCRIPT}" reads --root . ;;\n'
-                f'  {DOCS_CHECK}) exec "{sys.executable}" "{SCRIPT}" check --root . ;;\n'
+                f'  {DOCS_READS}) exec "{sys.executable}" "{SCRIPT}" reads --root . --machine {FOLDER} ;;\n'
+                f'  {DOCS_CHECK}) exec "{sys.executable}" "{SCRIPT}" check --root . --machine {FOLDER} ;;\n'
                 "  fw:sweep)\n"
                 '    while [ $# -gt 0 ]; do [ "$1" = "--changed-lines-result" ] && '
                 'echo \'{"state": "skipped", "outcome": "skipped"}\' > "$2"; shift; done ;;\n'
@@ -776,8 +1166,8 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
 
     def test_a_new_template_file_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
-        write(self.repository.root, "firmware/tools/component_docs/new.tmpl", "new\n")
-        self.assert_ran("firmware/tools/component_docs/new.tmpl")
+        write(self.repository.root, f"{FOLDER}/templates/new.tmpl", "new\n")
+        self.assert_ran(f"{FOLDER}/templates/new.tmpl")
 
     def test_a_changed_cited_graph_node_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -812,6 +1202,15 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         self.assertIn(DOCS_CHECK, asked)
         self.assertIn("could not list the files the document generator reads", self.closing(result))
         self.assertIn(f"{DOCS_READS} exited with status 3", self.closing(result))
+
+    def test_a_listing_that_succeeds_and_names_no_file_runs_the_check(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        write(self.repository.root, UNRELATED, node("DEC-TEST-099", "Reworded"))
+        write(os.path.dirname(self.fail), os.path.basename(self.fail) + ".empty", "")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn(DOCS_CHECK, asked)
+        self.assertIn("the listing succeeded and named no file", self.closing(result))
 
     def test_the_selection_code_and_the_task_runner_file_run_the_check_without_a_listing(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -901,7 +1300,7 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         round_part, nightly_part = gates.split("**Nightly.**")
         for words in (
             "**Component documents** (`docs:check`, a unit of the host group and not a host-tier task)",
-            "a path the generator lists as read (`task docs:reads`", "the graph node files of the cited ids",
+            "a path the generator lists as read (`task docs:reads`", "the graph node files of the cited ids", "their templates in the machine's folder",
             "it runs when what changed or that listing cannot be told, and is skipped otherwise",
             "`task docs:regenerate`",
         ):

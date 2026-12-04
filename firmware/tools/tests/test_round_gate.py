@@ -2259,6 +2259,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
 
     def test_the_round_hands_over_every_host_task_the_complete_verification_runs(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         self.assertIn("tools/round_gate.py", " ".join(self.round_arguments()))
         self.assertEqual(
             [
@@ -2334,6 +2335,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
 
     def test_the_complete_verification_keeps_its_declaration_of_every_gate(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         self.assertEqual(
             [
                 "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",

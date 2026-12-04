@@ -1,57 +1,95 @@
 #!/usr/bin/env python3
 """Regenerate the machine's component documents from the sources they draw on, and check them.
 
-Four committed documents are built from committed templates: the component
-specification, the controller I/O enumeration, and the two views cut from the
-enumeration, the purchase list and the control-board electrical requirements
-sheet. A template holds the authored wording. A marker in it is replaced by a
-value another source holds, so that value has one home:
+Four committed documents of a machine's record are built from templates kept in
+the machine's own folder, under templates/: the component specification, the
+controller I/O enumeration, and the two views cut from the enumeration, the
+purchase list and the control-board electrical requirements sheet. A template
+holds the authored wording. A marker in it binds what it renders to a source.
+
+A figure held by a structured source is substituted where the document restates
+it on its own:
 
     {{param|FILE|NAME|FIELD}}   a declared parameter: FIELD is value, unit, kind,
-                                spread, number (the value in its shortest form)
-                                or scaled (a milli- unit's value in the unit)
+                                spread, number (the value in its shortest form),
+                                scaled (a milli- unit's value in the unit) or
+                                name (the declaration name, as cited)
     {{fw|FILE|SYMBOL|FIELD}}    a firmware line found by its symbol, a C #define
                                 or `section:key` in an .ini file: FIELD is value,
-                                number, hz (a period in milliseconds as a rate)
-                                or line
-    {{node|ID|FIELD}}           a requirement graph node, found by its id: title
-                                or status
+                                number, hz (a period in milliseconds as a rate),
+                                line, name (the symbol, as cited) or, for an .ini
+                                file, section (the section's name). A definition
+                                that is commented out or under `#if 0` is absent;
+                                a definition continued over lines is read whole
+    {{part|FIELD}}              the controller part record: part, lcsc or pins
+                                (how many port pins it lists)
+    {{count|CHANNEL+CHANNEL}}   the leading figures of the Count cells of the
+                                enumeration rows whose channel starts each
+                                CHANNEL, added up; a term that is only digits is
+                                an authored addend, one no row counts
+
+and pinned where the document's own arithmetic or argument uses it:
+
+    {{pin|FIGURE|KIND|...}}     FIGURE is written as it stands, and the marker
+                                fails when the source named by the rest, one of
+                                the four markers above, gives a different value
+
+A figure held in prose is anchored to the exact sentence it is taken from. The
+FIGURE is written as it stands, and the marker fails unless SENTENCE occurs
+exactly once where it is named, line wrapping aside and struck-through text not
+counting, as a whole sentence, bullet text or cell (or a run of them from a
+sentence's start to a sentence's end), and contains the figure, not as part of a
+longer or signed number. A count from zero to twenty is the same figure in
+digits and in words, in an anchor and in a pin:
+
+    {{quote|machine|HEADING|FIGURE|SENTENCE}}          a section of the declared
+                                                       configuration
+    {{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}       a cell of the enumeration
+
+What else a document cites resolves too:
+
     {{device|SHOWN|LEADING}}    a device the machine has fitted: SHOWN is written,
                                 and LEADING (SHOWN when left out) must be the
                                 leading name of a bullet under the declared
                                 configuration's "Already fitted" heading, ended
                                 there by punctuation or the end of the bullet
-    {{machine|HEADING|RE}}      a figure of the declared configuration: the first
-                                group of RE in the section under HEADING
     {{section|HEADING}}         a section of the declared configuration, which must
                                 be one of its headings
-    {{part|FIELD}}              the controller part record: part, lcsc or pins
-                                (how many port pins it lists)
-    {{row|CHANNEL|COLUMN|RE}}   a value of the enumeration row whose channel
-                                starts CHANNEL: the first group of RE in COLUMN
-    {{count|CHANNEL+CHANNEL}}   the leading figures of those rows' Count cells,
-                                added up
     {{path|SHOWN|TARGET}}       a cited path: SHOWN is written, and TARGET (SHOWN
                                 when left out) must exist from the repository root
-                                or the document's folder; its content is not read
-    {{external|NAME}}           the name of a file that is not the repository's,
-                                such as a vendor's header
+                                or the document's folder; SHOWN is TARGET or its
+                                trailing part; its content is not read
+    {{external|NAME}}           a name that is not the repository's, such as a
+                                vendor's header or a web host; a repository path
+                                or a known declaration name or symbol is refused
 
-The enumeration is rendered first and the row markers of the views read the
-rendered enumeration. Every node id a document names, a bare `.Cn` after one
-included, must resolve to a node file under specs/. A section of the declared
+The enumeration is rendered first, and the counts and row anchors of the other
+documents read the rendered enumeration. Every node id a document names, a bare
+`.Cn` after one included, must resolve to a node file under specs/ whose status
+is active; an id with letters, hyphens or underscores joined to it is read as
+one longer id, and an id split over lines is refused. A section of the declared
 configuration cited as its file name followed by a section sign is written with
-the section marker, so that the whole heading is held to it. A file name or a
-path under the repository's folders in a template's own wording is refused: it is
-written with the path marker, or with the external one. No marker may stand for a
-blank.
+the section marker.
+
+In a template's own wording, the following are refused, each to be written with
+its marker. A name with an extension (a URL, a number and a one-letter
+abbreviation aside) or a path under the repository's folders. A known
+declaration name or firmware symbol, backticked or not, as a whole token: known
+are the keys of the .declaration and .params files under firmware/params/, and
+the #defines and .ini section names of the firmware files the templates cite,
+each when it holds an underscore, a hyphen or a dot or has six characters or
+more (an .ini section name needs the punctuation or a colon). A backticked token
+shaped like a declaration name or a symbol that is not known is refused as
+unresolved. An unbackticked name that is not known cannot be told from prose
+and is not detected.
 
 Nothing is cached and no hash of an input is recorded: the check renders every
 document again and compares the bytes. The requirement engine is not called, so
 a reader holding only the repository, the task runner, Python and PyYAML can run
 this.
 
-Usage: generate_component_docs.py {regenerate,check,reads} [--root DIR] [--format {text,json}]
+Usage: generate_component_docs.py {regenerate,check,reads} [--root DIR]
+                                  [--machine FOLDER] [--format {text,json}]
 """
 
 from __future__ import annotations
@@ -65,18 +103,8 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation
 
-FOLDER = "docs/sunbeam-em7000"
-ENUMERATION = f"{FOLDER}/controller-io.md"
-#: Every generated document, the enumeration first because the views read it.
-DOCUMENTS = (
-    ENUMERATION,
-    f"{FOLDER}/component-specification.md",
-    f"{FOLDER}/controller-io-bom.csv",
-    f"{FOLDER}/control-board-electrical-requirements.csv",
-)
-TEMPLATES = "firmware/tools/component_docs/"
-REFERENCE_MACHINE = f"{FOLDER}/reference-machine.md"
-PART_RECORD = "hardware/sunbeam-em7000/controller-part.yaml"
+#: The folder of the machine record, from the repository root, unless another is given.
+DEFAULT_MACHINE = "docs/sunbeam-em7000"
 SPECS = "specs"
 GENERATOR = "firmware/tools/generate_component_docs.py"
 TESTS = "firmware/tools/tests/test_component_docs.py"
@@ -89,25 +117,61 @@ FITTED_HEADING = "Already fitted"
 MISSING_TOOL = "CANNOT RUN |"
 
 MARKER = re.compile(r"\{\{(.*?)\}\}(?!\})", re.DOTALL)
-NODE_ID = re.compile(
-    r"(?<![A-Za-z0-9_-])(?:DEL|SOL|REQ|OBL|DEC|DEF|JRN|OUT|PER|MS|TSK|RM|EVD|EV)"
-    r"-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:\.C\d+)?(?![A-Za-z0-9_-])"
+#: Where a node id starts: its type's prefix and hyphen, then the id's body or the
+#: end of a line.
+ID_START = re.compile(
+    r"(?<![A-Za-z0-9])(?:DEL|SOL|REQ|OBL|DEC|DEF|JRN|OUT|PER|MS|TSK|RM|EVD|EV)"
+    r"-(?=[A-Z0-9]|[ \t]*\r?\n)"
 )
-CITED_ID = re.compile(f"(?P<full>{NODE_ID.pattern})|(?<![A-Za-z0-9])(?P<short>\\.C\\d+)(?![A-Za-z0-9_])")
-CITED_SECTION = re.compile(
-    re.escape(posixpath.basename(REFERENCE_MACHINE))
-    + r"[`\"')\]]*(?:\([^()]*\))?(?:'s)?,?\s*§\s*"
+#: What belongs to the token an id starts: anything joined to it, so that an
+#: extension of an id is looked up as the id it makes.
+JOINED = r"(?:[A-Za-z0-9_]|-(?=[A-Za-z0-9_-]))*"
+ID_BODY = re.compile(rf"{JOINED}(?:\.C\d+{JOINED})?")
+#: A criterion cited bare after an id of its parent.
+SHORT_ID = re.compile(rf"(?<![A-Za-z0-9])\.C\d+{JOINED}")
+#: What follows a token that is cut over a line's end.
+SPLIT_AFTER = re.compile(
+    r"(?:-?(?<=-)|-)[ \t]*\r?\n[ \t>]*(?=[A-Za-z0-9])|[ \t]*\r?\n[ \t>]*-(?=[A-Z0-9])"
+    r"|\.[ \t]*\r?\n[ \t>]*(?=C\d+\b)"
 )
+#: What follows the declared configuration's file name where a section of it is cited.
+CITED_SECTION = r"[`\"')\]]*(?:\([^()]*\))?(?:'s)?,?\s*§\s*"
 CHAINED_SECTION = re.compile(r"(?:\s*\([^()]*\))?\s*[,;]?\s*(?:and\s+)?§\s*")
 SECTION = "section "
-#: A file name, or a path under the repository's folders, standing in a
-#: template's own wording.
+#: How many fields each marker takes after its kind. A quote's sentence may
+#: itself hold the field separator, so a quote's count has no upper end.
+FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
+          "path": (1, 2), "external": (1,)}
+QUOTED = {"machine": 3, "row": 4}
+PINNABLE = ("param", "fw", "part", "count")
+#: The folders of the repository: a path under one is the repository's.
+REPOSITORY_FOLDERS = ("docs/", "firmware/", "hardware/", "specs/", ".github/")
+#: A name with an extension, or a path under the repository's folders, standing in
+#: a template's own wording.
 UNMARKED_PATH = re.compile(
     r"(?<![\w./\-])(?:(?:docs|firmware|hardware|specs|\.github)/[\w./\-]*"
-    r"|(?:[\w.\-]+/)*\w[\w.\-]*\.(?:md|csv|ya?ml|json|toml|txt|pdf|declaration|params|limits|ini|py|sh"
-    r"|c|h|ld|repl|resc|in|kicad_\w+)(?![\w/\-]))"
+    r"|(?:[\w.\-]+/)*[\w\-]+(?:\.[\w\-]+)*\.\w+(?![\w/\-]))"
     r"|(?<=`)(?:[\w.\-]+/)+(?=`)"
 )
+#: What has the look of a name with an extension and is none: a number, with or
+#: without a unit; an abbreviation of single letters; a criterion's number.
+NOT_A_FILE = re.compile(r"(?:[\d.\-]*\d\.\d+[A-Za-z]*|(?:[A-Za-z]\.)+[A-Za-z]|.*\.(?:\d+|C\d+[\w\-]*))")
+URL = re.compile(r"https?://[^\s)`|\"]+")
+#: A token inside backticks, and the shapes of one that cites a declaration name
+#: or a symbol: words joined by hyphens or underscores, or capitals joined by
+#: underscores. A dotted one has the look of a name with an extension, and is
+#: refused as that.
+TOKEN = re.compile(r"\w+(?:[.\-]\w+)*")
+NAME_SHAPE = re.compile(
+    r"[a-z0-9]+(?:-[a-z0-9]+)+|[a-z][a-z0-9]*(?:_[a-z0-9]+)+|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+"
+)
+PARAMETER_FOLDER = "firmware/params/"
+PARAMETER_FILES = (".declaration", ".params")
+#: The counts that are the same figure in digits and in words.
+NUMBER_WORDS = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen twenty"
+).split()
 DECLARATION = re.compile(
     r"^(?P<name>[^\s=@]+)(?:\s*=\s*(?P<value>\S+)(?:\s*~\s*(?P<spread>\S+))?"
     r"(?:\s+(?![@~])(?P<unit>\S+))?)?\s+@(?P<kind>\w+)(?:\s.*)?$"
@@ -118,14 +182,42 @@ class Problem(Exception):
     """A source that cannot give what a document draws from it.
 
     `kind` tells one failure from another for a reader of the JSON, `source` is
-    the file or node it lies in, and the message names that source.
+    the file or node it lies in, and the message names that source. `written` is
+    the figure an anchor or a pin writes whether or not it holds.
     """
 
-    def __init__(self, kind: str, source: str, message: str):
+    def __init__(self, kind: str, source: str, message: str, written: str | None = None):
         super().__init__(message)
         self.kind = kind
         self.source = source
         self.message = message
+        self.written = written
+
+
+class Machine:
+    """Where one machine's record lies. Another machine's folder brings its own
+    templates, documents, declared configuration and controller part record."""
+
+    def __init__(self, folder: str = DEFAULT_MACHINE):
+        self.folder = posixpath.normpath(folder)
+        name = posixpath.basename(self.folder)
+        self.enumeration = f"{self.folder}/controller-io.md"
+        #: Every generated document, the enumeration first because the others read it.
+        self.documents = (
+            self.enumeration,
+            f"{self.folder}/component-specification.md",
+            f"{self.folder}/controller-io-bom.csv",
+            f"{self.folder}/control-board-electrical-requirements.csv",
+        )
+        self.templates = f"{self.folder}/templates/"
+        self.reference = f"{self.folder}/reference-machine.md"
+        self.part_record = f"hardware/{name}/controller-part.yaml"
+        self.command = REGENERATE
+        if self.folder != DEFAULT_MACHINE:
+            self.command += f" -- --machine {self.folder}"
+
+    def template(self, document: str) -> str:
+        return self.templates + posixpath.basename(document) + ".tmpl"
 
 
 class Sources:
@@ -134,11 +226,13 @@ class Sources:
     Every file whose content is read is remembered in `read`.
     """
 
-    def __init__(self, root: str):
+    def __init__(self, root: str, machine: Machine):
         self.root = root
+        self.machine = machine
         self.read: set[str] = set()
         self._texts: dict[str, str] = {}
         self._nodes: dict[str, list[str]] | None = None
+        self._known: set[str] | None = None
 
     def full(self, path: str) -> str:
         return os.path.join(self.root, *path.split("/"))
@@ -189,6 +283,53 @@ class Sources:
         if not isinstance(data, dict):
             raise Problem("source-malformed", path, f"{what} {path} is malformed: it holds no mapping")
         return data
+
+    def known(self) -> set[str]:
+        """Every declaration name and firmware symbol that can be cited: the keys of
+        the parameter descriptions and declarations, and the #defines and .ini
+        section names of the firmware files the templates cite."""
+        if self._known is None:
+            names: set[str] = set()
+            if os.path.isdir(self.full(PARAMETER_FOLDER.rstrip("/"))):
+                for name in sorted(os.listdir(self.full(PARAMETER_FOLDER.rstrip("/")))):
+                    if not name.endswith(PARAMETER_FILES):
+                        continue
+                    for line in self.text(PARAMETER_FOLDER + name, "the parameter declaration").split("\n"):
+                        match = None if line.startswith("#") else DECLARATION.match(line.rstrip())
+                        if match:
+                            names.add(match.group("name"))
+            found = {name for name in names if _distinct(name, "_-.") or len(name) >= 6}
+            for path in sorted(self.cited_firmware()):
+                try:
+                    text = self.text(path, "the firmware source")
+                except Problem:
+                    continue  # The marker that cites it reports the failure.
+                if path.endswith(".ini"):
+                    sections = re.findall(r"(?m)^\[(.+)\]\s*$", text)
+                    found.update(name for name in sections if _distinct(name, "_-.:"))
+                    continue
+                for _, line, _ in _active_lines(text):
+                    match = re.match(r"\s*#\s*define\s+([A-Za-z_]\w*)", line)
+                    if match and (_distinct(match.group(1), "_") or len(match.group(1)) >= 6):
+                        found.add(match.group(1))
+            self._known = found
+        return self._known
+
+    def cited_firmware(self) -> set[str]:
+        """The firmware files the templates' markers cite."""
+        found = set()
+        for document in self.machine.documents:
+            try:
+                template = self.text(self.machine.template(document), "the template")
+            except Problem:
+                continue
+            for match in MARKER.finditer(template):
+                fields = match.group(1).split("|")
+                if fields[0] == "pin":
+                    fields = fields[2:]
+                if len(fields) == 4 and fields[0] == "fw":
+                    found.add(fields[1])
+        return found
 
     def node_path(self, identifier: str) -> str:
         """Where the node of an id lives, found by its file name wherever it sits."""
@@ -253,12 +394,12 @@ class Sources:
 
     def symbol(self, path: str, symbol: str) -> tuple[str, int]:
         """The value written for a symbol in a firmware file, and the line it is on."""
-        lines = self.text(path, "the firmware source").split("\n")
+        text = self.text(path, "the firmware source")
         found: list[tuple[str, int]] = []
         if path.endswith(".ini"):
             section, _, key = symbol.rpartition(":")
             current = ""
-            for number, line in enumerate(lines, 1):
+            for number, line in enumerate(text.split("\n"), 1):
                 header = re.match(r"^\[(.+)\]\s*$", line)
                 if header:
                     current = header.group(1)
@@ -267,13 +408,12 @@ class Sources:
                 if match and current == section:
                     found.append((match.group(1), number))
         else:
-            definition = re.compile(
-                rf"^\s*#\s*define\s+{re.escape(symbol)}\s+(.*?)\s*(?:/\*.*|//.*)?$"
-            )
-            for number, line in enumerate(lines, 1):
+            definition = re.compile(rf"^\s*#\s*define\s+{re.escape(symbol)}(?:\s+(.*?))?\s*$")
+            for number, line, continued in _active_lines(text):
                 match = definition.match(line)
                 if match:
-                    found.append((match.group(1), number))
+                    value = match.group(1) or ""
+                    found.append((" ".join(value.split()) if continued else value, number))
         if not found or not found[0][0]:
             raise Problem("symbol-absent", path, f"the cited firmware symbol {symbol} is absent from {path}")
         if len(found) > 1:
@@ -287,7 +427,7 @@ class Sources:
     def section(self, name: str) -> str:
         """The text under one heading of the declared configuration, down to the
         next heading of its level or above."""
-        lines = self.text(REFERENCE_MACHINE, "the declared configuration").split("\n")
+        lines = self.text(self.machine.reference, "the declared configuration").split("\n")
         found: list[list[str]] = []
         level = 0
         for line in lines:
@@ -301,24 +441,24 @@ class Sources:
                 found[-1].append(line)
         if len(found) != 1:
             raise Problem(
-                "heading-missing", REFERENCE_MACHINE,
-                f'the declared configuration {REFERENCE_MACHINE} has {len(found)} headings "{name}", not one',
+                "heading-missing", self.machine.reference,
+                f'the declared configuration {self.machine.reference} has {len(found)} headings "{name}", not one',
             )
         return "\n".join(found[0])
 
     def headings(self) -> list[str]:
-        text = self.text(REFERENCE_MACHINE, "the declared configuration")
+        text = self.text(self.machine.reference, "the declared configuration")
         found = [match.strip() for match in re.findall(r"(?m)^#{1,6}\s+(.*)$", text)]
         if not found:
             raise Problem(
-                "source-malformed", REFERENCE_MACHINE,
-                f"the declared configuration {REFERENCE_MACHINE} is malformed: it holds no heading",
+                "source-malformed", self.machine.reference,
+                f"the declared configuration {self.machine.reference} is malformed: it holds no heading",
             )
         return found
 
     def fitted(self) -> list[str]:
         """The text of each bullet under the declared configuration's fitted heading."""
-        text = self.text(REFERENCE_MACHINE, "the declared configuration")
+        text = self.text(self.machine.reference, "the declared configuration")
         inside = False
         found = None
         for line in text.split("\n"):
@@ -332,19 +472,20 @@ class Sources:
                 found.append(line[2:])
         if found is None:
             raise Problem(
-                "heading-missing", REFERENCE_MACHINE,
-                f'the declared configuration {REFERENCE_MACHINE} has no "{FITTED_HEADING}" heading',
+                "heading-missing", self.machine.reference,
+                f'the declared configuration {self.machine.reference} has no "{FITTED_HEADING}" heading',
             )
         return found
 
     def part(self) -> dict:
-        record = self.mapping(PART_RECORD, "the controller part record")
+        path = self.machine.part_record
+        record = self.mapping(path, "the controller part record")
         pins = record.get("pins")
 
         def malformed() -> Problem:
             return Problem(
-                "source-malformed", PART_RECORD,
-                f"the controller part record {PART_RECORD} is malformed: it must state part, lcsc and "
+                "source-malformed", path,
+                f"the controller part record {path} is malformed: it must state part, lcsc and "
                 "a list of pins, each as text",
             )
 
@@ -357,12 +498,84 @@ class Sources:
         for field, value in entries:
             if value is None or (isinstance(value, str) and not value.strip()):
                 raise Problem(
-                    "source-empty", PART_RECORD,
-                    f"the controller part record {PART_RECORD} is empty in its field {field}",
+                    "source-empty", path,
+                    f"the controller part record {path} is empty in its field {field}",
                 )
             if not isinstance(value, str):
                 raise malformed()
         return {"part": record["part"], "lcsc": record["lcsc"], "pins": str(len(pins))}
+
+
+def _distinct(name: str, punctuation: str) -> bool:
+    """Whether a name is told from a word of prose by its punctuation."""
+    return any(character in name for character in punctuation)
+
+
+def _uncommented(line: str, inside: bool) -> tuple[str, bool]:
+    """A line of C with its comments blanked, and whether a block comment is still
+    open at its end."""
+    kept: list[str] = []
+    position = 0
+    while position < len(line):
+        if inside:
+            end = line.find("*/", position)
+            if end < 0:
+                break
+            position, inside = end + 2, False
+            kept.append(" ")
+            continue
+        literal = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'").match(line, position)
+        if literal:
+            kept.append(literal.group(0))
+            position = literal.end()
+        elif line.startswith("//", position):
+            break
+        elif line.startswith("/*", position):
+            position, inside = position + 2, True
+        else:
+            kept.append(line[position])
+            position += 1
+    return "".join(kept), inside
+
+
+def _active_lines(text: str):
+    """The logical lines of a C file that the preprocessor could compile, each with
+    the number of the line it starts on and whether it was continued: comments
+    blanked, and what `#if 0`, or the other branch of `#if 1`, disables left out.
+    A condition that is neither is taken as possibly true."""
+    physical = [line.rstrip("\r") for line in text.split("\n")]
+    inside = False
+    #: One entry per open conditional: whether what holds it is active, whether a
+    #: branch known to be true has been taken, whether this branch is active.
+    stack: list[list[bool]] = []
+    index = 0
+    while index < len(physical):
+        number = index + 1
+        line = physical[index]
+        index += 1
+        continued = False
+        while line.endswith("\\") and index < len(physical):
+            line = line[:-1] + physical[index]
+            index += 1
+            continued = True
+        line, inside = _uncommented(line, inside)
+        active = stack[-1][2] if stack else True
+        directive = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b\s*(.*)", line)
+        if directive is None:
+            if active:
+                yield number, line, continued
+            continue
+        word, condition = directive.group(1), directive.group(2).strip(" \t()")
+        known = {"0": False, "1": True}.get(condition) if word in ("if", "elif") else None
+        if word in ("if", "ifdef", "ifndef"):
+            stack.append([active, known is True, active and known is not False])
+        elif stack and word == "endif":
+            stack.pop()
+        elif stack:
+            parent, taken, _ = stack[-1]
+            if word == "else":
+                known = None
+            stack[-1] = [parent, taken or known is True, parent and not taken and known is not False]
 
 
 def _plain(number: Decimal) -> str:
@@ -397,28 +610,128 @@ def table_rows(document: str) -> list[dict]:
     return rows
 
 
+def _same(written: str, value: str) -> bool:
+    """Whether a pinned figure still says what its source says: the same text, or
+    the same number."""
+    if written == value:
+        return True
+    if written.lower() in NUMBER_WORDS:
+        written = str(NUMBER_WORDS.index(written.lower()))
+    try:
+        return Decimal(written) == Decimal(value)
+    except InvalidOperation:
+        return False
+
+
+def _stands(text: str, figure: str, ignore_case: bool = False, compounds: bool = True) -> bool:
+    """Whether a figure stands in a text on its own: not part of a longer number,
+    its digit groups and its sign included, nor of a longer word."""
+    for match in re.finditer(re.escape(figure), text, re.IGNORECASE if ignore_case else 0):
+        before, after = text[:match.start()], text[match.end():]
+        if figure[0].isdigit() and (
+            re.search(r"[A-Za-z\d.]$", before)
+            or re.search(r"(?<!\w)[-\u2212]$", before)
+            or (re.match(r"\d{3}(?!\d)", figure)
+                and re.search(r"(?<![\w.])\d{1,3}(?:[, \u00a0\u202f]\d{3})*[, \u00a0\u202f]$", before))
+        ):
+            continue
+        if figure[-1].isdigit() and (
+            re.match(r"\.?\d", after)
+            or (re.search(r"(?<![\d.])\d{1,3}$", figure) and re.match(r"[, \u00a0\u202f]\d{3}(?!\d)", after))
+        ):
+            continue
+        if figure[0].isalpha() and re.search(r"[A-Za-z]$", before):
+            continue
+        if figure[-1].isalpha() and re.match(r"[A-Za-z]" if compounds else r"-?[A-Za-z]", after):
+            continue
+        return True
+    return False
+
+
+def _holds(sentence: str, figure: str) -> bool:
+    """Whether a sentence contains a figure, a count from zero to twenty in digits
+    or in words."""
+    if _stands(sentence, figure):
+        return True
+    if figure.lower() in NUMBER_WORDS:
+        value = str(NUMBER_WORDS.index(figure.lower()))
+        return _stands(sentence, value) or _stands(sentence, figure, ignore_case=True)
+    if figure.isdigit() and int(figure) < len(NUMBER_WORDS):
+        # "two-way" names a kind of thing and counts nothing.
+        return _stands(sentence, NUMBER_WORDS[int(figure)], ignore_case=True, compounds=False)
+    return False
+
+
+def _blocks(text: str) -> list[str]:
+    """The paragraphs, bullet texts, table rows and headings of a piece of
+    Markdown, each on one line."""
+    blocks: list[list[str]] = [[]]
+    for line in text.split("\n"):
+        item = re.match(r"\s*(?:[-*+]|\d+\.)\s+(.*)", line)
+        alone = re.match(r"\s*(?:\||#{1,6}\s)", line)
+        if item or alone or not line.strip():
+            blocks.append([item.group(1) if item else line])
+            if alone:
+                blocks.append([])
+        else:
+            blocks[-1].append(line)
+    return [" ".join(" ".join(block).split()) for block in blocks if " ".join(block).strip()]
+
+
+#: Markup that may stand between a boundary and the words it opens or closes.
+OPENING = r"[*_`\"'(\[]*"
+CLOSING = r"[*_~`\"')\]]*"
+
+
+def _occurrences(blocks: list[str], sentence: str) -> list[bool]:
+    """Each place a sentence stands outside struck-through text, and whether it is
+    bounded there: from the start of a sentence, bullet text or cell to the end
+    of one."""
+    found = []
+    for block in blocks:
+        struck = [match.span() for match in re.finditer(r"~~.*?~~", block)]
+        start = block.find(sentence)
+        while start >= 0:
+            end = start + len(sentence)
+            if not any(start < high and low < end for low, high in struck):
+                before, after = block[:start], block[end:]
+                opens = re.search(rf"(?:^|\|\s|[.!?]{CLOSING}\s+){OPENING}$", before)
+                closes = re.match(rf"{CLOSING}(?:$|\s*\||[.!?]{CLOSING}(?:\s|$))", after) or (
+                    re.search(rf"(?:[.!?]{CLOSING}|\|)$", sentence) and re.match(rf"{CLOSING}(?:\s|$)", after)
+                )
+                found.append(bool(opens and closes))
+            start = block.find(sentence, start + 1)
+    return found
+
+
 class Renderer:
     """One document rendered from its template.
 
     `spans` holds, for every substitution, where its value landed in the output
-    and what it was drawn from; `problems` every source that failed, each marker
-    that met one leaving its own text in the output.
+    and what it was drawn from; `problems` every source that failed, with the
+    place in the output that relies on it where there is one. A failing anchor or
+    pin leaves its figure in the output; another failing marker leaves its own
+    text.
     """
 
     def __init__(self, sources: Sources, document: str, enumeration: str | None):
         self.sources = sources
+        self.machine = sources.machine
         self.document = document
-        self.template = TEMPLATES + posixpath.basename(document) + ".tmpl"
+        self.template = self.machine.template(document)
         self.enumeration = enumeration
         self.spans: list[tuple[int, int, str, str]] = []
-        self.problems: list[Problem] = []
+        self.problems: list[tuple[Problem, int | None]] = []
         self.output: str | None = None
+
+    def malformed(self, said: str, kind: str = "source-malformed") -> Problem:
+        return Problem(kind, self.template, f"the template {self.template} is malformed: {said}")
 
     def render(self) -> "Renderer":
         try:
             template = self.sources.text(self.template, "the template")
         except Problem as problem:
-            self.problems.append(problem)
+            self.problems.append((problem, None))
             return self
         pieces: list[str] = []
         length = 0
@@ -429,69 +742,170 @@ class Renderer:
             length += len(before)
             end = match.end()
             try:
-                value, source, locator = self.substitute(match.group(1).split("|"))
+                value, source, locator = self.substitute(match.group(1))
             except Problem as problem:
-                self.problems.append(problem)
-                value, source, locator = match.group(0), problem.source, match.group(1)
+                self.problems.append((problem, length))
+                value = match.group(0) if problem.written is None else problem.written
+                source, locator = problem.source, match.group(1)
             self.spans.append((length, length + len(value), source, locator))
             pieces.append(value)
             length += len(value)
-        rest = template[end:]
-        pieces.append(rest)
+        pieces.append(template[end:])
         authored = MARKER.sub("\0", template)
         for braces, said in (("{{", "opened and not closed"), ("}}", "closed and not opened")):
             if braces in authored:
-                self.problems.append(Problem(
-                    "source-malformed", self.template,
-                    f"the template {self.template} is malformed: a marker is {said}",
-                ))
-        for cited in dict.fromkeys(UNMARKED_PATH.findall(authored)):
-            self.problems.append(Problem(
-                "source-malformed", self.template,
-                f"the template {self.template} is malformed: it cites {cited} without a path marker",
-            ))
+                self.problems.append((self.malformed(f"a marker is {said}"), None))
+        try:
+            self.verify_wording(template)
+        except Problem as problem:
+            self.problems.append((problem, None))
         self.output = "".join(pieces)
         self.verify_ids()
         self.verify_sections()
         return self
 
-    def substitute(self, fields: list[str]) -> tuple[str, str, str]:
+    def verify_wording(self, template: str) -> None:
+        """Nothing in the template's own wording cites a name or a path outside a marker."""
+
+        def own(match: re.Match) -> str:
+            kind, *fields = match.group(1).split("|")
+            shown = fields[0] if kind == "device" and fields else "\0"
+            return shown + "\n" * (match.group(0).count("\n") - shown.count("\n"))
+
+        wording = URL.sub(lambda match: " " * len(match.group(0)), MARKER.sub(own, template))
+
+        def line(position: int) -> int:
+            return wording.count("\n", 0, position) + 1
+
+        known = self.sources.known()
+        named: list[tuple[int, int]] = []
+        if known:
+            longest_first = "|".join(re.escape(name) for name in sorted(known, key=lambda n: (-len(n), n)))
+            for match in re.finditer(rf"(?<![A-Za-z0-9])(?:{longest_first})(?![A-Za-z0-9])", wording):
+                named.append(match.span())
+                self.problems.append((Problem(
+                    "unmarked-citation", self.template,
+                    f"unmarked citation in the template {self.template}: the declaration name or "
+                    f"symbol {match.group(0)} stands outside a marker at line {line(match.start())}",
+                ), None))
+
+        def overlaps(start: int, end: int) -> bool:
+            return any(start < high and low < end for low, high in named)
+
+        for span in re.finditer(r"`([^`\n]+)`", wording):
+            for match in TOKEN.finditer(wording, span.start(1), span.end(1)):
+                if NAME_SHAPE.fullmatch(match.group(0)) and not overlaps(*match.span()):
+                    named.append(match.span())
+                    self.problems.append((self.malformed(
+                        f"`{match.group(0)}` at template line {line(match.start())} is unresolved: it is "
+                        "no known declaration name or firmware symbol, and a name that is not the "
+                        "repository's is written with the external marker", "name-unresolved",
+                    ), None))
+        for match in UNMARKED_PATH.finditer(wording):
+            cited = match.group(0)
+            folder = cited.startswith(REPOSITORY_FOLDERS) or cited.endswith("/")
+            if overlaps(*match.span()) or (not folder and NOT_A_FILE.fullmatch(cited)):
+                continue
+            self.problems.append((self.malformed(
+                f"it cites {cited} without a path marker at template line {line(match.start())}"
+            ), None))
+
+    def line(self, position: int) -> int:
+        return self.output.count("\n", 0, position) + 1
+
+    def failures(self) -> list[dict]:
+        """Each distinct failure of this document, with every line of it that relies on what failed."""
+        found: dict[tuple[str, str, str], dict] = {}
+        for problem, position in self.problems:
+            entry = found.setdefault((problem.kind, problem.source, problem.message), {
+                "kind": problem.kind, "document": self.document, "source": problem.source,
+                "message": problem.message, "lines": [], "command": self.machine.command,
+            })
+            if position is not None and self.output is not None:
+                line = self.line(position)
+                if line not in entry["lines"]:
+                    entry["lines"].append(line)
+        return list(found.values())
+
+    def substitute(self, marker: str) -> tuple[str, str, str]:
         """The value a marker stands for, the source it came from and where in it."""
-        kind, arguments = fields[0], fields[1:]
-        handler = getattr(self, f"marker_{kind}", None)
-        counts = {"param": (3,), "fw": (3,), "node": (2,), "device": (1, 2), "part": (1,), "section": (1,),
-                  "machine": (2,), "row": (3,), "count": (1,), "path": (1, 2), "external": (1,)}
-        if handler is None or len(arguments) not in counts[kind] or not all(a.strip() for a in arguments):
+        kind, *arguments = marker.split("|")
+        unknown = self.malformed(f"{{{{{marker}}}}} is no marker")
+        if kind == "quote":
+            wanted = QUOTED.get(arguments[0]) if arguments else None
+            if wanted is None or len(arguments) < wanted + 1:
+                raise unknown
+            arguments = arguments[:wanted] + ["|".join(arguments[wanted:])]
+        elif kind == "pin":
+            if len(arguments) < 2 or arguments[1] not in PINNABLE or len(arguments) - 2 not in FIELDS[arguments[1]]:
+                raise unknown
+            if arguments[1] == "fw" and arguments[-1] == "line":
+                raise self.malformed(f"{{{{{marker}}}}} pins a line number, which is regenerated")
+        elif kind not in FIELDS or len(arguments) not in FIELDS[kind]:
+            raise unknown
+        if not all(argument.strip() for argument in arguments):
+            raise unknown
+        return getattr(self, f"marker_{kind}")(*arguments)
+
+    def marker_pin(self, figure: str, kind: str, *arguments: str):
+        try:
+            value, source, locator = getattr(self, f"marker_{kind}")(*arguments)
+        except Problem as problem:
+            problem.written = figure
+            raise
+        if not _same(figure, value):
             raise Problem(
-                "source-malformed", self.template,
-                f"the template {self.template} is malformed: {{{{{'|'.join(fields)}}}}} is no marker",
+                "pin-differs", source,
+                f'the pinned figure "{figure}" no longer holds: {source} ({locator}) now gives "{value}", '
+                "so what the document works out or argues from it must be read again",
+                written=figure,
             )
-        value, source, locator = handler(*arguments)
-        if not value.strip():
-            raise Problem(
-                "value-absent", source,
-                f"{source} gives a blank for {{{{{'|'.join(fields)}}}}}",
-            )
-        return value, source, locator
+        return figure, source, locator
+
+    def marker_quote(self, kind: str, *arguments: str):
+        if kind == "machine":
+            heading, figure, sentence = arguments
+            source, locator = self.machine.reference, f'section "{heading}"'
+            where = f"{locator} of {source}"
+        else:
+            channel, column, figure, sentence = arguments
+            source, locator = self.machine.enumeration, f'row "{channel}", column {column}'
+            where = f"the {column} cell of row {channel!r} of {source}"
+            if self.document == source:
+                if kind == "row":
+                    raise self.malformed("the enumeration cannot draw from its own rows")
+        try:
+            text = self.sources.section(heading) if kind == "machine" else self.row(channel, column)
+        except Problem as problem:
+            problem.written = figure
+            raise
+        sentence = " ".join(sentence.split())
+        blocks = _blocks(text) if kind == "machine" else [" ".join(text.split())]
+        bounded = _occurrences(blocks, sentence)
+        if not bounded:
+            kind, said = "anchor-absent", f"is absent from {where}"
+        elif len(bounded) > 1:
+            kind, said = "anchor-ambiguous", f"occurs {len(bounded)} times in {where}, not once"
+        elif not bounded[0]:
+            kind, said = "anchor-unbounded", f"is only part of a sentence, bullet text or cell in {where}"
+        elif not _holds(sentence, figure):
+            kind, said = "anchor-figure", f'in {where} does not contain the figure "{figure}"'
+        else:
+            return figure, source, locator
+        raise Problem(kind, source, f'the anchored sentence "{sentence}" {said}', written=figure)
 
     def unknown_field(self, kind: str, field: str) -> Problem:
-        return Problem(
-            "source-malformed", self.template,
-            f"the template {self.template} is malformed: a {kind} marker has no field {field}",
-        )
+        return self.malformed(f"a {kind} marker has no field {field}")
 
     def marker_param(self, path: str, name: str, field: str):
-        if field not in ("value", "unit", "kind", "spread", "number", "scaled"):
+        if field not in ("value", "unit", "kind", "spread", "number", "scaled", "name"):
             raise self.unknown_field("param", field)
         account = self.sources.declaration(path, name)
-        if field in ("number", "scaled"):
-            written = account["value"]
-        else:
-            written = account[field]
+        wanted = "value" if field in ("number", "scaled") else field
+        written = account[wanted]
         if written is None:
             raise Problem(
-                "value-absent", path,
-                f"the parameter declaration {path} gives {name} no {'value' if field in ('number', 'scaled') else field}",
+                "value-absent", path, f"the parameter declaration {path} gives {name} no {wanted}",
             )
         if field == "number":
             written = _plain(_number(written, path, name))
@@ -505,10 +919,16 @@ class Renderer:
         return written, path, f"{name} {field}"
 
     def marker_fw(self, path: str, symbol: str, field: str):
-        if field not in ("value", "number", "hz", "line"):
+        if field not in ("value", "number", "hz", "line", "name", "section"):
             raise self.unknown_field("fw", field)
+        if field == "section" and not (path.endswith(".ini") and ":" in symbol):
+            raise self.malformed(f"only a section:key of an .ini file has a section, not {symbol} of {path}")
         written, line = self.sources.symbol(path, symbol)
-        if field == "line":
+        if field == "section":
+            written = symbol.rpartition(":")[0]
+        elif field == "name":
+            written = symbol
+        elif field == "line":
             written = str(line)
         elif field == "number":
             written = _plain(_number(written, path, symbol))
@@ -519,15 +939,6 @@ class Renderer:
             written = _plain(Decimal(1000) / period)
         return written, path, f"{symbol} {field}"
 
-    def marker_node(self, identifier: str, field: str):
-        if field not in ("title", "status"):
-            raise self.unknown_field("node", field)
-        value = self.sources.node(identifier).get(field)
-        path = self.sources.node_path(identifier)
-        if not isinstance(value, str) or not value.strip():
-            raise Problem("value-absent", path, f"the graph node file {path} states no {field} for {identifier}")
-        return value, path, f"{identifier} {field}"
-
     def marker_device(self, shown: str, leading: str | None = None):
         leading = leading or shown
         # The name ends at punctuation or the bullet's end: a longer name that
@@ -535,94 +946,69 @@ class Renderer:
         named = re.compile(re.escape(leading) + r"(?=\s*$|\s*[^\w\s-]|\s+-)")
         if not any(named.match(bullet) for bullet in self.sources.fitted()):
             raise Problem(
-                "device-not-fitted", REFERENCE_MACHINE,
+                "device-not-fitted", self.machine.reference,
                 f'the device "{leading}" is not the leading name of a bullet under "{FITTED_HEADING}" '
-                f"in {REFERENCE_MACHINE}",
+                f"in {self.machine.reference}",
             )
-        return shown, REFERENCE_MACHINE, f'device "{leading}"'
-
-    def one_value(self, kind: str, pattern: str, text: str, source: str, where: str) -> str:
-        """The one value the single group of a pattern finds in a text."""
-        try:
-            expression = re.compile(pattern)
-        except re.error:
-            expression = None
-        if expression is None or expression.groups != 1:
-            raise self.unknown_field(kind, f"{pattern!r} (one group is needed)")
-        values = {match.group(1) for match in expression.finditer(text)}
-        if len(values) != 1:
-            raise Problem(
-                "value-absent", source, f"{where} gives {len(values)} values for {pattern!r}, not one",
-            )
-        return values.pop()
-
-    def marker_machine(self, heading: str, pattern: str):
-        value = self.one_value(
-            "machine", pattern, self.sources.section(heading), REFERENCE_MACHINE,
-            f'the section "{heading}" of the declared configuration {REFERENCE_MACHINE}',
-        )
-        return value, REFERENCE_MACHINE, f'section "{heading}"'
+        return shown, self.machine.reference, f'device "{leading}"'
 
     def marker_section(self, name: str):
         heading = " ".join(name.split())
         if heading not in self.sources.headings():
             raise Problem(
-                "heading-missing", REFERENCE_MACHINE,
-                f'{self.document} cites "§ {heading}", which is no heading of {REFERENCE_MACHINE}',
+                "heading-missing", self.machine.reference,
+                f'{self.document} cites "§ {heading}", which is no heading of {self.machine.reference}',
             )
-        return name, REFERENCE_MACHINE, SECTION + heading
+        return name, self.machine.reference, SECTION + heading
 
     def marker_part(self, field: str):
         if field not in ("part", "lcsc", "pins"):
             raise self.unknown_field("part", field)
-        return self.sources.part()[field], PART_RECORD, field
+        return self.sources.part()[field], self.machine.part_record, field
 
     def row(self, channel: str, column: str) -> str:
         if self.enumeration is None:
             raise Problem(
-                "source-missing", ENUMERATION,
-                f"the enumeration {ENUMERATION} could not be rendered, so its row {channel!r} cannot be read",
+                "source-missing", self.machine.enumeration,
+                f"the enumeration {self.machine.enumeration} could not be rendered, so its row {channel!r} cannot be read",
             )
         found = [row for row in table_rows(self.enumeration) if row.get("Channel", "").startswith(channel)]
         if len(found) != 1:
             raise Problem(
-                "row-missing", ENUMERATION,
-                f"the enumeration {ENUMERATION} has {len(found)} rows whose channel starts {channel!r}, not one",
+                "row-missing", self.machine.enumeration,
+                f"the enumeration {self.machine.enumeration} has {len(found)} rows whose channel starts {channel!r}, not one",
             )
         if column not in found[0]:
             raise Problem(
-                "value-absent", ENUMERATION,
-                f"the row {channel!r} of the enumeration {ENUMERATION} has no column {column!r}",
+                "value-absent", self.machine.enumeration,
+                f"the row {channel!r} of the enumeration {self.machine.enumeration} has no column {column!r}",
             )
         return found[0][column]
 
-    def marker_row(self, channel: str, column: str, pattern: str):
-        if self.document == ENUMERATION:
-            raise Problem(
-                "source-malformed", self.template,
-                f"the template {self.template} is malformed: the enumeration cannot draw from its own rows",
-            )
-        value = self.one_value(
-            "row", pattern, self.row(channel, column), ENUMERATION,
-            f"the {column} cell of row {channel!r} of the enumeration {ENUMERATION}",
-        )
-        return value, ENUMERATION, f'row "{channel}", column {column}'
-
     def marker_count(self, channels: str):
         total = 0
-        for channel in channels.split("+"):
+        terms = channels.split("+")
+        if all(term.isdigit() for term in terms):
+            raise self.malformed(f"a count marker names no channel: {channels}")
+        for channel in terms:
+            if channel.isdigit():
+                total += int(channel)
+                continue
             cell = self.row(channel, "Count")
             figure = re.match(r"\d+", cell)
             if figure is None:
                 raise Problem(
-                    "value-absent", ENUMERATION,
-                    f"the Count cell of row {channel!r} of the enumeration {ENUMERATION} starts with no figure",
+                    "value-absent", self.machine.enumeration,
+                    f"the Count cell of row {channel!r} of the enumeration {self.machine.enumeration} starts with no figure",
                 )
             total += int(figure.group(0))
-        return str(total), ENUMERATION, f'row "{channels}", column Count'
+        return str(total), self.machine.enumeration, f'row "{channels}", column Count'
 
     def marker_path(self, shown: str, target: str | None = None):
         target = target or shown
+        trailing = shown.rstrip("/")
+        if not (target.rstrip("/") == trailing or target.rstrip("/").endswith("/" + trailing)):
+            raise self.malformed(f"the path marker writes {shown}, which is not {target} or its trailing part")
         folder = posixpath.dirname(self.document)
         for candidate in (target, posixpath.join(folder, target)):
             if os.path.exists(self.sources.full(candidate)):
@@ -630,33 +1016,71 @@ class Renderer:
         raise Problem("path-missing", target, f"the cited path {target} does not exist")
 
     def marker_external(self, name: str):
-        return name, self.template, "external file name"
+        folder = posixpath.dirname(self.document)
+        if name.startswith(REPOSITORY_FOLDERS) or any(
+            os.path.exists(self.sources.full(candidate)) for candidate in (name, posixpath.join(folder, name))
+        ):
+            raise self.malformed(f"the external marker names a path of the repository, {name}: it takes the path marker")
+        if name in self.sources.known():
+            raise self.malformed(f"the external marker names a known declaration name or symbol, {name}")
+        return name, self.template, "external name"
+
+    def cited_ids(self):
+        """Each id the document names, as the whole token it stands in, with where
+        it starts and whether a line's end cuts it."""
+        taken = 0
+        found = []
+        for match in ID_START.finditer(self.output):
+            if match.start() < taken:
+                continue
+            start = match.start()
+            while start and (self.output[start - 1].isalnum() or self.output[start - 1] in "_-"):
+                start -= 1
+            taken = ID_BODY.match(self.output, match.end()).end()
+            found.append((start, taken, False))
+        covered = [(start, end) for start, end, _ in found]
+        for match in SHORT_ID.finditer(self.output):
+            if not any(start <= match.start() < end for start, end in covered):
+                found.append((match.start(), match.end(), True))
+        for start, end, short in sorted(found):
+            yield start, self.output[start:end], short, SPLIT_AFTER.match(self.output, end) is not None
 
     def verify_ids(self) -> None:
-        """Every node id the document names resolves, a bare .Cn after an id included."""
+        """Every node id the document names resolves to an active node, a bare .Cn after an id included."""
         parent = None
-        cited: list[str] = []
-        for match in CITED_ID.finditer(self.output):
-            if match.group("full"):
-                identifier = match.group("full")
-                parent = identifier.split(".")[0]
-            elif parent:
-                identifier = parent + match.group("short")
+        cited: dict[tuple[str, bool], list[int]] = {}
+        for start, token, short, split in self.cited_ids():
+            if short:
+                if not parent:
+                    continue
+                token = parent + token
             else:
-                continue
-            if identifier not in cited:
-                cited.append(identifier)
-        for identifier in cited:
+                parent = token.split(".")[0]
+            cited.setdefault((token, split), []).append(start)
+        for (identifier, split), positions in cited.items():
             try:
-                self.sources.node(identifier)
+                if split:
+                    raise Problem(
+                        "node-unresolved", identifier,
+                        f"the cited node id {identifier} does not resolve: it is split across a line break",
+                    )
+                status = self.sources.node(identifier).get("status")
+                if status != "active":
+                    path = self.sources.node_path(identifier)
+                    raise Problem(
+                        "node-inactive", identifier,
+                        f"the cited node id {identifier} is not active: {path} gives its status as {status}",
+                    )
             except Problem as problem:
-                if all(problem.message != other.message for other in self.problems):
-                    self.problems.append(problem)
+                self.problems.extend((problem, position) for position in positions)
 
     def verify_sections(self) -> None:
         """Every cited section of the declared configuration is written with its marker."""
+        cited_section = re.compile(
+            re.escape(posixpath.basename(self.machine.reference)) + CITED_SECTION
+        )
         marked = {span[0] for span in self.spans if span[3].startswith((SECTION, "section|"))}
-        for match in CITED_SECTION.finditer(self.output):
+        for match in cited_section.finditer(self.output):
             position = match.end()
             while position in marked:
                 end = next(span[1] for span in self.spans if span[0] == position)
@@ -666,19 +1090,18 @@ class Renderer:
                 position = chained.end()
             else:
                 cited = " ".join(self.output[position:position + 50].split())
-                self.problems.append(Problem(
-                    "source-malformed", self.template,
-                    f'the template {self.template} is malformed: it cites "§ {cited}" of '
-                    f"{REFERENCE_MACHINE} without a section marker",
+                self.problems.append((
+                    self.malformed(f'it cites "§ {cited}" of {self.machine.reference} without a section marker'),
+                    position,
                 ))
 
 
-def render_all(sources: Sources, documents: tuple[str, ...] = DOCUMENTS) -> list[Renderer]:
+def render_all(sources: Sources) -> list[Renderer]:
     enumeration = None
     rendered = []
-    for document in documents:
+    for document in sources.machine.documents:
         renderer = Renderer(sources, document, enumeration).render()
-        if document == ENUMERATION:
+        if document == sources.machine.enumeration:
             enumeration = renderer.output
         rendered.append(renderer)
     return rendered
@@ -731,26 +1154,23 @@ def differences(committed: str, renderer: Renderer) -> list[dict]:
     return found
 
 
-def run(root: str, write: bool) -> dict:
+def run(root: str, write: bool, folder: str = DEFAULT_MACHINE) -> dict:
     """Render every document and compare it with the committed one, writing it when asked.
 
     Nothing is written when any source fails, so a regeneration never leaves
     some documents new and others old.
     """
-    sources = Sources(root)
+    machine = Machine(folder)
+    sources = Sources(root, machine)
     rendered = render_all(sources)
     failed = any(renderer.problems for renderer in rendered)
-    report = {"verdict": "pass", "command": REGENERATE, "documents": [], "errors": []}
+    report = {"verdict": "pass", "command": machine.command, "documents": [], "errors": []}
     pending = []
     for renderer in rendered:
         entry = {"document": renderer.document, "status": "current", "differences": [],
-                 "command": REGENERATE}
+                 "command": machine.command}
         report["documents"].append(entry)
-        for problem in renderer.problems:
-            report["errors"].append({
-                "kind": problem.kind, "document": renderer.document, "source": problem.source,
-                "message": problem.message, "command": REGENERATE,
-            })
+        report["errors"].extend(renderer.failures())
         if renderer.problems:
             entry["status"] = "error"
             continue
@@ -765,7 +1185,7 @@ def run(root: str, write: bool) -> dict:
                 "kind": "source-unreadable", "document": renderer.document, "source": renderer.document,
                 "message": f"the committed document {renderer.document} cannot be read "
                            f"({error.strerror or error})",
-                "command": REGENERATE,
+                "lines": [], "command": machine.command,
             })
             entry["status"] = "error"
             failed = True
@@ -798,30 +1218,32 @@ def run(root: str, write: bool) -> dict:
                     "source": entry["document"],
                     "message": f"the document {entry['document']} cannot be written "
                                f"({error.strerror or error})",
-                    "command": REGENERATE,
+                    "lines": [], "command": machine.command,
                 })
     if failed or (pending and not write):
         report["verdict"] = "fail"
     return report
 
 
-def reads(root: str) -> tuple[list[str], dict]:
+def reads(root: str, folder: str = DEFAULT_MACHINE) -> tuple[list[str], dict]:
     """Every file the generator reads, a folder read whole ending in a slash, and the report.
 
     The listing is whole only when the report holds no error: a source that
     fails may hide what would have been read after it, or a cited path may be
     gone.
     """
-    sources = Sources(root)
+    machine = Machine(folder)
+    sources = Sources(root, machine)
     rendered = render_all(sources)
-    report = {"verdict": "pass", "command": REGENERATE, "documents": [], "errors": [
-        {"kind": problem.kind, "document": renderer.document, "source": problem.source,
-         "message": problem.message, "command": REGENERATE}
-        for renderer in rendered for problem in renderer.problems
-    ]}
+    report = {"verdict": "pass", "command": machine.command, "documents": [],
+              "errors": [error for renderer in rendered for error in renderer.failures()]}
     if report["errors"]:
         report["verdict"] = "fail"
-    listed = set(sources.read) | set(DOCUMENTS) | {TEMPLATES, GENERATOR, TESTS, REFERENCE_MACHINE, PART_RECORD}
+    listed = set(sources.read) | set(machine.documents) | {
+        machine.templates, GENERATOR, TESTS, machine.reference, machine.part_record,
+        # Read whole: a file added there can make a template's wording a citation.
+        PARAMETER_FOLDER,
+    }
     return sorted(listed), report
 
 
@@ -830,6 +1252,8 @@ def as_text(action: str, report: dict) -> str:
     for error in report["errors"]:
         lines.append(f"ERROR [{error['kind']}] {error['document']}")
         lines.append(f"    source: {error['source']}")
+        if error["lines"]:
+            lines.append(f"    relied on at line(s): {', '.join(str(line) for line in error['lines'])}")
         lines.append(f"    {error['message']}")
         lines.append(f"    once the source is put right, regenerate with: {error['command']}")
     for entry in report["documents"]:
@@ -861,13 +1285,20 @@ def as_text(action: str, report: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog="A known declaration name or firmware symbol in a template's own wording is "
+               "refused, backticked or not; a backticked name that is not known is refused as "
+               "unresolved. An unbackticked name that is not known cannot be detected.",
+    )
     parser.add_argument("action", choices=("regenerate", "check", "reads"))
     parser.add_argument("--root", default=os.getcwd(), help="the repository root (default: here)")
+    parser.add_argument("--machine", default=DEFAULT_MACHINE,
+                        help="the machine record's folder, from the repository root (default: %(default)s)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     arguments = parser.parse_args(argv)
     if arguments.action == "reads":
-        listed, report = reads(arguments.root)
+        listed, report = reads(arguments.root, arguments.machine)
         # A listing that cannot be whole is not printed: a part of it must not be
         # read as the whole.
         if arguments.format == "json":
@@ -877,7 +1308,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("\n".join(listed))
     else:
-        report = run(arguments.root, write=arguments.action == "regenerate")
+        report = run(arguments.root, write=arguments.action == "regenerate", folder=arguments.machine)
         print(json.dumps(report, indent=2) if arguments.format == "json" else as_text(arguments.action, report))
     for message in sorted({e["message"] for e in report["errors"] if e["kind"] == "tool-missing"})[:1]:
         print(f"{MISSING_TOOL} {message}", file=sys.stderr)

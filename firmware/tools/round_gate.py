@@ -707,7 +707,8 @@ def docs_scope(
 
     It is judged on the changed paths alone, as the board tier is. The files the
     generator reads are listed only when no changed path is one that runs the
-    check by name, and when that listing fails the check runs.
+    check by name, and when that listing fails or names no file the
+    check runs.
     """
     at = f"HEAD {change.head}" if change.head else "HEAD"
     if change.paths is None:
@@ -728,6 +729,8 @@ def docs_scope(
     if not change.paths:
         return DocsScope(False, f"the branch changes nothing, {against}.")
     listed, problem = listing()
+    if listed is not None and not listed:
+        listed, problem = None, "the listing succeeded and named no file"
     if listed is None:
         return DocsScope(
             True,
