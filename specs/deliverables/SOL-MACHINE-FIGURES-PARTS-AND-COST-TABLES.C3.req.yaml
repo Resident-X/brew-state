@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C3
 type: criterion
 title: The cost estimate renders from its template and the purchase rows substitute their prices
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  controller-board-cost-estimate.md renders from templates/controller-board-cost-estimate.md.tmpl and the component specification's purchase rows substitute prices from the parts rows; a test over the real machine folder passes the check. Each rendered document is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each, a price that changes because a board's catalogue extract now supplies it among them. Out of scope: re-reading prices.
+  controller-board-cost-estimate.md renders from templates/controller-board-cost-estimate.md.tmpl as a closed-world record document, and the component specification's purchase rows substitute prices from the parts rows; a test over the real machine folder passes the check. Each rendered document is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each, a price that changes because a board's catalogue extract now supplies it among them. Out of scope: re-reading prices.
 links:
   - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
     type: criterion-of

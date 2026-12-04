@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C3
 type: criterion
 title: The reference machine declaration renders from its template with each row's grade and basis
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  reference-machine.md renders from templates/reference-machine.md.tmpl: its supply, ambient, heating and load, protection and fitted-device tables render from the configuration and device rows with each row's grade and basis as provenance, and its table of what depends on each declared value renders from the criteria the rows list. A test over the real machine folder passes the check, and the rendered declaration is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the enclosure-as-found sections' wording beyond the figures they state.
+  reference-machine.md renders from templates/reference-machine.md.tmpl as a closed-world record document: its supply, ambient, heating and load, protection and fitted-device tables render from the configuration, device and device-demand rows with each row's provenance (grade and basis, deciding node, or pending mark) as its provenance column, and its table of what depends on each declared value renders from the criteria the rows list. A test over the real machine folder passes the check, and the rendered declaration is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the enclosure-as-found sections' wording beyond the figures they state.
 links:
   - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
     type: criterion-of

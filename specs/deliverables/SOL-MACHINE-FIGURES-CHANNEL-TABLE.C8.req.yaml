@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8
+type: criterion
+title: The in-flight count-cell source and the derived and own-tally reasons are removed with their tests
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The generator no longer reads the leading figure of an enumeration Count cell as a structured source, and its closed set of authored reasons no longer holds "derived" or "own-tally"; it holds the reason worked outside the closed operations, which names the working, and its declared-authored listing prints it. The tests of SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES that exercised the removed source and reasons are removed or rewritten to test what replaces them, and a synthetic test shows a template using a removed reason or reading a count from a prose cell is refused, naming the computed figure or the row to use instead, in text and in JSON. Out of scope: the in-flight reasons that stand (datasheet, assumption, example) and the rail reason, which the configuration increment retires.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

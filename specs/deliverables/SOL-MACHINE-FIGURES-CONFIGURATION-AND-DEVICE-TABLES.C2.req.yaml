@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C2
 type: criterion
-title: A figure worked from configuration and device rows renders as a computed marker
+title: The currents, powers and dissipations worked from configuration and device rows by the closed operations render from computed figures
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  In the real templates every current, power or dissipation worked from a supply figure and a device's resistance, rating or demand is a computed marker over those rows with its rounding stated, and a test over the real machine folder passes the check; a synthetic test shows that changing the supply span's upper end and regenerating changes each such figure in every document that renders it. The evidence lists each figure turned from an anchor or an authored declaration into a computed marker. Out of scope: judgements such as a margin or a worst case chosen, which stay authored with their inputs substituted.
+  In the real templates and note templates, each current, power or dissipation that is a sum, product or larger-of of configuration and device-demand rows (each element's current at the supply span's upper end and their sum, each element's power, each coil's or winding's current and its I²R dissipation) renders from a computed figure, and a test over the real machine folder passes the check, so none of those results is typed anywhere the restatement rule reaches; a synthetic test shows that changing the supply span's upper end and regenerating changes each such figure in every document that renders it. The evidence lists each figure turned from an anchor or an authored declaration into a computed figure, and each that stays authored as worked outside the closed operations with what its working is. Out of scope: judgements such as a margin or a worst case chosen, which stay authored with their inputs substituted.
 links:
   - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
     type: criterion-of

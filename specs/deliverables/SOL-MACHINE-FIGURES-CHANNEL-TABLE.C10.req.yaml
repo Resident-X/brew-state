@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C10
+type: criterion
+title: A report lists the figures each note template and dated record leaves outside a marker
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A task-runner command reports, for each prose note made a template and each dated record of the machine folder, every class F figure outside a marker with its line, marking those a row or computed figure holds verbatim with the row, in text and in JSON; a synthetic test shows a note with an unmarked figure, a substituted figure and a dated match each reported as such, and a folder with no note template reported as empty. The report is information for a reviewer and does not fail the check. Out of scope: the record documents, whose figures the closed-world rule already lists.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

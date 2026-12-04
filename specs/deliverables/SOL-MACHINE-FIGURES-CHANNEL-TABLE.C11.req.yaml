@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11
+type: criterion
+title: The machine folder states the procedure for adding a figure
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  tables/README.md in the reference machine's folder states, for a person holding only the repository and the task runner, how to add a figure: choose the table of its kind or add one, add the row with its provenance, add a computed figure where it is arithmetic over rows, substitute it where a document states it, regenerate, run the check and read its report. The statement is read against the generator and the task runner file, each step's command run once in a scratch copy, and the reading recorded in the evidence. Out of scope: the cites listing, which the configuration increment adds to the procedure.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

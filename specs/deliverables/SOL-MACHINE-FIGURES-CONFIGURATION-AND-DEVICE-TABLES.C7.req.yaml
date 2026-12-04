@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C7
 type: criterion
 title: The machine record regenerates in agreement with the configuration and device tables
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  After the regeneration this increment commits, the check over the real machine folder passes with the reference machine declaration among the rendered documents, and the reads listing names tables/configuration.yaml, tables/devices.yaml, the declaration's template and every prose note made a template. Out of scope: the harness, parts and cost families.
+  After the regeneration this increment commits, the check over the real machine folder passes with the reference machine declaration among the record documents and every note the restatement rule found stating a configuration or device figure a template; the reads listing names tables/configuration.yaml, tables/devices.yaml, tables/device-demands.yaml, the declaration's template and every prose note made a template; and the description of the component document check in the project instructions and the firmware README names the reference machine among the documents and the cites command, a test holding that text to the reads listing and the task runner. Out of scope: the harness, parts and cost families.
 links:
   - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
     type: criterion-of

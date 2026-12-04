@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C5
 type: criterion
-title: A figure a table row holds is refused as an anchor, as an authored declaration or as a restatement in a prose note
+title: A figure a row or computed figure holds is refused when a template or note restates or anchors it, and record documents stay closed-world
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder, the check fails when a template anchors or declares authored a figure of class F that a row holds verbatim, naming the row to substitute; it passes when the figure is declared a coincidence naming a row that holds the number, and fails when the named row does not hold it. It fails when a Markdown prose note of the folder that is not a generated document states such a figure outside a marker, naming the file, the line and the row, and passes when that note is a template substituting the row or declaring the coincidence; a note made a template is not required to declare its other figures. An anchor into a rendered prose note passes and one whose sentence holds a substituted figure fails. Out of scope: bare integers and number words, and the real machine's notes.
+  Over a synthetic tempdir machine folder, the check fails when, outside a marker, a template's text or a Markdown note that is neither a template nor a dated record states a figure of class F, or a bare integer of three or more digits, that a row or a computed figure holds verbatim, naming the file, the line and the row to substitute; and when an anchor's figure is one a row or computed figure holds, whatever file the anchor points into. It passes when the figure is substituted, declared a coincidence naming a row that holds the number, or marked a dated reading, and fails when a declared coincidence names a row that does not hold it. An anchor on a figure no row holds passes. In a record document's template every class F figure outside a marker is declared authored with a reason, and one a row or computed figure holds fails even when declared; a prose note made a template is not required to declare its other figures. Out of scope: bare integers under three digits and number words, which the inspection criterion reads, and the real machine's notes, which the regeneration criterion reads.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

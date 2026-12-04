@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C2
 type: criterion
-title: The cost estimate's line costs, subtotals, total and remaining spend are computed from the rows
+title: The cost estimate's charged quantities, line costs, subtotals, shares, totals, remaining spend and headroom are computed from the rows
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  In the real cost estimate template every line cost is the computed column, every subtotal, total and share is a total over the lines, and what remains of the declared spend is the declared spend row less the estimate's total; a test over the real machine folder passes the check, and a synthetic test shows that changing one unit price and regenerating changes its line, every subtotal and total over it and the remaining spend, each by the rounded amount. Out of scope: the manufacturer's charged-quantity rule, which stays a graded row figure.
+  In the real cost estimate template every charged quantity and line cost is a computed column and every subtotal, order total, shipping and tax share, per-machine figure, remaining spend and headroom is a computed figure, and a test over the real machine folder passes the check; synthetic tests show that changing one unit price and regenerating changes its line, every subtotal and total over it, the headroom and each share, each by the rounded amount; that changing a count changes its charged quantity by the manufacturer's rule, including where the least placed quantity governs; that a charged quantity above its price break's upper end fails its bound naming the line; and that a total above the remaining spend fails the headroom's bound, naming the document lines that state the weighing is met. Out of scope: stepped lookups such as a price band or a shipping step, which stay row figures guarded by a bound.
 links:
   - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
     type: criterion-of

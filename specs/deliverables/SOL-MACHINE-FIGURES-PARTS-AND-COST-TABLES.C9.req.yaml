@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C9
+type: criterion
+title: The machine record regenerates in agreement with the parts and cost tables
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the regeneration this increment commits, the check over the real machine folder passes with the cost estimate among the record documents and every note the restatement rule found stating a parts or cost figure a template; the reads listing names tables/parts.yaml, tables/costs.yaml, each board catalogue extract a parts row names, the estimate's template and every prose note made a template; and the description of the component document check in the project instructions and the firmware README names the cost estimate among the documents and the extracts among the reads, a test holding that text to the reads listing. Out of scope: the board design records' own checks.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

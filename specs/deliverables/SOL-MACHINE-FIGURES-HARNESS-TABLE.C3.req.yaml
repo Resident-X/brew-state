@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C3
 type: criterion
-title: No template anchors a harness figure
+title: No template anchors a figure a connector or contact row holds
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  The check over the real machine folder passes with no anchor into the wiring record left in any template, a synthetic test showing that an anchor whose sentence holds a figure a contact row supplies is refused with the row named. The anchors into the earlier design folder whose figure is a harness figure are replaced by substitutions, and the evidence lists each retired anchor and declaration with the row that now supplies it. Out of scope: parts and cost figures.
+  The check over the real machine folder passes, so no template anchors a figure a connector or contact row holds, wherever the anchor points, by the restatement rule the channel table increment tests; anchors on judgements in the wiring record with no row stand. The anchors into the earlier design folder whose figure is a harness figure are replaced by substitutions, and the evidence lists each retired anchor and declaration with the row that now supplies it, and each remaining anchor into the wiring record with why no row holds its figure. Out of scope: parts and cost figures.
 links:
   - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
     type: criterion-of

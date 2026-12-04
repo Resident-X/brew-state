@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7
 type: criterion
 title: The machine record regenerates in agreement with the channel table
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  After the regeneration this increment commits, the check over the real machine folder passes; the reads listing names tables/channels.yaml and every prose note made a template; and a round gate test shows a change to a table file selects the component document check while a change to no listed file skips it. Out of scope: the nightly's schedule, which is unchanged.
+  After the regeneration this increment commits, the check over the real machine folder passes, every note the restatement rule found stating a channel row's figure being a template, and controller-board-division.md being declared a dated record; the reads listing names tables/channels.yaml, tables/computed.yaml, the register of dated records and every prose note made a template; a round gate test shows a change to a table file selects the component document check while a change to no listed file skips it; and the description of the component document check in the project instructions and in the firmware README names the tables, the note templates and the register, a test holding that text to the reads listing. Out of scope: the nightly's schedule, which is unchanged.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

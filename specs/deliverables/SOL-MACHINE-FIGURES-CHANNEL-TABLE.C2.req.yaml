@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C2
 type: criterion
-title: A marker renders a cell as written and a computed figure from the cells it names
+title: A computed figure is evaluated by the closed operations from the cells and figures it names, with its unit, rounding, grade and bound
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder, tests show that a row marker renders the cell's spelling exactly (trailing zeros, thousands spaces and range dashes kept); that a total adds the selected rows as they render, subtracting a term marked so, and a product and a ratio convert between prefixed spellings of one unit and round half away from zero to the stated places; that a computed column renders likewise; that a marker naming an absent table, row or column, or a computation stating no places, is refused; and that changing one row and regenerating changes every document at every marker that names the row or a computation over it, while the check fails before regenerating, naming the row and each document it reaches. Out of scope: any operation beyond sum, difference, product and ratio.
+  Over a synthetic tempdir machine folder, tests show that a row marker renders a cell's spelling exactly (trailing zeros, thousands spaces and range dashes kept); that a sum adds and subtracts, a product multiplies and divides and a larger-of takes the largest, each over cells, other computed figures, a column summed over a selection, the number of rows selected and, in a computed column, a column reached through a reference column, using each operand at its rendered value and converting prefixed units to their coherent base; that a figure worked as V²/R, as I²R, as a sum of two V/R currents, as a quantity in one table times a price in another, as one table's row less another table's total, as a ratio of two totals, and as the larger of two counts plus a third, each renders the hand-worked result; that the result rounds half away from zero to its places in the record's number style; that its rendered grade is inferred naming its inputs, a project assumption when an input is one, and the pending mark when an input is pending; and that a bound that stops holding fails the check naming the figure and the document lines that state a judgement over it. Refused, each with the figure named: an operation outside the set, a cycle, an absent table, row or column, no places, a result unit whose dimension the operation does not give, a sum or larger-of over mixed dimensions, an offset-scale operand, a none operand, a range operand naming no end, and two currencies with no rate row. Changing one row and regenerating changes every document at every marker naming the row or a computed figure over it, and the check fails before regenerating, naming the row and each document it reaches. Out of scope: any operation outside sum, product and larger-of, and any conditional.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

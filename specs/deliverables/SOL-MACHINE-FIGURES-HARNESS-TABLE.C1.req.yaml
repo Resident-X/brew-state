@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C1
 type: criterion
-title: A harness contact on a pin outside its connector, a doubled pin or an unresolved channel is refused
+title: A harness contact on a pin outside its connector, a doubled pin, an unresolved row or a channel the harness and enumeration disagree on is refused
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder with generic ids, a test fails the check when a contact row's pin exceeds its connector's ways, when two contacts share one pin, when a contact references a channel or device row that does not exist, when a channel row is carried by no contact and does not say it reaches the board by no harness, and when a contact carries a channel the channel table does not hold; each refusal names the connector, the pin and the row, in text and in JSON. A consistent harness passes. Out of scope: the board-side pin allocation and the real machine's rows.
+  Over a synthetic tempdir machine folder with generic ids, a test fails the check when a contact row's pin exceeds its connector row's ways, when two contacts share one pin of a connector, when a contact references a connector, channel or device row that does not exist, when a channel row whose harness column says it reaches the board through a harness is carried by no contact, and when a contact carries a channel whose harness column says no harness; each refusal names the connector, the pin and the row, in text and in JSON. A consistent harness passes, including a channel that reaches the board by no harness and is carried by no contact. Out of scope: the board-side pin allocation and the real machine's rows.
 links:
   - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
     type: criterion-of

@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6
 type: criterion
-title: Each channel row's grade and basis agree with the source its figure was moved from
+title: Each channel row's provenance, and each coincidence, dated reading and short bare integer the increment leaves, is read against its source
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  Each row of the real channel table is read against the enumeration cell, the wiring record or the decision its figures were moved from, and its grade against the shared evidence grades; the reading is recorded per row in the evidence, and a row whose grade claims more than its source supports is corrected before the increment closes. Out of scope: whether the source itself is right.
+  Each row of the real channel table is read against the enumeration cell, the wiring record or the decision its figures were moved from, and its provenance against the shared grades section; a row whose grade claims more than its source supports, or that carries a grade where a decision fixes the value or a value where the fact is pending, is corrected before the increment closes. Each coincidence and dated reading this increment declares is read, recording why the number is not the row's figure or why the reading is not live; each figure declared worked outside the closed operations is read to confirm the working is outside them; and each bare integer under three digits and each number word in the documents and notes this increment templates that states a channel count or a count of channel rows is read and is a substitution. The readings are recorded per row and per document in the evidence. Out of scope: whether the source itself is right.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of
