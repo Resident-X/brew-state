@@ -1,0 +1,14 @@
+id: REQ-MAINTENANCE-ACCESS-001.C9
+type: criterion
+title: The machine accepts a firmware update only in an update mode entered by an act at the machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The machine accepts a firmware update only while it is in an update mode that a person enters by an act at the machine itself. No message received from either the cabled link or the display unit enters the mode or starts an update outside it.
+
+  An update path that can be opened by software alone is open to anything that can reach the software.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

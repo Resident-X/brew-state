@@ -4,7 +4,7 @@ category: journey
 title: Operator sets up, starts and judges a drink through the interface
 status: active
 priority: must
-version: 5
+version: 6
 text: |
   Everything the operator knows about the machine arrives through the interface, and everything they ask of it goes out the same way. It is the whole of their relationship with a machine whose internals are deliberately closed to them.
 
@@ -24,6 +24,10 @@ text: |
   1a. The operator has just switched the machine on. The machine becomes ready, or tells the operator in terms of coffee that it cannot and what that means for what they can make, rather than leaving them waiting at it.
 
   1b. There is no display and no connected device. The operator runs, maintains and recovers the machine from its own panel alone, and anything richer only adds to it.
+
+  1c. The operator wants the display, profiles and history on a laptop rather than the display unit. The same software runs on a laptop cabled to the machine and behaves the same, and a laptop cabled to the machine can do there whatever the panel can.
+
+  1d. The operator's home-automation system wants to watch the machine and have it ready on arrival. It can watch and can ask for readiness, and cannot make a drink.
 
   2a. The machine cannot make the selection at all. The machine says so and why, rather than offering it and failing partway through.
 

@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C19
+type: criterion
+title: A link cabled to the machine accepts every command the machine has
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A link physically cabled to the machine accepts every command the machine has, including starting a drink, the bench interface's direct actuator commands and firmware update, each subject to the gates that apply to it wherever it comes from.
+
+  Someone with a cable in the machine is at the machine, which is what the constraint on delivery asks for. The same gate for firmware and for a delivery already in progress still applies.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

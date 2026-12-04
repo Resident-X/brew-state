@@ -1,0 +1,14 @@
+id: REQ-MAINTENANCE-ACCESS-001.C12
+type: criterion
+title: An update begins only after the person at the machine accepts it there
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Having entered update mode and received an image, the machine begins the update only when the person at the machine accepts it there. The person can also leave the mode without updating, and the machine then runs the firmware it had.
+
+  Acceptance at the machine ties the replacement to the person who chose to be there, not to the one who sent the image.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

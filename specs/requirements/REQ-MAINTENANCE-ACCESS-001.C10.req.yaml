@@ -1,0 +1,12 @@
+id: REQ-MAINTENANCE-ACCESS-001.C10
+type: criterion
+title: Heaters and pumps are off throughout update mode
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While the machine is in update mode its heaters and pumps are off, and they stay off until the mode ends. An update that disturbs the controller during an extraction or a heating cycle would do so with energy already committed.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

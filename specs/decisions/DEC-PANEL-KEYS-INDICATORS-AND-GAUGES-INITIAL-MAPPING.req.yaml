@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: The panel's initial mapping is that each gauge owns one side of the machine and the keys, indicators and buzzer follow the stated assignments
 status: active
-version: 1
+version: 2
 decided_by: david
 text: |
   The panel's five keys (PWR, MAN, ONE, TWO, PRG), eight indicator elements, buzzer, low-water indicator, two knob microswitches and two gauges carry the initial mapping below. It is the starting assignment, expected to change as the operator lives with it; each line is changed by amending this decision, not by reinterpreting it.
@@ -14,7 +14,9 @@ text: |
 
   Buzzer. Four distinct sounds: ready, finished, needs you, fault.
 
-  Gauges. Seen from the front the left gauge is the milk gauge and the right gauge is the resistance-to-pour gauge. The left gauge belongs to steam: steam warm-up progress, then milk temperature while steaming. The right gauge belongs to brew: brew warm-up progress, then brew pressure during a shot. When only brewing, the left gauge shows brew temperature. When only steaming, the right gauge shows steam pressure. A borrowed gauge is marked by an indicator and returns to its own side the moment that side starts. A warm-up indication takes its ready position only when its side is ready, advances monotonically, and is derived progress, not a measurement. The ready position on each face and the scaling to each face are figures held in this decision and are read off the printed faces.
+  Gauges. Seen from the front the left gauge is the milk gauge and the right gauge is the resistance-to-pour gauge. The left gauge belongs to steam: steam warm-up progress, then milk temperature while steaming. The right gauge belongs to brew: brew warm-up progress, then brew pressure during a shot. When only brewing, the left gauge shows brew temperature. When only steaming, the right gauge shows steam pressure. A borrowed gauge is marked by an indicator and returns to its own side the moment that side starts. A warm-up indication takes its ready position only when its side is ready, advances monotonically, and is derived progress, not a measurement. The ready position on each face is the midpoint of the face's printed marked zone where the face has one, and otherwise 75 % of full needle travel. Warm-up progress scales linearly from the needle's rest position to that ready position.
+
+  Update mode. Holding PWR and PRG together at rest enters the firmware update mode. While the machine is in update mode both gauges sweep slowly between their end stops, which no other state does, and the heaters and pumps are off. PRG pressed accepts a pending update. PWR leaves the mode without updating.
 rationale: |
   Context: the owner is the builder and sole operator and wants the machine usable from its own panel with no display or connected device, while the original panel offers five keys and two gauges. Owner statement, 2026-12-04: seen from the front, the left gauge is the milk gauge (not yet in the machine record).
 
@@ -22,7 +24,9 @@ rationale: |
 
   Reversibility: cheap. Every line is a mapping rather than a structure, and changing it means amending this decision and the firmware table behind it; the requirement criteria it addresses do not name any key or pattern.
 
-  Consequences: the left gauge's ready position and scaling, and the right gauge's, are figures read off the printed faces and held here. An indicator marks a borrowed gauge, so the panel needs that indicator and its pattern defined with the area patterns. Presets and profile choice work with nothing connected, so profiles are held on the machine. The display, when fitted, mirrors this mapping rather than replacing it.
+  Consequences: the ready position and scaling on each gauge follow the stated rule and are read from that gauge's printed face when the firmware table is built. An indicator marks a borrowed gauge, so the panel needs that indicator and its pattern defined with the area patterns. Presets and profile choice work with nothing connected, so profiles are held on the machine. The display, when fitted, mirrors this mapping rather than replacing it.
+
+  Update, 2026-12-04, owner: the ready-position rule replaces figures that were never stated, so that the table behind it can be checked against the printed faces. Update mode uses keys and gauges already on the panel because an update is accepted only by an act at the machine and the panel has no other display of its own: a gauge sweep nothing else produces cannot be mistaken for rest, warm-up or a fault, and the two-key hold at rest cannot be made during a delivery or by accident while making a drink.
 options_considered:
   - option: Fixed side-owned gauges, lent to an idle side and marked when borrowed, with the keys and indicators mapped as stated
     reason_rejected: ""
@@ -57,4 +61,14 @@ links:
   - target: REQ-OPERATOR-FEEDBACK-001.C5
     type: addresses
   - target: REQ-OPERATOR-FEEDBACK-001.C6
+    type: addresses
+  - target: REQ-MAINTENANCE-ACCESS-001.C9
+    type: addresses
+  - target: REQ-MAINTENANCE-ACCESS-001.C10
+    type: addresses
+  - target: REQ-MAINTENANCE-ACCESS-001.C11
+    type: addresses
+  - target: REQ-MAINTENANCE-ACCESS-001.C12
+    type: addresses
+  - target: REQ-MAINTENANCE-ACCESS-001.C13
     type: addresses

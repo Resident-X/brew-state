@@ -2,7 +2,7 @@ id: DEC-NO-REMOTE-ACTUATION
 type: decision
 title: Remote interfaces are limited to observation and readiness, never delivery
 status: active
-version: 3
+version: 4
 decided_by: david
 rationale: |
   Context: Every safety criterion in this graph was written assuming a person is standing at the machine. The obligations talk about an operator who can see a message, notice a smell, or pull the plug, and none of them says so explicitly because it never needed saying. A remote request removes that assumption silently, across the whole safety argument at once, without any individual criterion appearing to change. The machine is kilowatt-scale heating attached to near-boiling water in a domestic kitchen.
@@ -16,6 +16,10 @@ rationale: |
   Reversibility: Cheap to tighten, expensive to loosen. Withdrawing remote readiness later is a configuration change, since the capability is required to be disableable. Adding remote delivery later means re-deriving the safety argument under an unattended assumption and probably adding presence hardware — substantial, but not foreclosed. Removing delivery once consumers have been built against it is the expensive direction, which is the asymmetry that argues for starting closed.
 
   Consequences: The interface surface exposes state and history outward, accepts requests that bring the machine to readiness, and accepts nothing that causes a delivery. Downstream interface work need not carry authorisation or rate limiting for delivery, because delivery is not reachable. Future extensions adding network capability inherit this boundary rather than deciding it again. Configuration and firmware maintenance are a separate question, answered by their own decision, and are gated locally rather than by this boundary.
+
+  Update, 2026-12-04, owner: what counts as remote is stated here. A command arriving over the display port, or over any network behind it, is remote. A command arriving over the USB link cabled to the machine is local, because the person holding the cable is at the machine, and that link accepts every command including starting a drink. The machine enforces the difference itself by link and does not rely on the software at the other end (REQ-MACHINE-INTERFACE-001.C18).
+
+  Accepted residual risk, the owner's: a laptop the owner himself networks and relays commands through cannot be told apart by the machine from a laptop cabled to it, so a delivery started that way is treated as local. The owner is the builder and sole operator, makes that choice knowingly, and accepts the risk; it is not a defect to be closed by further design.
 options_considered:
   - option: Remote readiness permitted, remote delivery withheld
     reason_rejected: ""

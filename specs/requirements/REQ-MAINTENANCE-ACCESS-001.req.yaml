@@ -4,7 +4,7 @@ category: functional
 title: The machine is reconfigured and updated without being opened, behind a deliberate local act
 status: active
 priority: must
-version: 3
+version: 4
 text: |
   Adjusting a parameter should not mean opening the machine. A build that must be dismantled to be tuned gets tuned rarely and reassembled carelessly, and the reassembly is what breaks the separation the install depends on.
 
@@ -25,4 +25,6 @@ links:
   - target: PER-BUILDER-001.C3
     type: derives-from
   - target: REQ-ELECTRICAL-INSTALL-001.C5
+    type: derives-from
+  - target: PER-BUILDER-001.C10
     type: derives-from

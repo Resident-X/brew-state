@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C23
+type: criterion
+title: A laptop cabled to the machine can run it as the panel does
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  An operator who has a laptop cabled to the machine can do there everything the panel can, including starting a drink, and can also program the machine, update it, take its data, set up profiles and run live sessions. The cable is occasional, for setup and work on the machine, and nothing in daily coffee needs it.
+
+  A request that arrives by any route the operator does not stand at, a network included, cannot start a drink.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

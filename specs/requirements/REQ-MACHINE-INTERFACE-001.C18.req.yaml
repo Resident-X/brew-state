@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C18
+type: criterion
+title: The machine decides what each link to it may command
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  What a link to the machine may command is decided by the machine according to the kind of link it is, and not by the software on the other end of it. A consumer that misrepresents itself, or is replaced by a hostile one, gains nothing the link did not already warrant.
+
+  A restriction held only by the consumer is a restriction a compromised consumer removes.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

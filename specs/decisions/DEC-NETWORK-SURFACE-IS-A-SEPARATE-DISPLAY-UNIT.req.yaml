@@ -1,11 +1,13 @@
 id: DEC-NETWORK-SURFACE-IS-A-SEPARATE-DISPLAY-UNIT
 type: decision
-title: The network-facing surface is a separate display unit that reaches the controller only through a defined serial protocol
+title: The network-facing surface is owned by one machine service, hosted by the display unit or a cabled laptop, that reaches the controller only through the defined protocol
 status: active
-version: 2
+version: 3
 decided_by: david
-text: |-
-  The display, the connected interface, sign-in, view and edit rights and the profile library belong to a separate display unit. The controller is reachable only through a defined serial protocol.
+text: |
+  One machine service carries the connected interface, the display, sign-in, view and edit rights, the profile library, history and the home-automation integration. The service is hosted by the display unit or by a laptop cabled to the machine by USB, and runs the same on either. It is not hosted anywhere that is not physically linked to the controller. The controller is reachable only through the machine's one defined protocol, over the display port or the USB link, and has no network stack.
+
+  A home-automation system reaches the machine only through the service on the display unit, over the network, and is limited to observation and readiness.
 rationale: |
   Context: The operator will reach the machine through a display and a connected interface, both of which need a network stack, sign-in, rights and storage for a library of profiles. The machine's controller holds the heaters and the pump and runs the control law. Every safety argument in the graph assumes the controller's behaviour does not depend on anything outside it (REQ-MACHINE-INTERFACE-001.C4), and a network-facing surface is the part most exposed to hostile input and most likely to hang or be rebooted.
 
@@ -13,17 +15,23 @@ rationale: |
 
   Reversibility: The unit can be replaced or omitted without changing the controller, because the controller already works with no consumer present. Moving the network stack onto the controller later would reverse the segregation and is a harder step than the one taken here.
 
-  Consequences: The controller offers state and accepts requests only through the defined protocol, checks every profile it receives, and runs a delivery from its own memory without taking instructions from the display unit during it. The display unit holds sign-in, the view and edit rights and the profile library, and its absence or failure changes nothing about delivery. The display unit's hardware channel is serial header J522 on the main controller board, the controller's first serial port at 3.3 V logic with 3.3 V and ground on the same header, which the board provides (SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN.C13); the display unit's task records that channel in the controller design's enumerated channels (DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR.C1). A delivery is started only by a control on the machine's own panel; the display unit and the connected interface choose what that control runs and never start a delivery (REQ-NO-REMOTE-ACTUATION-001.C4). The scheme for sign-in is not decided here.
+  Consequences: The controller offers state and accepts requests only through the defined protocol, checks every profile it receives, and runs a delivery from its own memory without taking instructions from the display unit during it. The machine service holds sign-in, the view and edit rights and the profile library, and the absence or failure of whichever host runs it changes nothing about delivery. The display unit's hardware channel is serial header J522 on the main controller board, the controller's first serial port at 3.3 V logic with 3.3 V and ground on the same header, which the board provides (SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN.C13); the display unit's task records that channel in the controller design's enumerated channels (DEL-DISPLAY-UNIT-AND-PROFILE-EDITOR.C1). A delivery is started only at the machine, by its own panel or over a link cabled to it; the display unit and anything behind it choose what the panel's control runs and never start a delivery (REQ-NO-REMOTE-ACTUATION-001.C4). The scheme for sign-in is not decided here.
+
+  Update, 2026-12-04, owner: the service is one piece of software, not a property of the display unit. It runs on the display unit, which reaches the controller through serial header J522 and may relay it to the home network, or on a laptop cabled to the machine by USB, which the owner uses occasionally for programming, updates, data, profile setup and live sessions and which is absent in daily use. Hosting it on a machine that is not physically linked to the controller was considered and dropped: a service reached over a network from a controller-less host would make the network the controller's interface. The title is narrowed accordingly, from a separate display unit to a machine service the display unit is one host of.
+
+  What each link may command is enforced by the controller and not by the service (REQ-MACHINE-INTERFACE-001.C18): the USB link accepts every command including starting a drink, the bench interface's direct commands and firmware update, and the display port accepts neither a delivery start nor a bench command. Observation and readiness requests from a home-automation system are the most the network behind the display port can ask. The owner accepts one residual risk, recorded in DEC-NO-REMOTE-ACTUATION: a laptop the owner networks and relays commands through cannot be told apart by the machine from a laptop cabled to it.
 options_considered:
-  - option: A separate display unit owns the network surface and reaches the controller only through a defined serial protocol on the controller board's serial header J522
+  - option: One machine service, hosted by the display unit or by a laptop cabled to the machine, owns the network surface and reaches the controller only through the defined protocol over the display port or the USB link
     reason_rejected: ""
   - option: The network stack runs on the controller
-    reason_rejected: puts the largest and least trustworthy code on the unit that must stay correct, sharing its processor, memory and update path
+    reason_rejected: puts the largest and least trustworthy body of code on the unit that must stay correct
   - option: No network surface
-    reason_rejected: simplest, but gives up editing, sharing and remote viewing
+    reason_rejected: gives up editing, sharing and remote viewing
   - option: A pass-through exposing the controller's own surface to the network
-    reason_rejected: makes the network the controller's interface and removes the checking point
-chosen: A separate display unit owns the network surface and reaches the controller only through a defined serial protocol on the controller board's serial header J522
+    reason_rejected: makes the network the controller's interface
+  - option: A separate display unit as the only host
+    reason_rejected: leaves the cabled laptop with no way to program, update or take data without a second implementation
+chosen: One machine service, hosted by the display unit or by a laptop cabled to the machine, owns the network surface and reaches the controller only through the defined protocol over the display port or the USB link
 links:
   - target: REQ-MACHINE-INTERFACE-001.C3
     type: addresses
