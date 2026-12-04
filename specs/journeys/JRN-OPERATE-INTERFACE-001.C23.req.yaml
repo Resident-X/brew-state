@@ -1,14 +1,14 @@
 id: JRN-OPERATE-INTERFACE-001.C23
 type: criterion
-title: A laptop cabled to the machine can run it as the panel does
+title: The operator can prepare a drink on a connected interface and start it at the machine
 status: active
 version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  An operator who has a laptop cabled to the machine can do there everything the panel can, including starting a drink, and can also program the machine, update it, take its data, set up profiles and run live sessions. The cable is occasional, for setup and work on the machine, and nothing in daily coffee needs it.
+  An operator at the machine can load a profile or routine on the display unit, on a laptop or from a home-automation system, arm it, and start it with a press on the machine's panel. Any of those can also stop it. Nothing started from the screen alone makes the machine deliver.
 
-  A request that arrives by any route the operator does not stand at, a network included, cannot start a drink.
+  A laptop cabled to the machine can also program the machine, update it, take its data, set up profiles and run live sessions. The cable is occasional, for setup and work on the machine, and nothing in daily coffee needs it.
 links:
   - target: JRN-OPERATE-INTERFACE-001
     type: criterion-of

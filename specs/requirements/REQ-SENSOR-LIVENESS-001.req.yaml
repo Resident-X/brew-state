@@ -4,7 +4,7 @@ category: functional
 title: A sensor that has stopped responding is detected despite reading plausibly
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   A frozen sensor reports a value inside every plausibility bound and satisfies every range check that could be made of it. Nothing about the reading itself reveals that the channel is dead.
 

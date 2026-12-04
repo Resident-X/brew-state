@@ -4,7 +4,7 @@ category: functional
 title: A detected fault takes the machine to a safe state and keeps it there
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   Detecting a fault is only half of it. What makes detection worth building is that the machine acts on it immediately, without waiting to understand it, and stays stopped afterwards.
 

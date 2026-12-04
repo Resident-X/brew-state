@@ -4,7 +4,7 @@ category: functional
 title: The machine detects and responds to timing failures in its control path
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   A late answer and a wrong answer have the same effect on the machine, and the obligation above this one
   says so. What it does not say is what the machine does when lateness happens anyway.

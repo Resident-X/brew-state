@@ -4,7 +4,7 @@ category: interface
 title: The machine tells the operator when it could not deliver what was asked
 status: active
 priority: must
-version: 2
+version: 3
 text: |
   Not every shortfall can be prevented once delivery is under way, but every one can be admitted. Silence converts a known-bad drink into an unexplained inconsistency and sends the operator looking for the cause in their own technique.
 

@@ -9,8 +9,6 @@ text: |
   A capability that is not offered cannot be misused, cannot be authenticated wrongly and cannot fail open, which is why this is stated as absence rather than as a control on access.
 
   It covers every interface the machine has or gains, not only those contemplated when it was written.
-
-  Anywhere but the machine itself includes the link through the display unit and every network behind it, and excludes a link cabled to the machine.
 links:
   - target: REQ-NO-REMOTE-ACTUATION-001
     type: criterion-of

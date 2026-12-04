@@ -4,7 +4,7 @@ category: journey
 title: Operator sets up, starts and judges a drink through the interface
 status: active
 priority: must
-version: 6
+version: 4
 text: |
   Everything the operator knows about the machine arrives through the interface, and everything they ask of it goes out the same way. It is the whole of their relationship with a machine whose internals are deliberately closed to them.
 
@@ -15,7 +15,7 @@ text: |
   1. The operator selects what they want to make.
   2. The machine shows whether it can make that now, and if not, how long until it can.
   3. The operator adjusts the recipe if they want something different from last time.
-  4. The operator starts the drink and follows progress against what they asked for.
+  4. The operator starts the drink with a press at the machine's panel, having prepared it there or on a connected interface, and follows progress against what they asked for.
   5. The machine shows the outcome as delivery ends.
   6. The operator repeats it, adjusts it, or moves to the next drink.
 
@@ -25,9 +25,9 @@ text: |
 
   1b. There is no display and no connected device. The operator runs, maintains and recovers the machine from its own panel alone, and anything richer only adds to it.
 
-  1c. The operator wants the display, profiles and history on a laptop rather than the display unit. The same software runs on a laptop cabled to the machine and behaves the same, and a laptop cabled to the machine can do there whatever the panel can.
+  1c. The operator wants the display, profiles and history on a laptop rather than the display unit. The same software runs on a laptop cabled to the machine and behaves the same, and the laptop can prepare and arm a drink there, which the operator then starts at the machine's panel.
 
-  1d. The operator's home-automation system wants to watch the machine and have it ready on arrival. It can watch and can ask for readiness, and cannot make a drink.
+  1d. The operator's home-automation system wants to watch the machine and have it ready on arrival. It can watch, can ask for readiness and can arm a prepared drink, and cannot make the drink start; the press at the machine's panel does.
 
   2a. The machine cannot make the selection at all. The machine says so and why, rather than offering it and failing partway through.
 
@@ -44,6 +44,10 @@ text: |
   4c. A sensing or timing fault means the machine can no longer trust something the drink depends on. It stops or degrades safely and tells the operator what that means for this drink.
 
   4d. Brew and steam are running together. Each gauge shows the state of its own side, and a gauge serving the other side says so; a warm-up indication reaches ready only when that side is, never falls back, and is never mistaken for a measurement.
+
+  4e. The operator arms a drink on a connected interface and does not press at the machine. Nothing is delivered, and the armed drink lapses after a stated time or when the operator withdraws it.
+
+  4f. The operator wants a delivery in progress to stop and is at a connected interface rather than at the panel. The interface can stop it.
 
   5a. Delivery was interrupted or faulted. The machine shows what happened and what state it is now in, and holds that message until the operator acknowledges it.
 

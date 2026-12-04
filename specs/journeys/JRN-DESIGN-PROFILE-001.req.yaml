@@ -4,7 +4,7 @@ category: journey
 title: Operator designs and refines how a drink is delivered
 status: active
 priority: should
-version: 1
+version: 2
 text: |
   The journey in which an operator decides how a drink is delivered, and arrives at a way of delivering it they want to keep. It is the deliberate counterpart of dialling in: dial-in changes the grind, the dose or a target the recipe carries, while this changes the course the delivery takes, from its first seconds to its end.
 
@@ -13,7 +13,7 @@ text: |
   1. The operator starts from a profile they already have, or from one the machine offers for the drink.
   2. The operator adds, removes or changes segments. For each segment they state what they want of water pressure or flow, what limit applies to the other, what water temperature they want, and what ends the segment.
   3. The machine checks the profile as it is entered and says whether it can deliver it, and if not, which segment it cannot and why.
-  4. The operator makes the drink and follows how it runs against the profile.
+  4. The operator arms the profile and starts the drink with a press at the machine's panel, and follows how it runs against the profile.
   5. The machine reports, segment by segment, what it delivered against what the profile asked for.
   6. The operator tastes the drink, changes one segment or one target, and makes the drink again.
   7. The operator keeps the settled profile under a name, and puts it on a preset if they want it one press away.
@@ -28,6 +28,8 @@ text: |
   2b. A drink is being delivered while the operator edits. The edit does not change the delivery in progress.
 
   2c. Someone who is not an operator of the machine tries to reach its profiles over a network. The machine offers them nothing: not to read, and not to change.
+
+  4a. The operator arms the profile on an interface and does not press at the machine. Nothing is delivered, and the armed profile lapses after a stated time or when the operator withdraws it.
 
   5a. The machine could not follow a segment. The machine says which segment departed and by how much, rather than ending the drink as though it had followed the profile.
 

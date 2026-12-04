@@ -1,14 +1,14 @@
 id: REQ-MACHINE-INTERFACE-001.C20
 type: criterion
-title: A link through the display unit accepts no delivery start and no direct actuator command
+title: A delivery or routine can be stopped from the panel and from any connected interface
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |
-  A link that passes through the display unit accepts no command that starts a delivery and no direct actuator command, whatever signs in and whatever is claimed on it. A request arriving there, or over any network behind it, is refused by the machine.
+  A delivery or bench routine in progress stops when the key on the machine's panel is pressed and when any connected interface asks for it, whatever signs in.
 
-  This keeps the machine's safety argument independent of how well the display unit and the network behind it are defended.
+  Stopping needs no one at the machine, because it ends a release of energy and begins none.
 links:
   - target: REQ-MACHINE-INTERFACE-001
     type: criterion-of

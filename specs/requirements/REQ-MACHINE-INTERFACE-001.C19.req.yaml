@@ -1,14 +1,14 @@
 id: REQ-MACHINE-INTERFACE-001.C19
 type: criterion
-title: A link cabled to the machine accepts every command the machine has
+title: Any connected interface can prepare and arm a delivery or routine without starting it
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |
-  A link physically cabled to the machine accepts every command the machine has, including starting a drink, the bench interface's direct actuator commands and firmware update, each subject to the gates that apply to it wherever it comes from.
+  Any interface connected to the machine can load a profile or a routine and arm it ready: the display unit, a laptop cabled to the machine, anything on the home network through either, and a home-automation system. Arming starts nothing. The key on the machine's panel then starts what is armed, and an armed profile or routine that is not started lapses after a stated time or when the interface that armed it withdraws it.
 
-  Someone with a cable in the machine is at the machine, which is what the constraint on delivery asks for. The same gate for firmware and for a delivery already in progress still applies.
+  Preparation can come from anywhere because it releases no energy at the moment of the request.
 links:
   - target: REQ-MACHINE-INTERFACE-001
     type: criterion-of
