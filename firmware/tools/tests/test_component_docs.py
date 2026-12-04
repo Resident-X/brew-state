@@ -843,6 +843,18 @@ class ASourceMovingAwayFails(Project):
             with self.subTest(name=name):
                 self.refused(marker("external", name), "source-malformed", f"a path of the repository, {name}")
 
+    def test_the_external_marker_refuses_a_name_shaped_like_a_path_whether_or_not_it_is_there(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for name in (
+            "gone/thing", "notes/tst-gone", "gone/", "gone.md", "Gone.CSV", "gone.yaml", "gone.py",
+            "gone.c", "gone.json", "gone.png", "gone.declaration", "gone.kicad_pcb",
+        ):
+            with self.subTest(name=name):
+                self.refused(marker("external", name), "source-malformed", f"a path of the repository, {name}")
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n{{external|vendor_hal.h}}, {{external|startup_vendor.s}}, {{external|vendor.example}}.\n")
+        self.assert_passes_once_regenerated()
+
     def test_a_path_marker_writes_its_target_or_the_targets_trailing_part(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         for shown, target in (("firmware/src/gone.c", "evidence.md"), ("st.c", SOURCE), ("other.c", SOURCE)):
@@ -1026,6 +1038,113 @@ class ASourceMovingAwayFails(Project):
             with self.subTest(held=figure, sentence=sentence):
                 anchored(figure, sentence)
                 self.assert_passes_once_regenerated()
+
+WIRING = f"{FOLDER}/wiring/tst-wiring.md"
+WIRING_TEXT = (
+    "# Tst wiring\n\n## Tst coil\n\n"
+    "Measured cold. The inrush is at most 143.3 mA\nfor one half-cycle. It is quiet after.\n\n"
+    "Twice said 7 V. Twice said 7 V.\n\n"
+    "~~The struck coil drew 55 mA.~~\n\n```\nThe fenced coil drew 66 mA.\n```\n\n"
+    "| Contact | Resistance |\n| --- | --- |\n| one | 2.5 kohm cold |\n\n"
+    "## Tst other\n\nAnother coil drew 88 mA.\n"
+)
+INRUSH = "The inrush is at most 143.3 mA for one half-cycle."
+
+
+def wired(figure: str = "143.3", sentence: str = INRUSH, heading: str = "Tst coil",
+          file: str = "wiring/tst-wiring.md") -> str:
+    return marker("quote", "file", file, heading, figure, sentence)
+
+
+class AFigureFromAnotherProseFileIsAnchored(Project):
+    def setUp(self):
+        super().setUp()
+        write(self.root, WIRING, WIRING_TEXT)
+        self.drawn(wired() + " mA, " + wired("2.5", "one | 2.5 kohm cold") + " kohm")
+        self.assert_passes_once_regenerated()
+
+    def drawn(self, wording: str) -> None:
+        write(self.root, template(SPECIFICATION), f"# S\n\n{wording}\n")
+
+    def failing(self, kind: str, source: str, words: str) -> None:
+        """The failure, in the report and in what the command prints as text and as JSON."""
+        self.assert_error(kind, source, words)
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        for said in (f"ERROR [{kind}] {SPECIFICATION}", f"source: {source}", f"regenerate with: {COMMAND}"):
+            self.assertIn(said, text.stdout)
+        machine = run(self.root, "check", "--format", "json")
+        self.assertEqual(1, machine.returncode)
+        self.assertIn(
+            (kind, SPECIFICATION, source, COMMAND),
+            [(e["kind"], e["document"], e["source"], e["command"]) for e in json.loads(machine.stdout)["errors"]],
+        )
+
+    def test_the_figure_is_written_from_its_sentence_in_a_section_or_cell(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.assertIn("143.3 mA, 2.5 kohm", read(self.root, SPECIFICATION))
+        self.assertEqual(0, run(self.root, "check").returncode)
+
+    def test_a_figure_changed_in_the_prose_file_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        self.replace(WIRING, "143.3", "150.0")
+        self.failing("anchor-absent", WIRING, f'section "Tst coil" of {WIRING}')
+
+    def test_each_way_the_anchor_cannot_hold_is_a_failure_of_its_own_kind(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording, kind, words in (
+            (wired(heading="Tst gone"), "heading-missing", 'has 0 headings "Tst gone"'),
+            (wired(sentence="The inrush is 143.3 mA."), "anchor-absent", "is absent from"),
+            (wired(heading="Tst other"), "anchor-absent", 'section "Tst other"'),
+            (wired("55", "The struck coil drew 55 mA."), "anchor-absent", "is absent from"),
+            (wired("66", "The fenced coil drew 66 mA."), "anchor-absent", "is absent from"),
+            (wired("7", "Twice said 7 V."), "anchor-ambiguous", "occurs 2 times"),
+            (wired(sentence="at most 143.3 mA"), "anchor-unbounded", "is only part of a sentence"),
+            (wired("43.3"), "anchor-figure", 'does not contain the figure "43.3"'),
+        ):
+            with self.subTest(wording=wording):
+                self.drawn(wording)
+                self.failing(kind, WIRING, words)
+
+    def test_a_heading_that_stands_twice_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, WIRING, WIRING_TEXT + "\n## Tst coil\n\nAgain.\n")
+        self.failing("heading-missing", WIRING, 'has 2 headings "Tst coil"')
+
+    def test_a_missing_or_empty_prose_file_fails_naming_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, WIRING, "\n")
+        self.failing("source-empty", WIRING, "is empty")
+        os.remove(os.path.join(self.root, WIRING))
+        self.failing("source-missing", WIRING, "is missing")
+
+    def test_a_quote_of_no_source_of_the_machines_folder_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for file, words in (
+            ("../../firmware/tst.ini", "no file of the machine's folder"),
+            ("/etc/tst.md", "no file of the machine's folder"),
+            ("component-specification.md", "a generated document or a template"),
+            ("wiring/../controller-io.md", "a generated document or a template"),
+            ("templates/component-specification.md.tmpl", "a generated document or a template"),
+        ):
+            with self.subTest(file=file):
+                self.drawn(wired(file=file))
+                self.failing("source-malformed", template(SPECIFICATION), words)
+
+    def test_a_quote_with_a_field_missing_is_no_marker(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.drawn(marker("quote", "file", "wiring/tst-wiring.md", "Tst coil", "143.3"))
+        self.failing("source-malformed", template(SPECIFICATION), "is no marker")
+
+    def test_the_prose_file_is_listed_as_read_so_a_change_to_it_selects_the_check(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        result = run(self.root, "reads")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn(WIRING, result.stdout.splitlines())
+        machine = run(self.root, "reads", "--format", "json")
+        self.assertIn(WIRING, json.loads(machine.stdout)["reads"])
+        self.assertTrue(round_gate.reads_listed(WIRING, result.stdout.splitlines()))
+
 
 class TheVerdictNamesDocumentSourceAndCommand(Project):
     def test_a_difference_is_reported_in_text_and_json_with_its_document_source_and_command(self):

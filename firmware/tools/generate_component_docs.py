@@ -55,10 +55,19 @@ count, held in words or in digits:
     {{quote|machine|HEADING|FIGURE|SENTENCE}}          a section of the declared
                                                        configuration
     {{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}       a cell of the enumeration
+    {{quote|file|FILE|HEADING|FIGURE|SENTENCE}}        a section of another prose
+                                                       file of the machine's
+                                                       folder, such as the wiring
+                                                       record: FILE is relative to
+                                                       that folder, and is no
+                                                       generated document or
+                                                       template
 
-The declared configuration and the enumeration are read, for every marker that
-draws on them, without their struck-through text, HTML comments and fenced code:
-a heading, bullet, section, row or sentence that stands only there is absent.
+A section is the text under the one heading of that name, down to the next
+heading of its level or above. The declared configuration, the enumeration and
+any other quoted file are read, for every marker that draws on them, without
+their struck-through text, HTML comments and fenced code: a heading, bullet,
+section, row or sentence that stands only there is absent.
 
 What else a document cites resolves too:
 
@@ -74,9 +83,14 @@ What else a document cites resolves too:
                                 its root or the document's folder; SHOWN is TARGET
                                 or its trailing part; its content is not read
     {{external|NAME}}           a name that is not the repository's, such as a
-                                vendor's header or a web host; a repository path,
-                                written with ./ or .. or not, or a known
-                                declaration name or symbol is refused
+                                vendor's header or a web host. Refused, whether
+                                or not anything is there: a name holding a /, or
+                                ending in an extension of the repository's own
+                                files (a header or assembler source, .h or .s,
+                                is the form a vendor's file takes and is not one
+                                of those); and refused too, a name that is a path
+                                of the repository or a known declaration name or
+                                symbol
 
 The enumeration is rendered first, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
@@ -171,7 +185,15 @@ SECTION = "section "
 #: itself hold the field separator, so a quote's count has no upper end.
 FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
           "path": (1, 2), "external": (1,)}
-QUOTED = {"machine": 3, "row": 4}
+QUOTED = {"machine": 3, "row": 4, "file": 4}
+#: The extensions of files the repository keeps: a name that ends in one is a
+#: path, there or not, and no external name. The header and assembler extensions
+#: are left out, being how a vendor's file is named.
+FILE_EXTENSIONS = frozenset(
+    "3mf c cfg cir cpp csv declaration gif html in inc ini jpeg jpg json jsonl kicad_dru kicad_mod "
+    "kicad_pcb kicad_pro kicad_sch kicad_sym limits log map md out params pdf png py sh step stl svg "
+    "tmpl toml tsv txt yaml yml".split()
+)
 PINNABLE = ("param", "fw", "part", "count")
 #: The folders of the repository: a path under one is the repository's.
 REPOSITORY_FOLDERS = ("docs/", "firmware/", "hardware/", "specs/", ".github/")
@@ -554,10 +576,20 @@ class Sources:
         """The declared configuration as it now says: every reading of it starts here."""
         return _live(self.text(self.machine.reference, "the declared configuration"))
 
-    def section(self, name: str) -> str:
-        """The text under one heading of the declared configuration, down to the
-        next heading of its level or above."""
-        lines = self.configuration().split("\n")
+    def prose(self, path: str) -> str:
+        """A prose file of the machine's record other than the declared
+        configuration, as it now says."""
+        return _live(self.text(path, "the prose source"))
+
+    def section(self, name: str, path: str | None = None) -> str:
+        """The text under one heading of a prose file, the declared configuration
+        unless another is given, down to the next heading of its level or above."""
+        if path is None or path == self.machine.reference:
+            path, what = self.machine.reference, "the declared configuration"
+            lines = self.configuration().split("\n")
+        else:
+            what = "the prose source"
+            lines = self.prose(path).split("\n")
         found: list[list[str]] = []
         level = 0
         for line in lines:
@@ -571,8 +603,7 @@ class Sources:
                 found[-1].append(line)
         if len(found) != 1:
             raise Problem(
-                "heading-missing", self.machine.reference,
-                f'the declared configuration {self.machine.reference} has {len(found)} headings "{name}", not one',
+                "heading-missing", path, f'{what} {path} has {len(found)} headings "{name}", not one',
             )
         return "\n".join(found[0])
 
@@ -1109,25 +1140,40 @@ class Renderer:
             )
         return figure, source, locator
 
+    def quoted_file(self, written: str) -> str:
+        """The path of the prose file a quote names, relative to the machine's folder."""
+        path = posixpath.normpath(posixpath.join(self.machine.folder, written))
+        if written.startswith("/") or not path.startswith(self.machine.folder + "/"):
+            raise self.malformed(f"a quote names {written}, which is no file of the machine's folder")
+        if path in self.machine.documents or path.startswith(self.machine.templates):
+            raise self.malformed(
+                f"a quote names {written}, a generated document or a template, which is no source"
+            )
+        return path
+
     def marker_quote(self, kind: str, *arguments: str):
-        if kind == "machine":
-            heading, figure, sentence = arguments
-            source, locator = self.machine.reference, f'section "{heading}"'
-            where = f"{locator} of {source}"
-        else:
+        if kind == "row":
             channel, column, figure, sentence = arguments
             source, locator = self.machine.enumeration, f'row "{channel}", column {column}'
             where = f"the {column} cell of row {channel!r} of {source}"
             if self.document == source:
-                if kind == "row":
-                    raise self.malformed("the enumeration cannot draw from its own rows")
+                raise self.malformed("the enumeration cannot draw from its own rows")
+        else:
+            if kind == "file":
+                written, heading, figure, sentence = arguments
+                source = self.quoted_file(written)
+            else:
+                heading, figure, sentence = arguments
+                source = self.machine.reference
+            locator = f'section "{heading}"'
+            where = f"{locator} of {source}"
         try:
-            text = self.sources.section(heading) if kind == "machine" else self.row(channel, column)
+            text = self.row(channel, column) if kind == "row" else self.sources.section(heading, source)
         except Problem as problem:
             problem.written = figure
             raise
         sentence = " ".join(sentence.split())
-        blocks = _blocks(text) if kind == "machine" else [" ".join(text.split())]
+        blocks = [" ".join(text.split())] if kind == "row" else _blocks(text)
         bounded = _occurrences(blocks, sentence)
         if not bounded:
             kind, said = "anchor-absent", f"is absent from {where}"
@@ -1273,12 +1319,9 @@ class Renderer:
 
     def marker_external(self, name: str):
         folder = posixpath.dirname(self.document)
-        plain = posixpath.normpath(name)
-        forms = [name, plain, re.sub(r"^(?:\.\./)+", "", plain)]
-        if re.search(r"(?:^|/)\.\.?(?:/|$)", name):
-            forms.append(posixpath.normpath(posixpath.join(folder, name)))
-        if any(form.startswith(REPOSITORY_FOLDERS) for form in forms) or any(
-            [self.sources.occupied(candidate) for candidate in (plain, posixpath.join(folder, name))]
+        extension = posixpath.splitext(name)[1][1:].lower()
+        if "/" in name or extension in FILE_EXTENSIONS or any(
+            [self.sources.occupied(candidate) for candidate in (name, posixpath.join(folder, name))]
         ):
             raise self.malformed(f"the external marker names a path of the repository, {name}: it takes the path marker")
         if name in self.sources.known():
