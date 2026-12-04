@@ -2,11 +2,11 @@ id: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2
 type: criterion
 title: The seam implementation's tables express timer outputs, plain outputs and inputs on any port
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  The seam implementation's output table states each output channel's port, pin and drive form (a timer channel or a plain output), and its sensor table states each input's port and converter input, so a heater drive on a plain output on one port and a pump gate on a timer channel on another are both expressible. A test over the tables asserts no entry is expressed by a shape that assumes a single port. Out of scope: the checks' comparison, which the next two criteria hold.
+text: |
+  The seam implementation's output table is one positional table in enumerator order stating each output channel's port, pin, drive form (a timer channel or a plain output), timer, channel and alternate function, and its sensor input pin table states each analogue input's port and pin beside the unchanged converter-input table, so a heater drive on a plain output on one port and a pump gate on a timer channel on another are both expressible. A plain-output channel is on for any non-zero commanded level and off at zero. A test over the tables asserts no entry is expressed by a shape that assumes a single port, that the table's length equals the vocabulary's, and that no two timer outputs share a timer channel. Out of scope: the checks' comparison, which the next two criteria hold, and the converter's sampling and calibration settings.
 links:
   - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED
     type: criterion-of
