@@ -323,7 +323,7 @@ The firmware's target build, its hardware-backed implementation of the hardware 
 | The hardware-backed seam implementation, `firmware/src/hw/stm32/hw_stm32.c` and `hw_stm32_vectors.c` | The STM32H7 family's vendor header `stm32h7xx_hal.h`, the H743's startup file `startup_stm32h743xx.s` named in the vectors file's comment, and the vector names of that part |
 | The emulation tier, `firmware/emulation/` | The emulated machine `platform/brew_state_stm32h743.repl.in`, the peripheral models under `peripherals/` written on the H743's registers, and `tools/pins.json`, which pins the manufacturer's register description of the H743 by source commit and content hash |
 
-The control logic does not change: the seam, `firmware/include/hw_interface.h`, is vendor-free and takes a level per actuation channel, which is the property the seam exists to demonstrate. The delivery node that carried the change is `DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER`, which also re-records the emulation evidence on the selected machine. The emulator itself stands: Renode runs the target build's own artefact on the H743 machine described here.
+The control logic does not change: the seam, `firmware/include/hw_interface.h`, is vendor-free and takes a level per actuation channel, which is the property the seam exists to demonstrate. The delivery node that carried the change is `DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER`, which also re-recorded the emulation evidence on the selected machine. The emulator itself stands: Renode runs the target build's own artefact on the H743 machine described here.
 
 ## The component list
 

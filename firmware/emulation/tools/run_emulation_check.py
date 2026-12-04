@@ -259,6 +259,20 @@ def undeclared_accesses(log_text, svd_path):
     return sorted(found)
 
 
+def access_findings(log_text, svd_path):
+    """Where the accesses of one run on this machine landed, read out of its log.
+
+    Every run of the artefact on the machine is judged by this, so that none is
+    held to fewer of the checks than another.
+    """
+    return {
+        "unanswered_writes": unanswered_writes(log_text),
+        "unanswered_reads": unanswered_reads(log_text),
+        "accesses": artefact_accesses(log_text),
+        "undeclared_accesses": undeclared_accesses(log_text, svd_path),
+    }
+
+
 def parse_findings(output):
     """Turn the emulator's `EMU ` lines into the record the suite reads."""
     findings = {
@@ -369,10 +383,7 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
             findings["log_text"] = handle.read()
     else:
         findings["log_text"] = ""
-    findings["unanswered_writes"] = unanswered_writes(findings["log_text"])
-    findings["unanswered_reads"] = unanswered_reads(findings["log_text"])
-    findings["accesses"] = artefact_accesses(findings["log_text"])
-    findings["undeclared_accesses"] = undeclared_accesses(findings["log_text"], tooling["svd"])
+    findings.update(access_findings(findings["log_text"], tooling["svd"]))
     findings["returncode"] = completed.returncode
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr

@@ -728,5 +728,7 @@ implementation converts at the part's 16 bits, and the arithmetic from a count
 to the value the control logic receives sits in a file naming no vendor symbol,
 so the host tests drive it. The build asks for no hardware floating point, and
 the clock tree is left at the device's reset configuration until the board is
-brought up. Retargeting touches `src/hw/stm32/` and the build configuration and
-no control logic, which is the seam's own property.
+brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
+board definition in `boards/` where the installed platform has none for the
+part, and the core `tools/check_plant_arithmetic.py` requires of every target
+object. It touches no control logic, which is the seam's own property.

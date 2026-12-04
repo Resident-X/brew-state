@@ -30,9 +30,52 @@ import plant_bridge  # noqa: E402
 PINS = provision.load_pins()
 SVD = None
 
-_PERIPHERAL_LINE = re.compile(
-    r"^(\w+):\s+([\w.]+)\s+@\s+sysbus\s+<?(0x[0-9A-Fa-f]+)(?:,\s*\+(0x[0-9A-Fa-f]+)>)?",
-    re.MULTILINE)
+_DECLARATION = re.compile(r"^(\w+):\s*([\w.]+)(.*)$")
+
+#: The registrations the reader understands: one address on the system bus, with
+#: or without the size of the window.
+_REGISTRATION = re.compile(
+    r"^\s+@\s+sysbus\s+"
+    r"(?:(0x[0-9A-Fa-f]+)|<(0x[0-9A-Fa-f]+),\s*\+(0x[0-9A-Fa-f]+)>)\s*$")
+
+#: The core is on the bus and occupies no address of it.
+_CORE_REGISTRATION = re.compile(r"^\s+@\s+sysbus\s*$")
+
+
+class UnreadableDeclaration(AssertionError):
+    """A line of the description that declares something this reader cannot place."""
+
+
+def declarations(text):
+    """{name: (type, base, size or None)} for everything the description declares
+    at an address.
+
+    Every line that is not blank, a comment or indented under a declaration has
+    to be a declaration this reads in full. A form it does not know is refused:
+    passed over, it would leave a peripheral outside every check taken on what
+    this returns.
+    """
+    found = {}
+    names = set()
+    for line in text.splitlines():
+        if not line.strip() or line[0] in " \t" or line.startswith("//"):
+            continue
+        declared = _DECLARATION.match(line)
+        if declared is None:
+            raise UnreadableDeclaration("not a declaration this reads: %r" % line)
+        name, kind, rest = declared.groups()
+        if name in names:
+            raise UnreadableDeclaration("%s is declared twice" % name)
+        names.add(name)
+        if kind == "CPU.CortexM" and _CORE_REGISTRATION.match(rest):
+            continue
+        placed = _REGISTRATION.match(rest)
+        if placed is None:
+            raise UnreadableDeclaration("%s is registered in a form this cannot read: %r"
+                                        % (name, line))
+        plain, base, size = placed.groups()
+        found[name] = (kind, int(plain or base, 16), int(size, 16) if size else None)
+    return found
 
 
 def setUpModule():
@@ -43,10 +86,7 @@ def setUpModule():
 def machine():
     """{name: (type, base, size or None)} for what the description maps."""
     with open(runner.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
-        text = handle.read()
-    return {
-        name: (kind, int(base, 16), int(size, 16) if size else None)
-        for name, kind, base, size in _PERIPHERAL_LINE.findall(text)}
+        return declarations(handle.read())
 
 
 def field_width(peripheral_name, register_name, field_name):
@@ -123,6 +163,30 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
             peripherals, set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL})
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_registration_the_machine_reader_cannot_place_is_refused(self):
+        readable = (
+            "// a comment\n"
+            "cpu: CPU.CortexM @ sysbus\n"
+            "    nvic: nvic\n"
+            "rcc: Miscellaneous.STM32H7_RCC @ sysbus 0x58024400\n"
+            "tim3: Python.PythonPeripheral @ sysbus <0x40000400, +0x400>\n"
+            "    size: 0x400\n")
+        self.assertEqual(
+            declarations(readable),
+            {"rcc": ("Miscellaneous.STM32H7_RCC", 0x58024400, None),
+             "tim3": ("Python.PythonPeripheral", 0x40000400, 0x400)})
+        for unreadable in (
+                "adc2: Python.PythonPeripheral @ {\n    sysbus 0x40022100\n}\n",
+                "adc2: Python.PythonPeripheral @ sysbus new Bus.BusMultiRegistration "
+                "{ address: 0x40022100; size: 0x100; region: \"registers\" }\n",
+                "adc2: Python.PythonPeripheral @ sysbus <0x40022100, 0x40022200>\n",
+                "adc2: Python.PythonPeripheral\n",
+                "tim3: Python.PythonPeripheral @ sysbus 0x40000800\n"):
+            with self.subTest(declaration=unreadable):
+                with self.assertRaises(UnreadableDeclaration):
+                    declarations(readable + unreadable)
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_the_converter_window_stops_short_of_the_second_converter(self):
         _, base, size = machine()["adc1"]
         self.assertLessEqual(base + size, register_map.peripheral_map(SVD, "ADC2")[0])
@@ -152,6 +216,35 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
 
 
 class TheConverterChannelsAreTheSeamsOwnTable(unittest.TestCase):
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C3: Every port and pin the seam implementation's output table and converter-input table name is a pin of the selected part's package, and every converter channel the converter-input table names is one that pin carries on the selected part. The reading is made against the controller part record (port pins of the package) and the controller input record (converter channels) in the machine's hardware folder, with the entry-by-entry reading shown. Out of scope: which channel is wired to which board pin, which the channel-mapping leaf carries.
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_each_sensor_is_read_on_the_converter_channel_its_pin_carries(self):
+        # A deliberate literal copy of the controller input record,
+        # hardware/sunbeam-em7000/main-board/controller-input-map.yaml, for the
+        # four pins the seam samples. The converter model learns its channel
+        # numbers from the seam's own table, so two entries exchanged there
+        # emulate as well as the right ones; only a figure held apart from that
+        # table can tell. This tier does not read the hardware tree.
+        recorded = {
+            "HW_SENSOR_BREW_TEMPERATURE": ("PA0", 16),
+            "HW_SENSOR_STEAM_TEMPERATURE": ("PA1", 17),
+            "HW_SENSOR_BREW_PRESSURE": ("PA2", 14),
+            "HW_SENSOR_STEAM_PRESSURE": ("PA3", 15),
+        }
+        sensors = seam_channels.sensor_channels()
+        self.assertEqual(
+            {sensors[index]: number
+             for index, number in seam_channels.converter_inputs().items()},
+            {sensor: number for sensor, (_, number) in recorded.items()})
+        with open(seam_channels.CONVERTER_TABLE_SOURCE, encoding="utf-8") as handle:
+            driver = handle.read()
+        analogue = re.search(
+            r"pins\.Pin\s*=\s*([^;]+);\s*pins\.Mode\s*=\s*GPIO_MODE_ANALOG;"
+            r"[^}]*?HAL_GPIO_Init\(GPIOA\b", driver)
+        self.assertEqual(
+            sorted("PA" + number for number in re.findall(r"GPIO_PIN_(\d+)", analogue.group(1))),
+            sorted(pin for pin, _ in recorded.values()))
+
     def source(self, table):
         handle = tempfile.NamedTemporaryFile("w", suffix=".c", delete=False)
         with handle:

@@ -10,7 +10,9 @@ import hashlib
 import os
 import re
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
@@ -337,6 +339,57 @@ class TheLoopClosesOnTheSelectedPartsMachine(unittest.TestCase):
         self.assertEqual(
             FINDINGS["unanswered_writes"], [],
             "the draw wrote to an address the selected part's machine maps nothing to")
+
+
+class TheDrawsAccessesAreHeldToTheSelectedPart(unittest.TestCase):
+    #: The vendor's converter bring-up reads the second converter's control
+    #: register, which nothing is mapped to. Nothing else of the draw may miss.
+    SECOND_CONVERTER_CONTROL = "40022108"
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_every_access_of_the_draw_landed_on_a_declared_register(self):
+        self.assertEqual(FINDINGS["undeclared_accesses"], [])
+        self.assertEqual(FINDINGS["unanswered_writes"], [])
+        self.assertEqual(FINDINGS["unanswered_reads"], [self.SECOND_CONVERTER_CONTROL])
+        self.assertEqual(
+            set(FINDINGS["accesses"]),
+            set(runner.base.CHECKED_PERIPHERALS) | {runner.base.DEBUG_PERIPHERAL},
+            "a peripheral the check covers was never seen being accessed during the draw, "
+            "so the checks above say nothing about it")
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_stray_access_during_the_draw_is_reported_by_the_closed_loop_run(self):
+        stray = (
+            "12:00:00.0000 [INFO] adc1: [cpu: 0x8000000] WriteUInt32 to 0x48 (unknown), "
+            "value 0x1\n"
+            "12:00:00.0001 [WARNING] sysbus: [cpu: 0x8000000] ReadDoubleWord from non existing "
+            "peripheral at 0x4001204C, returning 0x0.\n"
+            "12:00:00.0002 [WARNING] sysbus: [cpu: 0x8000000] WriteDoubleWord of value 0x5A "
+            "to an unimplemented register ADC2:CR (0x40022108) generated from SVD\n")
+        scripts = []
+        with tempfile.TemporaryDirectory() as workspace:
+            # The emulator alone is stood in for: it writes the log and prints
+            # what the real draw printed, and the run reads both as its own.
+            def emulate(command, **_):
+                with open(command[-1], encoding="utf-8") as handle:
+                    scripts.append(handle.read())
+                with open(os.path.join(workspace, "closed_loop.log"), "w",
+                          encoding="utf-8") as handle:
+                    handle.write(stray)
+                return mock.Mock(returncode=0, stdout=FINDINGS["stdout"], stderr="")
+
+            tooling = {"emulator": FINDINGS["emulator"], "svd": FINDINGS["svd"]}
+            with mock.patch.object(runner.base, "BUILD_DIR", workspace), \
+                    mock.patch.object(runner.base.provision, "ensure", return_value=tooling), \
+                    mock.patch.object(runner.build_plant_library, "build",
+                                      return_value=FINDINGS["plant_library"]), \
+                    mock.patch.object(runner.base.subprocess, "run", side_effect=emulate):
+                findings = runner.run(build=False)
+
+        self.assertEqual(findings["undeclared_accesses"], [("adc1", 0x48)])
+        self.assertEqual(findings["unanswered_reads"], ["4001204c"])
+        self.assertEqual(findings["unanswered_writes"], ["40022108"])
+        self.assertIn(runner.base.access_log_commands(), scripts[0])
 
 
 class HarnessStepBudgetKeepsHeadroom(unittest.TestCase):

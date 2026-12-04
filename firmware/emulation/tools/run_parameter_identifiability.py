@@ -63,8 +63,8 @@ reached -- and the magnitude taken is the largest reached anywhere in the sweep,
 including under perturbation, because a run that carried a channel higher than
 the unperturbed one carried the last place up with it.
 
-The reading floor is presently the coarser of the two by three and a half orders
-of magnitude on every channel, so it is what decides. Taking the wider of them
+The reading floor is presently the coarser of the two by two orders of magnitude
+or more on every channel, so it is what decides. Taking the wider of them
 rather than naming one is what keeps that true of a machine whose converter is
 finer than the model's own arithmetic, which is a board somebody could
 legitimately choose.
@@ -76,9 +76,12 @@ yet chosen instruments for rather than a per-channel instrument declaration, and
 it is generous on the channels whose range is small. And the test is taken on
 the largest single disagreement rather than on a sustained one: a bias sitting
 just under a count for the whole of a draw is separable in practice by
-averaging, and is called unresolvable here. Both err the same way, toward
-naming a coefficient not shown identifiable, which is the direction that cannot
-mislead somebody into leaving an instrument out.
+averaging, and is called unresolvable here. Both of those err toward naming a
+coefficient not shown identifiable. The floor errs the other way too: it is one
+count of an ideal converter with no noise on it, and a real converter's noise
+and error would raise what a difference has to clear. Which direction is the
+larger waits on instruments being chosen, so a verdict is not conservative in
+either one.
 
 WHAT THE PERTURBATION MOVES, AND WHY IT IS DONE TWICE
 
@@ -1102,6 +1105,15 @@ def _listed(items):
     return "%s and %s" % (", ".join(items[:-1]), items[-1])
 
 
+def _agreeing(items, one, several):
+    """The wording that agrees with how many things a computed list names. A
+    sentence written for several reads as broken over one, and the record is
+    regenerated onto whatever the model produces. A list that may also be empty
+    is given a sentence of its own where it is written.
+    """
+    return one if len(items) == 1 else several
+
+
 #: The heading one reading's own account of its verdicts sits under. Two
 #: readings under one record cannot both be introduced by the same sentence, and
 #: a reader arriving at the second half has to be told which machine it is about
@@ -1193,40 +1205,59 @@ def _write_verdict_prose(write, finding, reading, already_unshown=None):
                  if record["coefficient"] not in already_unshown]
     write(VERDICTS_HEADING[reading])
     write("")
-    write("Of the %d coefficients the reconstruction rests on, %d are shown identifiable from "
+    write("Of the %d coefficients the reconstruction rests on, %d %s shown identifiable from "
           "what this machine observes %s%s"
-          % (len(finding["scoped"]), len(shown), WHEN_THE_MACHINE_IS[reading],
+          % (len(finding["scoped"]), len(shown), _agreeing(shown, "is", "are"),
+             WHEN_THE_MACHINE_IS[reading],
              ": %s." % _listed("`%s`" % record["coefficient"] for record in shown)
              if shown else "."))
     write("")
     narrow = [record for record in shown if record["against_scoped"]["unique"] < 2.0]
     if narrow:
-        write("Of those, %s clear the floor by less than a factor of two — %s respectively. They "
-              "are shown identifiable on the arithmetic and should not be read as comfortably so: "
-              "each rests on a distinguishing signal of about one step of an ideal converter on a "
-              "single full scale, and a per-channel scale or any reading noise would take them "
-              "below it. "
-              "They are the rows to re-run first against the measured model."
-              % (_listed("`%s`" % record["coefficient"] for record in narrow),
-                 _listed(FIGURE_FORMAT % record["against_scoped"]["unique"]
-                         for record in narrow)))
+        names = _listed("`%s`" % record["coefficient"] for record in narrow)
+        figures = _listed(FIGURE_FORMAT % record["against_scoped"]["unique"] for record in narrow)
+        opening = _agreeing(
+            narrow,
+            "Of those, %s clears the floor by less than a factor of two, standing at %s times it. "
+            "It is shown identifiable on the arithmetic and should not be read as comfortably so: "
+            "it rests on a distinguishing signal of about one step of an ideal converter on a "
+            "single full scale, and any reading noise would take it below the floor, as a "
+            "per-channel scale could. It is the row to re-run first against the measured model.",
+            "Of those, %s clear the floor by less than a factor of two — %s times it "
+            "respectively. They are shown identifiable on the arithmetic and should not be read "
+            "as comfortably so: each rests on a distinguishing signal of about one step of an "
+            "ideal converter on a single full scale, and any reading noise would take them below "
+            "the floor, as a per-channel scale could. They are the rows to re-run first against the "
+            "measured model.")
+        write(opening % (names, figures))
         write("")
     if unshown and not told_here:
-        write("The rest are **not shown identifiable**, and they are the same ones the other "
-              "reading could not show either. They are stated once under **%s** below rather "
-              "than a second time here, since a verdict that did not change between the two "
-              "readings is one finding and not two. Each one's figures under this reading are in "
-              "the table above." % _heading_name(HIDDEN_HEADING))
+        write(_agreeing(
+            unshown,
+            "The one left is **not shown identifiable**, and it is one the other reading could "
+            "not show either. It is stated once under **%s** below rather than a second time "
+            "here, since a verdict that did not change between the two readings is one finding "
+            "and not two. Its figures under this reading are in the table above.",
+            "The rest are **not shown identifiable**, and they are ones the other reading could "
+            "not show either. They are stated once under **%s** below rather than a second time "
+            "here, since a verdict that did not change between the two readings is one finding "
+            "and not two. Each one's figures under this reading are in the table above.")
+              % _heading_name(HIDDEN_HEADING))
         write("")
     elif unshown:
-        write("The rest are **not shown identifiable**, and each is named here rather than left "
-              "out of the table or given the benefit of the doubt%s:"
-              % ("" if len(told_here) == len(unshown) else
-                 " — except %s, which the other reading could not show either and which are "
-                 "stated once under **%s** below rather than twice"
-                 % (_listed("`%s`" % record["coefficient"] for record in unshown
-                            if record["coefficient"] in already_unshown),
-                    _heading_name(HIDDEN_HEADING))))
+        elsewhere = [record["coefficient"] for record in unshown
+                     if record["coefficient"] in already_unshown]
+        excepted = ""
+        if elsewhere:
+            excepted = (" — except %s, which the other reading could not show either and which "
+                        "%s stated once under **%s** below rather than twice"
+                        % (_listed("`%s`" % name for name in elsewhere),
+                           _agreeing(elsewhere, "is", "are"), _heading_name(HIDDEN_HEADING)))
+        write("%s here rather than left out of the table or given the benefit of the doubt%s:"
+              % (_agreeing(unshown,
+                           "The one left is **not shown identifiable**, and it is named",
+                           "The rest are **not shown identifiable**, and each is named"),
+                 excepted))
         write("")
         for record in told_here:
             side, key = record["loudest"]
@@ -1292,43 +1323,55 @@ def _write_unfitted_account(write, finding, fitted, unfitted, reading):
             if on_fitted <= 1.0:
                 depends_on_unfitted.append(record)
     if depends_on_unfitted:
-        write("%s, these are shown identifiable only by a channel nothing is presently fitted "
-              "to: %s. On the instruments this board actually carries, the part of each one's "
-              "signature that nothing else reproduces sits below what a reading could resolve. "
-              "That is the strongest case this reading can make for adding an observation "
-              "channel, and it is left as a case rather than a decision."
-              % (WHEN_THE_MACHINE_IS[reading].capitalize(),
-                 ", ".join("`%s`" % record["coefficient"] for record in depends_on_unfitted)))
+        names = ", ".join("`%s`" % record["coefficient"] for record in depends_on_unfitted)
+        write(_agreeing(
+            depends_on_unfitted,
+            "%s, this one is shown identifiable only by a channel nothing is presently fitted "
+            "to: %s. On the instruments this board actually carries, the part of its signature "
+            "that nothing else reproduces sits below what a reading could resolve.",
+            "%s, these are shown identifiable only by a channel nothing is presently fitted to: "
+            "%s. On the instruments this board actually carries, the part of each one's "
+            "signature that nothing else reproduces sits below what a reading could resolve.")
+              % (WHEN_THE_MACHINE_IS[reading].capitalize(), names)
+              + " That is the strongest case this reading can make for adding an observation "
+                "channel, and it is left as a case rather than a decision.")
         write("")
     elif carried_by_unfitted:
-        write("No verdict above turns on a channel this board has no instrument behind. %s does "
+        write("No verdict above turns on a channel this board has no instrument behind. %s %s "
               "carry a part of a signature nothing else reproduces — %s — but every coefficient "
-              "it separates is already separated by a channel that is fitted, so on this model, "
-              "%s, adding that instrument would confirm a finding rather than produce one. That "
+              "%s is already separated by a channel that is fitted, so on this model, "
+              "%s, adding %s would confirm a finding rather than produce one. That "
               "is a negative answer to the question this analysis exists to inform, and it is "
-              "worth as much as a positive one: it is the case for *not* spending on that channel "
+              "worth as much as a positive one: it is the case for *not* spending on %s "
               "yet, and it is a statement about this estimated model that a measured one could "
               "overturn."
-              % (_listed("`%s`" % key for key in unfitted) or "The unfitted channel",
+              % (_listed("`%s`" % key for key in unfitted),
+                 _agreeing(unfitted, "does", "do"),
                  _listed("%s of what it could resolve for `%s`"
                          % (FIGURE_FORMAT % value, record["coefficient"])
                          for record, value in carried_by_unfitted),
-                 WHEN_THE_MACHINE_IS[reading]))
+                 _agreeing(unfitted, "it separates", "they separate"),
+                 WHEN_THE_MACHINE_IS[reading],
+                 _agreeing(unfitted, "that instrument", "those instruments"),
+                 _agreeing(unfitted, "that channel", "those channels")))
         write("")
-        write("A figure there for a coefficient the tables above show moving that channel by "
+        write("A figure there for a coefficient the tables above show moving %s by "
               "nothing at all is not a contradiction, and it is the one number here most easily "
               "misread. What is being reported is the remainder, not the reach: the combination "
               "of the other coefficients that comes nearest to reproducing this one's signature "
-              "does move that channel, so the disagreement between the coefficient and its "
+              "does move %s, so the disagreement between the coefficient and its "
               "nearest imitation shows up there even though the coefficient itself never touched "
               "it. A channel a coefficient leaves alone can separate it from something that does "
-              "not.")
+              "not."
+              % ((_agreeing(unfitted, "that channel", "one of those channels"),) * 2))
         write("")
     elif unfitted:
         write("No coefficient's distinguishing signature reaches %s at all %s, so on these two "
-              "draws an instrument on that channel would separate nothing the fitted channels do "
+              "draws %s would separate nothing the fitted channels do "
               "not already separate."
-              % (", ".join("`%s`" % key for key in unfitted), WHEN_THE_MACHINE_IS[reading]))
+              % (", ".join("`%s`" % key for key in unfitted), WHEN_THE_MACHINE_IS[reading],
+                 _agreeing(unfitted, "an instrument on that channel",
+                           "instruments on those channels")))
         write("")
 
 
@@ -1380,8 +1423,8 @@ def _write_reading_comparison(write, finding, drifted_finding):
     if not counted:
         return
     write("%s, and the two determinations establish that rather than it being assumed. Of the %d "
-          "coefficients both readings put a verdict to, %s %s. And %s %s."
-          % (NEITHER_READING_BOUNDS, counted,
+          "%s both readings put a verdict to, %s %s. And %s %s."
+          % (NEITHER_READING_BOUNDS, counted, "coefficient" if counted == 1 else "coefficients",
              THE_VERDICT_FIGURE, _moved_clause(moved[THE_VERDICT_FIGURE]),
              THE_REACH_FIGURE, _moved_clause(moved[THE_REACH_FIGURE])))
     write("")
@@ -1406,13 +1449,20 @@ def _write_instrument_account(write, hidden):
     an instrument would be bought for" contradicts that, and of the two it is
     the shopping list that the figures do not support.
     """
-    write("These are the rows the first reading on its own would have said nothing about. They "
-          "are not, on that account, rows an instrument would be bought for: %s any of them, and "
+    write("%s %s %s, and "
           "that follows from what the verdict is rather than from this model. Both figures a "
           "verdict is taken on are the largest over every channel the signature is laid out "
           "against, fitted or not — so a coefficient that failed one of them failed it on all of "
           "them, and a channel given an instrument would carry the same nothing this analysis "
-          "already has for it." % NO_INSTRUMENT_RECOVERS)
+          "already has for it."
+          % (_agreeing(hidden,
+                       "This is the row the first reading on its own would have said nothing "
+                       "about. It is not, on that account, a row an instrument would be bought "
+                       "for:",
+                       "These are the rows the first reading on its own would have said nothing "
+                       "about. They are not, on that account, rows an instrument would be bought "
+                       "for:"),
+             NO_INSTRUMENT_RECOVERS, _agreeing(hidden, "it", "any of them")))
     write("")
     grouped = {}
     for entry, why in why_no_instrument_recovers(hidden):
@@ -1445,41 +1495,64 @@ def _write_agreement(write, finding, drifted_finding):
     write("The other three ways the two readings can come out are stated here once rather than "
           "under each of them, since a verdict both readings reach is one finding and not two.")
     write("")
-    write("%s %s. A machine built to a different figure for any of them could be told apart at "
-          "commissioning, and a machine that has drifted in it could be told apart in service, so "
-          "a drift check has these to work with."
-          % (BOTH_READINGS_SHOW,
-             "%s — %d of the %d the reconstruction rests on"
-             % (_listed("`%s`" % name for name in both), len(both), scoped)
-             if both else "none — no coefficient the reconstruction rests on is shown "
-             "identifiable "
-             "under both readings"))
+    if both:
+        said = "%s — %d of the %d the reconstruction rests on. %s" % (
+            _listed("`%s`" % name for name in both), len(both), scoped,
+            _agreeing(
+                both,
+                "A machine built to a different figure for it could be told apart at "
+                "commissioning, and a machine that has drifted in it could be told apart in "
+                "service, so a drift check has it to work with.",
+                "A machine built to a different figure for any of them could be told apart at "
+                "commissioning, and a machine that has drifted in it could be told apart in "
+                "service, so a drift check has these to work with."))
+    else:
+        said = ("none — no coefficient the reconstruction rests on is shown identifiable under "
+                "both readings, so a drift check has nothing here that could also be told apart "
+                "at commissioning.")
+    write("%s %s" % (BOTH_READINGS_SHOW, said))
     write("")
-    write("%s %s. Drift hides nothing about them that a machine built differently did not hide "
-          "already, so they are not what the second reading was taken to find; each one's figures "
-          "under each reading are in the two determination tables above, and the account of why "
-          "it was not shown is given once, under the reading that could not show it first."
-          % (NEITHER_READING_SHOWS,
-             "%s — %d of the %d" % (_listed("`%s`" % name for name in neither),
-                                    len(neither), scoped)
-             if neither else "none — every coefficient the reconstruction rests on is shown "
-             "identifiable by at least one of the two readings"))
+    if neither:
+        said = "%s — %d of the %d. %s" % (
+            _listed("`%s`" % name for name in neither), len(neither), scoped,
+            _agreeing(
+                neither,
+                "Drift hides nothing about it that a machine built differently did not hide "
+                "already, so it is not what the second reading was taken to find; its figures "
+                "under each reading are in the two determination tables above, and the account "
+                "of why it was not shown is given once, under the reading that could not show "
+                "it first.",
+                "Drift hides nothing about them that a machine built differently did not hide "
+                "already, so they are not what the second reading was taken to find; each one's "
+                "figures under each reading are in the two determination tables above, and the "
+                "account of why it was not shown is given once, under the reading that could "
+                "not show it first."))
+    else:
+        said = ("none — every coefficient the reconstruction rests on is shown identifiable by "
+                "at least one of the two readings.")
+    write("%s %s" % (NEITHER_READING_SHOWS, said))
     write("")
-    write("%s %s"
-          % (ONLY_DRIFTED_SHOWS,
-             "%s — %d of the %d. A machine that has drifted reveals these where one built to a "
-             "different figure for them does not, which is the crossing above taken the other way "
-             "round and worth as much: it says the commissioning reading is not the one to design "
-             "a drift check from."
-             % (_listed("`%s`" % name for name in only_drifted), len(only_drifted), scoped)
-             if only_drifted else
-             "none on this model. Nothing the machine could not be told apart on at commissioning "
-             "becomes something it could be told apart on in service. That is a finding about "
-             "this "
-             "model rather than a rule the method enforces — the figure a verdict is taken on "
-             "does "
-             "rise under drift for %d of the coefficients here, just never far enough to carry a "
-             "verdict across." % rose))
+    if only_drifted:
+        said = "%s — %d of the %d. %s, which is the crossing above taken the other way round " \
+               "and worth as much: it says the commissioning reading is not the one to design " \
+               "a drift check from." % (
+                   _listed("`%s`" % name for name in only_drifted), len(only_drifted), scoped,
+                   _agreeing(
+                       only_drifted,
+                       "A machine that has drifted reveals it where one built to a different "
+                       "figure for it does not",
+                       "A machine that has drifted reveals these where one built to a different "
+                       "figure for them does not"))
+    else:
+        said = ("none on this model. Nothing the machine could not be told apart on at "
+                "commissioning becomes something it could be told apart on in service. That is "
+                "a finding about this model rather than a rule the method enforces — %s."
+                % ("the figure a verdict is taken on does rise under drift for %d of the "
+                   "coefficients here, just never far enough to carry a verdict across" % rose
+                   if rose else
+                   "the figure a verdict is taken on rises under drift for none of the "
+                   "coefficients here"))
+    write("%s %s" % (ONLY_DRIFTED_SHOWS, said))
     write("")
 
 
@@ -1662,12 +1735,18 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
         write("")
     unfitted = sorted(set(key for _, key in finding["layout"] if not fitted[key]))
     if unfitted:
-        write("The channels marked unfitted are enumerated by the hardware seam and have no "
-              "converter input behind them on the board being built: %s. They are analysed all "
-              "the same, and that is the point of analysing them — a channel nothing sits on is "
-              "exactly where the question of whether an instrument would buy anything gets "
-              "decided, and it cannot be decided about a channel nobody recorded."
-              % ", ".join("`%s`" % key for key in unfitted))
+        names = ", ".join("`%s`" % key for key in unfitted)
+        write(_agreeing(
+            unfitted,
+            "The channel marked unfitted is enumerated by the hardware seam and has no "
+            "converter input behind it on the board being built: %s. It is analysed all the "
+            "same, and that is the point of analysing it",
+            "The channels marked unfitted are enumerated by the hardware seam and have no "
+            "converter input behind them on the board being built: %s. They are analysed all "
+            "the same, and that is the point of analysing them") % names
+              + " — a channel nothing sits on is exactly where the question of whether an "
+                "instrument would buy anything gets decided, and it cannot be decided about a "
+                "channel nobody recorded.")
         write("")
 
     write(SCOPE_HEADING)
@@ -1891,8 +1970,12 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "generous where a channel's own range is small, and no instrument has been chosen to "
           "replace it with a per-channel figure. A sustained disagreement sitting just under one "
           "count for a whole draw is separable in practice by averaging and is called "
-          "unresolvable here. Both err toward naming a coefficient not shown identifiable, which "
-          "is the direction that cannot mislead somebody into leaving an instrument out.")
+          "unresolvable here. Both of those err toward naming a coefficient not shown "
+          "identifiable. The floor errs the other way too: it is one count of an ideal "
+          "converter with no noise on it, and a real converter's noise and error would raise "
+          "what a difference has to clear, so a coefficient named identifiable here may be one "
+          "the machine could not tell apart. Which direction is the larger waits on instruments "
+          "being chosen, so a verdict is not conservative in either one.")
     write("")
     write("It is not a fit. A coefficient named identifiable here carries a signature the "
           "channels could distinguish; whether a real fit against real readings over a real draw "

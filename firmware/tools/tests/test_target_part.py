@@ -20,6 +20,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import build_environments  # noqa: E402
+from vendor_symbols import strip_comments_and_strings  # noqa: E402
 
 PROJECT = os.path.dirname(TOOLS)
 SEAM = os.path.join(PROJECT, "src", "hw", "stm32")
@@ -88,6 +89,66 @@ class TheTargetNamesTheSelectedPart(unittest.TestCase):
 
         self.assertNotIn("nominated", configuration.lower())
         self.assertIn("STM32H743VIT6", configuration)
+
+
+class TheDriverConfiguresTheConverterTheScalingAssumes(unittest.TestCase):
+    """The host tests drive the scaling unit alone, and the driver beside it can
+    only be compiled for the target. What a count means is set in the driver, so
+    those settings are read out of it and held to the scaling unit's figure.
+    """
+
+    def driver(self):
+        return strip_comments_and_strings(read(SEAM, "hw_stm32.c"))
+
+    def configured(self, field):
+        values = re.findall(r"\b%s\s*=(?!=)\s*([^;]+);" % re.escape(field), self.driver())
+        self.assertEqual(1, len(values), "%s is not configured exactly once" % field)
+        return values[0].strip()
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_the_configured_resolution_is_the_one_the_scalings_full_scale_belongs_to(self):
+        declared = re.search(
+            r"#define\s+ADC_FULL_SCALE_COUNTS\s+(\d+)\b", read(SEAM, "converter_scaling.h"))
+        full_scale = int(declared.group(1))
+        bits = full_scale.bit_length()
+
+        self.assertEqual((1 << bits) - 1, full_scale)
+        self.assertEqual("ADC_RESOLUTION_%dB" % bits, self.configured("adc.Init.Resolution"))
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_nothing_else_configured_changes_what_a_count_is_worth(self):
+        for field, value in (
+                ("adc.Init.LeftBitShift", "ADC_LEFTBITSHIFT_NONE"),
+                ("adc.Init.OversamplingMode", "DISABLE"),
+                ("adc.Init.ConversionDataManagement", "ADC_CONVERSIONDATA_DR"),
+                ("selection.SingleDiff", "ADC_SINGLE_ENDED"),
+                ("selection.OffsetNumber", "ADC_OFFSET_NONE")):
+            with self.subTest(field=field):
+                self.assertEqual(value, self.configured(field))
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_the_sample_time_and_clock_are_supported_ones_and_the_ones_chosen(self):
+        # The sample times the selected part's converter offers, in cycles of its
+        # clock. The chosen one is the nearest to the 84 cycles configured before
+        # the retarget. The clock is divided from the bus clock because that
+        # needs nothing of the clock tree, which is left as the part resets.
+        supported = ["ADC_SAMPLETIME_%s" % cycles for cycles in (
+            "1CYCLE_5", "2CYCLES_5", "8CYCLES_5", "16CYCLES_5", "32CYCLES_5",
+            "64CYCLES_5", "387CYCLES_5", "810CYCLES_5")]
+        sample_time = self.configured("selection.SamplingTime")
+
+        self.assertIn(sample_time, supported)
+        self.assertEqual("ADC_SAMPLETIME_64CYCLES_5", sample_time)
+        self.assertEqual("ADC_CLOCK_SYNC_PCLK_DIV4", self.configured("adc.Init.ClockPrescaler"))
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_a_reading_is_the_converters_count_put_through_the_scaling_unit(self):
+        body = re.search(
+            r"\bhw_sensor_read\s*\([^)]*\)\s*\{(.*?)\n\}", self.driver(), re.DOTALL).group(1)
+
+        self.assertRegex(body, r"\bcounts\s*=\s*HAL_ADC_GetValue\(&adc\)\s*;")
+        self.assertRegex(body, r"\bconverter_counts_to_milli\(\s*counts\s*,\s*&reading\.value_milli\s*\)")
+        self.assertEqual([], re.findall(r"\bvalue_milli\s*[-+*/]?=(?!=)", body))
 
 
 if __name__ == "__main__":

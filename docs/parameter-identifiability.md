@@ -62,7 +62,7 @@ The second is what the model's own arithmetic could express. Every quantity it c
 
 The drifted reading takes its own peaks off its own runs and arrives at the same floor on every channel, so both determinations below are taken against the figures in this table. That holds because the machine's own reading resolution is the coarser of the two floors everywhere, and it is established here from the two readings rather than assumed of a board with a finer converter.
 
-The channels marked unfitted are enumerated by the hardware seam and have no converter input behind them on the board being built: `brew-mlps`. They are analysed all the same, and that is the point of analysing them — a channel nothing sits on is exactly where the question of whether an instrument would buy anything gets decided, and it cannot be decided about a channel nobody recorded.
+The channel marked unfitted is enumerated by the hardware seam and has no converter input behind it on the board being built: `brew-mlps`. It is analysed all the same, and that is the point of analysing it — a channel nothing sits on is exactly where the question of whether an instrument would buy anything gets decided, and it cannot be decided about a channel nobody recorded.
 
 ## Which coefficients the question is about
 
@@ -284,7 +284,7 @@ Holding the control path still withdraws a correction, and a correction withdraw
 
 Of the 9 coefficients the reconstruction rests on, 9 are shown identifiable from what this machine observes when it has drifted: `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c`, `brew.loss_w_per_k`, `brew.outlet_held_volume_ml`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k`.
 
-Of those, `brew.outlet_conduction_time_constant_s` clear the floor by less than a factor of two — 1.24 respectively. They are shown identifiable on the arithmetic and should not be read as comfortably so: each rests on a distinguishing signal of about one step of an ideal converter on a single full scale, and a per-channel scale or any reading noise would take them below it. They are the rows to re-run first against the measured model.
+Of those, `brew.outlet_conduction_time_constant_s` clears the floor by less than a factor of two, standing at 1.24 times it. It is shown identifiable on the arithmetic and should not be read as comfortably so: it rests on a distinguishing signal of about one step of an ideal converter on a single full scale, and any reading noise would take it below the floor, as a per-channel scale could. It is the row to re-run first against the measured model.
 
 Nothing the reconstruction rests on was left unshown. Every in-scope coefficient reaches a channel by more than that channel could resolve, and carries a part no combination of the others reproduces.
 
@@ -302,7 +302,7 @@ The other three ways the two readings can come out are stated here once rather t
 
 **Both readings show these identifiable:** `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c`, `brew.outlet_held_volume_ml`, `brew.loss_w_per_k`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k` — 9 of the 9 the reconstruction rests on. A machine built to a different figure for any of them could be told apart at commissioning, and a machine that has drifted in it could be told apart in service, so a drift check has these to work with.
 
-**Neither reading shows these identifiable:** none — every coefficient the reconstruction rests on is shown identifiable by at least one of the two readings. Drift hides nothing about them that a machine built differently did not hide already, so they are not what the second reading was taken to find; each one's figures under each reading are in the two determination tables above, and the account of why it was not shown is given once, under the reading that could not show it first.
+**Neither reading shows these identifiable:** none — every coefficient the reconstruction rests on is shown identifiable by at least one of the two readings.
 
 **Shown identifiable only once drifted:** none on this model. Nothing the machine could not be told apart on at commissioning becomes something it could be told apart on in service. That is a finding about this model rather than a rule the method enforces — the figure a verdict is taken on does rise under drift for 4 of the coefficients here, just never far enough to carry a verdict across.
 
@@ -310,7 +310,7 @@ The other three ways the two readings can come out are stated here once rather t
 
 **Drift here is one coefficient moved to the end of its own declared error, all at once.** A machine that fouls or ages moves gradually and moves several coefficients together, and neither is what the second reading above puts to it: it takes exactly the perturbation the first reading takes and withholds it from the control path. What that establishes is how far one coefficient's own error reaches the channels when the loop is not told about it, one coefficient at a time. It does not establish what a real drift trajectory would show, and a drift check designed against it would still have to be run against a machine actually drifting.
 
-**The floor is one board's single full scale, and the test is on the widest single disagreement.** The seam declares one converter scale for every channel, which is generous where a channel's own range is small, and no instrument has been chosen to replace it with a per-channel figure. A sustained disagreement sitting just under one count for a whole draw is separable in practice by averaging and is called unresolvable here. Both err toward naming a coefficient not shown identifiable, which is the direction that cannot mislead somebody into leaving an instrument out.
+**The floor is one board's single full scale, and the test is on the widest single disagreement.** The seam declares one converter scale for every channel, which is generous where a channel's own range is small, and no instrument has been chosen to replace it with a per-channel figure. A sustained disagreement sitting just under one count for a whole draw is separable in practice by averaging and is called unresolvable here. Both of those err toward naming a coefficient not shown identifiable. The floor errs the other way too: it is one count of an ideal converter with no noise on it, and a real converter's noise and error would raise what a difference has to clear, so a coefficient named identifiable here may be one the machine could not tell apart. Which direction is the larger waits on instruments being chosen, so a verdict is not conservative in either one.
 
 It is not a fit. A coefficient named identifiable here carries a signature the channels could distinguish; whether a real fit against real readings over a real draw recovers it is a different question, and it waits on the machine. Structural reach is what is asked and structural reach is what is answered.
 

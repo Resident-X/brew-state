@@ -1694,6 +1694,91 @@ class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
                       "declares. Re-run its tool" % ident.REPORT_PATH)
 
 
+def _verdicts(identifiable, unshown=()):
+    """A determination of this suite's own making: the named coefficients in
+    scope, shown identifiable or not, each standing a hair clear of the floor.
+    """
+    where = (sweep.BREW_SIDE, sweep.OBSERVED_CHANNELS[0])
+    determination = [{
+        "coefficient": name, "in_scope": True, "largest": 3.0, "loudest": where,
+        "verdict": ident.IDENTIFIABLE if shown else ident.BELOW_WHAT_A_READING_CARRIES,
+        "against_scoped": {"unique": 1.5 if shown else 0.5, "fraction": 0.5, "used": 0.5,
+                           "unique_by_channel": {where: 1.5}},
+    } for names, shown in ((identifiable, True), (unshown, False)) for name in names]
+    return {"determination": determination, "scoped": list(identifiable) + list(unshown)}
+
+
+def _written(account, *arguments, **keywords):
+    lines = []
+    account(lines.append, *arguments, **keywords)
+    return "\n".join(lines)
+
+
+class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
+    """The record is generated whole onto whatever the model produces, so a list
+    it computes may name nothing, one coefficient or several.
+    """
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_an_empty_set_the_readings_agree_on_says_nothing_about_its_members(self):
+        for finding, marker in ((_verdicts(["a", "b"]), ident.NEITHER_READING_SHOWS),
+                                (_verdicts([], ["a", "b"]), ident.BOTH_READINGS_SHOW)):
+            with self.subTest(marker=marker):
+                said = _sentence_with(_written(ident._write_agreement, finding, finding), marker)
+                self.assertIn("none — ", said)
+                self.assertNotRegex(said, r"\b(them|they|these are|each one)\b"
+                                    if marker == ident.NEITHER_READING_SHOWS
+                                    else r"\b(them|they|these to)\b")
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_a_set_of_one_is_spoken_of_as_one(self):
+        both = _written(ident._write_agreement, _verdicts(["a"], ["b"]), _verdicts(["a"], ["b"]))
+        crossed = _written(ident._write_agreement, _verdicts([], ["a"]), _verdicts(["a"]))
+        for text, marker in ((both, ident.BOTH_READINGS_SHOW),
+                             (both, ident.NEITHER_READING_SHOWS),
+                             (crossed, ident.ONLY_DRIFTED_SHOWS)):
+            with self.subTest(marker=marker):
+                said = _sentence_with(text, marker).replace(marker, "")
+                self.assertIn("`a`" if marker != ident.NEITHER_READING_SHOWS else "`b`", said)
+                self.assertNotRegex(said, r"\b(them|they|these)\b")
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_one_narrow_verdict_one_unshown_and_one_unfitted_channel_agree_in_number(self):
+        verdicts = _written(ident._write_verdict_prose, _verdicts(["a"], ["b"]),
+                            ident.BUILT_DIFFERENTLY, already_unshown=["b"])
+        self.assertIn("1 is shown identifiable", verdicts)
+        self.assertIn("`a` clears the floor by less than a factor of two, standing at 1.5 times",
+                      verdicts)
+        self.assertNotIn("respectively", verdicts)
+        self.assertIn("The one left is **not shown identifiable**", verdicts)
+        self.assertNotRegex(verdicts, r"\b(The rest|They|them)\b")
+
+        several = _written(ident._write_verdict_prose, _verdicts(["a", "c"]),
+                           ident.BUILT_DIFFERENTLY)
+        self.assertIn("`a` and `c` clear the floor", several)
+        self.assertIn("respectively", several)
+
+        key = sweep.OBSERVED_CHANNELS[0]
+        fitted = {key: True, "spare": False}
+        finding = _verdicts(["a"])
+        finding["determination"][0]["against_scoped"]["unique_by_channel"][
+            (sweep.BREW_SIDE, "spare")] = 2.0
+        for unfitted, expected in ((["spare"], "`spare` does carry"),
+                                   (["spare", "other"], "`spare` and `other` do carry")):
+            with self.subTest(unfitted=unfitted):
+                self.assertIn(expected, _written(
+                    ident._write_unfitted_account, finding, fitted, unfitted,
+                    ident.BUILT_DIFFERENTLY))
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_the_floor_is_not_called_conservative_in_both_directions(self):
+        said = _sentence_with(_committed_record(),
+                              "**The floor is one board's single full scale")
+        self.assertIn("The floor errs the other way too", said)
+        self.assertIn("not conservative in either one", said)
+        self.assertNotIn("cannot mislead", said)
+
+
 class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every

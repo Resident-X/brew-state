@@ -18,6 +18,10 @@ sysbus LoadELF @{{ELF}}
 
 sysbus ApplySVD @{{SVD}}
 
+# Every access the artefact makes to a modelled peripheral, with the instruction
+# that made it, so that each can be held to the offsets the part declares.
+{{ACCESS_LOG}}
+
 include @{{EXERCISE}}
 
 quit

@@ -186,7 +186,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "closed_loop.resc"),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": base.channel_map_commands()})
+         "CHANNEL_MAP": base.channel_map_commands(), "ACCESS_LOG": base.access_log_commands()})
 
     env = dict(os.environ)
     env["BREW_STATE_PLANT_LIBRARY"] = plant_library
@@ -213,7 +213,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
             findings["log_text"] = handle.read()
     else:
         findings["log_text"] = ""
-    findings["unanswered_writes"] = base.unanswered_writes(findings["log_text"])
+    findings.update(base.access_findings(findings["log_text"], tooling["svd"]))
     findings["returncode"] = completed.returncode
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr

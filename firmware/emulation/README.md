@@ -138,7 +138,8 @@ reset-and-clock model is the emulator's own; it does not implement every registe
 the start-up code writes, and says so in the log, which is without consequence
 here because no model depends on a clock being gated or divided.
 
-One access of an ordinary run lands on nothing by design. The vendor's converter
+One access of an ordinary run, the closed-loop run included, lands on nothing by
+design. The vendor's converter
 bring-up reads the second converter's control register to learn whether it is
 enabled; nothing is mapped there, and the register description answers it with the
 enable bit clear. Every other access that misses the machine, and every access to
