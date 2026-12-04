@@ -2,11 +2,11 @@ id: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3
 type: criterion
 title: The output check refuses every disagreement between the tables and the record
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  The output-channel check fails, with a finding in its text report and exit status 1, when a channel is assigned and not recorded or recorded and not assigned, sits on a different port, a different pin, or a different drive form from the record's entry (output against a timer channel, or a different timer or channel), is named twice, or shares a pin with another channel; and when a record entry's channel or drive form cannot be read, a table entry's port, pin or drive cannot be read, or a channel has no record entry. It passes, exit status 0, when they agree across more than one port. A test per refusal drives it with a synthetic record and table, asserting the finding line and the exit status. No refusal the check had before is dropped, and the check has no JSON form. Out of scope: the sensor check, and wiring the check into the check target, which the wiring leaf carries.
+  The output-channel check fails, with a finding in its text report and exit status 1, when a channel is assigned and not recorded or recorded and not assigned, sits on a different port, a different pin, or a different drive form from the record's entry (output against a timer channel, or a different timer or channel), has a timer entry whose alternate function names a different timer from its own timer field, has a timer entry whose timer field disagrees with the timer in its drive form, is named twice, or shares a pin with another channel; and when a record entry's channel or drive form cannot be read, a table entry's port, pin or drive cannot be read, or a channel has no record entry. It passes, exit status 0, when they agree across more than one port. A test per refusal drives it with a synthetic record and table, asserting the finding line and the exit status, the alternate-function and timer-field refusals each by a synthetic table entry such as timer TIM1 with alternate function GPIO_AF2_TIM3. No refusal the check had before is dropped, except the refusal of a table whose pins are initialised on other than exactly one port, which each entry's own port replaces; a test shows a table spanning two ports now passes. The check has no JSON form. Out of scope: the sensor check, and wiring the check into the check target, which the wiring leaf carries.
 links:
   - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED
     type: criterion-of

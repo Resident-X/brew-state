@@ -2,11 +2,11 @@ id: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5
 type: criterion
 title: Both checks pass on the main board's real record and the firmware's tables
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  Run on the main board's real pin allocation record and converter-input map and on the seam implementation's tables as the leaf leaves them, both checks exit successfully, by a host test that opens the real files, which are therefore among the paths the round gate's host tier reads. The run is recorded, together with the run of the same checks on the record before its keys exist, which exits with status 1. Out of scope: wiring the checks into the check target, which the wiring leaf carries.
+  Run on the main board's real pin allocation record and converter-input map and on the seam implementation's tables as the leaf leaves them, both checks exit successfully, by a host test that opens the real files, which are therefore among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files (six), and the round gate tests that assert the tuple and that phrase follow. The run is recorded, together with the run of the same checks on the record before its keys exist, which exits with status 1. Out of scope: wiring the checks into the check target, which the wiring leaf carries.
 links:
   - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED
     type: criterion-of
