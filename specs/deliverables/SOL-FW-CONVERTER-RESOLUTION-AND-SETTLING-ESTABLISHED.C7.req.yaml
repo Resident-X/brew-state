@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C7
+type: criterion
+title: Every channel passes under the stated settings, and a channel that cannot is carried into the graph
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  Every channel in the analysed set passes under the settings the record states. Where a remedy changes the effective resolution claimed, the claim stays at the unaveraged figure, so a remedy is never credited with resolution it adds by averaging. A channel that no firmware setting can pass is recorded as failing and raised as a finding, and this criterion stays unmet until that finding is carried into the graph as a requirement for the channel's remedy, such as reading that channel through a dedicated converter, so the failure is not left only in the record. Out of scope: changing board parts, and applying the settings in the firmware.
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: criterion-of

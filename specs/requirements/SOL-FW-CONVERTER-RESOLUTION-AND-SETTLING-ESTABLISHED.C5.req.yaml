@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5
+type: criterion
+title: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The analysis is a generated record under the project's documents that states each channel's noise-limited effective resolution in a machine-readable form that the sensor-necessity analysis can consume and pin, and that prints the content hash of every project file its figures are computed from. A check fails when the record differs from what its inputs regenerate, and that check runs in the verification of any change to any pinned input or to the record, so a changed board value, channel wiring or datasheet figure cannot leave it standing. Out of scope: performing the sensor-necessity analysis itself, and whether a reader can follow the record unaided.
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: criterion-of

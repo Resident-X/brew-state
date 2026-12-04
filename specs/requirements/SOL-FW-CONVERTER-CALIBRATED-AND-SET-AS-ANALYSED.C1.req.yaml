@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1
+type: criterion
+title: Every converter in use is calibrated for offset and linearity before its first conversion
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every converter instance that serves a directly read channel has its offset calibration and its linearity calibration completed before the first conversion is started on it. Calibration extends the converter initialisation the hardware implementation already performs, rather than being run at first read, on a second initialisation path or from the control logic. A test fails if any instance converts before both calibrations have completed or if either calibration is omitted, and the emulation tier exercises the sequence with the shipping target binary against a converter model that represents both calibrations. Out of scope: calibration quality on real silicon, external converters, and recalibration during a run.
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED
+    type: criterion-of

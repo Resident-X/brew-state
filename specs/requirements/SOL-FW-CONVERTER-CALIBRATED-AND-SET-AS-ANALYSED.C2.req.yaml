@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2
+type: criterion
+title: A failed or unfinished calibration leaves every directly read channel reading failed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  If either calibration of any converter instance reports an error or does not complete within a bounded wait, initialisation reports failure as for any other converter initialisation fault, no conversion is started, and every directly read channel with an input behind it reads as failed, carrying no usable value; a channel with no input still reads as absent. A read made before calibration has completed also reads as failed. The condition lasts for the rest of that run and ends only with a later initialisation in which every calibration succeeds; calibration completes within initialisation, so no read runs concurrently with it. Tests cover each calibration kind, each converter instance, an error and a never-completing calibration. Out of scope: any new fault announcement, retry or recovery behaviour.
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED
+    type: criterion-of
