@@ -1178,6 +1178,26 @@ def _write_determination_table(write, finding):
     write("")
 
 
+def _share(count, total, of=""):
+    """How many of the coefficients the reconstruction rests on, as a phrase
+    that still reads when it rests on only one.
+    """
+    if total == 1:
+        return "the one the reconstruction rests on"
+    return "%d of the %d%s" % (count, total, of)
+
+
+def _crossing_opening(hidden, shown):
+    """The sentence introducing the table of what drift hides, out of how many
+    coefficients the first reading shows identifiable.
+    """
+    if shown == 1:
+        return ("The one coefficient the first reading shows identifiable is named **%s**:"
+                % HIDDEN_BY_DRIFT)
+    return ("%d of the %d coefficients the first reading shows identifiable %s named **%s**:"
+            % (hidden, shown, "is" if hidden == 1 else "are", HIDDEN_BY_DRIFT))
+
+
 def _write_verdict_prose(write, finding, reading, already_unshown=None):
     """One reading's account of what its own verdicts amount to.
 
@@ -1205,10 +1225,14 @@ def _write_verdict_prose(write, finding, reading, already_unshown=None):
                  if record["coefficient"] not in already_unshown]
     write(VERDICTS_HEADING[reading])
     write("")
-    write("Of the %d coefficients the reconstruction rests on, %d %s shown identifiable from "
-          "what this machine observes %s%s"
-          % (len(finding["scoped"]), len(shown), _agreeing(shown, "is", "are"),
-             WHEN_THE_MACHINE_IS[reading],
+    if len(finding["scoped"]) == 1:
+        counted = ("The one coefficient the reconstruction rests on %s shown identifiable"
+                   % ("is" if shown else "is not"))
+    else:
+        counted = ("Of the %d coefficients the reconstruction rests on, %d %s shown identifiable"
+                   % (len(finding["scoped"]), len(shown), _agreeing(shown, "is", "are")))
+    write("%s from what this machine observes %s%s"
+          % (counted, WHEN_THE_MACHINE_IS[reading],
              ": %s." % _listed("`%s`" % record["coefficient"] for record in shown)
              if shown else "."))
     write("")
@@ -1218,18 +1242,20 @@ def _write_verdict_prose(write, finding, reading, already_unshown=None):
         figures = _listed(FIGURE_FORMAT % record["against_scoped"]["unique"] for record in narrow)
         opening = _agreeing(
             narrow,
-            "Of those, %s clears the floor by less than a factor of two, standing at %s times it. "
+            "%s clears the floor by less than a factor of two, standing at %s times it. "
             "It is shown identifiable on the arithmetic and should not be read as comfortably so: "
             "it rests on a distinguishing signal of about one step of an ideal converter on a "
             "single full scale, and any reading noise would take it below the floor, as a "
             "per-channel scale could. It is the row to re-run first against the measured model.",
-            "Of those, %s clear the floor by less than a factor of two — %s times it "
+            "%s clear the floor by less than a factor of two — %s times it "
             "respectively. They are shown identifiable on the arithmetic and should not be read "
             "as comfortably so: each rests on a distinguishing signal of about one step of an "
             "ideal converter on a single full scale, and any reading noise would take them below "
             "the floor, as a per-channel scale could. They are the rows to re-run first against the "
             "measured model.")
-        write(opening % (names, figures))
+        # "Of those" needs several shown to pick from.
+        picked = "Of those, " if len(shown) > 1 else ""
+        write(picked + opening % (names, figures))
         write("")
     if unshown and not told_here:
         write(_agreeing(
@@ -1422,9 +1448,11 @@ def _write_reading_comparison(write, finding, drifted_finding):
         + len(moved[THE_VERDICT_FIGURE][2])
     if not counted:
         return
-    write("%s, and the two determinations establish that rather than it being assumed. Of the %d "
-          "%s both readings put a verdict to, %s %s. And %s %s."
-          % (NEITHER_READING_BOUNDS, counted, "coefficient" if counted == 1 else "coefficients",
+    put_to = ("For the one coefficient" if counted == 1
+              else "Of the %d coefficients" % counted)
+    write("%s, and the two determinations establish that rather than it being assumed. %s "
+          "both readings put a verdict to, %s %s. And %s %s."
+          % (NEITHER_READING_BOUNDS, put_to,
              THE_VERDICT_FIGURE, _moved_clause(moved[THE_VERDICT_FIGURE]),
              THE_REACH_FIGURE, _moved_clause(moved[THE_REACH_FIGURE])))
     write("")
@@ -1496,8 +1524,9 @@ def _write_agreement(write, finding, drifted_finding):
           "under each of them, since a verdict both readings reach is one finding and not two.")
     write("")
     if both:
-        said = "%s — %d of the %d the reconstruction rests on. %s" % (
-            _listed("`%s`" % name for name in both), len(both), scoped,
+        said = "%s — %s. %s" % (
+            _listed("`%s`" % name for name in both),
+            _share(len(both), scoped, " the reconstruction rests on"),
             _agreeing(
                 both,
                 "A machine built to a different figure for it could be told apart at "
@@ -1513,8 +1542,8 @@ def _write_agreement(write, finding, drifted_finding):
     write("%s %s" % (BOTH_READINGS_SHOW, said))
     write("")
     if neither:
-        said = "%s — %d of the %d. %s" % (
-            _listed("`%s`" % name for name in neither), len(neither), scoped,
+        said = "%s — %s. %s" % (
+            _listed("`%s`" % name for name in neither), _share(len(neither), scoped),
             _agreeing(
                 neither,
                 "Drift hides nothing about it that a machine built differently did not hide "
@@ -1533,10 +1562,11 @@ def _write_agreement(write, finding, drifted_finding):
     write("%s %s" % (NEITHER_READING_SHOWS, said))
     write("")
     if only_drifted:
-        said = "%s — %d of the %d. %s, which is the crossing above taken the other way round " \
+        said = "%s — %s. %s, which is the crossing above taken the other way round " \
                "and worth as much: it says the commissioning reading is not the one to design " \
                "a drift check from." % (
-                   _listed("`%s`" % name for name in only_drifted), len(only_drifted), scoped,
+                   _listed("`%s`" % name for name in only_drifted),
+                   _share(len(only_drifted), scoped),
                    _agreeing(
                        only_drifted,
                        "A machine that has drifted reveals it where one built to a different "
@@ -1544,14 +1574,23 @@ def _write_agreement(write, finding, drifted_finding):
                        "A machine that has drifted reveals these where one built to a different "
                        "figure for them does not"))
     else:
+        if scoped == 1:
+            movement = ("the figure a verdict is taken on does rise under drift for the one "
+                        "coefficient here, just never far enough to carry a verdict across"
+                        if rose else
+                        "the figure a verdict is taken on does not rise under drift for the one "
+                        "coefficient here")
+        elif rose:
+            movement = ("the figure a verdict is taken on does rise under drift for %d of the "
+                        "coefficients here, just never far enough to carry a verdict across"
+                        % rose)
+        else:
+            movement = ("the figure a verdict is taken on rises under drift for none of the "
+                        "coefficients here")
         said = ("none on this model. Nothing the machine could not be told apart on at "
                 "commissioning becomes something it could be told apart on in service. That is "
                 "a finding about this model rather than a rule the method enforces — %s."
-                % ("the figure a verdict is taken on does rise under drift for %d of the "
-                   "coefficients here, just never far enough to carry a verdict across" % rose
-                   if rose else
-                   "the figure a verdict is taken on rises under drift for none of the "
-                   "coefficients here"))
+                % movement)
     write("%s %s" % (ONLY_DRIFTED_SHOWS, said))
     write("")
 
@@ -1709,8 +1748,7 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "that reaches a bar and a half and a drawn rate that reaches three millilitres a "
           "second. Every verdict below is taken against it, so a verdict resting on a figure only "
           "just above 1 is one that a per-channel scale — or a converter with any noise on it — "
-          "would move. Read those rows as the analysis declining to claim much rather than as a "
-          "finding.")
+          "would move. Treat those verdicts as weak ones rather than as firm findings.")
     write("")
     write("The second is what the model's own arithmetic could express. Every quantity it carries "
           "is IEEE-754 binary32, so two runs' figures for a channel cannot sit closer than one "
@@ -1894,11 +1932,10 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "the machine observes able to say that it has.")
     write("")
     if hidden:
-        write("%d of the %d coefficients the first reading shows identifiable %s named **%s**:"
-              % (len(hidden),
-                 len([record for record in finding["determination"]
-                      if record["in_scope"] and record["verdict"] == IDENTIFIABLE]),
-                 "is" if len(hidden) == 1 else "are", HIDDEN_BY_DRIFT))
+        write(_crossing_opening(
+            len(hidden),
+            len([record for record in finding["determination"]
+                 if record["in_scope"] and record["verdict"] == IDENTIFIABLE])))
         write("")
         write("| Coefficient | Unique when built differently | Unique when drifted | Largest "
               "reach when drifted | Verdict when drifted |")

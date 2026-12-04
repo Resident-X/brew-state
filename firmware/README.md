@@ -730,5 +730,8 @@ so the host tests drive it. The build asks for no hardware floating point, and
 the clock tree is left at the device's reset configuration until the board is
 brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
 board definition in `boards/` where the installed platform has none for the
-part, and the core `tools/check_plant_arithmetic.py` requires of every target
-object. It touches no control logic, which is the seam's own property.
+part, the core `tools/check_plant_arithmetic.py` requires of every plant object
+of a target build, and the emulation tier in `emulation/`: the machine
+description, the peripheral models, the register description pinned in
+`tools/pins.json`, and the scripts. It touches no control logic, which is the
+seam's own property.

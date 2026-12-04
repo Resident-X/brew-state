@@ -31,6 +31,19 @@ PART = "stm32h743vit6"
 FLASH_BYTES = 2 * 1024 * 1024
 
 
+#: What follows a name that C source changes in place: assignment, plain or
+#: compound, and a trailing increment or decrement.
+CHANGES = r"\s*(?:\+\+|--|(?:<<|>>|[-+*/%&|^])?=(?!=))"
+
+
+def writes(name: str) -> str:
+    """A pattern for every way C source changes what `name` holds: assignment,
+    plain or compound, and increment or decrement on either side of it.
+    """
+    word = r"\b%s\b" % re.escape(name)
+    return r"(?:\+\+|--)\s*(?:\w+(?:\.|->))*%s|%s%s" % (word, word, CHANGES)
+
+
 def read(*parts: str) -> str:
     with open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()
@@ -101,9 +114,31 @@ class TheDriverConfiguresTheConverterTheScalingAssumes(unittest.TestCase):
         return strip_comments_and_strings(read(SEAM, "hw_stm32.c"))
 
     def configured(self, field):
-        values = re.findall(r"\b%s\s*=(?!=)\s*([^;]+);" % re.escape(field), self.driver())
+        driver = self.driver()
+        self.assertEqual(
+            1, len(re.findall(writes(field), driver)), "%s is not written exactly once" % field)
+        values = re.findall(r"\b%s\s*=(?!=)\s*([^;]+);" % re.escape(field), driver)
         self.assertEqual(1, len(values), "%s is not configured exactly once" % field)
         return values[0].strip()
+
+    def applied_late(self, driver):
+        """The converter settings not written before the one call that applies
+        them to the part.
+        """
+        late = []
+        for structure, call in (
+                (r"adc\.(?:Instance|Init\.\w+)", r"\bHAL_ADC_Init\(\s*&adc\s*\)"),
+                (r"selection\.\w+", r"\bHAL_ADC_ConfigChannel\(\s*&adc\s*,\s*&selection\s*\)")):
+            applied = [found.start() for found in re.finditer(call, driver)]
+            self.assertEqual(1, len(applied), "%s is not made exactly once" % call)
+            settings = list(re.finditer(r"\b(%s)\b%s" % (structure, CHANGES), driver))
+            self.assertTrue(settings, "nothing is written that %s applies" % call)
+            # The nearest function opening ahead of the call: a setting written
+            # in some earlier function is not one this call is known to follow.
+            opened = driver.rfind("\n{", 0, applied[0])
+            late += [found.group(1) for found in settings
+                     if not opened < found.start() < applied[0]]
+        return late
 
     # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
     def test_the_configured_resolution_is_the_one_the_scalings_full_scale_belongs_to(self):
@@ -148,7 +183,26 @@ class TheDriverConfiguresTheConverterTheScalingAssumes(unittest.TestCase):
 
         self.assertRegex(body, r"\bcounts\s*=\s*HAL_ADC_GetValue\(&adc\)\s*;")
         self.assertRegex(body, r"\bconverter_counts_to_milli\(\s*counts\s*,\s*&reading\.value_milli\s*\)")
-        self.assertEqual([], re.findall(r"\bvalue_milli\s*[-+*/]?=(?!=)", body))
+        self.assertEqual(1, len(re.findall(writes("counts"), body)))
+        self.assertEqual([], re.findall(writes("value_milli"), body))
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_every_converter_setting_is_written_before_the_call_that_applies_it(self):
+        self.assertEqual([], self.applied_late(self.driver()))
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    def test_every_way_of_changing_a_value_is_seen_as_a_write(self):
+        for statement in (
+                "v = 1;", "v += 1;", "v -= 1;", "v *= 2;", "v /= 2;", "v %= 2;", "v &= 2;",
+                "v |= 2;", "v ^= 2;", "v <<= 4;", "v >>= 4;", "v++;", "v--;", "++v;", "--v;",
+                "++reading.v;", "reading.v >>= 4;"):
+            with self.subTest(statement=statement):
+                self.assertEqual(1, len(re.findall(writes("v"), statement)))
+        for statement in (
+                "a == v;", "v == 1;", "v != 1;", "v <= 1;", "v >= 1;", "v < 1;", "v >> 4;",
+                "f(&reading.v);", "a = v + 1;", "a = v - -1;"):
+            with self.subTest(statement=statement):
+                self.assertEqual([], re.findall(writes("v"), statement))
 
 
 if __name__ == "__main__":

@@ -1771,12 +1771,81 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
                     ident.BUILT_DIFFERENTLY))
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_a_figure_that_rises_for_none_is_told_apart_from_one_that_never_crosses(self):
+        still = _verdicts(["a", "b"])
+        said = _sentence_with(_written(ident._write_agreement, still, still),
+                              ident.ONLY_DRIFTED_SHOWS)
+        self.assertIn("rises under drift for none of the coefficients here", said)
+        self.assertNotIn("never far enough", said)
+
+        risen = _verdicts(["a", "b"])
+        risen["determination"][0]["against_scoped"]["unique"] = 1.8
+        said = _sentence_with(_written(ident._write_agreement, still, risen),
+                              ident.ONLY_DRIFTED_SHOWS)
+        self.assertIn("does rise under drift for 1 of the coefficients here, just never far "
+                      "enough", said)
+        self.assertNotIn("for none", said)
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_a_scope_of_one_coefficient_is_not_counted_as_several(self):
+        shown, unshown = _verdicts(["a"]), _verdicts([], ["a"])
+        risen = _verdicts([], ["a"])
+        risen["determination"][0]["against_scoped"]["unique"] = 0.8
+        texts = [
+            _written(ident._write_verdict_prose, shown, ident.BUILT_DIFFERENTLY),
+            _written(ident._write_verdict_prose, unshown, ident.BUILT_DIFFERENTLY),
+            _written(ident._write_reading_comparison, shown, shown),
+            _written(ident._write_agreement, shown, shown),
+            _written(ident._write_agreement, unshown, unshown),
+            _written(ident._write_agreement, unshown, shown),
+            _written(ident._write_agreement, unshown, risen),
+            ident._crossing_opening(1, 1),
+        ]
+        for text in texts:
+            with self.subTest(text=text):
+                self.assertNotRegex(
+                    text, r"\b(1 coefficients|1 of the|Of those|coefficients here)\b")
+        self.assertIn("The one coefficient the reconstruction rests on is shown identifiable",
+                      texts[0])
+        self.assertIn("The one coefficient the reconstruction rests on is not shown identifiable",
+                      texts[1])
+        self.assertIn("For the one coefficient both readings put a verdict to", texts[2])
+        for text in texts[3:6]:
+            self.assertIn("`a` — the one the reconstruction rests on.", text)
+        self.assertIn("does not rise under drift for the one coefficient here", texts[4])
+        self.assertIn("does rise under drift for the one coefficient here", texts[6])
+        self.assertIn("The one coefficient the first reading shows identifiable is named", texts[7])
+        self.assertIn("2 of the 3 coefficients the first reading shows identifiable are named",
+                      ident._crossing_opening(2, 3))
+        self.assertIn("1 of the 3 coefficients the first reading shows identifiable is named",
+                      ident._crossing_opening(1, 3))
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_the_account_of_what_an_instrument_would_recover_agrees_with_its_rows(self):
+        hidden = [{"coefficient": name, "drifted": None} for name in ("a", "b")]
+        one = _written(ident._write_instrument_account, hidden[:1])
+        self.assertIn("This is the row the first reading on its own would have said nothing about",
+                      one)
+        self.assertIn("%s it," % ident.NO_INSTRUMENT_RECOVERS, one)
+        self.assertNotRegex(one, r"\b(These are|They are|any of them)\b")
+        self.assertIn("`a` — ", one)
+
+        several = _written(ident._write_instrument_account, hidden)
+        self.assertIn("These are the rows the first reading on its own would have said nothing "
+                      "about", several)
+        self.assertIn("%s any of them," % ident.NO_INSTRUMENT_RECOVERS, several)
+        self.assertIn("`a` and `b` — ", several)
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
     def test_the_floor_is_not_called_conservative_in_both_directions(self):
         said = _sentence_with(_committed_record(),
                               "**The floor is one board's single full scale")
         self.assertIn("The floor errs the other way too", said)
         self.assertIn("not conservative in either one", said)
         self.assertNotIn("cannot mislead", said)
+        floor = _sentence_with(_committed_record(), "That single full scale is a fact about")
+        self.assertIn("Treat those verdicts as weak ones", floor)
+        self.assertNotIn("declining to claim", floor)
 
 
 class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):

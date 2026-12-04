@@ -104,6 +104,27 @@ def field_width(peripheral_name, register_name, field_name):
     raise AssertionError("no %s %s %s" % (peripheral_name, register_name, field_name))
 
 
+#: What the machine maps that the access check does not look into: the memories
+#: and the core's interrupt controller, each at its own base. Pinned one by one
+#: because the check is blind inside them, so another window of the same kind
+#: laid over a peripheral's range would absorb a stray access without a word.
+UNCHECKED_REGIONS = {
+    "nvic": ("IRQControllers.NVIC", 0xE000E000),
+    "flashBank1": ("Memory.MappedMemory", 0x08000000),
+    "flashBank2": ("Memory.MappedMemory", 0x08100000),
+    "axiSram": ("Memory.MappedMemory", 0x24000000),
+    "dtcm": ("Memory.MappedMemory", 0x20000000),
+}
+
+UNCHECKED_KINDS = tuple(sorted({kind for kind, _ in UNCHECKED_REGIONS.values()}))
+
+
+def unchecked(mapped):
+    """{name: (type, base)} for what is mapped of a kind the access check skips."""
+    return {name: (kind, base) for name, (kind, base, _) in mapped.items()
+            if kind in UNCHECKED_KINDS}
+
+
 class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_the_converter_models_offsets_and_bits_are_the_parts(self):
@@ -156,11 +177,25 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_no_peripheral_of_the_machine_escapes_the_access_check(self):
-        peripherals = {
-            name for name, (kind, _, _) in machine().items()
-            if kind not in ("Memory.MappedMemory", "IRQControllers.NVIC")}
+        mapped = machine()
+        self.assertEqual(unchecked(mapped), UNCHECKED_REGIONS)
         self.assertEqual(
-            peripherals, set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL})
+            set(mapped) - set(UNCHECKED_REGIONS),
+            set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL})
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_memory_window_the_access_check_would_skip_is_refused(self):
+        with open(runner.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(unchecked(declarations(text)), UNCHECKED_REGIONS)
+        for altered in (
+                text + "\nadc2: Memory.MappedMemory @ sysbus 0x40022100\n    size: 0x100\n",
+                text + "\nnvic2: IRQControllers.NVIC @ sysbus 0x40022100\n",
+                text.replace("dtcm: Memory.MappedMemory @ sysbus 0x20000000",
+                             "dtcm: Memory.MappedMemory @ sysbus 0x40022100")):
+            with self.subTest(added=altered[-80:]):
+                self.assertNotEqual(altered, text)
+                self.assertNotEqual(unchecked(declarations(altered)), UNCHECKED_REGIONS)
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_a_registration_the_machine_reader_cannot_place_is_refused(self):
