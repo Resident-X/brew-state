@@ -705,6 +705,8 @@ class TheHostPathSelection(unittest.TestCase):
                 "firmware/", "Taskfile.yml", ".github/workflows/", "CLAUDE.md", ".gitattributes",
                 "hardware/README.md", "hardware/tools/board_check.py", "hardware/tools/board_views.py",
                 "hardware/tools/tests/board_kicad_fixtures.py",
+                "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+                "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
             ),
             round_gate.HOST_READS,
         )
@@ -2486,7 +2488,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
         for words in (
             "only when the branch", "changes a path the host tier reads (`HOST_READS` in `firmware/tools/round_gate.py`",
             "`firmware/`, `Taskfile.yml`, `.github/workflows/` and the few other files its tests open",
-            "`CLAUDE.md`, `.gitattributes` and four named files under `hardware/`, never the board designs",
+            "`CLAUDE.md`, `.gitattributes` and six named files under `hardware/`, never the board designs",
             "the host tier runs anyway",
             "is the only verification a change gets before it merges",
         ):

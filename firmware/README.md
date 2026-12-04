@@ -283,8 +283,12 @@ changes something the host tier reads: anything under `firmware/`, the
 `.github/workflows/` that the firmware tooling's tests check, or one of the few
 other files those tests open (`CLAUDE.md`, `.gitattributes`,
 `hardware/README.md`, `hardware/tools/board_check.py`,
-`hardware/tools/board_views.py` and
-`hardware/tools/tests/board_kicad_fixtures.py`; no board design among them). That set of paths
+`hardware/tools/board_views.py`,
+`hardware/tools/tests/board_kicad_fixtures.py`, and the main board's pin
+allocation record and converter-input map,
+`hardware/sunbeam-em7000/main-board/pin-allocation.yaml` and
+`hardware/sunbeam-em7000/main-board/controller-input-map.yaml`, which the pin
+checks' real-record test opens; no board design among them). That set of paths
 is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py),
 and the complete verification holds it to being the whole of what the tier
 reads: `task fw:host-closure` runs the tier in a git repository holding only the

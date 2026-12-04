@@ -174,6 +174,8 @@ HOST_READS = (
     "hardware/tools/board_check.py",
     "hardware/tools/board_views.py",
     "hardware/tools/tests/board_kicad_fixtures.py",
+    "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
 )
 
 #: Every path the board tier reads that is not a KiCad file wherever it sits: the
