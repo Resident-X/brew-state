@@ -1,0 +1,541 @@
+"""The converter resolution and settling record: what it covers, its arithmetic, its settings,
+its staleness check and its verdicts.
+
+The arithmetic is exercised on synthetic channels, figures and constants. The staleness
+check is exercised on a copy of the files the record is computed from, because what it
+has to notice is a change to those files.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, TOOLS)
+
+import converter_resolution as tool  # noqa: E402
+import round_gate  # noqa: E402
+
+REPOSITORY = tool.REPOSITORY
+SCRIPT = os.path.join(TOOLS, "converter_resolution.py")
+
+
+def read(relative: str, root: str = REPOSITORY) -> str:
+    with open(os.path.join(root, relative), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def constants(**changes) -> types.SimpleNamespace:
+    """Synthetic front-end constants, round numbers chosen so the arithmetic can be followed."""
+    values = dict(
+        CADC=4e-12, NBITS=16, VDDA_MAX=3.6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
+        REPEAT_MIN_S=5e-3, STEP_S=10e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0,
+    )
+    values.update(changes)
+    return types.SimpleNamespace(**values)
+
+
+def cell(net: str, kind: str = "scaled", top=10e3, bottom=20e3, series=1e3, cap=47e-9) -> dict:
+    return dict(net=net, kind=kind, refs=("R901", "C901"), top=top,
+                bottom=None if kind == "thermistor" else bottom, series=series, cap=cap)
+
+
+def entry(channel: str, net: str, pin: str) -> dict:
+    return dict(channel=channel, net=net, controller_pin=pin)
+
+
+INPUTS = {"ADC_CHANNEL_1": ["PA1"], "ADC_CHANNEL_2": ["PA2"]}
+
+
+def wired_synthetic(*cells: dict) -> list[dict]:
+    return [
+        dict(channel=f"tst_{index}", net=item["net"], pin=f"PA{index + 1}", converter_input=f"ADC_CHANNEL_{index + 1}", cell=item)
+        for index, item in enumerate(cells)
+    ]
+
+
+class Copy:
+    """A tree holding only the files the record is computed from and the record itself."""
+
+    def __init__(self, case: unittest.TestCase):
+        directory = tempfile.TemporaryDirectory()
+        case.addCleanup(directory.cleanup)
+        self.root = directory.name
+        for relative in [path for path, _ in tool.PINNED] + [tool.RECORD, tool.DATA]:
+            target = os.path.join(self.root, relative)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(os.path.join(REPOSITORY, relative), target)
+
+    def edit(self, relative: str, old: str, new: str) -> None:
+        text = read(relative, self.root)
+        if old not in text:
+            raise AssertionError(f"{old!r} is not in {relative}")
+        with open(os.path.join(self.root, relative), "w", encoding="utf-8") as handle:
+            handle.write(text.replace(old, new, 1))
+
+    def run(self, *arguments: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, SCRIPT, "--root", self.root, *arguments], capture_output=True, text=True, timeout=60
+        )
+
+
+def committed() -> dict:
+    return json.loads(read(tool.DATA))
+
+
+class EveryConverterChannelIsAnalysed(unittest.TestCase):
+    def test_the_committed_record_covers_exactly_the_channels_the_board_records_wire_to_the_converter(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        # Joined here independently of the tool: the pins of the converter-input map against the allocation record's text.
+        mapped = set(re.findall(r"(?m)^\s+controller_pin: (P[A-K][0-9]+)", read(tool.INPUT_MAP)))
+        allocated = set(re.findall(r"(?m)^\s+controller_pin: (P[A-K][0-9]+)", read(tool.ALLOCATION)))
+        wired = mapped & allocated
+        self.assertTrue(wired)
+        self.assertEqual(wired, set(committed()["channels"]))
+        text = read(tool.RECORD)
+        table = text[text.index("| Pin | Channel | kick(C_min)"): text.index("Not covered: static errors")]
+        self.assertEqual(wired, set(re.findall(r"(?m)^\| (P[A-K][0-9]+) \|", table)))
+
+    def test_a_channel_wired_to_the_converter_with_no_entry_in_the_analysis_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        with self.assertRaisesRegex(tool.Problem, r"tst_b \(net TST_B\) is wired to the converter on PA2"):
+            tool.wired_channels([entry("tst_a", "TST_A", "PA1"), entry("tst_b", "TST_B", "PA2")], INPUTS, [cell("TST_A")])
+
+    def test_an_entry_for_a_channel_no_longer_wired_to_the_converter_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        for entries in ([entry("tst_a", "TST_A", "PA1")],
+                        [entry("tst_a", "TST_A", "PA1"), entry("tst_b", "TST_B", "PE9")]):
+            with self.subTest(entries=entries):
+                with self.assertRaisesRegex(tool.Problem, "net TST_B, which is no longer wired"):
+                    tool.wired_channels(entries, INPUTS, [cell("TST_A"), cell("TST_B")])
+
+    def test_a_pin_listed_twice_and_a_record_wiring_nothing_are_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        with self.assertRaisesRegex(tool.Problem, "listed twice"):
+            tool.wired_channels([entry("tst_a", "TST_A", "PA1"), entry("tst_b", "TST_B", "PA1")], INPUTS,
+                                [cell("TST_A"), cell("TST_B")])
+        with self.assertRaisesRegex(tool.Problem, "nothing to establish"):
+            tool.wired_channels([entry("tst_a", "TST_A", "PE9")], INPUTS, [])
+
+    def test_the_check_fails_on_a_copy_of_the_records_that_wires_one_more_channel_or_one_fewer(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        added = Copy(self)
+        added.edit(tool.ALLOCATION, "channels:\n", "channels:\n  - channel: tst_new\n    net: TST_NEW\n    controller_pin: PA1\n")
+        result = added.run("--check")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("tst_new (net TST_NEW) is wired to the converter on PA1 and the analysis has no entry", result.stdout)
+        removed = Copy(self)
+        removed.edit(tool.ALLOCATION, "net: SPARE_AN2\n    controller_pin: PA0", "net: SPARE_AN2\n    controller_pin: PE9")
+        result = removed.run("--check")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("SPARE_AN2, which is no longer wired", result.stdout)
+
+    def test_the_worst_source_is_the_open_sensor_at_the_highest_resistance(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        self.assertEqual((11e3 * 1.02, 10e3 * 1.02), tool.source_resistances(cell("T", "thermistor"), 1.02))
+        r_filter, r_header = tool.source_resistances(cell("T"), 1.02)
+        self.assertAlmostEqual(21e3 * 1.02, r_filter)
+        self.assertAlmostEqual(30e3 * 1.02, r_header)
+        for sensor in (0.0, 100.0, 1e4, 1e7):
+            connected = ((10e3 + sensor) * 20e3 / (10e3 + sensor + 20e3) + 1e3) * 1.02
+            self.assertLess(connected, r_filter)
+
+    def test_the_record_states_the_allowance_it_assumes_for_an_unsourced_sensor_output(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        text = read(tool.RECORD)
+        self.assertIn("Conditions of every verdict (allowances", text)
+        self.assertIn("a resistance of any value from zero to open", text)
+        self.assertIn(f"is at most {tool.HEADER_CAP_ALLOWANCE_F * 1e9:g} nF", text)
+
+
+class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
+    def test_one_step_is_the_rms_noise_of_the_coarsest_applying_figure(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        figures = [dict(revision="Y", snr_db=80.0), dict(revision="V", snr_db=60.0)]
+        stated = tool.resolution(figures, vref=2.0)
+        noise = 2.0 / (2 * math.sqrt(2)) / 1000.0
+        self.assertIs(figures[1], stated["figure"])
+        self.assertAlmostEqual(noise, stated["step_v"], delta=1e-12)
+        self.assertAlmostEqual(noise, stated["noise_v_rms"], delta=1e-12)
+        self.assertAlmostEqual(math.log2(2.0 / noise), stated["bits"])
+
+    def test_the_boost_setting_the_clock_implies_picks_the_revision_y_figure(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        for clock, boost, snr in ((1e6, 0, 74.0), (20e6, 0, 74.0), (21e6, 1, 72.0)):
+            with self.subTest(clock=clock):
+                chosen, missing = tool.applicable_figures(clock, "single-ended")
+                self.assertEqual([], missing)
+                self.assertEqual([(boost, snr)], [(f["boost"], f["snr_db"]) for f in chosen if f["revision"] == "Y"])
+                self.assertEqual([77.0], [f["snr_db"] for f in chosen if f["revision"] == "V"])
+                self.assertEqual({"single-ended"}, {f["mode"] for f in chosen})
+
+    def test_a_revision_with_no_applying_figure_raises_a_finding_and_assumes_none(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        self.assertEqual(["Y"], tool.applicable_figures(40e6, "single-ended")[1])
+        only_v = tuple(f for f in tool.NOISE_FIGURES if f["revision"] == "V")
+        channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A")), constants(), figures=only_v)
+        self.assertIsNone(stated)
+        self.assertEqual(1, len(findings))
+        self.assertIn("No published noise figure applies to silicon revision Y", findings[0])
+        self.assertEqual("fail", channels[0]["verdict"])
+        self.assertIsNone(channels[0]["margin_v"])
+        machine = tool.data(REPOSITORY, channels, findings, stated, constants())
+        self.assertIsNone(machine["channels"]["PA1"]["step_v"])
+        self.assertIsNone(machine["channels"]["PA1"]["effective_resolution_bits"])
+        text = tool.record(REPOSITORY, channels, findings, stated, constants())
+        self.assertIn("No resolution is stated", text)
+        self.assertNotIn("one step = the RMS noise", text)
+
+    def test_the_step_does_not_move_with_the_settling_error(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        quick = tool.analyse(wired_synthetic(cell("TST_A", bottom=1e3)), constants())[2]
+        slow = tool.analyse(wired_synthetic(cell("TST_A", bottom=1e7)), constants(CADC=40e-12))[2]
+        self.assertEqual(quick["step_v"], slow["step_v"])
+
+    def test_the_committed_figure_follows_from_74_db_and_the_record_states_its_conditions_and_limits(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        step = 3.3 / (2 * math.sqrt(2)) / 10 ** (74 / 20)
+        for pin, channel in committed()["channels"].items():
+            with self.subTest(pin=pin):
+                self.assertAlmostEqual(step, channel["step_v"], delta=1e-9)
+                self.assertAlmostEqual(math.log2(3.3 / step), channel["effective_resolution_bits"], places=3)
+        text = read(tool.RECORD)
+        for words in (
+            "DS12110 Rev 11", "Table 78", "Table 176", "VDDA = VREF+ = 3.3 V", "Reference buffer", "Converter clock",
+            "single-ended", "LQFP100", "revision Y", "revision V", "**typical only**", "no oversampling or averaging",
+            "**limit**: no maximum noise is published", "**coarser** applying figure",
+        ):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
+
+class TheSettlingErrorIsBelowOneStep(unittest.TestCase):
+    C = constants()
+
+    def settle(self, r_filter=20e3, r_header=30e3, c_min=36e-9, c_max=59e-9, cadc=4e-12, vdda=3.6,
+               window=800e-6, repeat=5e-3, header=1e-9):
+        return tool.settling(r_filter, r_header, c_min, c_max, cadc, vdda, window, repeat, header)
+
+    def test_the_window_part_is_the_worst_over_the_whole_capacitance_range(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        # Cases whose worst capacitance is the low end, the high end and inside the range.
+        for window, c_min, c_max in ((10e-6, 36e-9, 59e-9), (5e-3, 36e-9, 59e-9), (800e-6, 5e-9, 200e-9)):
+            with self.subTest(window=window, c_min=c_min):
+                result = self.settle(window=window, c_min=c_min, c_max=c_max)
+                grid = []
+                for step in range(20001):
+                    c = c_min + (c_max - c_min) * step / 20000
+                    grid.append(3.6 * 4e-12 / (c + 4e-12) * math.exp(-window / (20e3 * (c + 4e-12) + 30e3 * 1e-9)))
+                self.assertAlmostEqual(max(grid), result["window_error_v"], delta=max(grid) * 1e-6)
+                self.assertGreaterEqual(result["window_error_v"] * (1 + 1e-9), max(grid))
+
+    def test_both_parts_bound_a_simulation_of_the_two_node_network_sampled_repeatedly(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        # A scaled front end integrated node by node: header node (top to the divider node, sensor open), divider
+        # node to ground through the bottom resistor, filter node behind the series resistor. The divider node holds
+        # no charge of its own, so it is solved at each step.
+        top, bottom, series, header = 10e3, 20e3, 1e3, 1e-9
+        window, repeat, vdda, cadc = 800e-6, 5e-3, 3.6, 4e-12
+        for c in (36e-9, 59e-9):
+            with self.subTest(c=c):
+                capacitance = c + cadc
+
+                def slope(filter_node, header_node):
+                    divider = (header_node / top + filter_node / series) / (1 / top + 1 / bottom + 1 / series)
+                    return ((divider - filter_node) / series / capacitance, (divider - header_node) / top / header)
+
+                def advance(state, duration, steps):
+                    h = duration / steps
+                    for _ in range(steps):
+                        a = slope(*state)
+                        b = slope(state[0] + h / 2 * a[0], state[1] + h / 2 * a[1])
+                        c_ = slope(state[0] + h / 2 * b[0], state[1] + h / 2 * b[1])
+                        d = slope(state[0] + h * c_[0], state[1] + h * c_[1])
+                        state = tuple(state[i] + h / 6 * (a[i] + 2 * b[i] + 2 * c_[i] + d[i]) for i in range(2))
+                    return state
+
+                state, history, error = (0.0, 0.0), 0.0, 0.0
+                for _ in range(6):
+                    history = state[0]
+                    state = (state[0] - vdda * cadc / capacitance, state[1])
+                    state = advance(state, window, 800)
+                    error = state[0]
+                    state = advance(state, repeat - window, 800)
+                result = self.settle(r_filter=bottom + series, r_header=top + bottom, c_min=c, c_max=c)
+                self.assertLessEqual(-history, result["history_error_v"])
+                self.assertLessEqual(-error, result["total_error_v"])
+                self.assertGreater(-error, 0.5 * result["window_error_v"])
+
+    def test_the_history_part_bounds_every_earlier_sample_at_the_shortest_repeat_interval(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        for repeat in (1e-3, 5e-3):
+            result = self.settle(repeat=repeat)
+            for c in (36e-9, 47e-9, 59e-9):
+                tau = 20e3 * (c + 4e-12) + 30e3 * 1e-9
+                earlier = sum(3.6 * 4e-12 / (c + 4e-12) * math.exp(-n * repeat / tau) for n in range(1, 500))
+                self.assertLessEqual(earlier, result["history_error_v"])
+            self.assertAlmostEqual(result["window_error_v"] + result["history_error_v"], result["total_error_v"])
+        self.assertGreater(self.settle(repeat=1e-3)["history_error_v"], 10 * self.settle(repeat=5e-3)["history_error_v"])
+
+    def test_the_charge_shared_is_the_whole_highest_supply_across_the_sampling_capacitor(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        self.assertAlmostEqual(3.6 * 4e-12 / (36e-9 + 4e-12), self.settle()["kick_max_v"])
+
+    def test_each_part_alone_below_a_step_does_not_pass_a_channel_whose_sum_is_not(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        wired = wired_synthetic(cell("TST_A", bottom=20e3))
+        for repeat in (x * 1e-5 for x in range(100, 600)):
+            channel, _, stated = (lambda r: (r[0][0], r[1], r[2]))(tool.analyse(wired, constants(REPEAT_MIN_S=repeat)))
+            parts = channel["settling"]
+            if (parts["window_error_v"] < stated["step_v"] and parts["history_error_v"] < stated["step_v"]
+                    and parts["total_error_v"] >= stated["step_v"]):
+                self.assertEqual("fail", channel["verdict"])
+                return
+        self.fail("no repeat interval put each part below a step and their sum above it")
+
+    def test_every_committed_channel_is_below_its_step_with_the_stated_margin(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        for pin, channel in committed()["channels"].items():
+            with self.subTest(pin=pin):
+                total = channel["settling_window_error_v"] + channel["settling_history_error_v"]
+                self.assertAlmostEqual(total, channel["settling_total_error_v"], delta=1e-9)
+                self.assertLess(total, channel["step_v"])
+                self.assertAlmostEqual(channel["step_v"] - total, channel["margin_v"], delta=1e-9)
+        text = read(tool.RECORD)
+        self.assertIn("**typical only**: a limit of every verdict", text)
+        self.assertIn("| Margin (uV) |", text)
+
+    def test_the_stated_sampling_capacitance_limit_is_where_the_verdict_turns(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        wired = wired_synthetic(cell("TST_A"))
+        limit = tool.analyse(wired, constants())[0][0]["cadc_limit_f"]
+        self.assertGreater(limit, 4e-12)
+        self.assertEqual("pass", tool.analyse(wired, constants(CADC=limit * 0.999))[0][0]["verdict"])
+        self.assertEqual("fail", tool.analyse(wired, constants(CADC=limit * 1.001))[0][0]["verdict"])
+
+
+class TheRecordStatesTheSettings(unittest.TestCase):
+    #: The sampling times DS12110's converter offers, in converter clock cycles.
+    SAMPLING_TIMES = (1.5, 2.5, 8.5, 16.5, 32.5, 64.5, 387.5, 810.5)
+
+    def test_every_channel_carries_its_settings_and_verdict_in_the_machine_readable_file(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        for pin, channel in committed()["channels"].items():
+            with self.subTest(pin=pin):
+                self.assertIn(channel["sampling_time_cycles"], self.SAMPLING_TIMES)
+                self.assertLessEqual(channel["converter_clock_nominal_hz"], channel["converter_clock_max_hz"])
+                self.assertLessEqual(channel["converter_clock_max_hz"], 6.25e6)
+                self.assertAlmostEqual(channel["sampling_time_cycles"] / channel["converter_clock_max_hz"],
+                                       channel["acquisition_time_min_s"], delta=1e-9)
+                self.assertGreater(channel["repeat_interval_min_s"], 0)
+                for key in ("conversion_ordering", "discarded_conversion", "wait_before_sampling"):
+                    self.assertTrue(channel[key])
+                self.assertIn(channel["verdict"], ("pass", "fail"))
+
+    def test_the_prose_record_states_every_setting_the_verdicts_depend_on(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        text = read(tool.RECORD)
+        section = text[text.index("## Settings every verdict depends on"): text.index("## Noise-limited effective resolution")]
+        for words in (
+            "single-ended, 16 bit", "Oversampling and averaging | none", "1 MHz nominal, never above 1.01 MHz",
+            "810.5 converter clock cycles", "at least 802.48 us", "Shortest repeat interval of one pin | 5 ms",
+            "Conversion ordering | none required", "Discarded conversion, wait before sampling | none, none",
+            "BOOST", "booster | enabled", "Voltage reference buffer | off", "calibration", "prescaler of 8",
+            "of 4 on revision V",
+        ):
+            with self.subTest(words=words):
+                self.assertIn(words, section)
+
+    def test_the_window_is_taken_at_the_fastest_clock_the_settings_allow(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        wired = wired_synthetic(cell("TST_A"))
+        at_nominal = tool.analyse(wired, constants())[0][0]["settling"]["window_error_v"]
+        faster = constants(FADC_MAX=1.1e6)
+        self.assertAlmostEqual(810.5 / 1.1e6, tool.settings(faster)["acquisition_time_min_s"])
+        self.assertGreater(tool.analyse(wired, faster)[0][0]["settling"]["window_error_v"], at_nominal)
+
+
+class TheRecordIsGeneratedAndPinned(unittest.TestCase):
+    def test_the_committed_files_are_what_their_inputs_regenerate(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        result = Copy(self).run("--check")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        differing = tool.stale(REPOSITORY, dict(zip((tool.RECORD, tool.DATA), tool.generate(REPOSITORY)[:2])))
+        self.assertEqual([], differing)
+
+    def test_both_files_print_the_hash_of_every_file_the_figures_are_computed_from(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        text, inputs = read(tool.RECORD), committed()["inputs"]
+        self.assertEqual({tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_TABLE, tool.CONSTANTS, tool.GENERATOR}, set(inputs))
+        for path, digest in inputs.items():
+            with self.subTest(path=path):
+                with open(os.path.join(REPOSITORY, path), "rb") as handle:
+                    self.assertEqual(hashlib.sha256(handle.read()).hexdigest(), digest)
+                self.assertIn(f"`{path}` | `{digest}`", text)
+
+    def test_a_change_to_any_pinned_input_fails_the_check(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        for path, _ in tool.PINNED:
+            with self.subTest(path=path):
+                copy = Copy(self)
+                with open(os.path.join(copy.root, path), "a", encoding="utf-8") as handle:
+                    handle.write("\n# a comment\n")
+                result = copy.run("--check")
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertIn(f"stale: {tool.RECORD}", result.stdout)
+                self.assertIn(f"stale: {tool.DATA}", result.stdout)
+
+    def test_a_changed_board_value_changes_the_figures(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        copy = Copy(self)
+        with open(os.path.join(copy.root, tool.PARTS_TABLE), "a", encoding="utf-8") as handle:
+            handle.write('\nS1.part("R502")["value"] = "2k"\n')
+        self.assertEqual(1, copy.run("--check").returncode)
+        self.assertEqual(0, copy.run().returncode)
+        changed = json.loads(read(tool.DATA, copy.root))["channels"]
+        self.assertGreater(changed["PC0"]["settling_total_error_v"], committed()["channels"]["PC0"]["settling_total_error_v"])
+        self.assertEqual(changed["PA0"]["settling_total_error_v"], committed()["channels"]["PA0"]["settling_total_error_v"])
+        self.assertEqual(0, copy.run("--check").returncode)
+
+    def test_an_edited_or_missing_record_fails_the_check_and_is_not_rewritten_by_it(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        for path, old, new in ((tool.RECORD, "13.79 bits", "15.79 bits"), (tool.DATA, '"verdict": "pass"', '"verdict": "fail"')):
+            with self.subTest(path=path):
+                copy = Copy(self)
+                copy.edit(path, old, new)
+                before = read(path, copy.root)
+                result = copy.run("--check")
+                self.assertEqual(1, result.returncode)
+                self.assertIn(f"stale: {path} differs", result.stdout)
+                self.assertEqual(before, read(path, copy.root))
+                os.remove(os.path.join(copy.root, path))
+                self.assertIn(f"stale: {path} is missing", copy.run("--check").stdout)
+
+    def test_an_input_that_cannot_be_read_is_not_a_pass(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        for path in (tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_TABLE, tool.CONSTANTS):
+            with self.subTest(path=path):
+                copy = Copy(self)
+                os.remove(os.path.join(copy.root, path))
+                result = copy.run("--check")
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn("cannot inspect", result.stderr)
+
+    def test_a_change_to_any_pinned_input_or_to_the_record_runs_the_host_tier(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        for path in [pinned for pinned, _ in tool.PINNED] + [tool.RECORD, tool.DATA]:
+            with self.subTest(path=path):
+                self.assertTrue(round_gate.reads(path, round_gate.HOST_READS))
+
+    def test_the_machine_readable_file_states_each_channels_resolution_by_pin(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        machine = committed()
+        self.assertEqual("controller pin", machine["key"])
+        brew = machine["channels"]["PA6"]
+        self.assertEqual(("brew_an", "BREW_AN", "ADC_CHANNEL_3"), (brew["channel"], brew["net"], brew["converter_input"]))
+        self.assertIsInstance(brew["effective_resolution_bits"], float)
+        self.assertIsInstance(brew["step_v"], float)
+
+
+class EveryChannelPassesOrIsRaised(unittest.TestCase):
+    def test_every_committed_channel_passes_and_no_finding_is_raised(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C7: Every channel passes under the stated settings, and a channel that cannot is carried into the graph
+        machine = committed()
+        self.assertEqual({"pass"}, {channel["verdict"] for channel in machine["channels"].values()})
+        self.assertEqual([], machine["findings"])
+        self.assertIn("8 of 8 channels pass and 0 fail", read(tool.RECORD))
+
+    def test_a_channel_that_cannot_pass_is_recorded_as_failing_and_raised_without_a_finer_claim(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C7: Every channel passes under the stated settings, and a channel that cannot is carried into the graph
+        wired = wired_synthetic(cell("TST_A"), cell("TST_B", bottom=10e6))
+        channels, findings, stated = tool.analyse(wired, constants())
+        self.assertEqual(["pass", "fail"], [channel["verdict"] for channel in channels])
+        self.assertEqual(1, len(findings))
+        self.assertRegex(findings[0], r"Channel tst_1 \(PA2, net TST_B\) fails")
+        self.assertIn("requirement in the project graph", findings[0])
+        machine = tool.data(REPOSITORY, channels, findings, stated, constants())
+        self.assertEqual(findings, machine["findings"])
+        self.assertEqual("fail", machine["channels"]["PA2"]["verdict"])
+        self.assertEqual(machine["channels"]["PA1"]["effective_resolution_bits"],
+                         machine["channels"]["PA2"]["effective_resolution_bits"])
+        text = tool.record(REPOSITORY, channels, findings, stated, constants())
+        self.assertIn("1 of 2 channels pass and 1 fail", text)
+        self.assertIn(f"## Findings\n\n- {findings[0]}", text)
+
+    def test_the_command_exits_non_zero_and_prints_the_finding_when_a_channel_fails(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C7: Every channel passes under the stated settings, and a channel that cannot is carried into the graph
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "TS_CYC = 810.5 ", "TS_CYC = 64.5 ")
+        result = copy.run()
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("finding: Channel brew_an (PA6, net BREW_AN) fails", result.stdout)
+        self.assertEqual("fail", json.loads(read(tool.DATA, copy.root))["channels"]["PA6"]["verdict"])
+        checked = copy.run("--check")
+        self.assertEqual(1, checked.returncode, "a record that matches its inputs but holds a failure still fails")
+        self.assertNotIn("stale:", checked.stdout)
+
+
+class TheFiguresComeFromTheFrontEndAnalysis(unittest.TestCase):
+    def test_a_changed_tolerance_in_the_front_end_constants_moves_the_figures(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "C_LO = 0.90 * 0.85", "C_LO = 0.50 * 0.85")
+        self.assertEqual(0, copy.run().returncode)
+        changed = json.loads(read(tool.DATA, copy.root))["channels"]
+        for pin, channel in committed()["channels"].items():
+            with self.subTest(pin=pin):
+                self.assertNotEqual(channel["settling_total_error_v"], changed[pin]["settling_total_error_v"])
+
+
+class ABuilderCanFollowEveryVerdict(unittest.TestCase):
+    @staticmethod
+    def rows(text: str, heading: str) -> dict[str, list[str]]:
+        table = text[text.index(heading):].split("\n\n")[0]
+        cells = [[c.strip(" *") for c in line.strip("|").split("|")] for line in table.splitlines()[2:]]
+        return {row[0]: row for row in cells}
+
+    def test_every_verdict_follows_from_the_figures_and_formulas_the_record_prints(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+
+        def printed(pattern):
+            return float(re.search(pattern, text).group(1))
+
+        cadc = printed(r"CADC = ([0-9.]+) pF") * 1e-12
+        vdda = printed(r"kick\(C\) = ([0-9.]+) V x CADC")
+        header = printed(r"R_h x ([0-9.]+) nF") * 1e-9
+        window = printed(r"with t = ([0-9.]+) us") * 1e-6
+        repeat = printed(r"T = ([0-9.]+) ms apart") * 1e-3
+        step = printed(r"RMS noise = [0-9.]+ V / 10\^\([0-9.]+/20\) = [0-9.]+ / [0-9.]+ = ([0-9.]+) uV")
+        ends = self.rows(text, "| Pin | Channel (net, converter input)")
+        sums = self.rows(text, "| Pin | Channel | kick(C_min)")
+        self.assertEqual(set(ends), set(sums))
+        for pin, row in sums.items():
+            with self.subTest(pin=pin):
+                r_filter, r_header = float(ends[pin][4]) * 1e3, float(ends[pin][5]) * 1e3
+                c_min, c_max = (float(v) * 1e-9 for v in ends[pin][6].split(" to "))
+                worst = float(row[3]) * 1e-9
+                tau = r_filter * (worst + cadc) + r_header * header
+                a = vdda * cadc / (worst + cadc) * math.exp(-window / tau)
+                q = math.exp(-repeat / (r_filter * (c_max + cadc) + r_header * header))
+                b = vdda * cadc / (c_min + cadc) * q / (1 - q)
+                self.assertAlmostEqual(float(row[6]), a * 1e6, delta=0.3)
+                self.assertAlmostEqual(float(row[8]), b * 1e6, delta=0.05)
+                self.assertAlmostEqual(float(row[9]), (a + b) * 1e6, delta=0.3)
+                self.assertEqual(step, float(row[10]))
+                self.assertAlmostEqual(step - float(row[9]), float(row[11]), delta=0.11)
+                self.assertEqual("pass" if float(row[9]) < step else "fail", row[14])
+
+
+if __name__ == "__main__":
+    unittest.main()

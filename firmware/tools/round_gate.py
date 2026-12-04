@@ -160,7 +160,9 @@ EMULATION_READS = (
 #: and the hardware notes, whose text the tests check against the gate's
 #: behaviour; the board check and the rasteriser's code and the board tooling
 #: test they read the minimum tool versions and class names from; and
-#: .gitattributes, which a test asks git about for the sweep's sources. The
+#: .gitattributes, which a test asks git about for the sweep's sources; and the
+#: converter resolution and settling record with the board files it is computed
+#: from, which its staleness test regenerates it from. The
 #: complete verification holds this to being the whole of what the tier reads,
 #: by running the tier in a git repository of the tracked files under these paths
 #: and nothing else.
@@ -174,6 +176,12 @@ HOST_READS = (
     "hardware/tools/board_check.py",
     "hardware/tools/board_views.py",
     "hardware/tools/tests/board_kicad_fixtures.py",
+    "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+    "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
+    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
+    "docs/sunbeam-em7000/converter-resolution-and-settling.md",
+    "docs/sunbeam-em7000/converter-resolution-and-settling.json",
 )
 
 #: Every path the board tier reads that is not a KiCad file wherever it sits: the

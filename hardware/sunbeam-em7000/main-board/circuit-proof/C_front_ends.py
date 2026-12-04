@@ -17,12 +17,12 @@ spec = importlib.util.spec_from_file_location("G", os.path.join(HERE, "C_gen_she
 G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)
 S1, S2, S3 = G.S1, G.S2, G.S3
-
-
-def val(sheet, ref):
-    s = sheet.value(ref).replace("k", "e3").replace("n", "e-9").replace("M", "e6")
-    return float(s)
-
+spec_k = importlib.util.spec_from_file_location("K", os.path.join(HERE, "C_front_end_constants.py"))
+K = importlib.util.module_from_spec(spec_k)
+spec_k.loader.exec_module(K)
+from_constants = ("CADC", "NBITS", "TS_CYC", "FADC", "VDDA_MAX", "RAIN_REVY", "RAIN_REVV", "STEP_S",
+                  "TOL_R", "TCR", "T_REF", "T_HOT", "DT", "R_HI", "R_LO", "C_HI", "C_LO", "val")
+globals().update({name: getattr(K, name) for name in from_constants})
 
 fails = []
 
@@ -33,63 +33,36 @@ def check(name, ok):
         fails.append(name)
 
 
-# ---------------------------------------------------------------- sources (constants)
-# DS12110 Rev 11 (STMicroelectronics, January 2026), https://www.st.com/resource/en/datasheet/stm32h743vi.pdf
-# (read 2026-10-29 from the copy of ST's PDF under the scratchpad, which the st.com site refuses to a script).
-CADC = 4e-12            # Table 77 (rev Y) and Table 174 (rev V): internal sample and hold capacitor, "Typ" 4 pF; no min or max printed
-NBITS = 16              # Table 77: 16-bit resolution
-TS_CYC = 810.5          # Table 77 / Table 174: sampling time tS up to 810.5 ADC clock cycles
-FADC = 10e6             # firmware choice, within Table 77 (slow channels, fADC = 10 MHz, 1 MSPS at 16 bits)
+# ---------------------------------------------------------------- derived (constants: C_front_end_constants.py)
 TCONV = (TS_CYC + 0.5 + NBITS / 2) / FADC   # Table 77: tCONV = tS + 0.5 + N/2 cycles
-VDDA_MAX = 3.6          # Table 14 / Table 77: VDDA analogue supply 1.62 to 3.6 V
-RAIN_REVY = 50e3        # Table 77 (rev Y): external input impedance max 50 kOhm
-RAIN_REVV = 170.0       # Table 174 (rev V): external input impedance max, 16-bit, TJ = 125 degC
-# Record: controller-io.md, sensing channels, "Update rate" column: every control step, x1 of the 10 ms
-# (100 Hz) step-interval-ms (firmware/params/cadence.declaration)
-STEP_S = 10e-3
 F_NYQ = 1.0 / (2 * STEP_S)
-# Resistor: constraints record, "Manufacturer stock and price, per channel", C25804: 10 kOhm +-1 %, +-100 ppm/degC;
-# UNI-ROYAL Thick Film Chip Resistors data sheet, Feb.12 2019 V.3, section 11: 0603, R > 10 Ohm, 100 ppm/degC;
-# section 6: 1/10 W at 70 degC (all values of the 0603WAF series)
-TOL_R, TCR = 0.01, 100e-6
-T_REF, T_HOT = 25.0, 70.0   # 25 degC datasheet reference; 70 degC enclosure air (constraints record, Enclosure air temperature)
-DT = T_HOT - T_REF
-R_HI = 1 + TOL_R + TCR * DT   # highest value of a resistor over the range
-R_LO = 1 - TOL_R - TCR * DT
-# Capacitor: CL10B473KB8NNNC, +-10 % (K), X7R +-15 % over temperature (Samsung Electro-Mechanics MLCC catalogue, Nov 2015,
-# temperature characteristics of capacitance table: A(X5R)/B(X7R) 15 %)
-C_HI = 1.10 * 1.15
-C_LO = 0.90 * 0.85
 LN_LSB = math.log(2 ** NBITS)
 LN_HALF = math.log(2 ** (NBITS + 1))
 
 print("== common inputs")
+print("  converter settings and the sampling-window verdicts: docs/sunbeam-em7000/converter-resolution-and-settling.md")
 print("  tCONV = (%.1f + 0.5 + %d/2) / %.0f MHz = %.2f us" % (TS_CYC, NBITS, FADC / 1e6, TCONV * 1e6))
 TACQ = STEP_S - TCONV
-print("  acquisition time = 10 ms - tCONV = %.4f ms" % (TACQ * 1e3))
+print("  signal settling interval between conversions = 10 ms - tCONV = %.4f ms" % (TACQ * 1e3))
 TAU_MAX = TACQ / LN_LSB
 TAU_MAX_HALF = TACQ / LN_HALF
-print("  tau allowed = tacq / ln(2^16) = %.4f ms ; with the half-LSB reading ln(2^17) = %.4f ms" % (TAU_MAX * 1e3, TAU_MAX_HALF * 1e3))
+print("  tau allowed = interval / ln(2^16) = %.4f ms ; with the half-LSB reading ln(2^17) = %.4f ms" % (TAU_MAX * 1e3, TAU_MAX_HALF * 1e3))
 print("  highest frequency of interest = Nyquist of the 10 ms update = %.0f Hz" % F_NYQ)
 print("  resistor extremes over 25..70 degC: x%.4f .. x%.4f ; capacitor extremes x%.4f .. x%.4f" % (R_LO, R_HI, C_LO, C_HI))
 
 # ================================================================= RCFL-1 rows
 print("\n== RCFL-1: settling, reservoir and corner, every converter input")
 cells = []
-for ch, hname, what, j, rd, rs, c, dt, db, tp, pc in G.CH:
-    rdiv, rser, cap = val(S1, rd), val(S1, rs), val(S1, c)
-    cells.append(("NTC_" + ch, "%s,%s,%s" % (rd, rs, c), rdiv * R_HI + rser * R_HI, rdiv * R_LO + rser * R_LO, cap,
-                  "sensor open (R_NTC -> infinity) gives the largest source"))
-for tag, rt, rb, rsr, cap, nm in (("STMP_AN", "R531", "R532", "R533", "C522", "FE_SPAREA"),
-                                  ("BREW_AN", "R534", "R535", "R536", "C523", "BREW_A_C"),
-                                  ("SPARE_AN2", "R537", "R538", "R539", "C524", "SPARE_AN2_C")):
-    a, b, s, cc = val(S2, rt), val(S2, rb), val(S2, rsr), val(S2, cap)
-    cells.append((tag, "%s,%s,%s,%s" % (rt, rb, rsr, cap), (a * b / (a + b) + s) * R_HI, (a * b / (a + b) + s) * R_LO, cc,
-                  "divider output impedance plus series resistor; sensor output impedance not sourced"))
-for tag, rt, rb, rsr, cap in (("CURR1_AN", "R570", "R571", "R573", "C570"), ("CURR2_AN", "R574", "R575", "R577", "C571")):
-    a, b, s, cc = val(S3, rt), val(S3, rb), val(S3, rsr), val(S3, cap)
-    cells.append((tag, "%s,%s,%s,%s" % (rt, rb, rsr, cap), (a * b / (a + b) + s) * R_HI, (a * b / (a + b) + s) * R_LO, cc,
-                  "burden position unpopulated; sensor output impedance not sourced"))
+for cell in K.converter_cells(G):
+    if cell["kind"] == "thermistor":
+        cells.append((cell["net"], ",".join(cell["refs"]), cell["top"] * R_HI + cell["series"] * R_HI,
+                      cell["top"] * R_LO + cell["series"] * R_LO, cell["cap"],
+                      "sensor open (R_NTC -> infinity) gives the largest source"))
+    else:
+        a, b, s, cc = cell["top"], cell["bottom"], cell["series"], cell["cap"]
+        note = ("burden position unpopulated; sensor output impedance not sourced" if cell["net"].startswith("CURR")
+                else "divider output impedance plus series resistor; sensor output impedance not sourced")
+        cells.append((cell["net"], ",".join(cell["refs"]), (a * b / (a + b) + s) * R_HI, (a * b / (a + b) + s) * R_LO, cc, note))
 for tag, refs, rth_max, rth_min, cnom, note in cells:
     cmax, cmin = cnom * C_HI, cnom * C_LO
     rc_max = rth_max * cmax
@@ -103,9 +76,9 @@ for tag, refs, rth_max, rth_min, cnom, note in cells:
     print("   largest extra source resistance (sensor output impedance) before the half-LSB reading fails = %.2f kOhm" % (zout_allow / 1e3))
     kick = VDDA_MAX * CADC / (CADC + cmin)
     lsb = 3.3 / 2 ** NBITS
-    print("   memory of the previous conversion (charge sharing, CADC typ): %.0f uV = %.1f LSB (LSB = %.1f uV)" % (kick * 1e6, kick / lsb, lsb * 1e6))
-    check("%s R*C <= tacq/ln(2^16)" % tag, rc_max <= TAU_MAX)
-    check("%s R*C <= tacq/ln(2^17)" % tag, rc_max <= TAU_MAX_HALF)
+    print("   memory of the previous conversion (charge sharing, CADC typ): %.0f uV = %.1f LSB (ideal LSB = %.1f uV; judged in the converter record)" % (kick * 1e6, kick / lsb, lsb * 1e6))
+    check("%s R*C <= interval/ln(2^16)" % tag, rc_max <= TAU_MAX)
+    check("%s R*C <= interval/ln(2^17)" % tag, rc_max <= TAU_MAX_HALF)
     check("%s C >= 20 CADC" % tag, cmin >= 20 * CADC)
     check("%s corner above Nyquist of the update rate" % tag, fc_min > F_NYQ)
 print("  RAIN: rev Y %.0f kOhm max; rev V %.0f Ohm max at 16 bit. The reservoir capacitor stands at the converter pin, with the series resistor on the "
