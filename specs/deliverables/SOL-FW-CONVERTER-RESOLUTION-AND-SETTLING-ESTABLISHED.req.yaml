@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: Noise-limited resolution and settling error are established for every channel the controller's own converter reads
 status: active
-version: 2
+version: 3
 text: |
   A generated record states each directly read channel's datasheet-sourced noise-limited effective resolution, shows its settling error below one step of it, and names the acquisition settings that verdict requires.
 
@@ -14,6 +14,8 @@ text: |
   - Placement: extend the existing front-end analysis. Values are read from the parts table and the tolerances are reused, not retyped, which means the front-end analysis constants move to a module that can be imported without running its checks, and its log stays unchanged. The staleness check is a host-tier test (pure arithmetic), with every pinned non-firmware file named singly in the round gate's host read list and the documents that name those files updated to match. It is not an emulation-tier test, because the arithmetic never touches the emulated machine, and not a board-tier tool, because the consumers are firmware tools.
   - Restating documents chased under C6: the converter and sample-period passages and rows of the circuit proof, the front-end analysis and its log, the settling simulation decks, the circuit and schematic verdict tables that cite the acquisition time and converter clock, the open-items entry for the settled-by-declaration finding, and the pin table's converter clock scheme.
   - A channel with no published noise figure is raised as a finding carried into the graph as a node, as C7 requires of a channel that cannot pass.
+  - Settings: every setting the prose and the machine-readable file state is derived from one operating point (source clock, converter clock, sampling time) that either yields all of them or is refused as outside the part's supported set; none is a literal in the output.
+  - Control step: the record states the repeat interval it requires and makes no claim about the firmware's own cadence. The control step the front-end analysis uses is a constant that a host test checks against the firmware's declared step, and the check also requires it to be no shorter than the required repeat interval. The record does not pin the firmware header. Per-pin enforcement of the interval belongs to the firmware calibration solution.
 links:
   - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5
     type: derives-from
