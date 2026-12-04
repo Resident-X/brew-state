@@ -25,8 +25,8 @@ vsim_step#branch                             0
 No. of Data Rows : 22563
 vfin_slow           =  3.30000e+00
 t_set_slow          =  7.82048e-03
-v_win_slow          =  3.29980e+00
-kick_uv_slow = 1.950000e+02
+v_win_slow          =  3.29993e+00
+kick_uv_slow = 6.600000e+01
 t_rec_slow          =  3.14403e-02
 v_end_slow          =  3.30000e+00
 resid_uv_slow = 0.000000e+00
@@ -51,8 +51,8 @@ vsim_step#branch                             0
 No. of Data Rows : 22563
 vfin_fast           =  3.30000e+00
 t_set_fast          =  4.59436e-03
-v_win_fast          =  3.29970e+00
-kick_uv_fast = 2.960000e+02
+v_win_fast          =  3.29995e+00
+kick_uv_fast = 4.700000e+01
 t_rec_fast          =  3.10421e-02
 v_end_fast          =  3.30000e+00
 resid_uv_fast = 0.000000e+00

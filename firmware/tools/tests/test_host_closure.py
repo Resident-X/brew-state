@@ -375,6 +375,15 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
             ".gitattributes": "* text=auto\n",
             "Taskfile.yml.orig": "o\n",
             "CLAUDE.md.orig": "o\n",
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "pins\n",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "map\n",
+            "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "record\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "parts\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "constants\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_ends.py": "arithmetic\n",
+            "docs/sunbeam-em7000/converter-resolution-and-settling.md": "record\n",
+            "docs/sunbeam-em7000/converter-resolution-and-settling.json": "data\n",
+            "docs/sunbeam-em7000/controller-io.md": "io\n",
         }
         setting = Setting(files)
         self.addCleanup(setting.directory.cleanup)
@@ -385,6 +394,13 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
                 "./.github/workflows/w.yml", "./Taskfile.yml", "./firmware/src/a.c", "./CLAUDE.md",
                 "./.gitattributes", "./hardware/README.md", "./hardware/tools/board_check.py",
                 "./hardware/tools/board_views.py", "./hardware/tools/tests/board_kicad_fixtures.py",
+                "./hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+                "./hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+                "./hardware/sunbeam-em7000/main-board/parts-specification.yaml",
+                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
+                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
+                "./docs/sunbeam-em7000/converter-resolution-and-settling.md",
+                "./docs/sunbeam-em7000/converter-resolution-and-settling.json",
             ]),
             sorted(setting.logged("files")),
         )

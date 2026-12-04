@@ -1,7 +1,8 @@
 Flow input as built (U520 fitted, link R522 not fitted): edges through R521 and C520 into the buffer U520 for an open-drain meter (3.3 V pull-up R520), and the pin PB10 it drives
 * Source of every value: the sheet fragment of this block (generated from the same table).
 * Sim-only elements (names with SIM_) stand for the sensor, the converter's sample and hold and the supply.
-* Converter: DS12110 Rev 11 Table 77 / Table 174: CADC 4 pF (typ), tS 810.5 cycles, 16 bit, fADC 10 MHz.
+* Converter: DS12110 Rev 11 Table 77 / Table 174: CADC 4 pF (typ), 16 bit. Sampling settings and verdicts:
+* docs/sunbeam-em7000/converter-resolution-and-settling.md.
 .model SWM SW(Ron=1m Roff=1e12 Vt=0.5 Vh=0.2)
 VSIM_V3V3 +3V3 0 3.3
 R520 FLOW_RAW +3V3 10k

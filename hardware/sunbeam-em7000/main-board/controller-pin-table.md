@@ -122,7 +122,7 @@ Class key (Table 8): FT is 5 V tolerant, TT is 3.3 V tolerant only, B is the ded
 
 ## Converter-input map
 
-Three 16-bit ADCs (DS12110 section 3.17; Table 2). ADC1 and ADC2 share one common block and one kernel clock; ADC3 is separate. All three take their kernel clock from the same selector (RM0433 Rev 8, RCC_D3CCIPR ADCSEL: pll2_p_ck by default, pll3_r_ck or per_ck), which feeds adc_ker_ck_input to each; the clock reaching the analogue block is that clock divided by two after the programmable prescaler (RM0433 Rev 8, ADC clock scheme). ADC1 and ADC2 reach every pin below marked ADC12 and can sample at the same time; ADC3 reaches PC0, PC1 and the analogue-only pads.
+Three 16-bit ADCs (DS12110 section 3.17; Table 2). ADC1 and ADC2 share one common block and one kernel clock; ADC3 is separate. All three take their kernel clock from the same selector (RM0433 Rev 8, RCC_D3CCIPR ADCSEL: pll2_p_ck by default, pll3_r_ck or per_ck), which feeds adc_ker_ck_input to each; the clock reaching the analogue block is that clock divided by two after the programmable prescaler (RM0433 Rev 8, ADC clock scheme; on silicon revision Y there is no further halving). The converter clock the firmware sets, with the prescaler for each revision and the sampling time, is in `docs/sunbeam-em7000/converter-resolution-and-settling.md`. ADC1 and ADC2 reach every pin below marked ADC12 and can sample at the same time; ADC3 reaches PC0, PC1 and the analogue-only pads.
 
 | Net | Pin | ADC channel (Table 9) | Converters | Class |
 |---|---|---|---|---|
