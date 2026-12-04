@@ -1,0 +1,12 @@
+id: REQ-FAULT-RESPONSE-001.C10
+type: criterion
+title: Each failure the machine's checks exist to catch can be induced and shown caught before first energisation
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  For each failure the machine's own checks exist to catch, the builder can induce that failure deliberately and observe the check catch it, before the machine is first energised. A check never seen to fire on its failure is not known to work, and waiting for the failure to occur on a live machine finds out too late.
+links:
+  - target: REQ-FAULT-RESPONSE-001
+    type: criterion-of

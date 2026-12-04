@@ -2,7 +2,7 @@ id: REQ-NO-REMOTE-ACTUATION-001.C4
 type: criterion
 title: A delivery is requested only by a control on the machine's own panel
 status: active
-version: 2
+version: 1
 measurement_type: binary
 verification: test
 text: |

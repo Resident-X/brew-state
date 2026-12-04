@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C24
+type: criterion
+title: After a drink the side just used stays ready for the next drink for a stated time
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  An operator making drinks one after another expects the side they just used to be ready for the next drink, not to be recovering from the last. After a drink the machine keeps that side at full readiness for a stated time, so a next drink made within it needs no recovery wait.
+
+  After the time passes the machine falls back to its idle state and the operator is told how soon the next drink is possible, as for any other start.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

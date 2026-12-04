@@ -1,0 +1,12 @@
+id: REQ-FAULT-RESPONSE-001.C9
+type: criterion
+title: A retained fault record names an ambiguity it could not resolve rather than a guessed cause
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Where the observation behind a fault cannot separate two causes, the retained record states that ambiguity and names the candidates it could not choose between, and does not record one of them as the cause. A confident wrong cause sends the builder to the wrong part of the machine months later, when nothing else remains to correct it.
+links:
+  - target: REQ-FAULT-RESPONSE-001
+    type: criterion-of

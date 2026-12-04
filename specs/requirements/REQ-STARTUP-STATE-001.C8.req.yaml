@@ -1,0 +1,12 @@
+id: REQ-STARTUP-STATE-001.C8
+type: criterion
+title: After a restart the operator is told how soon the next drink is possible according to whether the start was warm or cold
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  After a restart the operator is told how soon the next drink is possible, and the answer depends on whether the machine restarted warm or cold. A warm restart needs far less time than a cold start, and an answer that ignores the difference costs the operator time or the quality of the drink.
+links:
+  - target: REQ-STARTUP-STATE-001
+    type: criterion-of

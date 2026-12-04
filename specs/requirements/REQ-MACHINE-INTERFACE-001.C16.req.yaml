@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  A warm-up progress indication is identified as derived progress wherever it is reported and never carries the mark of a measured quantity (see the measured-or-estimated criterion of this requirement).
+  A warm-up progress indication is identified as derived progress wherever it is reported and never carries the mark of a measured quantity (see REQ-MACHINE-INTERFACE-001.C7).
 links:
   - target: REQ-MACHINE-INTERFACE-001
     type: criterion-of

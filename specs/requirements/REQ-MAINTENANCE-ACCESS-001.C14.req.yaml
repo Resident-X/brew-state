@@ -1,0 +1,14 @@
+id: REQ-MAINTENANCE-ACCESS-001.C14
+type: criterion
+title: A firmware image carries verifiable evidence of the build that produced it and that it passed the project's verification
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A firmware image carries evidence of the build that produced it and of the project's verification having passed on that build, and the evidence can be checked before the image is accepted. Someone holding the image can confirm it came from the builder's own build process and that process's checks passed, rather than taking the image's origin on trust.
+
+  This is separate from refusing an image the builder did not build (REQ-MAINTENANCE-ACCESS-001.C13): that criterion says who built it, and this one says the build was done and verified as the project requires. Build provenance and attestation, as in the supply-chain frameworks that publish them, is an example of such evidence.
+links:
+  - target: REQ-MAINTENANCE-ACCESS-001
+    type: criterion-of

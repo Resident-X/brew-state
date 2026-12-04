@@ -2,7 +2,7 @@ id: REQ-NO-REMOTE-ACTUATION-001.C1
 type: criterion
 title: No interface accepts a command to deliver from anywhere but the machine itself
 status: active
-version: 2
+version: 1
 measurement_type: binary
 verification: analysis
 text: |

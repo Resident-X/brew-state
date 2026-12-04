@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  The ready position of a warm-up indication is shown only once the side it reports on is actually ready.
+  The ready position of a warm-up indication is shown only once the machine's own judgement is that the side it reports on is ready.
 
   An indication that reaches ready on a timer or an estimate sends the operator to pull a shot or steam milk on a machine that is not there yet.
 links:

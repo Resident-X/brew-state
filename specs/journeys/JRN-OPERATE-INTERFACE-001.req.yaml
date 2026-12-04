@@ -51,6 +51,8 @@ text: |
 
   5a. Delivery was interrupted or faulted. The machine shows what happened and what state it is now in, and holds that message until the operator acknowledges it.
 
+  5b. The operator makes another drink soon after the last. The side just used is still ready, and the next drink needs no recovery wait.
+
   6a. The operator wants a drink they made earlier. The machine offers it from what it recorded rather than asking them to remember it.
 rationale: |
   Authored as its own journey rather than folded into the drink-making journeys because the interface is a distinct surface with its own failure modes, and because those journeys are deliberately silent about how the operator learns anything. Keeping it separate also keeps the drink journeys portable to a machine with a completely different panel.
