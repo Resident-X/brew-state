@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir project with generic ids, a test fails when each of the four generated documents differs from regenerated output, and when a change to any one of the graph, the parameter descriptions, the declared configuration or a cited firmware source is made without regenerating, and passes when regenerated. A cited node id that no longer resolves, a named device that is no longer listed under the reference machine's "Already fitted" heading, a cited reference machine heading that no longer exists, and a cited firmware symbol that is absent or whose value differs from the document's, each fail. Does not cover the content of the real graph or real requirement ids.
+  Over a synthetic tempdir project with generic ids, a test fails when each of the four generated documents differs from regenerated output, and when a change to any one of the graph, the parameter descriptions, the declared configuration, the controller part record or a cited firmware source is made without regenerating, and passes when regenerated. A cited node id that no longer resolves, a named device that is no longer listed under the reference machine's "Already fitted" heading, a cited reference machine heading that no longer exists, and a cited firmware symbol that is absent or whose value differs from the document's, and a cited firmware line that has moved while its value is unchanged, each fail, and the last passes once regenerated. A change to the controller part record made without regenerating fails likewise. Does not cover the content of the real graph or real requirement ids.
 links:
   - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
     type: criterion-of
