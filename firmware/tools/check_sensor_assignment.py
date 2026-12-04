@@ -35,6 +35,9 @@ Checked, each failure naming the channel and both pins where both exist:
   * a record entry naming a pin for a channel the firmware states as wired to no
     input,
   * a converter input the map does not list,
+  * a sensor pin the firmware's pin table states that differs from the pin the
+    map gives for that channel's converter input, a pin stated for a channel
+    wired to no input, and none stated for a channel that has one,
   * a channel or converter input named twice, and two channels on one pin,
   * a map, record or firmware that cannot be parsed or lists nothing to compare.
 
@@ -59,12 +62,15 @@ from check_estimator_limits import CHANNEL_COUNT, CHANNEL_HEADER, CHANNEL_TYPE  
 from check_parameter_origins import enumerators  # noqa: E402
 from check_pin_assignment import (  # noqa: E402
     _RECORD_PIN,
+    _TABLE_PIN,
+    _TABLE_PORT,
     RECORD_CHANNELS,
     RECORD_PIN,
     RecordForm,
     load_yaml,
     read_record,
     strict_yaml,
+    table_entries,
 )
 from check_support_status import Uninspectable, read_input  # noqa: E402
 from vendor_symbols import strip_comments_and_strings  # noqa: E402
@@ -74,6 +80,11 @@ from vendor_symbols import strip_comments_and_strings  # noqa: E402
 INPUT_TABLE = "sensor_adc_channel"
 NO_INPUT = "SENSOR_INPUT_NONE"
 
+#: The array the firmware lists the pin each channel's converter input arrives
+#: on in, and the port it writes for a channel with no pin.
+PIN_TABLE = "sensor_input_pin"
+NO_PIN = "NULL"
+
 #: The record key that names a sensor channel, and the map's keys.
 RECORD_SENSOR = "firmware_sensor"
 MAP_INPUTS = "inputs"
@@ -81,6 +92,8 @@ MAP_INPUT = "converter_input"
 
 _TABLE_INPUT = re.compile(r"^ADC_CHANNEL_[0-9]+$")
 _TABLE_DECLARATION = re.compile(r"\b" + INPUT_TABLE + r"\s*\[[^\]]*\]\s*=\s*\{")
+_PIN_TABLE_DECLARATION = re.compile(r"\b" + PIN_TABLE + r"\s*\[[^\]]*\]\s*=\s*\{")
+_NO_PIN_NUMBER = re.compile(r"^0[uU]?$")
 
 
 def read_map(path: str) -> tuple[dict[str, list[str]], list[str]]:
@@ -184,11 +197,72 @@ def read_firmware(path: str, channels: list[str]) -> tuple[dict[str, str | None]
     return assigned, problems
 
 
+def read_pins(path: str, channels: list[str]) -> tuple[dict[str, str | None], list[str]]:
+    """The pin the firmware states for each channel's converter input, and what stops it being read.
+
+    A channel whose entry is `{ NULL, 0 }` maps to None. The table is
+    positional, as the converter-channel table beside it is.
+    """
+    cleaned = strip_comments_and_strings(read_input(path, "firmware source"))
+
+    declarations = list(_PIN_TABLE_DECLARATION.finditer(cleaned))
+    if not declarations:
+        return {}, [f"firmware {path}: no sensor pin table named '{PIN_TABLE}' is found"]
+    if len(declarations) > 1:
+        return {}, [f"firmware {path}: '{PIN_TABLE}' is declared more than once"]
+
+    elements, _ = table_entries(cleaned, declarations[0].end())
+    if elements is None:
+        return {}, [f"firmware {path}: the '{PIN_TABLE}' table is never closed"]
+    if not elements:
+        return {}, [f"firmware {path}: the '{PIN_TABLE}' table lists no pin"]
+
+    problems: list[str] = []
+    stated: dict[str, str | None] = {}
+    for place, element in enumerate(elements):
+        label = channels[place] if place < len(channels) else f"place {place}"
+        where = f"firmware {PIN_TABLE}[{place}] ({label})"
+        fields = []
+        if element.startswith("{") and element.endswith("}"):
+            fields = [field.strip() for field in element[1:-1].split(",")]
+            if fields and fields[-1] == "":
+                fields.pop()
+        if len(fields) != 2:
+            problems.append(
+                f"{where}: '{element}' is not a brace-enclosed port and pin, so the pin cannot "
+                "be read"
+            )
+            continue
+        port, pin = fields
+        if port == NO_PIN and _NO_PIN_NUMBER.match(pin):
+            value = None
+        else:
+            port_named = _TABLE_PORT.match(port)
+            pin_named = _TABLE_PIN.match(pin)
+            if port_named is None or pin_named is None:
+                problems.append(
+                    f"{where}: '{port}, {pin}' is neither a plain GPIOx port and GPIO_PIN_n "
+                    f"constant nor {NO_PIN} and 0, so the pin cannot be read"
+                )
+                continue
+            value = f"P{port_named.group(1)}{pin_named.group(1)}"
+        if place < len(channels):
+            stated[channels[place]] = value
+
+    if len(elements) > len(channels):
+        problems.append(
+            f"firmware {PIN_TABLE} lists {len(elements)} pin(s) for an enumeration of "
+            f"{len(channels)} channel(s), so a pin names no channel"
+        )
+    return stated, problems
+
+
 def compare(
     channels: list[str],
     assigned: dict[str, str | None],
     mapped: dict[str, list[str]],
     recorded: dict[str, list[str]],
+    stated: dict[str, str | None],
 ) -> list[str]:
     """Every way the firmware's assignment and the record's disagree."""
     findings: list[str] = []
@@ -246,6 +320,31 @@ def compare(
                 f"{resolved[channel]}; record names {', '.join(recorded[channel])}"
             )
 
+    for channel in channels:
+        if channel not in stated:
+            continue
+        name = assigned.get(channel)
+        pin = stated[channel]
+        if name is None:
+            if pin is not None:
+                findings.append(
+                    f"channel {channel}: firmware states sensor pin {pin}, and wires the channel "
+                    "to no converter input"
+                )
+            continue
+        if name not in mapped:
+            continue
+        if pin is None:
+            findings.append(
+                f"channel {channel}: firmware states no sensor pin, and the map gives "
+                f"converter input {name} as {mapped[name][0]}"
+            )
+        elif pin != mapped[name][0]:
+            findings.append(
+                f"channel {channel}: firmware states sensor pin {pin}, and the map gives "
+                f"converter input {name} as {mapped[name][0]}"
+            )
+
     by_pin: dict[str, list[str]] = {}
     for channel, pin in resolved.items():
         by_pin.setdefault(pin, []).append(channel)
@@ -266,7 +365,11 @@ def compare(
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--firmware", required=True, help="the source file holding the converter-channel table")
+    parser.add_argument(
+        "--firmware",
+        required=True,
+        help="the source file holding the converter-channel table and the sensor pin table",
+    )
     parser.add_argument(
         "--include-dir", required=True, help="the directory the sensor channel enumeration sits in"
     )
@@ -298,6 +401,10 @@ def main(argv: list[str]) -> int:
         recorded, record_problems = read_record(args.record, RECORD_SENSOR)
         mapped, map_problems = read_map(args.map)
         assigned, firmware_problems = read_firmware(args.firmware, channels)
+        stated: dict[str, str | None] = {}
+        if not firmware_problems:
+            stated, pin_problems = read_pins(args.firmware, channels)
+            firmware_problems = pin_problems
     except Uninspectable as absent:
         print(f"check_sensor_assignment: could not inspect: {absent}", file=sys.stderr)
         return 2
@@ -306,7 +413,7 @@ def main(argv: list[str]) -> int:
     # report everything it lost as a disagreement of its own.
     findings = firmware_problems + record_problems + map_problems
     if not findings:
-        findings = compare(channels, assigned, mapped, recorded)
+        findings = compare(channels, assigned, mapped, recorded, stated)
 
     if findings:
         print(

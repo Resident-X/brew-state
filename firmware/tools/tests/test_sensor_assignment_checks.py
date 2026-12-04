@@ -48,16 +48,34 @@ DEFAULT_MAP = [("ADC_CHANNEL_0", "PA0"), ("ADC_CHANNEL_1", "PA1"), ("ADC_CHANNEL
 DEFAULT_RECORD = [("TEST_SENSOR_ALPHA", "PA0"), ("TEST_SENSOR_BETA", "PA1")]
 
 
-def firmware_source(inputs=DEFAULT_INPUTS, labels=None):
-    """A firmware source with one positional converter-channel table."""
+def pin_entry(name):
+    """The sensor pin table's entry for a converter input, as the default map places it."""
+    for listed, pin in DEFAULT_MAP:
+        if listed == name:
+            return f"{{ GPIO{pin[1]}, GPIO_PIN_{pin[2:]} }}"
+    return "{ NULL, 0u }"
+
+
+def firmware_source(inputs=DEFAULT_INPUTS, labels=None, pins=None):
+    """A firmware source with a positional converter-channel table and the sensor pin table beside it.
+
+    `pins` gives each sensor pin table entry as written; otherwise each is the
+    pin the default map gives the entry's converter input.
+    """
     labels = labels or ["TEST_SENSOR_ALPHA", "TEST_SENSOR_BETA", "TEST_SENSOR_GAMMA"]
+    pins = pins if pins is not None else [pin_entry(name) for name in inputs]
     rows = ",\n".join(f"    {name} /* {label} */" for name, label in zip(inputs, labels))
+    pin_rows = ",\n".join(f"    {pin} /* {label} */" for pin, label in zip(pins, labels))
     return f"""
 #include "hal.h"
 #define SENSOR_INPUT_NONE 0xFFFFFFFFu
 /* sensor_adc_channel[] = {{ ADC_CHANNEL_9 }} is only a comment */
 static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] = {{
 {rows}
+}};
+/* sensor_input_pin[] = {{ {{ GPIOA, GPIO_PIN_9 }} }} is only a comment */
+static const port_pin_t sensor_input_pin[HW_SENSOR_CHANNEL_COUNT] = {{
+{pin_rows}
 }};
 """
 
@@ -211,6 +229,7 @@ class PinDisagreement(SensorAssignmentCase):
         self.map([("ADC_CHANNEL_0", "PC4"), ("ADC_CHANNEL_1", "PA1")])
         self.failing("TEST_SENSOR_ALPHA", "PC4", "PA0")
         self.record([("TEST_SENSOR_ALPHA", "PC4"), ("TEST_SENSOR_BETA", "PA1")])
+        self.firmware(pins=["{ GPIOC, GPIO_PIN_4 }", "{ GPIOA, GPIO_PIN_1 }", "{ NULL, 0u }"])
         result = self.set.run()
         self.assertEqual(0, result.returncode, result.stderr)
 
@@ -263,6 +282,76 @@ class PinDisagreement(SensorAssignmentCase):
             with self.subTest(written=written):
                 self.firmware(inputs=(written, "ADC_CHANNEL_1", "SENSOR_INPUT_NONE"))
                 self.failing("TEST_SENSOR_ALPHA", "cannot be read")
+
+
+class SensorPinTable(SensorAssignmentCase):
+    """The sensor pin table, held to the map, and the comparison across ports."""
+
+    def test_a_set_spanning_more_than_one_port_passes(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check passes, exit status 0, across more than one port.
+        self.map([("ADC_CHANNEL_10", "PC0"), ("ADC_CHANNEL_3", "PA6"), ("ADC_CHANNEL_7", "PA7")])
+        self.record([("TEST_SENSOR_ALPHA", "PC0"), ("TEST_SENSOR_BETA", "PA6")])
+        self.firmware(
+            inputs=("ADC_CHANNEL_10", "ADC_CHANNEL_3", "SENSOR_INPUT_NONE"),
+            pins=["{ GPIOC, GPIO_PIN_0 }", "{ GPIOA, GPIO_PIN_6 }", "{ NULL, 0u }"],
+        )
+        result = self.set.run()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("2 channel(s) are assigned the pins the record names", result.stdout)
+        self.assertEqual("", result.stderr)
+
+    def test_a_sensor_pin_differing_from_the_maps_pin_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states differs from the pin the map gives for that converter input.
+        self.firmware(pins=["{ GPIOA, GPIO_PIN_0 }", "{ GPIOC, GPIO_PIN_1 }", "{ NULL, 0u }"])
+        result = self.failing(
+            "channel TEST_SENSOR_BETA: firmware states sensor pin PC1, and the map gives converter "
+            "input ADC_CHANNEL_1 as PA1"
+        )
+        self.assertNotIn("TEST_SENSOR_ALPHA", result.stderr)
+
+    def test_a_sensor_pin_stated_for_no_input_or_missing_for_an_input_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states differs from the pin the map gives for that converter input.
+        self.firmware(pins=["{ NULL, 0u }", "{ GPIOA, GPIO_PIN_1 }", "{ GPIOA, GPIO_PIN_7 }"])
+        self.failing(
+            "channel TEST_SENSOR_ALPHA: firmware states no sensor pin, and the map gives converter "
+            "input ADC_CHANNEL_0 as PA0",
+            "channel TEST_SENSOR_GAMMA: firmware states sensor pin PA7, and wires the channel to no "
+            "converter input",
+        )
+
+    def test_a_sensor_pin_table_that_cannot_be_read_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states cannot be compared with the pin the map gives.
+        cases = [
+            (["{ GPIOA }", "{ GPIOA, GPIO_PIN_1 }", "{ NULL, 0u }"], "sensor_input_pin[0] (TEST_SENSOR_ALPHA)", "is not a brace-enclosed port and pin"),
+            (["{ PORT_A, GPIO_PIN_0 }", "{ GPIOA, GPIO_PIN_1 }", "{ NULL, 0u }"], "sensor_input_pin[0] (TEST_SENSOR_ALPHA)", "the pin cannot be read"),
+            (["{ GPIOA, GPIO_PIN_0 }", "{ GPIOA, 1 }", "{ NULL, 0u }"], "sensor_input_pin[1] (TEST_SENSOR_BETA)", "the pin cannot be read"),
+            (["{ GPIOA, GPIO_PIN_0 }", "{ GPIOA, GPIO_PIN_1 }", "{ NULL, 0u }", "{ NULL, 0u }"], "4 pin(s) for an enumeration of 3", ""),
+        ]
+        for pins, where, why in cases:
+            with self.subTest(pins=pins):
+                self.firmware(pins=pins, labels=["TEST_SENSOR_ALPHA", "TEST_SENSOR_BETA", "TEST_SENSOR_GAMMA", "EXTRA"])
+                self.failing(where, why)
+
+    def test_firmware_with_no_sensor_pin_table_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states cannot be compared with the pin the map gives.
+        source = firmware_source()
+        self.set.write(self.set.firmware, source[: source.index("static const port_pin_t")])
+        self.failing("no sensor pin table named 'sensor_input_pin' is found")
+
+    def test_a_converter_input_resolving_to_another_port_than_the_record_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a channel's converter input resolves, through the controller's converter-input map, to a different port or pin than the record's entry.
+        self.record([("TEST_SENSOR_ALPHA", "PC0"), ("TEST_SENSOR_BETA", "PA2")])
+        self.failing(
+            "channel TEST_SENSOR_ALPHA: firmware assigns ADC_CHANNEL_0, which the map gives as PA0; "
+            "record names PC0",
+            "channel TEST_SENSOR_BETA: firmware assigns ADC_CHANNEL_1, which the map gives as PA1; "
+            "record names PA2",
+        )
+
+    def test_a_converter_input_the_map_does_not_list_fails_with_its_finding(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor-channel check fails, with a finding in its text report and exit status 1, when a channel's converter input resolves to an input the map does not list.
+        self.firmware(inputs=("ADC_CHANNEL_0", "ADC_CHANNEL_12", "SENSOR_INPUT_NONE"), pins=["{ GPIOA, GPIO_PIN_0 }", "{ GPIOA, GPIO_PIN_1 }", "{ NULL, 0u }"])
+        self.failing("channel TEST_SENSOR_BETA: converter input ADC_CHANNEL_12 is not listed in the map")
 
 
 class OneSided(SensorAssignmentCase):

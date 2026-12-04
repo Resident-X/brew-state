@@ -15,6 +15,7 @@
 #include "hw_stm32.h"
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "stm32h7xx_hal.h"
 
@@ -29,30 +30,29 @@
  */
 #define SENSOR_INPUT_NONE 0xFFFFFFFFu
 
-/* Analogue inputs backing the sensor channels, in hw_sensor_channel_t order. */
+/* Analogue inputs backing the sensor channels, in hw_sensor_channel_t order.
+ * Each is the converter input the controller's converter-input map gives for
+ * the pin the main board's pin allocation record names for that channel. */
 static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] = {
-    ADC_CHANNEL_16,   /* HW_SENSOR_BREW_TEMPERATURE  -- PA0 */
-    ADC_CHANNEL_17,   /* HW_SENSOR_STEAM_TEMPERATURE -- PA1 */
-    ADC_CHANNEL_14,   /* HW_SENSOR_BREW_PRESSURE     -- PA2 */
-    ADC_CHANNEL_15,   /* HW_SENSOR_STEAM_PRESSURE    -- PA3 */
+    ADC_CHANNEL_10,   /* HW_SENSOR_BREW_TEMPERATURE  -- PC0, NTC_COF */
+    ADC_CHANNEL_11,   /* HW_SENSOR_STEAM_TEMPERATURE -- PC1, NTC_STM */
+    ADC_CHANNEL_3,    /* HW_SENSOR_BREW_PRESSURE     -- PA6, BREW_AN */
+    ADC_CHANNEL_8,    /* HW_SENSOR_STEAM_PRESSURE    -- PC5, STMP_AN */
     /*
-     * The machine's flow meter is wired to the OEM controller this project
-     * replaces, not to this board, so the channel is carried with no input
-     * behind it and reports that it is absent. Pointing it at a converter
-     * input nothing is wired to would make it report a number -- whatever an
-     * unconnected pin floats at -- and a number is exactly what a consumer
-     * must not get from an instrument that is not there.
+     * The main board brings the flow meter in on PB10 as a pulse train for a
+     * timer to capture, not as a voltage to convert, so no converter input can
+     * back the channel; capturing it is a peripheral this seam's implementation
+     * does not configure. The channel is carried with no input behind it and
+     * reports that it is absent. Pointing it at a converter input would make it
+     * report a number -- whatever an unconnected input floats at -- and a number
+     * is exactly what a consumer must not get from an instrument nothing reads.
      */
     SENSOR_INPUT_NONE, /* HW_SENSOR_FLOW */
     /*
      * The steam knob's microswitch is a contact rather than a voltage to
-     * convert, so no converter input could back it whatever this board were
-     * wired to -- and it is wired, like the flow meter above, to the OEM
-     * controller this project replaces rather than to this board. Both facts
-     * point the same way and only one of them could change: a board bringing
-     * the contact out would read it as a digital input, which is a peripheral
-     * this seam's implementation does not configure and which no board has
-     * been selected to have pins on.
+     * convert: the main board brings it in on PE14 as a plain digital input,
+     * which is a peripheral this seam's implementation does not configure, so
+     * no converter input could back it.
      *
      * So the channel is carried with nothing behind it and reports that it is
      * absent, which is the true statement about this artefact. It is
@@ -64,74 +64,144 @@ static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] = {
     SENSOR_INPUT_NONE /* HW_SENSOR_STEAM_KNOB */
 };
 
+/* A port pin, as the board's record names it: the port and the pin on it. */
+typedef struct {
+    GPIO_TypeDef *port;
+    uint16_t pin;
+} port_pin_t;
+
 /*
- * Timer compare channels backing the output channels, in hw_output_channel_t
- * order. Declared unsized so its length is what was actually written rather
- * than what the vocabulary was believed to hold when the table was last
- * edited -- a table declared at the vocabulary's size would let a channel
- * added to the vocabulary and forgotten here pass every check taken over that
- * length, because the length would already agree with itself.
+ * The pin each sensor channel's converter input arrives on, in the same order
+ * as the table above, so the pins put into analogue mode are the ones the
+ * converter inputs above sample. A channel with no input has no pin.
  */
-static const uint32_t output_timer_channel[] = {
-    TIM_CHANNEL_1, /* ACTUATION_CHANNEL_BREW_HEATER */
-    TIM_CHANNEL_2, /* ACTUATION_CHANNEL_STEAM_HEATER */
-    TIM_CHANNEL_3, /* ACTUATION_CHANNEL_PUMP */
-    TIM_CHANNEL_4  /* ACTUATION_CHANNEL_STEAM_PUMP */
+static const port_pin_t sensor_input_pin[HW_SENSOR_CHANNEL_COUNT] = {
+    { GPIOC, GPIO_PIN_0 }, /* HW_SENSOR_BREW_TEMPERATURE */
+    { GPIOC, GPIO_PIN_1 }, /* HW_SENSOR_STEAM_TEMPERATURE */
+    { GPIOA, GPIO_PIN_6 }, /* HW_SENSOR_BREW_PRESSURE */
+    { GPIOC, GPIO_PIN_5 }, /* HW_SENSOR_STEAM_PRESSURE */
+    { NULL, 0u },          /* HW_SENSOR_FLOW */
+    { NULL, 0u }           /* HW_SENSOR_STEAM_KNOB */
 };
 
-/* Every channel the vocabulary admits must address an output of its own: the
+/*
+ * How an output channel's pin is driven: as a plain output, or by a timer's
+ * compare channel brought out on the pin through its alternate function. A
+ * timer drive names its timer and channel, so the timer and channel fields of
+ * an entry can be held to it.
+ */
+typedef enum {
+    OUTPUT_DRIVE_PLAIN,
+    OUTPUT_DRIVE_TIM1_CH1,
+    OUTPUT_DRIVE_TIM1_CH2
+} output_drive_t;
+
+/* One output channel's line: its pin, how it is driven and, for a timer drive,
+ * the timer, the compare channel and the alternate function that brings the
+ * channel out on the pin. A plain output names no timer. */
+typedef struct {
+    GPIO_TypeDef *port;
+    uint16_t pin;
+    output_drive_t drive;
+    TIM_TypeDef *timer;
+    uint32_t channel;
+    uint32_t alternate;
+} output_line_t;
+
+/*
+ * The line backing each output channel, in hw_output_channel_t order. Each
+ * entry carries its own port, so channels on different ports, driven in
+ * different ways, are each stated where they are. Declared unsized so its
+ * length is what was actually written rather than what the vocabulary was
+ * believed to hold when the table was last edited -- a table declared at the
+ * vocabulary's size would let a channel added to the vocabulary and forgotten
+ * here pass every check taken over that length, because the length would
+ * already agree with itself.
+ */
+static const output_line_t output_line[] = {
+    /* ACTUATION_CHANNEL_BREW_HEATER  -- PD11, HEAT_C_DRV */
+    { GPIOD, GPIO_PIN_11, OUTPUT_DRIVE_PLAIN, NULL, 0u, 0u },
+    /* ACTUATION_CHANNEL_STEAM_HEATER -- PD12, HEAT_S_DRV */
+    { GPIOD, GPIO_PIN_12, OUTPUT_DRIVE_PLAIN, NULL, 0u, 0u },
+    /* ACTUATION_CHANNEL_PUMP         -- PA9, PUMP_C_GATE */
+    { GPIOA, GPIO_PIN_9, OUTPUT_DRIVE_TIM1_CH2, TIM1, TIM_CHANNEL_2, GPIO_AF1_TIM1 },
+    /* ACTUATION_CHANNEL_STEAM_PUMP   -- PA8, PUMP_S_GATE */
+    { GPIOA, GPIO_PIN_8, OUTPUT_DRIVE_TIM1_CH1, TIM1, TIM_CHANNEL_1, GPIO_AF1_TIM1 }
+};
+
+/* Every channel the vocabulary admits must address a line of its own: the
  * table's own length has to agree with the vocabulary's, and no two channels
- * may be given the same compare output. */
-_Static_assert(sizeof(output_timer_channel) / sizeof(output_timer_channel[0])
-                    == (size_t)ACTUATION_CHANNEL_COUNT,
+ * may be given the same timer compare output. */
+_Static_assert(sizeof(output_line) / sizeof(output_line[0]) == (size_t)ACTUATION_CHANNEL_COUNT,
                "actuation_channel_map_incomplete: the actuation channel table has fewer "
                "entries than the vocabulary declares");
-_Static_assert(
-    TIM_CHANNEL_1 != TIM_CHANNEL_2 && TIM_CHANNEL_1 != TIM_CHANNEL_3 &&
-        TIM_CHANNEL_1 != TIM_CHANNEL_4 && TIM_CHANNEL_2 != TIM_CHANNEL_3 &&
-        TIM_CHANNEL_2 != TIM_CHANNEL_4 && TIM_CHANNEL_3 != TIM_CHANNEL_4,
-    "actuation_channel_map_incomplete: two actuation channels are mapped to the same "
-    "timer compare output");
+_Static_assert(OUTPUT_DRIVE_TIM1_CH1 != OUTPUT_DRIVE_TIM1_CH2 &&
+                   TIM_CHANNEL_1 != TIM_CHANNEL_2,
+               "actuation_channel_map_incomplete: two actuation channels are mapped to the same "
+               "timer compare output");
 
 /*
- * Alternate-function pins bringing each timer compare output out of the
- * package, in the same order as the table above. Declared unsized for the
- * same reason: a pin added to the mask above without a matching entry here
- * would leave the newest channel's output configured but never brought out,
- * and nothing taken over the mask's bit count would notice.
+ * The level each output channel was last commanded at, in parts per thousand
+ * of full scale. A plain output can only be on or off, so the level it was
+ * commanded at is held here rather than lost at the pin. Volatile, because
+ * nothing in this firmware reads it back: it is read from outside, by the
+ * emulated plant, and the stores must not be optimised away.
  */
-static const uint16_t output_pin[] = {
-    GPIO_PIN_6, /* ACTUATION_CHANNEL_BREW_HEATER  -- TIM3 channel 1 */
-    GPIO_PIN_7, /* ACTUATION_CHANNEL_STEAM_HEATER -- TIM3 channel 2 */
-    GPIO_PIN_8, /* ACTUATION_CHANNEL_PUMP         -- TIM3 channel 3 */
-    GPIO_PIN_9  /* ACTUATION_CHANNEL_STEAM_PUMP   -- TIM3 channel 4 */
-};
-
-/* The pins the outputs are driven on must cover every channel the table
- * maps: the count of pins configured for the timer's alternate function has
- * to equal the count of channels mapped, asserted where both are declared. */
-_Static_assert(sizeof(output_pin) / sizeof(output_pin[0]) == (size_t)ACTUATION_CHANNEL_COUNT,
-               "actuation_channel_map_incomplete: the alternate-function pin table has "
-               "fewer entries than the actuation channel table");
+static volatile uint16_t output_commanded_permille[ACTUATION_CHANNEL_COUNT];
 
 /* How long to wait for a conversion before treating the reading as untrustworthy. */
 #define ADC_CONVERSION_TIMEOUT_MS 10u
 
 static ADC_HandleTypeDef adc;
-static TIM_HandleTypeDef pwm;
 static bool peripherals_ready;
+
+/*
+ * One handle for each timer the output table names, and the handle each
+ * timer-driven channel is driven through. A timer that drives two channels has
+ * one handle, so it is set up once.
+ */
+static TIM_HandleTypeDef output_timer[ACTUATION_CHANNEL_COUNT];
+static size_t output_timer_count;
+static TIM_HandleTypeDef *output_timer_of[ACTUATION_CHANNEL_COUNT];
+
+/* Clock a port's registers. The ports' enable bits sit in port order. */
+static void enable_port_clock(const GPIO_TypeDef *port)
+{
+    const uint32_t index = (uint32_t)(((uintptr_t)port - (uintptr_t)GPIOA_BASE) / 0x400u);
+    const uint32_t bit = RCC_AHB4ENR_GPIOAEN << index;
+
+    SET_BIT(RCC->AHB4ENR, bit);
+    (void)READ_BIT(RCC->AHB4ENR, bit);
+}
+
+/* Clock a timer the output table names; false for a timer this seam does not
+ * know how to clock, so a table naming one fails to come up rather than
+ * driving an unclocked peripheral. */
+static bool enable_timer_clock(const TIM_TypeDef *timer)
+{
+    if (timer == TIM1) {
+        __HAL_RCC_TIM1_CLK_ENABLE();
+        return true;
+    }
+    return false;
+}
 
 static bool init_analogue_inputs(void)
 {
     GPIO_InitTypeDef pins = { 0 };
 
-    __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_ADC12_CLK_ENABLE();
 
-    pins.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3;
     pins.Mode = GPIO_MODE_ANALOG;
     pins.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(GPIOA, &pins);
+    for (int i = 0; i < (int)HW_SENSOR_CHANNEL_COUNT; i++) {
+        if (sensor_input_pin[i].port == NULL) {
+            continue;
+        }
+        enable_port_clock(sensor_input_pin[i].port);
+        pins.Pin = sensor_input_pin[i].pin;
+        HAL_GPIO_Init(sensor_input_pin[i].port, &pins);
+    }
 
     adc.Instance = ADC1;
     adc.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
@@ -152,49 +222,76 @@ static bool init_analogue_inputs(void)
     return HAL_ADC_Init(&adc) == HAL_OK;
 }
 
+/* The handle for a timer, set up the first time a channel names it. */
+static TIM_HandleTypeDef *timer_handle(TIM_TypeDef *timer)
+{
+    for (size_t i = 0; i < output_timer_count; i++) {
+        if (output_timer[i].Instance == timer) {
+            return &output_timer[i];
+        }
+    }
+    if (output_timer_count >= (size_t)ACTUATION_CHANNEL_COUNT || !enable_timer_clock(timer)) {
+        return NULL;
+    }
+
+    TIM_HandleTypeDef *handle = &output_timer[output_timer_count];
+    handle->Instance = timer;
+    handle->Init.Prescaler = 0;
+    handle->Init.CounterMode = TIM_COUNTERMODE_UP;
+    handle->Init.Period = ACTUATION_FULL_SCALE - 1u;
+    handle->Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+    handle->Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+    if (HAL_TIM_PWM_Init(handle) != HAL_OK) {
+        return NULL;
+    }
+    output_timer_count++;
+    return handle;
+}
+
 static bool init_outputs(void)
 {
-    GPIO_InitTypeDef pins = { 0 };
     TIM_OC_InitTypeDef compare = { 0 };
-
-    __HAL_RCC_GPIOC_CLK_ENABLE();
-    __HAL_RCC_TIM3_CLK_ENABLE();
-
-    uint32_t pin_mask = 0;
-    for (int i = 0; i < (int)ACTUATION_CHANNEL_COUNT; i++) {
-        pin_mask |= output_pin[i];
-    }
-
-    pins.Pin = pin_mask;
-    pins.Mode = GPIO_MODE_AF_PP;
-    pins.Pull = GPIO_NOPULL;
-    pins.Speed = GPIO_SPEED_FREQ_LOW;
-    pins.Alternate = GPIO_AF2_TIM3;
-    HAL_GPIO_Init(GPIOC, &pins);
-
-    pwm.Instance = TIM3;
-    pwm.Init.Prescaler = 0;
-    pwm.Init.CounterMode = TIM_COUNTERMODE_UP;
-    pwm.Init.Period = ACTUATION_FULL_SCALE - 1u;
-    pwm.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-    pwm.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
-
-    if (HAL_TIM_PWM_Init(&pwm) != HAL_OK) {
-        return false;
-    }
 
     compare.OCMode = TIM_OCMODE_PWM1;
     compare.Pulse = 0;
     compare.OCPolarity = TIM_OCPOLARITY_HIGH;
     compare.OCFastMode = TIM_OCFAST_DISABLE;
 
+    output_timer_count = 0;
     for (int i = 0; i < (int)ACTUATION_CHANNEL_COUNT; i++) {
-        if (HAL_TIM_PWM_ConfigChannel(&pwm, &compare, output_timer_channel[i]) != HAL_OK) {
+        const output_line_t *line = &output_line[i];
+        GPIO_InitTypeDef pins = { 0 };
+
+        output_commanded_permille[i] = 0u;
+        output_timer_of[i] = NULL;
+        enable_port_clock(line->port);
+        pins.Pin = line->pin;
+        pins.Pull = GPIO_NOPULL;
+        pins.Speed = GPIO_SPEED_FREQ_LOW;
+
+        if (line->drive == OUTPUT_DRIVE_PLAIN) {
+            /* Off before the pin becomes an output, so it never drives on. */
+            HAL_GPIO_WritePin(line->port, line->pin, GPIO_PIN_RESET);
+            pins.Mode = GPIO_MODE_OUTPUT_PP;
+            HAL_GPIO_Init(line->port, &pins);
+            continue;
+        }
+
+        TIM_HandleTypeDef *handle = timer_handle(line->timer);
+        if (handle == NULL) {
             return false;
         }
-        if (HAL_TIM_PWM_Start(&pwm, output_timer_channel[i]) != HAL_OK) {
+        pins.Mode = GPIO_MODE_AF_PP;
+        pins.Alternate = line->alternate;
+        HAL_GPIO_Init(line->port, &pins);
+
+        if (HAL_TIM_PWM_ConfigChannel(handle, &compare, line->channel) != HAL_OK) {
             return false;
         }
+        if (HAL_TIM_PWM_Start(handle, line->channel) != HAL_OK) {
+            return false;
+        }
+        output_timer_of[i] = handle;
     }
 
     return true;
@@ -279,7 +376,17 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille)
         return false;
     }
 
-    __HAL_TIM_SET_COMPARE(&pwm, output_timer_channel[channel], level_permille);
+    /* Held before the pin is driven, so a reader of the commanded levels that
+     * acts on a pump's compare write finds every level written before it. */
+    output_commanded_permille[channel] = level_permille;
+
+    const output_line_t *line = &output_line[channel];
+    if (line->drive == OUTPUT_DRIVE_PLAIN) {
+        HAL_GPIO_WritePin(line->port, line->pin,
+                          level_permille != 0u ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        return true;
+    }
+    __HAL_TIM_SET_COMPARE(output_timer_of[channel], line->channel, level_permille);
     return true;
 }
 
