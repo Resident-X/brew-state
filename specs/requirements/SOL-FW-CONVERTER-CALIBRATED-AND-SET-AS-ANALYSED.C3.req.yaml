@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  For every channel the firmware reads through the controller's own converter, the hardware implementation applies the converter clock, acquisition time, repeat interval and any ordering, discarded conversion or wait that the resolution and settling record states for the pin that channel is read on. A discarded or failed preparatory conversion that does not complete reads the channel as failed. A test observes the settings the target binary actually applies under emulation. Out of scope: deriving the values, changing which pin a channel is read on, channels with no firmware read path, and worst-case timing on the real board.
+text: |
+  For every channel the firmware reads through the controller's own converter, the hardware implementation applies the converter clock, acquisition time, repeat interval and any ordering, discarded conversion or wait that the resolution and settling record states for the pin that channel is read on. A discarded or failed preparatory conversion that does not complete reads the channel as failed. A test observes the settings the target binary actually applies under emulation, against a converter model that represents the clock and acquisition-time settings, so that a model which ignores them fails the test. Out of scope: deriving the values, changing which pin a channel is read on, channels with no firmware read path, and worst-case timing on the real board.
 links:
   - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED
     type: criterion-of

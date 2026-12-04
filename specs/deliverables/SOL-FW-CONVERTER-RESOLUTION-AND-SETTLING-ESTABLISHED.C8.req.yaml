@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8
+type: criterion
+title: A builder holding only the record and the public datasheet can follow every verdict
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  A builder holding only the record and the converter maker's public datasheet can follow every verdict in the record: units, conditions, sources and stated limits are written out, and no verdict relies on knowledge held only inside the project. Read the record against each verdict clause by clause. Out of scope: how the record is generated and checked, and the correctness of the datasheet's own figures.
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: criterion-of

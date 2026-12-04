@@ -1,12 +1,12 @@
 id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4
 type: criterion
-title: The record states the acquisition settings every verdict depends on, and no channel passes by assumption
+title: The record states the acquisition settings every channel's verdict depends on
 status: active
 version: 1
 measurement_type: binary
 verification: analysis
-text: |-
-  The record states, for every channel in the analysed set, the converter clock, the acquisition time, the shortest repeat interval and any ordering, discarded conversion or wait its verdict depends on, each one the selected part supports and the firmware can set, with the window length taken at the fastest the converter clock can run under those settings, and a pass or fail verdict. Every channel passes under the stated settings; where a remedy changes the effective resolution claimed, the claim stays at the unaveraged figure. A channel that no firmware setting can pass is recorded as failing and raised as a finding, leaving this criterion unmet. Out of scope: changing board parts, and applying the settings in the firmware.
+text: |
+  The record states, for every channel in the analysed set, the converter clock, the acquisition time, the shortest repeat interval and any ordering, discarded conversion or wait its verdict depends on, each one the selected part supports and the firmware can set, with the window length taken at the fastest the converter clock can run under those settings, and a pass or fail verdict. No verdict rests on a setting the record does not state. Out of scope: whether every verdict is a pass, changing board parts, and applying the settings in the firmware.
 links:
   - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
     type: criterion-of

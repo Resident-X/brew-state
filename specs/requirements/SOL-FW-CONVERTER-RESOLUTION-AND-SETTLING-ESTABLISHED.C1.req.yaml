@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: analysis
-text: |-
-  The analysis covers every channel the board's pin records wire to the controller's own converter, including spare inputs, fallback inputs and inputs with no sensor fitted or chosen, each with its front end and its worst-case source impedance over component tolerance and temperature, an open sensor included. Where a sensor's or source's output impedance has no source, the analysis states the allowance it assumes as a condition of that channel's verdict. A channel wired to the converter that has no entry, or an entry for a channel no longer wired to it, fails a check. Out of scope: channels read through an external converter or over a digital interface.
+text: |
+  The analysis covers every channel the board's pin records wire to the controller's own converter, including spare inputs, fallback inputs and inputs with no sensor fitted or chosen, each with its front end and its worst-case source impedance over component tolerance and temperature, an open sensor included. Where a sensor's or source's output impedance has no source, the analysis states the allowance it assumes as a condition of that channel's verdict. A channel wired to the converter that has no entry, or an entry for a channel no longer wired to it, fails a check. Out of scope: channels read through an external converter or over a digital interface, such as the in-stream temperature probes, the mains measurement converter, the load-cell converters and the pressure sensor on a serial bus.
 links:
   - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
     type: criterion-of

@@ -17,6 +17,8 @@ links:
     type: justified-by
   - target: DEC-SIM-VERIFICATION-TOOLCHAIN
     type: justified-by
+  - target: SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN
+    type: depends-on
 design_question_answers:
   - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1
     class: whole-set
