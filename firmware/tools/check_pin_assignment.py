@@ -39,7 +39,9 @@ Checked, each failure naming the channel and both sides where both exist:
     repeat is in the firmware table or in the record,
   * a record that cannot be parsed, has no entry naming a channel, or has an
     entry naming a channel without a usable controller_pin or firmware_drive,
-  * a table entry whose port, pin or drive cannot be read.
+  * a table entry whose port, pin or drive cannot be read, and a table with fewer
+    entries than the vocabulary, since an entry left out is zero-filled by the
+    compiler and would otherwise leave its channel unchecked.
 
 It fails rather than passes when there is nothing to inspect: an empty record
 would otherwise pass any firmware, and firmware in which no line table is found
@@ -369,6 +371,12 @@ def read_firmware(
         problems.append(
             f"firmware {PIN_TABLE} lists {len(elements)} line(s) for a vocabulary of "
             f"{len(channels)} channel(s), so a line names no channel"
+        )
+    if len(elements) < len(channels):
+        omitted = ", ".join(channels[len(elements):])
+        problems.append(
+            f"firmware {PIN_TABLE} lists {len(elements)} line(s) for a vocabulary of "
+            f"{len(channels)} channel(s), so no line is stated for {omitted}"
         )
     return assigned, problems
 

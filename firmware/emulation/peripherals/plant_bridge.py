@@ -48,7 +48,7 @@ PARAMETERS_ENV = "BREW_STATE_PLANT_PARAMETERS"
 
 # Parts per thousand of full scale, the machine's own actuation vocabulary.
 # machine_actuation.h is the source of truth; these mirror it on the same
-# terms tim3.py and adc1.py already mirror the STM32 register map -- a
+# terms tim1.py and adc1.py already mirror the STM32 register map -- a
 # vocabulary the check tooling verifies these peripherals against separately.
 ACTUATION_CHANNEL_COUNT = 4
 ACTUATION_FULL_SCALE = 1000

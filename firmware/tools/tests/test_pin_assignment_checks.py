@@ -358,7 +358,7 @@ class DriveDisagreement(PinAssignmentCase):
     def test_a_channel_recorded_and_not_assigned_fails(self):
         # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is recorded and not assigned.
         self.firmware(pins=("GPIO_PIN_3", "GPIO_PIN_4"))
-        self.failing("channel TEST_CHANNEL_GAMMA: record names PB5, the firmware does not assign it")
+        self.failing("so no line is stated for TEST_CHANNEL_GAMMA")
 
     def test_a_channel_named_twice_and_a_shared_pin_fail(self):
         # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is named twice, or shares a pin with another channel.
@@ -380,7 +380,14 @@ class OneSided(PinAssignmentCase):
     def test_a_record_entry_for_a_channel_the_firmware_does_not_assign_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a channel the firmware does not assign fails the check, naming the channel.
         self.firmware(pins=("GPIO_PIN_3", "GPIO_PIN_4"))
-        self.failing("TEST_CHANNEL_GAMMA", "PB5", "the firmware does not assign it")
+        self.failing("TEST_CHANNEL_GAMMA", "so no line is stated for")
+
+    def test_a_line_table_shorter_than_the_vocabulary_fails_though_the_record_omits_the_channel_too(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3: The output-channel check fails, with a finding in its text report and exit status 1, when a channel is recorded and not assigned.
+        self.firmware(pins=("GPIO_PIN_3",))
+        self.record([("TEST_CHANNEL_ALPHA", "PB3")])
+        result = self.failing("firmware output_line lists 1 line(s) for a vocabulary of 3")
+        self.assertIn("TEST_CHANNEL_BETA, TEST_CHANNEL_GAMMA", result.stderr)
 
     def test_a_record_entry_for_a_channel_outside_the_vocabulary_fails(self):
         # SOL-FW-PIN-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a channel the firmware does not assign fails the check, naming the channel.

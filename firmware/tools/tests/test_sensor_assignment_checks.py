@@ -364,7 +364,7 @@ class OneSided(SensorAssignmentCase):
         # SOL-FW-SENSOR-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a sensor channel the firmware does not assign fails the check, naming the channel.
         self.firmware(inputs=("ADC_CHANNEL_0", "ADC_CHANNEL_1"))
         self.record(DEFAULT_RECORD + [("TEST_SENSOR_GAMMA", "PA7")])
-        self.failing("TEST_SENSOR_GAMMA", "PA7", "the firmware does not assign it")
+        self.failing("TEST_SENSOR_GAMMA", "so no input is stated for")
 
     def test_a_record_entry_for_a_channel_outside_the_enumeration_fails(self):
         # SOL-FW-SENSOR-ASSIGNMENT-MATCHES-RECORD.C2: A record entry naming a sensor channel the firmware does not assign fails the check, naming the channel.
@@ -378,6 +378,24 @@ class OneSided(SensorAssignmentCase):
             labels=["A", "B", "C", "EXTRA"],
         )
         self.failing("4 input(s) for an enumeration of 3")
+
+    def test_a_converter_channel_table_shorter_than_the_enumeration_fails_without_a_record_entry(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states differs from the pin the map gives for that converter input.
+        self.firmware(inputs=("ADC_CHANNEL_0",))
+        self.record([("TEST_SENSOR_ALPHA", "PA0")])
+        result = self.failing("firmware sensor_adc_channel lists 1 input(s) for an enumeration of 3")
+        self.assertIn("TEST_SENSOR_BETA, TEST_SENSOR_GAMMA", result.stderr)
+
+    def test_a_sensor_pin_table_that_omits_a_wired_channel_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states differs from the pin the map gives for that converter input.
+        self.firmware(pins=[pin_entry("ADC_CHANNEL_0")])
+        result = self.failing("firmware sensor_input_pin lists 1 pin(s) for an enumeration of 3")
+        self.assertIn("no pin is stated for TEST_SENSOR_BETA, TEST_SENSOR_GAMMA", result.stderr)
+
+    def test_a_sensor_pin_table_that_is_one_entry_short_fails(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C4: The sensor check fails, with a finding in its text report and exit status 1, when a sensor pin the firmware's table states differs from the pin the map gives for that converter input.
+        self.firmware(pins=[pin_entry("ADC_CHANNEL_0"), pin_entry("ADC_CHANNEL_1")])
+        self.failing("no pin is stated for TEST_SENSOR_GAMMA")
 
     def test_a_converter_input_the_map_does_not_list_fails(self):
         # SOL-FW-SENSOR-ASSIGNMENT-MATCHES-RECORD.C2: A converter input the map does not list fails.

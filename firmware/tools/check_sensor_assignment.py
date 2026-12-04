@@ -39,6 +39,9 @@ Checked, each failure naming the channel and both pins where both exist:
     map gives for that channel's converter input, a pin stated for a channel
     wired to no input, and none stated for a channel that has one,
   * a channel or converter input named twice, and two channels on one pin,
+  * a converter-channel table or sensor pin table with fewer entries than the
+    enumeration, since an entry left out is zero-filled by the compiler and
+    would otherwise leave its channel unchecked,
   * a map, record or firmware that cannot be parsed or lists nothing to compare.
 
 Exit status: 0 when the assignment matches, 1 when it does not, 2 when the check
@@ -194,6 +197,12 @@ def read_firmware(path: str, channels: list[str]) -> tuple[dict[str, str | None]
             f"firmware {INPUT_TABLE} lists {len(elements)} input(s) for an enumeration of "
             f"{len(channels)} channel(s), so an input names no channel"
         )
+    if len(elements) < len(channels):
+        omitted = ", ".join(channels[len(elements):])
+        problems.append(
+            f"firmware {INPUT_TABLE} lists {len(elements)} input(s) for an enumeration of "
+            f"{len(channels)} channel(s), so no input is stated for {omitted}"
+        )
     return assigned, problems
 
 
@@ -253,6 +262,12 @@ def read_pins(path: str, channels: list[str]) -> tuple[dict[str, str | None], li
         problems.append(
             f"firmware {PIN_TABLE} lists {len(elements)} pin(s) for an enumeration of "
             f"{len(channels)} channel(s), so a pin names no channel"
+        )
+    if len(elements) < len(channels):
+        omitted = ", ".join(channels[len(elements):])
+        problems.append(
+            f"firmware {PIN_TABLE} lists {len(elements)} pin(s) for an enumeration of "
+            f"{len(channels)} channel(s), so no pin is stated for {omitted}"
         )
     return stated, problems
 
@@ -322,6 +337,7 @@ def compare(
 
     for channel in channels:
         if channel not in stated:
+            findings.append(f"channel {channel}: firmware states no entry in its sensor pin table")
             continue
         name = assigned.get(channel)
         pin = stated[channel]
