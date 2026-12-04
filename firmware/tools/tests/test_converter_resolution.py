@@ -40,7 +40,8 @@ def constants(**changes) -> types.SimpleNamespace:
     """Synthetic front-end constants, round numbers chosen so the arithmetic can be followed."""
     values = dict(
         CADC=4e-12, NBITS=16, VDDA_MAX=3.6, SOURCE_HZ=8e6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
-        REPEAT_MIN_S=5e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0,
+        REPEAT_MIN_S=5e-3, R_HI=1.0, C_LO=1.0, C_HI=1.0, TOL_R=0.0, TCR=0.0, T_REF=25.0, T_HOT=70.0, TOL_C=0.0, TC_C=0.0,
+        CONTROLLER_PART="STM32H743VIT6", PACKAGE_FAMILY="LQFP", PACKAGE_PINS=100,
     )
     values.update(changes)
     return types.SimpleNamespace(**values)
@@ -180,6 +181,36 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
                 self.assertEqual([77.0], [f["snr_db"] for f in chosen if f["revision"] == "V"])
                 self.assertEqual({"single-ended"}, {f["mode"] for f in chosen})
 
+    def test_the_figure_for_the_configured_boost_setting_is_taken_whether_it_is_finer_or_coarser(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        figures = tuple(
+            dict(revision=revision, table="Table T", notes="", bits=16, mode="single-ended", snr_db=snr,
+                 conditions=dict(clock_hz=(0.0, 36e6), boost=boost, supply_v=3.3, package="BGA"))
+            for revision, boost, snr in (("Y", 0, 60.0), ("Y", 1, 80.0), ("V", "11", 90.0))
+        )
+        for clocks, boost, snr in ((dict(), 0, 60.0), (dict(SOURCE_HZ=50e6, FADC=25e6, FADC_MAX=25e6), 1, 80.0)):
+            with self.subTest(boost=boost):
+                k = constants(**clocks)
+                chosen, missing = tool.applicable_figures(tool.operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)["boost"],
+                                                          "single-ended", 16, figures)
+                self.assertEqual([], missing)
+                self.assertEqual([("Y", boost, snr), ("V", "11", 90.0)],
+                                 [(f["revision"], f["conditions"]["boost"], f["snr_db"]) for f in chosen])
+                channels, findings, stated = tool.analyse(wired_synthetic(cell("TST_A")), k, figures=figures)
+                self.assertEqual(snr, stated["figure"]["snr_db"])
+                with mock.patch.object(tool, "NOISE_FIGURES", figures):
+                    text = tool.record(REPOSITORY, channels, findings, stated, k)
+                self.assertIn(f"not used: the revision's figure for the configured BOOST setting ({boost}) is taken", text)
+                self.assertIn("a setting the clock never selects is not a condition of the board", text)
+                self.assertIn("BOOST setting (here {})".format(tool.settings(k)["boost_rev_v"]), text)
+
+    def test_the_record_says_its_effective_bits_are_not_the_printed_enob(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        text = read(tool.RECORD)
+        self.assertIn("Table 78 prints 12 bits for revision Y, single-ended, BOOST 0", text)
+        self.assertIn("the 13.79 bits stated here are the RMS-noise effective resolution", text)
+        self.assertIn("**not an ENOB**", text)
+
     def test_a_revision_with_no_figure_at_the_resolution_and_input_mode_raises_a_finding_and_assumes_none(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
         self.assertEqual(([], ["Y", "V"]), tool.applicable_figures(tool.boost_settings(1e6), "single-ended", 14))
@@ -203,7 +234,7 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
 
     def test_each_condition_the_maker_states_and_the_settings_miss_is_named_for_either_revision(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
-        chosen = tool.settings(constants())
+        chosen = tool.settings(constants(PACKAGE_FAMILY="BGA", PACKAGE_PINS=176))
         rate = 1e6 / 819.0
         for revision, boost in (("Y", 0), ("V", "00")):
             met = dict(clock_hz=(0.0, 36e6), boost=boost, rate_sps=rate, supply_v=3.3, io_booster="enabled", package="BGA")
@@ -218,7 +249,7 @@ class TheResolutionIsTheDatasheetsNoise(unittest.TestCase):
             )
             for change, difference in misses:
                 with self.subTest(revision=revision, change=change), \
-                        mock.patch.object(tool, "BOARD_SUPPLY_V", (3.3, 3.3)), mock.patch.object(tool, "BOARD_PACKAGE", "BGA176"):
+                        mock.patch.object(tool, "BOARD_SUPPLY_V", (3.3, 3.3)):
                     status = tool.condition_status(dict(revision=revision, conditions=dict(met, **change)), chosen)
                     expected = ("within stated condition" if difference is None
                                 else f"used outside stated condition: {difference} (limit)")
@@ -524,7 +555,7 @@ class TheRecordIsGeneratedAndPinned(unittest.TestCase):
     def test_both_files_print_the_hash_of_every_file_the_figures_are_computed_from(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
         text, inputs = read(tool.RECORD), committed()["inputs"]
-        self.assertEqual({tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_TABLE, tool.CONSTANTS, tool.GENERATOR}, set(inputs))
+        self.assertEqual({tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_RECORD, tool.PARTS_TABLE, tool.CONSTANTS, tool.GENERATOR}, set(inputs))
         for path, digest in inputs.items():
             with self.subTest(path=path):
                 with open(os.path.join(REPOSITORY, path), "rb") as handle:
@@ -571,7 +602,7 @@ class TheRecordIsGeneratedAndPinned(unittest.TestCase):
 
     def test_an_input_that_cannot_be_read_is_not_a_pass(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
-        for path in (tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_TABLE, tool.CONSTANTS):
+        for path in (tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_RECORD, tool.PARTS_TABLE, tool.CONSTANTS):
             with self.subTest(path=path):
                 copy = Copy(self)
                 os.remove(os.path.join(copy.root, path))
@@ -593,6 +624,98 @@ class TheRecordIsGeneratedAndPinned(unittest.TestCase):
         self.assertEqual(("brew_an", "BREW_AN", "ADC_CHANNEL_3"), (brew["channel"], brew["net"], brew["converter_input"]))
         self.assertIsInstance(brew["effective_resolution_bits"], float)
         self.assertIsInstance(brew["step_v"], float)
+
+
+class TheBoardFactsComeFromThePartsRecord(unittest.TestCase):
+    CRYSTAL = "- reference: Y401\n    value: 8 MHz"
+    CONTROLLER = "- reference: U401\n    value: STM32H743VIT6\n    package: LQFP-100_14x14mm_P0.5mm"
+
+    def test_a_changed_crystal_fails_the_check_and_changes_the_operating_point_and_the_hash(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        copy = Copy(self)
+        copy.edit(tool.PARTS_RECORD, self.CRYSTAL, self.CRYSTAL.replace("8 MHz", "16 MHz"))
+        checked = copy.run("--check")
+        self.assertEqual(1, checked.returncode, checked.stdout + checked.stderr)
+        self.assertIn(f"stale: {tool.DATA}", checked.stdout)
+        self.assertEqual(0, copy.run().returncode)
+        changed = json.loads(read(tool.DATA, copy.root))
+        self.assertEqual((16e6, 16, 8), tuple(changed["settings"][name] for name in
+                                             ("converter_clock_source_hz", "prescaler_rev_y", "prescaler_rev_v")))
+        self.assertNotEqual(committed()["inputs"][tool.PARTS_RECORD], changed["inputs"][tool.PARTS_RECORD])
+        text = read(tool.RECORD, copy.root)
+        self.assertIn("board's 16 MHz crystal", text)
+        self.assertNotIn("8 MHz crystal", text.replace("16 MHz crystal", ""))
+
+    def test_a_changed_controller_package_changes_what_the_record_states_and_names_as_a_limit(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        copy = Copy(self)
+        copy.edit(tool.PARTS_RECORD, self.CONTROLLER, self.CONTROLLER.replace("LQFP-100_", "LQFP-144_"))
+        self.assertEqual(1, copy.run("--check").returncode)
+        self.assertEqual(0, copy.run().returncode)
+        text = read(tool.RECORD, copy.root)
+        for words in ("(144-pin LQFP package)", "package (here LQFP144)", "LQFP144. **Limit**: no LQFP figure is published"):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+        self.assertNotIn("LQFP100", text)
+        copy.edit(tool.PARTS_RECORD, "LQFP-144_", "UFBGA-176_")
+        self.assertEqual(0, copy.run().returncode)
+        text = read(tool.RECORD, copy.root)
+        self.assertNotIn("package (here", text)
+        row = next(line for line in text.splitlines() if line.startswith("| Package |"))
+        self.assertEqual("UFBGA176", row.split("|")[3].strip())
+
+    def refused(self, old: str, new: str, status: int, words: str) -> None:
+        copy = Copy(self)
+        copy.edit(tool.PARTS_RECORD, old, new)
+        before = read(tool.RECORD, copy.root), read(tool.DATA, copy.root)
+        for arguments in ((), ("--check",)):
+            result = copy.run(*arguments)
+            self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+            self.assertIn(words, result.stdout + result.stderr)
+        self.assertEqual(before, (read(tool.RECORD, copy.root), read(tool.DATA, copy.root)))
+
+    def test_a_missing_repeated_or_unparsable_crystal_or_controller_is_not_a_pass(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        for old, new, words in (
+            (self.CRYSTAL, self.CRYSTAL.replace("Y401", "Y499"), "Y401 is listed 0 times"),
+            (self.CRYSTAL, self.CRYSTAL + "\n  - reference: Y401\n    value: 8 MHz", "Y401 is listed 2 times"),
+            (self.CRYSTAL, self.CRYSTAL.replace("8 MHz", "eight"), "Y401 has value 'eight'"),
+            (self.CRYSTAL, "- reference: Y401\n    note: none", "Y401 has value None"),
+            (self.CONTROLLER, self.CONTROLLER.replace("U401", "U499"), "U401 is listed 0 times"),
+            (self.CONTROLLER, self.CONTROLLER.replace("LQFP-100_14x14mm_P0.5mm", "square"), "U401 has package 'square'"),
+            (self.CONTROLLER, self.CONTROLLER.replace("STM32H743VIT6", "unknown"), "U401 has value 'unknown'"),
+        ):
+            with self.subTest(words=words):
+                if "note: none" in new:
+                    old, new = self.CRYSTAL + "\n", new + "\n"
+                self.refused(old, new, 2, words)
+
+    def test_a_board_that_no_longer_matches_what_the_figures_rest_on_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        link = "- reference: R302\n    value: '0'"
+        burden = "- reference: R572\n    value: DNP\n    package: R_0603_1608Metric\n    rating: 1% 100ppm/K 0603 100mW\n    lcsc: C25804\n    class: none\n    fitted: \"no\""
+        for old, new, words in (
+            (link, link.replace("'0'", "10k"), "R302 has value '10k'"),
+            (burden, burden.replace('fitted: "no"', "fitted_by: assembler"), "R572 is fitted"),
+            (self.CONTROLLER, self.CONTROLLER.replace("STM32H743VIT6", "STM32F407VGT6"), "U401 is STM32F407VGT6"),
+            (self.CRYSTAL, self.CRYSTAL + "\n    fitted: \"no\"", "Y401 is not fitted"),
+        ):
+            with self.subTest(words=words):
+                self.refused(old, new, 1, words)
+
+    def test_the_tolerances_the_record_words_are_the_front_end_constants(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
+        copy = Copy(self)
+        for old, new in (("TOL_R, TCR = 0.01, 100e-6", "TOL_R, TCR = 0.02, 200e-6"),
+                         ("T_REF, T_HOT = 25.0, 70.0", "T_REF, T_HOT = 20.0, 80.0"),
+                         ("TOL_C, TC_C = 0.10, 0.15", "TOL_C, TC_C = 0.05, 0.12")):
+            copy.edit(tool.CONSTANTS, old, new)
+        self.assertEqual(0, copy.run().returncode)
+        self.assertIn("Resistors are 2 % and 200 ppm/degC over 20 to 80 degC", read(tool.RECORD, copy.root))
+        text = read(tool.RECORD, copy.root)
+        self.assertIn("capacitors 5 % and X7R 12 %", text)
+        self.assertIn("section 11 (200 ppm/degC)", text)
+        self.assertIn("X7R capacitance change of 12 % over temperature", text)
 
 
 class EveryChannelPassesOrIsRaised(unittest.TestCase):
@@ -640,7 +763,7 @@ class TheFiguresComeFromTheFrontEndAnalysis(unittest.TestCase):
     def test_a_changed_tolerance_in_the_front_end_constants_moves_the_figures(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
         copy = Copy(self)
-        copy.edit(tool.CONSTANTS, "C_LO = 0.90 * 0.85", "C_LO = 0.50 * 0.85")
+        copy.edit(tool.CONSTANTS, "C_LO = (1 - TOL_C) * (1 - TC_C)", "C_LO = 0.50 * (1 - TC_C)")
         self.assertEqual(0, copy.run().returncode)
         changed = json.loads(read(tool.DATA, copy.root))["channels"]
         for pin, channel in committed()["channels"].items():

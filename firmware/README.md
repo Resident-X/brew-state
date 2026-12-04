@@ -290,6 +290,7 @@ settling record (`docs/sunbeam-em7000/converter-resolution-and-settling.md` and
 is computed from
 (`hardware/sunbeam-em7000/main-board/pin-allocation.yaml`,
 `hardware/sunbeam-em7000/main-board/controller-input-map.yaml`,
+`hardware/sunbeam-em7000/main-board/parts-specification.yaml`,
 `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` and
 `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py`); no
 board design among them). That set of paths

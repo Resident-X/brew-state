@@ -13,8 +13,8 @@ VDDA_MAX = 3.6          # Table 14 / Table 77: VDDA analogue supply 1.62 to 3.6 
 RAIN_REVY = 50e3        # Table 77 (rev Y): external input impedance max 50 kOhm
 RAIN_REVV = 170.0       # Table 174 (rev V): external input impedance max, 16-bit, TJ = 125 degC
 # The acquisition settings, chosen for the front ends below; their verdicts are in
-# docs/sunbeam-em7000/converter-resolution-and-settling.md
-SOURCE_HZ = 8e6         # the board's high-speed crystal (sheet 31-controller, Y401), which clocks the converter
+# docs/sunbeam-em7000/converter-resolution-and-settling.md.  The clock source is not repeated here: the
+# converter record reads the board's crystal from parts-specification.yaml.
 TS_CYC = 810.5          # Table 77 / Table 174: sampling time, ADC clock cycles
 FADC = 1.0e6            # converter (analogue) clock, nominal
 FADC_MAX = 1.01e6       # the fastest the converter clock may run: nominal plus 1 % for its source
@@ -36,8 +36,9 @@ R_HI = 1 + TOL_R + TCR * DT   # highest value of a resistor over the range
 R_LO = 1 - TOL_R - TCR * DT
 # Capacitor: CL10B473KB8NNNC, +-10 % (K), X7R +-15 % over temperature (Samsung Electro-Mechanics MLCC catalogue, Nov 2015,
 # temperature characteristics of capacitance table: A(X5R)/B(X7R) 15 %)
-C_HI = 1.10 * 1.15
-C_LO = 0.90 * 0.85
+TOL_C, TC_C = 0.10, 0.15
+C_HI = (1 + TOL_C) * (1 + TC_C)
+C_LO = (1 - TOL_C) * (1 - TC_C)
 
 
 def val(sheet, ref):

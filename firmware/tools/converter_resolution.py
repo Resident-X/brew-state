@@ -8,8 +8,10 @@ acquisition settings that verdict requires. Two files are written side by side:
 a record a builder reads, and a machine-readable file other tools pin.
 
 Which channels there are is read from the board's pin allocation record and the
-controller's converter-input map; component values from the parts table that
-writes the sheets, and tolerances and acquisition settings from the front-end
+controller's converter-input map; the crystal, the controller part and its
+package, the reference link and the unfitted burden positions from the board's
+parts specification record; component values from the parts table that writes
+the sheets, and tolerances and acquisition settings from the front-end
 constants module. The datasheet noise figures, with the conditions the maker
 states for each, are the cited constants below. Every converter setting stated is
 derived from one operating point; one the part does not support is refused.
@@ -30,7 +32,9 @@ import importlib.util
 import json
 import math
 import os
+import re
 import sys
+import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,6 +46,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 BOARD = "hardware/sunbeam-em7000/main-board"
 ALLOCATION = BOARD + "/pin-allocation.yaml"
 INPUT_MAP = BOARD + "/controller-input-map.yaml"
+PARTS_RECORD = BOARD + "/parts-specification.yaml"
 PARTS_TABLE = BOARD + "/circuit-proof/C_gen_sheets.py"
 CONSTANTS = BOARD + "/circuit-proof/C_front_end_constants.py"
 GENERATOR = "firmware/tools/converter_resolution.py"
@@ -52,6 +57,7 @@ DATA = "docs/sunbeam-em7000/converter-resolution-and-settling.json"
 PINNED = (
     (ALLOCATION, "Which channel is wired to which controller pin"),
     (INPUT_MAP, "Which controller pins reach the converter"),
+    (PARTS_RECORD, "The board's crystal and controller package, its reference link and burden positions"),
     (PARTS_TABLE, "Front-end component values"),
     (CONSTANTS, "Component tolerances, sampling capacitor, supply and acquisition settings"),
     (GENERATOR, "Datasheet noise figures, allowances and arithmetic"),
@@ -65,10 +71,20 @@ DOCUMENT = (
 INPUT_MODE = "single-ended"
 #: The voltage the datasheet's noise figures are specified at, supply and reference alike.
 VREF = 3.3
-#: The board's analogue supply and reference, nominal and highest (a 3.3 V linear regulator,
-#: the reference pin tied to its output).
+#: The board's analogue supply and reference, nominal and highest: the LT1963A-3.3 linear
+#: regulator, the reference pin tied to its output. The highest is the tolerance the analysis
+#: allows, the top of the output range the maker gives over line, load and temperature
+#: (Linear Technology 1963aff: 3.200 to 3.400 V).
 BOARD_SUPPLY_V = (3.3, 3.4)
-BOARD_PACKAGE = "LQFP100"
+REGULATOR = "LT1963A-3.3"
+
+#: The positions of the parts specification record the analysis reads.
+CRYSTAL = "Y401"
+CONTROLLER = "U401"
+REFERENCE_LINK = "R302"
+BURDENS = ("R572", "R576")
+#: The controller families the cited datasheet covers.
+DATASHEET_PARTS = ("STM32H742", "STM32H743")
 
 #: The fastest converter clock each BOOST setting covers, per silicon revision, as
 #: (clock, setting): Table 77 (rev Y, the BOOST bit) and Table 174 (rev V, BOOST[1:0]).
@@ -110,6 +126,9 @@ NOISE_FIGURES = (
                (("single-ended", "11", 77.0), ("differential", "11", 81.0)))
 )
 REVISIONS = ("Y", "V")
+#: The effective number of bits Table 78 prints beside one of those figures, as
+#: (revision, input mode, BOOST, bits).
+ENOB_PRINTED = ("Y", "single-ended", 0, 12)
 
 #: Capacitance the analysis allows on the header side of each front end (leads, sensor
 #: and the clamps there). No record states a sensor's or a lead's capacitance.
@@ -143,6 +162,65 @@ def load_module(root: str, relative: str, name: str):
 def sha256(root: str, relative: str) -> str:
     with open(os.path.join(root, relative), "rb") as handle:
         return hashlib.sha256(handle.read()).hexdigest()
+
+
+def read_board_parts(path: str) -> dict:
+    """What the analysis takes from the board's parts specification record.
+
+    A position that is absent, listed twice or not readable cannot be inspected. A
+    position that reads but contradicts what the analysis rests on is refused.
+    """
+    yaml = load_yaml()
+    text = read_input(path, "parts specification record")
+    try:
+        document = strict_yaml(yaml, text)
+    except (RecordForm, yaml.YAMLError) as refused:
+        raise Uninspectable(f"record {path}: {refused}") from refused
+    if not isinstance(document, dict) or not isinstance(document.get("positions"), list):
+        raise Uninspectable(f"record {path}: it has no 'positions' list")
+
+    def position(reference: str) -> dict:
+        found = [p for p in document["positions"] if isinstance(p, dict) and p.get("reference") == reference]
+        if len(found) != 1:
+            raise Uninspectable(f"record {path}: {reference} is listed {len(found)} times, not once")
+        return found[0]
+
+    def parsed(reference: str, key: str, pattern: str, what: str) -> re.Match:
+        value = position(reference).get(key)
+        match = re.fullmatch(pattern, value) if isinstance(value, str) else None
+        if match is None:
+            raise Uninspectable(f"record {path}: {reference} has {key} {value!r}, which is not {what}")
+        return match
+
+    def fitted(reference: str) -> bool:
+        entry = position(reference)
+        return entry.get("fitted") != "no" and entry.get("fitted_by") != "none"
+
+    crystal = parsed(CRYSTAL, "value", r"([0-9]+(?:\.[0-9]+)?) ?([kM])Hz", "a frequency in kHz or MHz")
+    part = parsed(CONTROLLER, "value", r"STM32[A-Z0-9]+", "an STM32 part number").group(0)
+    package = parsed(CONTROLLER, "package", r"([A-Z]+)-?([0-9]+)(?:_.*)?", "a package family and pin count")
+    link = position(REFERENCE_LINK).get("value")
+    problems = [f"{reference} is not fitted, and the analysis rests on it"
+                for reference in (CRYSTAL, CONTROLLER, REFERENCE_LINK) if not fitted(reference)]
+    if not part.startswith(DATASHEET_PARTS):
+        problems.append(f"{CONTROLLER} is {part}, and the datasheet figures cited here are for "
+                        f"{' and '.join(DATASHEET_PARTS)}")
+    if link != "0":
+        problems.append(f"{REFERENCE_LINK} has value {link!r}: the reference pin is no longer tied to the supply by a 0 ohm link")
+    problems += [f"{reference} is fitted: the front ends are analysed with their burden positions empty"
+                 for reference in BURDENS if fitted(reference)]
+    if problems:
+        raise Problem("\n".join(f"record {path}: {problem}" for problem in problems))
+    return dict(
+        SOURCE_HZ=float(crystal.group(1)) * {"k": 1e3, "M": 1e6}[crystal.group(2)],
+        CONTROLLER_PART=part, PACKAGE_FAMILY=package.group(1), PACKAGE_PINS=int(package.group(2)),
+    )
+
+
+def with_board(constants, board: dict) -> types.SimpleNamespace:
+    """The front-end constants together with the facts read from the board's parts record."""
+    named = {name: getattr(constants, name) for name in dir(constants) if name.isupper()}
+    return types.SimpleNamespace(**dict(named, **board))
 
 
 def read_allocation(path: str) -> list[dict]:
@@ -260,9 +338,11 @@ def applicable_figures(boost: dict, mode: str, bits: int, figures=NOISE_FIGURES)
     """The published figures that apply, and the revisions that publish none.
 
     A figure applies to a revision when the maker gives it for that revision at the
-    resolution and input mode. Where a revision publishes one for the configured BOOST
-    setting, that one is taken; otherwise those it does publish are, and their unmet
-    conditions are limits.
+    resolution and input mode. Where a revision publishes figures at more than one BOOST
+    setting, the one for the configured setting is taken: the setting follows from the
+    converter clock, so a setting the clock never selects is no condition of the board.
+    A revision with none at the configured setting keeps those it publishes, and their
+    unmet conditions are limits.
     """
     chosen, missing = [], []
     for revision in REVISIONS:
@@ -317,8 +397,8 @@ def unmet_conditions(figure: dict, chosen: dict) -> list[str]:
         unmet.append(f"supply and reference (here {BOARD_SUPPLY_V[0]:g} V nominal, up to {BOARD_SUPPLY_V[1]:g} V)")
     if "io_booster" in c and chosen["io_analog_switch_booster"] != c["io_booster"]:
         unmet.append(f"I/O analog switch booster (here {chosen['io_analog_switch_booster']})")
-    if not BOARD_PACKAGE.startswith(c["package"]):
-        unmet.append(f"package (here {BOARD_PACKAGE})")
+    if not chosen["package_family"].endswith(c["package"]):
+        unmet.append(f"package (here {chosen['package_family']}{chosen['package_pins']})")
     return unmet
 
 
@@ -450,6 +530,9 @@ def settings(constants) -> dict:
     point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC)
     cycles = point["ts_cycles"] + 0.5 + k.NBITS / 2
     return dict(
+        controller_part=k.CONTROLLER_PART,
+        package_family=k.PACKAGE_FAMILY,
+        package_pins=k.PACKAGE_PINS,
         input_mode=INPUT_MODE,
         resolution_bits_configured=k.NBITS,
         oversampling="none",
@@ -538,7 +621,8 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say(f"**Generated by `{GENERATOR}`. Do not edit by hand — re-run the tool.**")
     say("")
     say(f"The main board of this machine reads {len(channels)} analogue channels with the converter inside its "
-        "microcontroller, an STM32H743VIT6 (100-pin LQFP package). For each, this record states how finely the "
+        f"microcontroller, an {chosen['controller_part']} ({chosen['package_pins']}-pin {chosen['package_family']} package). "
+        "For each, this record states how finely the "
         "converter can resolve it, limited by the converter's own noise; how much error the sampling leaves in a "
         "result; and the converter settings under which that error stays below one resolution step. "
         f"{len(channels) - len(failing)} of {len(channels)} channels pass and {len(failing)} fail.")
@@ -557,8 +641,8 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         say(f"| {what} | `{path}` | `{sha256(root, path)}` |")
     say("")
     say(f"Datasheet: {DOCUMENT}. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film "
-        "Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC "
-        "catalogue (November 2015), X7R capacitance change of 15 % over temperature.")
+        f"Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 ({k.TCR * 1e6:g} ppm/degC); Samsung Electro-Mechanics MLCC "
+        f"catalogue (November 2015), X7R capacitance change of {k.TC_C * 100:g} % over temperature.")
     say("")
     say("## Settings every verdict depends on")
     say("")
@@ -598,14 +682,17 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         "is **typical only**; the maker guarantees no minimum.")
     say("")
     say("A published figure applies to a silicon revision when the maker gives it for that revision at the "
-        "configured resolution and input mode; where a revision publishes one for the configured BOOST setting, "
-        "that one is used. Each condition the maker states for a used figure that this board or these settings do "
-        "not meet is named beside it, and is a limit of the result.")
+        "configured resolution and input mode. Where the maker publishes figures for a revision at more than one "
+        "BOOST setting, the one for the setting the firmware configures is taken, since the setting follows from "
+        "the converter clock and a setting the clock never selects is not a condition of the board. Where the "
+        "figures that so apply differ between silicon revisions, the coarser resolution is stated. Each condition "
+        "the maker states for a used figure that this board or these settings do not meet is named beside it, and "
+        "is a limit of the result.")
     say("")
     say("| Silicon revision | Table | Bits | Input mode | SNR (dB, typ) | Conditions the maker states | This board and these settings |")
     say("|---|---|---|---|---|---|---|")
     applying, _ = applicable_figures({revision: chosen["boost_rev_" + revision.lower()] for revision in REVISIONS},
-                                     chosen["input_mode"], chosen["resolution_bits_configured"])
+                                     chosen["input_mode"], chosen["resolution_bits_configured"], NOISE_FIGURES)
     for figure in NOISE_FIGURES:
         if figure in applying:
             status = condition_status(figure, chosen)
@@ -614,7 +701,8 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         elif figure["mode"] != chosen["input_mode"]:
             status = "not used: other input mode"
         else:
-            status = "not used: the revision's figure for the configured BOOST setting is used"
+            status = ("not used: the revision's figure for the configured BOOST setting "
+                      f"({chosen['boost_rev_' + figure['revision'].lower()]}) is taken")
         say(f"| {figure['revision']} | {figure['table']}, {figure['notes']} | {figure['bits']} | {figure['mode']} | "
             f"{figure['snr_db']:g} | {stated_conditions(figure)} | {status} |")
     say("")
@@ -641,13 +729,21 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("| Matter | The datasheet's | This board and these settings |")
     say("|---|---|---|")
     say(f"| Supply and reference | stated with each figure above | VDDA from a {BOARD_SUPPLY_V[0]:g} V linear regulator "
-        f"({BOARD_SUPPLY_V[1]:g} V at most), VREF+ tied to it through a 0 ohm link |")
+        f"({REGULATOR}; at most {BOARD_SUPPLY_V[1]:g} V, the top of its maker's output range), VREF+ tied to it through "
+        f"the 0 ohm link {REFERENCE_LINK} |")
     say(f"| Reference buffer | external reference voltage; the tables name no use of the internal buffer | {chosen['voltage_reference_buffer']} |")
     say(f"| Input mode | single-ended and differential published apart | {chosen['input_mode']} |")
+    board_package = f"{chosen['package_family']}{chosen['package_pins']}"
+    if not any(chosen["package_family"].endswith(figure["conditions"]["package"]) for figure in NOISE_FIGURES):
+        board_package += f". **Limit**: no {chosen['package_family']} figure is published"
     say("| Package | figures characterised on BGA packages; \"the values for LQFP packages might differ\" (Table 78 footnote 1, "
-        f"Table 176 footnote 1) | {BOARD_PACKAGE}. **Limit**: no LQFP figure is published |")
+        f"Table 176 footnote 1) | {board_package} |")
     say("| Silicon revision | Table 78 is revision Y, Table 176 revision V | not fixed by the order; both read, coarser stated |")
     say("| Statistic | typical | **limit**: no maximum noise is published |")
+    if stated is not None and any((f["revision"], f["mode"], f["conditions"]["boost"]) == ENOB_PRINTED[:3] for f in applying):
+        say(f"| Effective number of bits (ENOB) | Table 78 prints {ENOB_PRINTED[3]} bits for revision {ENOB_PRINTED[0]}, "
+            f"{ENOB_PRINTED[1]}, BOOST {ENOB_PRINTED[2]} | the {stated['bits']:.2f} bits stated here are the RMS-noise "
+            "effective resolution, log2(full scale / RMS noise), and are **not an ENOB** |")
     say("| Input level of the SNR | not stated | taken as a full-scale sine. **Limit**: a smaller test signal would mean less noise than stated |")
     say("")
     say("Not covered: the accuracy the control needs from any channel; offset, gain and total error of the converter; "
@@ -658,10 +754,11 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("Each channel reaches its pin through a series resistor, with a filter capacitor at the pin. A thermistor "
         "channel has a resistor from the analogue supply to the sensor node and the thermistor from that node to "
         "ground. A scaled channel (a sensor with its own output) has a top resistor from the header to a divider "
-        "node and a bottom resistor from that node to ground; the burden positions beside the bottom resistors are not fitted.")
+        "node and a bottom resistor from that node to ground; the burden positions beside the bottom resistors "
+        f"({', '.join(BURDENS)}) are not fitted.")
     say("")
-    say(f"Resistors are 1 % and 100 ppm/degC over 25 to 70 degC (highest value x{k.R_HI:.4f}); capacitors 10 % and X7R "
-        f"15 % (x{k.C_LO:.3f} to x{k.C_HI:.3f}). Source resistance is highest with the **sensor open**: for a thermistor "
+    say(f"Resistors are {k.TOL_R * 100:g} % and {k.TCR * 1e6:g} ppm/degC over {k.T_REF:g} to {k.T_HOT:g} degC (highest value "
+        f"x{k.R_HI:.4f}); capacitors {k.TOL_C * 100:g} % and X7R {k.TC_C * 100:g} % (x{k.C_LO:.3f} to x{k.C_HI:.3f}). Source resistance is highest with the **sensor open**: for a thermistor "
         "channel (top + series) x highest; for a scaled channel (bottom + series) x highest.")
     say("")
     say("**Conditions of every verdict (allowances, since no record states a sensor's output):** the sensor or "
@@ -747,13 +844,14 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
 
 def generate(root: str) -> tuple[str, str, list[str]]:
     """The record, the machine-readable file and the findings, from the inputs under `root`."""
-    constants = load_module(root, CONSTANTS, "converter_front_end_constants")
+    front_end = load_module(root, CONSTANTS, "converter_front_end_constants")
+    constants = with_board(front_end, read_board_parts(os.path.join(root, PARTS_RECORD)))
     parts = load_module(root, PARTS_TABLE, "converter_front_end_parts")
     inputs, problems = read_map(os.path.join(root, INPUT_MAP))
     if problems:
         raise Uninspectable("\n".join(problems))
     entries = read_allocation(os.path.join(root, ALLOCATION))
-    wired = wired_channels(entries, inputs, constants.converter_cells(parts))
+    wired = wired_channels(entries, inputs, front_end.converter_cells(parts))
     channels, findings, stated = analyse(wired, constants)
     text = record(root, channels, findings, stated, constants)
     machine = json.dumps(data(root, channels, findings, stated, constants), indent=2) + "\n"

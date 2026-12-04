@@ -5,11 +5,15 @@
   "inputs": {
     "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40",
     "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794",
+    "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522",
     "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88",
-    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "d2ca55f957c8f0d0c6f602e04203e7efc4272a831cb2bfdc74620443927b9174",
-    "firmware/tools/converter_resolution.py": "d8c1bd953cee4f0d2ccb85f33b31c0ef3f4c9c31f0612a862c5c1ca1a05f9800"
+    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36",
+    "firmware/tools/converter_resolution.py": "f09a1931ec532c6e634433c4b61133f60124a29e4db3f468d2974f35ba2ea525"
   },
   "settings": {
+    "controller_part": "STM32H743VIT6",
+    "package_family": "LQFP",
+    "package_pins": 100,
     "input_mode": "single-ended",
     "resolution_bits_configured": 16,
     "oversampling": "none",

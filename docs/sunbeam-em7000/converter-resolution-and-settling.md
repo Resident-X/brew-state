@@ -14,9 +14,10 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 |---|---|---|
 | Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
+| The board's crystal and controller package, its reference link and burden positions | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
 | Front-end component values | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
-| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `d2ca55f957c8f0d0c6f602e04203e7efc4272a831cb2bfdc74620443927b9174` |
-| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `d8c1bd953cee4f0d2ccb85f33b31c0ef3f4c9c31f0612a862c5c1ca1a05f9800` |
+| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36` |
+| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `f09a1931ec532c6e634433c4b61133f60124a29e4db3f468d2974f35ba2ea525` |
 
 Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature.
 
@@ -44,11 +45,11 @@ The clock is reached from the board's 8 MHz crystal as the asynchronous converte
 
 The datasheet publishes the converter's noise as a signal-to-noise ratio (SNR). Every published figure is **typical only**; the maker guarantees no minimum.
 
-A published figure applies to a silicon revision when the maker gives it for that revision at the configured resolution and input mode; where a revision publishes one for the configured BOOST setting, that one is used. Each condition the maker states for a used figure that this board or these settings do not meet is named beside it, and is a limit of the result.
+A published figure applies to a silicon revision when the maker gives it for that revision at the configured resolution and input mode. Where the maker publishes figures for a revision at more than one BOOST setting, the one for the setting the firmware configures is taken, since the setting follows from the converter clock and a setting the clock never selects is not a condition of the board. Where the figures that so apply differ between silicon revisions, the coarser resolution is stated. Each condition the maker states for a used figure that this board or these settings do not meet is named beside it, and is a limit of the result.
 
 | Silicon revision | Table | Bits | Input mode | SNR (dB, typ) | Conditions the maker states | This board and these settings |
 |---|---|---|---|---|---|---|
-| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | single-ended | 72 | converter clock at most 36 MHz; BOOST 1; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: the revision's figure for the configured BOOST setting is used |
+| Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | single-ended | 72 | converter clock at most 36 MHz; BOOST 1; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: the revision's figure for the configured BOOST setting (0) is taken |
 | Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | single-ended | 74 | converter clock at most 36 MHz; BOOST 0; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | used outside stated condition: sampling rate (here at most 1.23 kSPS on one converter), supply and reference (here 3.3 V nominal, up to 3.4 V), package (here LQFP100) (limit) |
 | Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | differential | 82 | converter clock at most 36 MHz; BOOST 1; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: other input mode |
 | Y | Table 78 (ADC accuracy, rev Y), footnotes 1, 4 and 5 | 16 | differential | 83 | converter clock at most 36 MHz; BOOST 0; sampling rate 2 MSPS; VDDA = VREF+ = 3.3 V; I/O analog switch booster enabled; BGA package | not used: other input mode |
@@ -68,19 +69,20 @@ It is the same for every channel. It is fixed by the datasheet and the settings 
 
 | Matter | The datasheet's | This board and these settings |
 |---|---|---|
-| Supply and reference | stated with each figure above | VDDA from a 3.3 V linear regulator (3.4 V at most), VREF+ tied to it through a 0 ohm link |
+| Supply and reference | stated with each figure above | VDDA from a 3.3 V linear regulator (LT1963A-3.3; at most 3.4 V, the top of its maker's output range), VREF+ tied to it through the 0 ohm link R302 |
 | Reference buffer | external reference voltage; the tables name no use of the internal buffer | off (high impedance); the reference pin is driven by the analogue supply |
 | Input mode | single-ended and differential published apart | single-ended |
 | Package | figures characterised on BGA packages; "the values for LQFP packages might differ" (Table 78 footnote 1, Table 176 footnote 1) | LQFP100. **Limit**: no LQFP figure is published |
 | Silicon revision | Table 78 is revision Y, Table 176 revision V | not fixed by the order; both read, coarser stated |
 | Statistic | typical | **limit**: no maximum noise is published |
+| Effective number of bits (ENOB) | Table 78 prints 12 bits for revision Y, single-ended, BOOST 0 | the 13.79 bits stated here are the RMS-noise effective resolution, log2(full scale / RMS noise), and are **not an ENOB** |
 | Input level of the SNR | not stated | taken as a full-scale sine. **Limit**: a smaller test signal would mean less noise than stated |
 
 Not covered: the accuracy the control needs from any channel; offset, gain and total error of the converter; noise on the board with loads switching, which only measurement on the built machine settles.
 
 ## Front ends and their worst source
 
-Each channel reaches its pin through a series resistor, with a filter capacitor at the pin. A thermistor channel has a resistor from the analogue supply to the sensor node and the thermistor from that node to ground. A scaled channel (a sensor with its own output) has a top resistor from the header to a divider node and a bottom resistor from that node to ground; the burden positions beside the bottom resistors are not fitted.
+Each channel reaches its pin through a series resistor, with a filter capacitor at the pin. A thermistor channel has a resistor from the analogue supply to the sensor node and the thermistor from that node to ground. A scaled channel (a sensor with its own output) has a top resistor from the header to a divider node and a bottom resistor from that node to ground; the burden positions beside the bottom resistors (R572, R576) are not fitted.
 
 Resistors are 1 % and 100 ppm/degC over 25 to 70 degC (highest value x1.0145); capacitors 10 % and X7R 15 % (x0.765 to x1.265). Source resistance is highest with the **sensor open**: for a thermistor channel (top + series) x highest; for a scaled channel (bottom + series) x highest.
 

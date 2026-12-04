@@ -178,6 +178,7 @@ HOST_READS = (
     "hardware/tools/tests/board_kicad_fixtures.py",
     "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
     "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+    "hardware/sunbeam-em7000/main-board/parts-specification.yaml",
     "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
     "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
     "docs/sunbeam-em7000/converter-resolution-and-settling.md",
