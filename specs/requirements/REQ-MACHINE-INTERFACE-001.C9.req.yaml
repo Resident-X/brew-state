@@ -1,0 +1,12 @@
+id: REQ-MACHINE-INTERFACE-001.C9
+type: criterion
+title: Every act the operator needs to run, maintain and recover the machine is available from its own panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Switching on, starting and stopping each drink, choosing which stored profile the presets run, starting an upkeep routine, learning that something needs attention and what, and acknowledging a fault are each available from the machine's panel.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

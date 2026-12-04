@@ -4,7 +4,7 @@ category: journey
 title: Operator sets up, starts and judges a drink through the interface
 status: active
 priority: must
-version: 4
+version: 5
 text: |
   Everything the operator knows about the machine arrives through the interface, and everything they ask of it goes out the same way. It is the whole of their relationship with a machine whose internals are deliberately closed to them.
 
@@ -23,6 +23,8 @@ text: |
 
   1a. The operator has just switched the machine on. The machine becomes ready, or tells the operator in terms of coffee that it cannot and what that means for what they can make, rather than leaving them waiting at it.
 
+  1b. There is no display and no connected device. The operator runs, maintains and recovers the machine from its own panel alone, and anything richer only adds to it.
+
   2a. The machine cannot make the selection at all. The machine says so and why, rather than offering it and failing partway through.
 
   2b. The machine's own checks find it unsafe to run. It does not heat or pump, tells the operator what that means for their coffee, and says whether it is waiting, retrying or needs them.
@@ -36,6 +38,8 @@ text: |
   4b. Power is lost partway through the drink. The machine does not finish the drink unasked and tells the operator it was interrupted, and how soon the next drink is possible depends on whether the machine restarted warm or cold.
 
   4c. A sensing or timing fault means the machine can no longer trust something the drink depends on. It stops or degrades safely and tells the operator what that means for this drink.
+
+  4d. Brew and steam are running together. Each gauge shows the state of its own side, and a gauge serving the other side says so; a warm-up indication reaches ready only when that side is, never falls back, and is never mistaken for a measurement.
 
   5a. Delivery was interrupted or faulted. The machine shows what happened and what state it is now in, and holds that message until the operator acknowledges it.
 

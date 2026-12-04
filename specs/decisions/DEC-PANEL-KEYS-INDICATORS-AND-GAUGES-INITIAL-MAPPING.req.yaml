@@ -1,0 +1,60 @@
+id: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+type: decision
+category: tactical
+title: The panel's initial mapping is that each gauge owns one side of the machine and the keys, indicators and buzzer follow the stated assignments
+status: active
+version: 1
+decided_by: david
+text: |
+  The panel's five keys (PWR, MAN, ONE, TWO, PRG), eight indicator elements, buzzer, low-water indicator, two knob microswitches and two gauges carry the initial mapping below. It is the starting assignment, expected to change as the operator lives with it; each line is changed by amending this decision, not by reinterpreting it.
+
+  Keys. PWR switches between on and standby, and switching on is a deliberate local act at the machine. ONE and TWO each run the preset assigned to them and a second press stops it. MAN starts a manual shot and a second press stops it. PRG held acknowledges a fault. Combinations with PRG select which stored profile ONE and TWO hold, and start the clean cycle. The knobs keep hot water and steam, as on the original.
+
+  Indicators. A slow flash means warming, steady means ready, a fast flash means the machine needs the operator. The pattern across the keys names the area: brew, steam, water, power or sensing. Low water lights the low-water indicator, and the pumps and heating are held off while the tank is empty.
+
+  Buzzer. Four distinct sounds: ready, finished, needs you, fault.
+
+  Gauges. Seen from the front the left gauge is the milk gauge and the right gauge is the resistance-to-pour gauge. The left gauge belongs to steam: steam warm-up progress, then milk temperature while steaming. The right gauge belongs to brew: brew warm-up progress, then brew pressure during a shot. When only brewing, the left gauge shows brew temperature. When only steaming, the right gauge shows steam pressure. A borrowed gauge is marked by an indicator and returns to its own side the moment that side starts. A warm-up indication takes its ready position only when its side is ready, advances monotonically, and is derived progress, not a measurement. The ready position on each face and the scaling to each face are figures held in this decision and are read off the printed faces.
+rationale: |
+  Context: the owner is the builder and sole operator and wants the machine usable from its own panel with no display or connected device, while the original panel offers five keys and two gauges. Owner statement, 2026-12-04: seen from the front, the left gauge is the milk gauge (not yet in the machine record).
+
+  Trade-offs: fixing each gauge to a side, and lending it to the other only when the other is idle, means concurrent brew and steam never contend for a needle and an idle gauge is not wasted. Gauges that switch by cycle regardless of side would put the wrong side's state in front of the operator exactly when both are running. Keeping the original fixed gauge meanings alone wastes the idle gauge and leaves heat-up unreported on the side the gauge is not wired for. Where keys are too few, combinations with the held key carry profile selection and the clean cycle; this costs discoverability but keeps the panel complete without a display, and a display may show what the combinations do.
+
+  Reversibility: cheap. Every line is a mapping rather than a structure, and changing it means amending this decision and the firmware table behind it; the requirement criteria it addresses do not name any key or pattern.
+
+  Consequences: the left gauge's ready position and scaling, and the right gauge's, are figures read off the printed faces and held here. An indicator marks a borrowed gauge, so the panel needs that indicator and its pattern defined with the area patterns. Presets and profile choice work with nothing connected, so profiles are held on the machine. The display, when fitted, mirrors this mapping rather than replacing it.
+options_considered:
+  - option: Fixed side-owned gauges, lent to an idle side and marked when borrowed, with the keys and indicators mapped as stated
+    reason_rejected: ""
+  - option: Gauges switch by cycle regardless of side
+    reason_rejected: brew and steam can run together, so one needle would carry both sides' states and contend
+  - option: Keep the original fixed gauge meanings only
+    reason_rejected: the idle gauge is wasted and heat-up is unreported on the side whose gauge is elsewhere
+  - option: A panel that needs a display for profile choice and upkeep
+    reason_rejected: the panel must be complete with nothing else connected
+chosen: Fixed side-owned gauges, lent to an idle side and marked when borrowed, with the keys and indicators mapped as stated
+links:
+  - target: REQ-MACHINE-INTERFACE-001.C9
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C10
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C11
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C12
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C13
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C14
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C15
+    type: addresses
+  - target: REQ-MACHINE-INTERFACE-001.C16
+    type: addresses
+  - target: REQ-RECIPE-CUSTODY-001.C8
+    type: addresses
+  - target: REQ-RECIPE-CUSTODY-001.C11
+    type: addresses
+  - target: REQ-OPERATOR-FEEDBACK-001.C5
+    type: addresses
+  - target: REQ-OPERATOR-FEEDBACK-001.C6
+    type: addresses

@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C20
+type: criterion
+title: A heat-up indication is never presented as a measured value
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Progress toward ready is a derived indication of how far warm-up has come, and nothing about its presentation implies it is a temperature or pressure reading.
+
+  An operator who reads a progress needle as a temperature will trust a figure no sensor produced.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

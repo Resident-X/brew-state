@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C13
+type: criterion
+title: The operator runs the machine from its own panel with nothing else connected
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  An operator with no display and no connected device can switch the machine on and see when it is ready, start and stop each drink, choose which of at least two stored profiles the one-press presets run, start the maintenance routines such as a clean cycle, learn that something needs attention and what, and acknowledge a fault and recover from it.
+
+  Where the panel has fewer controls than these acts need, a combination of controls carries the rest. A machine that can be operated only with a screen or a phone in hand fails the household on the morning that device does not start.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: REQ-MACHINE-INTERFACE-001.C15
+type: criterion
+title: A heat-up indication does not move backward during warm-up
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Across a warm-up, the indication's position is non-decreasing for any sequence of underlying readings.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

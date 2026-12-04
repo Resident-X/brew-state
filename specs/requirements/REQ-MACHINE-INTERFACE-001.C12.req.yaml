@@ -1,0 +1,12 @@
+id: REQ-MACHINE-INTERFACE-001.C12
+type: criterion
+title: A gauge serves one side at a time while both sides are active
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While brew and steam are both active, each gauge shows only its own side. While one side is active, either gauge may serve it, and a gauge serving the side it does not belong to returns to its own side the moment that side starts.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of

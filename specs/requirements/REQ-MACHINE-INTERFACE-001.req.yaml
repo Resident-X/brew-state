@@ -4,7 +4,7 @@ category: interface
 title: The machine exposes its state and accepts its commands through one defined surface
 status: active
 priority: must
-version: 3
+version: 4
 text: |
   An operator-facing consumer is one consumer of the machine's state, not the owner of it. The bench tooling, a replacement panel and any external system all need the same facts, and building those facts into the display makes each of them a rewrite.
 
@@ -23,4 +23,20 @@ links:
   - target: JRN-OPERATE-INTERFACE-001.C5
     type: derives-from
   - target: JRN-DESIGN-PROFILE-001.C2
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C13
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C14
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C15
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C16
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C17
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C18
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C19
+    type: derives-from
+  - target: JRN-OPERATE-INTERFACE-001.C20
     type: derives-from

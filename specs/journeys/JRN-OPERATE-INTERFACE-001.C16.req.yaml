@@ -1,0 +1,14 @@
+id: JRN-OPERATE-INTERFACE-001.C16
+type: criterion
+title: Brew and steam running together never compete for a gauge
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  This machine can brew and steam at the same time, and each side keeps its own gauge for as long as it is active. When only one side is active, both gauges may serve it.
+
+  A gauge that swaps meaning between sides while both run shows the operator the wrong side's state at the moment they are watching the other.
+links:
+  - target: JRN-OPERATE-INTERFACE-001
+    type: criterion-of

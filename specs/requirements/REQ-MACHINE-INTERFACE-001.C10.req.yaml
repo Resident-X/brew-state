@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C10
+type: criterion
+title: The machine is fully operable with no display or connected device attached
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  With nothing but the panel attached, every act in the preceding criterion works and delivery is unaffected; a display or connected device only adds to what the panel offers.
+
+  The consumers the surface serves are optional by construction, so the household's morning does not depend on any of them starting.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of
