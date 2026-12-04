@@ -30,8 +30,8 @@ links:
   - target: SOL-HW-MAIN-BOARD-SCHEMATIC-PROVEN
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer)
-  fingerprint: 78baa9d55fa92c9a75bbf3dac15139b86439b025b715331d4909e1d43ed99fd5
+  confirmer: claude-opus-5-5 independent brief reviewer (run crun-6f4aed96385b3c36)
+  fingerprint: 0572f3980ec0693d1fbc12adb9cecca153cc3425c9a9ab54eba54fd6a89e9996
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1
