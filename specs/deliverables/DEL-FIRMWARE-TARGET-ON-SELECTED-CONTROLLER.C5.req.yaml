@@ -7,7 +7,7 @@ measurement_type: binary
 verification: analysis
 closes_by: cascade
 text: |
-  The converter's calibration step and its acquisition time are established for the source impedance of each channel the controller reads directly, and what each leaves of the converter's resolution is stated beside the effective resolution the controller selection records as realistic. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
+  The calibration step the firmware runs on the converter and the acquisition time it sets are shown suitable for the source impedance of each channel the controller reads directly, and the effective resolution each such channel then delivers is stated with its source and the conditions it holds under. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
 links:
   - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: criterion-of

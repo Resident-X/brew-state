@@ -4,7 +4,7 @@ category: task
 title: Each sensor's necessity per operating phase is proven by the identifiability tooling with stated error bounds
 status: active
 level: task
-version: 1
+version: 2
 text: |
   Whether each sensor is necessary is computed, not asserted. For every sensor and every operating phase, the identifiability tooling states how much the sensor adds to what the estimate can know, as a rank and conditioning of that information, and a lower bound on the estimate error that follows if the sensor is absent. The answer covers the supply voltage, the temperature of the water leaving a block, steam superheat as the only proof of dryness, and the brew pressure together with the flow meter, where neither alone makes the puck resistance observable.
 
@@ -39,4 +39,6 @@ links:
   - target: DEL-STEAM-PATH-FLASH-GENERATOR
     type: depends-on
   - target: DEL-BREW-PLANT-FIDELITY
+    type: depends-on
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: depends-on
