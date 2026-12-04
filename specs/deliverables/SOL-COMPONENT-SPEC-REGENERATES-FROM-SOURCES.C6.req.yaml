@@ -1,0 +1,12 @@
+id: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C6
+type: criterion
+title: Bare counts, number words and anchored sentences in each document are read against the sources
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Each of the four documents is read against its template and the sources for bare integers and number words outside a marker, and for each anchored sentence, which must state the figure it supports and not only contain the same number; the reading is recorded per document in the evidence. Out of scope: the unit, decimal and currency figures, which the check enforces, and the content of the figures themselves.
+links:
+  - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
+    type: criterion-of

@@ -1,12 +1,12 @@
 id: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5
 type: criterion
-title: Every figure a document takes from a source is marked, and every figure it reasons from is pinned
+title: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
 status: active
-version: 1
+version: 2
 measurement_type: binary
-verification: inspection
-text: |
-  Each of the four documents is read against its template: every figure a structured or prose source holds carries a marker, and every figure that is an operand of a stated result is pinned or anchored. The reading is recorded per document in the evidence. Out of scope: proving that completeness mechanically, which no finite test can, and the content of the figures themselves.
+verification: test
+text: |-
+  Over each of the four templates, every number written with a unit, every decimal number and every currency amount that sits outside a marker is declared authored with one reason from the closed set, a declared figure that a source of the machine states verbatim is anchored, and the check fails on either shortfall, with the failing figure and its line named. The generator prints the declared-authored figures of each document with their reasons. Does not cover bare integers and number words, which the inspection criterion for them reads, nor whether a reason is true.
 links:
   - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
     type: criterion-of
