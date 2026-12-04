@@ -1719,7 +1719,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
     it computes may name nothing, one coefficient or several.
     """
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The agreement account over an empty set.
     def test_an_empty_set_the_readings_agree_on_says_nothing_about_its_members(self):
         for finding, marker in ((_verdicts(["a", "b"]), ident.NEITHER_READING_SHOWS),
                                 (_verdicts([], ["a", "b"]), ident.BOTH_READINGS_SHOW)):
@@ -1730,7 +1730,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
                                     if marker == ident.NEITHER_READING_SHOWS
                                     else r"\b(them|they|these to)\b")
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The agreement account over a set of one.
     def test_a_set_of_one_is_spoken_of_as_one(self):
         both = _written(ident._write_agreement, _verdicts(["a"], ["b"]), _verdicts(["a"], ["b"]))
         crossed = _written(ident._write_agreement, _verdicts([], ["a"]), _verdicts(["a"]))
@@ -1742,7 +1742,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
                 self.assertIn("`a`" if marker != ident.NEITHER_READING_SHOWS else "`b`", said)
                 self.assertNotRegex(said, r"\b(them|they|these)\b")
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The verdict and unfitted-channel accounts at one and at several.
     def test_one_narrow_verdict_one_unshown_and_one_unfitted_channel_agree_in_number(self):
         verdicts = _written(ident._write_verdict_prose, _verdicts(["a"], ["b"]),
                             ident.BUILT_DIFFERENTLY, already_unshown=["b"])
@@ -1770,7 +1770,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
                     ident._write_unfitted_account, finding, fitted, unfitted,
                     ident.BUILT_DIFFERENTLY))
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The two ways the only-once-drifted set comes out empty.
     def test_a_figure_that_rises_for_none_is_told_apart_from_one_that_never_crosses(self):
         still = _verdicts(["a", "b"])
         said = _sentence_with(_written(ident._write_agreement, still, still),
@@ -1786,7 +1786,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
                       "enough", said)
         self.assertNotIn("for none", said)
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # Every counted sentence where the reconstruction rests on one coefficient.
     def test_a_scope_of_one_coefficient_is_not_counted_as_several(self):
         shown, unshown = _verdicts(["a"]), _verdicts([], ["a"])
         risen = _verdicts([], ["a"])
@@ -1820,7 +1820,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
         self.assertIn("1 of the 3 coefficients the first reading shows identifiable is named",
                       ident._crossing_opening(1, 3))
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The instrument account at one row and at several.
     def test_the_account_of_what_an_instrument_would_recover_agrees_with_its_rows(self):
         hidden = [{"coefficient": name, "drifted": None} for name in ("a", "b")]
         one = _written(ident._write_instrument_account, hidden[:1])
@@ -1836,12 +1836,12 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
         self.assertIn("%s any of them," % ident.NO_INSTRUMENT_RECOVERS, several)
         self.assertIn("`a` and `b` — ", several)
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    # The record's wording about which way its floor and its low-margin verdicts err.
     def test_the_floor_is_not_called_conservative_in_both_directions(self):
         said = _sentence_with(_committed_record(),
                               "**The floor is one board's single full scale")
-        self.assertIn("The floor errs the other way too", said)
-        self.assertIn("not conservative in either one", said)
+        self.assertIn(ident.cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS, said)
+        self.assertIn("not conservative in either direction", said)
         self.assertNotIn("cannot mislead", said)
         floor = _sentence_with(_committed_record(), "That single full scale is a fact about")
         self.assertIn("Treat those verdicts as weak ones", floor)

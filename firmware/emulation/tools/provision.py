@@ -81,7 +81,7 @@ def fetch(url, destination, expected_sha256):
 
 
 class RegisterDescriptionRefused(RuntimeError):
-    """The stored register description is not the pinned bytes."""
+    """The register description is not stored, or is not the pinned bytes."""
 
 
 def register_description_path(pins):
@@ -89,16 +89,18 @@ def register_description_path(pins):
 
 
 def require_pinned_register_description(pins):
-    """Refuse a stored register description that does not carry the pinned bytes.
+    """Refuse unless the register description is stored and carries the pinned
+    bytes.
 
-    Nothing is fetched and nothing is replaced: a description that has changed
-    since it was provisioned is something to be told about, and fetching again
-    is the provisioning step's to do. One that is not stored at all is not a
-    changed one, and is left to that step.
+    Nothing is fetched and nothing is replaced: a description that is missing,
+    or has changed since it was provisioned, is something to be told about, and
+    fetching it is the provisioning step's to do.
     """
     path = register_description_path(pins)
     if not os.path.exists(path):
-        return
+        raise RegisterDescriptionRefused(
+            "%s is not stored, so nothing is run against it.\n"
+            "Provision it first (task fw:emulate:provision)." % path)
     actual = digest_of(path)
     if actual != pins["svd"]["sha256"]:
         raise RegisterDescriptionRefused(
@@ -183,8 +185,8 @@ def load_pins():
 
 
 def ensure(quiet=True):
-    """What the runner calls: refuse a changed register description, fetch
-    whatever is not stored yet, and say where things are."""
+    """What the runner calls: refuse a missing or changed register description,
+    fetch whatever else is not stored yet, and say where things are."""
     pins = load_pins()
     require_pinned_register_description(pins)
     return provision(pins, quiet=quiet)

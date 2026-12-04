@@ -38,6 +38,9 @@ _REGISTRATION = re.compile(
     r"^\s+@\s+sysbus\s+"
     r"(?:(0x[0-9A-Fa-f]+)|<(0x[0-9A-Fa-f]+),\s*\+(0x[0-9A-Fa-f]+)>)\s*$")
 
+#: The size of a window, written on its own line under the declaration.
+_SIZE = re.compile(r"^\s+size:\s*(.*?)\s*$")
+
 #: The core is on the bus and occupies no address of it.
 _CORE_REGISTRATION = re.compile(r"^\s+@\s+sysbus\s*$")
 
@@ -57,13 +60,27 @@ def declarations(text):
     """
     found = {}
     names = set()
+    last = None
     for line in text.splitlines():
-        if not line.strip() or line[0] in " \t" or line.startswith("//"):
+        if not line.strip() or line.startswith("//"):
+            continue
+        if line[0] in " \t":
+            sized = _SIZE.match(line)
+            if sized and last in found:
+                kind, base, registered = found[last]
+                try:
+                    size = int(sized.group(1), 0)
+                except ValueError:
+                    raise UnreadableDeclaration("%s has a size this cannot read: %r" % (last, line))
+                if registered not in (None, size):
+                    raise UnreadableDeclaration("%s states two sizes: %r" % (last, line))
+                found[last] = (kind, base, size)
             continue
         declared = _DECLARATION.match(line)
         if declared is None:
             raise UnreadableDeclaration("not a declaration this reads: %r" % line)
         name, kind, rest = declared.groups()
+        last = name
         if name in names:
             raise UnreadableDeclaration("%s is declared twice" % name)
         names.add(name)
@@ -105,24 +122,25 @@ def field_width(peripheral_name, register_name, field_name):
 
 
 #: What the machine maps that the access check does not look into: the memories
-#: and the core's interrupt controller, each at its own base. Pinned one by one
-#: because the check is blind inside them, so another window of the same kind
-#: laid over a peripheral's range would absorb a stray access without a word.
+#: and the core's interrupt controller, each at its own base and size. Pinned one
+#: by one because the check is blind inside them, so another window of the same
+#: kind, or one of these grown over a neighbouring range, would absorb a stray
+#: access without a word. The interrupt controller states no size of its own.
 UNCHECKED_REGIONS = {
-    "nvic": ("IRQControllers.NVIC", 0xE000E000),
-    "flashBank1": ("Memory.MappedMemory", 0x08000000),
-    "flashBank2": ("Memory.MappedMemory", 0x08100000),
-    "axiSram": ("Memory.MappedMemory", 0x24000000),
-    "dtcm": ("Memory.MappedMemory", 0x20000000),
+    "nvic": ("IRQControllers.NVIC", 0xE000E000, None),
+    "flashBank1": ("Memory.MappedMemory", 0x08000000, 0x100000),
+    "flashBank2": ("Memory.MappedMemory", 0x08100000, 0x100000),
+    "axiSram": ("Memory.MappedMemory", 0x24000000, 0x80000),
+    "dtcm": ("Memory.MappedMemory", 0x20000000, 0x20000),
 }
 
-UNCHECKED_KINDS = tuple(sorted({kind for kind, _ in UNCHECKED_REGIONS.values()}))
+UNCHECKED_KINDS = tuple(sorted({kind for kind, _, _ in UNCHECKED_REGIONS.values()}))
 
 
 def unchecked(mapped):
-    """{name: (type, base)} for what is mapped of a kind the access check skips."""
-    return {name: (kind, base) for name, (kind, base, _) in mapped.items()
-            if kind in UNCHECKED_KINDS}
+    """{name: (type, base, size)} for what is mapped of a kind the access check skips."""
+    return {name: declared for name, declared in mapped.items()
+            if declared[0] in UNCHECKED_KINDS}
 
 
 class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
@@ -183,7 +201,8 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
             set(mapped) - set(UNCHECKED_REGIONS),
             set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL})
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    # Puts altered descriptions to the pinned reading above: an added window, a
+    # moved one and a grown one.
     def test_a_memory_window_the_access_check_would_skip_is_refused(self):
         with open(runner.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
             text = handle.read()
@@ -192,12 +211,14 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
                 text + "\nadc2: Memory.MappedMemory @ sysbus 0x40022100\n    size: 0x100\n",
                 text + "\nnvic2: IRQControllers.NVIC @ sysbus 0x40022100\n",
                 text.replace("dtcm: Memory.MappedMemory @ sysbus 0x20000000",
-                             "dtcm: Memory.MappedMemory @ sysbus 0x40022100")):
+                             "dtcm: Memory.MappedMemory @ sysbus 0x40022100"),
+                text.replace("sysbus 0x24000000\n    size: 0x80000",
+                             "sysbus 0x24000000\n    size: 0x10000000")):
             with self.subTest(added=altered[-80:]):
                 self.assertNotEqual(altered, text)
                 self.assertNotEqual(unchecked(declarations(altered)), UNCHECKED_REGIONS)
 
-    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    # Holds the reader above to refusing what it cannot place in full.
     def test_a_registration_the_machine_reader_cannot_place_is_refused(self):
         readable = (
             "// a comment\n"
@@ -210,6 +231,12 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
             declarations(readable),
             {"rcc": ("Miscellaneous.STM32H7_RCC", 0x58024400, None),
              "tim3": ("Python.PythonPeripheral", 0x40000400, 0x400)})
+        for sized in ("ram: Memory.MappedMemory @ sysbus 0x30000000\n    size: 4 * 1024\n",
+                      "adc2: Python.PythonPeripheral @ sysbus <0x40022100, +0x100>\n"
+                      "    size: 0x200\n"):
+            with self.subTest(declaration=sized):
+                with self.assertRaises(UnreadableDeclaration):
+                    declarations(readable + sized)
         for unreadable in (
                 "adc2: Python.PythonPeripheral @ {\n    sysbus 0x40022100\n}\n",
                 "adc2: Python.PythonPeripheral @ sysbus new Bus.BusMultiRegistration "

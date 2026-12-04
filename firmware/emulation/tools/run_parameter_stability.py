@@ -122,8 +122,8 @@ different finding and named differently. Reporting the second where the first is
 true would tell a reader a loop had settled when it had not.
 
 How much larger the late half has to be before the difference is growth at all
-is floored, because what sits below that floor is the loop's own integer command
-quantisation and not a divergence. The floor is each side's own: the smaller of
+is floored, because what the floor is there to absorb is the loop's own integer
+command quantisation and not a divergence. The floor is each side's own: the smaller of
 one count of the machine's converter and a stated small fraction of that side's
 band. The seam declares one converter scale for every channel alike, so one count
 lands very differently against two bands of different width, and a floor worth a
@@ -346,15 +346,12 @@ SETTLING_WINDOW_FRACTION = 0.5
 #: a fact about the converter fitted and the bands declared, and the record
 #: states it rather than this comment.
 #:
-#: This is deliberately not the reasoning the identifiability analysis beside
-#: this file gives for its own floor, and the difference is the direction the
-#: error falls in. There a generous floor errs towards "not shown identifiable",
-#: which is the safe answer -- it declines to claim something. Here a generous
-#: floor errs towards "settled", which is a claim, and the unsafe one: it says a
-#: response came back when it may not have. A floor that may only be too small is
-#: what this analysis wants and a floor that may be too large is what that one
-#: can afford, so the reasoning cannot be inherited even though the seam figure
-#: is the same.
+#: Which way the seam's count errs as a floor is stated once, beside the reader
+#: of that count, and the identifiability analysis beside this file writes the
+#: same statement. What differs here is the claim each error bears on: too large
+#: a floor errs towards "settled", which says a response came back when it may
+#: not have. The band fraction caps how much of a margin that error can hide and
+#: does nothing about a count that is too small.
 GROWTH_FLOOR_BAND_FRACTION = 0.05
 
 #: How near the middle of its own band the unperturbed machine has to sit before
@@ -713,9 +710,8 @@ def growth_floors(bands, reading=None, fraction=GROWTH_FLOOR_BAND_FRACTION):
 
     So each side takes the smaller of the seam's own figure and a stated fraction
     of its own declared band, and which of the two bound it is reported rather
-    than left to be worked out. The reasoning for the fraction, and for why this
-    analysis cannot take the identifiability analysis's view that a generous
-    floor is the safe one, is at GROWTH_FLOOR_BAND_FRACTION.
+    than left to be worked out. The reasoning for the fraction is at
+    GROWTH_FLOOR_BAND_FRACTION.
     """
     reading = reading_resolution() if reading is None else reading
     floors = {}
@@ -769,8 +765,8 @@ def settle_of(reference, perturbed, window, band, floor):
     growth at all, and it is this side's own: the smaller of one count of the
     machine's converter and a stated small fraction of the band this side is held
     to. A floor is needed here and it is not for the reason a reader arriving
-    from the identifiability analysis beside this file would expect. What sits
-    down there is not the model's arithmetic rounding: it is the integer
+    from the identifiability analysis beside this file would expect. What it is
+    there to absorb is not the model's arithmetic rounding: it is the integer
     quantisation of the commands the loop issues, which is orders of magnitude
     coarser than one last place of a single-precision figure. Two runs of the
     same machine a hair apart command the same duties for long stretches and then
@@ -1534,6 +1530,34 @@ def _floor_account(findings):
     return opening + decided + " Which of the two decided is named beside each figure above."
 
 
+def _beat_account(findings):
+    """How the command beat the floor is there for measures against that floor.
+
+    The measurement is the one-unit one the record reports further down: for each
+    side, the most any figure moved, and whether a whole-number quantity parted
+    in the run that moved it. Only such a movement is the beat, and whether it
+    sits below the floor is read off the two figures rather than asserted.
+    """
+    named = {sweep.BREW_SIDE: "coffee side", sweep.STEAM_SIDE: "steam side"}
+    said = []
+    for side, name in named.items():
+        account = findings["sensitivity"][side]
+        _, unit = sweep.JUDGED[side]
+        floor = "%s %s" % (FIGURE_FORMAT % findings["floors"][side], unit)
+        if account["where"] is None:
+            said.append("On the %s no figure moved at all, against a floor of %s." % (name, floor))
+            continue
+        stands = "below" if account["largest"] < findings["floors"][side] else "not below"
+        cause = ("in a run whose commands parted from the corner's own"
+                 if account["flip"] is not None
+                 else "in a run where no command differed, so that movement is not the beat")
+        said.append("On the %s the most any figure moved was %s %s, %s the floor of %s, %s."
+                    % (name, FIGURE_FORMAT % account["largest"], unit, stands, floor, cause))
+    return ("How far the beat reaches is measured by moving one coefficient by one unit in the "
+            "last place, as set out further down. %s That is what was measured at one unit and at "
+            "these corners, and is not a bound on the beat." % " ".join(said))
+
+
 def _flip_sentence(account):
     """Where the run that moved a figure furthest first parted from its corner's own."""
     if account["flip"] is None:
@@ -1814,26 +1838,27 @@ def report_text(findings):
     write("The late half has to stand a stated amount above the early half before the difference "
           "counts as growth, and that amount is each side's own: **%s** on the coffee side and "
           "**%s** on the steam side. A floor is needed and not for the reason a reader arriving "
-          "from `docs/parameter-identifiability.md` would expect: what sits below it is not the "
-          "model's "
-          "arithmetic rounding but the integer quantisation of the commands the loop issues. Two "
-          "runs of the same machine a hair apart command the same duties for long stretches and "
-          "then part by one permille, which puts a slow beat on the separation between them — and "
-          "a beat crosses a window boundary in whichever direction it happened to be going. "
-          "Without the floor those crossings read as divergences, which is an instability finding "
-          "manufactured out of a rounding. One converter count is the coarsest distinction "
-          "anything on this board draws; how far one unit in the last place moves a figure beneath "
-          "it is measured further down."
+          "from `docs/parameter-identifiability.md` would expect: what it is there to absorb is "
+          "not the model's arithmetic rounding but the integer quantisation of the commands the "
+          "loop issues. Two runs of the same machine a hair apart command the same duties for "
+          "long stretches and then part by one permille, which puts a slow beat on the "
+          "separation between them — and a beat crosses a window boundary in whichever direction "
+          "it happened to be going. Without a floor those crossings read as divergences, which "
+          "is an instability finding manufactured out of a rounding. One converter count is the "
+          "coarsest distinction anything on this board draws."
           % (_floor_text(findings, sweep.BREW_SIDE), _floor_text(findings, sweep.STEAM_SIDE)))
+    write("")
+    write(_beat_account(findings))
     write("")
     write(_floor_account(findings))
     write("")
-    write("This is deliberately not the reasoning `docs/parameter-identifiability.md` gives for "
-          "its own floor, and the difference is which way an error falls. There a generous floor "
-          "errs towards *not shown identifiable*, which declines to claim something. Here a "
-          "generous floor errs towards *settled*, which is a claim, and the unsafe one — it says "
-          "a response came back when it may not have. A floor that can only be too small is what "
-          "this record wants; a floor that may be too large is what that one can afford.")
+    write("`docs/parameter-identifiability.md` takes its own floor from the same count. %s Here a "
+          "floor that is too large errs towards *settled*, which says a response came back when "
+          "it may not have, and one that is too small towards reporting as growth a change a "
+          "real converter could not resolve. Bounding each side's floor to a fraction of its "
+          "band caps how much of the margin a count that is too large can hide, and does "
+          "nothing about one that is too small."
+          % cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS)
     write("")
     write("| Coefficient | Corner | Written as | Brew early | Brew late | Brew verdict | Steam "
           "early | Steam late | Steam verdict |")

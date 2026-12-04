@@ -228,7 +228,7 @@ fails a check rather than the one that ships.
 | `src/app/native/` | Host entry point: drives the control path and the model, including their error paths, and exits. |
 | `src/app/stm32/` | Target entry point: brings the peripherals up, turns the description the artefact carries into a parameter record, then runs the same control path. It also holds the one translation unit that compiles the description the build generates. |
 | `test/test_control/` | The control logic exercised against the simulated implementation. |
-| `test/test_converter_scaling/` | The target implementation's count-to-value conversion, driven on the host: full scale and mid-scale yield the quantities they did on the narrower converter. |
+| `test/test_converter_scaling/` | The target implementation's count-to-value conversion, driven on the host: full scale yields the quantity it did on the narrower converter, and mid-scale one within one of that converter's counts of it. |
 | `test/test_plant/` | The plant model exercised through the seam, naming no structure symbol. |
 | `test/test_plant_narrow/` | The seam driven against a structure answering fewer actuation channels than the machine has — the refusal of a command with nowhere to land, which a structure answering everything cannot exercise. |
 | `test/test_plant_boiler/` | The single-boiler structure exercised through the seam, asserting what holds of that architecture whatever its coefficients are. |
@@ -423,9 +423,9 @@ neither of which is committed. They are fetched, pinned by digest, into
 task fw:emulate:provision
 ```
 
-`fw:emulate` provisions on its own if they are not there, so the separate task
-is for fetching ahead of time — on a machine that will be offline later, or in a
-job that wants the download in its own step. What the tier establishes, how the
+Run it once in a checkout before `fw:emulate`: the tier never fetches the register
+description itself and refuses to run without the pinned one. It does fetch the
+emulator if that is not there. What the tier establishes, how the
 peripheral models are written, and why a run is only evidence about the artefact
 the target build wrote are all in [`emulation/README.md`](emulation/README.md).
 

@@ -53,7 +53,7 @@ class TheDescriptionIsTheMakersOfTheSelectedPartAndPinned(unittest.TestCase):
         self.assertEqual(register_map.peripheral_map(path, "GPIOA")[0], 0x58020000)
 
 
-class AChangedDescriptionIsRefused(unittest.TestCase):
+class AMissingOrChangedDescriptionIsRefused(unittest.TestCase):
     def setUp(self):
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root)
@@ -98,6 +98,17 @@ class AChangedDescriptionIsRefused(unittest.TestCase):
         self.alter_one_byte()
         with self.assertRaises(provision.RegisterDescriptionRefused):
             run_closed_loop_check.run()
+
+    # Fetching is the provisioning step's alone: a runner finding no description
+    # stored says how to provision one and goes no further.
+    def test_both_runners_refuse_a_description_that_is_not_stored_and_fetch_nothing(self):
+        os.unlink(self.copy)
+        for run in (run_emulation_check.run, run_closed_loop_check.run):
+            with self.subTest(runner=run.__module__):
+                with self.assertRaises(provision.RegisterDescriptionRefused) as refused:
+                    run()
+                self.assertIn("task fw:emulate:provision", str(refused.exception))
+                self.assertFalse(os.path.exists(self.copy))
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C2: The register maps for the modelled peripherals are generated from the manufacturer's register description of the selected part. The description's source address and content hash are recorded, and a test alters the stored description by one byte and asserts the emulation tier's check refuses to run on it. Out of scope: the peripheral models, which the next criterion holds, and the target-build leaf's changes.
     def test_the_unaltered_copy_is_not_refused(self):

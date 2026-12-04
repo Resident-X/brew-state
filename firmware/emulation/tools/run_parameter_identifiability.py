@@ -72,16 +72,12 @@ legitimately choose.
 Two things about that reading floor have to be read with it. The seam declares
 one full scale for every channel, so the same figure stands against degrees,
 bar and millilitres a second alike -- which is a fact about a board nobody has
-yet chosen instruments for rather than a per-channel instrument declaration, and
-it is generous on the channels whose range is small. And the test is taken on
-the largest single disagreement rather than on a sustained one: a bias sitting
-just under a count for the whole of a draw is separable in practice by
-averaging, and is called unresolvable here. Both of those err toward naming a
-coefficient not shown identifiable. The floor errs the other way too: it is one
-count of an ideal converter with no noise on it, and a real converter's noise
-and error would raise what a difference has to clear. Which direction is the
-larger waits on instruments being chosen, so a verdict is not conservative in
-either one.
+yet chosen instruments for rather than a per-channel instrument declaration.
+Which way the count errs as a floor is stated once, beside the reader of it
+(ONE_COUNT_AS_A_FLOOR_ERRS), and the record writes that statement. And the test
+is taken on the largest single disagreement rather than on a sustained one: a
+bias sitting just under a count for the whole of a draw is separable in practice
+by averaging, and is called unresolvable here.
 
 WHAT THE PERTURBATION MOVES, AND WHY IT IS DONE TWICE
 
@@ -2003,16 +1999,12 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "actually drifting.")
     write("")
     write("**The floor is one board's single full scale, and the test is on the widest single "
-          "disagreement.** The seam declares one converter scale for every channel, which is "
-          "generous where a channel's own range is small, and no instrument has been chosen to "
-          "replace it with a per-channel figure. A sustained disagreement sitting just under one "
-          "count for a whole draw is separable in practice by averaging and is called "
-          "unresolvable here. Both of those err toward naming a coefficient not shown "
-          "identifiable. The floor errs the other way too: it is one count of an ideal "
-          "converter with no noise on it, and a real converter's noise and error would raise "
-          "what a difference has to clear, so a coefficient named identifiable here may be one "
-          "the machine could not tell apart. Which direction is the larger waits on instruments "
-          "being chosen, so a verdict is not conservative in either one.")
+          "disagreement.** %s Here a floor that is too large errs towards naming a coefficient "
+          "not shown identifiable, and one that is too small towards naming identifiable a "
+          "coefficient the machine could not tell apart. The test on the widest disagreement "
+          "errs the first way: a sustained disagreement sitting just under one count for a whole "
+          "draw is separable in practice by averaging and is called unresolvable here."
+          % cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS)
     write("")
     write("It is not a fit. A coefficient named identifiable here carries a signature the "
           "channels could distinguish; whether a real fit against real readings over a real draw "

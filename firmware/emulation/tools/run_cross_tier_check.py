@@ -234,6 +234,19 @@ def not_finished(what, completed):
     return "%s\n%s\n%s" % (heading, completed.stdout[-8000:], completed.stderr[-4000:])
 
 
+#: Which way one count of the converter errs when an analysis takes it as the
+#: floor a difference has to clear, and what that depends on. Every record that
+#: rests a floor on the count writes this one statement, and adds only which of
+#: its own claims each of the two errors bears on.
+ONE_COUNT_AS_A_FLOOR_ERRS = (
+    "Read as a floor, one count errs both ways. It can be too large where a channel's own range "
+    "is small, because the seam declares one full scale for every channel. It can be too small "
+    "beside a real converter, because it is one count of an ideal converter with no noise on it, "
+    "and a real converter's noise and error would raise what a difference has to clear. Which is "
+    "the larger depends on instruments that have not been chosen, so a verdict taken against it "
+    "is not conservative in either direction.")
+
+
 def converter_scale():
     """The full scale of the converter the emulated loop reads its sensors
     through, as a count and as what that count is worth in milli-units."""

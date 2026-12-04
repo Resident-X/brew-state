@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,29 @@ def writes(name: str) -> str:
     return r"(?:\+\+|--)\s*(?:\w+(?:\.|->))*%s|%s%s" % (word, word, CHANGES)
 
 
+#: A preprocessor definition naming a part or part family of the maker's.
+DEVICE_DEFINE = re.compile(r"-D\s*(STM32[A-Z]\w*(?:=\S*)?)")
+
+
+def substitutions(environment, definition) -> list:
+    """What a target environment sets of its own that could swap the part or its
+    memory map out from under the board definition: any `board_build.*` option or
+    device definition the definition does not itself carry with that value.
+    """
+    build = definition["build"]
+    carried = set(DEVICE_DEFINE.findall(build["extra_flags"]))
+    found = []
+    for option in sorted(environment.options):
+        value = environment.get(option)
+        if option.startswith("board_build."):
+            if build.get(option[len("board_build."):]) != value:
+                found.append("%s = %s" % (option, value))
+        else:
+            found += ["%s: -D%s" % (option, define)
+                      for define in DEVICE_DEFINE.findall(value) if define not in carried]
+    return found
+
+
 def read(*parts: str) -> str:
     with open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()
@@ -67,6 +91,28 @@ class TheTargetNamesTheSelectedPart(unittest.TestCase):
                 self.assertEqual("STM32H743xx", definition["build"]["product_line"])
                 self.assertIn("-DSTM32H743xx", definition["build"]["extra_flags"].split())
                 self.assertEqual(FLASH_BYTES, definition["upload"]["maximum_size"])
+                self.assertEqual([], substitutions(environment, definition))
+
+    # Puts build files to the reading above that swap the part or its memory map
+    # from an environment, and ones that only repeat what the definition says.
+    def test_an_environment_overriding_the_board_definition_is_seen(self):
+        definition = {"build": {"mcu": "stm32h743vit6", "extra_flags": "-DSTM32H7 -DSTM32H743xx"}}
+        for lines, expected in (
+                ("board_build.mcu = stm32h750vbt6", 1),
+                ("board_build.ldscript = other.ld", 1),
+                ("board_build.extra_flags = -DSTM32H750xx", 1),
+                ("build_flags = -DSTM32H750xx", 1),
+                ("build_flags = -D STM32F407xx -Wall", 1),
+                ("build_src_flags = -DSTM32H743xx=0", 1),
+                ("build_flags = ${base.build_flags} -DSTM32H753xx", 1),
+                ("board_build.mcu = stm32h743vit6", 0),
+                ("build_flags = -D STM32H743xx -DSTM32H7 -DUSE_HAL_DRIVER", 0)):
+            with self.subTest(lines=lines), tempfile.TemporaryDirectory() as project:
+                with open(os.path.join(project, "platformio.ini"), "w", encoding="utf-8") as ini:
+                    ini.write("[base]\nbuild_flags = -Wall\n\n[env:board]\nplatform = ststm32\n"
+                              "board = b\n%s\n" % lines)
+                (environment,) = build_environments.load(project)
+                self.assertEqual(expected, len(substitutions(environment, definition)))
 
     # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1: The target environment's board definition, the seam implementation's device header, and that implementation's interrupt vector and startup source name the part the controller selection records, and the target environment builds an image for it. The environment's comment no longer says the family is nominated for a pre-hardware build. Out of scope: the emulated machine, which the emulation leaf carries; the clock tree.
     def test_the_seam_implementation_includes_only_the_selected_familys_device_header(self):
@@ -185,12 +231,20 @@ class TheDriverConfiguresTheConverterTheScalingAssumes(unittest.TestCase):
         self.assertRegex(body, r"\bconverter_counts_to_milli\(\s*counts\s*,\s*&reading\.value_milli\s*\)")
         self.assertEqual(1, len(re.findall(writes("counts"), body)))
         self.assertEqual([], re.findall(writes("value_milli"), body))
+        # A count the unit refuses leaves the read before it is called valid.
+        refused = list(re.finditer(
+            r"\bif\s*\(\s*!\s*converter_counts_to_milli\([^()]*\)\s*\)\s*"
+            r"\{\s*return\s+reading\s*;\s*\}", body))
+        self.assertEqual(1, len(refused), "a refused count does not end the read")
+        valid = [found.start() for found in re.finditer(r"\bHW_READING_VALID\b", body)]
+        self.assertEqual(1, len(valid))
+        self.assertLess(refused[0].end(), valid[0])
 
     # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
     def test_every_converter_setting_is_written_before_the_call_that_applies_it(self):
         self.assertEqual([], self.applied_late(self.driver()))
 
-    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
+    # Holds the pattern the readings above search with to every form of a write.
     def test_every_way_of_changing_a_value_is_seen_as_a_write(self):
         for statement in (
                 "v = 1;", "v += 1;", "v -= 1;", "v *= 2;", "v /= 2;", "v %= 2;", "v &= 2;",

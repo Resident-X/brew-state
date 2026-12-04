@@ -35,7 +35,7 @@ agree.
 ## Running it
 
 ```
-task fw:emulate:provision    # once, and again when the pins change
+task fw:emulate:provision    # once per checkout, and again when the pins change
 task fw:emulate
 ```
 
@@ -84,7 +84,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `scripts/stray_stores.py` | makes the emulated core store where it has no business, so the checks on where accesses landed can be shown to report it |
 | `scripts/closed_loop.resc.in` | the closed-loop run, as the emulator is given it |
 | `scripts/closed_loop.py` | drives the artefact's own control path through a simulated draw, against the plant bridge |
-| `tools/provision.py` | fetches the emulator and the register description, each pinned by digest, and refuses a stored description that has changed |
+| `tools/provision.py` | fetches the emulator and the register description, each pinned by digest, and refuses a runner a description that is not stored or has changed |
 | `tools/run_emulation_check.py` | builds the target, renders the two templates, runs the channel-addressing check, gathers findings |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
 | `tools/run_cross_tier_check.py` | drives the closed-loop run's own draw through the host tier's loop as well, and compares the two plant trajectories interval by interval |
@@ -95,7 +95,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tests/test_emulation_check.py` | what the channel-addressing findings have to say before they count as evidence |
 | `tests/test_closed_loop.py` | what the closed-loop findings have to say before they count as evidence |
 | `tests/test_cross_tier.py` | what the side-by-side findings have to say, and that the comparison fails on a divergence deliberately introduced |
-| `tests/test_register_description.py` | that the register description is the pinned one of the part, and that one altered byte is refused |
+| `tests/test_register_description.py` | that the register description is the pinned one of the part, and that a runner refuses it with one byte altered or not stored at all |
 | `tests/test_selected_machine.py` | the machine description, models and harness held to the register description, and the converter model's behaviour, without running the emulator |
 
 The models observe and record; the exercise observes and reports; only the suite
@@ -124,9 +124,10 @@ charge, but not the MIT terms this repository is under, and requiring every copy
 to carry ST's notice. `provision.py` fetches that notice alongside the file and
 puts it in the same directory. Carrying the file in the tree would mean this
 repository redistributing it under terms it does not hold; fetching it by digest
-gives the same reproducibility without that. A stored copy that no longer carries
-the pinned bytes is refused by the runners rather than used or silently fetched
-over; provisioning again replaces it.
+gives the same reproducibility without that. The runners never fetch it: one that
+is not stored, or a stored copy that no longer carries the pinned bytes, is
+refused rather than fetched or silently fetched over, and provisioning stores it
+again. The runners do fetch the emulator when it is not there.
 
 ## The machine
 

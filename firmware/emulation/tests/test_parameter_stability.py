@@ -1560,6 +1560,70 @@ class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
                       "declares. Re-run its tool" % stability.REPORT_PATH)
 
 
+class TheTwoRecordsSayTheSameOfWhichWayTheCountErrs(unittest.TestCase):
+    # Both records rest a floor on one count of the converter. Each has to carry
+    # the one shared statement of which way that errs, and neither may call
+    # either direction the safe one beside it.
+    def test_both_records_carry_the_shared_statement_and_neither_calls_a_direction_safe(self):
+        identifiability = os.path.join(
+            os.path.dirname(stability.REPORT_PATH), "parameter-identifiability.md")
+        with open(identifiability, encoding="utf-8") as handle:
+            records = {"identifiability": handle.read(), "stability": _committed_record()}
+        for name, record in records.items():
+            with self.subTest(record=name):
+                self.assertEqual(1, record.count(cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS))
+                beside = record.replace(cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS, "")
+                self.assertNotRegex(
+                    beside,
+                    r"(?i)safe answer|floor (that )?(can|may) (only )?be too|can afford|"
+                    r"generous floor|errs? the other way|cannot mislead|"
+                    r"(?<!not )conservative in either")
+
+
+def _floors_found(brew_floor, steam_floor):
+    reading = 0.003
+    return {"reading": reading,
+            "floors": {sweep.BREW_SIDE: brew_floor, sweep.STEAM_SIDE: steam_floor},
+            "bands": {sweep.BREW_SIDE: 1.0, sweep.STEAM_SIDE: 0.5}}
+
+
+class TheRecordsAccountOfItsFloorsFollowsTheFigures(unittest.TestCase):
+    # Which bound decided each side is a fact about the converter and the bands,
+    # so the generated account is put to each arrangement of the two.
+    def test_the_account_says_which_bound_decided_each_side(self):
+        for floors, expected in (
+                ((0.003, 0.003), "the count is the smaller on both sides, so the band fraction "
+                                 "binds neither."),
+                ((0.001, 0.002), "the band fraction is the smaller on both sides."),
+                ((0.003, 0.002), "The coffee side is bounded by the seam's count and the steam "
+                                 "side by its band."),
+                ((0.001, 0.003), "The steam side is bounded by the seam's count and the coffee "
+                                 "side by its band.")):
+            with self.subTest(floors=floors):
+                self.assertIn(expected, stability._floor_account(_floors_found(*floors)))
+
+    # The command beat is said to sit below a side's floor only where the figure
+    # measured for it does, and a movement with no command differing is not
+    # called the beat.
+    def test_the_beat_is_set_against_each_floor_as_measured(self):
+        findings = _floors_found(0.003, 0.003)
+        moved = {"where": ("a", "low", "early", "above"), "largest": 0.001, "flip": {}}
+        still = {"where": None, "largest": 0.0, "flip": None}
+        findings["sensitivity"] = {sweep.BREW_SIDE: moved, sweep.STEAM_SIDE: still}
+        said = stability._beat_account(findings)
+        self.assertIn("coffee side the most any figure moved was 0.001 C, below the floor of "
+                      "0.003 C, in a run whose commands parted", said)
+        self.assertIn("steam side no figure moved at all", said)
+
+        findings["sensitivity"] = {
+            sweep.BREW_SIDE: dict(moved, largest=0.004),
+            sweep.STEAM_SIDE: dict(moved, largest=0.0001, flip=None)}
+        said = stability._beat_account(findings)
+        self.assertIn("0.004 C, not below the floor of 0.003 C", said)
+        self.assertIn("0.0001 bar, below the floor of 0.003 bar, in a run where no command "
+                      "differed, so that movement is not the beat", said)
+
+
 class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every
