@@ -371,6 +371,9 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
             "hardware/tools/board_other.py": "other\n",
             "hardware/tools/board_views.py": "views\n",
             "hardware/tools/tests/board_kicad_fixtures.py": "test\n",
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "channels: []\n",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "inputs: []\n",
+            "hardware/sunbeam-em7000/main-board/other.yaml": "other\n",
             "CLAUDE.md": "instructions\n",
             ".gitattributes": "* text=auto\n",
             "Taskfile.yml.orig": "o\n",
@@ -385,6 +388,8 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
                 "./.github/workflows/w.yml", "./Taskfile.yml", "./firmware/src/a.c", "./CLAUDE.md",
                 "./.gitattributes", "./hardware/README.md", "./hardware/tools/board_check.py",
                 "./hardware/tools/board_views.py", "./hardware/tools/tests/board_kicad_fixtures.py",
+                "./hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+                "./hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
             ]),
             sorted(setting.logged("files")),
         )
