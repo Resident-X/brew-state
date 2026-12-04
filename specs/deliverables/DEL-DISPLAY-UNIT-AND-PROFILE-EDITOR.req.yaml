@@ -63,3 +63,11 @@ links:
     type: targets
   - target: JRN-OPERATE-INTERFACE-001.C22
     type: targets
+  - target: REQ-EXTERNAL-MONITORING-001.C1
+    type: targets
+  - target: REQ-EXTERNAL-MONITORING-001.C2
+    type: targets
+  - target: REQ-EXTERNAL-MONITORING-001.C3
+    type: targets
+  - target: REQ-EXTERNAL-MONITORING-001.C4
+    type: targets

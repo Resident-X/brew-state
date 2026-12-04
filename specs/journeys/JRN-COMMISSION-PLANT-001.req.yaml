@@ -22,7 +22,7 @@ text: |
   2a. Verification fails. The builder energises nothing, and the machine does not proceed to characterisation on the strength of an argument that it will probably be fine.
 
   2b. The builder wants to run the whole machine before it is built, or to exercise a failure that would be unsafe on the real one. The builder runs the machine simulated on a laptop, presses the simulated panel to start a delivery, injects the failures the machine's checks exist to catch and watches them caught.
-  2c. The builder wants to see the machine as an object while it runs. A three-dimensional twin shows the state of the simulated machine, or of the real one, and the two can be shown together so the model is tested against the machine it models. The twin looks, and never starts a delivery.
+  2c. The builder wants to see the machine as an object while it runs. A three-dimensional twin shows the state of the simulated machine, or of the real one, and the two can be shown together so the model is tested against the machine it models. The twin looks, and never starts a delivery on a real machine. Shown the simulated machine, the twin is its panel: the builder clicks its buttons and sees its gauges, indicators and buzzer move as the real ones would under the real firmware.
   3a. The characterisation sequence asks the machine for something unsafe. The protective chain acts regardless of what the sequence intended, because the sequence has no authority over it and no ability to suspend it.
 
   3b. The bench stops responding partway through the sequence. The machine ends the sequence and returns itself to a resting state without waiting to be told.

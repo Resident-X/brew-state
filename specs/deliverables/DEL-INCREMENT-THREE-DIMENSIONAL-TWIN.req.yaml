@@ -6,10 +6,12 @@ status: active
 priority: should
 level: task
 version: 1
-text: |-
+text: |
   The twin thread. The machine is modelled in Blender from the owner's photographs and the machine record's measurements, the controller boards are generated from their committed KiCad designs and placed at their mounted positions, and the model is rendered live in the connected interface's web UI from the machine's state stream (DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF). The view is fed only by the state the machine publishes, so it cannot tell a simulated machine from a real one, and a simulated machine and a real machine can be shown side by side. It runs wherever the connected interface runs, away from the machine included, and it cannot start a delivery or a routine.
 
   The state stream is the protocol specified in the preceding increment, so this increment depends on it. Each part the operator or builder handles or inspects is recognisable against the real machine, outside and inside, and fidelity is judged against the owner's reference photographs and the machine record's measurements.
+
+  Shown the simulated machine, the twin is its panel. Clicks on its keys and knobs become key inputs to the emulated controller, its gauge needles, indicators and buzzer follow the emulated gauge-driver, indicator and buzzer outputs, and it replaces the simple simulated panel of the first increment. Shown the real machine, its panel controls act on nothing. This increment depends on the panel increment because those outputs and inputs exist there.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C10
     type: derives-from
@@ -35,3 +37,11 @@ links:
     type: depends-on
   - target: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
     type: justified-by
+  - target: REQ-MACHINE-TWIN-VIEW-001.C10
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C11
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C12
+    type: targets
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: depends-on

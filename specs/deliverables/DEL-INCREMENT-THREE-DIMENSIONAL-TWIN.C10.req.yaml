@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C10
+type: criterion
+title: When the twin shows the simulated machine, operating a panel control in the twin acts on the simulated controller as the real control would
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The twin is the simulated panel when it shows the simulated machine.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: criterion-of

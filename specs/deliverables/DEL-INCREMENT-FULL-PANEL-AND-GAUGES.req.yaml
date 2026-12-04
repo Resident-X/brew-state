@@ -6,12 +6,12 @@ status: active
 priority: should
 level: task
 version: 1
-text: |-
+text: |
   The panel thread. Each gauge reports the state of the side of the machine it belongs to for the activity in progress, serves one side at a time while both sides are active, and has an unambiguous meaning at every moment. A heat-up indication reaches its ready position only when that side is ready, does not move backward during warm-up and is not presented as a measured value. An indication whose state cannot be established shows nothing. After a drink the side just used stays at full readiness for the declared time before falling back to its idle hold. A machine held off from running says what it leaves available in terms of the drinks the operator can still make, and whether it is waiting, retrying or needs the operator.
 
   The mapping of keys, indicators and gauges is the initial one and changes by amendment of the decision that records it (DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING), and the keys and announcements are reproduced as the wiring record defines them (DEC-OPERATOR-INTERFACE-REPRODUCED). The emulation gains the gauge driver and the buzzer from the boards' records.
 
-  REQ-UNATTENDED-READINESS-001.C1 to C3 have no delivery owner in the graph and are left for a decision on where they belong; this increment owns only C4, the stay-hot time, which it completes.
+  Readiness that has been reached and not used ends without the operator acting, how long it is held is an operator setting, and ending it reaches the same resting state as every other route to rest (REQ-UNATTENDED-READINESS-001.C1 to C3); the stay-hot time is C4. This increment completes all four.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C7
     type: derives-from
@@ -39,3 +39,9 @@ links:
     type: justified-by
   - target: DEC-OPERATOR-INTERFACE-REPRODUCED
     type: justified-by
+  - target: REQ-UNATTENDED-READINESS-001.C1
+    type: targets
+  - target: REQ-UNATTENDED-READINESS-001.C2
+    type: targets
+  - target: REQ-UNATTENDED-READINESS-001.C3
+    type: targets

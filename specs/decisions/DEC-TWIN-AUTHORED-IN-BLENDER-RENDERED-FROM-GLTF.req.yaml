@@ -11,6 +11,8 @@ text: |
   The controller boards are not modelled by hand. Each is exported from its committed KiCad design as GLB with kicad-cli (`pcb export glb`, available in the project's KiCad) and placed in the Blender scene at its mounted position taken from the machine record. Regenerating the board models after a design change is part of the twin.
 
   The browser renders the exported scene and moves its parts from the same state stream the connected interface already consumes; it holds no route to the machine or to the simulation. Blender (GPL) and glTF are named as tools; nothing is copied from other projects.
+
+  In simulation the twin's panel is the simulated panel. Clicks on its keys and knobs become key inputs to the emulated controller, and the gauge needles, indicators and buzzer are driven from the emulated gauge-driver, indicator and buzzer outputs. The simple simulated panel of the first increment is replaced by the twin once the twin increment lands. When the twin shows a real machine its panel controls act on nothing.
 rationale: |
   Context: the owner wants a fully simulated world and a three-dimensional twin that can later mirror the real machine, viewable remotely, and wants the machine modelled well, boards included. The twin has to render in the connected interface's web UI so that it works wherever that interface runs, and it has to be fed only by published machine state so it cannot tell simulated from real. The 3D model of the machine does not exist yet.
 
