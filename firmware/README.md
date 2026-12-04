@@ -284,19 +284,24 @@ changes something the host tier reads: anything under `firmware/`, the
 other files those tests open (`CLAUDE.md`, `.gitattributes`,
 `hardware/README.md`, `hardware/tools/board_check.py`,
 `hardware/tools/board_views.py`,
-`hardware/tools/tests/board_kicad_fixtures.py`, and the main board's pin
-allocation record and converter-input map,
-`hardware/sunbeam-em7000/main-board/pin-allocation.yaml` and
-`hardware/sunbeam-em7000/main-board/controller-input-map.yaml`, which the pin
-checks' real-record test opens; no board design among them). That set of paths
+`hardware/tools/tests/board_kicad_fixtures.py`, and the converter resolution and
+settling record (`docs/sunbeam-em7000/converter-resolution-and-settling.md` and
+`docs/sunbeam-em7000/converter-resolution-and-settling.json`) with the files it
+is computed from
+(`hardware/sunbeam-em7000/main-board/pin-allocation.yaml`,
+`hardware/sunbeam-em7000/main-board/controller-input-map.yaml`,
+`hardware/sunbeam-em7000/main-board/parts-specification.yaml`,
+`hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` and
+`hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py`); no
+board design among them). That set of paths
 is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py),
 and the complete verification holds it to being the whole of what the tier
 reads: `task fw:host-closure` runs the tier in a git repository holding only the
 tracked files under those paths (`--include-untracked` to the tool also takes new
 files not yet committed, for a probe before commit), so a test that starts reading anything else fails at
 night rather than slipping past the round's selection. A branch that changes
-only documents, the requirement graph or a board design runs neither the host
-tier nor the emulation tier. The round runs the emulation
+only documents the tests do not open, the requirement graph or a board design
+runs neither the host tier nor the emulation tier. The round runs the emulation
 tier only when the branch changes something the emulation reads: anything under
 `firmware/`, the analysis records under `docs/` the emulation suite checks
 against, or the `Taskfile.yml` that runs it. What changed is measured from the

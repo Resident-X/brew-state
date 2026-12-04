@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED-C4-TEST-10
+type: evidence
+title: test evidence for SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:07:48.850495Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_converter_resolution.py::test_the_record_names_the_supply_range_the_revision_y_clock_limits_are_stated_for
+  artifact_version: 1134a673873a69e9705f30d002b3c9ef79f8c0ba
+attested_by: crun-25a0fd16174fda75
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4
+    type: satisfies
