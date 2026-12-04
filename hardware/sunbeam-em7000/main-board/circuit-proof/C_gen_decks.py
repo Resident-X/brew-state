@@ -26,13 +26,13 @@ R_HI, R_LO, C_HI, C_LO = K.R_HI, K.R_LO, K.C_HI, K.C_LO
 # the shortest sampling window the acquisition settings allow: the sampling time at the fastest converter clock
 WINDOW_S = K.TS_CYC / K.FADC_MAX
 WINDOW_START_S = 30e-3
-LSB_X1000 = 3.3 / 65536 / 2 * 1000      # half an LSB at VREF+ = 3.3 V, times the 1000 of the error vector
+LSB_X1000 = 3.3 / 2 ** K.NBITS / 2 * 1000      # half an LSB at VREF+ = 3.3 V, times the 1000 of the error vector
 BAT_MODEL = "* BAT54SW as two diodes, fitted to the forward-voltage MAXIMA of Nexperia BAT54W series Rev. 3 (20 November 2012) Table 7 (0.24 V at 0.1 mA, 0.32 at 1, 0.40 at 10, 0.50 at 30, 0.80 at 100 mA; the BAT54S 1 July 2022 sheet Table 7 states the same figures)\n.model DSCH D(IS=7.793e-9 N=1.04 RS=3.6)"
 SW_MODEL = ".model SWM SW(Ron=1m Roff=1e12 Vt=0.5 Vh=0.2)"
 HEADER = ("* Source of every value: the sheet fragment of this block (generated from the same table).\n"
           "* Sim-only elements (names with SIM_) stand for the sensor, the converter's sample and hold and the supply.\n"
-          "* Converter: DS12110 Rev 11 Table 77 / Table 174: CADC 4 pF (typ), 16 bit. Sampling settings and verdicts:\n"
-          "* docs/sunbeam-em7000/converter-resolution-and-settling.md.\n")
+          "* Converter: DS12110 Rev 11 Table 77 / Table 174: CADC %g pF (typ), %d bit. Sampling settings and verdicts:\n"
+          "* docs/sunbeam-em7000/converter-resolution-and-settling.md.\n" % (K.CADC * 1e12, K.NBITS))
 
 decks = []   # (filename, text, expected measurement names)
 
@@ -49,7 +49,7 @@ def settle_deck(tag, title, rtop_net, step_node, sheet, parts, out, final_note, 
     t.append(SW_MODEL)
     t.extend(parts)
     t.append("VSIM_STEP SIM_STEP 0 PWL(0 0 1u %s)" % step_v)
-    t.append("CSIM_ADC ADC_H 0 4p")
+    t.append("CSIM_ADC ADC_H 0 %gp" % (K.CADC * 1e12))
     t.append("SSIM_SH %s ADC_H CTL 0 SWM" % out)
     t.append("VSIM_CTL CTL 0 PULSE(0 1 %.6gm 1n 1n %.6gu 100)" % (WINDOW_START_S * 1e3, WINDOW_S * 1e6))
     t.append(".ic V(ADC_H)=0")

@@ -19,6 +19,15 @@ TS_CYC = 810.5          # Table 77 / Table 174: sampling time, ADC clock cycles
 FADC = 1.0e6            # converter (analogue) clock, nominal
 FADC_MAX = 1.01e6       # the fastest the converter clock may run: nominal plus 1 % for its source
 REPEAT_MIN_S = 5e-3     # the shortest interval at which one pin may be sampled again
+# The settings no clock or timing figure fixes: design choices, each declared here and nowhere else.
+OVERSAMPLING = "none"
+AVERAGING = "none"
+CONVERSION_ORDERING = "none required: any channel, internal channels included, may precede"
+DISCARDED_CONVERSION = "none"
+WAIT_BEFORE_SAMPLING = "none"
+IO_ANALOG_SWITCH_BOOSTER = "enabled"      # BOOSTEN; DS12110 Table 78, footnote 4, states its figures with it
+VOLTAGE_REFERENCE_BUFFER = "off (high impedance); the reference pin is driven by the analogue supply"
+INTERNAL_CALIBRATION = "run before first use"   # DS12110 Table 78 footnote 2, Table 176 footnote 2
 
 # The control step, for the signal-settling interval between conversions in C_front_ends.py.  Declared as
 # CONTROL_STEP_INTERVAL_MS in firmware/src/control/control.h; a host test holds this copy to that figure and

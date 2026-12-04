@@ -41,7 +41,10 @@ def constants(**changes) -> types.SimpleNamespace:
     values = dict(
         CADC=4e-12, NBITS=16, VDDA_MAX=3.6, SOURCE_HZ=8e6, TS_CYC=810.5, FADC=1.0e6, FADC_MAX=1.0e6,
         REPEAT_MIN_S=5e-3, RAIN_REVY=50e3, RAIN_REVV=170.0, R_HI=1.0, C_LO=1.0, C_HI=1.0, TOL_R=0.0, TCR=0.0, T_REF=25.0, T_HOT=70.0, TOL_C=0.0, TC_C=0.0,
-        CONTROLLER_PART="STM32H743VIT6", PACKAGE_FAMILY="LQFP", PACKAGE_PINS=100,
+        CONTROLLER_PART="STM32H743VIT6", PACKAGE_FAMILY="LQFP", PACKAGE_PINS=100, FRONT_END_PARTS=(),
+        OVERSAMPLING="none", AVERAGING="none", CONVERSION_ORDERING="any", DISCARDED_CONVERSION="none",
+        WAIT_BEFORE_SAMPLING="none", IO_ANALOG_SWITCH_BOOSTER="enabled", VOLTAGE_REFERENCE_BUFFER="off",
+        INTERNAL_CALIBRATION="run",
     )
     values.update(changes)
     return types.SimpleNamespace(**values)
@@ -141,6 +144,46 @@ class EveryConverterChannelIsAnalysed(unittest.TestCase):
         result = removed.run("--check")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("SPARE_AN2, which is no longer wired", result.stdout)
+
+    def test_a_new_channel_on_a_pad_the_map_leaves_out_or_on_a_mistyped_pin_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        for pin, words in (("PC2_C", "a converter pad the converter-input map does not list"),
+                           ("PC3_C", "a converter pad the converter-input map does not list"),
+                           ("PC2", "a converter pad the converter-input map does not list"),
+                           ("PA16", "'PA16', which is not a port pin"),
+                           ("pa1", "'pa1', which is not a port pin"),
+                           ("'PA1 '", "'PA1 ', which is not a port pin")):
+            with self.subTest(pin=pin):
+                copy = Copy(self)
+                copy.edit(tool.ALLOCATION, "channels:\n",
+                          f"channels:\n  - channel: tst_new\n    net: TST_NEW\n    controller_pin: {pin}\n")
+                before = read(tool.RECORD, copy.root), read(tool.DATA, copy.root)
+                for arguments in ((), ("--check",)):
+                    result = copy.run(*arguments)
+                    self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                    self.assertIn("channel tst_new (net TST_NEW)", result.stdout)
+                    self.assertIn(words, result.stdout)
+                self.assertEqual(before, (read(tool.RECORD, copy.root), read(tool.DATA, copy.root)))
+
+    def test_a_channel_with_a_front_end_moved_to_a_pin_the_map_does_not_list_is_named(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        with self.assertRaisesRegex(tool.Problem, r"tst_b \(net TST_B\) has a front end and is on PE9, which the "
+                                                  "converter-input map does not list"):
+            tool.wired_channels([entry("tst_a", "TST_A", "PA1"), entry("tst_b", "TST_B", "PE9")], INPUTS,
+                                [cell("TST_A"), cell("TST_B")])
+        # A digital channel on a port pin the map does not list is no converter channel.
+        wired = tool.wired_channels([entry("tst_a", "TST_A", "PA1"), entry("tst_d", "TST_D", "PE9")], INPUTS, [cell("TST_A")])
+        self.assertEqual(["tst_a"], [item["channel"] for item in wired])
+
+    def test_an_entry_that_names_no_pin_and_is_no_connector_rail_is_not_a_pass(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        for line in ("    controler_pin: PA1\n", "    controller_pin:\n"):
+            with self.subTest(line=line):
+                copy = Copy(self)
+                copy.edit(tool.ALLOCATION, "channels:\n", "channels:\n  - channel: tst_new\n    net: TST_NEW\n" + line)
+                result = copy.run("--check")
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn("entry 1 has no usable 'controller_pin'", result.stderr)
 
     def test_the_worst_source_is_the_open_sensor_at_the_highest_resistance(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
@@ -375,6 +418,38 @@ class TheSettlingErrorIsBelowOneStep(unittest.TestCase):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
         self.assertAlmostEqual(3.6 * 4e-12 / (36e-9 + 4e-12), self.settle()["kick_max_v"])
 
+    def test_a_highest_supply_below_the_boards_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        for volts in (0.36, 3.3, 3.399):
+            with self.subTest(volts=volts):
+                with self.assertRaisesRegex(tool.Problem, f"VDDA_MAX = {volts:g} V, is below the 3.4 V"):
+                    tool.analyse(wired_synthetic(cell("TST_A")), constants(VDDA_MAX=volts))
+        tool.analyse(wired_synthetic(cell("TST_A")), constants(VDDA_MAX=3.4))
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "VDDA_MAX = 3.6 ", "VDDA_MAX = 0.36 ")
+        before = read(tool.RECORD, copy.root), read(tool.DATA, copy.root)
+        result = copy.run()
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("is below the 3.4 V the board's supply can reach", result.stdout)
+        self.assertEqual(before, (read(tool.RECORD, copy.root), read(tool.DATA, copy.root)))
+
+    def test_a_capacitance_or_resistance_that_is_not_above_zero_is_refused_and_not_a_traceback(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        for changes, name in ((dict(CADC=0.0), "CADC is 0"), (dict(CADC=-4e-12), "CADC is -4e-12"),
+                              (dict(R_HI=0.0), "R_HI is 0"), (dict(C_LO=0.0), "C_LO is 0"), (dict(C_HI=0.0), "C_HI is 0")):
+            with self.subTest(changes=changes):
+                with self.assertRaisesRegex(tool.Problem, name):
+                    tool.analyse(wired_synthetic(cell("TST_A")), constants(**changes))
+        for broken in (cell("TST_A", cap=0.0), cell("TST_A", bottom=0.0, series=0.0)):
+            with self.assertRaisesRegex(tool.Problem, "both must be above zero"):
+                tool.analyse(wired_synthetic(broken), constants())
+        copy = Copy(self)
+        copy.edit(tool.CONSTANTS, "CADC = 4e-12 ", "CADC = 0.0 ")
+        result = copy.run()
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("CADC is 0, which is not above zero", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_each_part_alone_below_a_step_does_not_pass_a_channel_whose_sum_is_not(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
         wired = wired_synthetic(cell("TST_A", bottom=20e3))
@@ -439,6 +514,54 @@ class TheRecordStatesTheSettings(unittest.TestCase):
         ):
             with self.subTest(words=words):
                 self.assertIn(words, section)
+
+    def test_a_changed_declaration_of_a_chosen_setting_changes_every_place_that_states_it(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        copy = Copy(self)
+        changed = {
+            "OVERSAMPLING": ("oversampling", "tst-oversampling"),
+            "AVERAGING": ("averaging", "tst-averaging"),
+            "CONVERSION_ORDERING": ("conversion_ordering", "tst-ordering"),
+            "DISCARDED_CONVERSION": ("discarded_conversion", "tst-discard"),
+            "WAIT_BEFORE_SAMPLING": ("wait_before_sampling", "tst-wait"),
+            "IO_ANALOG_SWITCH_BOOSTER": ("io_analog_switch_booster", "tst-booster"),
+            "VOLTAGE_REFERENCE_BUFFER": ("voltage_reference_buffer", "tst-buffer"),
+            "INTERNAL_CALIBRATION": ("internal_calibration", "tst-calibration"),
+        }
+        with open(os.path.join(copy.root, tool.CONSTANTS), "a", encoding="utf-8") as handle:
+            handle.write("".join(f'{name} = "{value}"\n' for name, (_, value) in changed.items()))
+        self.assertEqual(0, copy.run().returncode)
+        machine = json.loads(read(tool.DATA, copy.root))
+        text = read(tool.RECORD, copy.root)
+        for key, value in changed.values():
+            with self.subTest(key=key):
+                self.assertEqual(value, machine["settings"][key])
+                self.assertIn(value, text)
+        for pin, channel in machine["channels"].items():
+            with self.subTest(pin=pin):
+                self.assertEqual(("tst-ordering", "tst-discard", "tst-wait"), tuple(
+                    channel[key] for key in ("conversion_ordering", "discarded_conversion", "wait_before_sampling")))
+        # The booster is a condition of the revision Y figure: the unmet condition follows the declaration.
+        self.assertIn("I/O analog switch booster (here tst-booster)", text)
+        self.assertNotIn("I/O analog switch booster (here", read(tool.RECORD))
+        counted = "nothing for the oversampling (tst-oversampling) or the averaging (tst-averaging) set above"
+        self.assertEqual(2, text.count(counted))
+        self.assertNotIn("no oversampling or averaging", text)
+
+    def test_the_record_names_the_supply_range_the_revision_y_clock_limits_are_stated_for(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2: Each channel's noise-limited effective resolution comes from the converter maker's datasheet under stated conditions
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        row = next(line for line in read(tool.RECORD).splitlines() if line.startswith("| BOOST |"))
+        for words in ("rev Y clock limits are stated for 2 V <= VDDA <= 3.3 V (Table 77)",
+                      "3.3 V nominal and up to 3.4 V, is not held within it (**limit**)"):
+            with self.subTest(words=words):
+                self.assertIn(words, row)
+        with mock.patch.object(tool, "BOARD_SUPPLY_V", (3.0, 3.2)):
+            self.assertIn("3 V nominal and up to 3.2 V, stays within it", tool.boost_supply_limit("Y"))
+        for supply in ((1.9, 3.2), (3.3, 3.5)):
+            with mock.patch.object(tool, "BOARD_SUPPLY_V", supply):
+                self.assertIn("(**limit**)", tool.boost_supply_limit("Y"))
 
     def test_the_window_is_taken_at_the_fastest_clock_the_settings_allow(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C4: The record states the acquisition settings every channel's verdict depends on
@@ -665,24 +788,6 @@ class TheBoardFactsComeFromThePartsRecord(unittest.TestCase):
         self.assertIn("board's 16 MHz crystal", text)
         self.assertNotIn("8 MHz crystal", text.replace("16 MHz crystal", ""))
 
-    def test_a_changed_controller_package_changes_what_the_record_states_and_names_as_a_limit(self):
-        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
-        copy = Copy(self)
-        copy.edit(tool.PARTS_RECORD, self.CONTROLLER, self.CONTROLLER.replace("LQFP-100_", "LQFP-144_"))
-        self.assertEqual(1, copy.run("--check").returncode)
-        self.assertEqual(0, copy.run().returncode)
-        text = read(tool.RECORD, copy.root)
-        for words in ("(144-pin LQFP package)", "package (here LQFP144)", "LQFP144. **Limit**: no LQFP figure is published"):
-            with self.subTest(words=words):
-                self.assertIn(words, text)
-        self.assertNotIn("LQFP100", text)
-        copy.edit(tool.PARTS_RECORD, "LQFP-144_", "UFBGA-176_")
-        self.assertEqual(0, copy.run().returncode)
-        text = read(tool.RECORD, copy.root)
-        self.assertNotIn("package (here", text)
-        row = next(line for line in text.splitlines() if line.startswith("| Package |"))
-        self.assertEqual("UFBGA176", row.split("|")[3].strip())
-
     def refused(self, old: str, new: str, status: int, words: str) -> None:
         copy = Copy(self)
         copy.edit(tool.PARTS_RECORD, old, new)
@@ -692,6 +797,17 @@ class TheBoardFactsComeFromThePartsRecord(unittest.TestCase):
             self.assertEqual(status, result.returncode, result.stdout + result.stderr)
             self.assertIn(words, result.stdout + result.stderr)
         self.assertEqual(before, (read(tool.RECORD, copy.root), read(tool.DATA, copy.root)))
+
+    def test_a_controller_package_other_than_the_one_the_converter_input_map_is_for_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1: The analysis covers every channel the controller reads through its own converter
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        self.assertIn("in LQFP100", read(tool.INPUT_MAP).splitlines()[0])
+        self.assertEqual(("LQFP", 100), tool.INPUT_MAP_PACKAGE)
+        self.assertIn("LQFP100. **Limit**: no LQFP figure is published", read(tool.RECORD))
+        for package, named in (("LQFP-144_", "LQFP144"), ("UFBGA-176_", "UFBGA176"), ("TFBGA-100_", "TFBGA100")):
+            with self.subTest(package=package):
+                self.refused(self.CONTROLLER, self.CONTROLLER.replace("LQFP-100_", package), 1,
+                             f"U401 is in {named}, and the converter-input map is for LQFP100")
 
     def test_a_missing_repeated_or_unparsable_crystal_or_controller_is_not_a_pass(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
@@ -865,6 +981,45 @@ class ABuilderCanFollowEveryVerdict(unittest.TestCase):
                 self.assertAlmostEqual(step - float(row[9]), float(row[11]), delta=0.11)
                 self.assertEqual("pass" if float(row[9]) < step else "fail", row[14])
 
+    def test_the_record_names_each_front_end_part_by_maker_part_number_and_catalogue_number(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        line = next(line for line in read(tool.RECORD).splitlines() if line.startswith("Front-end resistors and capacitors"))
+        for words in ("Samsung Electro-Mechanics CL10B473KB8NNNC (C1622: C501, C502, C503, C522",
+                      "UNI-ROYAL 0603WAF1002T5E (C25804: R501", "UNI-ROYAL 0402WGF2002TCE (C25765: R571, R575)"):
+            with self.subTest(words=words):
+                self.assertIn(words, line)
+        named = set(re.findall(r"\b[RC][0-9]{3}\b", line))
+        ends = self.rows(read(tool.RECORD), "| Pin | Channel (net, converter input)")
+        self.assertEqual({ref for row in ends.values() for ref in row[2].split(", ")}, named)
+
+    def test_a_front_end_part_the_two_parts_records_number_differently_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        position = "- reference: C501\n    value: 47n\n    package: C_0603_1608Metric\n    rating: 10% X7R 50V 0603\n    lcsc: C1622"
+        for new, status, words in (
+            (position.replace("C1622", "C9999"), 1, "C501 is catalogue number C9999"),
+            (position.replace("C1622", "none"), 2, "C501 has lcsc 'none'"),
+            (position.replace("C501", "C599"), 2, "C501 is listed 0 times"),
+        ):
+            with self.subTest(words=words):
+                copy = Copy(self)
+                copy.edit(tool.PARTS_RECORD, position, new)
+                result = copy.run("--check")
+                self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+                self.assertIn(words, result.stdout + result.stderr)
+
+    def test_the_record_says_why_the_divider_node_it_leaves_out_is_negligible(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+        note = next(line for line in text.splitlines() if line.startswith("**Not in the two-node model:**"))
+        printed = float(re.search(r"adds at most ([0-9.]+) us", note).group(1))
+        # 20 kohm bottom resistor at its highest, times 10 pF.
+        self.assertAlmostEqual(20e3 * (1 + 0.01 + 100e-6 * 45) * 10e-12 * 1e6, printed, delta=0.006)
+        self.assertLess(float(re.search(r"by more than ([0-9.]+) uV", note).group(1)), 0.5)
+        thermistor = wired_synthetic(cell("TST_A", "thermistor"))
+        channels, findings, stated = tool.analyse(thermistor, constants())
+        self.assertNotIn("two-node model:", tool.record(REPOSITORY, channels, findings, stated, constants()))
+
     def test_the_record_states_the_makers_input_impedance_limits_and_why_they_do_not_govern(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
         text = read(tool.RECORD)
@@ -897,7 +1052,8 @@ class ABuilderCanFollowEveryVerdict(unittest.TestCase):
         ends = text[text.index("## Front ends and their worst source"):text.index("## Settling arithmetic")]
         for words in ("**Limit of the C range:** it is tolerance times temperature only", "(47 nF nominal) lose under DC bias is **not included**",
                       "publishes no bias curve", "`hardware/sunbeam-em7000/main-board/open-items.md`, item M6",
-                      "cut by a further 50 %", "8 of 8 channels stay below one step"):
+                      "cut by a further 50 %", "No source gives the 50 % used next: it is a deliberately large cut",
+                      "8 of 8 channels stay below one step"):
             with self.subTest(words=words):
                 self.assertIn(words, ends)
         # Recomputed here from the printed figures, apart from the tool.

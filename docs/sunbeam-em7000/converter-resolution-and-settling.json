@@ -7,8 +7,8 @@
     "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794",
     "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522",
     "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88",
-    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36",
-    "firmware/tools/converter_resolution.py": "205af34633dca785f7c165447174e3726a6a2322f613dce4c37283d403de930b"
+    "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "26ebf636dcc39cbc933c77d4a20aa2594a1248bcfdef89f1c9ff712e3246c347",
+    "firmware/tools/converter_resolution.py": "02578fcc8cea0663ee47d14e86969115d7647f0638de7090bb804c4213125be1"
   },
   "settings": {
     "controller_part": "STM32H743VIT6",

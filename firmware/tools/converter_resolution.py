@@ -9,10 +9,11 @@ a record a builder reads, and a machine-readable file other tools pin.
 
 Which channels there are is read from the board's pin allocation record and the
 controller's converter-input map; the crystal, the controller part and its
-package, the supply regulator, the reference link and the unfitted burden
-positions from the board's parts specification record; component values from the parts table that writes
-the sheets, and tolerances and acquisition settings from the front-end
-constants module. The datasheet noise figures, with the conditions the maker
+package, the supply regulator, the reference link, the unfitted burden
+positions and the front-end parts' catalogue numbers from the board's parts
+specification record; component values and maker part numbers from the parts
+table that writes the sheets, and tolerances and acquisition settings from the
+front-end constants module. The datasheet noise figures, with the conditions the maker
 states for each, are the cited constants below. Every converter setting stated is
 derived from one operating point; one the part does not support is refused.
 
@@ -57,8 +58,9 @@ DATA = "docs/sunbeam-em7000/converter-resolution-and-settling.json"
 PINNED = (
     (ALLOCATION, "Which channel is wired to which controller pin"),
     (INPUT_MAP, "Which controller pins reach the converter"),
-    (PARTS_RECORD, "The board's crystal and controller package, its supply regulator, reference link and burden positions"),
-    (PARTS_TABLE, "Front-end component values"),
+    (PARTS_RECORD, "The board's crystal and controller package, its supply regulator, reference link, burden positions "
+                   "and front-end catalogue numbers"),
+    (PARTS_TABLE, "Front-end component values and maker part numbers"),
     (CONSTANTS, "Component tolerances, sampling capacitor, supply and acquisition settings"),
     (GENERATOR, "Datasheet noise figures, allowances and arithmetic"),
 )
@@ -90,6 +92,14 @@ CONTROLLER = "U401"
 REFERENCE_LINK = "R302"
 REGULATOR = "U302"
 BURDENS = ("R572", "R576")
+#: The package the converter-input map is written for (its header: the STM32H743VIT6 in
+#: LQFP100). Which pins reach the converter differs between packages.
+INPUT_MAP_PACKAGE = ("LQFP", 100)
+#: A controller pin written as a port letter and number.
+PORT_PIN = re.compile(r"P[A-K](?:1[0-5]|[0-9])")
+#: Converter pads the converter-input map does not list: the analogue-only pads of the
+#: LQFP100 package, and the port names they would be mistaken for.
+UNMAPPED_CONVERTER_PADS = ("PC2_C", "PC3_C", "PC2", "PC3")
 #: The controller families the cited datasheet covers.
 DATASHEET_PARTS = ("STM32H742", "STM32H743")
 
@@ -99,6 +109,9 @@ BOOST_RANGES = {
     "Y": ((20e6, 0), (36e6, 1)),
     "V": ((6.25e6, "00"), (12.5e6, "01"), (25e6, "10"), (50e6, "11")),
 }
+#: The supply range a revision's BOOST clock limits are stated for, where the table
+#: states one: Table 77 (rev Y), 2 V <= VDDA <= 3.3 V.
+BOOST_LIMIT_SUPPLY_V = {"Y": (2.0, 3.3)}
 #: The divisions the converter's clock prescaler offers (RM0433 Rev 8, ADC_CCR PRESC).
 PRESCALERS = (1, 2, 4, 6, 8, 10, 12, 16, 32, 64, 128, 256)
 #: How much each revision divides the clock again after the prescaler (RM0433 Rev 8, ADC clock scheme).
@@ -155,6 +168,10 @@ TABLE_175_TJ_C = 125
 RAIN_REVV_TJ_C = 125
 RAIN_REVV_TOLERANCE_LSB = 10
 
+#: A capacitance assumed at the divider node of a scaled channel, well above the few
+#: picofarads of the parts there, to show what leaving that node out of the model is worth.
+DIVIDER_CAP_PROBE_F = 10e-12
+
 #: The further cut of the lowest filter capacitance at which the record shows what is left
 #: of each margin. A probe of the verdicts against DC bias, not a bound on it: the maker
 #: publishes no bias curve for the part.
@@ -188,7 +205,7 @@ def sha256(root: str, relative: str) -> str:
         return hashlib.sha256(handle.read()).hexdigest()
 
 
-def read_board_parts(path: str) -> dict:
+def read_board_parts(path: str, front_end_references: tuple[str, ...] = ()) -> dict:
     """What the analysis takes from the board's parts specification record.
 
     A position that is absent, listed twice or not readable cannot be inspected. A
@@ -239,14 +256,41 @@ def read_board_parts(path: str) -> dict:
         problems.append(f"{REFERENCE_LINK} has value {link!r}: the reference pin is no longer tied to the supply by a 0 ohm link")
     if regulator != REGULATOR_PART:
         problems.append(f"{REGULATOR} has value {regulator!r}: the supply bound cited here is for {REGULATOR_PART}")
+    if (package.group(1), int(package.group(2))) != INPUT_MAP_PACKAGE:
+        problems.append(f"{CONTROLLER} is in {package.group(1)}{package.group(2)}, and the converter-input map is for "
+                        f"{INPUT_MAP_PACKAGE[0]}{INPUT_MAP_PACKAGE[1]}")
     problems += [f"{reference} is fitted: the front ends are analysed with their burden positions empty"
                  for reference in BURDENS if fitted(reference)]
+    catalogue = {reference: parsed(reference, "lcsc", r"C[0-9]+", "a catalogue number").group(0)
+                 for reference in front_end_references}
     if problems:
         raise Problem("\n".join(f"record {path}: {problem}" for problem in problems))
     return dict(
         SOURCE_HZ=float(crystal.group(1)) * {"k": 1e3, "M": 1e6}[crystal.group(2)],
         CONTROLLER_PART=part, PACKAGE_FAMILY=package.group(1), PACKAGE_PINS=int(package.group(2)),
+        CATALOGUE=catalogue,
     )
+
+
+def front_end_parts(cells: list[dict], catalogue: dict[str, str]) -> tuple[tuple[str, str, str, tuple[str, ...]], ...]:
+    """The resistors and capacitors of the front ends as (maker, maker part number, catalogue
+    number, references): the first two from the parts table, the catalogue number from the
+    parts specification record, which must name the same one."""
+    grouped: dict[tuple[str, str, str], list[str]] = {}
+    problems = []
+    for cell in cells:
+        for reference in cell["refs"]:
+            listed = cell["sheet"].part(reference)
+            if not listed.get("maker") or not listed.get("mpn"):
+                problems.append(f"the parts table gives {reference} no maker and part number")
+            elif listed.get("lcsc") != catalogue[reference]:
+                problems.append(f"{reference} is catalogue number {catalogue[reference]} in the parts specification "
+                                f"record and {listed.get('lcsc')} in the parts table")
+            else:
+                grouped.setdefault((listed["maker"], listed["mpn"], catalogue[reference]), []).append(reference)
+    if problems:
+        raise Problem("\n".join(problems))
+    return tuple((*key, tuple(sorted(references))) for key, references in sorted(grouped.items()))
 
 
 def with_board(constants, board: dict) -> types.SimpleNamespace:
@@ -256,7 +300,8 @@ def with_board(constants, board: dict) -> types.SimpleNamespace:
 
 
 def read_allocation(path: str) -> list[dict]:
-    """The allocation record's entries that name a controller pin."""
+    """The allocation record's entries that name a controller pin. Only an entry for a
+    connector rail may name none."""
     yaml = load_yaml()
     text = read_input(path, "pin allocation record")
     try:
@@ -269,7 +314,7 @@ def read_allocation(path: str) -> list[dict]:
     for index, entry in enumerate(document["channels"], start=1):
         if not isinstance(entry, dict):
             raise Uninspectable(f"record {path}: entry {index} is not a mapping of keys")
-        if entry.get("controller_pin") is None:
+        if "controller_pin" not in entry and "rail" in entry:
             continue
         for key in ("channel", "net", "controller_pin"):
             if not isinstance(entry.get(key), str) or not entry[key].strip():
@@ -282,7 +327,10 @@ def wired_channels(entries: list[dict], inputs: dict[str, list[str]], cells: lis
     """The channels wired to the converter, each joined to its front end.
 
     A wired channel with no front end, and a front end whose channel is no longer
-    wired to the converter, are both refused.
+    wired to the converter, are both refused. So is every pin that cannot be told
+    to be away from the converter: one not written as a port pin, a converter pad
+    the map does not list, and any unlisted pin under a net the analysis holds a
+    front end for.
     """
     by_pin: dict[str, str] = {}
     for converter_input, pins in inputs.items():
@@ -295,7 +343,18 @@ def wired_channels(entries: list[dict], inputs: dict[str, list[str]], cells: lis
     seen_nets: set[str] = set()
     for entry in entries:
         pin, net = entry["controller_pin"], entry["net"]
+        if pin in UNMAPPED_CONVERTER_PADS:
+            problems.append(f"channel {entry['channel']} (net {net}) is on {pin}, a converter pad the converter-input "
+                            "map does not list, so it cannot be analysed")
+            continue
+        if not PORT_PIN.fullmatch(pin):
+            problems.append(f"channel {entry['channel']} (net {net}) has controller pin {pin!r}, which is not a port "
+                            "pin, so whether it reaches the converter cannot be told")
+            continue
         if pin not in by_pin:
+            if net in front:
+                problems.append(f"channel {entry['channel']} (net {net}) has a front end and is on {pin}, which the "
+                                "converter-input map does not list")
             continue
         if pin in seen_pins or net in seen_nets:
             problems.append(f"channel {entry['channel']}: pin {pin} or net {net} is listed twice")
@@ -525,9 +584,23 @@ def largest_cadc(passes, low: float, high: float = 1e-9) -> float:
     return low
 
 
+def refuse_unsound(constants) -> None:
+    """Refuse constants under which the settling arithmetic would bound nothing: a highest
+    supply below the board's, or a capacitance or tolerance factor that is not above zero."""
+    k = constants
+    problems = [f"{name} is {getattr(k, name):g}, which is not above zero"
+                for name in ("CADC", "R_HI", "C_LO", "C_HI") if not getattr(k, name) > 0]
+    if not k.VDDA_MAX >= BOARD_SUPPLY_V[1]:
+        problems.append(f"the highest supply the charge sharing is taken at, VDDA_MAX = {k.VDDA_MAX:g} V, is below "
+                        f"the {BOARD_SUPPLY_V[1]:g} V the board's supply can reach")
+    if problems:
+        raise Problem("\n".join(problems))
+
+
 def analyse(wired: list[dict], constants, figures=NOISE_FIGURES, mode: str = INPUT_MODE) -> tuple[list[dict], list[str], dict | None]:
     """Each channel's figures and verdict, the findings raised, and the stated resolution."""
     k = constants
+    refuse_unsound(k)
     point = operating_point(k.SOURCE_HZ, k.FADC, k.FADC_MAX, k.TS_CYC, k.NBITS, k.REPEAT_MIN_S)
     applying, missing = applicable_figures(point["boost"], mode, k.NBITS, figures)
     findings = [
@@ -542,6 +615,9 @@ def analyse(wired: list[dict], constants, figures=NOISE_FIGURES, mode: str = INP
         cell = item["cell"]
         r_filter, r_header = source_resistances(cell, k.R_HI)
         c_min, c_max = cell["cap"] * k.C_LO, cell["cap"] * k.C_HI
+        if not (r_filter > 0 and c_min > 0):
+            raise Problem(f"channel {item['channel']} (net {item['net']}) has a filter-node resistance of {r_filter:g} ohm "
+                          f"and a lowest filter capacitance of {c_min:g} F; both must be above zero")
 
         def error(cadc, r_filter=r_filter, r_header=r_header, c_min=c_min, c_max=c_max):
             return settling(r_filter, r_header, c_min, c_max, cadc, k.VDDA_MAX, window, k.REPEAT_MIN_S)
@@ -576,8 +652,8 @@ def settings(constants) -> dict:
         package_pins=k.PACKAGE_PINS,
         input_mode=INPUT_MODE,
         resolution_bits_configured=k.NBITS,
-        oversampling="none",
-        averaging="none",
+        oversampling=k.OVERSAMPLING,
+        averaging=k.AVERAGING,
         converter_clock_source_hz=point["source_hz"],
         converter_clock_nominal_hz=point["fadc_hz"],
         converter_clock_max_hz=point["fadc_max_hz"],
@@ -590,16 +666,16 @@ def settings(constants) -> dict:
         conversion_cycles=point["conversion_cycles"],
         conversion_time_nominal_s=point["conversion_time_nominal_s"],
         repeat_interval_min_s=k.REPEAT_MIN_S,
-        conversion_ordering="none required: any channel, internal channels included, may precede",
-        discarded_conversion="none",
-        wait_before_sampling="none",
+        conversion_ordering=k.CONVERSION_ORDERING,
+        discarded_conversion=k.DISCARDED_CONVERSION,
+        wait_before_sampling=k.WAIT_BEFORE_SAMPLING,
         boost_rev_y=point["boost"]["Y"],
         boost_rev_v=point["boost"]["V"],
         boost_limit_rev_y_hz=point["boost_limit_hz"]["Y"],
         boost_limit_rev_v_hz=point["boost_limit_hz"]["V"],
-        io_analog_switch_booster="enabled",
-        voltage_reference_buffer="off (high impedance); the reference pin is driven by the analogue supply",
-        internal_calibration="run before first use",
+        io_analog_switch_booster=k.IO_ANALOG_SWITCH_BOOSTER,
+        voltage_reference_buffer=k.VOLTAGE_REFERENCE_BUFFER,
+        internal_calibration=k.INTERNAL_CALIBRATION,
     )
 
 
@@ -659,6 +735,46 @@ def dc_bias_probe(channels: list[dict], constants, window_s: float, step_v: floa
     return probed
 
 
+def counted_toward_resolution(chosen: dict) -> str:
+    """What the stated resolution counts of the declared oversampling and averaging: nothing."""
+    declared = chosen["oversampling"], chosen["averaging"]
+    if declared == ("none", "none"):
+        return "no oversampling or averaging"
+    return f"nothing for the oversampling ({declared[0]}) or the averaging ({declared[1]}) set above"
+
+
+def boost_supply_limit(revision: str) -> str:
+    """Whether the board's supply stays within the range a revision's BOOST clock limits are stated for."""
+    low, high = BOOST_LIMIT_SUPPLY_V[revision]
+    words = f"The rev {revision} clock limits are stated for {low:g} V <= VDDA <= {high:g} V (Table 77); this board's VDDA, "
+    words += f"{BOARD_SUPPLY_V[0]:g} V nominal and up to {BOARD_SUPPLY_V[1]:g} V, "
+    if low <= BOARD_SUPPLY_V[0] and BOARD_SUPPLY_V[1] <= high:
+        return words + "stays within it"
+    return words + "is not held within it (**limit**)"
+
+
+def divider_node_note(channels: list[dict], constants, window_s: float) -> str | None:
+    """Why the capacitance at a scaled channel's divider node, which the two-node model
+    leaves out, is negligible: what an assumed one adds to the time constants and errors."""
+    k = constants
+    scaled = [item for item in channels if item["cell"]["kind"] == "scaled"]
+    if not scaled:
+        return None
+    added, share, rise = 0.0, 0.0, 0.0
+    for item in scaled:
+        extra = item["cell"]["bottom"] * k.R_HI * DIVIDER_CAP_PROBE_F
+        with_node = settling(item["r_filter_ohm"], item["r_header_ohm"], item["c_min_f"], item["c_max_f"], k.CADC,
+                             k.VDDA_MAX, window_s, k.REPEAT_MIN_S,
+                             header_cap=HEADER_CAP_ALLOWANCE_F + extra / item["r_header_ohm"])
+        added = max(added, extra)
+        share = max(share, extra / item["settling"]["tau_max_s"])
+        rise = max(rise, with_node["total_error_v"] - item["settling"]["total_error_v"])
+    return ("**Not in the two-node model:** capacitance at the divider node of a scaled channel (a clamp there, for "
+            f"one). It is negligible at a few pF: even an assumed {DIVIDER_CAP_PROBE_F * 1e12:g} pF sees at most the bottom "
+            f"resistor, so it adds at most {added * 1e6:.2f} us to the sum of time constants, {100 * share:.3f} % of "
+            f"tau(C_max) at most, and raises no channel's (a) + (b) by more than {rise * 1e6:.2f} uV.")
+
+
 def dc_bias_limit(channels: list[dict], constants, window_s: float, stated: dict | None) -> str:
     """What the stated capacitance range leaves out, and what is left of the margins without it."""
     nominal = ", ".join(f"{value:g}" for value in sorted({item["cell"]["cap"] * 1e9 for item in channels}))
@@ -666,6 +782,8 @@ def dc_bias_limit(channels: list[dict], constants, window_s: float, stated: dict
              f"capacitors ({nominal} nF nominal) lose under DC bias is **not included**: their maker publishes no bias "
              f"curve for the part (`{DC_BIAS_OPEN_ITEM}`, item M6). Bias lowers the capacitance, so no verdict here is "
              "guaranteed at the biased value.")
+    words += (f" No source gives the {DC_BIAS_PROBE_CUT * 100:g} % used next: it is a deliberately large cut, chosen to show "
+              "whether the verdicts come near turning on the missing curve.")
     probe = f" As a probe, not a bound on the loss, with every lowest capacitance cut by a further {DC_BIAS_PROBE_CUT * 100:g} %"
     if stated is None:
         return words + probe + " no margin can be given, since no step is stated."
@@ -739,6 +857,11 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         f"Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 ({k.TCR * 1e6:g} ppm/degC); Samsung Electro-Mechanics MLCC "
         f"catalogue (November 2015), X7R capacitance change of {k.TC_C * 100:g} % over temperature; supply regulator, {REGULATOR_DOCUMENT}.")
     say("")
+    say("Front-end resistors and capacitors, each as maker and part number (parts table), catalogue number (parts "
+        "specification record) and board references: "
+        + "; ".join(f"{maker} {number} ({catalogue}: {', '.join(references)})"
+                    for maker, number, catalogue, references in k.FRONT_END_PARTS) + ".")
+    say("")
     say("## Settings every verdict depends on")
     say("")
     say("| Setting | Value |")
@@ -760,7 +883,8 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say(f"| Conversion ordering | {chosen['conversion_ordering']} |")
     say(f"| Discarded conversion, wait before sampling | {chosen['discarded_conversion']}, {chosen['wait_before_sampling']} |")
     say(f"| BOOST | rev Y: BOOST bit {chosen['boost_rev_y']} (clock at most {chosen['boost_limit_rev_y_hz'] / 1e6:g} MHz); "
-        f"rev V: BOOST = {chosen['boost_rev_v']} (clock at most {chosen['boost_limit_rev_v_hz'] / 1e6:g} MHz) |")
+        f"rev V: BOOST = {chosen['boost_rev_v']} (clock at most {chosen['boost_limit_rev_v_hz'] / 1e6:g} MHz). "
+        f"{boost_supply_limit('Y')} |")
     say(f"| I/O analog switch voltage booster | {chosen['io_analog_switch_booster']} (BOOSTEN, a condition of Table 78, footnote 4) |")
     say(f"| Voltage reference buffer | {chosen['voltage_reference_buffer']} |")
     say(f"| Converter calibration | the part's internal calibration {chosen['internal_calibration']} (Table 78 footnote 2, Table 176 footnote 2) |")
@@ -807,7 +931,7 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         figure = stated["figure"]
         ratio = 10 ** (figure["snr_db"] / 20)
         say(f"The board may carry either revision, so the **coarser** applying figure is stated, with the limits named beside it above: {figure['snr_db']:g} dB "
-            f"({figure['table']}), at VREF+ = {VREF} V. Noise alone, with no oversampling or averaging:")
+            f"({figure['table']}), at VREF+ = {VREF} V. Noise alone, counting {counted_toward_resolution(chosen)}:")
         say("")
         say(f"- full-scale sine, RMS = VREF+ / (2 x sqrt 2) = {VREF} / 2.82843 = {VREF / (2 * math.sqrt(2)):.5f} V")
         say(f"- RMS noise = {VREF / (2 * math.sqrt(2)):.5f} V / 10^({figure['snr_db']:g}/20) = "
@@ -875,6 +999,10 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("")
     say(dc_bias_limit(channels, k, window, stated))
     say("")
+    divider = divider_node_note(channels, k, window)
+    if divider:
+        say(divider)
+        say("")
     say("## Settling arithmetic")
     say("")
     say(f"When the converter connects its sampling capacitor CADC = {k.CADC * 1e12:g} pF (Tables 77 and 174, **typical "
@@ -934,7 +1062,7 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
         for finding in findings:
             say(f"- {finding}")
     else:
-        say("None. Every channel passes under the settings above, with no oversampling or averaging counted toward its resolution.")
+        say(f"None. Every channel passes under the settings above, its resolution counting {counted_toward_resolution(chosen)}.")
     say("")
     say("## What is not in this record")
     say("")
@@ -948,13 +1076,16 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
 def generate(root: str) -> tuple[str, str, list[str]]:
     """The record, the machine-readable file and the findings, from the inputs under `root`."""
     front_end = load_module(root, CONSTANTS, "converter_front_end_constants")
-    constants = with_board(front_end, read_board_parts(os.path.join(root, PARTS_RECORD)))
     parts = load_module(root, PARTS_TABLE, "converter_front_end_parts")
+    cells = front_end.converter_cells(parts)
+    references = tuple(reference for cell in cells for reference in cell["refs"])
+    constants = with_board(front_end, read_board_parts(os.path.join(root, PARTS_RECORD), references))
+    constants.FRONT_END_PARTS = front_end_parts(cells, constants.CATALOGUE)
     inputs, problems = read_map(os.path.join(root, INPUT_MAP))
     if problems:
         raise Uninspectable("\n".join(problems))
     entries = read_allocation(os.path.join(root, ALLOCATION))
-    wired = wired_channels(entries, inputs, front_end.converter_cells(parts))
+    wired = wired_channels(entries, inputs, cells)
     channels, findings, stated = analyse(wired, constants)
     text = record(root, channels, findings, stated, constants)
     machine = json.dumps(data(root, channels, findings, stated, constants), indent=2) + "\n"

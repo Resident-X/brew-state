@@ -14,12 +14,14 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 |---|---|---|
 | Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
-| The board's crystal and controller package, its supply regulator, reference link and burden positions | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
-| Front-end component values | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
-| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36` |
-| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `205af34633dca785f7c165447174e3726a6a2322f613dce4c37283d403de930b` |
+| The board's crystal and controller package, its supply regulator, reference link, burden positions and front-end catalogue numbers | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
+| Front-end component values and maker part numbers | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
+| Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `26ebf636dcc39cbc933c77d4a20aa2594a1248bcfdef89f1c9ff712e3246c347` |
+| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `02578fcc8cea0663ee47d14e86969115d7647f0638de7090bb804c4213125be1` |
 
 Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature; supply regulator, Linear Technology LT1963A series data sheet 1963aff, Electrical Characteristics table (fixed 3.3 V output over input voltage, load and temperature: 3.200 to 3.400 V), https://www.analog.com/media/en/technical-documentation/data-sheets/1963aff.pdf.
+
+Front-end resistors and capacitors, each as maker and part number (parts table), catalogue number (parts specification record) and board references: Samsung Electro-Mechanics CL10B473KB8NNNC (C1622: C501, C502, C503, C522, C523, C524, C570, C571); UNI-ROYAL 0402WGF1001TCE (C11702: R506, R573, R577); UNI-ROYAL 0402WGF1002TCE (C25744: R503, R505, R570, R574); UNI-ROYAL 0402WGF2002TCE (C25765: R571, R575); UNI-ROYAL 0603WAF1001T5E (C21190: R502, R504, R533, R536, R539); UNI-ROYAL 0603WAF1002T5E (C25804: R501, R531, R534, R537); UNI-ROYAL 0603WAF2002T5E (C4184: R532, R535, R538).
 
 ## Settings every verdict depends on
 
@@ -34,7 +36,7 @@ Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32
 | Shortest repeat interval of one pin | 5 ms between the starts of two samples of the same pin, by any converter. The verdicts require this; the record makes no claim that any firmware keeps it |
 | Conversion ordering | none required: any channel, internal channels included, may precede |
 | Discarded conversion, wait before sampling | none, none |
-| BOOST | rev Y: BOOST bit 0 (clock at most 20 MHz); rev V: BOOST = 00 (clock at most 6.25 MHz) |
+| BOOST | rev Y: BOOST bit 0 (clock at most 20 MHz); rev V: BOOST = 00 (clock at most 6.25 MHz). The rev Y clock limits are stated for 2 V <= VDDA <= 3.3 V (Table 77); this board's VDDA, 3.3 V nominal and up to 3.4 V, is not held within it (**limit**) |
 | I/O analog switch voltage booster | enabled (BOOSTEN, a condition of Table 78, footnote 4) |
 | Voltage reference buffer | off (high impedance); the reference pin is driven by the analogue supply |
 | Converter calibration | the part's internal calibration run before first use (Table 78 footnote 2, Table 176 footnote 2) |
@@ -56,7 +58,7 @@ A published figure applies to a silicon revision when the maker gives it for tha
 | V | Table 176 (ADC accuracy, rev V), footnotes 1 and 3 | 16 | single-ended | 77 | converter clock 25 MHz; BOOST 11; VDDA = VREF+ = 3.3 V; BGA package | used outside stated condition: converter clock (here 1 MHz nominal, at most 1.01 MHz), BOOST setting (here 00), supply and reference (here 3.3 V nominal, up to 3.4 V), package (here LQFP100) (limit) |
 | V | Table 176 (ADC accuracy, rev V), footnotes 1 and 3 | 16 | differential | 81 | converter clock 25 MHz; BOOST 11; VDDA = VREF+ = 3.3 V; BGA package | not used: other input mode |
 
-The board may carry either revision, so the **coarser** applying figure is stated, with the limits named beside it above: 74 dB (Table 78 (ADC accuracy, rev Y)), at VREF+ = 3.3 V. Noise alone, with no oversampling or averaging:
+The board may carry either revision, so the **coarser** applying figure is stated, with the limits named beside it above: 74 dB (Table 78 (ADC accuracy, rev Y)), at VREF+ = 3.3 V. Noise alone, counting no oversampling or averaging:
 
 - full-scale sine, RMS = VREF+ / (2 x sqrt 2) = 3.3 / 2.82843 = 1.16673 V
 - RMS noise = 1.16673 V / 10^(74/20) = 1.16673 / 5011.9 = 232.8 uV
@@ -101,7 +103,9 @@ Resistors are 1 % and 100 ppm/degC over 25 to 70 degC (highest value x1.0145); c
 
 R_h is the resistance to ground seen from the sensor-side node with the sensor open: the top resistor for a thermistor channel, top + bottom for a scaled channel, each at its highest.
 
-**Limit of the C range:** it is tolerance times temperature only. The capacitance the X7R filter capacitors (47 nF nominal) lose under DC bias is **not included**: their maker publishes no bias curve for the part (`hardware/sunbeam-em7000/main-board/open-items.md`, item M6). Bias lowers the capacitance, so no verdict here is guaranteed at the biased value. As a probe, not a bound on the loss, with every lowest capacitance cut by a further 50 % and the same arithmetic otherwise, 8 of 8 channels stay below one step of 232.8 uV; the smallest margin is 69.2 uV (30 % of a step), on PA0, where (a) + (b) is 163.6 uV.
+**Limit of the C range:** it is tolerance times temperature only. The capacitance the X7R filter capacitors (47 nF nominal) lose under DC bias is **not included**: their maker publishes no bias curve for the part (`hardware/sunbeam-em7000/main-board/open-items.md`, item M6). Bias lowers the capacitance, so no verdict here is guaranteed at the biased value. No source gives the 50 % used next: it is a deliberately large cut, chosen to show whether the verdicts come near turning on the missing curve. As a probe, not a bound on the loss, with every lowest capacitance cut by a further 50 % and the same arithmetic otherwise, 8 of 8 channels stay below one step of 232.8 uV; the smallest margin is 69.2 uV (30 % of a step), on PA0, where (a) + (b) is 163.6 uV.
+
+**Not in the two-node model:** capacitance at the divider node of a scaled channel (a clamp there, for one). It is negligible at a few pF: even an assumed 10 pF sees at most the bottom resistor, so it adds at most 0.20 us to the sum of time constants, 0.016 % of tau(C_max) at most, and raises no channel's (a) + (b) by more than 0.04 uV.
 
 ## Settling arithmetic
 
@@ -139,7 +143,7 @@ Not covered: static errors from leakage, offset and gain; change of the signal b
 
 ## Findings
 
-None. Every channel passes under the settings above, with no oversampling or averaging counted toward its resolution.
+None. Every channel passes under the settings above, its resolution counting no oversampling or averaging.
 
 ## What is not in this record
 
