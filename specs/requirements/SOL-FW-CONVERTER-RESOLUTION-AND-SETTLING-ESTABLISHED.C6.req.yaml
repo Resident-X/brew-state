@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6
+type: criterion
+title: The analysis extends the existing front-end figures and every document restating them agrees
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The analysis takes component values and tolerances from the existing front-end circuit analysis and board records rather than transcribing a second set, and follows the project's existing generated-record pattern. Every project document that states a converter clock, sample time, sampling condition or settling claim for any channel in the analysed set agrees with the record or points to it, including any earlier settling proof that assumed settings the record does not require. Out of scope: re-running or re-reviewing board proofs unrelated to converter sampling, and any change to a board design file.
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: criterion-of

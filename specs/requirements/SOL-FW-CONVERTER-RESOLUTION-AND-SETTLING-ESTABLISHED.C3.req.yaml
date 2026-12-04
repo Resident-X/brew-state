@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C3
+type: criterion
+title: Each channel's settling error is below one step of its effective resolution, counting both the acquisition window and recovery between samples
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  For every channel in the analysed set the arithmetic shows the settling error present in a conversion result at that channel's worst-case source impedance and over the full range of its filter capacitance, as two named parts: the charge-sharing disturbance not settled by the end of the acquisition window, for the worst level the sampling capacitor can carry from any preceding conversion at the highest supply and over any history of preceding channels the stated sequencing allows; and what remains unrecovered through the source and filter from earlier samples over the shortest interval at which the pin can be sampled again. Their combined worst case is below one step of that channel's effective resolution, with the margin stated. A sampling capacitance published only as typical is stated as a limit of the result. Out of scope: static errors from leakage, offset and gain, signal change between samples, and noise coupled from switching loads.
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: criterion-of

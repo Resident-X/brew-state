@@ -1,0 +1,12 @@
+id: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5
+type: criterion
+title: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  No control-logic source and no seam interface declaration changes; the changes are confined to the hardware implementation, the emulation's converter model and the checks. The emulated closed loop still completes with the target binary under the new initialisation and sampling settings, and existing tests that pinned the earlier sample time or clock assert the recorded settings instead while still requiring values the selected part supports. Out of scope: control tuning, and real-time measurement on the target board.
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED
+    type: criterion-of

@@ -1,0 +1,44 @@
+id: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+type: deliverable
+category: solution
+title: Noise-limited resolution and settling error are established for every channel the controller's own converter reads
+status: active
+version: 1
+text: |-
+  A generated record states each directly read channel's datasheet-sourced noise-limited effective resolution, shows its settling error below one step of it, and names the acquisition settings that verdict requires.
+links:
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C5
+    type: targets
+  - target: DEC-CONTROLLER-BASELINE-STM32H743
+    type: justified-by
+  - target: DEC-IN-STREAM-PROBES-ANTICIPATED
+    type: justified-by
+  - target: DEC-SIM-VERIFICATION-TOOLCHAIN
+    type: justified-by
+design_question_answers:
+  - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C1
+    class: whole-set
+  - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C2
+    class: served-statement
+  - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6
+    class: existing-capability
+  - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5
+    class: consumer-intent
+  - answered_by: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5
+    class: consumer-self-sufficiency
+interfaces:
+  - main board pin allocation record and converter-input map
+  - existing front-end circuit analysis
+  - per-channel resolution consumed by DEL-SENSOR-NECESSITY-PROVEN.C7
+locus:
+  - marking: created
+    ref: new generator under firmware/tools and its generated converter resolution and settling record under docs/
+  - marking: existing
+    ref: 'hardware/sunbeam-em7000/main-board: pin-allocation.yaml, controller-input-map.yaml, circuit-proof.md and circuit-proof/C_front_ends.py with its log'
+  - marking: existing
+    ref: firmware/emulation/tests record staleness checks and firmware/tools/round_gate.py read lists
+plan_provenance:
+  approved_plan_id: PLAN-DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER-CONVERTER-CAL-ACQ-01
+  target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER

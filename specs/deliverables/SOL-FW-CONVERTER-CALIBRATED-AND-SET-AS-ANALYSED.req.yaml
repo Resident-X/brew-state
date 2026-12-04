@@ -1,0 +1,50 @@
+id: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED
+type: deliverable
+category: solution
+title: The firmware calibrates its converter before first use and samples each channel with the analysed settings
+status: active
+version: 1
+text: |-
+  The hardware implementation calibrates offset and linearity before any conversion, reads failed if that does not succeed, applies the recorded acquisition settings, and a check fails when they drift.
+links:
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5
+    type: derives-from
+  - target: REQ-CONTROL-HARDWARE-SEAM-001.C3
+    type: targets
+  - target: DEC-CONTROLLER-BASELINE-STM32H743
+    type: justified-by
+  - target: DEC-SIM-VERIFICATION-TOOLCHAIN
+    type: justified-by
+  - target: DEC-EMULATION-TIER-RENODE
+    type: justified-by
+  - target: DEC-HARDWARE-SEAM-AT-BUILD-TIME
+    type: justified-by
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED
+    type: depends-on
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED
+    type: depends-on
+design_question_answers:
+  - answered_by: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2
+    class: new-condition
+  - answered_by: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3
+    class: whole-set
+  - answered_by: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2
+    class: served-statement
+  - answered_by: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1
+    class: existing-capability
+interfaces:
+  - hardware seam sensor read and its reading status
+  - target initialisation entry of the hardware implementation
+  - emulated converter model
+locus:
+  - marking: existing
+    ref: firmware/src/hw/stm32/hw_stm32.c converter initialisation and sensor read
+  - marking: existing
+    ref: firmware/emulation/peripherals/adc1.py converter model
+  - marking: existing
+    ref: firmware/tools tests of the target part's converter settings (test_target_part.py)
+  - marking: created
+    ref: check comparing the firmware's acquisition settings with the record
+plan_provenance:
+  approved_plan_id: PLAN-DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER-CONVERTER-CAL-ACQ-01
+  target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
