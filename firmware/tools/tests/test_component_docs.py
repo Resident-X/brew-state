@@ -79,19 +79,21 @@ ENUMERATION_TEMPLATE = (
     f"Power {p(PARAMETERS, 'tst.power_w', 'number')} W, written {p(PARAMETERS, 'tst.power_w', 'value')} ~ "
     f"{p(PARAMETERS, 'tst.power_w', 'spread')}.\n"
     f"Error `{fw(SOURCE, 'TST_ERROR', 'value')}` ({fw(SOURCE, 'TST_ERROR', 'number')}) at "
-    f"`{SOURCE}:{fw(SOURCE, 'TST_ERROR', 'line')}`.\n"
+    f"`{{{{path|{SOURCE}}}}}:{fw(SOURCE, 'TST_ERROR', 'line')}`.\n"
     f"Step {fw(HEADER, 'TST_STEP_MS', 'number')} ms ({fw(HEADER, 'TST_STEP_MS', 'hz')} Hz), "
     f"board {fw(BUILD, 'tst_base:board', 'value')}.\n"
     "Node {{node|REQ-TEST-001|title}} is {{node|REQ-TEST-001|status}}.\n"
     "Cites `REQ-TEST-001.C1` and `.C2`, and `DEC-TEST-001`.\n"
     "Part {{part|part}} ({{part|lcsc}}), {{part|pins}} pins.\n"
-    "See [`reference-machine.md`](reference-machine.md) § {{section|Already\nfitted}}, "
+    "See [`{{path|reference-machine.md}}`]({{path|reference-machine.md}}) § {{section|Already\nfitted}}, "
     "§ {{section|Heating and load}}.\n"
     "Evidence {{path|evidence.md}}. Rating pending (not yet read).\n\n"
     "| Channel | Signal | Count |\n"
     "| --- | --- | --- |\n"
     "| {{device|Tst pump}} | `AB123` driver | 2 (one each) |\n"
-    "| Tst key | contact closure | 3 keys |\n"
+    "| {{device|Tst key|Two tst keys}} | contact closure | 3 keys |\n"
+    "| Tst heater | {{machine|Heating and load|rated (\\d+) W}} W, held within "
+    f"±{p(DECLARATION, 'tst-band', 'scaled')} C | 1 |\n"
 )
 
 SPECIFICATION_TEMPLATE = (
@@ -99,8 +101,12 @@ SPECIFICATION_TEMPLATE = (
 )
 PURCHASE_TEMPLATE = (
     "Ref,Qty,Item\nP1,{{count|Tst pump}},{{row|Tst pump|Signal|`(AB\\d+)`}} driver\n"
+    "P2,1,{{row|Tst heater|Signal|^(\\d+) W}} W heater within {{row|Tst heater|Signal|±([\\d.]+) C}} C\n"
 )
-SHEET_TEMPLATE = "Ref,Qty,Serves\nE1,{{count|Tst pump+Tst key}},REQ-TEST-001\n"
+SHEET_TEMPLATE = (
+    "Ref,Qty,Serves\nE1,{{count|Tst pump+Tst key}},REQ-TEST-001\n"
+    "E2,1,{{row|Tst heater|Signal|^(\\d+) W}} W within {{row|Tst heater|Signal|±([\\d.]+) C}} C\n"
+)
 
 PROJECT = {
     template(ENUMERATION): ENUMERATION_TEMPLATE,
@@ -114,7 +120,8 @@ PROJECT = {
     HEADER: "#pragma once\n#define TST_STEP_MS 20u\n",
     BUILD: "[other]\nboard = wrongboard\n\n[tst_base]\nboard = tstboard1\n",
     REFERENCE: "# Machine\n\n## Supply\n\n- Tst lamp, not fitted here\n\n## Already fitted\n\nSensing:\n\n"
-               "- Tst pump, one only, with a Tst impeller\n- Tst key (two)\n\n## Heating and load\n\nProse.\n",
+               "- Tst pump, one only, with a Tst impeller\n- Two tst keys (a pair)\n\n## Heating and load\n\n"
+               "Element rated 470 W.\n\n### Detail\n\nStill rated 470 W.\n\n## Other\n\nElsewhere rated 999 W.\n",
     PART: "part: \"TSTPART9\"\nlcsc: \"C000001\"\npins:\n  - PA0\n  - PA1\n",
     EVIDENCE: "observed\n",
     REQUIREMENT: node("REQ-TEST-001", "A synthetic requirement"),
@@ -186,9 +193,10 @@ class Project(unittest.TestCase):
         found = self.errors()
         matching = [e for e in found if e["kind"] == kind and e["source"] == source]
         self.assertTrue(matching, found)
-        self.assertIn(words, matching[0]["message"])
-        self.assertEqual("task docs:regenerate", matching[0]["command"])
-        return matching[0]
+        saying = [e for e in matching if words in e["message"]]
+        self.assertTrue(saying, f"{words!r} in none of {matching}")
+        self.assertEqual("task docs:regenerate", saying[0]["command"])
+        return saying[0]
 
 
 class OneCommandRegeneratesAllFour(Project):
@@ -207,14 +215,17 @@ class OneCommandRegeneratesAllFour(Project):
             "See [`reference-machine.md`](reference-machine.md) § Already\nfitted, § Heating and load.\n"
             "Evidence evidence.md. Rating pending (not yet read).\n\n"
             "| Channel | Signal | Count |\n| --- | --- | --- |\n"
-            "| Tst pump | `AB123` driver | 2 (one each) |\n| Tst key | contact closure | 3 keys |\n",
+            "| Tst pump | `AB123` driver | 2 (one each) |\n| Tst key | contact closure | 3 keys |\n"
+            "| Tst heater | 470 W, held within ±1.5 C | 1 |\n",
             read(self.root, ENUMERATION),
         )
         self.assertEqual(
             "# Specification\n\nTst pump follows `DEC-TEST-001`; part TSTPART9.\n", read(self.root, SPECIFICATION)
         )
-        self.assertEqual("Ref,Qty,Item\nP1,2,AB123 driver\n", read(self.root, PURCHASE))
-        self.assertEqual("Ref,Qty,Serves\nE1,5,REQ-TEST-001\n", read(self.root, SHEET))
+        self.assertEqual(
+            "Ref,Qty,Item\nP1,2,AB123 driver\nP2,1,470 W heater within 1.5 C\n", read(self.root, PURCHASE)
+        )
+        self.assertEqual("Ref,Qty,Serves\nE1,5,REQ-TEST-001\nE2,1,470 W within 1.5 C\n", read(self.root, SHEET))
 
     def test_regeneration_from_nothing_writes_all_four_and_a_second_run_changes_no_byte(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
@@ -264,7 +275,8 @@ class OneCommandRegeneratesAllFour(Project):
         self.replace(REFERENCE, "## Heating", "## Heating and load")
         for unmarked in ("§ Supply", "§ {{section|Supply}}, § Heating and load"):
             with self.subTest(unmarked=unmarked):
-                write(self.root, template(SPECIFICATION), f"# S\n\nSee `reference-machine.md` {unmarked}.\n")
+                write(self.root, template(SPECIFICATION),
+                      f"# S\n\nSee `{{{{path|reference-machine.md}}}}` {unmarked}.\n")
                 self.assert_error("source-malformed", template(SPECIFICATION), "without a section marker")
 
     def test_the_task_runner_declares_one_command_that_regenerates(self):
@@ -313,6 +325,8 @@ class ADocumentThatDiffersFails(Project):
             ("firmware value", HEADER, "20u", "25u", ENUMERATION),
             ("firmware source value", SOURCE, "3.0f", "4.0f", ENUMERATION),
             ("build setting", BUILD, "tstboard1", "tstboard2", ENUMERATION),
+            ("declared configuration", REFERENCE, "rated 470 W.\n\n### Detail\n\nStill rated 470 W",
+             "rated 480 W.\n\n### Detail\n\nStill rated 480 W", ENUMERATION),
         )
         for name, path, old, new, document in changes:
             with self.subTest(change=name):
@@ -328,8 +342,43 @@ class ADocumentThatDiffersFails(Project):
         self.assertIn('row "Tst pump", column Signal', [d["locator"] for d in purchase["differences"]])
         self.assert_differs(SHEET, ENUMERATION)
         self.assert_passes_once_regenerated()
-        self.assertEqual("Ref,Qty,Item\nP1,4,AB999 driver\n", read(self.root, PURCHASE))
-        self.assertEqual("Ref,Qty,Serves\nE1,7,REQ-TEST-001\n", read(self.root, SHEET))
+        self.assertIn("P1,4,AB999 driver\n", read(self.root, PURCHASE))
+        self.assertIn("E1,7,REQ-TEST-001\n", read(self.root, SHEET))
+
+    def test_a_figure_changed_in_an_enumeration_row_or_where_it_is_held_changes_both_views(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        changes = (
+            ("row figure", template(ENUMERATION), "| Tst heater | {{machine|Heating and load|rated (\\d+) W}} W",
+             "| Tst heater | 530 W", ENUMERATION, "530 W", "1.5 C"),
+            ("declaration behind a row", DECLARATION, "1500", "2500", DECLARATION, "530 W", "2.5 C"),
+        )
+        for name, path, old, new, source, watts, band in changes:
+            with self.subTest(change=name):
+                self.replace(path, old, new)
+                self.assert_differs(ENUMERATION, template(ENUMERATION) if name == "row figure" else source)
+                for view in (PURCHASE, SHEET):
+                    self.assert_differs(view, ENUMERATION)
+                self.assertEqual(1, run(self.root, "check").returncode)
+                self.assert_passes_once_regenerated()
+                for view in (PURCHASE, SHEET):
+                    self.assertRegex(read(self.root, view), rf"{watts}.* within {band}")
+
+    def test_a_figure_of_the_declared_configuration_is_read_from_its_section_alone(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        self.replace(REFERENCE, "Elsewhere rated 999 W", "Elsewhere rated 111 W")
+        self.assertEqual("pass", self.check()["verdict"])
+        original = read(self.root, REFERENCE)
+        for old, new, kind, words in (
+            ("Still rated 470 W", "Still rated 471 W", "value-absent", "gives 2 values"),
+            ("rated 470 W", "of 470 W", "value-absent", "gives 0 values"),
+            ("## Heating and load", "## Heating", "heading-missing", '0 headings "Heating and load"'),
+            ("## Other", "## Heating and load", "heading-missing", '2 headings "Heating and load"'),
+        ):
+            with self.subTest(words=words):
+                write(self.root, REFERENCE, original.replace(old, new))
+                self.assert_error(kind, REFERENCE, words)
+                write(self.root, REFERENCE, original)
+                self.assertEqual("pass", self.check()["verdict"])
 
     def test_a_cited_firmware_line_that_moves_with_its_value_unchanged_fails_until_regenerated(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
@@ -364,16 +413,32 @@ class ADocumentThatDiffersFails(Project):
     def test_a_device_no_longer_leading_a_fitted_bullet_fails(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
         original = read(self.root, REFERENCE)
-        for name, changed in (
-            ("removed", original.replace("- Tst pump, one only, with a Tst impeller\n", "")),
-            ("renamed", original.replace("- Tst pump,", "- Tst pumps,")),
-            ("not leading", original.replace("- Tst pump,", "- One Tst pump,")),
-            ("moved under another heading", original.replace("- Tst pump, one only, with a Tst impeller\n", "")
-             .replace("Prose.", "- Tst pump, one only")),
-        ):
-            with self.subTest(change=name):
-                write(self.root, REFERENCE, changed)
-                self.assert_error("device-not-fitted", REFERENCE, 'the device "Tst pump"')
+        for device, bullet in (("Tst pump", "- Tst pump, one only, with a Tst impeller\n"),
+                               ("Two tst keys", "- Two tst keys (a pair)\n")):
+            for name, changed in (
+                ("removed", original.replace(bullet, "")),
+                ("renamed", original.replace(f"- {device}", f"- {device}x")),
+                ("not leading", original.replace(f"- {device}", f"- One {device}")),
+                ("a longer name", original.replace(f"- {device}", f"- {device} bracket")),
+                ("a compound name", original.replace(f"- {device}", f"- {device}-bracket")),
+                ("moved under another heading",
+                 original.replace(bullet, "").replace("Elsewhere", bullet + "Elsewhere")),
+            ):
+                with self.subTest(device=device, change=name):
+                    write(self.root, REFERENCE, changed)
+                    self.assert_error("device-not-fitted", REFERENCE, f'the device "{device}"')
+                    self.assertEqual(1, run(self.root, "check").returncode)
+                    write(self.root, REFERENCE, original)
+                    self.assert_passes_once_regenerated()
+
+    def test_a_device_name_ends_at_punctuation_or_at_the_end_of_its_bullet(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        original = read(self.root, REFERENCE)
+        for ending in ("", ", one", " (one)", " — one", " -- one", " - one", ".", ": one"):
+            with self.subTest(ending=ending):
+                write(self.root, REFERENCE,
+                      original.replace("- Tst pump, one only, with a Tst impeller", f"- Tst pump{ending}"))
+                self.assertEqual("pass", self.check()["verdict"])
 
     def test_a_cited_heading_that_no_longer_exists_fails(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A committed document that differs from regenerated output fails
@@ -402,7 +467,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
             {(DECLARATION, "tst-band value"), (DECLARATION, "tst-band scaled")},
             {(d["source"], d["locator"]) for d in entry["differences"]},
         )
-        self.assertEqual([3, 3], [d["line"] for d in entry["differences"]])
+        self.assertEqual([3, 3, 19], [d["line"] for d in entry["differences"]])
 
     def test_regeneration_reports_in_text_and_json_what_it_rewrote_and_from_where(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
@@ -468,12 +533,21 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
             (DECLARATION, "tst-band = 1 milli-c @x\ntst-band = 2 milli-c @x\n", DECLARATION, "declares tst-band 2 times"),
             (PART, "part: [unclosed\n", PART, "not YAML"),
             (PART, "- a list\n", PART, "holds no mapping"),
-            (PART, "part: X\nlcsc: C1\npins: []\n", PART, "non-empty list of pins"),
+            (PART, "part: X\nlcsc: C1\n", PART, "must state part, lcsc"),
+            (PART, "part: X\nlcsc: C1\npins: PA0\n", PART, "must state part, lcsc"),
+            (PART, "part: 9\nlcsc: C1\npins: [PA0]\n", PART, "must state part, lcsc"),
+            (PART, "part: X\nlcsc: C1\npins: [5]\n", PART, "must state part, lcsc"),
             (DECISION, "id: DEC-TEST-002\ntitle: other\n", DECISION, "its id is not DEC-TEST-001"),
             (SOURCE, "#define TST_ERROR 3.0f\n#define TST_ERROR 4.0f\n", SOURCE, "defines TST_ERROR 2 times"),
             (REFERENCE, "no headings\n", REFERENCE, "holds no heading"),
             (template(SPECIFICATION), "{{wrong|marker}}\n", template(SPECIFICATION), "is no marker"),
             (template(SPECIFICATION), "{{device|Tst pump\n", template(SPECIFICATION), "opened and not closed"),
+            (template(SPECIFICATION), "part|part}}\n", template(SPECIFICATION), "closed and not opened"),
+            (template(SPECIFICATION), "{{part|part}} lcsc}}\n", template(SPECIFICATION), "closed and not opened"),
+            (template(SPECIFICATION), "{{path|}}\n", template(SPECIFICATION), "is no marker"),
+            (template(SPECIFICATION), "{{device|Tst pump| }}\n", template(SPECIFICATION), "is no marker"),
+            (template(SPECIFICATION), "{{machine|Heating and load|rated}}\n", template(SPECIFICATION),
+             "one group is needed"),
         )
         for path, content, source, words in cases:
             with self.subTest(path=path, words=words):
@@ -481,6 +555,50 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
                 write(self.root, path, content)
                 self.assert_error("source-malformed", source, words)
                 write(self.root, path, original)
+
+    def test_an_empty_or_blank_field_of_the_part_record_is_refused_naming_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        before = {document: read(self.root, document) for document in DOCUMENTS}
+        for content, field in (
+            ('part: ""\nlcsc: C1\npins: [PA0]\n', "part"),
+            ('part: "  "\nlcsc: C1\npins: [PA0]\n', "part"),
+            ('part: X\nlcsc: ""\npins: [PA0]\n', "lcsc"),
+            ("part: X\nlcsc:\npins: [PA0]\n", "lcsc"),
+            ('part: X\nlcsc: C1\npins: [PA0, ""]\n', "pins, entry 2"),
+            ("part: X\nlcsc: C1\npins:\n  -\n", "pins, entry 1"),
+            ("part: X\nlcsc: C1\npins: []\n", "pins"),
+            ("part: X\nlcsc: C1\npins:\n", "pins"),
+        ):
+            with self.subTest(content=content):
+                write(self.root, PART, content)
+                self.assert_error("source-empty", PART, f"{PART} is empty in its field {field}")
+                result = run(self.root, "regenerate")
+                self.assertEqual(1, result.returncode)
+                self.assertIn(f"is empty in its field {field}", result.stdout)
+                self.assertEqual(before, {document: read(self.root, document) for document in DOCUMENTS})
+
+    def test_no_marker_stands_for_a_blank(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        write(self.root, template(PURCHASE), "Ref\n{{row|Tst pump|Signal|AB123`( *)}}\n")
+        self.assert_error("value-absent", ENUMERATION, "gives a blank for")
+
+    def test_a_file_cited_in_a_templates_own_wording_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command regenerates all four documents from repository-held sources
+        for cited, named in (
+            ("see missing.md here", "missing.md"),
+            ("see [it](evidence.md).", "evidence.md"),
+            ("`firmware/src/gone.c:3`", "firmware/src/gone.c"),
+            ("under hardware/nowhere", "hardware/nowhere"),
+            ("the `photos/` folder", "photos/"),
+            ("`tst.declaration`", "tst.declaration"),
+        ):
+            with self.subTest(cited=cited):
+                write(self.root, template(SPECIFICATION), f"# S\n\n{cited}\n")
+                self.assert_error("source-malformed", template(SPECIFICATION), f"it cites {named}")
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. https://example.org/a.pdf\n")
+        self.assert_passes_once_regenerated()
+        self.assertIn("vendor_hal.h, evidence.md", read(self.root, SPECIFICATION))
 
     def test_an_unresolved_id_and_an_absent_symbol_have_messages_of_their_own(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
@@ -542,6 +660,12 @@ class TheGeneratorListsWhatItReads(Project):
         self.assertEqual(1, result.returncode)
         self.assertEqual("", result.stdout)
         self.assertIn("DEC-TEST-001", result.stderr)
+        machine = run(self.root, "reads", "--format", "json")
+        self.assertEqual(1, machine.returncode)
+        report = json.loads(machine.stdout)
+        self.assertEqual("fail", report["verdict"])
+        self.assertNotIn("reads", report)
+        self.assertIn("node-unresolved", [error["kind"] for error in report["errors"]])
 
 
 # --- The round's selection ---------------------------------------------------
@@ -727,11 +851,12 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
     def test_a_later_failure_still_says_the_check_passed(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, DECLARATION, PROJECT[DECLARATION] + "\n")
-        for failing in ("fw:emulate", "hw:verify"):
+        for failing in ("fw:emulate", "hw:verify", "fw:sweep", None):
             with self.subTest(failing=failing):
                 write(self.repository.root, "hardware/m/board/board.kicad_pcb", "changed\n")
-                result, _ = self.gate(failing=(failing,))
-                self.assertEqual(1, result.returncode)
+                result, asked = self.gate(failing=(failing,) if failing else ())
+                self.assertEqual(1 if failing else 0, result.returncode, result.stdout + result.stderr)
+                self.assertIn("fw:sweep" if failing in ("fw:sweep", None) else failing, asked)
                 self.assertIn(f"The {UNIT} ran and passed (docs:check)", self.closing(result))
 
     def test_a_missing_yaml_reader_stops_the_round_naming_it(self):
