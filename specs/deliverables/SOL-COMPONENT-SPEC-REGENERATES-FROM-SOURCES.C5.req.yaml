@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: test
 text: |-
-  Over each of the four templates, every number written with a unit, every decimal number and every currency amount that sits outside a marker is declared authored with one reason from the closed set, a declared figure, other than a supply rail written in the closed list of rail spellings, that a source of the machine states verbatim is anchored, and the check fails on either shortfall, with the failing figure and its line named. The generator prints the declared-authored figures of each document with their reasons. Does not cover bare integers and number words, which the inspection criterion for them reads, nor whether a reason is true.
+  Over each of the four templates, every number written with a unit, every decimal number and every currency amount that sits outside a marker is declared authored with one reason from the closed set, a declared figure, other than a supply rail written in the closed list of rail spellings, that a source of the machine states verbatim is anchored or declared as a coincidence naming the source sentence that holds the same number, and the check fails on either shortfall, with the failing figure and its line named. The generator prints the declared-authored figures of each document with their reasons. Does not cover bare integers and number words, which the inspection criterion for them reads, nor whether a reason is true.
 links:
   - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
     type: criterion-of
