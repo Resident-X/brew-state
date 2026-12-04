@@ -68,11 +68,22 @@ OBJDUMP_X86_CLEAN = (
     "   4:\tmulss  %xmm1,%xmm0\n   8:\taddss  %xmm2,%xmm0\n  10:\tpxor   %xmm1,%xmm1\n"
 )
 OBJDUMP_X86_FUSED = OBJDUMP_X86_CLEAN + "  14:\tvfmadd231ss %xmm1,%xmm2,%xmm0\n  1a:\tvfnmsub213sd %xmm1,%xmm2,%xmm0\n"
-OBJDUMP_M4_CLEAN = "00000000 <plant_expf>:\n   0:\tpush\t{r3, lr}\n   6:\tbl\t0 <__aeabi_fmul>\n"
-OBJDUMP_M4_FUSED = (
+OBJDUMP_M7_CLEAN = "00000000 <plant_expf>:\n   0:\tpush\t{r3, lr}\n   6:\tbl\t0 <__aeabi_fmul>\n"
+OBJDUMP_M7_FUSED = (
     "00000000 <plant_expf>:\n   0:\tvmul.f32\ts0, s0, s1\n   4:\tvfma.f32\ts0, s1, s2\n"
     "   8:\tvfnms.f32\ts0, s1, s2\n   c:\tvfms.f32\ts0, s1, s2\n  10:\tvfnma.f32\ts0, s1, s2\n"
 )
+
+#: What `arm-none-eabi-readelf -A` prints for one object compiled for the core
+#: named, the other attributes of the section left as the toolchain writes them.
+def readelf_attributes(core: str) -> str:
+    return (
+        "Attribute Section: aeabi\nFile Attributes\n"
+        f'  Tag_CPU_name: "{core}"\n'
+        "  Tag_CPU_arch: v7E-M\n  Tag_CPU_arch_profile: Microcontroller\n"
+        "  Tag_THUMB_ISA_use: Thumb-2\n  Tag_ABI_FP_number_model: IEEE 754\n"
+    )
+
 
 NM_MACH_O = (
     "                 U ___asan_init\n                 U ___ubsan_handle_add_overflow_abort\n"
@@ -186,7 +197,7 @@ class Environments(unittest.TestCase):
         self.assertEqual("arm64", check.architecture_of(host, "arm64"))
         self.assertEqual("arm64", check.architecture_of(host, "aarch64"))
         self.assertEqual("x86-64", check.architecture_of(host, "x86_64"))
-        self.assertEqual("cortex-m4", check.architecture_of(target, "x86_64"))
+        self.assertEqual("cortex-m7", check.architecture_of(target, "x86_64"))
 
 
 class UndefinedSymbols(unittest.TestCase):
@@ -330,7 +341,7 @@ class FusedInstructions(unittest.TestCase):
         for text, architecture, count in (
             (OTOOL_ARM64, "arm64", 2),
             (OBJDUMP_X86_CLEAN, "x86-64", 2),
-            (OBJDUMP_M4_CLEAN + "  8:\tvadd.f32\ts0, s0, s1\n", "cortex-m4", 1),
+            (OBJDUMP_M7_CLEAN + "  8:\tvadd.f32\ts0, s0, s1\n", "cortex-m7", 1),
         ):
             with self.subTest(architecture=architecture):
                 self.assertEqual(([], count), check.fused_findings("obj", text, architecture))
@@ -342,7 +353,7 @@ class FusedInstructions(unittest.TestCase):
             (OBJDUMP_MACH_O_FUSED, "arm64", ["fnmsub"]),
             (OBJDUMP_ARM64_VECTOR_FUSED, "arm64", ["fmla", "fmla.4s"]),
             (OBJDUMP_X86_FUSED, "x86-64", ["vfmadd231ss", "vfnmsub213sd"]),
-            (OBJDUMP_M4_FUSED, "cortex-m4", ["vfma.f32", "vfnms.f32", "vfms.f32", "vfnma.f32"]),
+            (OBJDUMP_M7_FUSED, "cortex-m7", ["vfma.f32", "vfnms.f32", "vfms.f32", "vfnma.f32"]),
         ):
             with self.subTest(architecture=architecture):
                 found, _ = check.fused_findings("obj", text, architecture)
@@ -368,9 +379,9 @@ class FusedInstructions(unittest.TestCase):
 
     # SOL-HOST-ARITHMETIC-REPRODUCIBLE-ACROSS-HOSTS.C5: Every build that compiles the plant computes with the same pinned arithmetic
     def test_a_build_with_no_floating_point_instruction_says_the_scan_was_vacuous(self):
-        _, held = check.fused_findings("obj", OBJDUMP_M4_CLEAN, "cortex-m4")
+        _, held = check.fused_findings("obj", OBJDUMP_M7_CLEAN, "cortex-m7")
 
-        note = check.scan_note("stm32", "cortex-m4", held)
+        note = check.scan_note("stm32", "cortex-m7", held)
 
         self.assertEqual(0, held)
         self.assertIn("vacuous", note)
@@ -493,6 +504,86 @@ class OneEnvironmentEndToEnd(unittest.TestCase):
                 problems, blockers, _ = check.check_environment(project, environment, "pio", "arm64")
 
         self.assertEqual(([], 1), (problems, len(blockers)))
+
+
+class TheCoreTheTargetObjectsSayTheyWereBuiltFor(unittest.TestCase):
+    """The target environment's objects, judged by what each says about itself."""
+
+    def run_target(self, cores, disassembly=OBJDUMP_M7_CLEAN, readelf_status=0):
+        """One target environment whose plant objects name the cores given, by file."""
+        with tempfile.TemporaryDirectory() as project:
+            environment = build_environments.Environment(
+                "stm32", {"platform": "ststm32", "build_src_filter": "+<plant/>"}
+            )
+            source = os.path.join(environment.build_directory(project), "src", "plant", "common")
+            os.makedirs(source)
+            for name in cores:
+                open(os.path.join(source, name), "w").close()
+            database = [{"directory": project, "file": "src/plant/common/plant_maths.c",
+                         "command": "arm-none-eabi-gcc -mcpu=cortex-m7 -ffp-contract=off -c x.c"}]
+
+            def readelf(command, **_):
+                self.assertEqual(["readelf", "-A"], command[:2])
+                core = cores[os.path.basename(command[2])]
+                text = "" if core is None else readelf_attributes(core)
+                return subprocess.CompletedProcess(command, readelf_status, text, "not an ELF file")
+
+            with mock.patch.object(check_sanitizers, "compile_commands", return_value=database), \
+                    mock.patch.object(check.check_direct_calls, "symbols_of", return_value=(set(), set())), \
+                    mock.patch.object(check, "disassembly_of", return_value=disassembly), \
+                    mock.patch.object(check.subprocess, "run", side_effect=readelf):
+                return check.check_environment(project, environment, "pio", "arm64")
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4: The arithmetic-pin check recognises target object code by the selected part's processor core, and a test feeds it an object built for that core and one built for the stand-in's core and asserts the first is judged as target code. A build whose objects carry the stand-in's core is not judged as target code. Out of scope: the control logic's arithmetic itself, which the check only classifies.
+    def test_an_object_built_for_the_selected_core_is_judged_as_target_code(self):
+        problems, blockers, notes = self.run_target(
+            {"plant_maths.o": "Cortex-M7"}, OBJDUMP_M7_CLEAN + "  8:\tvadd.f64\td0, d0, d1\n"
+        )
+
+        self.assertEqual(([], []), (problems, blockers))
+        self.assertIn("1 cortex-m7 floating-point instructions scanned", notes[0])
+
+        fused, _, _ = self.run_target({"plant_maths.o": "Cortex-M7"}, OBJDUMP_M7_FUSED)
+
+        self.assertTrue(any("fused multiply-add" in problem for problem in fused), fused)
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4: The arithmetic-pin check recognises target object code by the selected part's processor core, and a test feeds it an object built for that core and one built for the stand-in's core and asserts the first is judged as target code. A build whose objects carry the stand-in's core is not judged as target code. Out of scope: the control logic's arithmetic itself, which the check only classifies.
+    def test_an_object_built_for_the_stand_ins_core_is_not_judged_as_target_code(self):
+        problems, blockers, notes = self.run_target({"plant_maths.o": "Cortex-M4"}, OBJDUMP_M7_FUSED)
+
+        self.assertEqual([], blockers)
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("built for Cortex-M4", problems[0])
+        self.assertIn("not judged as target code", problems[0])
+        self.assertEqual([], notes)
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4: The arithmetic-pin check recognises target object code by the selected part's processor core, and a test feeds it an object built for that core and one built for the stand-in's core and asserts the first is judged as target code. A build whose objects carry the stand-in's core is not judged as target code. Out of scope: the control logic's arithmetic itself, which the check only classifies.
+    def test_one_stand_in_object_among_selected_ones_is_named_and_the_others_are_still_scanned(self):
+        problems, _, notes = self.run_target(
+            {"plant_maths.o": "Cortex-M7", "plant_step.o": "Cortex-M4"}, OBJDUMP_M7_FUSED
+        )
+
+        refused = [problem for problem in problems if "not judged as target code" in problem]
+        self.assertEqual(1, len(refused), problems)
+        self.assertIn("plant_step.o", refused[0])
+        fused = [problem for problem in problems if "fused multiply-add" in problem]
+        self.assertTrue(fused and all("plant_maths.o" in problem for problem in fused), problems)
+        self.assertEqual([], notes)
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4: The arithmetic-pin check recognises target object code by the selected part's processor core, and a test feeds it an object built for that core and one built for the stand-in's core and asserts the first is judged as target code. A build whose objects carry the stand-in's core is not judged as target code. Out of scope: the control logic's arithmetic itself, which the check only classifies.
+    def test_an_object_naming_no_core_is_not_judged_as_target_code(self):
+        problems, _, _ = self.run_target({"plant_maths.o": None})
+
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("names no processor core", problems[0])
+
+    # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4: The arithmetic-pin check recognises target object code by the selected part's processor core, and a test feeds it an object built for that core and one built for the stand-in's core and asserts the first is judged as target code. A build whose objects carry the stand-in's core is not judged as target code. Out of scope: the control logic's arithmetic itself, which the check only classifies.
+    def test_an_object_whose_attributes_cannot_be_read_is_a_blocker_not_a_clean_result(self):
+        problems, blockers, notes = self.run_target({"plant_maths.o": "Cortex-M7"}, readelf_status=1)
+
+        self.assertEqual(([], []), (problems, notes))
+        self.assertEqual(1, len(blockers), blockers)
+        self.assertIn("could not read", blockers[0])
 
 
 class WhichEnvironmentsNeedObjects(unittest.TestCase):
