@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C1
+type: criterion
+title: Each gauge reports the state of the side of the machine it belongs to for the activity in progress
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The side follows the activity.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

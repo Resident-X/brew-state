@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C1
+type: criterion
+title: The simulated machine powers on from the real firmware image and shows ready or held off on its panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Load power, its confirmation and one injected failure run end to end when each contributing task criterion closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+    type: criterion-of

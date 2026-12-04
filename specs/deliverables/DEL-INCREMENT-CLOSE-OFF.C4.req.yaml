@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C4
+type: criterion
+title: Every requirement criterion the epic's increments target is closed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  A criterion left open is carried by an increment of its own.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

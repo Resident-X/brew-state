@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C9
+type: criterion
+title: A machine held off from running says what it leaves available in terms of the drinks the operator can make
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The message names drinks, not checks.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

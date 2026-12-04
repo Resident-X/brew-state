@@ -1,0 +1,47 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+type: deliverable
+category: task
+title: Configuration and firmware replacement are accepted only behind a deliberate act at the machine, and a firmware image is run only if the builder built and verified it
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The maintenance thread. A configuration change is accepted only after a deliberate local act, the maintenance window closes without being closed, and no change takes effect during a delivery already in progress. Firmware replacement is accepted only in an update mode that a person enters and accepts at the machine's own panel. Heaters and pumps are off throughout update mode, whoever is at the machine can see it is in update mode, and an update begins only after the person at the machine accepts it there. A firmware image is verified before the machine runs it, an image not built by the builder is refused, and an image carries verifiable evidence of the build that produced it and that it passed the project's verification. A failed update leaves a machine that still starts and says what happened. The failure-injection path gains an interrupted update, built here, and the machine is shown to start and say what happened after it.
+
+  The gate is the panel, not a control inside the enclosure, on the owner's decision recorded in DEC-REMOTE-MAINTENANCE-LOCAL-GATE. The cabled link's port is fitted reachable from outside the closed machine through a sealed panel-mount port, so a maintenance connection is made without opening the machine and the penetration gives water and steam no way in. Being reachable by anyone, the port carries no physical authority: it is not the gate, and a connection made there changes nothing until the person at the machine's panel accepts it.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C9
+    type: derives-from
+  - target: REQ-MAINTENANCE-ACCESS-001.C1
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C2
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C3
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C4
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C7
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C8
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C9
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C10
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C11
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C12
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C13
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C14
+    type: targets
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: depends-on
+  - target: DEC-REMOTE-MAINTENANCE-LOCAL-GATE
+    type: justified-by
+  - target: REQ-MAINTENANCE-ACCESS-001.C5
+    type: targets
+  - target: REQ-MAINTENANCE-ACCESS-001.C6
+    type: targets

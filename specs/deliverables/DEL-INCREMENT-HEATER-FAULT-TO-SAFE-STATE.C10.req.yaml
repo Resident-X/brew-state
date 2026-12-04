@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C10
+type: criterion
+title: Load power that cannot be removed is injected and caught by the firmware's own check
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The injection defeats the relay's action from outside the firmware.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

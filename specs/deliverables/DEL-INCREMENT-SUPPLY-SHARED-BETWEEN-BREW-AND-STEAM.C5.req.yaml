@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C5
+type: criterion
+title: An undeclared supply budget resolves to the most restrictive supported value
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The simulated machine runs at that value.
+links:
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: criterion-of

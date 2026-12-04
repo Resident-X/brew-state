@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C11
+type: criterion
+title: Readiness that has been reached and not used ends without the operator acting
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The simulated machine returns to rest after the held time without a panel act.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

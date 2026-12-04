@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C2
+type: criterion
+title: The view is fed only by the state the machine publishes
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  It has no private route to the simulation.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: criterion-of

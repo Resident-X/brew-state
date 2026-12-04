@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C9
+type: criterion
+title: Where confirmation is available only through its effect the resulting ambiguity is preserved
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The firmware does not resolve a cause the observation cannot distinguish.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of

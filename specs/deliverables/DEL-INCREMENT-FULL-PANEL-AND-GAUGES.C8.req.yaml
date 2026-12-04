@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C8
+type: criterion
+title: After a drink the side just used stays at full readiness for a declared time
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The time is an operator setting with its default.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C8
+type: criterion
+title: The simulated machine runs in real time
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  The simulated machine's time passes at the pace of the real machine's: simulated time stays within 2 % of wall-clock time over any whole delivery, heat-up or protective trip. A heat-up, a delivery and a protective trip therefore take as long in simulation as on the real machine, and the builder's operation of it is not rushed or stalled by the simulation.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of

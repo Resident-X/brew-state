@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C11
+type: criterion
+title: Power-on ends with the panel showing the machine ready or held off
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The two states are told apart on one indication.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

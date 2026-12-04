@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C13
+type: criterion
+title: The view always shows whether it is showing a simulated or the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  In a side-by-side view each pane is labelled and only the simulated one responds to its controls.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: criterion-of

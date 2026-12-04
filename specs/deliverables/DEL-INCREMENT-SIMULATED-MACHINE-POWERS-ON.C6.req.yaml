@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C6
+type: criterion
+title: A reserved mains-presence input is never read as a confirmation of power
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The firmware's confirmation uses the mains current reading alone.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

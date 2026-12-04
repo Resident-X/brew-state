@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C12
+type: criterion
+title: A bench routine ends and the machine returns to rest when the bench stops responding
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The stop is timed by the machine.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

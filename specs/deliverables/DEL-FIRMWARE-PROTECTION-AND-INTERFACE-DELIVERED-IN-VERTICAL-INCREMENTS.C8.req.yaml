@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C8
+type: criterion
+title: The controller speaks one protocol on the display link and the cabled link and holds stored profiles and presets
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  State, commands, arming, stop, bench routines, stored data and the refusal of any remote delivery are exercised when each contributing task criterion closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+    type: criterion-of

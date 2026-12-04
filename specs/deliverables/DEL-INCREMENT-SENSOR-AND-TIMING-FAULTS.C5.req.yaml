@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C5
+type: criterion
+title: A detected sensing fault takes the machine to the safe state for what the faulty reading guards
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Only the guarded load is affected.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of

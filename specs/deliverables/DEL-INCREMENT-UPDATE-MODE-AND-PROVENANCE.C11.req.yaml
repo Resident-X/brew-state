@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE.C11
+type: criterion
+title: A firmware update that fails leaves a machine that still starts
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The simulated update is interrupted.
+links:
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: criterion-of

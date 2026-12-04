@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C2
+type: criterion
+title: A heater that draws while commanded off takes the simulated machine to a safe state that only the operator releases
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The fault, the safe state, the panel indication and the acknowledgement run end to end when each contributing task criterion closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS
+    type: criterion-of

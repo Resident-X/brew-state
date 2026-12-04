@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-RESTART-HANDLED.C3
+type: criterion
+title: A restart onto a warm machine is distinguished from a cold start
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The distinction does not use a clock that is lost with power.
+links:
+  - target: DEL-INCREMENT-RESTART-HANDLED
+    type: criterion-of

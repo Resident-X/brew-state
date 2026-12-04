@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-RESTART-HANDLED.C5
+type: criterion
+title: After a restart the operator is told how soon the next drink is possible according to whether the start was warm or cold
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The two answers differ.
+links:
+  - target: DEL-INCREMENT-RESTART-HANDLED
+    type: criterion-of

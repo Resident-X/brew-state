@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C2
+type: criterion
+title: A gauge serves one side at a time while both sides are active
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The borrowing is visible on the panel.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of

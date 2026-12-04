@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C20
+type: criterion
+title: The whole machine runs on a laptop with the controller's real firmware image, the connected interface and no machine hardware attached
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The firmware, the plant, the connected interface and the panel run together.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

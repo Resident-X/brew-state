@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C9
+type: criterion
+title: The twin's fidelity is judged against the owner's reference photographs and the machine record's measurements
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The comparison is recorded.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: criterion-of

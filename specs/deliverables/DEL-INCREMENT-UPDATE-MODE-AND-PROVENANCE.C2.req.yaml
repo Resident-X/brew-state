@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE.C2
+type: criterion
+title: The maintenance window closes without being closed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  It lapses on its own.
+links:
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: criterion-of

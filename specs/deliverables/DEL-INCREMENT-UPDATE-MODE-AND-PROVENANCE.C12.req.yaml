@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE.C12
+type: criterion
+title: A maintenance connection can be made without opening the machine
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  The cabled link's port is reachable from outside the closed machine through a sealed panel-mount port.
+links:
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: criterion-of

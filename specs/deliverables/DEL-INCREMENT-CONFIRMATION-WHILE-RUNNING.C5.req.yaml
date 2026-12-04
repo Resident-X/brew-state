@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C5
+type: criterion
+title: A response absent within the time the plant model predicts is treated as a fault
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The time is the model's, not a fixed figure.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of

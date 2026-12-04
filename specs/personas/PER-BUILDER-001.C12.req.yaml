@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C12
+type: criterion
+title: The builder can see the machine's state in a three-dimensional twin that shows the simulated machine and the real one alike
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder sees the machine as a three-dimensional model that moves and changes as the machine does, and the same view shows a simulated machine or the real one without being changed. The model of the machine can then be set beside the machine it models, and the two compared as a test of the model against reality.
+
+  The builder wants to look at the machine as an object, not only at its figures, and wants the same view to serve the simulated world now and a mirror of the real machine later, near it and away from it. The view is for looking: it shows the machine and never asks it to do anything.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

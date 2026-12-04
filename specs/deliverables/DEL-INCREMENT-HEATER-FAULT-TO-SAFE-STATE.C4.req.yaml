@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C4
+type: criterion
+title: The safe state is reached without the fault having been correctly diagnosed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  A cause the firmware mis-assigns still leaves the load unpowered.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

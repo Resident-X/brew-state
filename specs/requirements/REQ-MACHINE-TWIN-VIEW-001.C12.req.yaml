@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C12
+type: criterion
+title: When the twin shows the real machine, its panel controls act on nothing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The twin shows a real machine as a view only: its panel controls send nothing to it.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL.C4
+type: criterion
+title: An upkeep routine that cannot continue stops and reports rather than working through the remainder
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The reason is reported through the panel.
+links:
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: criterion-of

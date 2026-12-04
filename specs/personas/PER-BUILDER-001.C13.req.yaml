@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C13
+type: criterion
+title: The builder can recognise each part they handle or inspect, inside and out, in the twin of the machine
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder wants the twin modelled pretty well: each part they handle or inspect, outside the machine and inside it, is recognisable against the real machine, and the controller boards inside the twin are the boards as designed. They supply photographs of the machine to model against, and they do not model it themselves.
+
+  A twin that only roughly resembles the machine is not something they can compare the real machine against, and a twin whose boards have drifted from the designs misleads them about the very parts they are about to build, fit and diagnose.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

@@ -1,0 +1,35 @@
+id: DEL-INCREMENT-CLOSE-OFF
+type: deliverable
+category: task
+title: Every requirement criterion the epic's increments target is verified end to end in the simulated machine and every failure the checks exist to catch is injectable and caught
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The close-off. Each increment completes the criteria it targets and names those it only advances. This increment builds nothing; it verifies that every requirement criterion the earlier increments target is closed, and that any gap found is carried by an increment of its own before the epic closes; a gap is never closed by editing an earlier increment. It completes the criteria that need every earlier increment's work to exist: each failure the machine's checks exist to catch can be injected into the simulated machine and shown caught before first energisation, an injected failure is caught by the check that catches it on the real machine, the simulated panel gives every control the machine's own panel gives with every act available from it, and simulated time keeps pace with the real machine's over a whole delivery, heat-up or protective trip. The first increment advanced the last of these and the protocol and panel increments advanced the panel ones; none of those is closed before this verification.
+
+  The sweep runs the whole set of injectable failures built across the earlier increments through the simulated machine in one pass, covering the load power that will not make or cannot be removed, a load powered when commanded off, a protective input stuck, a sensor stuck, a response missing or excessive, and an interrupted update. Each is shown caught by its own check and by no other.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C11
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C10
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C6
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C7
+    type: targets
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: depends-on
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: depends-on
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+    type: depends-on
+  - target: REQ-SIMULATED-MACHINE-001.C4
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C9
+    type: targets
+  - target: REQ-SIMULATED-MACHINE-001.C8
+    type: targets
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: depends-on

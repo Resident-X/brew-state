@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C1
+type: criterion
+title: Each failure the machine's checks exist to catch can be injected into the simulated machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The set includes every failure the earlier increments inject.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

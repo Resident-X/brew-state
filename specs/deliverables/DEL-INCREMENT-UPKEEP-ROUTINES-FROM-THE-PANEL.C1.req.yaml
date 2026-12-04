@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL.C1
+type: criterion
+title: An upkeep routine runs as an operating mode of its own
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The routine holds the machine to itself for its duration and the machine returns to rest when it ends.
+links:
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: criterion-of

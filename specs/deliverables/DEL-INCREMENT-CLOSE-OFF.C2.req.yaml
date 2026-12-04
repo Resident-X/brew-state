@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C2
+type: criterion
+title: An injected failure is caught by the check that catches it on the real machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  No other check catches it first.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

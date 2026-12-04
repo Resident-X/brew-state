@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE.C8
+type: criterion
+title: A firmware image is verified before the machine will run it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  An image that fails is not run.
+links:
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: criterion-of

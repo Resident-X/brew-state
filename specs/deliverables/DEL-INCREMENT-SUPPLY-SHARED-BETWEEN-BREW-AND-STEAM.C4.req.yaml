@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C4
+type: criterion
+title: Allocation between competing demands happens without operator input
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  No panel act is needed.
+links:
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-RESTART-HANDLED.C4
+type: criterion
+title: The operator is told the machine restarted
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The panel says so rather than leaving the operator to infer it.
+links:
+  - target: DEL-INCREMENT-RESTART-HANDLED
+    type: criterion-of

@@ -1,0 +1,58 @@
+id: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
+type: decision
+category: tactical
+title: The twin's machine model is authored in Blender, exported as glTF and rendered live in the connected interface's web UI from the machine's state stream
+status: active
+version: 1
+decided_by: david
+text: |
+  The twin's machine model is authored in Blender and exported to glTF (as GLB), and the connected interface's web UI renders it live from the machine's state stream. The model of the machine does not exist yet. It is made in Blender from the machine record (docs/sunbeam-em7000/reference-machine.md) and its measurements, against reference photographs (those already in docs/sunbeam-em7000/photos/ and ones the owner supplies). The agent builds the scene through a connection to a running Blender session; the owner supplies photographs and does not model.
+
+  The controller boards are not modelled by hand. Each is exported from its committed KiCad design as GLB with kicad-cli (`pcb export glb`, available in the project's KiCad) and placed in the Blender scene at its mounted position taken from the machine record. Regenerating the board models after a design change is part of the twin.
+
+  The browser renders the exported scene and moves its parts from the same state stream the connected interface already consumes. What the rendering shows is fed only by the state the machine publishes, so the rendering cannot tell a simulated machine from a real one. Whether the view's panel controls act, and the label saying which machine is shown, come from what the view is connected to and not from the state stream. Blender (GPL) and glTF are named as tools; nothing is copied from other projects.
+
+  In simulation the twin's panel is the simulated panel. A click on one of its keys or knobs reaches the simulated machine's panel inputs, the simulator's panel, exactly where a physical key press would arrive, and never the machine's defined protocol. A delivery therefore still starts only on a press of the panel (REQ-MACHINE-INTERFACE-001.C18, REQ-SIMULATED-MACHINE-001.C3). The gauge needles, indicators and buzzer are driven from the emulated gauge-driver, indicator and buzzer outputs. The simple simulated panel of the first increment is replaced by the twin once the twin increment lands. When the twin shows a real machine its panel controls send nothing. Shown side by side, each pane is labelled as simulated or real and only the simulated one responds to its controls.
+rationale: |
+  Context: the owner wants a fully simulated world and a three-dimensional twin that can later mirror the real machine, viewable remotely, and wants the machine modelled well, boards included. The twin has to render in the connected interface's web UI so that it works wherever that interface runs, and its rendering has to be fed only by published machine state so it cannot tell simulated from real, while the panel's inputs and the label come from the connection the view is pointed at. The 3D model of the machine does not exist yet.
+
+  Trade-offs: Authoring in Blender gives a capable modelling tool the agent can drive through a running session, which fits an owner who supplies photographs and does not model. glTF is an open interchange format with a browser-capable loader, so the same model serves the laptop, the display unit and a remote browser. Driving Blender itself as the live viewer was rejected because Blender no longer has a real-time runtime: it would need scripted sockets and a desktop session, and could not be viewed remotely in a browser. A bespoke 2D schematic is cheaper but does not give the owner's 3D twin and does not show boards or inside parts. Exporting boards from the design files costs a regeneration step after each design change but removes the possibility of a hand-modelled board drifting from what will be built.
+
+  Reversibility: authoring and rendering are separated by the interchange file. Replacing the authoring tool or the renderer rewrites one side, not the other, and the state stream the twin reads is the machine's own surface, which does not change. Replacing the whole approach discards the model, which is an authoring cost and not a cost to the machine.
+
+  Consequences: the interface software gains a renderer fed by the state stream and the project gains a regeneration step for board models, so a board design change is not complete for the twin until they are regenerated. Fidelity is judged against the owner's photographs and the machine record, so the twin's accuracy is only as good as those supplied. The viewer observes only; the twin never starts a delivery, which DEC-NO-REMOTE-ACTUATION keeps true wherever it is watched from.
+options_considered:
+  - option: Authored in Blender, exported as glTF and rendered live in the connected interface's web UI from the machine's state stream
+    reason_rejected: ""
+  - option: Drive Blender itself live as the viewer
+    reason_rejected: Blender no longer has a real-time runtime, so it would need scripted sockets and a desktop session, and could not be viewed remotely in a browser
+  - option: A bespoke 2D schematic only
+    reason_rejected: does not give the owner's three-dimensional twin and cannot show the inside parts and boards the owner wants recognisable
+chosen: Authored in Blender, exported as glTF and rendered live in the connected interface's web UI from the machine's state stream
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001.C1
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C2
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C3
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C4
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C5
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C7
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C8
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C9
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C6
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C10
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C11
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C12
+    type: addresses
+  - target: REQ-MACHINE-TWIN-VIEW-001.C13
+    type: addresses

@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C6
+type: criterion
+title: The view cannot start a delivery or a routine on a real machine
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The view offers no control that starts a delivery or a bench routine on a real machine, and nothing sent from it can cause one there, wherever it is watched from. On a simulated machine a delivery or routine starts only by a press of the simulated panel's own key, which the view may present.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

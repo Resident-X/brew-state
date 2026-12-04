@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE.C4
+type: criterion
+title: Firmware replacement is accepted only in an update mode entered by an act at the machine's own panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The protocol cannot enter it.
+links:
+  - target: DEL-INCREMENT-UPDATE-MODE-AND-PROVENANCE
+    type: criterion-of

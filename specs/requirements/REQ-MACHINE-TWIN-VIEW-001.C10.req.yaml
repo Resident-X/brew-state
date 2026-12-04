@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C10
+type: criterion
+title: When the twin shows the simulated machine, operating a panel control in the twin acts on the simulated controller as the real control would
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A press, release or turn of a panel control shown in the twin reaches the simulated controller as the same input pressing the real control would, and the firmware cannot tell the two apart.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

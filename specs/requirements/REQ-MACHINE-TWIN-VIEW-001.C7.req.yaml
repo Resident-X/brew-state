@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C7
+type: criterion
+title: Each part the operator or builder handles or inspects is recognisable in the twin against the real machine, outside and inside
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  A person who knows the real machine can name each part in the twin, in its place, with its recognisable shape and proportions, from outside the machine and with its covers removed.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of

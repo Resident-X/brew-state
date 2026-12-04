@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C1
+type: criterion
+title: Commanded draw stays within the supply budget over any window the supplying protection responds to
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Transitions between demands are inside the window.
+links:
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: criterion-of

@@ -1,0 +1,33 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+type: deliverable
+category: task
+title: Brew and steam run together within the supply budget, shared without the operator directing it, and a shortfall is reported
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  Concurrent brew and steam power sharing. Commanded draw stays within the declared supply budget over any window the supplying protection responds to, and the budget constrains what is commanded rather than limiting what is measured. Concurrent demands that exceed the budget are allocated by a defined precedence without operator input, and a demand the machine cannot meet at standard while brew and steam run together is reported rather than absorbed into the drink's quality. The budget is spent against what the loads draw at the worst of the declared supply span, and an undeclared budget resolves to the most restrictive supported value.
+
+  This increment depends on the mains-phased actuation task, which owns the per-half-cycle decisions the sharing is built on. It does not fit inside that task's scope: that task decides how a single channel's level becomes half-cycle decisions, whereas the budget allocates between channels and is judged against the supplying protection's window. This increment extends the plant with the supply span and the two loads' draw, and the simulated machine shows the allocation and the shortfall on the panel.
+
+  It advances REQ-STORED-DATA-INTEGRITY-001.C3, the budget that fails verification, which the stored-data increment closes.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C4
+    type: derives-from
+  - target: REQ-POWER-BUDGET-001.C1
+    type: targets
+  - target: REQ-POWER-BUDGET-001.C2
+    type: targets
+  - target: REQ-POWER-BUDGET-001.C3
+    type: targets
+  - target: REQ-POWER-BUDGET-001.C4
+    type: targets
+  - target: REQ-POWER-BUDGET-001.C5
+    type: targets
+  - target: REQ-POWER-BUDGET-001.C6
+    type: targets
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: depends-on
+  - target: DEL-MAINS-PHASED-ACTUATION-IN-TARGET-FIRMWARE
+    type: depends-on

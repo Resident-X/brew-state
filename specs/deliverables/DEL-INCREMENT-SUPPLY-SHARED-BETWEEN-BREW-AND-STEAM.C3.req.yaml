@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C3
+type: criterion
+title: Concurrent demands exceeding the budget are allocated by a defined precedence
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The precedence is the same each time.
+links:
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: criterion-of

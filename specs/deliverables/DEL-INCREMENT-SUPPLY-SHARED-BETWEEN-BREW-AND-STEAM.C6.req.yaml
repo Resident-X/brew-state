@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM.C6
+type: criterion
+title: The budget is spent against what the loads draw at the worst of the declared supply span
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The plant carries the span.
+links:
+  - target: DEL-INCREMENT-SUPPLY-SHARED-BETWEEN-BREW-AND-STEAM
+    type: criterion-of

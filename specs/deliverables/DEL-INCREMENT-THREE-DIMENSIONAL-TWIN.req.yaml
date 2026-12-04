@@ -1,0 +1,49 @@
+id: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN
+type: deliverable
+category: task
+title: A three-dimensional twin of the machine, with its boards as designed, shows the state the machine publishes, simulated and real side by side
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  The twin thread. The machine is modelled in Blender from the owner's photographs and the machine record's measurements, the controller boards are generated from their committed KiCad designs and placed at their mounted positions, and the model is rendered live in the connected interface's web UI from the machine's state stream (DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF). The view's rendering is fed only by the state the machine publishes, so it cannot tell a simulated machine from a real one, and a simulated machine and a real machine can be shown side by side, each pane labelled as simulated or real. It runs wherever the connected interface runs, away from the machine included, and it cannot start a delivery or a routine on a real machine.
+
+  The state stream is the protocol specified in the preceding increment, so this increment depends on it. Each part the operator or builder handles or inspects is recognisable against the real machine, outside and inside, and fidelity is judged against the owner's reference photographs and the machine record's measurements.
+
+  Shown the simulated machine, the twin is its panel. A click on one of its keys or knobs reaches the simulated machine's panel inputs, exactly where a physical key press would arrive, and never the machine's defined protocol, so a delivery still starts only on a panel press. Its gauge needles, indicators and buzzer follow the emulated gauge-driver, indicator and buzzer outputs, and it replaces the simple simulated panel of the first increment. Shown the real machine, its panel controls act on nothing. Whether the controls act, and the label saying which machine a pane shows, come from what the view is connected to and not from the state stream. This increment depends on the panel increment because those outputs and inputs exist there.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C10
+    type: derives-from
+  - target: REQ-MACHINE-TWIN-VIEW-001.C1
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C2
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C3
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C4
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C5
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C6
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C7
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C8
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C9
+    type: targets
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: depends-on
+  - target: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
+    type: justified-by
+  - target: REQ-MACHINE-TWIN-VIEW-001.C10
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C11
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C12
+    type: targets
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: depends-on
+  - target: REQ-MACHINE-TWIN-VIEW-001.C13
+    type: targets

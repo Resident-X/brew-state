@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL.C5
+type: criterion
+title: An upkeep routine is recorded as part of what the machine has done
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The record feeds the judgement of what is due next.
+links:
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: criterion-of

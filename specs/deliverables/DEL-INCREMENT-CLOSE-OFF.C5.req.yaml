@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C5
+type: criterion
+title: A simulated panel gives the builder every control the machine's own panel gives
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Every act the earlier increments built is offered on the simulated panel.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

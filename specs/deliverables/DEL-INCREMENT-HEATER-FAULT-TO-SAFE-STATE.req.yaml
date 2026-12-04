@@ -1,0 +1,45 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+type: deliverable
+category: task
+title: A heater that draws while commanded off takes the simulated machine to a safe state, shows the fault and stays there until acknowledged at the panel
+status: active
+priority: should
+level: task
+version: 1
+text: |-
+  The second thread. A heater commanded off that still carries current is detected on the aggregate mains current reading down to the lowest current a partly failed part of its chain passes in this machine, as the heater chain's design records state it. The firmware removes power from the affected load and anything depending on it, shows the fault on the panel and tells the operator what act restores service, and holds the safe state until the operator acknowledges it at the panel. It never resumes on its own assessment that the fault has cleared.
+
+  The firmware fault path is exercised with the hardware protective chain absent from the plant model, so that the firmware's response is seen alone (DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT). The fault is injected into the simulated machine by the failure-injection path built in the first increment, and the fault and what was observed are retained for the builder. The plant gains a heater load whose off state can be defeated; the emulation gains the heater switching pins from the boards' records.
+
+  The safe state needs power removal, so the failures that defeat power removal are built here with the checks that catch them: load power that cannot be removed, and a protective input stuck in one state. Each is injected into the simulated machine by the failure-injection path and is caught by the firmware's own check, which reports it through the panel.
+
+  This increment advances REQ-ACTUATION-CONFIRMATION-001.C3 and REQ-FAULT-RESPONSE-001.C9, which the confirmation-while-running increment completes, and REQ-FAULT-RESPONSE-001.C10 and REQ-SIMULATED-MACHINE-001.C6 and .C7, which the close-off increment completes once every injectable failure exists.
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C2
+    type: derives-from
+  - target: REQ-ACTUATION-CONFIRMATION-001.C10
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C1
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C2
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C3
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C4
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C5
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C8
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C2
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C5
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C6
+    type: targets
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: depends-on
+  - target: DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT
+    type: justified-by
+  - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
+    type: justified-by

@@ -1,0 +1,14 @@
+id: PER-BUILDER-001.C11
+type: criterion
+title: The builder can run the whole machine simulated on a laptop, operate it as if real and watch its checks catch failures injected on purpose
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder runs the whole machine on a laptop with nothing of the machine attached: the controller's own firmware, the plant it controls, the connected interface used with the real machine, and the machine's own panel. They operate it as they would the real machine, a delivery started from the panel, and they make the failures the machine's checks exist to catch happen on purpose and watch the checks catch them.
+
+  The builder works alone, at a bench, with no laboratory and no second machine to damage while learning. A whole machine that can be run, operated and broken safely before any mains is connected is how they find, in their own time, what would otherwise be found on a live machine in their kitchen. It runs at the pace of the real machine, so that what they see is what the real machine would do.
+links:
+  - target: PER-BUILDER-001
+    type: criterion-of

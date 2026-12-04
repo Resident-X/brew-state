@@ -1,0 +1,12 @@
+id: REQ-SIMULATED-MACHINE-001.C5
+type: criterion
+title: A delivery in the simulated machine starts only on a press of the simulated panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The simulated machine refuses a request to start a delivery or a routine that arrives by any route other than its panel, as the real machine does, so that a simulation cannot be driven in a way the real machine would refuse.
+links:
+  - target: REQ-SIMULATED-MACHINE-001
+    type: criterion-of

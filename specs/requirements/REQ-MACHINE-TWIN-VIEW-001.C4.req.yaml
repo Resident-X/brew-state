@@ -1,0 +1,12 @@
+id: REQ-MACHINE-TWIN-VIEW-001.C4
+type: criterion
+title: A simulated machine and a real machine can be shown side by side
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  The builder can show the two machines in one view at once, so that the model is tested against the machine it models by looking at them together.
+links:
+  - target: REQ-MACHINE-TWIN-VIEW-001
+    type: criterion-of
