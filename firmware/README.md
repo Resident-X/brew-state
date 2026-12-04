@@ -269,6 +269,7 @@ task fw:check      # the build-time checks only
 task fw:test       # the control-logic and plant-model tests, and the tests covering the checks
 task fw:run        # every host executable, against the descriptions its structure ships
 task fw:emulate    # the target build's own artefact, executed against models of the peripherals it drives
+task docs:check    # the generated component documents against regenerated output; task docs:regenerate rewrites them
 ```
 
 The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
@@ -370,7 +371,13 @@ the sweep ran, was skipped because no changed line is in its population, or
 could not run, with how many changed lines it covered and whether it found a
 problem or could not look. Its exit status is the verdict.
 
-The complete verification, `fw:verify`, runs nightly against `main`: every tier
+The round also runs the component document check (`task docs:check`), a unit of
+the host group that is not a host-tier task, when the branch changes a path the
+document generator lists as read (`task docs:reads`) or the round gate's
+selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
+
+The complete verification, `fw:verify`, runs nightly against `main`: the
+component document check unconditionally, every tier
 the round can skip, the emulation tier and the board check and its tooling tests
 unconditionally, the full sweep of the plant model's arithmetic, and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
 the round hands the task runner the same tasks rather than copies of their

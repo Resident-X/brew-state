@@ -2263,7 +2263,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 name for name in self.verify
-                if name not in ("fw:host-closure", "fw:emulate", "fw:sweep", HISTORY) + tuple(BOARD)
+                if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", HISTORY) + tuple(BOARD)
             ],
             self.tasks_given("--host"),
         )
@@ -2336,8 +2336,8 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
         self.assertEqual(
             [
-                "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "fw:emulate",
-                "hw:verify", "hw:test:round", "fw:sweep", "hw:history:all",
+                "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",
+                "fw:emulate", "hw:verify", "hw:test:round", "fw:sweep", "hw:history:all",
             ],
             self.verify,
         )

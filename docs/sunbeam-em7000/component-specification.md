@@ -4,8 +4,7 @@
 those two leave open: given every channel the machine needs, what property must each part have, does
 a candidate controller actually serve them all at once, and what does the whole come to.
 
-It is written by hand in this slice. `DEL-COMPONENT-SPECIFICATION.C6` — regenerating this document
-and its list from the graph — is a later criterion of the parent task and is not attempted here.
+It is generated, and `task docs:regenerate` regenerates it.
 
 Three rules govern what may appear below.
 

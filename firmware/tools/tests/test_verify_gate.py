@@ -36,7 +36,7 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 
 #: What the Taskfile's declaration of the complete verification lists, in order.
 DECLARED = [
-    "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "fw:emulate", "hw:verify",
+    "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate", "hw:verify",
     "hw:test:round", "fw:sweep", "hw:history:all",
 ]
 

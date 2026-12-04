@@ -2,9 +2,8 @@
 
 **This file is local, like `reference-machine.md`.** It answers one question: what does a
 controller have to provide to serve every channel this machine already senses or drives, plus
-every channel the graph has since decided to add? It is written by hand in this slice —
-`DEL-COMPONENT-SPECIFICATION.C6` (regenerating a specification and purchase list from the graph)
-is a later criterion of the parent task and is not attempted here.
+every channel the graph has since decided to add? It is generated, and `task docs:regenerate`
+regenerates it.
 
 Every row traces to one of two sources: the machine's declared configuration in
 [`reference-machine.md`](reference-machine.md) — sensing and actuation recorded there as already
