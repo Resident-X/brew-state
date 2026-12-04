@@ -69,6 +69,46 @@ any other quoted file are read, for every marker that draws on them, without
 their struck-through text, HTML comments and fenced code: a heading, bullet,
 section, row or sentence that stands only there is absent.
 
+Every figure of a template's own wording is declared. A figure, for the check,
+is of class F: a number written with a unit, a decimal number, or a currency
+amount. The units are those of UNITS (volts, amperes, watts, ohms, farads,
+henries, hertz, seconds to hours, degrees, bar and pascals, metres, grams,
+litres, per cent and permille, bytes, bits per second, USD, AUD and the like,
+each in the spellings listed there), written against the number, a space or a
+hyphen between, or in the resistor and rail notations 4k7, 2R2, 10k and 3V3; a
+currency sign or code before a number makes it an amount. A number joined by a
+dash, "to" or a slash to one that has a unit shares that unit. Not figures: a
+bare integer and a number word (read by inspection); a section, table, figure,
+clause, appendix or chapter number, a numbered heading and what follows a section
+sign; a date; a version or revision (the number after "version", "revision",
+"rev" or "release", one written against a letter such as v1.2, and one of three or
+more dotted parts); a catalogue or part identifier and a row id (a number written
+against a letter, or following one in a word that already holds a digit, such as
+STM32H743, 74LVC1G08, E6 or AMS1117-3.3); and a number inside a node id, a path,
+a URL or a backticked name (a backtick span with no space that starts as a name
+does, with a letter, an underscore or a dot and a letter, or that holds a /).
+
+A figure of class F outside every marker fails. One that no source is bound to is
+declared:
+
+    {{authored|FIGURE|REASON}}  FIGURE is written as it stands and is one figure of
+                                class F, or a range of them; REASON is one of
+                                derived (the document's own working), datasheet,
+                                assumption, example, own-tally and rail
+
+A figure declared authored that a source of the machine states verbatim, the same
+number as written and the same unit once the unit's spelling, spacing and
+thousands separators are set aside, fails and is anchored
+instead. The sources are every Markdown file of the machine's folder (the
+declared configuration included; the generated documents, the templates and the
+earlier copies of the documents kept under controller-design/ are none), the
+enumeration for the other three documents, the parameter descriptions and
+declarations and the controller part record. The one exemption is a supply rail,
+declared with the reason rail and written in one of the spellings of
+RAIL_SPELLINGS; that reason on any other figure is refused. Whether a reason is
+true is not checked: the `authored` action prints every declared figure of each
+document with its reason, to be read.
+
 What else a document cites resolves too:
 
     {{device|SHOWN|LEADING}}    a device the machine has fitted: SHOWN is written,
@@ -90,7 +130,7 @@ What else a document cites resolves too:
                                 is the form a vendor's file takes and is not one
                                 of those); and refused too, a name that is a path
                                 of the repository or a known declaration name or
-                                symbol
+                                symbol, or one that holds a figure of class F
 
 The enumeration is rendered first, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
@@ -130,7 +170,7 @@ document again and compares the bytes. The requirement engine is not called, so
 a reader holding only the repository, the task runner, Python and PyYAML can run
 this.
 
-Usage: generate_component_docs.py {regenerate,check,reads} [--root DIR]
+Usage: generate_component_docs.py {regenerate,check,reads,authored} [--root DIR]
                                   [--machine FOLDER] [--format {text,json}]
 """
 
@@ -184,7 +224,7 @@ SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
 FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
-          "path": (1, 2), "external": (1,)}
+          "path": (1, 2), "external": (1,), "authored": (2,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: The extensions of files the repository keeps: a name that ends in one is a
 #: path, there or not, and no external name. The header and assembler extensions
@@ -230,6 +270,154 @@ NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
     "fifteen sixteen seventeen eighteen nineteen twenty"
 ).split()
+#: Why a figure may stand declared with no source bound to it.
+REASONS = ("derived", "datasheet", "assumption", "example", "own-tally", "rail")
+#: The spellings a supply rail is declared in: only these are exempt from being
+#: anchored where a source states them.
+RAIL_SPELLINGS = ("5 V", "5V", "3.3 V", "3V3")
+#: The folder of a machine's record that keeps earlier copies of the documents.
+EARLIER_COPIES = "controller-design"
+#: Each unit a figure of class F is written with, and its spellings.
+UNITS = {
+    "V": "V volt volts", "mV": "mV", "kV": "kV", "uV": "uV µV μV",
+    "A": "A amp amps ampere amperes", "mA": "mA", "uA": "uA µA μA", "nA": "nA", "kA": "kA",
+    "A2s": "A2s A²s", "VA": "VA", "W": "W watt watts", "mW": "mW", "kW": "kW", "Wh": "Wh", "kWh": "kWh",
+    "J": "J", "mJ": "mJ",
+    "ohm": "ohm ohms Ω Ω", "mohm": "mohm mΩ mΩ", "kohm": "kohm kΩ kΩ", "Mohm": "Mohm MΩ MΩ",
+    "F": "F", "mF": "mF", "uF": "uF µF μF", "nF": "nF", "pF": "pF",
+    "H": "H", "mH": "mH", "uH": "uH µH μH", "nH": "nH",
+    "Hz": "Hz hertz", "kHz": "kHz", "MHz": "MHz", "GHz": "GHz",
+    "s": "s second seconds", "ms": "ms millisecond milliseconds", "us": "us µs μs microsecond microseconds",
+    "ns": "ns nanosecond nanoseconds", "min": "min minute minutes", "h": "h hour hours",
+    "degC": "degC °C ℃", "K": "K", "deg": "deg degree degrees °",
+    "bar": "bar bars", "mbar": "mbar", "Pa": "Pa", "kPa": "kPa", "MPa": "MPa",
+    "m": "m metre metres", "mm": "mm millimetre millimetres", "cm": "cm", "um": "um µm μm",
+    "mm2": "mm2 mm²", "Nm": "Nm",
+    "g": "g gram grams", "mg": "mg", "kg": "kg", "L": "L litre litres", "ml": "ml mL",
+    "%": "% percent", "permille": "permille ‰", "ppm": "ppm", "dB": "dB", "rpm": "rpm",
+    "byte": "byte bytes", "kbyte": "kbyte kbytes Kbyte Kbytes kB KB KiB", "Mbyte": "Mbyte Mbytes MB MiB",
+    "bit/s": "bit/s", "kbit/s": "kbit/s", "Mbit/s": "Mbit/s",
+    "oz": "oz", "mil": "mil", "inch": "inch inches",
+    "USD": "USD", "AUD": "AUD", "EUR": "EUR", "GBP": "GBP", "dollar": "dollar dollars", "cent": "cent cents",
+}
+_UNIT_NAMES = {spelling: unit for unit, spellings in UNITS.items() for spelling in spellings.split()}
+_UNIT_NAMES["per cent"] = "%"
+_CURRENCIES = {"US$": "USD", "AU$": "AUD", "A$": "AUD", "$": "USD", "€": "EUR", "£": "GBP",
+               "USD": "USD", "AUD": "AUD", "EUR": "EUR", "GBP": "GBP"}
+_UNIT = "(?:" + "|".join(re.escape(u) for u in sorted(_UNIT_NAMES, key=len, reverse=True)) + r")(?![A-Za-z0-9_])"
+_GAP = "[ \t\r\n\u00a0\u202f]"
+_NUMBER = r"(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)|\d+(?:%s)*)(?:\.\d+)?(?:/\d+(?:\.\d+)?)?"
+
+
+def _figure_pattern(thousands: str) -> re.Pattern:
+    number = _NUMBER % thousands
+    currency = "|".join(re.escape(c) for c in sorted(_CURRENCIES, key=len, reverse=True))
+    return re.compile(
+        rf"(?<![A-Za-z0-9_])(?P<currency>{currency}){_GAP}*(?P<amount>{number})(?!\d)"
+        rf"|(?P<split>(?<![A-Za-z0-9_.])\d+[VkRM]\d+)(?![A-Za-z0-9_])"
+        rf"|(?<![\d.])(?P<number>{number})"
+        rf"(?:(?:{_GAP}{{0,3}}|-)(?P<unit>{_UNIT})|(?P<short>[kM])(?![A-Za-z0-9_]))?"
+    )
+
+
+#: Comma-grouped thousands are read in prose only: in a CSV record a comma parts fields.
+_PROSE_FIGURE = _figure_pattern(r",\d{3}(?!\d)")
+_RECORD_FIGURE = _figure_pattern(r"(?!)")
+#: What joins a number to a following one whose unit it shares.
+_RANGE = re.compile(rf"{_GAP}*(?:[-–—‒/]|to(?={_GAP})){_GAP}*")
+#: Numbers that are references, not figures.
+_REFERENCES = re.compile(
+    r"§\s*\d+(?:\.\d+)*(?:\s*[-–]\s*\d+(?:\.\d+)*)?"
+    r"|(?i:\b(?:section|table|figure|clause|appendix|chapter)s?\s+\d+(?:\.\d+)*)"
+    r"|(?m:^#{1,6}\s+\d+(?:\.\d+)*\.?(?=\s+[A-Z][a-z]))"
+    r"|(?i:\b(?:version|revision|release|rev\.?)\s+v?\d+(?:\.\d+)*)"
+    r"|(?<![\d.])\d+(?:\.\d+){2,}"
+)
+_NAME_IN_BACKTICKS = re.compile(r"(?=\.?[A-Za-z_]|\S*/)\S+")
+#: The characters of a word a number may be a part of.
+_WORD_BEFORE = re.compile(r"[A-Za-z0-9_.\-]*$")
+
+
+class Figure:
+    """One figure of class F where it stands, with its number as written and its unit
+    in one spelling."""
+
+    def __init__(self, start: int, end: int, number: str, unit: str, held: tuple[int, int]):
+        self.start, self.end, self.unit = start, end, unit
+        #: Where the number itself stands: what a marker must hold to bind the figure.
+        self.held = held
+        #: As written, thousands separators aside: a source states a figure
+        #: verbatim, so an anchor can always hold what the guard finds there.
+        self.number = re.sub(r"[ ,\u00a0\u202f]", "", number)
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.number, self.unit
+
+
+def _masked(text: str, records: bool) -> str:
+    """A text with what holds no figure blanked, every position kept: URLs,
+    references and backticked names."""
+    def blank(match: re.Match) -> str:
+        return re.sub(r"[^\n]", "\1", match.group(0))
+
+    text = _REFERENCES.sub(blank, URL.sub(blank, text))
+    for low, high in list(_backticked(text, records)):
+        if _NAME_IN_BACKTICKS.fullmatch(text[low:high]):
+            text = text[:low] + "\1" * (high - low) + text[high:]
+    return text
+
+
+def figures(text: str, records: bool = False) -> list[Figure]:
+    """The figures of class F of a text, in order."""
+    text = _masked(text, records)
+    pattern = _RECORD_FIGURE if records else _PROSE_FIGURE
+    found: list[Figure] = []
+    bare: list[re.Match] = []
+    for match in pattern.finditer(text):
+        start = match.start()
+        word = _WORD_BEFORE.search(text, max(0, start - 60), start).group(0)
+        named = word[-1:].isalpha() or word[-1:] == "_" or (
+            word[:1].isalpha() and word[-1:] in ("-", ".") and any(c.isdigit() for c in word)
+        )
+        if match.group("currency"):
+            found.append(Figure(
+                start, match.end(), match.group("amount"), _CURRENCIES[match.group("currency")], match.span("amount")))
+        elif named:
+            continue
+        elif match.group("split"):
+            whole, letter, part = re.match(r"(\d+)(\D)(\d+)", match.group("split")).groups()
+            unit = {"V": "V", "k": "kohm", "R": "ohm", "M": "Mohm"}[letter]
+            found.append(Figure(start, match.end(), f"{whole}.{part}", unit, match.span("split")))
+        elif match.group("unit") or match.group("short"):
+            unit = _UNIT_NAMES[match.group("unit")] if match.group("unit") else {"k": "kohm", "M": "Mohm"}[match.group("short")]
+            found.append(Figure(start, match.end(), match.group("number"), unit, match.span("number")))
+        else:
+            bare.append(match)
+    # A bare number joined to a following figure shares its unit; the nearest first.
+    for match in reversed(bare):
+        joined = _RANGE.match(text, match.end())
+        following = joined and next((f for f in found if f.start == joined.end() and f.unit), None)
+        if following:
+            found.append(Figure(match.start(), match.end(), match.group("number"), following.unit, match.span("number")))
+            found.sort(key=lambda f: f.start)
+        elif "." in match.group("number"):
+            found.append(Figure(match.start(), match.end(), match.group("number"), "", match.span("number")))
+            found.sort(key=lambda f: f.start)
+    return sorted(found, key=lambda f: f.start)
+
+
+def whole_figures(written: str) -> list[Figure]:
+    """The figures a text is made of when it is one figure or a range of them, and
+    none when it is anything else."""
+    found = figures(written)
+    if not found or found[0].start != 0 or found[-1].end != len(written):
+        return []
+    if any(not _RANGE.fullmatch(written, a.end, b.start) for a, b in zip(found, found[1:])):
+        return []
+    return found
+
+
 DECLARATION = re.compile(
     r"^(?P<name>[^\s=@]+)(?:\s*=\s*(?P<value>\S+)(?:\s*~\s*(?P<spread>\S+))?"
     r"(?:\s+(?![@~])(?P<unit>\S+))?)?\s+@(?P<kind>\w+)(?:\s.*)?$"
@@ -312,6 +500,7 @@ class Sources:
         self._texts: dict[str, str] = {}
         self._nodes: dict[str, list[str]] | None = None
         self._known: set[str] | None = None
+        self._stated: dict[tuple[str, str], str] | None = None
 
     def full(self, path: str) -> str:
         return os.path.join(self.root, *path.split("/"))
@@ -408,13 +597,7 @@ class Sources:
         section names of the firmware files the templates cite."""
         if self._known is None:
             names: set[str] = set()
-            try:
-                listing = self.folder_names(PARAMETER_FOLDER)
-            except OSError as error:
-                raise Problem(
-                    "source-unreadable", PARAMETER_FOLDER,
-                    f"the parameter folder {PARAMETER_FOLDER} cannot be read ({error.strerror or error})",
-                ) from None
+            listing = self.listing(PARAMETER_FOLDER, "the parameter folder")
             for name in listing:
                 if not name.endswith(PARAMETER_FILES):
                     continue
@@ -471,6 +654,53 @@ class Sources:
         except Problem:
             return False
         return True
+
+    def prose_files(self, folder: str) -> list[str]:
+        """The Markdown files under a folder of the machine's record that are
+        sources: no generated document, template or earlier copy of a document."""
+        machine = self.machine
+        copies = {f"{machine.folder}/{EARLIER_COPIES}/{posixpath.basename(d)}" for d in machine.documents}
+        found = []
+        for name in self.listing(folder + "/", "the folder of the machine's record"):
+            path = f"{folder}/{name}"
+            if os.path.isdir(self.full(path)):
+                if path + "/" != machine.templates:
+                    found.extend(self.prose_files(path))
+            elif name.endswith(".md") and path not in machine.documents and path not in copies:
+                found.append(path)
+        return found
+
+    def listing(self, folder: str, what: str) -> list[str]:
+        """The names in a folder that is a source."""
+        try:
+            return self.folder_names(folder)
+        except OSError as error:
+            raise Problem(
+                "source-unreadable", folder, f"{what} {folder} cannot be read ({error.strerror or error})",
+            ) from None
+
+    def stated(self) -> dict[tuple[str, str], str]:
+        """Every figure the machine's sources state, the enumeration aside, and
+        the first source that states it, the declared configuration before others."""
+        if self._stated is None:
+            reference = self.machine.reference
+            paths = sorted(self.prose_files(self.machine.folder), key=lambda path: (path != reference, path))
+            paths += [PARAMETER_FOLDER + name for name in self.listing(PARAMETER_FOLDER, "the parameter folder")
+                      if name.endswith(PARAMETER_FILES)]
+            paths.append(self.machine.part_record)
+            found: dict[tuple[str, str], str] = {}
+            for path in paths:
+                with _parsing(path, "the source"):
+                    try:
+                        text = self.content(path).decode("utf-8")
+                    except FileNotFoundError:
+                        continue
+                    if path.endswith(".md"):
+                        text = _live(text)
+                    for figure in figures(text):
+                        found.setdefault(figure.key, path)
+            self._stated = found
+        return self._stated
 
     def node_path(self, identifier: str) -> str:
         """Where the node of an id lives, found by its file name wherever it sits.
@@ -1020,6 +1250,8 @@ class Renderer:
                 self.problems.append((problem, length))
                 value = match.group(0) if problem.written is None else problem.written
                 source, locator = problem.source, match.group(1)
+            if match.group(1).startswith("device|"):
+                locator = match.group(1)
             self.spans.append((length, length + len(value), source, locator))
             pieces.append(value)
             length += len(value)
@@ -1035,6 +1267,8 @@ class Renderer:
         self.output = "".join(pieces)
         self.verify_ids()
         self.verify_sections()
+        self.verify_figures()
+        self.verify_authored()
         return self
 
     def verify_wording(self, template: str) -> None:
@@ -1317,7 +1551,101 @@ class Renderer:
                 return shown, candidate, "cited path"
         raise Problem("path-missing", target, f"the cited path {target} does not exist")
 
+    def marker_authored(self, figure: str, reason: str):
+        try:
+            self.declared(figure, reason)
+        except Problem as problem:
+            problem.written = figure
+            raise
+        return figure, self.template, f"authored {reason}"
+
+    def declared(self, figure: str, reason: str) -> None:
+        """Whether a text may be declared authored for a reason, as far as the text
+        itself tells; what the sources state is held against it where it stands."""
+        if reason not in REASONS:
+            raise Problem(
+                "reason-unknown", self.template,
+                f'the figure "{figure}" of {self.document} is declared authored with the reason '
+                f'"{reason}", which is none of {", ".join(REASONS)}',
+            )
+        if not whole_figures(figure):
+            raise self.malformed(
+                f'the authored marker holds "{figure}", which is not one figure with a unit, decimal '
+                "or currency amount, nor a range of them"
+            )
+        if reason == "rail" and figure not in RAIL_SPELLINGS:
+            raise Problem(
+                "rail-not-listed", self.template,
+                f'the figure "{figure}" of {self.document} is declared a supply rail and is not '
+                f'one of the listed rail spellings: {", ".join(RAIL_SPELLINGS)}',
+            )
+
+    def verify_authored(self) -> None:
+        """No figure declared authored, a listed rail aside, is one a source states.
+        Its unit is the one it has where it stands, so that a unit or the end of a
+        range written outside the marker still counts."""
+        declared = [span for span in self.spans if span[3].startswith("authored ")]
+        if not declared:
+            return
+        standing = figures(self.output, self.document.endswith(".csv"))
+        for start, end, _, locator in declared:
+            reason = locator.removeprefix("authored ")
+            if reason == "rail":
+                continue
+            figure = self.output[start:end]
+            parts = [f for f in standing if f.start < end and start < f.end] or whole_figures(figure)
+            try:
+                source = self.stating(parts)
+            except Problem as problem:
+                self.problems.append((problem, start))
+                continue
+            if source:
+                self.problems.append((Problem(
+                    "figure-stated-by-source", source,
+                    f'the figure "{figure}" at line {self.line(start)} of {self.document} is declared '
+                    f"authored ({reason}) and {source} states it: anchor it to that source",
+                ), start))
+
+    def stating(self, parts: list[Figure]) -> str | None:
+        """The first source of the machine that states one of some figures."""
+        stated = self.sources.stated()
+        rows: set = set()
+        if self.document != self.machine.enumeration and self.enumeration is not None:
+            rows = {found.key for found in figures(_live(self.enumeration))}
+        for part in parts:
+            source = stated.get(part.key) or (self.machine.enumeration if part.key in rows else None)
+            if source:
+                return source
+        return None
+
+    def verify_figures(self) -> None:
+        """No figure of class F stands in the document outside a marker. The
+        document is read whole, so that a unit or a range running past a marker is
+        seen, and a figure is bound when a marker holds its number. A marker's
+        text binds only where it was held against a source or declared: a device
+        written other than by its leading name does not."""
+        bound = []
+        for start, end, _, locator in self.spans:
+            if locator.startswith("device|"):
+                fields = locator.split("|")[1:]
+                if fields[0] != fields[-1]:
+                    continue
+            bound.append((start, end))
+        for found in figures(self.output, self.document.endswith(".csv")):
+            low, high = found.held
+            if any(start <= low and high <= end for start, end in bound):
+                continue
+            written = " ".join(self.output[found.start:found.end].split())
+            self.problems.append((Problem(
+                "figure-undeclared", self.template,
+                f'the figure "{written}" stands outside a marker at line {self.line(found.start)} of '
+                f"{self.document}: bind it to a source or declare it with the authored marker in "
+                f"{self.template}",
+            ), found.start))
+
     def marker_external(self, name: str):
+        if figures(name):
+            raise self.malformed(f"the external marker holds a figure, {name}, which is no name")
         folder = posixpath.dirname(self.document)
         extension = posixpath.splitext(name)[1][1:].lower()
         if "/" in name or extension in FILE_EXTENSIONS or any(
@@ -1536,6 +1864,33 @@ def _compare(sources: Sources, write: bool) -> dict:
     return report
 
 
+def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
+    """Every figure each document declares authored, with its reason and line, and
+    what failed in the documents, which a reader of the list must see."""
+    report = {"verdict": "pass", "command": Machine(folder).command, "documents": [], "errors": []}
+    for renderer in render_all(Sources(root, Machine(folder))):
+        listed = [
+            {"line": renderer.line(start), "figure": renderer.output[start:end],
+             "reason": locator.removeprefix("authored ")}
+            for start, end, _, locator in renderer.spans if locator.startswith("authored ")
+        ] if renderer.output is not None else []
+        report["documents"].append({"document": renderer.document, "authored": listed})
+        report["errors"].extend(renderer.failures())
+    if report["errors"]:
+        report["verdict"] = "fail"
+    return report
+
+
+def authored_text(report: dict) -> str:
+    lines = []
+    for entry in report["documents"]:
+        lines.append(f"{entry['document']}: {len(entry['authored'])} figure(s) declared authored")
+        lines += [f"    line {item['line']}: {item['figure']} ({item['reason']})" for item in entry["authored"]]
+    if report["errors"]:
+        lines.append(as_text("check", {**report, "documents": []}))
+    return "\n".join(lines)
+
+
 def reads(root: str, folder: str = DEFAULT_MACHINE) -> tuple[list[str], dict]:
     """Every file and folder the check's verdict depends on, a folder ending in a slash,
     and the report.
@@ -1607,7 +1962,7 @@ def main(argv: list[str] | None = None) -> int:
                "words of mixed case are not detected unless known. An unbackticked name that "
                "is not known cannot be detected.",
     )
-    parser.add_argument("action", choices=("regenerate", "check", "reads"))
+    parser.add_argument("action", choices=("regenerate", "check", "reads", "authored"))
     parser.add_argument("--root", default=os.getcwd(), help="the repository root (default: here)")
     parser.add_argument("--machine", default=DEFAULT_MACHINE,
                         help="the machine record's folder, from the repository root (default: %(default)s)")
@@ -1623,6 +1978,9 @@ def main(argv: list[str] | None = None) -> int:
             print(as_text("check", report), file=sys.stderr)
         else:
             print("\n".join(listed))
+    elif arguments.action == "authored":
+        report = authored(arguments.root, arguments.machine)
+        print(json.dumps(report, indent=2) if arguments.format == "json" else authored_text(report))
     else:
         report = run(arguments.root, write=arguments.action == "regenerate", folder=arguments.machine)
         print(json.dumps(report, indent=2) if arguments.format == "json" else as_text(arguments.action, report))

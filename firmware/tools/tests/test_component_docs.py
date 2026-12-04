@@ -112,7 +112,7 @@ ENUMERATION_TEMPLATE = (
     "See [`{{path|reference-machine.md}}`]({{path|reference-machine.md}}) § {{section|Already\nfitted}}, "
     "§ {{section|Heating and load}}.\n"
     "Evidence {{path|evidence.md}}. Rating pending (not yet read).\n\n"
-    f"At {POWER} W it draws about 3.9 A; of {pin('2', 'part', 'pins')} pins one is spare.\n"
+    f"At {POWER} W it draws about {{{{authored|3.9 A|derived}}}}; of {pin('2', 'part', 'pins')} pins one is spare.\n"
     f"The element is {rated()} W.\n\n"
     "| Channel | Signal | Count |\n"
     "| --- | --- | --- |\n"
@@ -605,12 +605,16 @@ class ASourceMovingAwayFails(Project):
 
     def test_a_cited_path_must_exist_and_its_content_is_not_read(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        write(self.root, EVIDENCE, b"\xff\xfe not text at all")
+        cited = f"{FOLDER}/trace.log"
+        write(self.root, cited, "observed\n")
+        self.replace(template(SPECIFICATION), "from ", "see {{path|trace.log}}, from ")
+        self.assert_passes_once_regenerated()
+        write(self.root, cited, b"\xff\xfe not text at all")
         self.assertEqual("pass", self.check()["verdict"])
-        write(self.root, EVIDENCE, "")
+        write(self.root, cited, "")
         self.assertEqual("pass", self.check()["verdict"])
-        os.remove(os.path.join(self.root, EVIDENCE))
-        self.assert_error("path-missing", "evidence.md", "the cited path evidence.md does not exist")
+        os.remove(os.path.join(self.root, cited))
+        self.assert_error("path-missing", "trace.log", "the cited path trace.log does not exist")
 
     def refused(self, wording: str, kind: str, words: str) -> dict:
         write(self.root, template(SPECIFICATION), f"# S\n\n{wording}\n")
@@ -830,6 +834,12 @@ class ASourceMovingAwayFails(Project):
         write(self.root, template(SPECIFICATION),
               "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. i.e. 4.36 A, 3.0-3.6V, "
               "1.2\u20131.4V, https://example.org/a.pdf\n")
+        # The figures among them are figures, and none of them is read as a file's name.
+        self.assertEqual({"figure-undeclared"}, {error["kind"] for error in self.errors()})
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n{{external|vendor_hal.h}}, {{path|evidence.md}}, I2C/UART, e.g. i.e. "
+              "{{authored|4.36 A|derived}}, {{authored|3.0-3.6V|datasheet}}, "
+              "{{authored|1.2\u20131.4V|datasheet}}, https://example.org/a.pdf\n")
         self.assert_passes_once_regenerated()
         self.assertIn("vendor_hal.h, evidence.md", read(self.root, SPECIFICATION))
 
@@ -1407,6 +1417,8 @@ class TheGeneratorListsWhatItReads(Project):
     EXPECTED = sorted((
         # Cited paths: the first is asked after at the root and found beside the documents.
         "evidence.md", EVIDENCE, "reference-machine.md",
+        # The machine's folder, whose every Markdown file a declared figure is held against.
+        f"{FOLDER}/",
         *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
         generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
@@ -1432,6 +1444,210 @@ class TheGeneratorListsWhatItReads(Project):
         self.assertEqual("fail", report["verdict"])
         self.assertNotIn("reads", report)
         self.assertIn("node-unresolved", [error["kind"] for error in report["errors"]])
+
+
+LINES = f"{FOLDER}/lines.md"
+COPY = f"{FOLDER}/controller-design/controller-io.md"
+NOTE = f"{FOLDER}/controller-design/notes/deeper.md"
+
+
+class AFigureOfATemplate(Project):
+    """Every figure of a template's wording is bound to a source or declared."""
+
+    def wording(self, text: str) -> None:
+        write(self.root, template(SPECIFICATION), f"# S\n\n{text}\n")
+
+    def only(self, kind: str) -> list[dict]:
+        found = self.errors()
+        self.assertEqual({kind}, {error["kind"] for error in found}, found)
+        return found
+
+    def passes(self, text: str) -> str:
+        self.wording(text)
+        self.assert_passes_once_regenerated()
+        return read(self.root, SPECIFICATION)
+
+    def test_an_undeclared_figure_of_each_shape_fails_naming_it_its_line_and_document(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for text, figure in (
+            ("a 7 V line", "7 V"), ("a 7-V line", "7-V"), ("draws 143 mA", "143 mA"), ("is 2 kohm", "2 kohm"),
+            ("at 14 bar", "14 bar"), ("an 7V3 line", "7V3"), ("a 10k part", "10k"), ("is 6 per cent", "6 per cent"),
+            ("takes 12 milliseconds", "12 milliseconds"), ("a ratio of 1.7 times", "1.7"),
+            ("costs 12 USD", "12 USD"), ("costs USD 12", "USD 12"), ("costs $12", "$12"),
+            ("about \u00b10.8 of it", "0.8"), ("`7.5 V` quoted", "7.5 V"), ("over 1 001 W", "1 001 W"),
+            ("VDD-0.7 V", "0.7 V"), ("## 7.5 V rail", "7.5 V"),
+        ):
+            with self.subTest(text=text):
+                self.wording(text)
+                error = self.only("figure-undeclared")[0]
+                self.assertIn(f'the figure "{figure}" stands outside a marker at line 3 of {SPECIFICATION}',
+                              error["message"])
+                self.assertEqual(SPECIFICATION, error["document"])
+                self.assertEqual([3], error["lines"])
+                machine = run(self.root, "check", "--format", "json")
+                self.assertEqual(1, machine.returncode)
+                self.assertIn("figure-undeclared", [e["kind"] for e in json.loads(machine.stdout)["errors"]])
+                said = run(self.root, "check")
+                self.assertEqual(1, said.returncode)
+                self.assertIn(f"ERROR [figure-undeclared] {SPECIFICATION}", said.stdout)
+                self.assertIn(f'"{figure}"', said.stdout)
+
+    def test_both_ends_of_a_range_are_figures_and_so_is_the_end_left_beside_a_marker(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for text, figures in (
+            ("from 3\u20137 V", ["3", "7 V"]), ("from 3 to 7 V", ["3", "7 V"]),
+            (f"from 3\u2013{rated()} V", ["3"]),
+        ):
+            with self.subTest(text=text):
+                self.wording(text)
+                found = self.only("figure-undeclared")
+                self.assertEqual(
+                    sorted(figures), sorted(error["message"].split('"')[1] for error in found),
+                )
+
+    def test_a_csv_record_parts_figures_at_its_commas(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        write(self.root, template(PURCHASE), "Ref,Qty,Item\nP1,2,300 W\n")
+        self.assertIn('the figure "300 W" stands', self.only("figure-undeclared")[0]["message"])
+
+    def test_what_is_no_figure_passes_undeclared(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for text in (
+            "see \u00a7 4.2 and \u00a7 4.2\u20134.5", "in section 4.2, Table 3.1 and figure 2.5",
+            "## 2.1 Parts", "read 2026-10-13, or 13.10.2026, 13 October 2026",
+            "version 1.2, revision 3.0, rev. 2.1, release v4.5, V2.0 and 1.2.3",
+            "an STM32H743, a 74LVC1G08, row E6, an AMS1117-3.3 and a MOC3063",
+            "`REQ-TEST-001.C1` and DEC-TEST-001", "`x=7.5`", "https://example.org/7.5V",
+            "{{path|evidence.md}} and I2C", "two of 6 pins in 100 steps, three-phase, 16-bit",
+        ):
+            with self.subTest(text=text):
+                self.passes(text)
+
+    def test_an_authored_figure_renders_exactly_what_it_holds(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for reason in ("derived", "datasheet", "assumption", "example", "own-tally"):
+            with self.subTest(reason=reason):
+                rendered = self.passes(
+                    f"a {{{{authored|7.5 V|{reason}}}}} line, {{{{authored|3\u20137 mA|{reason}}}}}, "
+                    f"{{{{authored|USD 12|{reason}}}}}, \u00b1{{{{authored|0.8|{reason}}}}}"
+                )
+                self.assertEqual("# S\n\na 7.5 V line, 3\u20137 mA, USD 12, \u00b10.8\n", rendered)
+
+    def test_an_unknown_reason_fails_and_so_does_a_marker_that_holds_no_one_figure(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.wording("a {{authored|7.5 V|guess}} line")
+        error = self.only("reason-unknown")[0]
+        self.assertIn('"guess"', error["message"])
+        self.assertEqual([3], error["lines"])
+        said = run(self.root, "check")
+        self.assertIn("ERROR [reason-unknown]", said.stdout)
+        for held in ("7", "about 7.5 V", "7.5 V and 8 V", "two", "7.5 V line"):
+            with self.subTest(held=held):
+                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                self.assert_error("source-malformed", template(SPECIFICATION), "is not one figure")
+
+    def test_a_declared_figure_that_a_source_states_fails_until_it_is_anchored(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, LINES, "# Wiring\n\n## Lines\n\nThe line draws 7.5 mA at most.\n")
+        write(self.root, NOTE, "# Deeper\n\nA 2.5 kohm part costs USD 12.\n")
+        for held, source in (
+            ("7.5 mA", LINES), ("7.5mA", LINES), ("2.5 k\u03a9", NOTE), ("12 USD", NOTE), ("$12", NOTE),
+            ("470 W", REFERENCE), ("900.0 W", None), ("5\u20137.5 mA", LINES),
+        ):
+            with self.subTest(held=held):
+                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                if source is None:
+                    self.assert_passes_once_regenerated()
+                    continue
+                error = self.only("figure-stated-by-source")[0]
+                self.assertEqual(source, error["source"])
+                self.assertIn(f'the figure "{held}" at line 3 of {SPECIFICATION}', error["message"])
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn(source, [e["source"] for e in machine["errors"]])
+                self.assertIn(f"source: {source}", run(self.root, "check").stdout)
+        anchor = marker("quote", "file", "lines.md", "Lines", "7.5 mA", "The line draws 7.5 mA at most.")
+        self.assertEqual("# S\n\na 7.5 mA x\n", self.passes(f"a {anchor} x"))
+
+    def test_another_unit_or_another_way_of_writing_the_number_is_not_what_a_source_states(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        write(self.root, LINES, "# Wiring\n\nThe line draws 7.5 mA at most. ~~Once 8.5 mA.~~\n")
+        self.passes("{{authored|7.5 V|derived}}, {{authored|7.50 mA|derived}}, {{authored|8.5 mA|derived}}")
+
+    def test_a_unit_or_a_range_end_written_outside_the_marker_still_counts(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        write(self.root, LINES, "# Wiring\n\nThe line draws 7.5 mA at most.\n")
+        for text in ("{{authored|7.5|derived}} mA", "{{authored|7.5|derived}}\u2013{{authored|9 mA|derived}}"):
+            with self.subTest(text=text):
+                self.wording(text)
+                self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
+
+    def test_the_parameters_the_part_record_and_the_enumeration_are_sources(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.replace(PARAMETERS, "Made up.", "Made up at 6.25 V.")
+        self.replace(PART, "pins:", "# rated 6.75 V\npins:")
+        self.replace(template(ENUMERATION), "one is spare.", "one is spare at {{authored|6.5 bar|derived}}.")
+        self.assert_passes_once_regenerated()
+        for held, source in (("6.25 V", PARAMETERS), ("6.75 V", PART), ("6.5 bar", ENUMERATION)):
+            with self.subTest(held=held):
+                self.wording(f"{{{{authored|{held}|derived}}}}")
+                self.assertEqual(source, self.only("figure-stated-by-source")[0]["source"])
+
+    def test_the_documents_the_templates_and_the_earlier_copies_are_no_sources(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        write(self.root, COPY, "# Earlier\n\nIt drew 6.25 V.\n")
+        write(self.root, f"{FOLDER}/templates/readme.md", "It drew 6.25 V.\n")
+        self.passes("{{authored|6.25 V|derived}} and {{authored|6.25 V|derived}}")
+        write(self.root, f"{FOLDER}/controller-design/other.md", "# Other\n\nIt drew 6.25 V.\n")
+        self.only("figure-stated-by-source")
+
+    def test_a_listed_rail_spelling_is_exempt_and_no_other_figure_is_a_rail(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.assertEqual(("5 V", "5V", "3.3 V", "3V3"), generator.RAIL_SPELLINGS)
+        write(self.root, LINES, "# Wiring\n\nThe rails are 5 V and 3.3 V.\n")
+        self.passes(" ".join(f"{{{{authored|{rail}|rail}}}}" for rail in generator.RAIL_SPELLINGS))
+        self.wording("{{authored|5 V|derived}}")
+        self.only("figure-stated-by-source")
+        for held in ("12 V", "5.0 V", "5 mA", "3.3V", "0\u20135 V"):
+            with self.subTest(held=held):
+                self.wording(f"{{{{authored|{held}|rail}}}}")
+                self.assertEqual([3], self.only("rail-not-listed")[0]["lines"])
+                self.assertIn("ERROR [rail-not-listed]", run(self.root, "check").stdout)
+
+    def test_no_other_marker_lets_a_figure_through_unheld(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.wording("{{external|7.5 V}}")
+        self.assert_error("source-malformed", template(SPECIFICATION), "the external marker holds a figure")
+        self.wording("{{device|7.5 V|Tst pump}}")
+        self.assertIn('"7.5 V"', self.only("figure-undeclared")[0]["message"])
+
+    def test_the_declared_figures_of_each_document_are_printed_with_their_reasons(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.passes("{{authored|7.5 V|derived}}\n\nand {{authored|3V3|rail}}")
+        result = run(self.root, "authored", "--format", "json")
+        self.assertEqual(0, result.returncode, result.stderr)
+        listed = {entry["document"]: entry["authored"] for entry in json.loads(result.stdout)["documents"]}
+        self.assertEqual({
+            ENUMERATION: [{"line": 15, "figure": "3.9 A", "reason": "derived"}],
+            SPECIFICATION: [{"line": 3, "figure": "7.5 V", "reason": "derived"},
+                            {"line": 5, "figure": "3V3", "reason": "rail"}],
+            PURCHASE: [], SHEET: [],
+        }, listed)
+        said = run(self.root, "authored")
+        self.assertEqual(0, said.returncode)
+        self.assertIn(f"{SPECIFICATION}: 2 figure(s) declared authored\n    line 3: 7.5 V (derived)\n"
+                      "    line 5: 3V3 (rail)\n", said.stdout)
+        self.wording("{{authored|7.5 V|guess}}")
+        failing = run(self.root, "authored")
+        self.assertEqual(1, failing.returncode)
+        self.assertIn("ERROR [reason-unknown]", failing.stdout)
+
+    def test_the_listing_of_reads_covers_every_source_a_declared_figure_is_held_against(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
+        write(self.root, NOTE, "# Deeper\n\nNothing.\n")
+        listed = run(self.root, "reads").stdout.splitlines()
+        for path in (f"{FOLDER}/", f"{FOLDER}/controller-design/", f"{FOLDER}/controller-design/notes/",
+                     NOTE, EVIDENCE, REFERENCE, DECLARATION, PARAMETERS, PART):
+            self.assertIn(path, listed)
 
 
 CITED_FILE = f"{FOLDER}/division.md"
