@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5
+type: criterion
+title: The converter's calibration and acquisition time are established for the front end each channel reads
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+closes_by: cascade
+text: |
+  The converter's calibration step and its acquisition time are established for the source impedance of each channel the controller reads directly, and what each leaves of the converter's resolution is stated beside the effective resolution the controller selection records as realistic. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
+links:
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
+    type: criterion-of

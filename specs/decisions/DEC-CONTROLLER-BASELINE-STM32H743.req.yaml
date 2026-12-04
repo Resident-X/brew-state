@@ -3,7 +3,7 @@ type: decision
 category: strategic
 title: The controller's microcontroller baseline is the STM32H743, designed bare onto the board
 status: active
-version: 1
+version: 2
 decided_by: david
 risk_level: medium
 text: |
@@ -15,7 +15,7 @@ rationale: |
 
   Reversibility: Moderate. The control logic is unaffected by the choice, because the hardware seam is what the target build exists to demonstrate. Changing the part after boards are ordered costs the boards, so the choice is made before pin allocation and is checked by the pre-order board check.
 
-  Consequences: DEC-PREHARDWARE-TARGET-FAMILY is superseded. The target build and the emulation tier still name an F4 part, so the firmware's target family has to move to the H7 family as later firmware work, which is authored as its own node; until then the F4 name in the build is a verification stand-in and nothing reads it as the controller. The component specification, the function-forms record and the cost rows are corrected so the F4 appears only where a sentence says it is not chosen. A sensing-resolution criterion is authored so the converter margin is required by a node and not only by this decision.
+  Consequences: DEC-PREHARDWARE-TARGET-FAMILY is superseded. The target build and the emulation tier were moved to the H7 family by DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER, so no F4 name remains in the build as the controller. The component specification, the function-forms record and the cost rows are corrected so the F4 appears only where a sentence says it is not chosen. A sensing-resolution criterion is authored so the converter margin is required by a node and not only by this decision.
 options_considered:
   - option: Baseline the controller on the STM32H743, designed bare onto the controller board
     reason_rejected: ""

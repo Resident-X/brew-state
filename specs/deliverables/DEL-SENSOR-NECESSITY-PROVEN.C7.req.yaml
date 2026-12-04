@@ -1,0 +1,13 @@
+id: DEL-SENSOR-NECESSITY-PROVEN.C7
+type: criterion
+title: Every necessity verdict is stated at the converter's effective resolution and not its ideal count
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+closes_by: cascade
+text: |
+  Each sensor's necessity verdict is computed at the effective resolution the controller selection records as realistic for its converter, and not at the converter's ideal count. The record names every verdict that differs between the two readings, and its pinned inputs name the resolution used, so the record goes stale when that figure changes.
+links:
+  - target: DEL-SENSOR-NECESSITY-PROVEN
+    type: criterion-of
