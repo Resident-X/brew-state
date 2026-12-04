@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C6
+type: criterion
+title: Every act the operator needs to run, maintain and recover the machine is available from its own panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Checked against the list of acts, once the upkeep acts exist.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

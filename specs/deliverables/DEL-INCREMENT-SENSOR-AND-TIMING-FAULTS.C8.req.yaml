@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS.C8
+type: criterion
+title: A sensing channel not yet enabled has no effect on the machine's behaviour
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Enabling the channel brings it under the plausibility and liveness checks.
+links:
+  - target: DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS
+    type: criterion-of

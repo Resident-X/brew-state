@@ -18,7 +18,9 @@ rationale: |
 
   The hardware protective chain is a separate layer, and the firmware fault path is exercised with that chain absent from the models, so neither layer's success hides the other's failure (DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT). The interlock that makes heater power depend on the controller running is a board feature (DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE). Where each check runs follows the verification cadence (DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL) and the three-tier toolchain (DEC-SIM-VERIFICATION-TOOLCHAIN); peripheral models follow the emulation tier's decision (DEC-EMULATION-TIER-RENODE). The twin's model is authored and rendered as its decision states (DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF). The interface decisions that bind the panel, the protocol, the presets and the maintenance gate are named on the increments that deliver them.
 
-  Left to other nodes by design: worst-case timing, which needs the real board; first energisation; the confirmation hardware, which the controller-hardware epic owns; and the machine service on the other side of the protocol, which the display-unit task owns. Two criteria are left unplaced because they describe the enclosure rather than the firmware: the maintenance connection's reachability and its lack of a physical gate.
+  Why this epic serves both C4 and C6 of the roadmap: the controller's side of the machine interface, its one protocol, and the panel, simulated panel and twin that speak it are the surface through which an operator reaches the machine's profiles and state, which is what the roadmap's criterion for a display and a signed-in connected interface asks for; the same increments are what verify the protective behaviour before energisation, which is what the criterion for verification before any energisation asks for. The protocol increment is the one the display-unit task depends on.
+
+  Left to other nodes by design: worst-case timing, which needs the real board; first energisation; the confirmation hardware, which the controller-hardware epic owns; and the machine service on the other side of the protocol, which the display-unit task owns. The maintenance connection's reachability and its lack of a physical gate are placed in the update-mode increment, which also states the sealed panel-mount port that provides them.
 links:
   - target: DEL-BREW-STATE-DELIVERY.C4
     type: derives-from
@@ -45,4 +47,8 @@ links:
   - target: DEC-REMOTE-MAINTENANCE-LOCAL-GATE
     type: justified-by
   - target: DEC-OPERATOR-INTERFACE-REPRODUCED
+    type: justified-by
+  - target: DEL-BREW-STATE-DELIVERY.C6
+    type: derives-from
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
     type: justified-by

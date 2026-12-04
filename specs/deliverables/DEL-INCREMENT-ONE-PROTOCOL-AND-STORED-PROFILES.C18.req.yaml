@@ -1,13 +1,13 @@
 id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C18
 type: criterion
-title: The simulated panel gives the builder every control the machine's own panel gives
+title: The simulated panel gives the builder the controls the machine's own panel gives for the acts the protocol covers
 status: active
 version: 1
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  The panel includes the stored-profile selection.
+text: |
+  The panel offers each control the protocol's acts need, and the close-off completes the full set.
 links:
   - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
     type: criterion-of

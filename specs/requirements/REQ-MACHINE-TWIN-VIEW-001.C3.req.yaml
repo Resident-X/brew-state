@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The view runs unchanged on either, and nothing it receives distinguishes them other than where it was pointed.
+  The rendering runs unchanged on either, and nothing in the state it receives distinguishes them. What differs is where the view was pointed: the label saying which machine is shown, and whether its panel controls act, follow from that connection.
 links:
   - target: REQ-MACHINE-TWIN-VIEW-001
     type: criterion-of

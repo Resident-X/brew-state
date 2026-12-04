@@ -13,25 +13,19 @@ text: |-
 
   The models carry the boards' facts as built, and the thread is never shown to work against an observation the hardware cannot supply. The boards measure the aggregate neutral current only and have no per-heater sense. They have no relay or valve readback and no clock battery, so time is lost with power. The supply zero-crossing reaches the controller on the main board. The reserved mains-presence inputs are never read as a confirmation of power. Sensing that is fitted but not yet committed (load cells, in-stream probes, spare analogue inputs) is present in the models and reports absent, and nothing in the machine reads or faults on it.
 
-  This increment advances REQ-STARTUP-STATE-001.C1, which another node owns, and REQ-ACTUATION-CONFIRMATION-001.C6, which the later increment that confirms every output closes. It completes the criteria it targets. Heaters and pumps are on or off here, so it does not wait for the mains-phased actuation task.
+  This increment advances REQ-STARTUP-STATE-001.C1, which another node owns, and REQ-ACTUATION-CONFIRMATION-001.C6, which the later increment that confirms every output closes. It also advances REQ-SIMULATED-MACHINE-001.C1, which the protocol increment completes once the connected interface exists, REQ-SIMULATED-MACHINE-001.C8, which the close-off completes against its figure, REQ-STARTUP-STATE-001.C7, which the panel increment completes, and REQ-EXTENSIBILITY-001.C6, which the sensor increment completes. It completes the other criteria it targets.
+
+  The emulator's real-time pace with the scripted peripherals is the open risk the simulated machine's decision records (DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER). This increment shows it, and a failure to hold pace reopens that decision. Heaters and pumps are on or off here, so it does not wait for the mains-phased actuation task.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C1
     type: derives-from
-  - target: REQ-SIMULATED-MACHINE-001.C1
-    type: targets
   - target: REQ-SIMULATED-MACHINE-001.C2
     type: targets
-  - target: REQ-SIMULATED-MACHINE-001.C8
-    type: targets
   - target: REQ-STARTUP-STATE-001.C6
-    type: targets
-  - target: REQ-STARTUP-STATE-001.C7
     type: targets
   - target: REQ-ACTUATION-CONFIRMATION-001.C7
     type: targets
   - target: REQ-ACTUATION-CONFIRMATION-001.C8
-    type: targets
-  - target: REQ-EXTENSIBILITY-001.C6
     type: targets
   - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: depends-on
@@ -40,4 +34,6 @@ links:
   - target: DEC-EMULATION-TIER-RENODE
     type: justified-by
   - target: DEC-SIM-VERIFICATION-TOOLCHAIN
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
     type: justified-by

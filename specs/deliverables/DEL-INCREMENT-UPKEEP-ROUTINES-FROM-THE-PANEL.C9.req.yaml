@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL.C9
+type: criterion
+title: An upkeep routine is started from a press at the panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The press is made on the simulated panel, the one route that starts a routine.
+links:
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: criterion-of

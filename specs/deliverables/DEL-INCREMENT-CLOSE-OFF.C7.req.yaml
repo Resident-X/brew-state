@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CLOSE-OFF.C7
+type: criterion
+title: The simulated machine's time stays within 2 % of wall-clock time over a whole delivery, heat-up or protective trip
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+closes_by: cascade
+text: |
+  Held over each whole event, not only on average.
+links:
+  - target: DEL-INCREMENT-CLOSE-OFF
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL.C7
+type: criterion
+title: What a routine will require of the operator is stated before the routine starts
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The statement is made on the panel before the press that starts it takes effect.
+links:
+  - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+    type: criterion-of

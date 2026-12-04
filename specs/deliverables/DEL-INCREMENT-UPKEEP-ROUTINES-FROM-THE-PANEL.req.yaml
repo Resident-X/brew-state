@@ -1,0 +1,33 @@
+id: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
+type: deliverable
+category: task
+title: Upkeep routines such as a clean cycle run as an operating mode of their own in the simulated machine, started from the panel, judged due from use and recorded
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  The upkeep thread. An upkeep routine such as a clean cycle runs in the simulated machine as an operating mode of its own, started by a press at the panel, with the machine to itself: a delivery the operator commands is refused while the routine holds it. The machine judges what upkeep is due from what it has done since it was last attended to rather than from a calendar interval, raises it without being asked, and states before a routine starts what the routine will require of the operator. A routine that cannot continue stops and reports rather than working through the remainder. A routine is recorded as part of what the machine has done, and one interrupted before it finishes leaves its state discoverable without opening the machine (JRN-MAINTAIN-MACHINE-001).
+
+  The routine's own form, as a profile held to the pressure limits and refusal a drink is held to, is owned by DEL-DELIVERY-PROFILE-SEGMENTS, which also targets REQ-MAINTENANCE-CYCLES-001.C1 and is not targeted again here. This increment runs a routine through the panel, the protective chain and the supply budget as the firmware already enforces them, and adds no exception for the mode.
+
+  The plant gains the water-side state a routine's sequence acts on, only as far as the sequence needs. This increment depends on the panel increment because the key that starts a routine and the indications that tell the operator what it needs are panel acts, and the close-off verifies that every panel act is then available (REQ-MACHINE-INTERFACE-001.C9, REQ-SIMULATED-MACHINE-001.C4).
+links:
+  - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C12
+    type: derives-from
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: depends-on
+  - target: REQ-MAINTENANCE-CYCLES-001.C2
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C3
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C4
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C5
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C6
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C7
+    type: targets
+  - target: REQ-MAINTENANCE-CYCLES-001.C8
+    type: targets

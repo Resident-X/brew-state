@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |
-  Everything the view shows comes from what the machine publishes through its defined surface. It has no other route to the machine or to the simulation behind it.
+  Everything the view's rendering shows comes from what the machine publishes through its defined surface. The rendering has no other route to the machine or to the simulation behind it. Which machine is shown, and whether the view's panel controls act, follow from what the view is connected to and not from the published state.
 links:
   - target: REQ-MACHINE-TWIN-VIEW-001
     type: criterion-of

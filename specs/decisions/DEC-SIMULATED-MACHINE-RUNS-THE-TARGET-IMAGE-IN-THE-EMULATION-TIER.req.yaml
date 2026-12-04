@@ -1,0 +1,47 @@
+id: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+type: decision
+category: tactical
+title: The simulated machine is the target firmware image run in the emulation tier's emulator, paced to real time and coupled to the plant model, with a simulator-side panel and failure-injection interface
+status: active
+version: 1
+text: |
+  The simulated machine is the target firmware image, the one the real machine's controller runs, executed in the emulator the emulation tier uses (Renode, DEC-EMULATION-TIER-RENODE). The emulator is paced to real time and coupled to the host plant model through the same scripted peripherals the emulation tier already uses. The simulated machine adds two things on the simulator's side of that coupling: a panel whose key inputs arrive where a physical key press would arrive, and a failure-injection interface that defeats a load's off state, a power relay's action or a protective input from outside the firmware. The connected interface reaches the simulated machine only through the controller's defined protocol, as it reaches the real machine, so the panel and the failure injection are never reachable over that protocol. The whole of it runs on the builder's laptop with nothing of the machine attached.
+
+  The firmware does not change for simulation: it is built for the target and runs unmodified, so a behaviour seen in the simulated machine is a behaviour of the image that will run on the machine.
+
+  Risk recorded here: that the emulator keeps real-time pace while its scripted peripherals evaluate the plant model at the rate the thread needs is not yet shown. The first increment (DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON) verifies it. If that increment cannot hold simulated time to the real-time figure the requirement sets, this decision is reopened and decided again; the requirement does not move to fit the tool.
+rationale: |
+  Context: the simulated machine must be the machine run whole, operated and broken on purpose, and its control logic must be the image the real machine runs (REQ-SIMULATED-MACHINE-001.C2). The emulation tier already runs that image under an emulator against modelled peripherals and the plant model, so the question is whether the simulated machine reuses it or builds something beside it.
+
+  Trade-offs: reusing the emulation tier's emulator means one set of peripheral models and one coupling to the plant, so a peripheral modelled for verification is the peripheral the builder operates. Compiling the control logic for the host and running it against the plant was rejected because the host build is the host tier's artefact for sanitizers and is not the image the real machine runs, which fails REQ-SIMULATED-MACHINE-001.C2: a behaviour seen in it would be a behaviour of a different build. A second emulator alongside the emulation tier's was rejected because two emulators and two sets of peripheral models would have to be kept in step, and a divergence between them would make the simulated machine disagree with the verification that vouches for the firmware. A panel that sends key presses over the defined protocol was rejected for the simulator's panel inputs because the protocol never starts a delivery (REQ-SIMULATED-MACHINE-001.C5); the panel is the one route that does, here as on the machine.
+
+  Reversibility: the panel and the failure-injection interface sit on the simulator's side of the coupling and do not touch the firmware, so replacing the emulator rewrites the coupling and the peripheral scripts, as DEC-EMULATION-TIER-RENODE already says, and not the firmware or the plant model.
+
+  Consequences: the simulated machine inherits the emulation tier's limits on what an emulator reproduces. Real-time pacing with scripted peripherals is the open risk above, closed by the first increment's verification.
+options_considered:
+  - option: The target firmware image runs in the emulation tier's emulator, paced to real time and coupled to the host plant model, with a simulator-side panel and a failure-injection interface, on the builder's laptop
+    reason_rejected: ""
+  - option: Compile the control logic for the host and run it against the plant model
+    reason_rejected: The host build is the host tier's artefact for sanitizers and is not the image the real machine runs, so behaviour seen in it would not be behaviour of the real firmware (REQ-SIMULATED-MACHINE-001.C2)
+  - option: A second emulator alongside the emulation tier's
+    reason_rejected: Two emulators and two sets of peripheral models would have to be kept in step, and a divergence would make the simulated machine disagree with the verification that vouches for the firmware
+chosen: The target firmware image runs in the emulation tier's emulator, paced to real time and coupled to the host plant model, with a simulator-side panel and a failure-injection interface, on the builder's laptop
+links:
+  - target: REQ-SIMULATED-MACHINE-001.C1
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C2
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C3
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C4
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C5
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C6
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C7
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C8
+    type: addresses
+  - target: DEC-EMULATION-TIER-RENODE
+    type: addresses
