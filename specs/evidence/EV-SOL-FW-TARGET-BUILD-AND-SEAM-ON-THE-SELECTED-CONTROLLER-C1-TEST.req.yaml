@@ -1,0 +1,16 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C1-TEST
+type: evidence
+title: test evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T03:05:54.408123Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_target_part.py::test_every_target_environment_builds_for_a_tracked_definition_of_the_selected_part
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1
+    type: satisfies

@@ -1,0 +1,16 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C4-TEST-3
+type: evidence
+title: test evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T03:05:55.652396Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_arithmetic_pin.py::test_one_stand_in_object_among_selected_ones_is_named_and_the_others_are_still_scanned
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C4
+    type: satisfies

@@ -1,0 +1,41 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:05:54.700967Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1. (The criterion's method is test; this records the build and the name reading.)
+
+    The part the controller selection records: hardware/sunbeam-em7000/controller-part.yaml:18 `part: "STM32H743VIT6"`; docs/sunbeam-em7000/component-specification.md:160 "The controller is the **STM32H743VIT6** ... Arm Cortex-M7 ... 100-lead LQFP package ... 2 Mbyte of flash".
+
+    Clause "the target environment builds an image for it". From firmware/: `PLATFORMIO_BUILD_DIR=<fresh empty temp dir> ~/.platformio/penv/bin/pio run -e stm32 -v` (PlatformIO Core 6.1.19; the environment line of `task fw:build`, Taskfile.yml:233, plus -v and the fresh build dir). Exit status 0. Output:
+    - `PLATFORM: ST STM32 (19.7.1) > STM32H743VIT6 (LQFP100, 2048k Flash)`
+    - `HARDWARE: STM32H743VIT6 480MHz, 512KB RAM, 2MB Flash`
+    - `framework-stm32cubeh7 @ 1.12.1`, `toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)`
+    - `RAM:   [          ]   0.2% (used 1168 bytes from 524288 bytes)`
+    - `Flash: [          ]   4.0% (used 83500 bytes from 2097152 bytes)`
+    - firmware.elf size table `Total 90152`; `stm32 SUCCESS`.
+    Verdict: met.
+
+    Clause "board definition ... names the part". firmware/platformio.ini:462 `board = genericSTM32H743VIT6` (in [stm32_base]; [env:stm32] extends it). firmware/boards/genericSTM32H743VIT6.json is git-tracked: `"mcu": "stm32h743vit6"`, `"cpu": "cortex-m7"`, `"product_line": "STM32H743xx"`, `"extra_flags": "-DSTM32H7 -DSTM32H7xx -DSTM32H743xx"`, `"name": "STM32H743VIT6 (LQFP100, 2048k Flash)"`, `"maximum_size": 2097152`, `"jlink_device": "STM32H743VI"`. `ls ~/.platformio/platforms/ststm32/boards | grep -i h743` gives devebox_h743vitx, nucleo_h743zi, weact_mini_h743vitx only, so the HARDWARE line above comes from the tracked file. The link line uses `-T .../tool-ldscripts-ststm32/stm32h7/STM32H743VITX_FLASH.ld`. Verdict: met.
+
+    Clause "device header". firmware/src/hw/stm32/hw_stm32.c:19 and hw_stm32_vectors.c:22 `#include "stm32h7xx_hal.h"` (family header). The device header it selects follows the define: installed framework Include/stm32h7xx.h:125-126 `#if defined(STM32H743xx)` / `#include "stm32h743xx.h"`; its line 65 comment lists "STM32H743VI" under STM32H743xx. Compile commands in the verbose log carry -DSTM32H743xx and -mcpu=cortex-m7. stm32h743xx.h:223 `#include "core_cm7.h"`. Verdict: met.
+
+    Clause "startup source". The verbose log compiles FrameworkCMSISDevice/gcc/startup_stm32h743xx.o from ~/.platformio/packages/framework-stm32cubeh7/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/startup_stm32h743xx.S (`ls` shows the file as startup_stm32h743xx.s; this host's file system ignores case). Its header: "STM32H743xx Devices vector table for GCC based toolchain"; line 28 `.cpu cortex-m7`. Verdict: met.
+
+    Clause "interrupt vector source". hw_stm32_vectors.c:5-6 names that startup file (`startup_stm32h743xx.s`). Set comparison (script over the file's X(name) list plus SysTick_Handler against every `.weak` name in the installed startup file): weak aliases 149 (149 distinct); list 147 (147 distinct) plus SysTick_Handler; weak but not defined here: ['Reset_Handler'] (defined by the startup file itself); defined here but not a weak alias there: []. `nm` on the built image: `R g_pfnVectors` at 08000000, `T SysTick_Handler`, `T HardFault_Handler`, `T WAKEUP_PIN_IRQHandler`, `W Reset_Handler`. Verdict: met.
+
+    Clause "The environment's comment no longer says the family is nominated for a pre-hardware build". platformio.ini:20-24: "The target environment names the controller the machine is built on, the STM32H743VIT6 (Arm Cortex-M7, LQFP100, 2 Mbyte of flash). Its board definition is this project's own, boards/genericSTM32H743VIT6.json ...". The [stm32_base] comment (platformio.ini:450-460) concerns the shared plant model and maths library and nominates no family. `git grep -n -i -E 'stm32f[0-9]|f407|f4\b|stand-in|nominat' -- firmware/platformio.ini firmware/boards` returns no line (exit 1). Verdict: met.
+
+    Out of scope and not read here: the emulated machine; the clock tree.
+    Limits: the image was built, not run, here. readelf reports Tag_CPU_arch v7E-M. The vendor sources read are the installed packages on the build host, not tracked in the repository.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1
+    type: satisfies

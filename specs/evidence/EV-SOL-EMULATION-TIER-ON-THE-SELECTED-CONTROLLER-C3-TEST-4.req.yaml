@@ -1,0 +1,16 @@
+id: EV-SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER-C3-TEST-4
+type: evidence
+title: test evidence for SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T03:09:36.757285Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_selected_machine.py::test_no_peripheral_of_the_machine_escapes_the_access_check
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-2c7968a1b6b463f2
+links:
+  - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3
+    type: satisfies

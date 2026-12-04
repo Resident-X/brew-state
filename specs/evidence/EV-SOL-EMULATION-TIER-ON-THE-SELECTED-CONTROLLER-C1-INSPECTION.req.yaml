@@ -1,0 +1,60 @@
+id: EV-SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:09:36.102975Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C1. File read: firmware/emulation/platform/brew_state_stm32h743.repl.in (`git show 1e1e15c6:<path>`). Sources, fetched 2026-12-04 from the Internet Archive copies of st.com PDFs (served gzip; sha256 is of the decompressed PDF):
+    RM = RM0433 Rev 9 (October 2026), https://web.archive.org/web/20261115205859id_/https://www.st.com/resource/en/reference_manual/rm0433-stm32h742-stm32h743753-and-stm32h750-value-line-advanced-armbased-32bit-mcus-stmicroelectronics.pdf sha256 672a9433d6602da224e5215f571beed2be0e683cb025526f4afe9db61c26b6a0
+    DS = DS12110 Rev 11 (January 2026), https://web.archive.org/web/20261012102309id_/https://www.st.com/resource/en/datasheet/stm32h743vi.pdf sha256 f6e620179006c8c4d497b477ba065edc89c6dd9ac24d9debb3362910651f42ee
+    SVD = STM32H743x.svd at the URL/commit in firmware/emulation/tools/pins.json; stored copy sha256 0f1be8e6cce6ab944ff21c10beeb168ac4d50dc9fd11a67cf47eae7402d86503 = pin.
+    LD = STM32H743VITX_FLASH.ld, PlatformIO tool-ldscripts-ststm32 0.2.0, sha256 a989b277cebb333c024b5d3acb773a491a01eaae3a27478ba1a2c0975860245f.
+
+    CLAUSE "memory map", "clock and reset controller", "peripherals the firmware drives" (every row of the description):
+    |row|evidence|verdict|
+    |cpu cortex-m7|RM Introduction (refers to Cortex-M7 TRM); DS front page "Arm Cortex-M7 core"|match|
+    |nvic @0xE000E000|RM s60 Cortex-M7 ROM table: SCS @0xE000E000|match|
+    |priorityMask 0xF0|RM s19.1: 16 levels, 4 priority bits (SVD nvicPrioBits=4)|count matches; that they are the TOP four bits: not read in the manual (PM0253 not read)|
+    |IRQ->cpu@0|emulator wiring|no part fact|
+    |systickFrequency 64 MHz|RM s8.5.6 HSI is system clock after reset; s8.7.2 HSIDIV 00 = 64 MHz default|reset HSI matches; SysTick's clock-source path: not read in the manual (PM0253)|
+    |flashBank1 0x08000000, flashBank2 0x08100000, 0x100000 each|RM Table 7, Table 15; DS s3.3.1; LD FLASH 2048K|match|
+    |axiSram 0x24000000, 0x80000|RM Table 7, s2.4; DS s3.3.2 512 K; LD RAM_D1|match|
+    |dtcm 0x20000000, 0x20000|RM Table 7, s2.4; DS s3.3.2 128 K; LD DTCMRAM; built ELF has no load segment there (flash and 0x24000000 only)|match|
+    |rcc 0x58024400|RM Table 8 (-0x580247FF)|match; Renode STM32H7_RCC model|
+    |flashController 0x52002000|RM Table 8 flash interface registers; s4.9.1 ACR offset 0, reset 0x37 (SVD says 0x600); run log: reads return 0x37|match|
+    |fmcBank1Control 0x52004000, 4 bytes|RM Table 8; s22.7.6 FMC_BCR1 offset 0|match; plain storage, BCR1 reset 0x30DB not modelled (firmware only writes)|
+    |dbgmcu 0x5C001000|RM s60.5.8 core base; IDC offset 0, DEV_ID 0x450, REV_ID 0x2003=V; model value 0x20036450, bits 15:12=6 per reset 0xX00X6450|match; window size 0x400: not read in the manual|
+    |gpioPortA 0x58020000 +0x400; MODER 0xABFFFFFF, OSPEEDR 0x0C000000, PUPDR 0x64000000|RM Table 8; s11.4.1/.3/.4|match (SVD PUPDR 0x12100000 disagrees; manual followed)|
+    |gpioPortC 0x58020800 +0x400; MODER 0xFFFFFFFF|RM Table 8; s11.4.1 "other ports"|match (SVD inherits port A's value; manual followed)|
+    |gpioPortC OSPEEDR, PUPDR unset|s11.4.3/.4 other ports 0|match, relying on emulator default 0|
+    |numberOfAFs 16 (both)|RM s11.3: AF0..AF15|match|
+    |comments PA0..PA3, PC6..PC9|firmware/src/hw/stm32/hw_stm32.c pins; DS pin table ADC INP16,17,14,15 on PA0..PA3 as the seam's channels|match; PC6..PC9 timer alternate functions not re-read|
+    |adc1 0x40022000 +0x100|RM Table 8; Table 223 master 0x000-0x0D0, slave ADC2 from 0x100; last register CALFACT2 0xC8 (s25.6.27, SVD), so model's host windows 0xD0-0xFF sit on no register; s25.6.3 CR reset 0x20000000 as model (SVD says 0)|match|
+    |adc12Common 0x40022300 +0x100|RM s25.7 offset master+0x300, CCR 0x08; Table 8 block ends 0x400223FF; SVD ADC12_Common|match|
+    |tim3 0x40000400 +0x400|RM Table 8; s39.4.16 CCR1 0x34; SVD CCR1-4 0x34-0x40|match|
+    |left out: ITCM, AHB SRAM1-4, backup SRAM (named in file); ADC2, PWR, SYSCFG, all other peripherals|exist per RM Tables 7, 8; LD names ITCMRAM, RAM_D2, RAM_D3, nothing loaded there|unmapped, so an access is reported|
+    |clock tree|none described|out of scope (not set by firmware)|
+
+    Debug-identity exception: the SVD declares no DBG* peripheral (searched all peripheral names), so tools/run_emulation_check.py hand-declares DEBUG_OFFSETS = range(4) (IDC only) for the per-access check.
+
+    Start-up accesses to undriven blocks, found by running: on `git archive 1e1e15c6` exported to a scratch directory, `python3 emulation/tests/test_emulation_check.py` -> "Ran 44 tests ... OK"; emulation_check.log:
+    - FLASH_ACR read twice (0x37), no write: flashController.
+    - DBGMCU_IDC read: dbgmcu. Revision V means vendor SystemInit (framework-stm32cubeh7 1.12.1) skips its revision-Y write to 0x51008108; HAL_GetREVID is also used in stm32h7xx_hal_adc.c.
+    - FMC_BCR1 write 0x30D2 (SystemInit disables bank 1): fmcBank1Control.
+    - RCC unhandled by the Renode model: reads 0x18 D1CFGR, 0xD4 AHB3ENR, 0xD8 AHB1ENR, 0xE8 APB1LENR; writes D1CFGR, D2CFGR(0x1C), D3CFGR(0x20), PLL1/2/3DIVR(0x30/38/40), CIER(0x60), AHB3ENR, AHB1ENR, APB1LENR (names from SVD). README "The machine": no model depends on gating or division. Values returned for unhandled reads were not observed.
+    - ADC2_CR read 0x40022108 (addr2line: LL_ADC_IsEnabled): deliberately unmapped; log "returning a value from SVD: 0x0". README: the one intended miss. It is the only sysbus miss in this log; no PWR or SYSCFG miss.
+    Closed-loop run on the same export: `python3 emulation/tests/test_closed_loop.py` -> "Ran 20 tests ... OK"; closed_loop.log holds the same 16 distinct unhandled/unanswered lines with the same counts (ADC2_CR the only sysbus miss), as README says.
+
+    CLAUSE "names no other part as the controller": `git grep -n -i -E 'stm32f[0-9]|f407|f4\b|cortex-m[0-35-6]|cortex-m4|stand-in|nominat|weact|devebox|nucleo|robin' -- firmware/emulation` has no hit in platform/. Part names in the file: STM32H743VIT6; STM32H7_RCC, STM32H7_FlashController, STM32_GPIOPort are emulator model class names. Verdict: met.
+
+    CLAUSE "each part read ... recorded clause by clause": this reading. Overall: every stated address, size and reset value matches; the limits are those marked above.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-2c7968a1b6b463f2
+links:
+  - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C1
+    type: satisfies

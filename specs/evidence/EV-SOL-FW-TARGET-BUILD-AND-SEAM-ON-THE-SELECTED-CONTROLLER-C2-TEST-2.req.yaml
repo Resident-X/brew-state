@@ -1,0 +1,16 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C2-TEST-2
+type: evidence
+title: test evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T03:05:54.848724Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_converter_scaling/test_converter_scaling.c::test_a_mid_scale_count_is_within_one_earlier_count_of_the_earlier_quantity
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2
+    type: satisfies
