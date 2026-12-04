@@ -16,6 +16,10 @@ mach create "brew-state-emulation"
 
 machine LoadPlatformDescription @{{PLATFORM}}
 
+# Which converter channel each input of the converter model is wired to, as the
+# hardware seam's own table declares them.
+{{CHANNEL_MAP}}
+
 # The artefact itself. No compilation, no relinking, no conversion: this is the
 # file the target build wrote, handed to the emulator as it stands.
 sysbus LoadELF @{{ELF}}
@@ -24,6 +28,11 @@ sysbus LoadELF @{{ELF}}
 # by the register it lands on rather than by an address alone.
 sysbus ApplySVD @{{SVD}}
 
+# Every access the artefact makes to a modelled peripheral, kept so that each can
+# be held to the offsets the part declares.
+{{ACCESS_LOG}}
+
 include @{{EXERCISE}}
+{{AFTERWARDS}}
 
 quit

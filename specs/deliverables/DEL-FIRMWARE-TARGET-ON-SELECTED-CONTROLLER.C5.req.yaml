@@ -1,0 +1,13 @@
+id: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER.C5
+type: criterion
+title: The converter's calibration and acquisition time are established for the front end each channel reads
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+closes_by: cascade
+text: |
+  The converter is calibrated before its first reading, and for each channel the controller reads directly the acquisition time the firmware sets leaves a settling error, at that channel's source impedance, below one step of that channel's noise-limited effective resolution. That resolution is determined independently of the settling error and is stated with its source and the conditions it holds under. Out of scope: the accuracy the control needs from each channel, which measurement on the built machine settles.
+links:
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
+    type: criterion-of

@@ -41,28 +41,28 @@ Holding the control path still changed what the brew draw recorded and left the 
 
 A difference on a channel has to clear the wider of two floors to be a difference at all. Neither is a figure chosen here.
 
-The first is what a reading off this machine could carry: the hardware seam's implementation declares a converter full scale and a count at that scale, and every reading the control path acts on is that division — so a difference below one count is one the machine reports as no difference. On the seam as it presently stands that is **0.0488** in each channel's own unit, the same on every channel because the seam declares one full scale for all of them.
+The first is what a reading off this machine could carry: the hardware seam's implementation declares a converter full scale and a count at that scale, and every reading the control path acts on is that division — so a difference below one count is one the machine reports as no difference. On the seam as it presently stands that is **0.00305** in each channel's own unit, the same on every channel because the seam declares one full scale for all of them.
 
-That single full scale is a fact about a board nobody has yet chosen instruments for, and it is not a per-channel instrument declaration. It is generous where a channel's own range is small: it is a two-hundred-unit scale standing against a steam pressure that reaches a bar and a half and a drawn rate that reaches three millilitres a second. Every verdict below is taken against it, so a verdict resting on a figure only just above 1 is one that a per-channel scale — or a converter with any noise on it — would move. Read those rows as the analysis declining to claim much rather than as a finding.
+That single full scale is a fact about a board nobody has yet chosen instruments for, and it is not a per-channel instrument declaration. It is generous where a channel's own range is small: it is a two-hundred-unit scale standing against a steam pressure that reaches a bar and a half and a drawn rate that reaches three millilitres a second. Every verdict below is taken against it, so a verdict resting on a figure only just above 1 is one that a per-channel scale — or a converter with any noise on it — would move. Treat those verdicts as weak ones rather than as firm findings.
 
 The second is what the model's own arithmetic could express. Every quantity it carries is IEEE-754 binary32, so two runs' figures for a channel cannot sit closer than one unit in the last place at the magnitude that channel reached — and the magnitude taken is the largest reached anywhere in the sweep, perturbed runs included, because a run that carried a channel higher carried the last place up with it.
 
 | Side | Channel | Fitted | Largest magnitude reached | One last place there | What a reading could carry | Floor used |
 |---|---|---|---|---|---|---|
-| brew | `brew-c` | yes | 104 C | 7.63e-06 C | 0.0488 C | 0.0488 C |
-| brew | `steam-c` | yes | 25 C | 1.91e-06 C | 0.0488 C | 0.0488 C |
-| brew | `brew-bar` | yes | 6.3 bar | 4.77e-07 bar | 0.0488 bar | 0.0488 bar |
-| brew | `steam-bar` | yes | 0 bar | 5.96e-08 bar | 0.0488 bar | 0.0488 bar |
-| brew | `brew-mlps` | no | 3.36 mL/s | 2.38e-07 mL/s | 0.0488 mL/s | 0.0488 mL/s |
-| steam | `brew-c` | yes | 25 C | 1.91e-06 C | 0.0488 C | 0.0488 C |
-| steam | `steam-c` | yes | 146 C | 1.53e-05 C | 0.0488 C | 0.0488 C |
-| steam | `brew-bar` | yes | 0 bar | 5.96e-08 bar | 0.0488 bar | 0.0488 bar |
-| steam | `steam-bar` | yes | 3.2 bar | 2.38e-07 bar | 0.0488 bar | 0.0488 bar |
-| steam | `brew-mlps` | no | 0 mL/s | 5.96e-08 mL/s | 0.0488 mL/s | 0.0488 mL/s |
+| brew | `brew-c` | yes | 104 C | 7.63e-06 C | 0.00305 C | 0.00305 C |
+| brew | `steam-c` | yes | 25 C | 1.91e-06 C | 0.00305 C | 0.00305 C |
+| brew | `brew-bar` | yes | 6.3 bar | 4.77e-07 bar | 0.00305 bar | 0.00305 bar |
+| brew | `steam-bar` | yes | 0 bar | 5.96e-08 bar | 0.00305 bar | 0.00305 bar |
+| brew | `brew-mlps` | no | 3.36 mL/s | 2.38e-07 mL/s | 0.00305 mL/s | 0.00305 mL/s |
+| steam | `brew-c` | yes | 25 C | 1.91e-06 C | 0.00305 C | 0.00305 C |
+| steam | `steam-c` | yes | 146 C | 1.53e-05 C | 0.00305 C | 0.00305 C |
+| steam | `brew-bar` | yes | 0 bar | 5.96e-08 bar | 0.00305 bar | 0.00305 bar |
+| steam | `steam-bar` | yes | 3.2 bar | 2.38e-07 bar | 0.00305 bar | 0.00305 bar |
+| steam | `brew-mlps` | no | 0 mL/s | 5.96e-08 mL/s | 0.00305 mL/s | 0.00305 mL/s |
 
 The drifted reading takes its own peaks off its own runs and arrives at the same floor on every channel, so both determinations below are taken against the figures in this table. That holds because the machine's own reading resolution is the coarser of the two floors everywhere, and it is established here from the two readings rather than assumed of a board with a finer converter.
 
-The channels marked unfitted are enumerated by the hardware seam and have no converter input behind them on the board being built: `brew-mlps`. They are analysed all the same, and that is the point of analysing them — a channel nothing sits on is exactly where the question of whether an instrument would buy anything gets decided, and it cannot be decided about a channel nobody recorded.
+The channel marked unfitted is enumerated by the hardware seam and has no converter input behind it on the board being built: `brew-mlps`. It is analysed all the same, and that is the point of analysing it — a channel nothing sits on is exactly where the question of whether an instrument would buy anything gets decided, and it cannot be decided about a channel nobody recorded.
 
 ## Which coefficients the question is about
 
@@ -74,15 +74,15 @@ A coefficient out of scope is still laid out against every channel in the tables
 
 | Coefficient | In scope | Why |
 |---|---|---|
-| `brew.outlet_held_volume_ml` | yes | its declared error moves the temperature the control path reconstructs |
-| `brew.outlet_conduction_time_constant_s` | yes | its declared error moves the temperature the control path reconstructs |
-| `water.heat_capacity_j_per_ml_k` | yes | its declared error moves the temperature the control path reconstructs |
 | `brew.thermal_mass_j_per_k` | yes | its declared error moves the temperature the control path reconstructs |
 | `brew.heater_power_w` | yes | its declared error moves the temperature the control path reconstructs |
 | `pump.flow_ml_per_s` | yes | its declared error moves the temperature the control path reconstructs |
 | `ambient_temperature_c` | yes | its declared error moves the temperature the control path reconstructs |
 | `water.feed_temperature_c` | yes | its declared error moves the temperature the control path reconstructs |
+| `brew.outlet_held_volume_ml` | yes | its declared error moves the temperature the control path reconstructs |
 | `brew.loss_w_per_k` | yes | its declared error moves the temperature the control path reconstructs |
+| `brew.outlet_conduction_time_constant_s` | yes | its declared error moves the temperature the control path reconstructs |
+| `water.heat_capacity_j_per_ml_k` | yes | its declared error moves the temperature the control path reconstructs |
 | `steam.feed_flow_ml_per_s` | no | neither end of its declared error moved the temperature the control path reconstructs, so no reconstruction rests on it and nothing here is asked of it |
 | `steam.loss_w_per_k` | no | neither end of its declared error moved the temperature the control path reconstructs, so no reconstruction rests on it and nothing here is asked of it |
 | `steam.heater_power_w` | no | neither end of its declared error moved the temperature the control path reconstructs, so no reconstruction rests on it and nothing here is asked of it |
@@ -110,15 +110,15 @@ The largest the coefficient's own declared error moved each channel, in that cha
 
 | Coefficient | `brew-c` (C) | `steam-c` (C) | `brew-bar` (bar) | `steam-bar` (bar) | `brew-mlps` (mL/s) |
 |---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 1.75 | 0 | 0 | 0 | 0 |
-| `brew.outlet_conduction_time_constant_s` | 0.641 | 0 | 0 | 0 | 0 |
-| `water.heat_capacity_j_per_ml_k` | 0.371 | 0 | 0 | 0 | 0 |
 | `brew.thermal_mass_j_per_k` | 17.6 | 0 | 0 | 0 | 0 |
 | `brew.heater_power_w` | 11.7 | 0 | 0 | 0 | 0 |
 | `pump.flow_ml_per_s` | 9.45 | 0 | 0 | 0 | 1.26 |
 | `ambient_temperature_c` | 5 | 5 | 0 | 0 | 0 |
 | `water.feed_temperature_c` | 3.47 | 0 | 0 | 0 | 0 |
+| `brew.outlet_held_volume_ml` | 1.75 | 0 | 0 | 0 | 0 |
 | `brew.loss_w_per_k` | 1.6 | 0 | 0 | 0 | 0 |
+| `brew.outlet_conduction_time_constant_s` | 0.641 | 0 | 0 | 0 | 0 |
+| `water.heat_capacity_j_per_ml_k` | 0.368 | 0 | 0 | 0 | 0 |
 | `steam.feed_flow_ml_per_s` | 0 | 0 | 0 | 0 | 0 |
 | `steam.loss_w_per_k` | 0 | 0 | 0 | 0 | 0 |
 | `steam.heater_power_w` | 0 | 0 | 0 | 0 | 0 |
@@ -140,15 +140,15 @@ The largest the coefficient's own declared error moved each channel, in that cha
 
 | Coefficient | `brew-c` (C) | `steam-c` (C) | `brew-bar` (bar) | `steam-bar` (bar) | `brew-mlps` (mL/s) |
 |---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
-| `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
-| `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
 | `brew.thermal_mass_j_per_k` | 0 | 0 | 0 | 0 | 0 |
 | `brew.heater_power_w` | 0 | 0 | 0 | 0 | 0 |
 | `pump.flow_ml_per_s` | 0 | 0 | 0 | 0 | 0 |
 | `ambient_temperature_c` | 5 | 0.178 | 0 | 0.0168 | 0 |
 | `water.feed_temperature_c` | 0 | 0.122 | 0 | 0.0104 | 0 |
+| `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
 | `brew.loss_w_per_k` | 0 | 0 | 0 | 0 | 0 |
+| `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
+| `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
 | `steam.feed_flow_ml_per_s` | 0 | 5.96 | 0 | 1.17 | 0 |
 | `steam.loss_w_per_k` | 0 | 2.46 | 0 | 0.232 | 0 |
 | `steam.heater_power_w` | 0 | 2.17 | 0 | 0.173 | 0 |
@@ -170,15 +170,15 @@ The largest the coefficient's own declared error moved each channel, in that cha
 
 | Coefficient | `brew-c` (C) | `steam-c` (C) | `brew-bar` (bar) | `steam-bar` (bar) | `brew-mlps` (mL/s) |
 |---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 1.01 | 0 | 0 | 0 | 0 |
-| `brew.outlet_conduction_time_constant_s` | 0.382 | 0 | 0 | 0 | 0 |
-| `water.heat_capacity_j_per_ml_k` | 0.372 | 0 | 0 | 0 | 0 |
 | `brew.thermal_mass_j_per_k` | 17.6 | 0 | 0 | 0 | 0 |
 | `brew.heater_power_w` | 11.7 | 0 | 0 | 0 | 0 |
-| `pump.flow_ml_per_s` | 7.48 | 0 | 0 | 0 | 1.26 |
+| `pump.flow_ml_per_s` | 7.47 | 0 | 0 | 0 | 1.26 |
 | `ambient_temperature_c` | 5 | 5 | 0 | 0 | 0 |
 | `water.feed_temperature_c` | 3.47 | 0 | 0 | 0 | 0 |
 | `brew.loss_w_per_k` | 1.6 | 0 | 0 | 0 | 0 |
+| `brew.outlet_held_volume_ml` | 1.01 | 0 | 0 | 0 | 0 |
+| `brew.outlet_conduction_time_constant_s` | 0.382 | 0 | 0 | 0 | 0 |
+| `water.heat_capacity_j_per_ml_k` | 0.368 | 0 | 0 | 0 | 0 |
 | `steam.feed_flow_ml_per_s` | 0 | 0 | 0 | 0 | 0 |
 | `steam.loss_w_per_k` | 0 | 0 | 0 | 0 | 0 |
 | `steam.heater_power_w` | 0 | 0 | 0 | 0 | 0 |
@@ -200,15 +200,15 @@ The largest the coefficient's own declared error moved each channel, in that cha
 
 | Coefficient | `brew-c` (C) | `steam-c` (C) | `brew-bar` (bar) | `steam-bar` (bar) | `brew-mlps` (mL/s) |
 |---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
-| `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
-| `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
 | `brew.thermal_mass_j_per_k` | 0 | 0 | 0 | 0 | 0 |
 | `brew.heater_power_w` | 0 | 0 | 0 | 0 | 0 |
 | `pump.flow_ml_per_s` | 0 | 0 | 0 | 0 | 0 |
 | `ambient_temperature_c` | 5 | 0.178 | 0 | 0.0168 | 0 |
 | `water.feed_temperature_c` | 0 | 0.122 | 0 | 0.0104 | 0 |
 | `brew.loss_w_per_k` | 0 | 0 | 0 | 0 | 0 |
+| `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
+| `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
+| `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
 | `steam.feed_flow_ml_per_s` | 0 | 5.96 | 0 | 1.17 | 0 |
 | `steam.loss_w_per_k` | 0 | 2.46 | 0 | 0.232 | 0 |
 | `steam.heater_power_w` | 0 | 2.17 | 0 | 0.173 | 0 |
@@ -238,27 +238,23 @@ The two figures after those are the same remainder taken as a fraction of the si
 
 | Coefficient | Largest reach | On | Unique against the in-scope set | Unique against every coefficient | Unique as a fraction of itself | Others used | Verdict |
 |---|---|---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 35.8 | brew `brew-c` | 0.924 | 0.878 | 0.0225 | 3.22 | not shown identifiable: reproduced by a combination of the others |
-| `brew.outlet_conduction_time_constant_s` | 13.1 | brew `brew-c` | 0.289 | 0.309 | 0.0207 | 0.392 | not shown identifiable: reproduced by a combination of the others |
-| `water.heat_capacity_j_per_ml_k` | 7.6 | brew `brew-c` | 0.693 | 0.714 | 0.0406 | 0.467 | not shown identifiable: reproduced by a combination of the others |
-| `brew.thermal_mass_j_per_k` | 359 | brew `brew-c` | 55.5 | 55.2 | 0.0848 | 123 | identifiable |
-| `brew.heater_power_w` | 239 | brew `brew-c` | 8.54 | 8.6 | 0.0235 | 27.2 | identifiable |
-| `pump.flow_ml_per_s` | 194 | brew `brew-c` | 25.8 | 25.8 | 0.142 | 59.4 | identifiable |
-| `ambient_temperature_c` | 102 | brew `steam-c` | 102 | 102 | 0.95 | 45.1 | identifiable |
-| `water.feed_temperature_c` | 71 | brew `brew-c` | 2.31 | 2.18 | 0.019 | 4.49 | identifiable |
-| `brew.loss_w_per_k` | 32.8 | brew `brew-c` | 7.59 | 7.39 | 0.126 | 12.7 | identifiable |
+| `brew.thermal_mass_j_per_k` | 5.75e+03 | brew `brew-c` | 885 | 882 | 0.0857 | 118 | identifiable |
+| `brew.heater_power_w` | 3.83e+03 | brew `brew-c` | 137 | 137 | 0.0232 | 26.7 | identifiable |
+| `pump.flow_ml_per_s` | 3.1e+03 | brew `brew-c` | 413 | 413 | 0.143 | 57.2 | identifiable |
+| `ambient_temperature_c` | 1.64e+03 | brew `steam-c` | 1.64e+03 | 1.64e+03 | 0.95 | 43.3 | identifiable |
+| `water.feed_temperature_c` | 1.14e+03 | brew `brew-c` | 36.7 | 34.4 | 0.0187 | 4.56 | identifiable |
+| `brew.outlet_held_volume_ml` | 574 | brew `brew-c` | 15.3 | 14.7 | 0.0238 | 3.21 | identifiable |
+| `brew.loss_w_per_k` | 525 | brew `brew-c` | 119 | 116 | 0.124 | 13.4 | identifiable |
+| `brew.outlet_conduction_time_constant_s` | 210 | brew `brew-c` | 4.71 | 5.16 | 0.0217 | 0.4 | identifiable |
+| `water.heat_capacity_j_per_ml_k` | 120 | brew `brew-c` | 11 | 11.3 | 0.04 | 0.461 | identifiable |
 
 ### What the verdicts say
 
-Of the 9 coefficients the reconstruction rests on, 6 are shown identifiable from what this machine observes when it is built differently: `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c` and `brew.loss_w_per_k`.
+Of the 9 coefficients the reconstruction rests on, 9 are shown identifiable from what this machine observes when it is built differently: `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c`, `brew.outlet_held_volume_ml`, `brew.loss_w_per_k`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k`.
 
-The rest are **not shown identifiable**, and each is named here rather than left out of the table or given the benefit of the doubt:
+Nothing the reconstruction rests on was left unshown. Every in-scope coefficient reaches a channel by more than that channel could resolve, and carries a part no combination of the others reproduces.
 
-- `brew.outlet_held_volume_ml` — it does reach the channels, by up to 35.8 of what the brew draw's `brew-c` could resolve, but the part of its signature that no combination of the other in-scope coefficients reproduces comes to 0.924 of that resolution — 0.0225 of the signature's own size. What the machine sees when this coefficient is wrong is what it would see if a combination of the others were wrong instead, so an observation cannot say which. That combination totals 3.22 of the others' own declared errors, which is more than the description admits those coefficients may be out by — so the confounding is arithmetic that the description's own error budget already rules out, and this verdict is conservative.
-- `brew.outlet_conduction_time_constant_s` — it does reach the channels, by up to 13.1 of what the brew draw's `brew-c` could resolve, but the part of its signature that no combination of the other in-scope coefficients reproduces comes to 0.289 of that resolution — 0.0207 of the signature's own size. What the machine sees when this coefficient is wrong is what it would see if a combination of the others were wrong instead, so an observation cannot say which. That combination totals 0.392 of the others' own declared errors, so it is a machine the description already admits to being possible.
-- `water.heat_capacity_j_per_ml_k` — it does reach the channels, by up to 7.6 of what the brew draw's `brew-c` could resolve, but the part of its signature that no combination of the other in-scope coefficients reproduces comes to 0.693 of that resolution — 0.0406 of the signature's own size. What the machine sees when this coefficient is wrong is what it would see if a combination of the others were wrong instead, so an observation cannot say which. That combination totals 0.467 of the others' own declared errors, so it is a machine the description already admits to being possible.
-
-No verdict above turns on a channel this board has no instrument behind. `brew-mlps` does carry a part of a signature nothing else reproduces — 25.8 of what it could resolve for `pump.flow_ml_per_s` and 2.54 of what it could resolve for `ambient_temperature_c` — but every coefficient it separates is already separated by a channel that is fitted, so on this model, when it is built differently, adding that instrument would confirm a finding rather than produce one. That is a negative answer to the question this analysis exists to inform, and it is worth as much as a positive one: it is the case for *not* spending on that channel yet, and it is a statement about this estimated model that a measured one could overturn.
+No verdict above turns on a channel this board has no instrument behind. `brew-mlps` does carry a part of a signature nothing else reproduces — 11.6 of what it could resolve for `brew.thermal_mass_j_per_k`, 7.63 of what it could resolve for `brew.heater_power_w`, 413 of what it could resolve for `pump.flow_ml_per_s`, 41.3 of what it could resolve for `ambient_temperature_c`, 2.14 of what it could resolve for `water.feed_temperature_c`, 1.29 of what it could resolve for `brew.outlet_held_volume_ml`, 4.92 of what it could resolve for `brew.loss_w_per_k` and 1.52 of what it could resolve for `water.heat_capacity_j_per_ml_k` — but every coefficient it separates is already separated by a channel that is fitted, so on this model, when it is built differently, adding that instrument would confirm a finding rather than produce one. That is a negative answer to the question this analysis exists to inform, and it is worth as much as a positive one: it is the case for *not* spending on that channel yet, and it is a statement about this estimated model that a measured one could overturn.
 
 A figure there for a coefficient the tables above show moving that channel by nothing at all is not a contradiction, and it is the one number here most easily misread. What is being reported is the remainder, not the reach: the combination of the other coefficients that comes nearest to reproducing this one's signature does move that channel, so the disagreement between the coefficient and its nearest imitation shows up there even though the coefficient itself never touched it. A channel a coefficient leaves alone can separate it from something that does not.
 
@@ -270,27 +266,29 @@ This is the reading a machine in service is under, and it is the one to design a
 
 | Coefficient | Largest reach | On | Unique against the in-scope set | Unique against every coefficient | Unique as a fraction of itself | Others used | Verdict |
 |---|---|---|---|---|---|---|---|
-| `brew.outlet_held_volume_ml` | 20.6 | brew `brew-c` | 0.123 | 0.129 | 0.00556 | 2.81 | not shown identifiable: reproduced by a combination of the others |
-| `brew.outlet_conduction_time_constant_s` | 7.83 | brew `brew-c` | 0.0459 | 0.0465 | 0.00551 | 0.428 | not shown identifiable: reproduced by a combination of the others |
-| `water.heat_capacity_j_per_ml_k` | 7.61 | brew `brew-c` | 0.748 | 0.676 | 0.0511 | 10.8 | not shown identifiable: reproduced by a combination of the others |
-| `brew.thermal_mass_j_per_k` | 359 | brew `brew-c` | 28.1 | 27.7 | 0.0719 | 231 | identifiable |
-| `brew.heater_power_w` | 239 | brew `brew-c` | 10.5 | 10.3 | 0.0293 | 148 | identifiable |
-| `pump.flow_ml_per_s` | 153 | brew `brew-c` | 25.8 | 25.8 | 0.159 | 133 | identifiable |
-| `ambient_temperature_c` | 102 | brew `steam-c` | 102 | 102 | 0.943 | 697 | identifiable |
-| `water.feed_temperature_c` | 71.1 | brew `brew-c` | 4.35 | 4.45 | 0.0306 | 64.8 | identifiable |
-| `brew.loss_w_per_k` | 32.9 | brew `brew-c` | 6.93 | 6.92 | 0.128 | 78.5 | identifiable |
+| `brew.thermal_mass_j_per_k` | 5.75e+03 | brew `brew-c` | 472 | 466 | 0.0738 | 139 | identifiable |
+| `brew.heater_power_w` | 3.83e+03 | brew `brew-c` | 158 | 156 | 0.0317 | 96.8 | identifiable |
+| `pump.flow_ml_per_s` | 2.45e+03 | brew `brew-c` | 413 | 413 | 0.16 | 86.4 | identifiable |
+| `ambient_temperature_c` | 1.64e+03 | brew `steam-c` | 1.64e+03 | 1.64e+03 | 0.943 | 463 | identifiable |
+| `water.feed_temperature_c` | 1.14e+03 | brew `brew-c` | 72.5 | 73.9 | 0.0345 | 51.3 | identifiable |
+| `brew.loss_w_per_k` | 525 | brew `brew-c` | 133 | 134 | 0.134 | 37.9 | identifiable |
+| `brew.outlet_held_volume_ml` | 330 | brew `brew-c` | 3.34 | 3.27 | 0.00707 | 2.8 | identifiable |
+| `brew.outlet_conduction_time_constant_s` | 125 | brew `brew-c` | 1.24 | 1.23 | 0.00699 | 0.424 | identifiable |
+| `water.heat_capacity_j_per_ml_k` | 121 | brew `brew-c` | 11.3 | 10.2 | 0.0552 | 7.51 | identifiable |
 
-Neither reading bounds the other, and the two determinations establish that rather than it being assumed. Of the 9 coefficients both readings put a verdict to, the part no combination of the others reproduces falls for 4 (`brew.outlet_held_volume_ml`, `brew.outlet_conduction_time_constant_s`, `brew.thermal_mass_j_per_k` and `brew.loss_w_per_k`), rises for 3 (`water.heat_capacity_j_per_ml_k`, `brew.heater_power_w` and `water.feed_temperature_c`) and stands where it was for 2 (`pump.flow_ml_per_s` and `ambient_temperature_c`). And the largest the signature reached on any channel falls for 3 (`brew.outlet_held_volume_ml`, `brew.outlet_conduction_time_constant_s` and `pump.flow_ml_per_s`), rises for 5 (`water.heat_capacity_j_per_ml_k`, `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `water.feed_temperature_c` and `brew.loss_w_per_k`) and stands where it was for 1 (`ambient_temperature_c`).
+Neither reading bounds the other, and the two determinations establish that rather than it being assumed. Of the 9 coefficients both readings put a verdict to, the part no combination of the others reproduces falls for 3 (`brew.thermal_mass_j_per_k`, `brew.outlet_held_volume_ml` and `brew.outlet_conduction_time_constant_s`), rises for 4 (`brew.heater_power_w`, `water.feed_temperature_c`, `brew.loss_w_per_k` and `water.heat_capacity_j_per_ml_k`) and stands where it was for 2 (`pump.flow_ml_per_s` and `ambient_temperature_c`). And the largest the signature reached on any channel falls for 3 (`pump.flow_ml_per_s`, `brew.outlet_held_volume_ml` and `brew.outlet_conduction_time_constant_s`), rises for 5 (`brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `water.feed_temperature_c`, `brew.loss_w_per_k` and `water.heat_capacity_j_per_ml_k`) and stands where it was for 1 (`ambient_temperature_c`).
 
 Holding the control path still withdraws a correction, and a correction withdrawn can leave a coefficient's own error standing on the channels as readily as it can absorb it. Which of the two happens is a fact about the coefficient and is read off the tables rather than argued for here. So the first reading is not an upper bound on the second, neither of them is the conservative one to read alone, and the crossings between the two sets of verdicts are named one at a time under **What drift hides** below rather than inferred from a direction.
 
 ### What the verdicts say once the machine has drifted
 
-Of the 9 coefficients the reconstruction rests on, 6 are shown identifiable from what this machine observes when it has drifted: `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c` and `brew.loss_w_per_k`.
+Of the 9 coefficients the reconstruction rests on, 9 are shown identifiable from what this machine observes when it has drifted: `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c`, `brew.loss_w_per_k`, `brew.outlet_held_volume_ml`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k`.
 
-The rest are **not shown identifiable**, and they are the same ones the other reading could not show either. They are stated once under **What drift hides** below rather than a second time here, since a verdict that did not change between the two readings is one finding and not two. Each one's figures under this reading are in the table above.
+Of those, `brew.outlet_conduction_time_constant_s` clears the floor by less than a factor of two, standing at 1.24 times it. It is shown identifiable on the arithmetic and should not be read as comfortably so: it rests on a distinguishing signal of about one step of an ideal converter on a single full scale, and any reading noise would take it below the floor, as a per-channel scale could. It is the row to re-run first against the measured model.
 
-No verdict above turns on a channel this board has no instrument behind. `brew-mlps` does carry a part of a signature nothing else reproduces — 2.1 of what it could resolve for `brew.thermal_mass_j_per_k`, 25.8 of what it could resolve for `pump.flow_ml_per_s` and 1.43 of what it could resolve for `ambient_temperature_c` — but every coefficient it separates is already separated by a channel that is fitted, so on this model, when it has drifted, adding that instrument would confirm a finding rather than produce one. That is a negative answer to the question this analysis exists to inform, and it is worth as much as a positive one: it is the case for *not* spending on that channel yet, and it is a statement about this estimated model that a measured one could overturn.
+Nothing the reconstruction rests on was left unshown. Every in-scope coefficient reaches a channel by more than that channel could resolve, and carries a part no combination of the others reproduces.
+
+No verdict above turns on a channel this board has no instrument behind. `brew-mlps` does carry a part of a signature nothing else reproduces — 35.2 of what it could resolve for `brew.thermal_mass_j_per_k`, 14.8 of what it could resolve for `brew.heater_power_w`, 413 of what it could resolve for `pump.flow_ml_per_s`, 32.1 of what it could resolve for `ambient_temperature_c`, 1.72 of what it could resolve for `water.feed_temperature_c`, 2.81 of what it could resolve for `brew.loss_w_per_k` and 1.72 of what it could resolve for `water.heat_capacity_j_per_ml_k` — but every coefficient it separates is already separated by a channel that is fitted, so on this model, when it has drifted, adding that instrument would confirm a finding rather than produce one. That is a negative answer to the question this analysis exists to inform, and it is worth as much as a positive one: it is the case for *not* spending on that channel yet, and it is a statement about this estimated model that a measured one could overturn.
 
 A figure there for a coefficient the tables above show moving that channel by nothing at all is not a contradiction, and it is the one number here most easily misread. What is being reported is the remainder, not the reach: the combination of the other coefficients that comes nearest to reproducing this one's signature does move that channel, so the disagreement between the coefficient and its nearest imitation shows up there even though the coefficient itself never touched it. A channel a coefficient leaves alone can separate it from something that does not.
 
@@ -302,17 +300,17 @@ A coefficient shown identifiable when the machine is built differently and **not
 
 The other three ways the two readings can come out are stated here once rather than under each of them, since a verdict both readings reach is one finding and not two.
 
-**Both readings show these identifiable:** `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c` and `brew.loss_w_per_k` — 6 of the 9 the reconstruction rests on. A machine built to a different figure for any of them could be told apart at commissioning, and a machine that has drifted in it could be told apart in service, so a drift check has these to work with.
+**Both readings show these identifiable:** `brew.thermal_mass_j_per_k`, `brew.heater_power_w`, `pump.flow_ml_per_s`, `ambient_temperature_c`, `water.feed_temperature_c`, `brew.outlet_held_volume_ml`, `brew.loss_w_per_k`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k` — 9 of the 9 the reconstruction rests on. A machine built to a different figure for any of them could be told apart at commissioning, and a machine that has drifted in it could be told apart in service, so a drift check has these to work with.
 
-**Neither reading shows these identifiable:** `brew.outlet_held_volume_ml`, `brew.outlet_conduction_time_constant_s` and `water.heat_capacity_j_per_ml_k` — 3 of the 9. Drift hides nothing about them that a machine built differently did not hide already, so they are not what the second reading was taken to find; each one's figures under each reading are in the two determination tables above, and the account of why it was not shown is given once, under the reading that could not show it first.
+**Neither reading shows these identifiable:** none — every coefficient the reconstruction rests on is shown identifiable by at least one of the two readings.
 
-**Shown identifiable only once drifted:** none on this model. Nothing the machine could not be told apart on at commissioning becomes something it could be told apart on in service. That is a finding about this model rather than a rule the method enforces — the figure a verdict is taken on does rise under drift for 3 of the coefficients here, just never far enough to carry a verdict across.
+**Shown identifiable only once drifted:** none on this model. Nothing the machine could not be told apart on at commissioning becomes something it could be told apart on in service. That is a finding about this model rather than a rule the method enforces — the figure a verdict is taken on does rise under drift for 4 of the coefficients here, just never far enough to carry a verdict across.
 
 ## What this does not settle
 
 **Drift here is one coefficient moved to the end of its own declared error, all at once.** A machine that fouls or ages moves gradually and moves several coefficients together, and neither is what the second reading above puts to it: it takes exactly the perturbation the first reading takes and withholds it from the control path. What that establishes is how far one coefficient's own error reaches the channels when the loop is not told about it, one coefficient at a time. It does not establish what a real drift trajectory would show, and a drift check designed against it would still have to be run against a machine actually drifting.
 
-**The floor is one board's single full scale, and the test is on the widest single disagreement.** The seam declares one converter scale for every channel, which is generous where a channel's own range is small, and no instrument has been chosen to replace it with a per-channel figure. A sustained disagreement sitting just under one count for a whole draw is separable in practice by averaging and is called unresolvable here. Both err toward naming a coefficient not shown identifiable, which is the direction that cannot mislead somebody into leaving an instrument out.
+**The floor is one board's single full scale, and the test is on the widest single disagreement.** Read as a floor, one count errs both ways. It can be too large where a channel's own range is small, because the seam declares one full scale for every channel. It can be too small beside a real converter, because it is one count of an ideal converter with no noise on it, and a real converter's noise and error would raise what a difference has to clear. Which is the larger depends on instruments that have not been chosen, so a verdict taken against it is not conservative in either direction. Here a floor that is too large errs towards naming a coefficient not shown identifiable, and one that is too small towards naming identifiable a coefficient the machine could not tell apart. The test on the widest disagreement errs the first way: a sustained disagreement sitting just under one count for a whole draw is separable in practice by averaging and is called unresolvable here.
 
 It is not a fit. A coefficient named identifiable here carries a signature the channels could distinguish; whether a real fit against real readings over a real draw recovers it is a different question, and it waits on the machine. Structural reach is what is asked and structural reach is what is answered.
 

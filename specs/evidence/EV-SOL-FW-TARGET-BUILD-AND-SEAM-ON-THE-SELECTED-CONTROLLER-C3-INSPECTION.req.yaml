@@ -1,0 +1,50 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:05:55.432045Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C3.
+
+    Sources: tables in firmware/src/hw/stm32/hw_stm32.c (`cat -n`); package port pins in hardware/sunbeam-em7000/controller-part.yaml (part STM32H743VIT6, LQFP100); converter channel per pin in hardware/sunbeam-em7000/main-board/controller-input-map.yaml. Completeness of pin names: `git grep -n -E 'GPIO_PIN_[0-9]|GPIO[A-K]\b|\bP[A-K][0-9]{1,2}\b' -- firmware/src/hw/stm32 firmware/src/app/stm32 firmware/src/hw/stm32_actuation_incomplete` returns only hw_stm32.c lines 104-107 and 131; the port arguments (GPIOA at line 134, GPIOC at line 173) and the sensor table's PA comments (34-37) were read in the file.
+
+    Converter-input table `sensor_adc_channel` (lines 33-65), all 6 entries; analogue pins configured: line 131 GPIO_PIN_0..3 on GPIOA (line 134); converter instance ADC1 (line 136).
+
+    | entry (line) | converter channel | pin | on package (controller-part.yaml line) | channel on that pin (input map lines) | verdict |
+    |---|---|---|---|---|---|
+    | BREW_TEMPERATURE (34) | ADC_CHANNEL_16 | PA0 | yes, 21 | 38-39: ADC_CHANNEL_16 -> PA0, ADC1_INP16 | met |
+    | STEAM_TEMPERATURE (35) | ADC_CHANNEL_17 | PA1 | yes, 22 | 40-41: ADC_CHANNEL_17 -> PA1, ADC1_INP17 | met |
+    | BREW_PRESSURE (36) | ADC_CHANNEL_14 | PA2 | yes, 23 | 34-35: ADC_CHANNEL_14 -> PA2, ADC12_INP14 | met |
+    | STEAM_PRESSURE (37) | ADC_CHANNEL_15 | PA3 | yes, 24 | 36-37: ADC_CHANNEL_15 -> PA3, ADC12_INP15 | met |
+    | FLOW (46) | SENSOR_INPUT_NONE | names no pin | n/a | n/a (0xFFFFFFFF, line 30; hw_sensor_read returns absent at 237-239 before any converter call) | names no pin |
+    | STEAM_KNOB (64) | SENSOR_INPUT_NONE | names no pin | n/a | n/a (same) | names no pin |
+
+    All four channels that are named are on ADC1 per the map's ADC1_/ADC12_ comments, which is the instance the seam uses.
+
+    Output table: `output_timer_channel` (75-80, TIM3 channels) with its pin table `output_pin` (103-108), driven on GPIOC (line 173, alternate GPIO_AF2_TIM3 at 172), all 4 entries.
+
+    | entry (pin-table line) | timer channel (line) | pin | on package (controller-part.yaml line) | converter channel | verdict |
+    |---|---|---|---|---|---|
+    | BREW_HEATER (104) | TIM_CHANNEL_1 (76) | PC6 | yes, 57 | none (output) | met |
+    | STEAM_HEATER (105) | TIM_CHANNEL_2 (77) | PC7 | yes, 58 | none (output) | met |
+    | PUMP (106) | TIM_CHANNEL_3 (78) | PC8 | yes, 59 | none (output) | met |
+    | STEAM_PUMP (107) | TIM_CHANNEL_4 (79) | PC9 | yes, 60 | none (output) | met |
+
+    firmware/src/hw/stm32_actuation_incomplete/hw_stm32_actuation_incomplete.c (the must-not-build table) holds the integers 0,1,2 and names no pin or port.
+
+    Clause "every port and pin the output table and converter-input table name is a pin of the selected part's package": 8 named pins (PA0-PA3, PC6-PC9), all listed in the part record. Met.
+    Clause "every converter channel the converter-input table names is one that pin carries on the selected part": 4 of 4 match the input record; 2 entries name no channel. Met.
+    Clause "the reading is made against the controller part record and the controller input record, with the entry-by-entry reading shown": the tables above.
+
+    Out of scope: which channel is wired to which board pin (so the input map's net names, e.g. PA0 SPARE_AN2, PA2 CURR1_AN, are not compared with the seam's channel names).
+    Limits: the two hardware records are taken as written; ST's datasheet (DS12110) that they cite was not re-read. Timer-to-pin alternate-function routing (TIM3 channels on PC6-PC9) is not part of this criterion and was not checked against a datasheet.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C3
+    type: satisfies

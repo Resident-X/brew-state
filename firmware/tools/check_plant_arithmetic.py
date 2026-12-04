@@ -35,6 +35,11 @@ sweep's own build is compiled only by the sweep, through a toolchain this check
 does not require; the flags it adds are held by a test of the script that adds
 them.
 
+An object of the target build counts as target code only when it says it was
+built for the selected part's processor core, which is read from the object's own
+build attributes and not assumed from the name of the environment. One that names
+another core, or none, is a finding, and is not scanned as target code.
+
 With `--flags-only` only the flags are judged, for every covered environment, so
 a defect in the flags is caught by the flag finding and by nothing else.
 
@@ -113,17 +118,26 @@ ARCHITECTURES = {
         re.compile(r"(?<![\w.<])v(?:f(?:n?m)(?:add|sub)\d*|fmaddsub\d*|fmsubadd\d*)(?:ss|sd|ps|pd)(?![\w.])"),
         re.compile(r"(?<![\w.<])v?(?:add|sub|mul|div)(?:ss|sd)(?![\w.])"),
     ),
-    "cortex-m4": (
+    "cortex-m7": (
         re.compile(r"(?<![\w.<])(?:vfma|vfms|vfnma|vfnms)(?:\.\w+)?(?![\w.])"),
         re.compile(r"(?<![\w.<])(?:vadd|vsub|vmul|vdiv)(?:\.\w+)?(?![\w.])"),
     ),
 }
 
 
+#: The processor core of the selected part, as an object's build attributes name
+#: it, and the instruction set target code is scanned as.
+TARGET_CORE = "Cortex-M7"
+TARGET_ARCHITECTURE = "cortex-m7"
+
+#: The line of `readelf -A` that names the core an ARM object was built for.
+CORE_ATTRIBUTE = re.compile(r'^\s*Tag_CPU_name:\s*"([^"]*)"\s*$', re.MULTILINE)
+
+
 def architecture_of(environment: build_environments.Environment, machine: str) -> str:
     """Which instruction set one environment's objects are written in."""
     if not environment.is_host:
-        return "cortex-m4"
+        return TARGET_ARCHITECTURE
     return "arm64" if machine.lower() in ("arm64", "aarch64") else "x86-64"
 
 
@@ -234,6 +248,26 @@ def toolchain_tool(compiler: str, tool: str) -> str:
     return tool
 
 
+def core_of(obj: str, readelf: str) -> str | None:
+    """The processor core an ARM object says it was built for, or None if it names none."""
+    try:
+        result = subprocess.run([readelf, "-A", obj], capture_output=True, text=True, check=False)
+    except OSError as error:
+        raise check_sanitizers.CannotInspect(f"{readelf} could not be run on {obj}: {error}") from error
+    if result.returncode != 0:
+        raise check_sanitizers.CannotInspect(f"{readelf} could not read {obj}: {result.stderr.strip()}")
+    match = CORE_ATTRIBUTE.search(result.stdout)
+    return match.group(1) if match else None
+
+
+def core_findings(label: str, core: str | None) -> list[str]:
+    """Why an object of the target build is not target code, if it is not."""
+    if core == TARGET_CORE:
+        return []
+    said = f"says it was built for {core}" if core else "names no processor core"
+    return [f"{label}: {said}, not the selected part's {TARGET_CORE}, so it is not judged as target code"]
+
+
 def disassembly_of(obj: str, objdump: str, host: bool) -> str:
     if host:
         return check_direct_calls._disassembler_output(obj).stdout
@@ -301,6 +335,7 @@ def check_environment(
     )
     nm = toolchain_tool(compiler, "nm")
     objdump = toolchain_tool(compiler, "objdump")
+    readelf = toolchain_tool(compiler, "readelf")
     leading_underscore = environment.is_host and sys.platform == "darwin"
     architecture = architecture_of(environment, machine)
 
@@ -309,8 +344,15 @@ def check_environment(
             objects_in(build_directory), nm, check_direct_calls.ANY_DEFINITION
         )
         arithmetic = 0
+        foreign = 0
         for obj in plant_objects:
             label = f"{environment.name}: {os.path.relpath(obj, project)}"
+            if not environment.is_host:
+                refused = core_findings(label, core_of(obj, readelf))
+                if refused:
+                    problems += refused
+                    foreign += 1
+                    continue
             _, undefined = check_direct_calls.symbols_of([obj], nm)
             problems += undefined_findings(label, undefined, defined_here, leading_underscore)
             fused, held = fused_findings(label, disassembly_of(obj, objdump, environment.is_host), architecture)
@@ -319,8 +361,9 @@ def check_environment(
     except (check_sanitizers.CannotInspect, SystemExit) as error:
         return problems, [f"{environment.name}: {error}"], []
 
-    note = scan_note(environment.name, architecture, arithmetic)
-    return problems, [], [note]
+    # A scan that passed over an object has no account to give of the environment.
+    notes = [] if foreign else [scan_note(environment.name, architecture, arithmetic)]
+    return problems, [], notes
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,51 @@
+id: EV-SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:09:37.479796Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C5.
+    Search: P='stm32f[0-9]|f407|f4\b|cortex-m[0-35-6]|cortex-m4|stand-in|nominat|weact|devebox|nucleo|robin'; `git grep -n -i -E "$P" -- <area>` on the clean worktree.
+
+    CLAUSE "tracked build configuration": area firmware/platformio.ini firmware/mull.yml firmware/boards Taskfile.yml .github firmware/params (29 files): 0 lines. Verdict: none.
+
+    CLAUSE "emulation files, their tooling and their tests": firmware/emulation (36 files): 32 lines, all listed:
+    |hit|disposition|
+    |tests/test_closed_loop.py:331,349,360; test_emulation_check.py:545,554,559,566,679,691,706; test_selected_machine.py:147,167,178,186,196,251,258,282,317,323,339,349,409,414,425,436,444,450,466,473|trace comments quoting criterion text, "the stand-in's offset" / "the stand-in machine, which is retired": history, names no controller|
+    |test_selected_machine.py:468|regex f407|stm32f4 that REJECTS stale naming in records: check pattern|
+    |tools/seam_channels.py:22|"a stand-in figure" = substitute value, not a part|
+    firmware/tools (78 files): 39 lines:
+    |test_checks.py:64,93,114,116,122,685|stm32f4xx header/symbol as synthetic check input (excepted)|
+    |test_arithmetic_pin.py:552,556,563|"Cortex-M4" synthetic object input and its expected message (excepted)|
+    |test_arithmetic_pin.py:537,550,560,573,580|trace comments, "the stand-in's core": synthetic-input description|
+    |test_target_part.py:105|"-D STM32F407xx" synthetic input the check must refuse (excepted)|
+    |test_target_part.py:82,117,129,145,146,149|comments, test name and assertion that the configuration no longer says "nominated": history/check|
+    |test_daily_status.py:41,58,66; test_gate_coverage.py:358; test_host_closure.py:3,35,57,88; test_nightly_carry.py:4; test_target_model_checks.py:1486; test_verify_gate.py:522,551,560,577,596; test_mull_sweep.py:45|"stand-in" = test double for a tool/build system (45: "not a stand-in" for a tree): not a part|
+    |mull_sweep.py:44,664|"denominator" matches "nominat": not a part|
+    Supplementary terms 'earlier part|modelled before|emulation tier modelled|0x4001204C|0x40012000|ccmram|12[- ]bit|four[- ]thousand' over firmware/emulation and the build configuration, excluding '# SOL-' lines:
+    |scripts/stray_stores.py:14,16,18|address where "the part the emulation tier modelled before" had a register, reserved here: synthetic stray-store input, history, names no controller|
+    |tests/test_emulation_check.py:569; test_closed_loop.py:366|same address as expected stray store / synthetic log line: check input|
+    Supplementary other chips, `git grep -n -i -E 'stm32h7[0-9][0-9a-z]*|stm32[a-egl-w][0-9][0-9a-z]*|esp32|rp2040|atmega|samd[0-9]+'` over firmware/emulation, firmware/tools and the build configuration, dropping stm32h743 lines: only test_target_part.py:101,103,104 (H750) and 107 (H753): synthetic inputs the check must refuse (excepted).
+
+    CLAUSE "machine records that restate the emulated machine":
+    |component-specification.md:160|STM32F4 "was only ever a stand-in for verification: it is not the controller": not-chosen sentence|
+    |component-specification.md:270|16-bit vs "stand-in family" 12-bit resolution comparison: history, names no controller|
+    |component-specification.md:318 (sentence introducing the firmware table)|F4 named "only so a target build could exist... That part is not the controller": not-chosen sentence|
+    |component-specification.md:324 emulation row; 326 sentence below the table|no hit; row names the H743 machine, models and pin; 326 "Renode runs ... on the H743 machine": selected part|
+    |controller-board-design-constraints.md:521,529|WeAct MiniSTM32H743, an earlier design's H743 module (BOM candidate row, sources): the selected chip's family, no other controller named|
+    |controller-board-design-constraints.md:565|"STM32F1" in a list of chips a dimmer library supports: out of scope, not the controller|
+    |controller-board-design-constraints.md:725,726|stock searches for H743 modules/boards (WeAct, NUCLEO-H743, STM32H743I-EVAL2): H743, procurement record|
+    |controller-board-design-constraints.md:728 (the former stand-in sentence)|"The STM32F4 family is not listed... It is not the controller": not-chosen sentence|
+    CLAUSE "out of scope: the target build's own files": firmware/include, src, test hits (plant_machine_claim.h, cross_tier_draw.h, control.c/.h, protection_margin.c, boiler/plant_structure.c, test_control.c, test_plant.c, test_plant_boiler.c, test_steam_control.c) are the target-build leaf's; seen as "denominator"/"probing"/"stand-in for it" English wording.
+    Observed outside the searched set, not edited: controller-design/README.md:7 says the F4 stand-in "is not chosen"; hardware/sunbeam-em7000/main-board/PHASE2-CHANGE-LIST.md:171 still calls hw_stm32.c's output table "the STM32F407 verification stand-in" (not one of the records the criterion names).
+    Verdict: within the named scope no other part is named as the controller outside not-chosen sentences, history and synthetic check inputs: met.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-2c7968a1b6b463f2
+links:
+  - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C5
+    type: satisfies

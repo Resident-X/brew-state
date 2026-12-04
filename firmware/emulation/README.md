@@ -2,9 +2,9 @@
 
 The target build writes an artefact. This directory runs that artefact — the
 file itself, not a rebuild of it and not a re-expression of what it does — on an
-emulated STM32F407, against models of the peripherals the hardware seam drives,
-and asks four questions of it that no test above the seam can reach. The first
-two are about addressing:
+emulated STM32H743, the controller the machine is built on, against models of the
+peripherals the hardware seam drives, and asks four questions of it that no test
+above the seam can reach. The first two are about addressing:
 
 - does every sensor channel the seam declares have a peripheral behind it, and
   does each one read its own converter input rather than a neighbour's?
@@ -35,7 +35,7 @@ agree.
 ## Running it
 
 ```
-task fw:emulate:provision    # once, and again when the pins change
+task fw:emulate:provision    # once per checkout, and again when the pins change
 task fw:emulate
 ```
 
@@ -62,8 +62,8 @@ complete emulator script beside the artefact:
     firmware/.pio/build/stm32/emulation/closed_loop.resc
 ```
 
-Both scripts name absolute paths and depend on nothing else, so each reproduces
-its run exactly. The emulator's own log of a run is beside its script, in
+Both scripts name absolute paths, and the converter channels the seam's table
+wires are written into them, so each reproduces its run on its own. The emulator's own log of a run is beside its script, in
 `emulation_check.log` or `closed_loop.log`. The closed-loop run additionally
 needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 `BREW_STATE_EMULATION_PERIPHERALS_DIR` set in its environment — see
@@ -73,24 +73,30 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 
 | path | what it is |
 | --- | --- |
-| `platform/brew_state_stm32f407.repl.in` | the emulated machine, with the location of the two peripheral models left to the runner to fill in |
-| `peripherals/adc1.py` | the converter behind the seam's sensor channels, as a register model |
+| `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in |
+| `peripherals/adc1.py` | the first converter, behind the seam's sensor channels, as a register model |
+| `peripherals/adc12_common.py` | the control block the first two converters share, as plain storage |
 | `peripherals/tim3.py` | the timer behind the seam's output channels, as a register model |
-| `peripherals/plant_bridge.py` | closes the loop between the two register models and the plant model, over the closed-loop run's own environment variables |
+| `peripherals/dbgmcu.py` | the debug block's identity register, which the vendor's code asks the silicon revision of |
+| `peripherals/plant_bridge.py` | closes the loop between the converter and timer models and the plant model, over the closed-loop run's own environment variables |
 | `scripts/emulation_check.resc.in` | the channel-addressing run, as the emulator is given it |
 | `scripts/exercise.py` | what is done to the artefact once loaded, for the channel-addressing run; it observes and reports, and asserts nothing |
+| `scripts/stray_stores.py` | makes the emulated core store where it has no business, so the checks on where accesses landed can be shown to report it |
 | `scripts/closed_loop.resc.in` | the closed-loop run, as the emulator is given it |
 | `scripts/closed_loop.py` | drives the artefact's own control path through a simulated draw, against the plant bridge |
-| `tools/provision.py` | fetches the emulator and the register description, each pinned by digest |
+| `tools/provision.py` | fetches the emulator and the register description, each pinned by digest, and refuses a runner a description that is not stored or has changed |
 | `tools/run_emulation_check.py` | builds the target, renders the two templates, runs the channel-addressing check, gathers findings |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
 | `tools/run_cross_tier_check.py` | drives the closed-loop run's own draw through the host tier's loop as well, and compares the two plant trajectories interval by interval |
 | `tools/build_plant_library.py` | compiles the plant model — `src/plant/common` and the thermoblock structure `env:stm32` links — to a host-native shared library the bridge calls through ctypes |
 | `tools/register_map.py` | reads the models' own register offsets, and the part's, so the two can be compared |
+| `tools/seam_channels.py` | reads the channels the seam enumerates, and the converter channels its table wires |
 | `tools/pins.json` | the exact bytes of everything fetched |
 | `tests/test_emulation_check.py` | what the channel-addressing findings have to say before they count as evidence |
 | `tests/test_closed_loop.py` | what the closed-loop findings have to say before they count as evidence |
 | `tests/test_cross_tier.py` | what the side-by-side findings have to say, and that the comparison fails on a divergence deliberately introduced |
+| `tests/test_register_description.py` | that the register description is the pinned one of the part, and that a runner refuses it with one byte altered or not stored at all |
+| `tests/test_selected_machine.py` | the machine description, models and harness held to the register description, and the converter model's behaviour, without running the emulator |
 
 The models observe and record; the exercise observes and reports; only the suite
 judges. Keeping those apart is deliberate — a component that both produces
@@ -108,39 +114,66 @@ of hundred megabytes. Pinned by SHA-256 per platform in `tools/pins.json`, so a
 fetch that produces different bytes fails at the fetch rather than showing up
 later as a difference in a result.
 
-**The register description.** ST's CMSIS-SVD file for the STM32F407,
-redistributed by the cmsis-svd project and pinned to a commit and a digest. It
-is fetched rather than committed because ST licenses it under its own end-user
-terms — free of charge, but not the MIT terms this repository is under, and
-requiring every copy to carry ST's notice. `provision.py` fetches that notice
-alongside the file and puts it in the same directory. Carrying the file in the
-tree would mean this repository redistributing it under terms it does not hold;
-fetching it by digest gives the same reproducibility without that.
+**The register description.** ST's CMSIS-SVD file for the STM32H743
+(`STM32H743x.svd`, the file for this part rather than the one for its family,
+which declares registers the part does not have), redistributed by the cmsis-svd
+project and pinned in `tools/pins.json` to a commit and a digest.
+`task fw:emulate:provision` fetches it to `.tooling/svd/`. It is fetched rather
+than committed because ST licenses it under its own end-user terms — free of
+charge, but not the MIT terms this repository is under, and requiring every copy
+to carry ST's notice. `provision.py` fetches that notice alongside the file and
+puts it in the same directory. Carrying the file in the tree would mean this
+repository redistributing it under terms it does not hold; fetching it by digest
+gives the same reproducibility without that. The runners never fetch it: one that
+is not stored, or a stored copy that no longer carries the pinned bytes, is
+refused rather than fetched or silently fetched over, and provisioning stores it
+again. The runners do fetch the emulator when it is not there.
 
-## The two windows in the models that are not the part's
+## The machine
 
-Each model answers a few addresses the real part does not use, and only the host
-side of the emulator ever touches them — never the firmware:
+The description in `platform/` is written by hand and maps only what the firmware
+brings up or the vendor's start-up code reaches, so that an access to anything
+else lands on nothing and is reported. No clock tree is modelled: the part starts
+on its 64 MHz internal oscillator and the firmware configures nothing else. The
+reset-and-clock model is the emulator's own; it does not implement every register
+the start-up code writes, and says so in the log, which is without consequence
+here because no model depends on a clock being gated or divided.
 
-- **ADC1 `+0x3F0`…** the conversion result to hand back for each converter
+One access of an ordinary run, the closed-loop run included, lands on nothing by
+design. The vendor's converter
+bring-up reads the second converter's control register to learn whether it is
+enabled; nothing is mapped there, and the register description answers it with the
+enable bit clear. Every other access that misses the machine, and every access to
+a modelled peripheral at an offset the part declares no register at, fails the
+suite.
+
+## The windows in the models that are not the part's
+
+The converter and timer models answer a few addresses at which the part declares
+no register, and only the host side of the emulator is meant to touch them. An
+access to one of them by the firmware is reported like any other undeclared one:
+
+- **ADC1 `+0xD0`…** the converter channel number each model input is wired to,
+  written by the emulator's script from the table the seam itself declares.
+- **ADC1 `+0xE0`…** how many conversions each input has completed. A channel
+  that sampled nothing is otherwise indistinguishable from one that sampled and
+  got zero.
+- **ADC1 `+0xF0`…** the conversion result to hand back for each converter
   input. Written before the artefact runs, so each channel gets a figure no
   other channel gets and a channel reading the wrong input is caught reporting
   somebody else's number. It is also how a channel is driven into each reading
-  status the seam defines: a figure within the converter's scale is a
+  status the seam defines: a figure within the converter's 16-bit scale is a
   trustworthy value, one above it is a sample that came back unusable, which the
   seam answers as a failure. Absence needs no driving — it is the channel this
   board wires no input to.
-- **ADC1 `+0x3E0`…** how many conversions each input has completed. A channel
-  that sampled nothing is otherwise indistinguishable from one that sampled and
-  got zero.
 - **TIM3 `+0x100`…** how many writes have reached each compare register. A
   channel written the value it already held is otherwise indistinguishable from
   one that was never written — which is exactly what a mis-addressed channel
   looks like.
 
-The suite checks against the vendor's description that none of these windows
-covers a register the part actually declares, so a model can never shadow real
-hardware.
+The suite checks against the manufacturer's description that none of these
+windows covers a register the part actually declares, so a model can never shadow
+real hardware.
 
 ## The closed loop
 
@@ -162,7 +195,7 @@ steps is advanced by writing the HAL's own millisecond counter directly rather
 than by free-running the core for the interval, which is also possible but
 costs minutes rather than seconds for a run this tier's gate can afford.
 
-Both harnesses are opt-in on the same two environment variables: the
+Both harnesses are opt-in on the same environment variables: the
 channel-addressing run configures neither, so `tim3.py` and `adc1.py` are the
 same pure register models on that run they always were.
 

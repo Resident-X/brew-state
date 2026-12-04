@@ -766,9 +766,9 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
     # finding, which a floor large against the band it is judged beside would
     # swallow. The seam declares one converter full scale for every channel
     # alike, so its count is a figure about the board rather than about either
-    # delivery: it is a twentieth of the coffee side's band and a quarter of the
-    # steam side's, and a response growing at just under a quarter of the band
-    # per half-window is not settled by any reading of the word. So each side's
+    # delivery: on a coarse converter it can be a quarter of a narrow band, and a
+    # response growing at just under a quarter of the band per half-window is not
+    # settled by any reading of the word. So each side's
     # floor is asserted against that side's own band and not only against the
     # seam -- an assertion that the floor is the seam's figure passes at any full
     # scale whatsoever, including one that made the floor half the band.
@@ -790,33 +790,32 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
                     places=12)
                 self.assertGreater(FINDINGS["floors"][side], 0.0)
 
-        # And the bound is doing work rather than being a formality on this
-        # machine: the steam band is narrow enough that the seam's own count
-        # stands well above a twentieth of it, so that side is held by its band
-        # and not by the converter. A run in which both sides were held by the
-        # seam would be no evidence that the band ever bounds anything.
-        self.assertLess(
-            FINDINGS["floors"][sweep.STEAM_SIDE], FINDINGS["reading"],
-            "the steam side's floor is the seam's own count, so nothing here establishes that a "
-            "floor large against a narrow band is bounded at all")
-        self.assertAlmostEqual(FINDINGS["floors"][sweep.BREW_SIDE], FINDINGS["reading"], places=12)
+        # And the bound is able to do work rather than being a formality. On the
+        # fitted converter one count is finer than either side's fraction of its
+        # band, so it is shown on a stated coarser one: a quarter of the steam
+        # side's band per count.
+        band = FINDINGS["bands"][sweep.STEAM_SIDE]
+        coarse = band / 4.0
+        floors = stability.growth_floors(FINDINGS["bands"], reading=coarse)
+        self.assertAlmostEqual(
+            floors[sweep.STEAM_SIDE], stability.GROWTH_FLOOR_BAND_FRACTION * band, places=12)
+        self.assertLess(floors[sweep.STEAM_SIDE], coarse)
 
         # A verdict actually turns on the difference: a steam response growing by
-        # more than its own bounded floor and less than the seam's count is
-        # growth here and would have been called settled by the seam's figure.
+        # more than its own bounded floor and less than that converter's count is
+        # growth here and would have been called settled by the count alone.
         window = list(range(0, 400))
         reference = _flat(0.0, 400)
-        between = (FINDINGS["floors"][sweep.STEAM_SIDE] + FINDINGS["reading"]) / 2.0
-        band = FINDINGS["bands"][sweep.STEAM_SIDE]
+        between = (floors[sweep.STEAM_SIDE] + coarse) / 2.0
         self.assertEqual(
             stability.settle_of(reference, _series(0.01, 0.01 + between, 400), window, band,
-                                FINDINGS["floors"][sweep.STEAM_SIDE])["verdict"],
+                                floors[sweep.STEAM_SIDE])["verdict"],
             stability.STILL_DIVERGING)
         self.assertEqual(
             stability.settle_of(reference, _series(0.01, 0.01 + between, 400), window, band,
-                                FINDINGS["reading"])["verdict"],
+                                coarse)["verdict"],
             stability.SETTLED,
-            "the seam's own count no longer swallows a steam response growing by %g per "
+            "a count that coarse no longer swallows a steam response growing by %g per "
             "half-window, so this assertion is not about the distinction it exists to make"
             % between)
 
@@ -1559,6 +1558,70 @@ class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
         self.assertIn(statement, _committed_record(),
                       "%s does not state the supply span the description it was run against "
                       "declares. Re-run its tool" % stability.REPORT_PATH)
+
+
+class TheTwoRecordsSayTheSameOfWhichWayTheCountErrs(unittest.TestCase):
+    # Both records rest a floor on one count of the converter. Each has to carry
+    # the one shared statement of which way that errs, and neither may call
+    # either direction the safe one beside it.
+    def test_both_records_carry_the_shared_statement_and_neither_calls_a_direction_safe(self):
+        identifiability = os.path.join(
+            os.path.dirname(stability.REPORT_PATH), "parameter-identifiability.md")
+        with open(identifiability, encoding="utf-8") as handle:
+            records = {"identifiability": handle.read(), "stability": _committed_record()}
+        for name, record in records.items():
+            with self.subTest(record=name):
+                self.assertEqual(1, record.count(cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS))
+                beside = record.replace(cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS, "")
+                self.assertNotRegex(
+                    beside,
+                    r"(?i)safe answer|floor (that )?(can|may) (only )?be too|can afford|"
+                    r"generous floor|errs? the other way|cannot mislead|"
+                    r"(?<!not )conservative in either")
+
+
+def _floors_found(brew_floor, steam_floor):
+    reading = 0.003
+    return {"reading": reading,
+            "floors": {sweep.BREW_SIDE: brew_floor, sweep.STEAM_SIDE: steam_floor},
+            "bands": {sweep.BREW_SIDE: 1.0, sweep.STEAM_SIDE: 0.5}}
+
+
+class TheRecordsAccountOfItsFloorsFollowsTheFigures(unittest.TestCase):
+    # Which bound decided each side is a fact about the converter and the bands,
+    # so the generated account is put to each arrangement of the two.
+    def test_the_account_says_which_bound_decided_each_side(self):
+        for floors, expected in (
+                ((0.003, 0.003), "the count is the smaller on both sides, so the band fraction "
+                                 "binds neither."),
+                ((0.001, 0.002), "the band fraction is the smaller on both sides."),
+                ((0.003, 0.002), "The coffee side is bounded by the seam's count and the steam "
+                                 "side by its band."),
+                ((0.001, 0.003), "The steam side is bounded by the seam's count and the coffee "
+                                 "side by its band.")):
+            with self.subTest(floors=floors):
+                self.assertIn(expected, stability._floor_account(_floors_found(*floors)))
+
+    # The command beat is said to sit below a side's floor only where the figure
+    # measured for it does, and a movement with no command differing is not
+    # called the beat.
+    def test_the_beat_is_set_against_each_floor_as_measured(self):
+        findings = _floors_found(0.003, 0.003)
+        moved = {"where": ("a", "low", "early", "above"), "largest": 0.001, "flip": {}}
+        still = {"where": None, "largest": 0.0, "flip": None}
+        findings["sensitivity"] = {sweep.BREW_SIDE: moved, sweep.STEAM_SIDE: still}
+        said = stability._beat_account(findings)
+        self.assertIn("coffee side the most any figure moved was 0.001 C, below the floor of "
+                      "0.003 C, in a run whose commands parted", said)
+        self.assertIn("steam side no figure moved at all", said)
+
+        findings["sensitivity"] = {
+            sweep.BREW_SIDE: dict(moved, largest=0.004),
+            sweep.STEAM_SIDE: dict(moved, largest=0.0001, flip=None)}
+        said = stability._beat_account(findings)
+        self.assertIn("0.004 C, not below the floor of 0.003 C", said)
+        self.assertIn("0.0001 bar, below the floor of 0.003 bar, in a run where no command "
+                      "differed, so that movement is not the beat", said)
 
 
 class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):

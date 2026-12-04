@@ -54,17 +54,18 @@ PLANT_QUANTITY_STEAM_TEMPERATURE_C = 1
 PLANT_QUANTITY_BREW_PRESSURE_BAR = 2
 PLANT_QUANTITY_STEAM_PRESSURE_BAR = 3
 
-# hw_stm32.c's own converter scaling: a converter count is a quantity of
-# SENSOR_FULL_SCALE_MILLI milli-units at ADC_FULL_SCALE_COUNTS counts. Mirrored
-# here for the same reason the peripherals mirror the register map -- there is
-# nothing to import it from, since it is a fact of the hardware seam's own
-# translation unit, not the vocabulary either seam shares.
-ADC_FULL_SCALE_COUNTS = 4095
+# The target seam's own converter scaling (hw/stm32/converter_scaling.h): a
+# converter count is a quantity of SENSOR_FULL_SCALE_MILLI milli-units at
+# ADC_FULL_SCALE_COUNTS counts. Mirrored here for the same reason the peripherals
+# mirror the register map -- there is nothing to import it from, since it is a
+# fact of the hardware seam's own sources, not the vocabulary either seam shares.
+ADC_FULL_SCALE_COUNTS = 65535
 SENSOR_FULL_SCALE_MILLI = 200000
 
-# hw_sensor_channel_t order, and which converter input each reads. Index -1
-# marks the channel this board wires no input to (HW_SENSOR_FLOW): the bridge
-# never derives a figure for it, on the same terms hw_stm32.c never samples it.
+# The converter model's inputs, which are the wired sensor channels in
+# hw_sensor_channel_t order, and the quantity each reads. A channel the board
+# wires no input to (HW_SENSOR_FLOW) has no entry: the bridge never derives a
+# figure for it, on the same terms the seam never samples it.
 SENSOR_QUANTITY_BY_CONVERTER_INPUT = {
     0: PLANT_QUANTITY_BREW_TEMPERATURE_C,
     1: PLANT_QUANTITY_STEAM_TEMPERATURE_C,

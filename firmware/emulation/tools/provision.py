@@ -4,8 +4,8 @@
 Two things arrive here: the emulator the tier runs the artefact under, and the
 register description its peripheral models are checked against. Neither is
 committed. The emulator is a two-hundred-megabyte platform-specific build; the
-register description is ST's, redistributed under terms this repository does not
-hold. What makes both reproducible is not that they sit in the tree but that
+register description is ST's, for the part the controller selection names,
+redistributed under terms this repository does not hold. What makes both reproducible is not that they sit in the tree but that
 they are named by digest: a fetch that produces different bytes fails here
 rather than being noticed later as a difference in a result.
 
@@ -80,6 +80,36 @@ def fetch(url, destination, expected_sha256):
     return True
 
 
+class RegisterDescriptionRefused(RuntimeError):
+    """The register description is not stored, or is not the pinned bytes."""
+
+
+def register_description_path(pins):
+    return os.path.join(tooling_root(), "svd", "%s.svd" % pins["svd"]["device"])
+
+
+def require_pinned_register_description(pins):
+    """Refuse unless the register description is stored and carries the pinned
+    bytes.
+
+    Nothing is fetched and nothing is replaced: a description that is missing,
+    or has changed since it was provisioned, is something to be told about, and
+    fetching it is the provisioning step's to do.
+    """
+    path = register_description_path(pins)
+    if not os.path.exists(path):
+        raise RegisterDescriptionRefused(
+            "%s is not stored, so nothing is run against it.\n"
+            "Provision it first (task fw:emulate:provision)." % path)
+    actual = digest_of(path)
+    if actual != pins["svd"]["sha256"]:
+        raise RegisterDescriptionRefused(
+            "%s does not carry the pinned bytes, so nothing is run against it:\n"
+            "  expected %s\n  stored   %s\n"
+            "Provision again (task fw:emulate:provision) to replace it."
+            % (path, pins["svd"]["sha256"], actual))
+
+
 def extract_dmg(image, destination):
     mounted = subprocess.run(
         ["hdiutil", "attach", "-nobrowse", "-readonly", "-mountrandom", tempfile.gettempdir(), image],
@@ -140,7 +170,7 @@ def provision(pins, quiet=False):
     say("emulator: %s" % emulator)
 
     svd = pins["svd"]
-    svd_path = os.path.join(tooling, "svd", "%s.svd" % svd["device"])
+    svd_path = register_description_path(pins)
     licence_path = os.path.join(tooling, "svd", "%s.licence.html" % svd["device"])
     fetch(svd["url"], svd_path, svd["sha256"])
     fetch(svd["licence_url"], licence_path, svd["licence_sha256"])
@@ -155,8 +185,11 @@ def load_pins():
 
 
 def ensure(quiet=True):
-    """What the runner calls: provision if needed, and say where things are."""
-    return provision(load_pins(), quiet=quiet)
+    """What the runner calls: refuse a missing or changed register description,
+    fetch whatever else is not stored yet, and say where things are."""
+    pins = load_pins()
+    require_pinned_register_description(pins)
+    return provision(pins, quiet=quiet)
 
 
 def main(argv):

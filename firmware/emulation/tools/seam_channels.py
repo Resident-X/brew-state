@@ -47,6 +47,14 @@ OUTPUT_HEADER = os.path.join(INCLUDE_DIR, "machine_actuation.h")
 OUTPUT_TYPE = "actuation_channel_t"
 OUTPUT_COUNT = "ACTUATION_CHANNEL_COUNT"
 
+#: The target implementation of the seam, and the table in it naming the
+#: converter channel each sensor channel is read through.
+CONVERTER_TABLE_SOURCE = os.path.join(FIRMWARE_DIR, "src", "hw", "stm32", "hw_stm32.c")
+CONVERTER_TABLE = "sensor_adc_channel"
+CONVERTER_TABLE_UNWIRED = "SENSOR_INPUT_NONE"
+
+_CONVERTER_CHANNEL = re.compile(r"^ADC_CHANNEL_(\d+)$")
+
 _ENUMERATOR = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)")
 
 
@@ -115,3 +123,34 @@ def sensor_channels():
 def output_channels():
     """{index: name} for every output channel the seam declares."""
     return dict(enumerate(declared(OUTPUT_HEADER, OUTPUT_TYPE, OUTPUT_COUNT)))
+
+
+def converter_inputs(path=CONVERTER_TABLE_SOURCE):
+    """{sensor channel index: converter channel number} for every sensor channel
+    the target's table wires an input to, read out of the table itself.
+    """
+    if not os.path.isfile(path):
+        raise Unreadable("no source at %s to read %s out of" % (path, CONVERTER_TABLE))
+
+    with open(path, "r", encoding="utf-8") as handle:
+        cleaned = strip_comments_and_strings(handle.read())
+
+    body = re.search(
+        r"\b%s\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}\s*;" % CONVERTER_TABLE, cleaned, re.DOTALL)
+    if body is None:
+        raise Unreadable("%s defines no %s table" % (path, CONVERTER_TABLE))
+
+    wired = {}
+    entries = [entry.strip() for entry in body.group(1).split(",") if entry.strip()]
+    for index, entry in enumerate(entries):
+        if entry == CONVERTER_TABLE_UNWIRED:
+            continue
+        matched = _CONVERTER_CHANNEL.match(entry)
+        if matched is None:
+            raise Unreadable(
+                "%s: entry %d of %s is %r, which is neither a converter channel "
+                "nor %s" % (path, index, CONVERTER_TABLE, entry, CONVERTER_TABLE_UNWIRED))
+        wired[index] = int(matched.group(1))
+    if not wired:
+        raise Unreadable("%s: %s wires no converter input" % (path, CONVERTER_TABLE))
+    return wired

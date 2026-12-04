@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The firmware configures SPI3 with edges of 5 ns or slower and a clock of 4 MHz or lower
 status: active
-version: 2
+version: 3
 text: |
   Builds the firmware side of the main board's criterion DEL-HW-MAIN-BOARD-DESIGNED.C27, which the board epic carries but a board design cannot satisfy: the firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, gives its SCK and MOSI outputs an edge of 5 ns or slower and runs the port at 4 MHz or lower, as the routed board's signal study asks.
 
@@ -21,5 +21,7 @@ links:
     type: derives-from
   - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
     type: targets
-  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER
+    type: depends-on
+  - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER
     type: depends-on

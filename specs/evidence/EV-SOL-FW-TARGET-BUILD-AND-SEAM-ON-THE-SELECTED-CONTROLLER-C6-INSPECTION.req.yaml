@@ -1,0 +1,52 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C6-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C6
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:05:55.957118Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C6.
+
+    Selected part: STM32H743VIT6 (hardware/sunbeam-em7000/controller-part.yaml:18).
+    Search 1, `git grep -n -i -E P -- <paths>`, P = 'stm32f[0-9]|f407|f4\b|cortex-m[0-35-6]|cortex-m4|stand-in|nominat|weact|devebox|nucleo|robin|stm32[a-gl][0-9]'.
+    Search 2 (other parts), P2 = 'esp32|rp2040|rp2350|atmega|arduino|teensy|nrf5|samd[0-9]|pic32|gd32|at32f|ch32|imxrt|stm8|stm32h7[0-9a-z]{2}|stm32mp', same paths, with -o.
+
+    Areas and results:
+    A1 target build configuration (firmware/platformio.ini, firmware/boards): search 1 no hit (exit 1). Search 2: only STM32H743 / stm32h743 / STM32H7xx (the selected part and its family): platformio.ini 13, 14, 454; boards JSON 5, 7, 8, 14, 16, 22, 34.
+    A2 seam implementation, vector source, target app (firmware/src/hw/stm32, src/app/stm32, src/hw/stm32_actuation_incomplete): search 1 no hit (exit 1). Search 2: STM32H743/stm32h743/STM32H7xx/stm32h7xx only: hw_stm32.c 9, 19; hw_stm32_vectors.c 5, 6, 22.
+    A3 firmware notes (firmware/README.md): search 1 no hit (exit 1). Search 2: STM32H743 only, 725, 727. Lines 720-740 ("The target controller") name the STM32H743VIT6 as the controller; line 14 "an STM32 HAL-backed one" names a vendor library family, no part.
+    Control for search 1: on origin/main it matches platformio.ini (2 lines), hw_stm32.c (2), hw_stm32_vectors.c (3), README.md (4).
+
+    A4 machine records this branch corrects: docs/sunbeam-em7000/component-specification.md (CS), controller-board-function-forms.md (FF), controller-board-design-constraints.md (DC), controller-design/README.md (CDR). Every search 1 hit:
+
+    | file:line | matched | disposition |
+    |---|---|---|
+    | CS:160 | STM32F4, stand-in | not-chosen sentence: "The STM32F4 family ... was only ever a stand-in for verification: it is not the controller" |
+    | CS:270 | stand-in | resolution comparison: "where the stand-in family named by the baseline decision resolves 12"; calls it the stand-in, does not name it the controller |
+    | CS:318 | STM32F4 | history plus not-chosen: "first built against an STM32F4 part ... That part is not the controller. All three now name the STM32H743" |
+    | FF:50 | WeAct | not-chosen: the earlier design's WeAct MiniSTM32H743 module "is **not kept**; only its chip is"; part is the STM32H743VIT6 |
+    | FF:51 | WeAct | reason row: the earlier module "has no stocked candidate"; the bare STM32H743VIT6 is what is placed |
+    | FF:259 | WeAct | not-chosen table row: "Not kept; microcontroller designed onto the board" |
+    | DC:521 (3 matches) | WeAct | history: under "## Carried-forward module properties" (DC:475), which records what "each bought module in the earlier controller design supplied", "stated as a constraint on whatever replaces it"; matches are that module's name and source URLs; same chip on a module; FF:255 and 259 record it as not kept |
+    | DC:529 | WeAct | source URL in that earlier module's property table; as DC:521 |
+    | DC:565 | STM32F1 (search 2: ESP32, SAMD2) | out of subject: platforms a pump dimmer module's third-party libraries support; no controller named |
+    | DC:725 (2) | WeAct | catalogue availability row for the earlier design's module: "No stocked candidate" |
+    | DC:726 | NUCLEO | a catalogue search term in the development-board availability row; the one result is "listed with no stock"; no board named as the controller |
+    | DC:728 | STM32F4 | not-chosen: "It is not the controller (DEC-CONTROLLER-BASELINE-STM32H743)" |
+    | CDR:7 | STM32F4, stand-in | not-chosen: "once named as a verification stand-in is not chosen" |
+
+    Search 2 in A4, all other hits: DC:565 as above; STM32H742 at CS:162 (datasheet title covering H742 and H743); STM32H74x/H75x at FF:53, 462 (ST application note AN4938 title and URL); STM32H7xx at DC:521, 529 (WeAct repository and schematic names); every other hit is STM32H743 (the selected part or its family) at CS 22,160,162,166,168,314,318,322,323,324,364; FF 7,50,51,53,55,78,259; DC 521,718-721,725,726,728 (DC:726's list includes ST's STM32H743I-EVAL2 board, no stock); CDR 7,25.
+
+    Clause "finds no part other than the selected one named as the controller, except in a sentence saying it is not chosen": no hit in A1-A4 names another part as the controller. CS:270, DC:521/529/565/725/726 are not themselves not-chosen sentences; they do not name any other part as the controller. Met.
+    Clause "the reading is the search and each hit's disposition": above.
+    Out of scope: emulation files and tests (firmware/emulation/ not searched); the emulation row of the component-specification table (CS:324, which has no search 1 hit).
+    Limits: pattern search, so a part named by a string outside P and P2 would be missed; of the machine records only the four this branch changes under docs/sunbeam-em7000 were searched; long table lines were read in excerpts around each match.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C6
+    type: satisfies

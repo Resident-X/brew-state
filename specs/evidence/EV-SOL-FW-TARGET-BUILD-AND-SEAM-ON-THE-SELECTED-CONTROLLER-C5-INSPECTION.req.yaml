@@ -1,0 +1,38 @@
+id: EV-SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T03:05:55.878483Z"
+artifact:
+  kind: external
+  reference: |-
+    inspection: At 1e1e15c6, read against each clause of SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C5.
+
+    Base: `git merge-base origin/main HEAD` = c8147871baa9b363a16adcd6b094d461179c3ded, equal to the local remote-tracking origin/main. The branch measured is 11 commits ahead of it and also carries the dependent emulation leaf's work.
+
+    Clause "No file under the control directory differs between this leaf's branch and its base".
+    - `git diff origin/main...HEAD -- firmware/src/control | wc -c` -> `0` (git exit status 0).
+    - `git status --short -- firmware/src/control | wc -c` -> `0` (no uncommitted or untracked change).
+    - The directory is not empty: `git ls-files firmware/src/control` lists 7 files: control.c, control.h, delivery_profile.c, protection_margin.c, protection_margin.h, steam_control.c, steam_control.h.
+    - `git diff --name-only origin/main...HEAD` was read: firmware changes are under boards/, emulation/, platformio.ini, README.md, src/hw/stm32/, test/test_converter_scaling/ and tools/; none under src/control. `git diff --name-only origin/main...HEAD -- firmware/src/estimator firmware/src/plant firmware/include` also lists nothing (0 lines).
+    Verdict: met.
+
+    Clause "the host and target builds still produce the same control behaviour", read by the project's existing identity check across the two builds. Command, as Taskfile.yml:261 (in fw:check) has it, run from firmware/:
+    `python3 tools/check_control_identical.py --project . --env native --env stm32`
+    Result line, verbatim:
+    `check_control_identical: every control translation unit preprocesses identically across native, stm32`
+    Exit status 0.
+    Verdict: met.
+
+    Clause "Out of scope: the hardware directory and the build configuration": firmware/src/hw/stm32/, firmware/platformio.ini and firmware/boards/ do differ from the base, as designed, and are not judged here.
+
+    What the check compares (from its own header, tools/check_control_identical.py): each environment's compiler commands are taken from the build, and the preprocessed text coming from the control sources and the seam header is compared as a token sequence. It establishes that both builds compile the same control code under their own macros and include paths.
+    Limits: it does not compare object code or run either build; agreement of computed values between the host and the emulated target belongs to the emulation tier, which was not run for this reading. origin/main was not re-fetched for this reading.
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-df7795278c688552
+links:
+  - target: SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C5
+    type: satisfies

@@ -6,19 +6,19 @@
  * src/control ever has to. The encapsulation check exempts src/hw for that
  * reason.
  *
- * The family this compiles against is nominated for the pre-hardware build and
- * is not the machine's controller selection, so this file configures the
- * peripherals the seam uses and leaves the clock tree at the device's reset
- * configuration: which oscillator and PLL settings are right is a property of
- * a board that has not been selected. Whether these peripheral settings drive
- * real hardware correctly cannot be established until that board exists.
+ * This compiles against the STM32H743 the machine's controller selection names.
+ * It configures the peripherals the seam uses and leaves the clock tree at the
+ * device's reset configuration: which oscillator and PLL settings are right is
+ * settled when the board is brought up. Whether these peripheral settings drive
+ * real hardware correctly cannot be established until then.
  */
 #include "hw_stm32.h"
 
 #include <stddef.h>
 
-#include "stm32f4xx_hal.h"
+#include "stm32h7xx_hal.h"
 
+#include "converter_scaling.h"
 #include "hw_interface.h"
 
 /*
@@ -31,10 +31,10 @@
 
 /* Analogue inputs backing the sensor channels, in hw_sensor_channel_t order. */
 static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] = {
-    ADC_CHANNEL_0,    /* HW_SENSOR_BREW_TEMPERATURE */
-    ADC_CHANNEL_1,    /* HW_SENSOR_STEAM_TEMPERATURE */
-    ADC_CHANNEL_2,    /* HW_SENSOR_BREW_PRESSURE */
-    ADC_CHANNEL_3,    /* HW_SENSOR_STEAM_PRESSURE */
+    ADC_CHANNEL_16,   /* HW_SENSOR_BREW_TEMPERATURE  -- PA0 */
+    ADC_CHANNEL_17,   /* HW_SENSOR_STEAM_TEMPERATURE -- PA1 */
+    ADC_CHANNEL_14,   /* HW_SENSOR_BREW_PRESSURE     -- PA2 */
+    ADC_CHANNEL_15,   /* HW_SENSOR_STEAM_PRESSURE    -- PA3 */
     /*
      * The machine's flow meter is wired to the OEM controller this project
      * replaces, not to this board, so the channel is carried with no input
@@ -114,12 +114,6 @@ _Static_assert(sizeof(output_pin) / sizeof(output_pin[0]) == (size_t)ACTUATION_C
                "actuation_channel_map_incomplete: the alternate-function pin table has "
                "fewer entries than the actuation channel table");
 
-/* Full-scale count of the converter, used to scale a raw sample to milli-units. */
-#define ADC_FULL_SCALE_COUNTS 4095
-
-/* Milli-units the converter's full scale corresponds to on every channel. */
-#define SENSOR_FULL_SCALE_MILLI 200000
-
 /* How long to wait for a conversion before treating the reading as untrustworthy. */
 #define ADC_CONVERSION_TIMEOUT_MS 10u
 
@@ -132,7 +126,7 @@ static bool init_analogue_inputs(void)
     GPIO_InitTypeDef pins = { 0 };
 
     __HAL_RCC_GPIOA_CLK_ENABLE();
-    __HAL_RCC_ADC1_CLK_ENABLE();
+    __HAL_RCC_ADC12_CLK_ENABLE();
 
     pins.Pin = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3;
     pins.Mode = GPIO_MODE_ANALOG;
@@ -141,16 +135,19 @@ static bool init_analogue_inputs(void)
 
     adc.Instance = ADC1;
     adc.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
-    adc.Init.Resolution = ADC_RESOLUTION_12B;
-    adc.Init.ScanConvMode = DISABLE;
+    adc.Init.Resolution = ADC_RESOLUTION_16B;
+    adc.Init.ScanConvMode = ADC_SCAN_DISABLE;
     adc.Init.ContinuousConvMode = DISABLE;
     adc.Init.DiscontinuousConvMode = DISABLE;
     adc.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
     adc.Init.ExternalTrigConv = ADC_SOFTWARE_START;
-    adc.Init.DataAlign = ADC_DATAALIGN_RIGHT;
     adc.Init.NbrOfConversion = 1;
-    adc.Init.DMAContinuousRequests = DISABLE;
     adc.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
+    adc.Init.LowPowerAutoWait = DISABLE;
+    adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DR;
+    adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
+    adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
+    adc.Init.OversamplingMode = DISABLE;
 
     return HAL_ADC_Init(&adc) == HAL_OK;
 }
@@ -246,8 +243,10 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
     }
 
     selection.Channel = sensor_adc_channel[channel];
-    selection.Rank = 1;
-    selection.SamplingTime = ADC_SAMPLETIME_84CYCLES;
+    selection.Rank = ADC_REGULAR_RANK_1;
+    selection.SamplingTime = ADC_SAMPLETIME_64CYCLES_5;
+    selection.SingleDiff = ADC_SINGLE_ENDED;
+    selection.OffsetNumber = ADC_OFFSET_NONE;
     if (HAL_ADC_ConfigChannel(&adc, &selection) != HAL_OK) {
         return reading;
     }
@@ -263,13 +262,11 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
     const uint32_t counts = HAL_ADC_GetValue(&adc);
     (void)HAL_ADC_Stop(&adc);
 
-    if (counts > (uint32_t)ADC_FULL_SCALE_COUNTS) {
+    if (!converter_counts_to_milli(counts, &reading.value_milli)) {
         return reading;
     }
 
     reading.status = HW_READING_VALID;
-    reading.value_milli =
-        (int32_t)((counts * (uint32_t)SENSOR_FULL_SCALE_MILLI) / (uint32_t)ADC_FULL_SCALE_COUNTS);
     return reading;
 }
 

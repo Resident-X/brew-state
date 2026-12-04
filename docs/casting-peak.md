@@ -44,7 +44,7 @@ The figure for each thermoblock is the hottest casting temperature any run repor
 | Coffee thermoblock | 156.8 | 2.0 | 158.8 | warm-up | 2 | coffee | brew.thermal_mass_j_per_k | low |
 | Steam thermoblock | 194.3 | 2.0 | 196.3 | delivery | 48 | steam | steam.feed_flow_ml_per_s | low |
 
-The coffee thermoblock's peak is reached in its warm-up phase, at interval 3310 of a course of 236000, at corner 2 (brew.thermal_mass_j_per_k, low end), commanded at 100.0 C.
+The coffee thermoblock's peak is reached in its warm-up phase, at interval 3309 of a course of 236000, at corner 2 (brew.thermal_mass_j_per_k, low end), commanded at 100.0 C.
 The steam thermoblock's peak is reached in its delivery phase, at interval 83550 of a course of 126000, at corner 48 (steam.feed_flow_ml_per_s, low end), commanded at 186.1 C.
 
 ## The hottest each phase reached
@@ -82,21 +82,21 @@ Every corner run, with the hottest casting it reached in any phase. A corner at 
 | Coffee | coffee | 100.0 | nominal | — | — | — | claimed | 100.1 | 135.9 | warm-up |
 | Coffee | hot water | 96.0 | nominal | — | — | — | claimed | 96.1 | 131.5 | warm-up |
 | Coffee | coffee | 100.0 | 0 | ambient_temperature_c | low | 0.75 | claimed | 100.1 | 135.6 | warm-up |
-| Coffee | hot water | 96.0 | 0 | ambient_temperature_c | low | 0.75 | claimed | 96.1 | 131.2 | warm-up |
+| Coffee | hot water | 96.0 | 0 | ambient_temperature_c | low | 0.75 | claimed | 96.1 | 131.1 | warm-up |
 | Coffee | coffee | 100.0 | 1 | ambient_temperature_c | high | 1.25 | claimed | 100.1 | 136.3 | warm-up |
-| Coffee | hot water | 96.0 | 1 | ambient_temperature_c | high | 1.25 | claimed | 96.1 | 131.9 | warm-up |
+| Coffee | hot water | 96.0 | 1 | ambient_temperature_c | high | 1.25 | claimed | 96.1 | 131.8 | warm-up |
 | Coffee | coffee | 100.0 | 2 | brew.thermal_mass_j_per_k | low | 0.6 | claimed | 100.1 | 156.8 | warm-up |
 | Coffee | hot water | 96.0 | 2 | brew.thermal_mass_j_per_k | low | 0.6 | claimed | 96.1 | 151.9 | warm-up |
 | Coffee | coffee | 100.0 | 3 | brew.thermal_mass_j_per_k | high | 1.4 | claimed | 100.1 | 125.4 | warm-up |
 | Coffee | hot water | 96.0 | 3 | brew.thermal_mass_j_per_k | high | 1.4 | claimed | 96.1 | 121.2 | warm-up |
-| Coffee | coffee | 100.0 | 4 | brew.heater_power_w | low | 0.79 | claimed | 100.1 | 126.8 | warm-up |
-| Coffee | hot water | 96.0 | 4 | brew.heater_power_w | low | 0.79 | claimed | 96.1 | 122.6 | warm-up |
+| Coffee | coffee | 100.0 | 4 | brew.heater_power_w | low | 0.79 | claimed | 100.0 | 126.8 | warm-up |
+| Coffee | hot water | 96.0 | 4 | brew.heater_power_w | low | 0.79 | claimed | 96.0 | 122.6 | warm-up |
 | Coffee | coffee | 100.0 | 5 | brew.heater_power_w | high | 1.21 | claimed | 100.2 | 144.4 | warm-up |
 | Coffee | hot water | 96.0 | 5 | brew.heater_power_w | high | 1.21 | claimed | 96.2 | 139.7 | warm-up |
 | Coffee | coffee | 100.0 | 6 | brew.loss_w_per_k | low | 0.4 | claimed | 100.0 | 140.1 | warm-up |
 | Coffee | hot water | 96.0 | 6 | brew.loss_w_per_k | low | 0.4 | claimed | 96.0 | 135.5 | warm-up |
-| Coffee | coffee | 100.0 | 7 | brew.loss_w_per_k | high | 1.6 | claimed | 100.1 | 131.9 | warm-up |
-| Coffee | hot water | 96.0 | 7 | brew.loss_w_per_k | high | 1.6 | claimed | 96.1 | 127.7 | warm-up |
+| Coffee | coffee | 100.0 | 7 | brew.loss_w_per_k | high | 1.6 | claimed | 100.0 | 131.9 | warm-up |
+| Coffee | hot water | 96.0 | 7 | brew.loss_w_per_k | high | 1.6 | claimed | 96.0 | 127.7 | warm-up |
 | Coffee | coffee | 100.0 | 8 | brew.outlet_held_volume_ml | low | 0.4 | claimed | 100.1 | 135.9 | warm-up |
 | Coffee | hot water | 96.0 | 8 | brew.outlet_held_volume_ml | low | 0.4 | claimed | 96.1 | 131.5 | warm-up |
 | Coffee | coffee | 100.0 | 9 | brew.outlet_held_volume_ml | high | 1.6 | claimed | 100.1 | 135.9 | warm-up |
@@ -181,8 +181,8 @@ Every corner run, with the hottest casting it reached in any phase. A corner at 
 | Coffee | hot water | 96.0 | 48 | steam.feed_flow_ml_per_s | low | 0.3 | claimed | 96.1 | 131.5 | warm-up |
 | Coffee | coffee | 100.0 | 49 | steam.feed_flow_ml_per_s | high | 1.7 | not-claimed | 100.1 | 135.9 | warm-up |
 | Coffee | hot water | 96.0 | 49 | steam.feed_flow_ml_per_s | high | 1.7 | not-claimed | 96.1 | 131.5 | warm-up |
-| Coffee | coffee | 100.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 100.1 | 126.8 | warm-up |
-| Coffee | hot water | 96.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 96.1 | 122.6 | warm-up |
+| Coffee | coffee | 100.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 100.0 | 126.8 | warm-up |
+| Coffee | hot water | 96.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 96.0 | 122.6 | warm-up |
 | Steam | steam | 186.1 | nominal | — | — | — | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 185.9 | 0 | ambient_temperature_c | low | 0.75 | claimed | 185.9 | 186.6 | warm-up |
 | Steam | steam | 186.1 | 1 | ambient_temperature_c | high | 1.25 | claimed | 186.1 | 187.0 | warm-up |

@@ -60,7 +60,7 @@ HW_READING_VALID = 2
 # The seam implementation's declared mapping from converter counts to
 # milli-units. Asserted rather than derived from the run, so that a change to
 # either end of it has to be a deliberate change to this line too.
-ADC_FULL_SCALE_COUNTS = 4095
+ADC_FULL_SCALE_COUNTS = 65535
 SENSOR_FULL_SCALE_MILLI = 200000
 
 
@@ -463,15 +463,15 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
     def test_the_converter_model_answers_the_parts_own_register_offsets(self):
         _, registers, fields = register_map.peripheral_map(self.svd, "ADC1")
         constants = register_map.model_constants("adc1")
-        for name in ("SR", "CR1", "CR2", "SQR3", "DR"):
+        for name in ("ISR", "CR", "SQR1", "DR"):
             with self.subTest(register=name):
                 self.assertEqual(
                     constants[name], registers[name],
                     "the converter model answers %s at an offset the part does not use" % name)
-        self.assertEqual(constants["SR_EOC"], 1 << fields["SR"]["EOC"])
-        self.assertEqual(constants["SR_STRT"], 1 << fields["SR"]["STRT"])
-        self.assertEqual(constants["CR2_ADON"], 1 << fields["CR2"]["ADON"])
-        self.assertEqual(constants["CR2_SWSTART"], 1 << fields["CR2"]["SWSTART"])
+        self.assertEqual(constants["ISR_EOC"], 1 << fields["ISR"]["EOC"])
+        self.assertEqual(constants["ISR_ADRDY"], 1 << fields["ISR"]["ADRDY"])
+        self.assertEqual(constants["CR_ADEN"], 1 << fields["CR"]["ADEN"])
+        self.assertEqual(constants["CR_ADSTART"], 1 << fields["CR"]["ADSTART"])
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C3: For each output channel
     # the hardware interface enumerates, the emulation harness backs the
@@ -527,6 +527,51 @@ class ModelledRegistersAreThePartsOwn(unittest.TestCase):
                 self.assertNotIn(
                     offset, occupied,
                     "the harness window at %s covers a register the part really has" % hex(offset))
+
+
+class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
+    """What the artefact touched on the selected machine, held to the offsets the
+    part's register description declares.
+    """
+
+    #: The one access of the run that lands on nothing, and why: the vendor's
+    #: converter bring-up asks whether either converter sharing the common
+    #: control block is enabled before it writes the clock mode there, so it
+    #: reads the second converter's control register. Nothing is mapped to it
+    #: and the register description answers it with a value whose enable bit is
+    #: clear, which is the truth on a board that drives one converter.
+    SECOND_CONVERTER_CONTROL = "40022108"
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_every_access_to_a_modelled_peripheral_is_to_a_declared_register(self):
+        self.assertEqual(FINDINGS["undeclared_accesses"], [])
+        self.assertEqual(
+            set(FINDINGS["accesses"]),
+            set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL},
+            "a peripheral the check covers was never seen being accessed, so the check "
+            "above says nothing about it")
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_nothing_missed_the_machine_but_the_explained_read(self):
+        self.assertEqual(FINDINGS["unanswered_writes"], [])
+        self.assertEqual(FINDINGS["unanswered_reads"], [self.SECOND_CONVERTER_CONTROL])
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_full_scale_sixteen_bit_conversion_reads_as_the_seams_full_scale(self):
+        reading = FINDINGS["full_scale"][0]
+        self.assertEqual(reading["status"], HW_READING_VALID)
+        self.assertEqual(reading["value_milli"], SENSOR_FULL_SCALE_MILLI)
+        self.assertEqual(FINDINGS["failed"][0]["status"], HW_READING_FAILED)
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_store_where_the_selected_part_has_no_register_is_reported(self):
+        stray = runner.run(build=False, stray_stores=True)
+        earlier_data_register, undeclared, second_converter = 0x4001204C, 0x40022048, 0x40022108
+        self.assertEqual(stray["stray"], [earlier_data_register, undeclared, second_converter])
+        self.assertEqual(
+            stray["unanswered_writes"],
+            ["%x" % earlier_data_register, "%x" % second_converter])
+        self.assertEqual(stray["undeclared_accesses"], [("adc1", 0x48)])
 
 
 class FindingsAreReadHonestly(unittest.TestCase):
@@ -629,6 +674,43 @@ class FindingsAreReadHonestly(unittest.TestCase):
         self.assertEqual(
             runner.unanswered_writes(""), [],
             "a run whose log says nothing was read as reporting a write")
+
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_a_stray_access_to_a_register_the_description_names_is_read_too(self):
+        log = (
+            "12:00:00.0000 [WARNING] sysbus: [cpu: 0x20000400] WriteDoubleWord of value 0x5A "
+            "to an unimplemented register ADC2:CR (0x40022108) generated from SVD\n"
+            "12:00:00.0001 [WARNING] sysbus: [cpu: 0x800172C] ReadDoubleWord from an "
+            "unimplemented register ADC2:CR (0x40022108), returning a value from SVD: 0x0\n"
+            "12:00:00.0002 [WARNING] sysbus: [cpu: 0x8000000] ReadWord from non existing "
+            "peripheral at 0x4000FFFC, returning 0x0.\n")
+        self.assertEqual(runner.unanswered_writes(log), ["40022108"])
+        self.assertEqual(runner.unanswered_reads(log), ["4000fffc", "40022108"])
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_an_access_at_an_undeclared_offset_of_a_modelled_peripheral_is_reported(self):
+        line = "12:00:00.0000 [INFO] adc1: %s (unknown), value 0x1\n"
+        log = (
+            line % "[cpu: 0x800] WriteUInt32 to 0x48"
+            + line % "[cpu: 0x800] ReadUInt32 from 0x40"
+            + line % "[cpu: 0x800] WriteUInt32 to 0x46"
+            + line % "WriteUInt32 to 0xF0"
+            + "12:00:00.0001 [INFO] dbgmcu: [cpu: 0x800] ReadUInt32 from 0x4 (unknown)\n")
+        self.assertEqual(
+            runner.undeclared_accesses(log, FINDINGS["svd"]),
+            [("adc1", 0x46), ("adc1", 0x48), ("dbgmcu", 4)],
+            "an undeclared access was missed, or the harness's own was read as the "
+            "artefact's")
+
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
+    def test_an_access_the_check_cannot_judge_is_refused_rather_than_passed(self):
+        for log in (
+                "[INFO] adc1: [cpu: 0x800] WriteUInt128 to 0x0 (unknown), value 0x1",
+                "[INFO] spi1: [cpu: 0x800] WriteUInt32 to 0x0 (unknown), value 0x1"):
+            with self.subTest(log=log):
+                with self.assertRaises(runner.EmulationError):
+                    runner.undeclared_accesses(log, FINDINGS["svd"])
 
 
 class ChannelSetsAreTheSeamsOwn(unittest.TestCase):

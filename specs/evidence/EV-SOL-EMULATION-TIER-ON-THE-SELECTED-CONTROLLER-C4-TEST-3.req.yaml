@@ -1,0 +1,16 @@
+id: EV-SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER-C4-TEST-3
+type: evidence
+title: test evidence for SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T03:09:37.409523Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_selected_machine.py::test_the_records_that_rest_on_one_count_of_the_converter_state_the_selected_ones
+  artifact_version: 1e1e15c6cd0ece41b86deec99654d577d4194d79
+attested_by: crun-2c7968a1b6b463f2
+links:
+  - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4
+    type: satisfies

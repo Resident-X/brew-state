@@ -213,7 +213,8 @@ fails a check rather than the one that ships.
 | `include/plant_robustness.h` | The one place the three classes a declared behaviour is put in are declared — what a wrong model may take away, what it may take away only beyond the declared error, and what it may not. Names no structure, and names no control law. |
 | `src/control/` | The control logic. Reaches hardware only through the seam. Identical in both builds. |
 | `src/hw/sim/` | The simulated implementation, and the controls tests use to stand readings up. |
-| `src/hw/stm32/` | The STM32 HAL-backed implementation. Naming vendor symbols is its job. |
+| `src/hw/stm32/` | The STM32 HAL-backed implementation. Naming vendor symbols is its job; the one exception is the conversion from a converter count to the value the seam reports, which names none so that the host can compile it. |
+| `boards/` | The target's board definition, carried because the installed platform has none for the selected part and package. |
 | `src/plant/common/` | Reads a parameter record from a description. One parser, every structure. Not a structure itself. |
 | `src/plant/thermoblock/` | The machine-describing structure: two heated masses, pump-driven brew pressure, steam pressure above saturation. |
 | `src/plant/fixture/` | A structure that models nothing, so the exclusivity and two-structure checks have a second subject. Answers no pump channel and keeps no state the estimator reconstructs, on purpose -- see `src/plant/flow_fixture/` for the structure that exists because of that. |
@@ -227,6 +228,7 @@ fails a check rather than the one that ships.
 | `src/app/native/` | Host entry point: drives the control path and the model, including their error paths, and exits. |
 | `src/app/stm32/` | Target entry point: brings the peripherals up, turns the description the artefact carries into a parameter record, then runs the same control path. It also holds the one translation unit that compiles the description the build generates. |
 | `test/test_control/` | The control logic exercised against the simulated implementation. |
+| `test/test_converter_scaling/` | The target implementation's count-to-value conversion, driven on the host: full scale yields the quantity it did on the narrower converter, and mid-scale one within one of that converter's counts of it. |
 | `test/test_plant/` | The plant model exercised through the seam, naming no structure symbol. |
 | `test/test_plant_narrow/` | The seam driven against a structure answering fewer actuation channels than the machine has — the refusal of a command with nowhere to land, which a structure answering everything cannot exercise. |
 | `test/test_plant_boiler/` | The single-boiler structure exercised through the seam, asserting what holds of that architecture whatever its coefficients are. |
@@ -268,6 +270,8 @@ task fw:test       # the control-logic and plant-model tests, and the tests cove
 task fw:run        # every host executable, against the descriptions its structure ships
 task fw:emulate    # the target build's own artefact, executed against models of the peripherals it drives
 ```
+
+The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
 
 Verification runs at two cadences. A build round runs `check:round` once, and
 it is the only verification a change gets before it merges. It runs the host
@@ -421,9 +425,9 @@ neither of which is committed. They are fetched, pinned by digest, into
 task fw:emulate:provision
 ```
 
-`fw:emulate` provisions on its own if they are not there, so the separate task
-is for fetching ahead of time — on a machine that will be offline later, or in a
-job that wants the download in its own step. What the tier establishes, how the
+Run it once in a checkout before `fw:emulate`: the tier never fetches the register
+description itself and refuses to run without the pinned one. It does fetch the
+emulator if that is not there. What the tier establishes, how the
 peripheral models are written, and why a run is only evidence about the artefact
 the target build wrote are all in [`emulation/README.md`](emulation/README.md).
 
@@ -715,11 +719,21 @@ answered. The operations `include/plant_model.h` declares are therefore named to
 the linker as wanted, read out of that header rather than listed anywhere, and
 `check_target_carries_model.py` establishes they survived.
 
-## The nominated STM32 family
+## The target controller
 
-The target environment names an STM32F4 board so that the control logic can be
-preprocessed and compiled against a real cross toolchain before any controller
-is chosen. That nomination is not the machine's controller selection, which is
-answered later against measured parameters. Changing it touches
-`src/hw/stm32/` and `platformio.ini` and nothing else — which is the seam's own
-property, and the reason the nomination is cheap.
+The target environment names the controller the machine is built on: the
+STM32H743VIT6, an Arm Cortex-M7 in the 100-lead LQFP package with 2 Mbyte of
+flash. The installed platform carries no definition of the bare part in that
+package, so the project carries its own, `boards/genericSTM32H743VIT6.json`;
+nothing outside this tree is needed to build the target. The seam's
+implementation converts at the part's 16 bits, and the arithmetic from a count
+to the value the control logic receives sits in a file naming no vendor symbol,
+so the host tests drive it. The build asks for no hardware floating point, and
+the clock tree is left at the device's reset configuration until the board is
+brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
+board definition in `boards/` where the installed platform has none for the
+part, the core `tools/check_plant_arithmetic.py` requires of every plant object
+of a target build, and the emulation tier in `emulation/`: the machine
+description, the peripheral models, the register description pinned in
+`tools/pins.json`, and the scripts. It touches no control logic, which is the
+seam's own property.

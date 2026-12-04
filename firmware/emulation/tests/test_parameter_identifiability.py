@@ -1694,6 +1694,160 @@ class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
                       "declares. Re-run its tool" % ident.REPORT_PATH)
 
 
+def _verdicts(identifiable, unshown=()):
+    """A determination of this suite's own making: the named coefficients in
+    scope, shown identifiable or not, each standing a hair clear of the floor.
+    """
+    where = (sweep.BREW_SIDE, sweep.OBSERVED_CHANNELS[0])
+    determination = [{
+        "coefficient": name, "in_scope": True, "largest": 3.0, "loudest": where,
+        "verdict": ident.IDENTIFIABLE if shown else ident.BELOW_WHAT_A_READING_CARRIES,
+        "against_scoped": {"unique": 1.5 if shown else 0.5, "fraction": 0.5, "used": 0.5,
+                           "unique_by_channel": {where: 1.5}},
+    } for names, shown in ((identifiable, True), (unshown, False)) for name in names]
+    return {"determination": determination, "scoped": list(identifiable) + list(unshown)}
+
+
+def _written(account, *arguments, **keywords):
+    lines = []
+    account(lines.append, *arguments, **keywords)
+    return "\n".join(lines)
+
+
+class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
+    """The record is generated whole onto whatever the model produces, so a list
+    it computes may name nothing, one coefficient or several.
+    """
+
+    # The agreement account over an empty set.
+    def test_an_empty_set_the_readings_agree_on_says_nothing_about_its_members(self):
+        for finding, marker in ((_verdicts(["a", "b"]), ident.NEITHER_READING_SHOWS),
+                                (_verdicts([], ["a", "b"]), ident.BOTH_READINGS_SHOW)):
+            with self.subTest(marker=marker):
+                said = _sentence_with(_written(ident._write_agreement, finding, finding), marker)
+                self.assertIn("none — ", said)
+                self.assertNotRegex(said, r"\b(them|they|these are|each one)\b"
+                                    if marker == ident.NEITHER_READING_SHOWS
+                                    else r"\b(them|they|these to)\b")
+
+    # The agreement account over a set of one.
+    def test_a_set_of_one_is_spoken_of_as_one(self):
+        both = _written(ident._write_agreement, _verdicts(["a"], ["b"]), _verdicts(["a"], ["b"]))
+        crossed = _written(ident._write_agreement, _verdicts([], ["a"]), _verdicts(["a"]))
+        for text, marker in ((both, ident.BOTH_READINGS_SHOW),
+                             (both, ident.NEITHER_READING_SHOWS),
+                             (crossed, ident.ONLY_DRIFTED_SHOWS)):
+            with self.subTest(marker=marker):
+                said = _sentence_with(text, marker).replace(marker, "")
+                self.assertIn("`a`" if marker != ident.NEITHER_READING_SHOWS else "`b`", said)
+                self.assertNotRegex(said, r"\b(them|they|these)\b")
+
+    # The verdict and unfitted-channel accounts at one and at several.
+    def test_one_narrow_verdict_one_unshown_and_one_unfitted_channel_agree_in_number(self):
+        verdicts = _written(ident._write_verdict_prose, _verdicts(["a"], ["b"]),
+                            ident.BUILT_DIFFERENTLY, already_unshown=["b"])
+        self.assertIn("1 is shown identifiable", verdicts)
+        self.assertIn("`a` clears the floor by less than a factor of two, standing at 1.5 times",
+                      verdicts)
+        self.assertNotIn("respectively", verdicts)
+        self.assertIn("The one left is **not shown identifiable**", verdicts)
+        self.assertNotRegex(verdicts, r"\b(The rest|They|them)\b")
+
+        several = _written(ident._write_verdict_prose, _verdicts(["a", "c"]),
+                           ident.BUILT_DIFFERENTLY)
+        self.assertIn("`a` and `c` clear the floor", several)
+        self.assertIn("respectively", several)
+
+        key = sweep.OBSERVED_CHANNELS[0]
+        fitted = {key: True, "spare": False}
+        finding = _verdicts(["a"])
+        finding["determination"][0]["against_scoped"]["unique_by_channel"][
+            (sweep.BREW_SIDE, "spare")] = 2.0
+        for unfitted, expected in ((["spare"], "`spare` does carry"),
+                                   (["spare", "other"], "`spare` and `other` do carry")):
+            with self.subTest(unfitted=unfitted):
+                self.assertIn(expected, _written(
+                    ident._write_unfitted_account, finding, fitted, unfitted,
+                    ident.BUILT_DIFFERENTLY))
+
+    # The two ways the only-once-drifted set comes out empty.
+    def test_a_figure_that_rises_for_none_is_told_apart_from_one_that_never_crosses(self):
+        still = _verdicts(["a", "b"])
+        said = _sentence_with(_written(ident._write_agreement, still, still),
+                              ident.ONLY_DRIFTED_SHOWS)
+        self.assertIn("rises under drift for none of the coefficients here", said)
+        self.assertNotIn("never far enough", said)
+
+        risen = _verdicts(["a", "b"])
+        risen["determination"][0]["against_scoped"]["unique"] = 1.8
+        said = _sentence_with(_written(ident._write_agreement, still, risen),
+                              ident.ONLY_DRIFTED_SHOWS)
+        self.assertIn("does rise under drift for 1 of the coefficients here, just never far "
+                      "enough", said)
+        self.assertNotIn("for none", said)
+
+    # Every counted sentence where the reconstruction rests on one coefficient.
+    def test_a_scope_of_one_coefficient_is_not_counted_as_several(self):
+        shown, unshown = _verdicts(["a"]), _verdicts([], ["a"])
+        risen = _verdicts([], ["a"])
+        risen["determination"][0]["against_scoped"]["unique"] = 0.8
+        texts = [
+            _written(ident._write_verdict_prose, shown, ident.BUILT_DIFFERENTLY),
+            _written(ident._write_verdict_prose, unshown, ident.BUILT_DIFFERENTLY),
+            _written(ident._write_reading_comparison, shown, shown),
+            _written(ident._write_agreement, shown, shown),
+            _written(ident._write_agreement, unshown, unshown),
+            _written(ident._write_agreement, unshown, shown),
+            _written(ident._write_agreement, unshown, risen),
+            ident._crossing_opening(1, 1),
+        ]
+        for text in texts:
+            with self.subTest(text=text):
+                self.assertNotRegex(
+                    text, r"\b(1 coefficients|1 of the|Of those|coefficients here)\b")
+        self.assertIn("The one coefficient the reconstruction rests on is shown identifiable",
+                      texts[0])
+        self.assertIn("The one coefficient the reconstruction rests on is not shown identifiable",
+                      texts[1])
+        self.assertIn("For the one coefficient both readings put a verdict to", texts[2])
+        for text in texts[3:6]:
+            self.assertIn("`a` — the one the reconstruction rests on.", text)
+        self.assertIn("does not rise under drift for the one coefficient here", texts[4])
+        self.assertIn("does rise under drift for the one coefficient here", texts[6])
+        self.assertIn("The one coefficient the first reading shows identifiable is named", texts[7])
+        self.assertIn("2 of the 3 coefficients the first reading shows identifiable are named",
+                      ident._crossing_opening(2, 3))
+        self.assertIn("1 of the 3 coefficients the first reading shows identifiable is named",
+                      ident._crossing_opening(1, 3))
+
+    # The instrument account at one row and at several.
+    def test_the_account_of_what_an_instrument_would_recover_agrees_with_its_rows(self):
+        hidden = [{"coefficient": name, "drifted": None} for name in ("a", "b")]
+        one = _written(ident._write_instrument_account, hidden[:1])
+        self.assertIn("This is the row the first reading on its own would have said nothing about",
+                      one)
+        self.assertIn("%s it," % ident.NO_INSTRUMENT_RECOVERS, one)
+        self.assertNotRegex(one, r"\b(These are|They are|any of them)\b")
+        self.assertIn("`a` — ", one)
+
+        several = _written(ident._write_instrument_account, hidden)
+        self.assertIn("These are the rows the first reading on its own would have said nothing "
+                      "about", several)
+        self.assertIn("%s any of them," % ident.NO_INSTRUMENT_RECOVERS, several)
+        self.assertIn("`a` and `b` — ", several)
+
+    # The record's wording about which way its floor and its low-margin verdicts err.
+    def test_the_floor_is_not_called_conservative_in_both_directions(self):
+        said = _sentence_with(_committed_record(),
+                              "**The floor is one board's single full scale")
+        self.assertIn(ident.cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS, said)
+        self.assertIn("not conservative in either direction", said)
+        self.assertNotIn("cannot mislead", said)
+        floor = _sentence_with(_committed_record(), "That single full scale is a fact about")
+        self.assertIn("Treat those verdicts as weak ones", floor)
+        self.assertNotIn("declining to claim", floor)
+
+
 class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every

@@ -52,11 +52,16 @@ HOST_ENVIRONMENT = "native"
 #: directory because they are inputs to that artefact's run and to nothing else.
 BUILD_DIR = os.path.join(FIRMWARE_DIR, ".pio", "build", HOST_ENVIRONMENT, "cross_tier")
 
-#: The hardware-seam implementation whose converter scaling both loops have to
-#: report through. The host tier has no converter, so it is handed this one's
+#: The target's hardware-seam implementation, which is where the table naming the
+#: channels that have a converter input behind them is declared.
+HW_SEAM_SOURCE = seam_channels.CONVERTER_TABLE_SOURCE
+
+#: Where the target hardware seam declares the converter scaling both loops have
+#: to report through. The host tier has no converter, so it is handed this one's
 #: full scale; taking it from the seam's own source rather than from a figure
 #: written here is what keeps the two loops reading the same instrument.
-HW_SEAM_SOURCE = os.path.join(FIRMWARE_DIR, "src", "hw", "stm32", "hw_stm32.c")
+CONVERTER_SCALING_SOURCE = os.path.join(
+    FIRMWARE_DIR, "src", "hw", "stm32", "converter_scaling.h")
 
 #: The cadence the control logic declares it runs at, which is what the first
 #: accepted step of either loop is advanced by whatever the clock read before it.
@@ -229,11 +234,24 @@ def not_finished(what, completed):
     return "%s\n%s\n%s" % (heading, completed.stdout[-8000:], completed.stderr[-4000:])
 
 
+#: Which way one count of the converter errs when an analysis takes it as the
+#: floor a difference has to clear, and what that depends on. Every record that
+#: rests a floor on the count writes this one statement, and adds only which of
+#: its own claims each of the two errors bears on.
+ONE_COUNT_AS_A_FLOOR_ERRS = (
+    "Read as a floor, one count errs both ways. It can be too large where a channel's own range "
+    "is small, because the seam declares one full scale for every channel. It can be too small "
+    "beside a real converter, because it is one count of an ideal converter with no noise on it, "
+    "and a real converter's noise and error would raise what a difference has to clear. Which is "
+    "the larger depends on instruments that have not been chosen, so a verdict taken against it "
+    "is not conservative in either direction.")
+
+
 def converter_scale():
     """The full scale of the converter the emulated loop reads its sensors
     through, as a count and as what that count is worth in milli-units."""
-    return (seam_channels.defined_value(HW_SEAM_SOURCE, "ADC_FULL_SCALE_COUNTS"),
-            seam_channels.defined_value(HW_SEAM_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
+    return (seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "ADC_FULL_SCALE_COUNTS"),
+            seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
 
 
 def carried_declarations():

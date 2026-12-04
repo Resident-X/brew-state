@@ -4,7 +4,7 @@ category: task
 title: Each sensor's necessity per operating phase is proven by the identifiability tooling with stated error bounds
 status: active
 level: task
-version: 1
+version: 2
 text: |
   Whether each sensor is necessary is computed, not asserted. For every sensor and every operating phase, the identifiability tooling states how much the sensor adds to what the estimate can know, as a rank and conditioning of that information, and a lower bound on the estimate error that follows if the sensor is absent. The answer covers the supply voltage, the temperature of the water leaving a block, steam superheat as the only proof of dryness, and the brew pressure together with the flow meter, where neither alone makes the puck resistance observable.
 
@@ -17,6 +17,8 @@ rationale: |
   The rate at which the brew pressure is sampled is a declared figure of the channel record, and this task takes it from there. The task statement that prompted this work called it two kilohertz, which is not asserted anywhere in the graph and is not repeated in the criteria.
 
   What this extends, read in this session: DEL-SIM-SENSITIVITY and its identifiability solutions (SOL-ESTIMATOR-PARAMETER-IDENTIFIABILITY, SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT). They remain true for the model they ran on; they are not edited.
+
+  The task depends on DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER because C7 takes the effective resolution each channel delivers from that task's C5, so no verdict rests on an ideal converter count.
 links:
   - target: DEL-BREW-STATE-DELIVERY.C1
     type: derives-from
@@ -39,4 +41,6 @@ links:
   - target: DEL-STEAM-PATH-FLASH-GENERATOR
     type: depends-on
   - target: DEL-BREW-PLANT-FIDELITY
+    type: depends-on
+  - target: DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER
     type: depends-on

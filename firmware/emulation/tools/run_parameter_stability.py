@@ -122,12 +122,12 @@ different finding and named differently. Reporting the second where the first is
 true would tell a reader a loop had settled when it had not.
 
 How much larger the late half has to be before the difference is growth at all
-is floored, because what sits below that floor is the loop's own integer command
-quantisation and not a divergence. The floor is each side's own: the smaller of
+is floored, because what the floor is there to absorb is the loop's own integer
+command quantisation and not a divergence. The floor is each side's own: the smaller of
 one count of the machine's converter and a stated small fraction of that side's
 band. The seam declares one converter scale for every channel alike, so one count
-is a twentieth of one band and a quarter of the other, and a floor worth a
-quarter of the band it is judged beside would call a response eating that much
+lands very differently against two bands of different width, and a floor worth a
+large part of the band it is judged beside would call a response eating that much
 margin per half-window settled -- which is the finding this file exists to make,
 made backwards.
 
@@ -334,31 +334,24 @@ SETTLING_WINDOW_FRACTION = 0.5
 #: The floor below which a change in the separation is read as the loop's own
 #: command quantisation rather than as growth is one count of the machine's
 #: converter, and the seam declares one full scale for every channel alike. That
-#: is a figure about the board and not about either delivery, and it lands very
-#: differently on the two sides: one count is about a twentieth of the coffee
-#: side's one-kelvin band and about a quarter of the steam side's fifth-of-a-bar
-#: one. A quarter of a band per half-window is not a floor, it is most of the
-#: margin -- a steam response growing at just under it would be called settled
-#: while eating the band it is being judged against.
+#: is a figure about the board and not about either delivery, and on a converter
+#: coarse against a narrow band it is most of the margin -- a response growing at
+#: just under a quarter of a band per half-window would be called settled while
+#: eating the band it is being judged against.
 #:
 #: So the floor each side actually uses is the smaller of the seam's figure and
 #: this fraction of that side's own declared band. A twentieth is chosen: it is
 #: small enough that what hides under it cannot consume a band over the handful
-#: of half-windows a verdict is taken across, and large enough to stand above the
-#: command beat the floor exists for -- on the coffee side the seam's own figure
-#: is already a twentieth of the band and is what gets used, which is the
-#: evidence that a twentieth is not below the beat rather than an argument that
-#: it is not.
+#: of half-windows a verdict is taken across. Which of the two bound each side is
+#: a fact about the converter fitted and the bands declared, and the record
+#: states it rather than this comment.
 #:
-#: This is deliberately not the reasoning the identifiability analysis beside
-#: this file gives for its own floor, and the difference is the direction the
-#: error falls in. There a generous floor errs towards "not shown identifiable",
-#: which is the safe answer -- it declines to claim something. Here a generous
-#: floor errs towards "settled", which is a claim, and the unsafe one: it says a
-#: response came back when it may not have. A floor that may only be too small is
-#: what this analysis wants and a floor that may be too large is what that one
-#: can afford, so the reasoning cannot be inherited even though the seam figure
-#: is the same.
+#: Which way the seam's count errs as a floor is stated once, beside the reader
+#: of that count, and the identifiability analysis beside this file writes the
+#: same statement. What differs here is the claim each error bears on: too large
+#: a floor errs towards "settled", which says a response came back when it may
+#: not have. The band fraction caps how much of a margin that error can hide and
+#: does nothing about a count that is too small.
 GROWTH_FLOOR_BAND_FRACTION = 0.05
 
 #: How near the middle of its own band the unperturbed machine has to sit before
@@ -710,17 +703,15 @@ def growth_floors(bands, reading=None, fraction=GROWTH_FLOOR_BAND_FRACTION):
     One figure per side rather than the seam's single one, because the seam's
     figure is about the board and the question is about a delivery. The seam
     declares one converter full scale for every channel alike, so one count is
-    worth what it is worth against whichever quantity it is being read beside --
-    a twentieth of the coffee side's band and a quarter of the steam side's. A
-    floor worth a quarter of a band is not separating a rounding from a
-    divergence; it is admitting a divergence that spends a quarter of the margin
+    worth what it is worth against whichever quantity it is being read beside. A
+    floor worth a large part of a band is not separating a rounding from a
+    divergence; it is admitting a divergence that spends that part of the margin
     per half-window and calling it settled.
 
     So each side takes the smaller of the seam's own figure and a stated fraction
     of its own declared band, and which of the two bound it is reported rather
-    than left to be worked out. The reasoning for the fraction, and for why this
-    analysis cannot take the identifiability analysis's view that a generous
-    floor is the safe one, is at GROWTH_FLOOR_BAND_FRACTION.
+    than left to be worked out. The reasoning for the fraction is at
+    GROWTH_FLOOR_BAND_FRACTION.
     """
     reading = reading_resolution() if reading is None else reading
     floors = {}
@@ -774,8 +765,8 @@ def settle_of(reference, perturbed, window, band, floor):
     growth at all, and it is this side's own: the smaller of one count of the
     machine's converter and a stated small fraction of the band this side is held
     to. A floor is needed here and it is not for the reason a reader arriving
-    from the identifiability analysis beside this file would expect. What sits
-    down there is not the model's arithmetic rounding: it is the integer
+    from the identifiability analysis beside this file would expect. What it is
+    there to absorb is not the model's arithmetic rounding: it is the integer
     quantisation of the commands the loop issues, which is orders of magnitude
     coarser than one last place of a single-precision figure. Two runs of the
     same machine a hair apart command the same duties for long stretches and then
@@ -784,12 +775,11 @@ def settle_of(reference, perturbed, window, band, floor):
     be going. Without a floor those crossings are read as divergences, which is
     an instability finding manufactured out of a rounding.
 
-    One converter count is the coarsest distinction anything on this board draws
-    and it stands well above that beat, which is what makes it the floor rather
-    than one last place of the model's own arithmetic. What it is not allowed to
-    be is a large part of the band it is being read beside, and that is the other
-    half of what fixes it: the seam's figure is a statement about the board and
-    lands as a twentieth of one side's band and a quarter of the other's, so each
+    One converter count is the coarsest distinction anything on this board draws,
+    which is what makes it the floor rather than one last place of the model's
+    own arithmetic. What it is not allowed to be is a large part of the band it
+    is being read beside, and that is the other half of what fixes it: the seam's
+    figure is a statement about the board and not about either delivery, so each
     side takes whichever of the two is smaller. What it costs either way is
     stated where the record states what it does not settle: a separation growing
     more slowly than this side's floor per half-window is called settled here.
@@ -1506,6 +1496,68 @@ def _floor_text(findings, side):
     return "%s %s, which is %s" % (FIGURE_FORMAT % floor, unit, bounded_by)
 
 
+def _floor_account(findings):
+    """Why each side's floor is what it is, from the figures themselves.
+
+    Which of the seam's count and the band fraction binds a side depends on the
+    converter fitted and the bands declared, so the account is written from them
+    rather than stating one arrangement of the two.
+    """
+    reading = findings["reading"]
+    named = {sweep.BREW_SIDE: "coffee side", sweep.STEAM_SIDE: "steam side"}
+    by_count = [side for side in named if findings["floors"][side] >= reading]
+    by_band = [side for side in named if side not in by_count]
+    opening = (
+        "Neither the seam nor the band alone fixes a floor. The seam declares one converter "
+        "full scale for every channel alike, so one count is worth **%s** in whatever unit it "
+        "is read beside — which is %s of the coffee side's band and %s of the steam side's. A "
+        "floor worth a large part of the band it is being judged against is not separating a "
+        "rounding from a divergence; it is admitting a response that eats that part of the "
+        "margin per half-window and calling it settled. So each side takes whichever is "
+        "smaller of that count and **%g** of its own band."
+        % (FIGURE_FORMAT % reading,
+           FIGURE_FORMAT % (reading / findings["bands"][sweep.BREW_SIDE]),
+           FIGURE_FORMAT % (reading / findings["bands"][sweep.STEAM_SIDE]),
+           GROWTH_FLOOR_BAND_FRACTION))
+    if not by_band:
+        decided = (" On this converter the count is the smaller on both sides, so the band "
+                   "fraction binds neither.")
+    elif not by_count:
+        decided = " On this converter the band fraction is the smaller on both sides."
+    else:
+        decided = (" The %s is bounded by the seam's count and the %s by its band."
+                   % (named[by_count[0]], named[by_band[0]]))
+    return opening + decided + " Which of the two decided is named beside each figure above."
+
+
+def _beat_account(findings):
+    """How the command beat the floor is there for measures against that floor.
+
+    The measurement is the one-unit one the record reports further down: for each
+    side, the most any figure moved, and whether a whole-number quantity parted
+    in the run that moved it. Only such a movement is the beat, and whether it
+    sits below the floor is read off the two figures rather than asserted.
+    """
+    named = {sweep.BREW_SIDE: "coffee side", sweep.STEAM_SIDE: "steam side"}
+    said = []
+    for side, name in named.items():
+        account = findings["sensitivity"][side]
+        _, unit = sweep.JUDGED[side]
+        floor = "%s %s" % (FIGURE_FORMAT % findings["floors"][side], unit)
+        if account["where"] is None:
+            said.append("On the %s no figure moved at all, against a floor of %s." % (name, floor))
+            continue
+        stands = "below" if account["largest"] < findings["floors"][side] else "not below"
+        cause = ("in a run whose commands parted from the corner's own"
+                 if account["flip"] is not None
+                 else "in a run where no command differed, so that movement is not the beat")
+        said.append("On the %s the most any figure moved was %s %s, %s the floor of %s, %s."
+                    % (name, FIGURE_FORMAT % account["largest"], unit, stands, floor, cause))
+    return ("How far the beat reaches is measured by moving one coefficient by one unit in the "
+            "last place, as set out further down. %s That is what was measured at one unit and at "
+            "these corners, and is not a bound on the beat." % " ".join(said))
+
+
 def _flip_sentence(account):
     """Where the run that moved a figure furthest first parted from its corner's own."""
     if account["flip"] is None:
@@ -1786,38 +1838,27 @@ def report_text(findings):
     write("The late half has to stand a stated amount above the early half before the difference "
           "counts as growth, and that amount is each side's own: **%s** on the coffee side and "
           "**%s** on the steam side. A floor is needed and not for the reason a reader arriving "
-          "from `docs/parameter-identifiability.md` would expect: what sits below it is not the "
-          "model's "
-          "arithmetic rounding but the integer quantisation of the commands the loop issues. Two "
-          "runs of the same machine a hair apart command the same duties for long stretches and "
-          "then part by one permille, which puts a slow beat on the separation between them — and "
-          "a beat crosses a window boundary in whichever direction it happened to be going. "
-          "Without the floor those crossings read as divergences, which is an instability finding "
-          "manufactured out of a rounding. One converter count is the coarsest distinction "
-          "anything on this board draws and stands well above that beat."
+          "from `docs/parameter-identifiability.md` would expect: what it is there to absorb is "
+          "not the model's arithmetic rounding but the integer quantisation of the commands the "
+          "loop issues. Two runs of the same machine a hair apart command the same duties for "
+          "long stretches and then part by one permille, which puts a slow beat on the "
+          "separation between them — and a beat crosses a window boundary in whichever direction "
+          "it happened to be going. Without a floor those crossings read as divergences, which "
+          "is an instability finding manufactured out of a rounding. One converter count is the "
+          "coarsest distinction anything on this board draws."
           % (_floor_text(findings, sweep.BREW_SIDE), _floor_text(findings, sweep.STEAM_SIDE)))
     write("")
-    write("The two figures differ because neither the seam nor the band alone can fix a floor. "
-          "The seam declares one converter full scale for every channel alike, so one count is "
-          "worth **%s** in whatever unit it is read beside — which is %s of the coffee side's "
-          "band and %s of the steam side's. A floor worth a quarter of the band it is being "
-          "judged against is not separating a rounding from a divergence; it is admitting a "
-          "response that eats a "
-          "quarter of the margin per half-window and calling it settled. So each side takes "
-          "whichever is smaller of that count and **%g** of its own band. The coffee side is "
-          "bounded by the seam's count and the steam side by its band, and which of the two "
-          "decided is named beside each figure above."
-          % (FIGURE_FORMAT % findings["reading"],
-             FIGURE_FORMAT % (findings["reading"] / findings["bands"][sweep.BREW_SIDE]),
-             FIGURE_FORMAT % (findings["reading"] / findings["bands"][sweep.STEAM_SIDE]),
-             GROWTH_FLOOR_BAND_FRACTION))
+    write(_beat_account(findings))
     write("")
-    write("This is deliberately not the reasoning `docs/parameter-identifiability.md` gives for "
-          "its own floor, and the difference is which way an error falls. There a generous floor "
-          "errs towards *not shown identifiable*, which declines to claim something. Here a "
-          "generous floor errs towards *settled*, which is a claim, and the unsafe one — it says "
-          "a response came back when it may not have. A floor that can only be too small is what "
-          "this record wants; a floor that may be too large is what that one can afford.")
+    write(_floor_account(findings))
+    write("")
+    write("`docs/parameter-identifiability.md` takes its own floor from the same count. %s Here a "
+          "floor that is too large errs towards *settled*, which says a response came back when "
+          "it may not have, and one that is too small towards reporting as growth a change a "
+          "real converter could not resolve. Bounding each side's floor to a fraction of its "
+          "band caps how much of the margin a count that is too large can hide, and does "
+          "nothing about one that is too small."
+          % cross_tier.ONE_COUNT_AS_A_FLOOR_ERRS)
     write("")
     write("| Coefficient | Corner | Written as | Brew early | Brew late | Brew verdict | Steam "
           "early | Steam late | Steam verdict |")
@@ -2036,9 +2077,9 @@ def report_text(findings):
               "neighbouring single-precision number, which is not the same as moving a library "
               "result inside a step of the loop; the arithmetic is now identical across hosts, so "
               "the latter no longer arises. What is claimed is that this is as far as one unit "
-              "moved any of them at these corners, that it is a small part of what each figure is judged against, and that no "
-              "verdict turned on it. It is measured at one unit and at these corners and is not "
-              "a proof for every perturbation.")
+              "moved any of them at these corners, set above against what the figures are judged "
+              "against, and that no verdict turned on it. It is measured at one unit and at "
+              "these corners and is not a proof for every perturbation.")
     write("")
 
     write("## What this does not settle")
