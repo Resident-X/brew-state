@@ -2,7 +2,7 @@ id: JRN-SERVE-GROUP-001
 type: requirement
 category: journey
 title: Operator serves several drinks to a group
-status: active
+status: deprecated
 priority: must
 version: 1
 text: |
@@ -40,3 +40,5 @@ links:
     type: derives-from
   - target: PER-OPERATOR-001.C5
     type: derives-from
+attributes:
+  deprecation_reason: 'owner 2026-12-04: "it isn''t hard to just start a new cup"; its back-to-back intent moved to PER-OPERATOR-001.C4 and its brew-and-steam-together intents to JRN-STEAM-JUG-001.C5-C8'

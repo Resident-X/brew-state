@@ -1,0 +1,12 @@
+id: JRN-STEAM-JUG-001.C7
+type: criterion
+title: A demand the machine cannot meet at standard while brew and steam run together is reported rather than absorbed into the drink's quality
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When both are running and the machine cannot meet a demand at its standard, it says so rather than absorbing the shortfall into the quality of the drink. Lost time is visible at once and can be planned around; lost quality is invisible until the drink is tasted.
+links:
+  - target: JRN-STEAM-JUG-001
+    type: criterion-of

@@ -4,7 +4,7 @@ category: journey
 title: Operator steams a jug of milk
 status: active
 priority: must
-version: 3
+version: 4
 text: |
   Texturing milk is the one interaction where the operator is working continuously against the machine's output rather than waiting for it. Their hands and attention are committed for the duration, and they have no capacity to compensate for a supply that changes underneath them.
 
@@ -27,7 +27,7 @@ text: |
 
   4c. The operator has set a target milk temperature rather than judging it by hand or eye. The machine stops making steam once its milk-temperature reading reaches that target, signalling the operator to close the valve -- the operator then closes it as in step 5, rather than the machine closing it for them.
 
-  5a. The operator closes the valve and immediately wants to brew. The machine hands off to the group-service journey, which owns what happens when demands overlap.
+  5a. The operator closes the valve and immediately wants to brew. The machine runs the brew alongside the steam, sharing the supply between them without being asked and holding the supply limit throughout, as the criteria on brew and steam running together require.
 rationale: |
   Framed around the duration of the draw rather than around the availability of steam, because availability is the easy half. A machine can present excellent steam for the first few seconds and still be useless for texturing, and the difference is invisible in any measurement taken at the moment the valve opens.
 

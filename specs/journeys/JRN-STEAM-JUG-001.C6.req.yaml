@@ -1,0 +1,12 @@
+id: JRN-STEAM-JUG-001.C6
+type: criterion
+title: The machine shares the supply between brew and steam without the operator directing it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  When brew and steam both want capacity at once, the machine decides how to share the supply between them. The operator experiences the outcome as timing and is never asked which demand should yield.
+links:
+  - target: JRN-STEAM-JUG-001
+    type: criterion-of

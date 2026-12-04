@@ -1,7 +1,7 @@
 id: JRN-SERVE-GROUP-001.C4
 type: criterion
 title: A pace the machine cannot sustain at standard is reported rather than absorbed into quality
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

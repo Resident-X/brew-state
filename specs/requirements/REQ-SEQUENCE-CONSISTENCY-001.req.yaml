@@ -4,7 +4,7 @@ category: functional
 title: Delivery holds to standard across a continuous run of drinks
 status: active
 priority: must
-version: 1
+version: 2
 text: |
   A run of drinks removes energy from the machine faster than it is replaced. The natural behaviour of an uncorrected machine is a slow slide across the sequence, where each drink is acceptable next to the one before and the last is plainly worse than the first.
 
@@ -16,7 +16,7 @@ rationale: |
 links:
   - target: JRN-PULL-SHOT-001.C1
     type: derives-from
-  - target: JRN-SERVE-GROUP-001.C1
-    type: derives-from
   - target: JRN-DIAL-IN-RECIPE-001.C1
+    type: derives-from
+  - target: PER-OPERATOR-001.C4
     type: derives-from

@@ -1,0 +1,12 @@
+id: JRN-STEAM-JUG-001.C8
+type: criterion
+title: An undeclared supply limit is treated as the most restrictive case
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Where the machine has not been told what supply it is connected to, it assumes the most restrictive case it might be on, rather than the most convenient. The consequence of assuming generously falls on the building's wiring, and a later declaration of the real figure can only relax the limit.
+links:
+  - target: JRN-STEAM-JUG-001
+    type: criterion-of
