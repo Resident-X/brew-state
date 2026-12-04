@@ -714,7 +714,7 @@ class ASourceMovingAwayFails(Project):
             ("2", "Two and a half turns."), ("2", "Two-and-a-half turns."), ("2", "A hundred and two keys."),
             ("20", "Twenty-one keys."), ("twenty", "Twenty one keys."), ("twenty", "Twenty-first key."),
             ("5", "Twenty-five keys."), ("five", "Twenty-five keys."), ("5", "Minus five degrees."),
-            ("5", "Negative five degrees."), ("five", "Minus five degrees."), ("2", "A two-way valve."),
+            ("5", "Negative five degrees."), ("five", "Minus five degrees."),
             ("4", "The fourth key."), ("4", "The 4th key."), ("1", "Twenty one keys."),
             ("1", "No one knows."), ("one", "No one knows."), ("1", "Any one of them."),
             ("1", "Every one of them."), ("1", "Some one else."), ("1", "The one fitted."),
@@ -727,7 +727,7 @@ class ASourceMovingAwayFails(Project):
             ("2", "Two microswitches, one on each knob."), ("5", "Ten switches, five signals."),
             ("10", "Ten switches, five signals."), ("20", "Twenty keys."), ("two", "A two-channel converter."),
             ("four", "A four-way connector."), ("two", "Leads are two-wire."), ("2", "2 (one per knob)"),
-            ("five", "Five and the rest."), ("2", "One of two pumps."),
+            ("five", "Five and the rest."), ("2", "One of two pumps."), ("2", "A two-way valve."),
         ):
             with self.subTest(held=figure, sentence=sentence):
                 self.anchored(original, figure, sentence)
@@ -849,6 +849,122 @@ class ASourceMovingAwayFails(Project):
             (("tst.c", SOURCE), ("src/tst.c", SOURCE), ("src/", "firmware/src"), (SOURCE, SOURCE))) + "\n")
         self.assert_passes_once_regenerated()
 
+    def test_a_bullet_section_or_heading_that_stands_only_in_a_comment_or_fence_is_absent(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        pump = "- Tst pump, one only, with a Tst impeller\n"
+        start, end = original.index("## Heating and load"), original.index("## Other")
+        heating = original[start:end]
+        fitted = original[original.index("## Already fitted"):start]
+        hidden = (("<!--\n", "-->\n"), ("```\n", "```\n"), ("~~~text\n", "~~~\n"), ("~~", "~~\n"))
+        for opening, closing in hidden:
+            for name, part, expected in (
+                ("bullet", pump, (("device-not-fitted", 'the device "Tst pump"'),)),
+                ("anchored section", heating, (("heading-missing", '0 headings "Heating and load"'),
+                                               ("heading-missing", 'cites "§ Heating and load"'))),
+                ("fitted section", fitted, (("heading-missing", 'no "Already fitted" heading'),)),
+            ):
+                if opening == "~~" and name != "bullet":
+                    part_hidden = opening + part.rstrip("\n") + closing
+                elif opening == "~~":
+                    part_hidden = "- ~~" + part[2:].rstrip("\n") + "~~\n"
+                else:
+                    part_hidden = opening + part + closing
+                with self.subTest(hidden=opening, part=name):
+                    write(self.root, REFERENCE, original.replace(part, part_hidden))
+                    for kind, words in expected:
+                        self.assert_error(kind, REFERENCE, words)
+                    text = run(self.root, "check")
+                    self.assertEqual(1, text.returncode, text.stdout)
+                    machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                    self.assertEqual("fail", machine["verdict"])
+        for opening, closing in hidden[:3]:
+            gone = f"{original}\n{opening}## Gone\n{closing}"
+            with self.subTest(heading_only_in=opening):
+                write(self.root, REFERENCE, gone)
+                write(self.root, template(SHEET), marker("section", "Gone") + "\n")
+                self.assert_error("heading-missing", REFERENCE, 'cites "§ Gone"')
+        # Nor does a hidden copy of a heading make two of it.
+        write(self.root, template(SHEET), SHEET_TEMPLATE)
+        write(self.root, REFERENCE, original + "\n<!--\n## Heating and load\n\nOld.\n-->\n")
+        self.assert_passes_once_regenerated()
+
+    def test_an_enumeration_row_that_stands_only_in_a_comment_or_fence_is_absent(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        row = "| {{device|Tst pump}} | `AB123` driver | 2 (one each) |\n"
+        for opening, closing in (("<!--\n", "-->\n"), ("```\n", "```\n")):
+            with self.subTest(hidden=opening):
+                write(self.root, template(ENUMERATION), ENUMERATION_TEMPLATE.replace(row, opening + row + closing))
+                self.assert_error("row-missing", ENUMERATION, "0 rows whose channel starts 'Tst pump'")
+
+    def test_a_wrapped_or_stray_backtick_hides_no_later_unknown_token(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording, line in (
+            ("a `wrapped\nspan` and `tst_gone_symbol` b", 4),
+            ("a ` and `tst_gone_symbol` b", 3),
+            ("a `and\ntst_gone_symbol` b", 4),
+            ("a `x` stray ` then\n`tst_gone_symbol` b", 4),
+            ("- item `wrapped\n  span` and `tst_gone_symbol`", 4),
+        ):
+            with self.subTest(wording=wording):
+                self.refused(wording, "name-unresolved", f"`tst_gone_symbol` at template line {line} is unresolved")
+        # A stray backtick reaches no further than its paragraph, list item or table row.
+        write(self.root, template(SPECIFICATION),
+              "# S\n\nA stray ` here.\n\nProse zero-cross and `x`.\n- a stray `\n- zero-cross `x`\n"
+              "A `wrapped\nspan`, zero-cross and `y`.\n")
+        self.assert_passes_once_regenerated()
+        # Nor does one pair with another in a later record of a CSV template.
+        write(self.root, template(SHEET), "r1,a ` stray\nr2,`tst_gone_symbol`\nr3,b ` stray\n")
+        self.assert_error("name-unresolved", template(SHEET), "`tst_gone_symbol` at template line 2")
+
+    def test_a_mixed_case_name_with_an_underscore_or_written_as_a_call_is_refused_unless_known(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for name, wording in (
+            ("HAL_TST_WritePin", "`HAL_TST_WritePin`"), ("Tst_Gone", "`Tst_Gone`"), ("TST_gone", "`TST_gone`"),
+            ("tstGoneSymbol", "`tstGoneSymbol()`"),
+        ):
+            with self.subTest(wording=wording):
+                self.refused(wording, "name-unresolved", f"`{name}` at template line 3 is unresolved")
+        write(self.root, template(SPECIFICATION),
+              "# S\n\n`tstGoneSymbol`, `memcpy()`, `TstGone`, `{{external|HAL_TST_WritePin}}` and "
+              "`{{external|tstGoneSymbol}}()`.\n")
+        self.assert_passes_once_regenerated()
+
+    def test_an_empty_term_of_a_count_is_refused(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for wording in ("{{count|Tst pump+}}", "{{count|+Tst pump}}", "{{count|Tst pump+ +1}}",
+                        pin("2", "count", "Tst pump+")):
+            with self.subTest(wording=wording):
+                self.refused(wording, "source-malformed", "a count marker has an empty term")
+
+    def test_a_digit_anchor_holds_a_number_word_hyphenated_to_a_noun(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        original = read(self.root, REFERENCE)
+        for figure, sentence in (
+            ("2", "Thermistors on two-wire leads."), ("2", "Thermistors on two wire leads."),
+            ("3", "A three-phase supply."), ("two", "Thermistors on two-wire leads."),
+            ("1", "A one-way vent."), ("1", "A one-second pause."),
+        ):
+            with self.subTest(held=figure, sentence=sentence):
+                self.anchored(original, figure, sentence)
+                self.assert_passes_once_regenerated()
+        for figure, sentence in (
+            ("2", "Twenty-two-wire loom."), ("2", "A two-hundred-way strip."), ("2", "A two-dozen-way strip."),
+            ("2", "A two-and-a-half-turn pot."), ("2", "Two-thirds full."), ("two", "Two-thirds full."),
+            ("2", "Two thirds full."), ("3", "A three-quarter-inch pipe."), ("1", "A one-third share."),
+            ("1", "The one-way vent."), ("2", "A minus two-point swing."), ("20", "The twenty-third key."),
+        ):
+            with self.subTest(figure=figure, sentence=sentence):
+                self.anchored(original, figure, sentence)
+                self.assert_error("anchor-figure", REFERENCE, f'does not contain the figure "{figure}"')
+        sentence = "Thermistors on two-wire leads."
+        write(self.root, REFERENCE, original + f"\n## Figures\n\n{sentence}\n")
+        write(self.root, template(SHEET), "NTC " + marker("quote", "machine", "Figures", "2", sentence) + "-wire\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("NTC 2-wire\n", read(self.root, SHEET))
+        self.replace(REFERENCE, "two-wire", "three-wire")
+        self.assert_error("anchor-absent", REFERENCE, "is absent from")
+
     def test_an_anchor_that_is_only_part_of_a_sentence_or_is_struck_through_fails(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         original = read(self.root, REFERENCE)
@@ -893,7 +1009,7 @@ class ASourceMovingAwayFails(Project):
         for figure, sentence in (
             ("470", "Rated 1,470 W."), ("287", "Stock of 3 287."), ("3", "Stock of 3 287."),
             ("1", "Rated 1,470 W."), ("40", "Down to -40 C."), ("40", "Down to \u221240 C."),
-            ("2", "A two-way valve."), ("ten", "It is often so."), ("3", "Rated 3.5 W."),
+            ("ten", "It is often so."), ("3", "Rated 3.5 W."),
         ):
             with self.subTest(figure=figure, sentence=sentence):
                 anchored(figure, sentence)
@@ -1061,6 +1177,48 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
                 write(self.root, path, content)
                 self.assert_error("source-malformed", source, words)
                 write(self.root, path, original)
+
+    def test_a_source_the_reader_cannot_make_a_value_of_is_malformed_in_text_and_json(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        before = self.documents()
+        deep = "[" * 5000
+        for path, content, words in (
+            (DECISION, node("DEC-TEST-001", "A decision") + "when: 2020-13-01\n", "ValueError: month must be in 1..12"),
+            (PART, "part: 2020-13-01\nlcsc: C1\npins: [PA0]\n", "ValueError: month must be in 1..12"),
+            (DECISION, deep, "nested too deeply"),
+            (PART, deep, "nested too deeply"),
+            (PARAMETERS, "tst.power_w = 1e999999999 ~ 0.2 @measured Made up.\n", "InvalidOperation"),
+        ):
+            with self.subTest(path=path, words=words):
+                original = read(self.root, path)
+                write(self.root, path, content)
+                error = self.assert_error("source-malformed", path, words)
+                self.assertIn(path, error["message"])
+                for action in ("check", "regenerate", "reads"):
+                    text = run(self.root, action)
+                    self.assertEqual(1, text.returncode, text.stderr)
+                    said = text.stderr if action == "reads" else text.stdout
+                    self.assertIn("ERROR [source-malformed]", said)
+                    self.assertIn(error["message"], said)
+                    self.assertNotIn("Traceback", text.stderr)
+                    machine = run(self.root, action, "--format", "json")
+                    self.assertEqual(1, machine.returncode, machine.stderr)
+                    self.assertIn(error["message"], [e["message"] for e in json.loads(machine.stdout)["errors"]])
+                self.assertEqual(before, self.documents())
+                write(self.root, path, original)
+
+    def test_a_count_too_long_to_be_a_number_is_malformed(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        self.replace(template(ENUMERATION), "| 2 (one each) |", "| " + "9" * 5000 + " |")
+        self.assert_error("source-malformed", ENUMERATION, "ValueError")
+
+    @unittest.skipIf(os.geteuid() == 0, "permissions do not bind the superuser")
+    def test_a_parameter_folder_that_cannot_be_listed_is_unreadable(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
+        folder = os.path.join(self.root, "firmware", "params")
+        self.addCleanup(os.chmod, folder, 0o755)
+        os.chmod(folder, 0o300)
+        self.assert_error("source-unreadable", "firmware/params/", "cannot be read")
 
     def test_an_empty_or_blank_field_of_the_part_record_is_refused_naming_it(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON

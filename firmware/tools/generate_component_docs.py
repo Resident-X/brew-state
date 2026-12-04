@@ -41,19 +41,24 @@ and pinned where the document's own arithmetic or argument uses it:
 
 A figure held in prose is anchored to the exact sentence it is taken from. The
 FIGURE is written as it stands, and the marker fails unless SENTENCE occurs
-exactly once where it is named, line wrapping aside, struck-through text, HTML
-comments and fenced code not counting, as a whole sentence, bullet text or cell
+exactly once where it is named, line wrapping aside, as a whole sentence, bullet text or cell
 (or a run of them from a sentence's start to a sentence's end; the period of an
 abbreviation such as "approx." ends none), and contains the figure, not as part
 of a longer or signed number, a comma decimal or a fraction. A count from zero to
 twenty is the same figure in digits and in words, in an anchor and in a pin. A
 number word in an anchor holds a figure only as a count of its own: not joined to
 another number word, scaled (hundred, dozen, and a half), negated or made an
-ordinal, and "one" not after "no", "any", "every", "some" or "the":
+ordinal or a fraction, and "one" not after "no", "any", "every", "some" or "the".
+A number word hyphenated to any other word ("two-wire", "three-phase") is such a
+count, held in words or in digits:
 
     {{quote|machine|HEADING|FIGURE|SENTENCE}}          a section of the declared
                                                        configuration
     {{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}       a cell of the enumeration
+
+The declared configuration and the enumeration are read, for every marker that
+draws on them, without their struck-through text, HTML comments and fenced code:
+a heading, bullet, section, row or sentence that stands only there is absent.
 
 What else a document cites resolves too:
 
@@ -91,8 +96,13 @@ the #defines and .ini section names of the firmware files the templates cite,
 each when it holds an underscore, a hyphen or a dot or has six characters or
 more (an .ini section name needs the punctuation or a colon). A backticked token
 shaped like a declaration name or a symbol that is not known is refused as
-unresolved. An unbackticked name that is not known cannot be told from prose
-and is not detected; nor, for the same reason, is an unbackticked symbol that a
+unresolved: words joined by hyphens or underscores in one case, or a word of mixed
+case that holds an underscore or is followed by (). Any other backticked word of
+mixed case is not detected as shaped like a name unless it is known. A backtick
+span may be wrapped over lines of one paragraph, bullet text, table row or CSV
+record; where one of those holds an odd number of backticks, what stands between
+each backtick and the next is read as backticked. An unbackticked name that is
+not known cannot be told from prose and is not detected; nor, for the same reason, is an unbackticked symbol that a
 cited firmware file only includes from a header no template cites.
 
 Nothing is cached and no hash of an input is recorded: the check renders every
@@ -107,6 +117,7 @@ Usage: generate_component_docs.py {regenerate,check,reads} [--root DIR]
 from __future__ import annotations
 
 import argparse
+import contextlib
 import difflib
 import json
 import os
@@ -177,6 +188,13 @@ TOKEN = re.compile(r"\w+(?:[.\-]\w+)*")
 NAME_SHAPE = re.compile(
     r"[a-z0-9]+(?:-[a-z0-9]+)+|[a-z][a-z0-9]*(?:_[a-z0-9]+)+|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+"
 )
+#: A word of both cases, which is shaped like a symbol when it holds an
+#: underscore or is written as a call.
+MIXED_CASE = re.compile(r"(?=\w*[a-z])(?=\w*[A-Z])\w+")
+BACKTICKS = re.compile(r"`+")
+#: A line of Markdown that opens a block of its own, and one that is a block alone.
+OPENS_BLOCK = re.compile(r"\s*(?:[-*+]|\d{1,2}[.)])\s")
+STANDS_ALONE = re.compile(r"\s*(?:\||#{1,6}\s)")
 PARAMETER_FOLDER = "firmware/params/"
 PARAMETER_FILES = (".declaration", ".params")
 #: The counts that are the same figure in digits and in words.
@@ -204,6 +222,25 @@ class Problem(Exception):
         self.source = source
         self.message = message
         self.written = written
+
+
+@contextlib.contextmanager
+def _parsing(source: str, what: str):
+    """Whatever reading a source's content raises, reported as that source being malformed."""
+    try:
+        yield
+    except Problem:
+        raise
+    except RecursionError:
+        raise Problem(
+            "source-malformed", source, f"{what} {source} is malformed: it is nested too deeply to be read"
+        ) from None
+    except Exception as error:
+        said = " ".join(str(error).split())[:200]
+        raise Problem(
+            "source-malformed", source,
+            f"{what} {source} is malformed: it cannot be read ({type(error).__name__}: {said})",
+        ) from None
 
 
 class Machine:
@@ -253,16 +290,17 @@ class Sources:
         """The text of a source, which must be there, readable, text and not empty."""
         self.read.add(path)
         if path not in self._texts:
-            try:
-                with open(self.full(path), "rb") as handle:
-                    content = handle.read()
-            except FileNotFoundError:
-                raise Problem("source-missing", path, f"{what} {path} is missing") from None
-            except OSError as error:
-                raise Problem(
-                    "source-unreadable", path,
-                    f"{what} {path} cannot be read ({error.strerror or error})",
-                ) from None
+            with _parsing(path, what):
+                try:
+                    with open(self.full(path), "rb") as handle:
+                        content = handle.read()
+                except FileNotFoundError:
+                    raise Problem("source-missing", path, f"{what} {path} is missing") from None
+                except OSError as error:
+                    raise Problem(
+                        "source-unreadable", path,
+                        f"{what} {path} cannot be read ({error.strerror or error})",
+                    ) from None
             try:
                 text = content.decode("utf-8")
             except UnicodeDecodeError as error:
@@ -284,14 +322,15 @@ class Sources:
                 "tool-missing", path,
                 f"PyYAML is needed to read {what} {path} and is not installed (pip install pyyaml)",
             ) from None
-        try:
-            data = yaml.safe_load(text)
-        except yaml.YAMLError as error:
-            line = getattr(getattr(error, "problem_mark", None), "line", None)
-            where = "" if line is None else f" at line {line + 1}"
-            raise Problem(
-                "source-malformed", path, f"{what} {path} is malformed: it is not YAML{where}"
-            ) from None
+        with _parsing(path, what):
+            try:
+                data = yaml.safe_load(text)
+            except yaml.YAMLError as error:
+                line = getattr(getattr(error, "problem_mark", None), "line", None)
+                where = "" if line is None else f" at line {line + 1}"
+                raise Problem(
+                    "source-malformed", path, f"{what} {path} is malformed: it is not YAML{where}"
+                ) from None
         if not isinstance(data, dict):
             raise Problem("source-malformed", path, f"{what} {path} is malformed: it holds no mapping")
         return data
@@ -302,8 +341,16 @@ class Sources:
         section names of the firmware files the templates cite."""
         if self._known is None:
             names: set[str] = set()
-            if os.path.isdir(self.full(PARAMETER_FOLDER.rstrip("/"))):
-                for name in sorted(os.listdir(self.full(PARAMETER_FOLDER.rstrip("/")))):
+            folder = self.full(PARAMETER_FOLDER.rstrip("/"))
+            if os.path.isdir(folder):
+                try:
+                    listing = sorted(os.listdir(folder))
+                except OSError as error:
+                    raise Problem(
+                        "source-unreadable", PARAMETER_FOLDER,
+                        f"the parameter folder {PARAMETER_FOLDER} cannot be read ({error.strerror or error})",
+                    ) from None
+                for name in listing:
                     if not name.endswith(PARAMETER_FILES):
                         continue
                     for line in self.text(PARAMETER_FOLDER + name, "the parameter declaration").split("\n"):
@@ -456,10 +503,14 @@ class Sources:
             )
         return found[0]
 
+    def configuration(self) -> str:
+        """The declared configuration as it now says: every reading of it starts here."""
+        return _live(self.text(self.machine.reference, "the declared configuration"))
+
     def section(self, name: str) -> str:
         """The text under one heading of the declared configuration, down to the
         next heading of its level or above."""
-        lines = self.text(self.machine.reference, "the declared configuration").split("\n")
+        lines = self.configuration().split("\n")
         found: list[list[str]] = []
         level = 0
         for line in lines:
@@ -479,7 +530,7 @@ class Sources:
         return "\n".join(found[0])
 
     def headings(self) -> list[str]:
-        text = self.text(self.machine.reference, "the declared configuration")
+        text = self.configuration()
         found = [match.strip() for match in re.findall(r"(?m)^#{1,6}\s+(.*)$", text)]
         if not found:
             raise Problem(
@@ -490,7 +541,7 @@ class Sources:
 
     def fitted(self) -> list[str]:
         """The text of each bullet under the declared configuration's fitted heading."""
-        text = self.text(self.machine.reference, "the declared configuration")
+        text = self.configuration()
         inside = False
         found = None
         for line in text.split("\n"):
@@ -681,15 +732,19 @@ def _same(written: str, value: str) -> bool:
 _ALTERNATIVES = "|".join(NUMBER_WORDS + "thirty forty fifty sixty seventy eighty ninety".split())
 _SCALES = r"(?:hundred|thousand|million|billion|dozen|score|half|halve|quarter)(?:th)?s?"
 _ORDINALS = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth"
+#: What makes a number word before it a fraction: hyphenated, an ordinal from the
+#: third on ("one-third"; "one-second" is a count of seconds); apart, its plural.
+_PARTS = r"(?:third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+teenth|[a-z]+tieth)"
 
 
 def _counts_alone(before: str, word: str, after: str) -> bool:
     """Whether a number word between two stretches of text is a count of its own:
-    not part of a longer number, scaled, negated or made an ordinal, and not the
-    "one" of "no one" and its like."""
+    not part of a longer number, scaled, negated or made an ordinal or a
+    fraction, and not the "one" of "no one" and its like."""
     word = word.lower()
     if re.match(
         rf"(?:[\s\-]+(?:{_ALTERNATIVES}|{_SCALES})"
+        rf"|-{_PARTS}s?|\s+{_PARTS}s"
         r"|[\s\-]+and[\s\-]+(?:a|one)[\s\-]+(?:half|quarter|third))(?![A-Za-z])",
         after, re.IGNORECASE,
     ):
@@ -705,7 +760,7 @@ def _counts_alone(before: str, word: str, after: str) -> bool:
     return re.search(opening + r")$", before, re.IGNORECASE) is None
 
 
-def _stands(text: str, figure: str, ignore_case: bool = False, compounds: bool = True) -> bool:
+def _stands(text: str, figure: str, ignore_case: bool = False) -> bool:
     """Whether a figure stands in a text on its own: not part of a longer number,
     its digit groups, comma decimals, fractions and sign included, nor of a longer
     word; a number word only as a count of its own."""
@@ -725,7 +780,7 @@ def _stands(text: str, figure: str, ignore_case: bool = False, compounds: bool =
             continue
         if figure[0].isalpha() and re.search(r"[A-Za-z]$", before):
             continue
-        if figure[-1].isalpha() and re.match(r"[A-Za-z]" if compounds else r"-?[A-Za-z]", after):
+        if figure[-1].isalpha() and re.match(r"[A-Za-z]", after):
             continue
         if figure.lower() in NUMBER_WORDS and not _counts_alone(before, figure, after):
             continue
@@ -741,9 +796,9 @@ def _holds(sentence: str, figure: str) -> bool:
     if figure.lower() in NUMBER_WORDS:
         value = str(NUMBER_WORDS.index(figure.lower()))
         return _stands(sentence, value) or _stands(sentence, figure, ignore_case=True)
-    if figure.isdigit() and int(figure) < len(NUMBER_WORDS):
-        # "two-way" names a kind of thing and counts nothing.
-        return _stands(sentence, NUMBER_WORDS[int(figure)], ignore_case=True, compounds=False)
+    digits = [str(value) for value in range(len(NUMBER_WORDS))]
+    if figure in digits:
+        return _stands(sentence, NUMBER_WORDS[int(figure)], ignore_case=True)
     return False
 
 
@@ -806,6 +861,42 @@ def _occurrences(blocks: list[str], sentence: str) -> list[bool]:
             found.append(bool(opens and closes))
             start = block.find(sentence, start + 1)
     return found
+
+
+def _spans_of_blocks(text: str, records: bool):
+    """Where each stretch starts and ends that a backtick span cannot leave: a
+    record of CSV, or a paragraph, bullet text, table row or heading of Markdown."""
+    start = position = quotes = 0
+    alone = False
+    for line in text.splitlines(True):
+        if records:
+            quotes += line.count('"')
+            position += len(line)
+            if quotes % 2 == 0:
+                yield start, position
+                start = position
+            continue
+        blank = not line.strip(" \t\r\n>")
+        if position > start and (blank or alone or OPENS_BLOCK.match(line) or STANDS_ALONE.match(line)):
+            yield start, position
+            start = position
+        alone = bool(STANDS_ALONE.match(line))
+        position += len(line)
+        if blank:
+            start = position
+    if position > start:
+        yield start, position
+
+
+def _backticked(text: str, records: bool):
+    """The stretches of a template read as backticked: each pair of backtick runs
+    in a block, and, where a block holds an odd number of them, which pairs with
+    which cannot be told, so what stands between each and the next."""
+    for start, end in _spans_of_blocks(text, records):
+        runs = [match.span() for match in BACKTICKS.finditer(text, start, end)]
+        step = 1 if len(runs) % 2 else 2
+        for opening in range(0, len(runs) - 1, step):
+            yield runs[opening][1], runs[opening + 1][0]
 
 
 class Renderer:
@@ -874,7 +965,8 @@ class Renderer:
         def own(match: re.Match) -> str:
             kind, *fields = match.group(1).split("|")
             shown = fields[0] if kind == "device" and fields else "\0"
-            return shown + "\n" * (match.group(0).count("\n") - shown.count("\n"))
+            # No line a marker covered reads as blank.
+            return shown + "\n\0" * (match.group(0).count("\n") - shown.count("\n"))
 
         wording = URL.sub(lambda match: " " * len(match.group(0)), MARKER.sub(own, template))
 
@@ -896,9 +988,13 @@ class Renderer:
         def overlaps(start: int, end: int) -> bool:
             return any(start < high and low < end for low, high in named)
 
-        for span in re.finditer(r"`([^`\n]+)`", wording):
-            for match in TOKEN.finditer(wording, span.start(1), span.end(1)):
-                if NAME_SHAPE.fullmatch(match.group(0)) and not overlaps(*match.span()):
+        for low, high in _backticked(wording, self.document.endswith(".csv")):
+            for match in TOKEN.finditer(wording, low, high):
+                shaped = NAME_SHAPE.fullmatch(match.group(0)) or (
+                    MIXED_CASE.fullmatch(match.group(0))
+                    and ("_" in match.group(0) or wording.startswith("()", match.end()))
+                )
+                if shaped and not overlaps(*match.span()):
                     named.append(match.span())
                     self.problems.append((self.malformed(
                         f"`{match.group(0)}` at template line {line(match.start())} is unresolved: it is "
@@ -984,7 +1080,6 @@ class Renderer:
             problem.written = figure
             raise
         sentence = " ".join(sentence.split())
-        text = _live(text)
         blocks = _blocks(text) if kind == "machine" else [" ".join(text.split())]
         bounded = _occurrences(blocks, sentence)
         if not bounded:
@@ -1013,14 +1108,16 @@ class Renderer:
                 "value-absent", path, f"the parameter declaration {path} gives {name} no {wanted}",
             )
         if field == "number":
-            written = _plain(_number(written, path, name))
+            with _parsing(path, f"{name} in the parameter declaration"):
+                written = _plain(_number(written, path, name))
         if field == "scaled":
             if not (account["unit"] or "").startswith("milli-"):
                 raise Problem(
                     "source-malformed", path,
                     f"the parameter declaration {path} is malformed for a citation: {name} is not in a milli- unit",
                 )
-            written = _plain(_number(written, path, name) / 1000)
+            with _parsing(path, f"{name} in the parameter declaration"):
+                written = _plain(_number(written, path, name) / 1000)
         return written, path, f"{name} {field}"
 
     def marker_fw(self, path: str, symbol: str, field: str):
@@ -1035,13 +1132,14 @@ class Renderer:
             written = symbol
         elif field == "line":
             written = str(line)
-        elif field == "number":
-            written = _plain(_number(written, path, symbol))
-        elif field == "hz":
-            period = _number(written, path, symbol)
-            if period <= 0:
-                raise Problem("source-malformed", path, f"{symbol} in {path} is malformed: it is no period")
-            written = _plain(Decimal(1000) / period)
+        elif field in ("number", "hz"):
+            with _parsing(path, f"{symbol} in the firmware source"):
+                number = _number(written, path, symbol)
+                if field == "hz":
+                    if number <= 0:
+                        raise Problem("source-malformed", path, f"{symbol} in {path} is malformed: it is no period")
+                    number = Decimal(1000) / number
+                written = _plain(number)
         return written, path, f"{symbol} {field}"
 
     def marker_device(self, shown: str, leading: str | None = None):
@@ -1077,7 +1175,7 @@ class Renderer:
                 "source-missing", self.machine.enumeration,
                 f"the enumeration {self.machine.enumeration} could not be rendered, so its row {channel!r} cannot be read",
             )
-        found = [row for row in table_rows(self.enumeration) if row.get("Channel", "").startswith(channel)]
+        found = [row for row in table_rows(_live(self.enumeration)) if row.get("Channel", "").startswith(channel)]
         if len(found) != 1:
             raise Problem(
                 "row-missing", self.machine.enumeration,
@@ -1093,11 +1191,14 @@ class Renderer:
     def marker_count(self, channels: str):
         total = 0
         terms = channels.split("+")
+        if not all(term.strip() for term in terms):
+            raise self.malformed(f"a count marker has an empty term: {channels!r}")
         if all(term.isdigit() for term in terms):
             raise self.malformed(f"a count marker names no channel: {channels}")
         for channel in terms:
             if channel.isdigit():
-                total += int(channel)
+                with _parsing(self.template, "the template"):
+                    total += int(channel)
                 continue
             cell = self.row(channel, "Count")
             figure = re.match(r"\d+", cell)
@@ -1106,8 +1207,11 @@ class Renderer:
                     "value-absent", self.machine.enumeration,
                     f"the Count cell of row {channel!r} of the enumeration {self.machine.enumeration} starts with no figure",
                 )
-            total += int(figure.group(0))
-        return str(total), self.machine.enumeration, f'row "{channels}", column Count'
+            with _parsing(self.machine.enumeration, "the enumeration"):
+                total += int(figure.group(0))
+        with _parsing(self.machine.enumeration, "the enumeration"):
+            written = str(total)
+        return written, self.machine.enumeration, f'row "{channels}", column Count'
 
     def marker_path(self, shown: str, target: str | None = None):
         target = target or shown
@@ -1403,7 +1507,10 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__.splitlines()[0],
         epilog="A known declaration name or firmware symbol in a template's own wording is "
                "refused, backticked or not; a backticked name that is not known is refused as "
-               "unresolved. An unbackticked name that is not known cannot be detected.",
+               "unresolved when it is words joined by hyphens or underscores in one case, or a "
+               "word of mixed case holding an underscore or followed by (). Other backticked "
+               "words of mixed case are not detected unless known. An unbackticked name that "
+               "is not known cannot be detected.",
     )
     parser.add_argument("action", choices=("regenerate", "check", "reads"))
     parser.add_argument("--root", default=os.getcwd(), help="the repository root (default: here)")
