@@ -1203,8 +1203,9 @@ def _write_verdict_prose(write, finding, reading, already_unshown=None):
     if narrow:
         write("Of those, %s clear the floor by less than a factor of two — %s respectively. They "
               "are shown identifiable on the arithmetic and should not be read as comfortably so: "
-              "each rests on a distinguishing signal of about one step of a converter nobody has "
-              "chosen, and a per-channel scale or any reading noise would take them below it. "
+              "each rests on a distinguishing signal of about one step of an ideal converter on a "
+              "single full scale, and a per-channel scale or any reading noise would take them "
+              "below it. "
               "They are the rows to re-run first against the measured model."
               % (_listed("`%s`" % record["coefficient"] for record in narrow),
                  _listed(FIGURE_FORMAT % record["against_scoped"]["unique"]

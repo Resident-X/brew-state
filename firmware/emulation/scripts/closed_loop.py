@@ -51,16 +51,16 @@ machine = monitor.Machine
 bus = machine.SystemBus
 cpu = machine["sysbus.cpu"]
 
-# Core-coupled memory, exactly as exercise.py uses it: empty of anything the
+# Data tightly-coupled memory, exactly as exercise.py uses it: empty of anything the
 # linker placed, so it is free for this harness's own bookkeeping. The traps
 # and scratch regions here are a disjoint range from exercise.py's, though the
 # two scripts never run against the same core at once.
-CALL_TRAP = 0x10000100
-PARAMS_SCRATCH = 0x10001000
-LIMITS_SCRATCH = 0x10002000
-TOLERANCE_SCRATCH = 0x10003000
-ERROR_SCRATCH = 0x10004000
-STATE_SCRATCH = 0x10005000
+CALL_TRAP = 0x20000100
+PARAMS_SCRATCH = 0x20001000
+LIMITS_SCRATCH = 0x20002000
+TOLERANCE_SCRATCH = 0x20003000
+ERROR_SCRATCH = 0x20004000
+STATE_SCRATCH = 0x20005000
 # What the same description says its own coefficients may be wrong by. The
 # control path is brought up against both records, because the margin it holds
 # a commanded target to is sized from what the description admits it may be
@@ -70,10 +70,10 @@ STATE_SCRATCH = 0x10005000
 #
 # Placed past the state region rather than in among the records above it,
 # because control_state_t carries both of them by value and is far the largest
-# thing this harness writes into core-coupled memory. A slot of its own keeps
+# thing this harness writes into tightly-coupled memory. A slot of its own keeps
 # these a list of disjoint 4 KiB regions, which is what makes a collision
 # between two of them impossible to introduce by accident.
-BUDGET_SCRATCH = 0x10006000
+BUDGET_SCRATCH = 0x20006000
 
 # One step budget for every call, as exercise.py's is of its own: a bound so
 # that a call which never returns is reported as such rather than hanging the
@@ -90,7 +90,7 @@ STEP_BUDGET = 10000000
 
 # Thumb `b .` -- branches to itself. Written once into CALL_TRAP so that
 # stepping the core while it sits there, which this script does to let a
-# handler or a wait loop's own instructions run, cannot walk off core-coupled
+# handler or a wait loop's own instructions run, cannot walk off tightly-coupled
 # memory's end into an address nothing backs and fault. A call() leaves the
 # core parked here, at an address the artefact never branches to on its own.
 CALL_TRAP_INSTRUCTION = 0xE7FE

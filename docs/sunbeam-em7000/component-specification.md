@@ -315,15 +315,15 @@ No row of the earlier allocation is carried on its own authority. Every row reus
 
 ### What the selection means for the firmware
 
-The firmware's target build, its hardware-backed implementation of the hardware seam and the emulation tier were first built against an STM32F4 part that the project named only so a target build could exist before any controller was chosen. That part is not the controller. The target build and the seam implementation name the STM32H743; the emulation tier still names the STM32F4 stand-in, which is not chosen, and must name the STM32H743 instead:
+The firmware's target build, its hardware-backed implementation of the hardware seam and the emulation tier were first built against an STM32F4 part that the project named only so a target build could exist before any controller was chosen. That part is not the controller. All three now name the STM32H743:
 
-| Part of the firmware | Names today | Must name |
-|---|---|---|
-| The target build, `firmware/platformio.ini`, environment `stm32_base` | `board = genericSTM32H743VIT6`, the project's own definition of the selected part, `firmware/boards/genericSTM32H743VIT6.json` | A board definition for the STM32H743VI |
-| The hardware-backed seam implementation, `firmware/src/hw/stm32/hw_stm32.c` and `hw_stm32_vectors.c` | The STM32H7 family's vendor header `stm32h7xx_hal.h`, the H743's startup file `startup_stm32h743xx.s` named in the vectors file's comment, and the vector names of that part | The STM32H7 family's vendor header and the H743's startup file and vector names |
-| The emulation tier, `firmware/emulation/` | The emulated machine `platform/brew_state_stm32f407.repl.in` (its F4 reset-and-clock, real-time-clock and flash-controller models), the peripheral models `peripherals/adc1.py` and `peripherals/tim3.py` written on the STM32F4 register maps, and `tools/pins.json`, which pins the STM32F407 register description | An H743 machine description, peripheral models written on the register maps of the H743's own register description from the manufacturer, and a pin to that description |
+| Part of the firmware | Names |
+|---|---|
+| The target build, `firmware/platformio.ini`, environment `stm32_base` | `board = genericSTM32H743VIT6`, the project's own definition of the selected part, `firmware/boards/genericSTM32H743VIT6.json` |
+| The hardware-backed seam implementation, `firmware/src/hw/stm32/hw_stm32.c` and `hw_stm32_vectors.c` | The STM32H7 family's vendor header `stm32h7xx_hal.h`, the H743's startup file `startup_stm32h743xx.s` named in the vectors file's comment, and the vector names of that part |
+| The emulation tier, `firmware/emulation/` | The emulated machine `platform/brew_state_stm32h743.repl.in`, the peripheral models under `peripherals/` written on the H743's registers, and `tools/pins.json`, which pins the manufacturer's register description of the H743 by source commit and content hash |
 
-The control logic does not change: the seam, `firmware/include/hw_interface.h`, is vendor-free and takes a level per actuation channel, which is the property the seam exists to demonstrate. The delivery node that carries the change is `DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER`, which also re-records the emulation evidence on the new machine. The emulator itself stands; Renode supports the STM32H7 family (owner statement). Making the change is that node's work, not this selection's.
+The control logic does not change: the seam, `firmware/include/hw_interface.h`, is vendor-free and takes a level per actuation channel, which is the property the seam exists to demonstrate. The delivery node that carried the change is `DEL-FIRMWARE-TARGET-ON-SELECTED-CONTROLLER`, which also re-records the emulation evidence on the selected machine. The emulator itself stands: Renode runs the target build's own artefact on the H743 machine described here.
 
 ## The component list
 

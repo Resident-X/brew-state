@@ -37,15 +37,15 @@ The two margins are made comparable by convention rather than being the same kin
 | # | Coefficient | Declared error | Dominance | Set by | Worst deviation there | Sensitivity (per unit declared error) |
 |---|---|---|---|---|---|---|
 | 1 | `pump.flow_ml_per_s` | 0.6 | 8.85 | brew | 8.85 C | 14.7 |
-| 2 | `brew.heater_power_w` | 0.21 | 4.84 | brew | 4.84 C | 23.1 |
-| 3 | `brew.thermal_mass_j_per_k` | 0.4 | 3.06 | brew | 3.06 C | 7.64 |
+| 2 | `brew.heater_power_w` | 0.21 | 4.84 | brew | 4.84 C | 23 |
+| 3 | `brew.thermal_mass_j_per_k` | 0.4 | 3.05 | brew | 3.05 C | 7.63 |
 | 4 | `steam.feed_flow_ml_per_s` | 0.7 | 2.04 | steam | 1.58 bar | 2.92 |
 | 5 | `water.feed_temperature_c` | 0.5 | 1.61 | brew | 1.61 C | 3.23 |
 | 6 | `brew.loss_w_per_k` | 0.6 | 1.31 | brew | 1.31 C | 2.19 |
 | 7 | `steam.restriction_bar_s2_per_ml2` | 0.7 | 0.832 | steam | 0.645 bar | 1.19 |
-| 8 | `brew.outlet_held_volume_ml` | 0.6 | 0.5 | brew | 0.5 C | 0.833 |
-| 9 | `water.heat_capacity_j_per_ml_k` | 0.03 | 0.368 | brew | 0.368 C | 12.3 |
-| 10 | `ambient_temperature_c` | 0.25 | 0.208 | brew | 0.208 C | 0.833 |
+| 8 | `brew.outlet_held_volume_ml` | 0.6 | 0.501 | brew | 0.501 C | 0.835 |
+| 9 | `water.heat_capacity_j_per_ml_k` | 0.03 | 0.364 | brew | 0.364 C | 12.1 |
+| 10 | `ambient_temperature_c` | 0.25 | 0.208 | brew | 0.208 C | 0.832 |
 | 11 | `brew.outlet_conduction_time_constant_s` | 0.8 | 0.199 | brew | 0.199 C | 0.248 |
 | 12 | `steam.heater_power_w` | 0.21 | 0 | brew | 0 C | 0 |
 | 13 | `steam.loss_w_per_k` | 0.6 | 0 | brew | 0 C | 0 |
@@ -72,13 +72,13 @@ The same coefficients against each side separately, in the order above. A coeffi
 |---|---|---|---|---|
 | `pump.flow_ml_per_s` | 8.85 | 8.85 | 0 | 0 |
 | `brew.heater_power_w` | 4.84 | 4.84 | 0 | 0 |
-| `brew.thermal_mass_j_per_k` | 3.06 | 3.06 | 0 | 0 |
+| `brew.thermal_mass_j_per_k` | 3.05 | 3.05 | 0 | 0 |
 | `steam.feed_flow_ml_per_s` | 0 | 0 | 1.58 | 2.04 |
 | `water.feed_temperature_c` | 1.61 | 1.61 | 0 | 0 |
 | `brew.loss_w_per_k` | 1.31 | 1.31 | 0 | 0 |
 | `steam.restriction_bar_s2_per_ml2` | 0 | 0 | 0.645 | 0.832 |
-| `brew.outlet_held_volume_ml` | 0.5 | 0.5 | 0 | 0 |
-| `water.heat_capacity_j_per_ml_k` | 0.368 | 0.368 | 0 | 0 |
+| `brew.outlet_held_volume_ml` | 0.501 | 0.501 | 0 | 0 |
+| `water.heat_capacity_j_per_ml_k` | 0.364 | 0.364 | 0 | 0 |
 | `ambient_temperature_c` | 0.208 | 0.208 | 0 | 0 |
 | `brew.outlet_conduction_time_constant_s` | 0.199 | 0.199 | 0 | 0 |
 | `steam.heater_power_w` | 0 | 0 | 0 | 0 |

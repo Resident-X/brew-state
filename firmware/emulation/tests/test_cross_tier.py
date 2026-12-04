@@ -601,9 +601,9 @@ class ADeliberateDivergenceFailsTheComparison(unittest.TestCase):
                     "the loop commands and the round trip is outside the comparison" % name)
 
         # The finest case is a few counts rather than one. A single count moves
-        # the scale by roughly a four-thousandth of the full span (one part in
-        # ADC_FULL_SCALE_COUNTS), which was found by measurement to be fine
-        # enough that whether it survives to a reported difference in the full
+        # the scale by one part in ADC_FULL_SCALE_COUNTS of the full span, and
+        # on a coarser converter than the one now fitted that was found by
+        # measurement to be fine enough that whether it survives to a reported difference in the full
         # plant trajectory is not robust: growing an unrelated struct
         # (SOL-CROSS-TIER-CONVERTER-MARGIN-WIDENED) erased a one-count margin,
         # and widening it to five counts (the same fix) erased itself again

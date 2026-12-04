@@ -11,7 +11,6 @@ library, which exercise.py's channel-addressing run has no use for.
 
 import argparse
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,8 +28,6 @@ PERIPHERALS = os.path.join(EMULATION_DIR, "peripherals")
 
 PLANT_LIBRARY_BUILD_DIR = os.path.join(FIRMWARE_DIR, ".pio", "build", "plant_bridge")
 PLANT_PARAMETERS = os.path.join(FIRMWARE_DIR, "params", "thermoblock.params")
-
-_UNANSWERED = re.compile(r"[Ww]rite.*?to non existing peripheral.*?0x([0-9A-Fa-f]+)")
 
 #: The names the plant model's sensed quantities are reported under, in the order
 #: everything downstream compares them in. Both loops print them under these
@@ -180,7 +177,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
     plant_library = build_plant_library.build(PLANT_LIBRARY_BUILD_DIR)
 
     platform_file = base.render(
-        base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "brew_state_stm32f407.repl"),
+        base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "brew_state_stm32h743.repl"),
         {"PERIPHERALS": PERIPHERALS})
     log_file = os.path.join(base.BUILD_DIR, "closed_loop.log")
     if os.path.exists(log_file):
@@ -188,7 +185,8 @@ def run(pio=base.DEFAULT_PIO, build=True):
     script_file = base.render(
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "closed_loop.resc"),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
-         "SVD": tooling["svd"], "EXERCISE": EXERCISE})
+         "SVD": tooling["svd"], "EXERCISE": EXERCISE,
+         "CHANNEL_MAP": base.channel_map_commands()})
 
     env = dict(os.environ)
     env["BREW_STATE_PLANT_LIBRARY"] = plant_library
@@ -215,8 +213,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
             findings["log_text"] = handle.read()
     else:
         findings["log_text"] = ""
-    findings["unanswered_writes"] = sorted(set(
-        match.group(1).lower() for match in _UNANSWERED.finditer(findings["log_text"])))
+    findings["unanswered_writes"] = base.unanswered_writes(findings["log_text"])
     findings["returncode"] = completed.returncode
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr

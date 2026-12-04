@@ -29,6 +29,8 @@ FIRMWARE_DIR = os.path.abspath(os.path.join(EMULATION_DIR, ".."))
 sys.path.insert(0, HERE)
 
 import provision  # noqa: E402  (path is set immediately above)
+import register_map  # noqa: E402
+import seam_channels  # noqa: E402
 
 # The environment whose artefact is the one that would be flashed, and the file
 # that environment's build writes. Held here rather than passed in, because a
@@ -39,9 +41,10 @@ TARGET_ARTEFACT = os.path.join(
 
 BUILD_DIR = os.path.join(FIRMWARE_DIR, ".pio", "build", TARGET_ENVIRONMENT, "emulation")
 
-PLATFORM_TEMPLATE = os.path.join(EMULATION_DIR, "platform", "brew_state_stm32f407.repl.in")
+PLATFORM_TEMPLATE = os.path.join(EMULATION_DIR, "platform", "brew_state_stm32h743.repl.in")
 SCRIPT_TEMPLATE = os.path.join(EMULATION_DIR, "scripts", "emulation_check.resc.in")
 EXERCISE = os.path.join(EMULATION_DIR, "scripts", "exercise.py")
+STRAY_STORES = os.path.join(EMULATION_DIR, "scripts", "stray_stores.py")
 PERIPHERALS = os.path.join(EMULATION_DIR, "peripherals")
 
 DEFAULT_PIO = os.path.expanduser(os.environ.get("PIO", "~/.platformio/penv/bin/pio"))
@@ -93,6 +96,51 @@ def render(template_path, destination, substitutions):
     return destination
 
 
+def channel_map_commands(source=seam_channels.CONVERTER_TABLE_SOURCE):
+    """The emulator commands telling the converter model which converter channel
+    each of its inputs is wired to, taken from the table the seam itself
+    declares.
+    """
+    harness = register_map.source_constants(EXERCISE)
+    model = register_map.model_constants("adc1")
+    commands = []
+    for index, number in sorted(seam_channels.converter_inputs(source).items()):
+        if index >= model["PORT_INPUTS"]:
+            raise EmulationError(
+                "%s wires sensor channel %d, and the converter model holds only %d inputs"
+                % (source, index, model["PORT_INPUTS"]))
+        commands.append("sysbus WriteDoubleWord 0x%X %d" % (
+            harness["ADC1_BASE"] + model["CHANNEL_BASE"] + 4 * index, number))
+    return "\n".join(commands)
+
+
+#: The peripherals of the machine whose every access by the artefact is held to
+#: the offsets the part declares, as the platform description names them and as
+#: the part's register description does.
+CHECKED_PERIPHERALS = {
+    "adc1": "ADC1",
+    "adc12Common": "ADC12_Common",
+    "tim3": "TIM3",
+    "rcc": "RCC",
+    "gpioPortA": "GPIOA",
+    "gpioPortC": "GPIOC",
+    "flashController": "Flash",
+    "fmcBank1Control": "FMC",
+}
+
+#: The debug block is not in the part's register description, so the one
+#: register modelled of it is declared here: the identity register, from the
+#: reference manual's debug chapter.
+DEBUG_PERIPHERAL = "dbgmcu"
+DEBUG_OFFSETS = frozenset(range(4))
+
+
+def access_log_commands():
+    return "\n".join(
+        "sysbus LogPeripheralAccess sysbus.%s true" % name
+        for name in sorted(list(CHECKED_PERIPHERALS) + [DEBUG_PERIPHERAL]))
+
+
 def image_of(elf_path, base, length):
     """The bytes the emulator will hold in `length` bytes of flash from `base`.
 
@@ -140,17 +188,75 @@ def fnv1a64(data):
 
 #: How the emulator reports an access that no peripheral of this machine answers.
 #
-# Written as a pattern over the emulator's wording rather than matched exactly,
+# Written as patterns over the emulator's wording rather than matched exactly,
 # because the wording is not ours; what has to be picked out of it is the
 # address, since an address nothing answers is a command that reached nothing.
-_UNANSWERED = re.compile(
-    r"[Ww]rite.*?to non existing peripheral.*?0x([0-9A-Fa-f]+)")
+# There are two wordings. An address the applied register description names a
+# register at is reported as an unimplemented register, and any other as a
+# non-existing peripheral -- and reading only the second would pass over every
+# stray access that happened to land on some other register of the part.
+_NOTHING_THERE = (
+    r"(?:non existing peripheral\b[^\n]*?|an unimplemented register \S+ \()"
+    r"0x([0-9A-Fa-f]+)")
+_UNANSWERED_WRITE = re.compile(r"\bWrite\w*(?: of value 0x[0-9A-Fa-f]+)? to " + _NOTHING_THERE)
+_UNANSWERED_READ = re.compile(r"\bRead\w* from " + _NOTHING_THERE)
+
+
+def _addresses(pattern, log_text):
+    return sorted(set(match.group(1).lower() for match in pattern.finditer(log_text)))
 
 
 def unanswered_writes(log_text):
     """Every address the run wrote to that no modelled peripheral answered."""
-    return sorted(set(
-        match.group(1).lower() for match in _UNANSWERED.finditer(log_text)))
+    return _addresses(_UNANSWERED_WRITE, log_text)
+
+
+def unanswered_reads(log_text):
+    """Every address the run read from that no modelled peripheral answered."""
+    return _addresses(_UNANSWERED_READ, log_text)
+
+
+#: One access the artefact itself made to a peripheral whose accesses are being
+#: logged. The emulator names the instruction that made it; an access made from
+#: the host side, by the harness, carries no such name and is not the artefact's.
+_ARTEFACT_ACCESS = re.compile(
+    r"\] (\w+): \[cpu: 0x[0-9A-Fa-f]+\] (?:Read|Write)(\w+) (?:from|to) 0x([0-9A-Fa-f]+)")
+
+_ACCESS_WIDTHS = {"Byte": 1, "UInt16": 2, "UInt32": 4, "UInt64": 8}
+
+
+def artefact_accesses(log_text):
+    """{peripheral name: set of (offset, width in bytes)} the artefact made."""
+    accesses = {}
+    for match in _ARTEFACT_ACCESS.finditer(log_text):
+        name, kind, offset = match.groups()
+        if kind not in _ACCESS_WIDTHS:
+            raise EmulationError(
+                "the emulator reported an access of a width this check does not know: %s" % kind)
+        accesses.setdefault(name, set()).add((int(offset, 16), _ACCESS_WIDTHS[kind]))
+    return accesses
+
+
+def declared_for(svd_path, name):
+    """Every byte offset the part declares a register at in one modelled peripheral."""
+    if name == DEBUG_PERIPHERAL:
+        return DEBUG_OFFSETS
+    return register_map.declared_offsets(svd_path, CHECKED_PERIPHERALS[name])
+
+
+def undeclared_accesses(log_text, svd_path):
+    """Every access the artefact made to a modelled peripheral at an offset the
+    part declares no register at, as sorted (peripheral name, offset) pairs.
+    """
+    found = set()
+    for name, accesses in artefact_accesses(log_text).items():
+        if name != DEBUG_PERIPHERAL and name not in CHECKED_PERIPHERALS:
+            raise EmulationError("accesses to %s are logged but nothing says what it declares" % name)
+        declared = declared_for(svd_path, name)
+        for offset, width in accesses:
+            if any(byte not in declared for byte in range(offset, offset + width)):
+                found.add((name, offset))
+    return sorted(found)
 
 
 def parse_findings(output):
@@ -163,6 +269,8 @@ def parse_findings(output):
         "sensor": {},
         "failed": {},
         "restored": {},
+        "full_scale": {},
+        "stray": [],
         "conversions": {},
         "compare": [],
         "refusals": {},
@@ -187,9 +295,11 @@ def parse_findings(output):
             findings["startup"] = int(parts[1])
         elif kind == "init":
             findings["init"] = int(parts[1])
-        elif kind in ("sensor", "failed", "restored"):
+        elif kind in ("sensor", "failed", "restored", "full_scale"):
             findings[kind][int(parts[1])] = {
                 "status": int(parts[2]), "value_milli": int(parts[3])}
+        elif kind == "stray":
+            findings["stray"].append(int(parts[1]))
         elif kind == "conversions":
             findings["conversions"][int(parts[1])] = int(parts[2])
         elif kind == "output":
@@ -217,21 +327,29 @@ def parse_findings(output):
     return findings
 
 
-def run(pio=DEFAULT_PIO, build=True):
+def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
+    """One run of the exercise. With `stray_stores`, the core is afterwards made
+    to store to addresses the artefact has no business with, so that the checks
+    on where accesses landed can be shown to report them. That run keeps its own
+    files, so it does not overwrite the ordinary run's.
+    """
+    suffix = "_stray" if stray_stores else ""
     tooling = provision.ensure(quiet=True)
     artefact = build_target(pio) if build else {
         "path": TARGET_ARTEFACT, "sha256": digest_of(TARGET_ARTEFACT), "rebuilt": False}
 
     platform_file = render(
-        PLATFORM_TEMPLATE, os.path.join(BUILD_DIR, "brew_state_stm32f407.repl"),
+        PLATFORM_TEMPLATE, os.path.join(BUILD_DIR, "brew_state_stm32h743.repl"),
         {"PERIPHERALS": PERIPHERALS})
-    log_file = os.path.join(BUILD_DIR, "emulation_check.log")
+    log_file = os.path.join(BUILD_DIR, "emulation_check%s.log" % suffix)
     if os.path.exists(log_file):
         os.unlink(log_file)
     script_file = render(
-        SCRIPT_TEMPLATE, os.path.join(BUILD_DIR, "emulation_check.resc"),
+        SCRIPT_TEMPLATE, os.path.join(BUILD_DIR, "emulation_check%s.resc" % suffix),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
-         "SVD": tooling["svd"], "EXERCISE": EXERCISE})
+         "SVD": tooling["svd"], "EXERCISE": EXERCISE,
+         "CHANNEL_MAP": channel_map_commands(), "ACCESS_LOG": access_log_commands(),
+         "AFTERWARDS": "include @%s" % STRAY_STORES if stray_stores else ""})
 
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
@@ -252,6 +370,9 @@ def run(pio=DEFAULT_PIO, build=True):
     else:
         findings["log_text"] = ""
     findings["unanswered_writes"] = unanswered_writes(findings["log_text"])
+    findings["unanswered_reads"] = unanswered_reads(findings["log_text"])
+    findings["accesses"] = artefact_accesses(findings["log_text"])
+    findings["undeclared_accesses"] = undeclared_accesses(findings["log_text"], tooling["svd"])
     findings["returncode"] = completed.returncode
     findings["stdout"] = completed.stdout
     findings["stderr"] = completed.stderr

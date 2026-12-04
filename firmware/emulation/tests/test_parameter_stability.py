@@ -766,9 +766,9 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
     # finding, which a floor large against the band it is judged beside would
     # swallow. The seam declares one converter full scale for every channel
     # alike, so its count is a figure about the board rather than about either
-    # delivery: it is a twentieth of the coffee side's band and a quarter of the
-    # steam side's, and a response growing at just under a quarter of the band
-    # per half-window is not settled by any reading of the word. So each side's
+    # delivery: on a coarse converter it can be a quarter of a narrow band, and a
+    # response growing at just under a quarter of the band per half-window is not
+    # settled by any reading of the word. So each side's
     # floor is asserted against that side's own band and not only against the
     # seam -- an assertion that the floor is the seam's figure passes at any full
     # scale whatsoever, including one that made the floor half the band.
@@ -790,33 +790,32 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
                     places=12)
                 self.assertGreater(FINDINGS["floors"][side], 0.0)
 
-        # And the bound is doing work rather than being a formality on this
-        # machine: the steam band is narrow enough that the seam's own count
-        # stands well above a twentieth of it, so that side is held by its band
-        # and not by the converter. A run in which both sides were held by the
-        # seam would be no evidence that the band ever bounds anything.
-        self.assertLess(
-            FINDINGS["floors"][sweep.STEAM_SIDE], FINDINGS["reading"],
-            "the steam side's floor is the seam's own count, so nothing here establishes that a "
-            "floor large against a narrow band is bounded at all")
-        self.assertAlmostEqual(FINDINGS["floors"][sweep.BREW_SIDE], FINDINGS["reading"], places=12)
+        # And the bound is able to do work rather than being a formality. On the
+        # fitted converter one count is finer than either side's fraction of its
+        # band, so it is shown on a stated coarser one: a quarter of the steam
+        # side's band per count.
+        band = FINDINGS["bands"][sweep.STEAM_SIDE]
+        coarse = band / 4.0
+        floors = stability.growth_floors(FINDINGS["bands"], reading=coarse)
+        self.assertAlmostEqual(
+            floors[sweep.STEAM_SIDE], stability.GROWTH_FLOOR_BAND_FRACTION * band, places=12)
+        self.assertLess(floors[sweep.STEAM_SIDE], coarse)
 
         # A verdict actually turns on the difference: a steam response growing by
-        # more than its own bounded floor and less than the seam's count is
-        # growth here and would have been called settled by the seam's figure.
+        # more than its own bounded floor and less than that converter's count is
+        # growth here and would have been called settled by the count alone.
         window = list(range(0, 400))
         reference = _flat(0.0, 400)
-        between = (FINDINGS["floors"][sweep.STEAM_SIDE] + FINDINGS["reading"]) / 2.0
-        band = FINDINGS["bands"][sweep.STEAM_SIDE]
+        between = (floors[sweep.STEAM_SIDE] + coarse) / 2.0
         self.assertEqual(
             stability.settle_of(reference, _series(0.01, 0.01 + between, 400), window, band,
-                                FINDINGS["floors"][sweep.STEAM_SIDE])["verdict"],
+                                floors[sweep.STEAM_SIDE])["verdict"],
             stability.STILL_DIVERGING)
         self.assertEqual(
             stability.settle_of(reference, _series(0.01, 0.01 + between, 400), window, band,
-                                FINDINGS["reading"])["verdict"],
+                                coarse)["verdict"],
             stability.SETTLED,
-            "the seam's own count no longer swallows a steam response growing by %g per "
+            "a count that coarse no longer swallows a steam response growing by %g per "
             "half-window, so this assertion is not about the distinction it exists to make"
             % between)
 

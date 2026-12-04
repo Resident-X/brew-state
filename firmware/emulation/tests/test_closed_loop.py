@@ -38,7 +38,8 @@ STEP_BUDGET = register_map.source_constants(runner.EXERCISE)["STEP_BUDGET"]
 STEP_BUDGET_HEADROOM = 4
 
 INCLUDE_DIR = os.path.join(FIRMWARE_DIR, "include")
-HW_STM32_SOURCE = os.path.join(FIRMWARE_DIR, "src", "hw", "stm32", "hw_stm32.c")
+CONVERTER_SCALING_SOURCE = os.path.join(
+    FIRMWARE_DIR, "src", "hw", "stm32", "converter_scaling.h")
 
 # plant_bridge.py is a plain importable module -- unlike tim3.py, adc1.py and
 # closed_loop.py, nothing at its top level touches Renode's request/bus/cpu
@@ -201,10 +202,10 @@ class PlantModelIsTheHostTiersOwnImplementation(unittest.TestCase):
     def test_the_bridges_converter_scale_matches_hw_stm32cs_own(self):
         self.assertEqual(
             plant_bridge.ADC_FULL_SCALE_COUNTS,
-            seam_channels.defined_value(HW_STM32_SOURCE, "ADC_FULL_SCALE_COUNTS"))
+            seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "ADC_FULL_SCALE_COUNTS"))
         self.assertEqual(
             plant_bridge.SENSOR_FULL_SCALE_MILLI,
-            seam_channels.defined_value(HW_STM32_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
+            seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
 
 
 class ActuationReachesThePlantModelEveryInterval(unittest.TestCase):
@@ -322,6 +323,20 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
         self.assertEqual(
             FINDINGS["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"],
             "flash under emulation does not hold the loadable segments of the artefact")
+
+
+class TheLoopClosesOnTheSelectedPartsMachine(unittest.TestCase):
+    # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
+    def test_the_draw_ran_on_the_selected_parts_machine_and_description(self):
+        with open(FINDINGS["platform"], encoding="utf-8") as handle:
+            platform = handle.read()
+        self.assertIn('cpuType: "cortex-m7"', platform)
+        self.assertEqual(os.path.basename(FINDINGS["svd"]), "STM32H743x.svd")
+        self.assertEqual(FINDINGS["draw_steps"], DRAW_STEPS)
+        self.assertEqual(FINDINGS["init"], 1)
+        self.assertEqual(
+            FINDINGS["unanswered_writes"], [],
+            "the draw wrote to an address the selected part's machine maps nothing to")
 
 
 class HarnessStepBudgetKeepsHeadroom(unittest.TestCase):

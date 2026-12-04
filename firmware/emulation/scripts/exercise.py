@@ -10,7 +10,7 @@
 # through the image's own startup code, and every call below enters the compiled
 # artefact at a symbol the target build produced, with the arguments in the
 # registers the procedure call standard puts them in, and returns to an address
-# in core-coupled memory that the artefact never branches to of its own accord.
+# in tightly-coupled data memory that the artefact never branches to of its own accord.
 # Reaching a channel therefore means the artefact's own instructions reached it.
 
 from Antmicro.Renode.Peripherals.CPU import RegisterValue
@@ -19,20 +19,20 @@ machine = monitor.Machine
 bus = machine.SystemBus
 cpu = machine["sysbus.cpu"]
 
-# Core-coupled memory, which this firmware's linker script leaves empty. The
+# Data tightly-coupled memory, which this firmware's linker script leaves empty. The
 # trap is where a called function is told to return to; the scratch is where a
 # function returning a structure is told to put it.
-CALL_TRAP = 0x10000100
-CALL_SCRATCH = 0x10000200
+CALL_TRAP = 0x20000100
+CALL_SCRATCH = 0x20000200
 
 # The window of flash whose loaded contents are reported back, so that what ran
 # can be compared against the artefact on disk rather than taken on trust.
 IMAGE_BASE = 0x08000000
 IMAGE_LENGTH = 0x20000
 
-ADC1_BASE = 0x40012000
-ADC1_INJECT = ADC1_BASE + 0x3F0
-ADC1_CONVERSIONS = ADC1_BASE + 0x3E0
+ADC1_BASE = 0x40022000
+ADC1_INJECT = ADC1_BASE + 0xF0
+ADC1_CONVERSIONS = ADC1_BASE + 0xE0
 
 TIM3_BASE = 0x40000400
 TIM3_CCR1 = TIM3_BASE + 0x34
@@ -59,7 +59,10 @@ CONVERTER_INPUTS = 4
 # under emulation, so a model withholding completion would hang the run rather
 # than be reported by it.
 FAILING_SENSOR_CHANNEL = 0
-UNUSABLE_COUNTS = 4096
+UNUSABLE_COUNTS = 65536
+
+# The largest figure the converter's 16-bit data can hold.
+FULL_SCALE_COUNTS = UNUSABLE_COUNTS - 1
 
 # One step budget for every call. It is far above what any of these functions
 # takes and is here so that a call that never returns is reported as such
@@ -75,7 +78,10 @@ def fnv1a64(data):
 
 
 def call(name, args):
-    address = bus.GetSymbolAddress(name)
+    return call_at(bus.GetSymbolAddress(name), name, args)
+
+
+def call_at(address, name, args):
     for index in range(len(args)):
         cpu.SetRegister(index, RegisterValue.Create(args[index], 32))
     cpu.LR = RegisterValue.Create(CALL_TRAP | 1, 32)
@@ -164,6 +170,14 @@ print("EMU failed %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, INJECTED[FAILING_SENSOR_CHANNEL])
 status, value = read_sensor(FAILING_SENSOR_CHANNEL)
 print("EMU restored %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
+
+# The converter's whole range: the largest figure a 16-bit conversion can
+# produce is a trustworthy reading of the seam's full scale, one count below the
+# first figure that is not.
+bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, FULL_SCALE_COUNTS)
+status, value = read_sensor(FAILING_SENSOR_CHANNEL)
+print("EMU full_scale %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
+bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, INJECTED[FAILING_SENSOR_CHANNEL])
 
 # Every output channel the seam declares, one at a time, each at a level no
 # other channel is given, with the whole modelled compare state reported after

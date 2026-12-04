@@ -13,9 +13,9 @@
 # written the value it already held, which a value on its own cannot -- and the
 # second of those is exactly what a mis-addressed channel looks like.
 #
-# Register offsets are the STM32F4 general-purpose timer map; the vendored SVD
-# is applied over the same window so every access is named in the emulator's log
-# by the register it lands on.
+# Register offsets are those of the STM32H743's TIM3; the part's register
+# description is applied over the same window so every access is named in the
+# emulator's log by the register it lands on.
 #
 # The two windows below are not the part's. They are addressed only from the
 # host side of the emulator, never by the firmware:

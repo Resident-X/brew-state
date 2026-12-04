@@ -4,7 +4,7 @@ This folder holds the earlier design of the controller, written 2026-10-12, in w
 
 ## Where the design now is
 
-- The controller baseline: `DEC-CONTROLLER-BASELINE-STM32H743`, the STM32H743 designed bare onto the controller board. The bought controller module of this folder is not kept; only its chip is. An STM32F4 part named by the firmware's test build is a verification stand-in and is not chosen.
+- The controller baseline: `DEC-CONTROLLER-BASELINE-STM32H743`, the STM32H743 designed bare onto the controller board. The bought controller module of this folder is not kept; only its chip is. An STM32F4 part that the firmware's test builds once named as a verification stand-in is not chosen.
 - The channel enumeration: [`../controller-io.md`](../controller-io.md), with its two derived views [`../controller-io-bom.csv`](../controller-io-bom.csv) and [`../control-board-electrical-requirements.csv`](../control-board-electrical-requirements.csv).
 - The component specification and the assessment of the controller against the channels: [`../component-specification.md`](../component-specification.md).
 - The form chosen for each controller function: [`../controller-board-function-forms.md`](../controller-board-function-forms.md).

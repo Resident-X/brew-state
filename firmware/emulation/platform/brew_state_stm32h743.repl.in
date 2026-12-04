@@ -1,0 +1,122 @@
+// The machine the target build's artefact is executed on under emulation: the
+// STM32H743VIT6 the controller selection names, as far as this firmware reaches
+// into it.
+//
+// It is written out here rather than taken from the emulator's own description
+// of this family, because what this tier establishes is which peripheral a
+// command reached -- and that conclusion is only as good as the certainty that
+// nothing else in the address space could have absorbed it. Every peripheral
+// below is one this firmware brings up or one the vendor's start-up code reaches
+// through while doing so. An access landing anywhere else lands on nothing and
+// is reported by the emulator as an access to an unmapped address, which is the
+// answer this tier wants for a command that reached no output.
+//
+// Addresses are the part's register boundary addresses (reference manual RM0433,
+// "Register boundary addresses" and "Embedded SRAM"); sizes of the memories are
+// the part's own, as the linker script this firmware is built with states them.
+// Memory regions of the part this firmware places nothing in and the harness
+// does not use (instruction TCM, the AHB and backup SRAMs) are left out, so an
+// access to one is reported rather than quietly stored.
+//
+// The converter, its common-control block, the timer and the debug identity
+// register are modelled in Python rather than taken from the emulator's library,
+// because the question asked of them is not what a real converter would report:
+// it is which input the firmware selected, which compare register it wrote and
+// which offsets it touched. The first and third of those are the peripherals
+// behind the hardware seam's sensor and output channels.
+//
+// No clock tree is modelled. The part starts from its internal oscillator at
+// 64 MHz and this firmware configures nothing else, so that is what the core's
+// system timer runs at.
+//
+// One thing is left out of this file: where the Python models are on the machine
+// running the check. The emulator resolves a peripheral model's path against its
+// own installation directory and nothing else, so a description naming them
+// relative to this project cannot be loaded at all. The runner fills the
+// placeholder in and writes the finished description into the build directory.
+// That is what the .in suffix means here -- the description, minus the one fact
+// about the host running it that a file checked into a repository cannot know.
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m7"
+    nvic: nvic
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 64000000
+    IRQ -> cpu@0
+
+// Two banks of one megabyte each, contiguous, which is how the part's two
+// megabytes are arranged.
+flashBank1: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x100000
+
+flashBank2: Memory.MappedMemory @ sysbus 0x08100000
+    size: 0x100000
+
+// The AXI SRAM, which this firmware's linker script places its data, bss, heap
+// and stack in.
+axiSram: Memory.MappedMemory @ sysbus 0x24000000
+    size: 0x80000
+
+// Data tightly-coupled memory. It is on the part and this firmware's linker
+// script places nothing in it, which is why the harness uses it for the scratch
+// it needs -- a return address to trap on, somewhere for a called function to
+// write a returned structure, and the code it asks the core to run on its own
+// account. Borrowing a region the part does not have would make the platform a
+// fiction in the one place the harness touches directly.
+dtcm: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x20000
+
+rcc: Miscellaneous.STM32H7_RCC @ sysbus 0x58024400
+
+// Reached by the vendor's start-up code, which sets the flash wait states.
+flashController: MTD.STM32H7_FlashController @ sysbus 0x52002000
+    flash1: flashBank1
+    flash2: flashBank2
+
+// Reached by the vendor's start-up code, which writes the first external-memory
+// bank's control register to switch the bank off. This firmware drives no
+// external memory, so one register's worth of storage is all that is here: a
+// write anywhere else in the external-memory controller lands on nothing.
+fmcBank1Control: Memory.ArrayMemory @ sysbus 0x52004000
+    size: 0x4
+
+// Reached by the vendor's start-up code and by its converter driver, both of
+// which ask which silicon revision they are running on.
+dbgmcu: Python.PythonPeripheral @ sysbus <0x5C001000, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/dbgmcu.py"
+
+// PA0..PA3 carry the four converter inputs the seam samples.
+gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x58020000, +0x400>
+    modeResetValue: 0xABFFFFFF
+    outputSpeedResetValue: 0x0C000000
+    pullUpPullDownResetValue: 0x64000000
+    numberOfAFs: 16
+
+// PC6..PC9 carry the four timer compare outputs the seam drives.
+gpioPortC: GPIOPort.STM32_GPIOPort @ sysbus <0x58020800, +0x400>
+    modeResetValue: 0xFFFFFFFF
+    numberOfAFs: 16
+
+// The first converter's own register window and no more: the second converter,
+// which the seam never configures, starts 0x100 further on, and an access to it
+// lands on nothing.
+adc1: Python.PythonPeripheral @ sysbus <0x40022000, +0x100>
+    size: 0x100
+    initable: true
+    filename: "{{PERIPHERALS}}/adc1.py"
+
+// The control block the first two converters share, where the clock mode the
+// vendor driver selects is written.
+adc12Common: Python.PythonPeripheral @ sysbus <0x40022300, +0x100>
+    size: 0x100
+    initable: true
+    filename: "{{PERIPHERALS}}/adc12_common.py"
+
+tim3: Python.PythonPeripheral @ sysbus <0x40000400, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/tim3.py"

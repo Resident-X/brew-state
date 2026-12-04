@@ -52,11 +52,16 @@ HOST_ENVIRONMENT = "native"
 #: directory because they are inputs to that artefact's run and to nothing else.
 BUILD_DIR = os.path.join(FIRMWARE_DIR, ".pio", "build", HOST_ENVIRONMENT, "cross_tier")
 
-#: The hardware-seam implementation whose converter scaling both loops have to
-#: report through. The host tier has no converter, so it is handed this one's
+#: The target's hardware-seam implementation, which is where the table naming the
+#: channels that have a converter input behind them is declared.
+HW_SEAM_SOURCE = seam_channels.CONVERTER_TABLE_SOURCE
+
+#: Where the target hardware seam declares the converter scaling both loops have
+#: to report through. The host tier has no converter, so it is handed this one's
 #: full scale; taking it from the seam's own source rather than from a figure
 #: written here is what keeps the two loops reading the same instrument.
-HW_SEAM_SOURCE = os.path.join(FIRMWARE_DIR, "src", "hw", "stm32", "hw_stm32.c")
+CONVERTER_SCALING_SOURCE = os.path.join(
+    FIRMWARE_DIR, "src", "hw", "stm32", "converter_scaling.h")
 
 #: The cadence the control logic declares it runs at, which is what the first
 #: accepted step of either loop is advanced by whatever the clock read before it.
@@ -232,8 +237,8 @@ def not_finished(what, completed):
 def converter_scale():
     """The full scale of the converter the emulated loop reads its sensors
     through, as a count and as what that count is worth in milli-units."""
-    return (seam_channels.defined_value(HW_SEAM_SOURCE, "ADC_FULL_SCALE_COUNTS"),
-            seam_channels.defined_value(HW_SEAM_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
+    return (seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "ADC_FULL_SCALE_COUNTS"),
+            seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
 
 
 def carried_declarations():

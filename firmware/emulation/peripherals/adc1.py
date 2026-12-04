@@ -9,23 +9,37 @@
 # register the firmware wrote first. A model returning one figure whatever was
 # selected would let a firmware that addressed the wrong converter input pass.
 #
-# Register offsets are the STM32F4 ADC map: the vendored SVD is applied to the
-# same window so that every access below is named in the emulator's log by the
-# register it lands on, and a write drifting onto a neighbouring register shows
-# up as such rather than as a number.
+# Register offsets are those of the STM32H743's ADC1; the part's register
+# description is applied to the machine so that an access is named in the
+# emulator's log by the register it lands on, and the check beside this model
+# holds every offset the firmware touches to the ones that description declares.
 #
-# Two windows here are not the part's. They are addressed only from the host
-# side of the emulator and never by the firmware, which is what keeps them from
-# being a peripheral the firmware could accidentally depend on:
+# It answers what the vendor driver waits on and no more: a calibration request
+# clears itself, enabling sets the ready flag, disabling takes the converter off
+# again, starting sets the end-of-conversion flags and clears the start bit, and
+# reading the data register clears the end-of-conversion flag. A conversion
+# completes at once: this model says nothing about how long one takes, only which
+# input it read. The data register is the part's 16-bit result in a 32-bit
+# register, and the model hands back whatever figure its input holds without
+# masking it, which is what lets a sample no 16-bit conversion could produce be
+# driven in.
 #
-#   0x3F0 + 4*n   the conversion result to hand back when converter input n is
-#                 selected. The harness writes these before the firmware runs.
-#   0x3E0 + 4*n   how many conversions have been completed on input n. Read by
-#                 the harness afterwards, so that a channel nothing sampled is
-#                 distinguishable from one that sampled and returned zero.
+# Three windows here are not the part's: they sit above the last register ADC1
+# declares. They are addressed only from the host side of the emulator and never
+# by the firmware, which is what keeps them from being a peripheral the firmware
+# could accidentally depend on:
 #
-# The first of them is also how a channel is driven into reporting a failed
-# reading rather than an absent or a trustworthy one: a count written there
+#   0xD0 + 4*n   the converter channel number input n is wired to. Written by
+#                the emulator's script from the table the hardware seam itself
+#                declares, so no channel number is stated a second time here.
+#   0xE0 + 4*n   how many conversions have been completed on input n. Read by
+#                the harness afterwards, so that a channel nothing sampled is
+#                distinguishable from one that sampled and returned zero.
+#   0xF0 + 4*n   the conversion result to hand back when input n is selected.
+#                The harness writes these before the firmware runs.
+#
+# The last of them is also how a channel is driven into reporting a failed
+# reading rather than an absent or a trustworthy one: a figure written there
 # above the converter's own full scale is a sample that came back unusable, and
 # the seam answers it as a failure. Nothing else this model can do produces that
 # status -- a conversion left never completing would be the part's other way of
@@ -34,27 +48,44 @@
 # run instead of being reported by it.
 #
 # A converter input's figure is drawn from the plant bridge instead of the
-# injected window, on the terms SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT
-# builds -- see plant_bridge.py -- when the closed-loop runner has configured
-# one. It is opt-in on the same terms tim3.py's own bridge call is: the
+# injected window -- see plant_bridge.py -- when the closed-loop runner has
+# configured one. It is opt-in on the same terms tim3.py's own bridge call is: the
 # channel-addressing run this tier's own tests exercise configures no bridge,
 # so INJECT_BASE stays exactly what the harness wrote there on that run.
 
 import os
 
-SR = 0x00
-CR1 = 0x04
-CR2 = 0x08
-SQR3 = 0x34
-DR = 0x4C
+ISR = 0x00
+CR = 0x08
+SQR1 = 0x30
+DR = 0x40
 
-SR_EOC = 1 << 1
-SR_STRT = 1 << 4
-CR2_ADON = 1 << 0
-CR2_SWSTART = 1 << 30
+ISR_ADRDY = 1 << 0
+ISR_EOC = 1 << 2
+ISR_EOS = 1 << 3
 
-INJECT_BASE = 0x3F0
-COUNT_BASE = 0x3E0
+CR_ADEN = 1 << 0
+CR_ADDIS = 1 << 1
+CR_ADSTART = 1 << 2
+CR_JADSTART = 1 << 3
+CR_ADSTP = 1 << 4
+CR_JADSTP = 1 << 5
+CR_DEEPPWD = 1 << 29
+CR_ADCAL = 1 << 31
+
+# The bits software can only set: writing a zero to one of them changes nothing,
+# and the part clears it.
+CR_SET_ONLY = (CR_ADEN | CR_ADDIS | CR_ADSTART | CR_JADSTART | CR_ADSTP
+               | CR_JADSTP | CR_ADCAL)
+
+CR_RESET = CR_DEEPPWD
+
+SQR1_SQ1_SHIFT = 6
+SQR1_SQ1_MASK = 0x1F
+
+CHANNEL_BASE = 0xD0
+COUNT_BASE = 0xE0
+INJECT_BASE = 0xF0
 PORT_INPUTS = 4
 
 _BRIDGE_PERIPHERALS_DIR_ENV = "BREW_STATE_EMULATION_PERIPHERALS_DIR"
@@ -71,55 +102,86 @@ def _plant_bridge():
     return plant_bridge.get()
 
 
+def _window(offset, base):
+    if base <= offset < base + 4 * PORT_INPUTS and (offset - base) % 4 == 0:
+        return (offset - base) // 4
+    return None
+
+
+def _selected_input():
+    """The input the first conversion of the regular sequence reads, or None
+    for a converter channel no input is wired to. The sequence this firmware
+    configures is one conversion long.
+    """
+    number = (registers.get(SQR1, 0) >> SQR1_SQ1_SHIFT) & SQR1_SQ1_MASK
+    for index in range(PORT_INPUTS):
+        if wired[index] == number:
+            return index
+    return None
+
+
 if request.IsInit:
-    registers = {}
+    registers = {CR: CR_RESET}
+    wired = [None] * PORT_INPUTS
     injected = [0] * PORT_INPUTS
     conversions = [0] * PORT_INPUTS
-    selected = 0
 
 elif request.IsWrite:
     offset = request.Offset
-    if INJECT_BASE <= offset < INJECT_BASE + 4 * PORT_INPUTS:
-        injected[(offset - INJECT_BASE) // 4] = request.Value
-    elif COUNT_BASE <= offset < COUNT_BASE + 4 * PORT_INPUTS:
-        conversions[(offset - COUNT_BASE) // 4] = request.Value
+    value = request.Value
+    if _window(offset, CHANNEL_BASE) is not None:
+        wired[_window(offset, CHANNEL_BASE)] = value
+    elif _window(offset, INJECT_BASE) is not None:
+        injected[_window(offset, INJECT_BASE)] = value
+    elif _window(offset, COUNT_BASE) is not None:
+        conversions[_window(offset, COUNT_BASE)] = value
+    elif offset == ISR:
+        # The status flags are cleared by writing a one to them.
+        registers[ISR] = registers.get(ISR, 0) & ~value
+    elif offset == CR:
+        held = registers.get(CR, 0)
+        control = (value & ~CR_SET_ONLY) | ((held | value) & CR_SET_ONLY)
+        status = registers.get(ISR, 0)
+        if value & CR_ADCAL:
+            control = control & ~CR_ADCAL
+        if value & CR_ADEN:
+            status = status | ISR_ADRDY
+        if value & CR_ADDIS:
+            control = control & ~(CR_ADEN | CR_ADDIS)
+        if value & CR_ADSTP:
+            control = control & ~(CR_ADSTART | CR_ADSTP)
+        if value & CR_ADSTART:
+            # A converter that is not enabled converts nothing.
+            if control & CR_ADEN:
+                status = status | ISR_EOC | ISR_EOS
+                index = _selected_input()
+                if index is not None:
+                    conversions[index] = conversions[index] + 1
+            control = control & ~CR_ADSTART
+        registers[CR] = control
+        registers[ISR] = status
     else:
-        registers[offset] = request.Value
-        if offset == SQR3:
-            # SQ1 is the first conversion in the regular sequence, and the
-            # sequence this firmware configures is one conversion long.
-            selected = request.Value & 0x1F
-        elif offset == CR2:
-            if (request.Value & CR2_ADON) and (request.Value & CR2_SWSTART):
-                # A software-triggered conversion on a one-deep sequence
-                # completes at once: this model says nothing about how long a
-                # conversion takes, only which input it read.
-                registers[SR] = registers.get(SR, 0) | SR_EOC | SR_STRT
-                if selected < PORT_INPUTS:
-                    conversions[selected] = conversions[selected] + 1
-            # The start bit is cleared by the part once the conversion has
-            # begun. Leaving it standing would make the next read-modify-write
-            # of this register -- switching the converter on for the following
-            # channel -- start a second conversion nobody asked for, and a
-            # conversion nobody asked for is indistinguishable from a channel
-            # sampled twice.
-            registers[CR2] = request.Value & ~CR2_SWSTART
+        registers[offset] = value
 
 elif request.IsRead:
     offset = request.Offset
-    if INJECT_BASE <= offset < INJECT_BASE + 4 * PORT_INPUTS:
-        request.Value = injected[(offset - INJECT_BASE) // 4]
-    elif COUNT_BASE <= offset < COUNT_BASE + 4 * PORT_INPUTS:
-        request.Value = conversions[(offset - COUNT_BASE) // 4]
+    if _window(offset, CHANNEL_BASE) is not None:
+        request.Value = wired[_window(offset, CHANNEL_BASE)] or 0
+    elif _window(offset, INJECT_BASE) is not None:
+        request.Value = injected[_window(offset, INJECT_BASE)]
+    elif _window(offset, COUNT_BASE) is not None:
+        request.Value = conversions[_window(offset, COUNT_BASE)]
     elif offset == DR:
-        # Reading the data register is what clears the end-of-conversion flag on
-        # the part, so it is what clears it here. An input outside the four this
-        # board wires reads as nothing rather than as another input's figure.
-        registers[SR] = registers.get(SR, 0) & ~SR_EOC
+        # An input the seam wires nothing to reads as nothing rather than as
+        # another input's figure.
+        registers[ISR] = registers.get(ISR, 0) & ~ISR_EOC
+        index = _selected_input()
         bridge = _plant_bridge()
-        if bridge is not None and selected < PORT_INPUTS:
-            request.Value = bridge.injected_counts.get(selected, 0)
+        if index is None:
+            request.Value = 0
+        elif bridge is not None:
+            request.Value = bridge.injected_counts.get(index, 0)
         else:
-            request.Value = injected[selected] if selected < PORT_INPUTS else 0
+            request.Value = injected[index]
     else:
         request.Value = registers.get(offset, 0)

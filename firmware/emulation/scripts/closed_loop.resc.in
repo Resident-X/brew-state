@@ -10,6 +10,10 @@ mach create "brew-state-closed-loop"
 
 machine LoadPlatformDescription @{{PLATFORM}}
 
+# Which converter channel each input of the converter model is wired to, as the
+# hardware seam's own table declares them.
+{{CHANNEL_MAP}}
+
 sysbus LoadELF @{{ELF}}
 
 sysbus ApplySVD @{{SVD}}
