@@ -271,6 +271,8 @@ task fw:run        # every host executable, against the descriptions its structu
 task fw:emulate    # the target build's own artefact, executed against models of the peripherals it drives
 ```
 
+The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
+
 Verification runs at two cadences. A build round runs `check:round` once, and
 it is the only verification a change gets before it merges. It runs the host
 tier in full — every build, every build-time check, every host test and every
