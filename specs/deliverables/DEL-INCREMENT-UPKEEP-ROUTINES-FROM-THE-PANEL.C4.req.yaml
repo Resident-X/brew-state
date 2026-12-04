@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  The reason is reported through the panel and the defined protocol.
+  The reason is reported through the panel.
 links:
   - target: DEL-INCREMENT-UPKEEP-ROUTINES-FROM-THE-PANEL
     type: criterion-of

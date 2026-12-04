@@ -31,3 +31,5 @@ links:
     type: targets
   - target: REQ-MAINTENANCE-CYCLES-001.C8
     type: targets
+  - target: DEL-DELIVERY-PROFILE-SEGMENTS
+    type: depends-on

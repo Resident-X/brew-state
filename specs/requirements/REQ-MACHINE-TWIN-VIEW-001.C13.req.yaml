@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  In a side-by-side view each pane is labelled, and only the simulated pane responds to its controls.
+text: |
+  Every view, single or side by side, carries a label saying whether it shows a simulated or the real machine. In a side-by-side view each pane is labelled and only the simulated pane responds to its controls.
 links:
   - target: REQ-MACHINE-TWIN-VIEW-001
     type: criterion-of

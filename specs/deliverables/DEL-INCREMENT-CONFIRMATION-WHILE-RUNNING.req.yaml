@@ -9,6 +9,8 @@ version: 1
 text: |-
   The third thread. While the machine runs, each output that acts on the process is confirmed against an observation independent of its command path, for off as well as for on. A load commanded on that draws no current, a response absent within the time the plant model predicts, a response beyond what the model allows, a commanded delivery that does not arrive, and a pump kept running against a valve whose drive is not confirmed are each a fault, with the heat fed forward for an undelivered drink withdrawn. Where confirmation is available only through its effect, the ambiguity that leaves is kept and named in the retained fault record rather than resolved to a guessed cause. Before the loads run after power-on the firmware also confirms that its outputs respond to command.
 
+  The failure-injection path gains a response that is missing and a response that is excessive, built here with the checks that catch them.
+
   The plant gains the pump, the valve and the flow and temperature responses the model predicts, only as far as these checks read them. The emulation gains the pump and valve pins from the boards' records. The confirmation each output has, and the time it takes, is established by the wiring record (SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE owns REQ-ACTUATION-CONFIRMATION-001.C2), which this increment depends on and does not target again.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C3

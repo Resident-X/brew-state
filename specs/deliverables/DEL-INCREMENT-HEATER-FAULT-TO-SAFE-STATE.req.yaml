@@ -11,7 +11,7 @@ text: |-
 
   The firmware fault path is exercised with the hardware protective chain absent from the plant model, so that the firmware's response is seen alone (DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT). The fault is injected into the simulated machine by the failure-injection path built in the first increment, and the fault and what was observed are retained for the builder. The plant gains a heater load whose off state can be defeated; the emulation gains the heater switching pins from the boards' records.
 
-  The safe state needs power removal, so the failures that defeat power removal are built here with the checks that catch them: load power that cannot be removed, and a protective input stuck in one state. Each is injected into the simulated machine by the failure-injection path and is caught by the firmware's own check, which reports it through the panel and the defined protocol.
+  The safe state needs power removal, so the failures that defeat power removal are built here with the checks that catch them: load power that cannot be removed, and a protective input stuck in one state. Each is injected into the simulated machine by the failure-injection path and is caught by the firmware's own check, which reports it through the panel.
 
   This increment advances REQ-ACTUATION-CONFIRMATION-001.C3 and REQ-FAULT-RESPONSE-001.C9, which the confirmation-while-running increment completes, and REQ-FAULT-RESPONSE-001.C10 and REQ-SIMULATED-MACHINE-001.C6 and .C7, which the close-off increment completes once every injectable failure exists.
 links:
