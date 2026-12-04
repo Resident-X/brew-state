@@ -14,12 +14,12 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 |---|---|---|
 | Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
-| The board's crystal and controller package, its reference link and burden positions | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
+| The board's crystal and controller package, its supply regulator, reference link and burden positions | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
 | Front-end component values | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
 | Component tolerances, sampling capacitor, supply and acquisition settings | `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py` | `ec7c10efacc011a1498a235d55f0009f75bc63ffbd253e42a5fcd36c85510b36` |
-| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `f09a1931ec532c6e634433c4b61133f60124a29e4db3f468d2974f35ba2ea525` |
+| Datasheet noise figures, allowances and arithmetic | `firmware/tools/converter_resolution.py` | `d336f3d4a8dc318cc8a793c2cb51844ce25b0563802f379f44f134c1325c96dc` |
 
-Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature.
+Datasheet: STMicroelectronics DS12110 Rev 11 (January 2026), STM32H742xI/G STM32H743xI/G datasheet, https://www.st.com/resource/en/datasheet/stm32h743vi.pdf. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 (100 ppm/degC); Samsung Electro-Mechanics MLCC catalogue (November 2015), X7R capacitance change of 15 % over temperature; supply regulator, Linear Technology LT1963A series data sheet 1963aff, Electrical Characteristics table (fixed 3.3 V output over input voltage, load and temperature: 3.200 to 3.400 V), https://www.analog.com/media/en/technical-documentation/data-sheets/1963aff.pdf.
 
 ## Settings every verdict depends on
 
@@ -69,7 +69,7 @@ It is the same for every channel. It is fixed by the datasheet and the settings 
 
 | Matter | The datasheet's | This board and these settings |
 |---|---|---|
-| Supply and reference | stated with each figure above | VDDA from a 3.3 V linear regulator (LT1963A-3.3; at most 3.4 V, the top of its maker's output range), VREF+ tied to it through the 0 ohm link R302 |
+| Supply and reference | stated with each figure above | VDDA from a 3.3 V linear regulator (U302, LT1963AEST-3.3#TRPBF; at most 3.4 V, the top of its maker's output range), VREF+ tied to it through the 0 ohm link R302 |
 | Reference buffer | external reference voltage; the tables name no use of the internal buffer | off (high impedance); the reference pin is driven by the analogue supply |
 | Input mode | single-ended and differential published apart | single-ended |
 | Package | figures characterised on BGA packages; "the values for LQFP packages might differ" (Table 78 footnote 1, Table 176 footnote 1) | LQFP100. **Limit**: no LQFP figure is published |

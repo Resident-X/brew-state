@@ -703,6 +703,42 @@ class TheBoardFactsComeFromThePartsRecord(unittest.TestCase):
             with self.subTest(words=words):
                 self.refused(old, new, 1, words)
 
+    def test_a_regulator_other_than_the_one_the_supply_bound_belongs_to_is_refused(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        part = "- reference: U302\n    value: LT1963AEST-3.3#TRPBF"
+        for old, new, status, words in (
+            (part, part.replace("LT1963AEST-3.3#TRPBF", "AP7361C-33ER-13"), 1, "U302 has value 'AP7361C-33ER-13'"),
+            (part, part.replace("-3.3#", "-5#"), 1, "U302 has value 'LT1963AEST-5#TRPBF'"),
+            (part, "- reference: U302\n    note: none\n    was: x", 1, "U302 has value None"),
+            (part, part + '\n    fitted: "no"', 1, "U302 is not fitted"),
+            (part, part.replace("U302", "U399"), 2, "U302 is listed 0 times"),
+        ):
+            with self.subTest(words=words):
+                self.refused(old, new, status, words)
+
+    def test_a_fitted_value_other_than_the_string_no_is_not_a_pass(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        text = read(tool.PARTS_RECORD)
+        for reference in (tool.CRYSTAL, tool.CONTROLLER, tool.REFERENCE_LINK, tool.REGULATOR, *tool.BURDENS):
+            block = re.search(rf"(?m)^ *- reference: {reference}\n(?:    .*\n)+", text).group(0)
+            head, rest = block.split("\n", 1)
+            rest = re.sub(r"(?m)^ +fitted: .*\n", "", rest)
+            indent = re.match(r" *", rest).group(0)
+            for written, read_as in (("no", "False"), ("yes", "True"), ('"yes"', "'yes'"), ("", "None")):
+                with self.subTest(reference=reference, written=written):
+                    self.refused(block, f"{head}\n{indent}fitted: {written}\n{rest}", 2,
+                                 f"{reference} has fitted {read_as};")
+
+    def test_the_record_names_the_regulator_and_the_datasheet_table_its_supply_bound_comes_from(self):
+        # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8: A builder holding only the record and the public datasheet can follow every verdict
+        text = read(tool.RECORD)
+        sources = next(line for line in text.splitlines() if line.startswith("Datasheet: "))
+        for words in ("LT1963A series data sheet 1963aff", "Electrical Characteristics table", "3.200 to 3.400 V",
+                      "https://www.analog.com/media/en/technical-documentation/data-sheets/1963aff.pdf"):
+            with self.subTest(words=words):
+                self.assertIn(words, sources)
+        self.assertIn("(U302, LT1963AEST-3.3#TRPBF; at most 3.4 V", text)
+
     def test_the_tolerances_the_record_words_are_the_front_end_constants(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C6: The analysis extends the existing front-end figures and every document restating them agrees
         copy = Copy(self)

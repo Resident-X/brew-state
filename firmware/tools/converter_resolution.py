@@ -9,8 +9,8 @@ a record a builder reads, and a machine-readable file other tools pin.
 
 Which channels there are is read from the board's pin allocation record and the
 controller's converter-input map; the crystal, the controller part and its
-package, the reference link and the unfitted burden positions from the board's
-parts specification record; component values from the parts table that writes
+package, the supply regulator, the reference link and the unfitted burden
+positions from the board's parts specification record; component values from the parts table that writes
 the sheets, and tolerances and acquisition settings from the front-end
 constants module. The datasheet noise figures, with the conditions the maker
 states for each, are the cited constants below. Every converter setting stated is
@@ -57,7 +57,7 @@ DATA = "docs/sunbeam-em7000/converter-resolution-and-settling.json"
 PINNED = (
     (ALLOCATION, "Which channel is wired to which controller pin"),
     (INPUT_MAP, "Which controller pins reach the converter"),
-    (PARTS_RECORD, "The board's crystal and controller package, its reference link and burden positions"),
+    (PARTS_RECORD, "The board's crystal and controller package, its supply regulator, reference link and burden positions"),
     (PARTS_TABLE, "Front-end component values"),
     (CONSTANTS, "Component tolerances, sampling capacitor, supply and acquisition settings"),
     (GENERATOR, "Datasheet noise figures, allowances and arithmetic"),
@@ -71,17 +71,24 @@ DOCUMENT = (
 INPUT_MODE = "single-ended"
 #: The voltage the datasheet's noise figures are specified at, supply and reference alike.
 VREF = 3.3
-#: The board's analogue supply and reference, nominal and highest: the LT1963A-3.3 linear
-#: regulator, the reference pin tied to its output. The highest is the tolerance the analysis
-#: allows, the top of the output range the maker gives over line, load and temperature
-#: (Linear Technology 1963aff: 3.200 to 3.400 V).
+#: The board's analogue supply and reference, nominal and highest: a linear regulator, the
+#: reference pin tied to its output. The highest is the tolerance the analysis allows, the
+#: top of the output range the maker gives over line, load and temperature (Linear
+#: Technology 1963aff: 3.200 to 3.400 V). The bound belongs to this part alone: the parts
+#: specification record must name it.
 BOARD_SUPPLY_V = (3.3, 3.4)
-REGULATOR = "LT1963A-3.3"
+REGULATOR_PART = "LT1963AEST-3.3#TRPBF"
+REGULATOR_DOCUMENT = (
+    "Linear Technology LT1963A series data sheet 1963aff, Electrical Characteristics table (fixed 3.3 V output "
+    "over input voltage, load and temperature: 3.200 to 3.400 V), "
+    "https://www.analog.com/media/en/technical-documentation/data-sheets/1963aff.pdf"
+)
 
 #: The positions of the parts specification record the analysis reads.
 CRYSTAL = "Y401"
 CONTROLLER = "U401"
 REFERENCE_LINK = "R302"
+REGULATOR = "U302"
 BURDENS = ("R572", "R576")
 #: The controller families the cited datasheet covers.
 DATASHEET_PARTS = ("STM32H742", "STM32H743")
@@ -194,19 +201,27 @@ def read_board_parts(path: str) -> dict:
 
     def fitted(reference: str) -> bool:
         entry = position(reference)
-        return entry.get("fitted") != "no" and entry.get("fitted_by") != "none"
+        if "fitted" not in entry:
+            return entry.get("fitted_by") != "none"
+        if entry["fitted"] != "no":
+            raise Uninspectable(f"record {path}: {reference} has fitted {entry['fitted']!r}; "
+                                "the only value read is the string 'no'")
+        return False
 
     crystal = parsed(CRYSTAL, "value", r"([0-9]+(?:\.[0-9]+)?) ?([kM])Hz", "a frequency in kHz or MHz")
     part = parsed(CONTROLLER, "value", r"STM32[A-Z0-9]+", "an STM32 part number").group(0)
     package = parsed(CONTROLLER, "package", r"([A-Z]+)-?([0-9]+)(?:_.*)?", "a package family and pin count")
     link = position(REFERENCE_LINK).get("value")
+    regulator = position(REGULATOR).get("value")
     problems = [f"{reference} is not fitted, and the analysis rests on it"
-                for reference in (CRYSTAL, CONTROLLER, REFERENCE_LINK) if not fitted(reference)]
+                for reference in (CRYSTAL, CONTROLLER, REFERENCE_LINK, REGULATOR) if not fitted(reference)]
     if not part.startswith(DATASHEET_PARTS):
         problems.append(f"{CONTROLLER} is {part}, and the datasheet figures cited here are for "
                         f"{' and '.join(DATASHEET_PARTS)}")
     if link != "0":
         problems.append(f"{REFERENCE_LINK} has value {link!r}: the reference pin is no longer tied to the supply by a 0 ohm link")
+    if regulator != REGULATOR_PART:
+        problems.append(f"{REGULATOR} has value {regulator!r}: the supply bound cited here is for {REGULATOR_PART}")
     problems += [f"{reference} is fitted: the front ends are analysed with their burden positions empty"
                  for reference in BURDENS if fitted(reference)]
     if problems:
@@ -642,7 +657,7 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("")
     say(f"Datasheet: {DOCUMENT}. Table numbers below are that revision's. Component data: UNI-ROYAL Thick Film "
         f"Chip Resistors data sheet (Feb. 12 2019, V.3), section 11 ({k.TCR * 1e6:g} ppm/degC); Samsung Electro-Mechanics MLCC "
-        f"catalogue (November 2015), X7R capacitance change of {k.TC_C * 100:g} % over temperature.")
+        f"catalogue (November 2015), X7R capacitance change of {k.TC_C * 100:g} % over temperature; supply regulator, {REGULATOR_DOCUMENT}.")
     say("")
     say("## Settings every verdict depends on")
     say("")
@@ -729,7 +744,7 @@ def record(root: str, channels: list[dict], findings: list[str], stated: dict | 
     say("| Matter | The datasheet's | This board and these settings |")
     say("|---|---|---|")
     say(f"| Supply and reference | stated with each figure above | VDDA from a {BOARD_SUPPLY_V[0]:g} V linear regulator "
-        f"({REGULATOR}; at most {BOARD_SUPPLY_V[1]:g} V, the top of its maker's output range), VREF+ tied to it through "
+        f"({REGULATOR}, {REGULATOR_PART}; at most {BOARD_SUPPLY_V[1]:g} V, the top of its maker's output range), VREF+ tied to it through "
         f"the 0 ohm link {REFERENCE_LINK} |")
     say(f"| Reference buffer | external reference voltage; the tables name no use of the internal buffer | {chosen['voltage_reference_buffer']} |")
     say(f"| Input mode | single-ended and differential published apart | {chosen['input_mode']} |")
