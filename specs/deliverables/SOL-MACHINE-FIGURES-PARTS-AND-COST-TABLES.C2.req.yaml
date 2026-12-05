@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C2
 type: criterion
-title: The cost estimate's charged quantities, line costs, subtotals, shares, totals, remaining spend and headroom are computed from the rows
+title: The totals, remaining spend and headroom weighed against the declared spend are computed from the cost rows, and the headroom's bound names the judgements on it
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  In the real cost estimate template every charged quantity and line cost is a computed column and every subtotal, order total, shipping and tax share, per-machine figure, remaining spend and headroom is a computed figure, and a test over the real machine folder passes the check; synthetic tests show that changing one unit price and regenerating changes its line, every subtotal and total over it, the headroom and each share, each by the rounded amount; that changing a count changes its charged quantity by the manufacturer's rule, including where the least placed quantity governs; that a charged quantity above its price break's upper end fails its bound naming the line; and that a total above the remaining spend fails the headroom's bound, naming the document lines that state the weighing is met. Out of scope: stepped lookups such as a price band or a shipping step, which stay row figures guarded by a bound.
+  In the real machine folder, the board orders' total, the totals with the owner-sourced assembly and with a second spin, the remaining spend, the headroom and each other figure the component specification states against the declared spend are computed figures over the cost and configuration rows, the headroom bounded at least zero over the upper end of the board orders' total, and each sentence judging one of them carries the judgement marker naming it; a test over the real machine folder passes the check. Synthetic tests show that changing a board's first-order total row, as recording a quote does, and regenerating changes each total, remaining figure and the headroom over it in every document that renders them, each by the rounded amount; that a range total is weighed at its upper end; and that a total above the remaining spend fails the headroom's bound, naming each marked line that states the weighing is met. Out of scope: the figures of the cost estimate itself, a dated record.
 links:
   - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
     type: criterion-of

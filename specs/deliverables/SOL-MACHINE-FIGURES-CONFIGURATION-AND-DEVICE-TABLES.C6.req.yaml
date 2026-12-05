@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C6
 type: criterion
 title: Each configuration and device row states whether it was established on this machine, taken on trust, fixed by a decision or pending
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  Each row of the real configuration, device and device-demand tables, the supply rails among them, is read against the provenance the declaration gave it before this increment and against the source that provenance names; the reading records per row whether it carries a grade established on this machine (measured or inspected), one taken on trust (a document, a person, an assumption or an inference), a deciding node, or a pending mark, and a row whose provenance claims more than its source supports is corrected before the increment closes. Each coincidence and dated reading this increment declares, each figure it declares worked outside the closed operations, and each bare integer under three digits and number word in the documents and notes it templates that states a configured or device count, is read as the channel increment reads its own, and recorded. Out of scope: re-measuring any value.
+  Each row of the real configuration, device and device-demand tables, the supply rails among them, is read against the provenance the declaration gave it before this increment and against the source that provenance names; the reading records per row whether it carries a grade established on this machine (measured or inspected), one taken on trust (a document, a person, an assumption or an inference), a deciding node, or a pending mark, and a row whose provenance claims more than its source supports is corrected before the increment closes. Each coincidence and dated reading this increment declares, each figure declared authored under any reason in the documents and notes it templates (read to confirm it is not a sum, product or larger-of of configuration and device rows, which would make it a computed figure), each judgement over a computed or bounded figure and its marker and bound, and each bare integer under three digits and number word in the documents and notes it templates that states a configured or device count, is read as the channel increment reads its own, and recorded. Out of scope: re-measuring any value.
 links:
   - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
     type: criterion-of

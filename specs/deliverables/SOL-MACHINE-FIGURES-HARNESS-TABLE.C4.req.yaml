@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-HARNESS-TABLE.C4
 type: criterion
 title: Each harness row's provenance, and each pin, ways count, coincidence and dated reading the increment leaves, is read against its source
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  Each connector and contact row of the real harness tables is read against the wiring record's grade for it before this increment and against the as-found inspection item, sheet or measurement that grade names; a row whose provenance claims more than its source supports is corrected before the increment closes. Each pin number, ways count and other bare integer under three digits or number word in the documents and notes this increment templates that states a connector or contact fact is read and is a substitution, and each coincidence, dated reading and figure declared worked outside the closed operations is read as the channel increment reads its own. The readings are recorded per row and per document. Out of scope: re-inspecting the machine.
+  Each connector and contact row of the real harness tables is read against the wiring record's grade for it before this increment and against the as-found inspection item, sheet or measurement that grade names; a row whose provenance claims more than its source supports is corrected before the increment closes. Each pin number, ways count and other bare integer under three digits or number word in the documents and notes this increment templates that states a connector or contact fact is read and is a substitution, and each coincidence, dated reading, judgement over a computed or bounded figure, and figure declared authored under any reason is read as the channel increment reads its own. The readings are recorded per row and per document. Out of scope: re-inspecting the machine.
 links:
   - target: SOL-MACHINE-FIGURES-HARNESS-TABLE
     type: criterion-of

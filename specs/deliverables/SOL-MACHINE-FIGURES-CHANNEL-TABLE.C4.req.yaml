@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4
 type: criterion
 title: No template anchors a channel figure or reads a count from a prose cell
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  A synthetic test shows the generator refuses an anchor into an enumeration cell and a count read from a prose cell, each named with its template line and the row to use instead; the check over the real machine folder passes, so none remains in the four templates. The anchors into the earlier design folder whose figure is a channel figure are replaced by substitutions, and the evidence lists each retired anchor with the row that now supplies it. Out of scope: anchors whose figures belong to the configuration, device, harness, parts or cost families.
+  A synthetic test shows the generator refuses a count read from a prose cell, naming its template line and the row to use instead, in text and in JSON; the anchor rule it applies to enumeration cells is the net's, which the restatement criterion tests. The check over the real machine folder passes, so no template anchors a figure a channel row or computed figure holds, wherever the anchor points, and none reads a count from a prose cell. The anchors whose figure a channel row now holds, those into the earlier design folder among them, are replaced by substitutions, and the evidence lists each retired anchor with the row that now supplies it and each anchor into an enumeration cell that stands with why no row holds its figure. Out of scope: anchors whose figures belong to the configuration, device, harness, parts or cost families, which no row holds until their increments add the rows, and which the net then refuses.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

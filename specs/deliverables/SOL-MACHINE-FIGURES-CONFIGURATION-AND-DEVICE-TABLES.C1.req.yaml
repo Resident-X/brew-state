@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C1
 type: criterion
-title: A configuration or device row that copies a parameter declaration's figure is refused
+title: A configuration or device row that copies a parameter declaration's figure, or a device table that declares a figure column, is refused
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  Over a synthetic tempdir machine folder with generic ids and a synthetic parameter declaration, a test fails the check when a configuration or device-demand row states a figure the declaration holds instead of naming it, when a row names a declaration or a key that does not exist, when a device-demand row names a device row that does not exist, and when a device row has a demand column rather than demand rows; it passes when the row names the declaration and the rendered figure equals the declared one, and when the declared figure changes and the documents are regenerated. Out of scope: the real machine's rows and the plant model's own parameter checks.
+  Over a synthetic tempdir machine folder with generic ids and a synthetic parameter declaration, a test fails the check when a configuration or device-demand row states a figure the declaration holds instead of naming it, when a row names a declaration or a key that does not exist, when a device-demand row names a device row that does not exist, and when the head of tables/devices.yaml declares a figure, count or computed column; it passes when the row names the declaration and the rendered figure equals the declared one, and when the declared figure changes and the documents are regenerated. Out of scope: the real machine's rows and the plant model's own parameter checks.
 links:
   - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
     type: criterion-of
