@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C1
+type: criterion
+title: A parts row that writes a reading its catalogue extract holds, or a cost row whose dated source is not registered, is refused
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir project with generic ids, a synthetic board catalogue extract and a synthetic machine folder, a test fails the check when a parts row that names an extract also writes a description, class, stock, price, currency or reading date of its own, when it names an extract or a catalogue number that does not exist, when a row no extract holds carries no reading date or no provenance, and when a cost row taken from a dated record names a record the register does not hold or gives no section or reading date; it passes when the row names the extract and the rendered figures equal the extract's, each with the extract as its basis and the entry's own reading date where the entry carries one, otherwise the extract's; and when the extract's price changes and the documents are regenerated, the rendered price and date follow. Out of scope: the board checks that own the extracts.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

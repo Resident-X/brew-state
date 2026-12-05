@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C6
+type: criterion
+title: Each parts and cost row's provenance, and each count, authored figure, judgement, coincidence and dated reading the increment leaves, agree with their source
+status: active
+version: 3
+measurement_type: binary
+verification: inspection
+text: |
+  Each row of the real parts table is read against the catalogue extract it names or the reading its own provenance names, and each row of the real cost table against the section and amendment of the cost estimate, or the quote, its provenance names, recording that it holds the latest amendment restating it or which amendments leave it unrestated; a row whose provenance claims more than its source supports is corrected before the increment closes. Each bare integer under three digits and number word in the documents and notes this increment templates that states a part count, build quantity, board count or count of machines is read and is a substitution; each figure declared authored under any reason is read to confirm it is not a sum, product or larger-of of rows, which would make it a computed figure; each sentence judging a cost figure is read to confirm it carries the judgement marker and that the figure carries its bound; and each coincidence, dated reading and stepped lookup is read as the channel increment reads its own. The readings are recorded per row and per document. Out of scope: whether the catalogue's or the estimate's own figures are right.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

@@ -1,0 +1,25 @@
+id: SOL-MACHINE-FIGURES-HARNESS-TABLE
+type: deliverable
+category: solution
+title: The machine-side harness pin maps are a table, and the wiring record renders its pin maps from it
+status: active
+version: 2
+text: |
+  The third increment of DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE, on the table form, provenance, computation, net and cites listing SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES leaves in place, which it uses unchanged. It moves the machine-side pin maps of the wiring record into tables and makes the wiring record a record document rendered from a template.
+
+  Harness tables. A connector and a contact are different kinds of fact, so each has its own table. tables/connectors.yaml holds one row per retained harness connector: the assembly it is on, how many ways it has, how pin 1 is defined, and where it enters the controller's enclosure. tables/contacts.yaml holds one row per contact: its connector row, its pin, what it carries, what it passes through on either side, and the figures a contact states, such as a series resistance or a supply it is gated on. Every row carries its provenance. What a contact carries is a reference to the channel row of the enumeration and, where the contact serves a fitted device, to the device row, never a restated channel name; a contact that carries only a return, a common or a supply says so as text. A contact whose pin lies outside its connector's ways, two contacts on one pin, and a reference to an absent connector, channel or device row are refused. A channel the enumeration states that no contact carries, unless the channel's harness column, which the channel table increment declared, says it reaches the board by no harness, and a channel whose harness column says no harness but that a contact carries, are both refused; so the pin maps and the enumeration cannot disagree about what a harness serves.
+
+  The wiring record becomes a record document. connector-pinouts.md renders from templates/connector-pinouts.md.tmpl and joins the closed-world record documents: each pin map table renders from the contact rows of its connector with each row's provenance as the grade column, and the record's prose, its argument about what each line does and what a replacement owes it, keeps its wording with the figures substituted from contact, connector, device-demand and configuration rows and computed figures. Its correspondence between its own older words and the shared evidence grades stays as written prose; the shared grades remain owned by the design constraints record.
+
+  What it retires. Every anchor whose figure a connector or contact row now holds, wherever it points, and every authored declaration whose figure is a harness figure becomes a substitution; an anchor on a judgement in the wiring record with no row to name stands. The anchors into the earlier design folder (controller-design/), including the disclosed anchors into its carry-forward copies, whose figure is a harness figure are retired by giving the figure a row. A prose note of the machine folder that restates a connector's or contact's figure becomes a template, by the net the first increment added. The description of the component document check in the project instructions and the firmware README names the wiring record among the documents.
+
+  It completes the requirement criterion that an obligation expressed by reference to the record can resolve what it points at: with the channels, configuration, devices and harness in tables, every reference an active graph node makes into the record is read and resolves to a row or to a heading of a rendered record document. It advances the criterion that what is derived from the record agrees with it, which the parts and cost increment completes. Out of scope: the board-side pin allocation and header pinouts, which the board design records own; the mains terminals' current ratings beyond what the wiring record already states; parts, catalogue readings and cost; the kept-history copies under controller-design/.
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+    type: derives-from
+  - target: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+    type: justified-by
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: depends-on
+  - target: REQ-MACHINE-RECORD-001.C4
+    type: targets

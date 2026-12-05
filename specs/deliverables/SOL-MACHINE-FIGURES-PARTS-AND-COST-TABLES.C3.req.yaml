@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C3
+type: criterion
+title: The cost estimate is a declared dated record, and the component specification renders its prices and running total from the parts and cost rows
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  controller-board-cost-estimate.md is declared a dated record in the register with its amendment trail and stays byte-identical to its committed form; the component specification renders its purchase-row prices from the parts rows, each manufacturer charge it states beside a part's price from a cost row, and its running total, remaining spend and weighing from the cost rows and computed figures, with each passage stating what the estimate priced at a date marked a dated reading; a test over the real machine folder passes the check. The rendered component specification is byte-identical to the one committed before this increment except for changes the evidence lists line by line with the reason for each, among them each price a board's catalogue extract now supplies and each running-total, remaining or weighing figure that moves to the estimate's latest amendment restating it. Out of scope: re-pricing the estimate and re-reading prices.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

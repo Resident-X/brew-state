@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C4
+type: criterion
+title: No template anchors into the earlier design folder or anchors a part or cost figure
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The check over the real machine folder passes with no anchor into the earlier design folder left in any template and no anchor whose figure a parts or cost row or a computed figure over them holds, wherever it points, the cost estimate included; a synthetic test shows an anchor into a folder the generator treats as kept history is refused. The evidence lists each anchor retired by this increment with the row that now supplies its figure or the document change that removed it, and each anchor into the cost estimate that stands with why no row holds its figure. Out of scope: the kept-history files' own content.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

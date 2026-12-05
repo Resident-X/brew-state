@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1
+type: criterion
+title: A table row without a unique id, every declared column or one honest provenance is refused
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder with generic ids (TST-* nodes, invented rows), a test fails the check when a row lacks an id or repeats one in its table, carries a column its table does not declare or omits one it does, writes a figure in a unit the generator does not know or a count that is not a whole number, references a row of another table that does not exist, or lists a graph criterion that is absent or not active; and when a row or cell carries no provenance or more than one, a grade the shared evidence-grade table does not hold, a grade with no basis, an inferred grade whose inputs are neither resolvable row references nor a dated record the register holds with a section and a reading or amendment date, a decision provenance naming no active decision node, or a pending provenance naming no active node or holding a value. A cell written none passes and renders as its head declares; a pending cell renders the pending mark with its node and never a value; a row marker inside a text cell is substituted when the cell renders. Each refusal names the table, the row and the column, in text and in JSON. A well-formed table passes. Out of scope: whether a basis is true, which the inspection criterion reads, and the real machine's rows.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

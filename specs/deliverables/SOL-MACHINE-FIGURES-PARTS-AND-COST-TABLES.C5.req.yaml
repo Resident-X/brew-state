@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C5
+type: criterion
+title: No template or note of the machine folder restates a figure a table or computed figure holds
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  Over the real machine folder, the restatement rule finds no figure a row or computed figure of any table holds stated outside a marker in any template or in any Markdown note that is not a dated record, each former restatement now a substitution, a declared coincidence or a marked dated reading; the check passes and every document of the record regenerates byte-identical to its committed form, and the report of figures left outside markers is attached to the evidence. Out of scope: the board design records under hardware/ and the kept-history copies under controller-design/.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of

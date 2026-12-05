@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES.C5
+type: criterion
+title: The rail reason, the device bullet rule and the declaration's prose form are retired, and no anchor holds a configuration or device figure
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The generator no longer holds the rail reason or its closed list of rail spellings, no longer resolves a fitted device against a bullet under the declaration's "Already fitted" heading, and resolves the section marker against a heading of the rendered declaration; the tests of SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES that exercised those mechanisms are removed or rewritten to test the rail rows, the device rows and the rendered heading, and a synthetic test shows a template using the rail reason or a bullet device lookup is refused, naming the row to use instead. The check over the real machine folder passes, so no template anchors a figure a configuration, device or device-demand row holds; anchors on judgements in the declaration with no row stand. The anchors into the earlier design folder whose figure is a configuration or device figure are replaced by substitutions or computed figures, and the evidence lists each retired anchor and declaration with the row that now supplies it. Out of scope: harness, parts and cost figures.
+links:
+  - target: SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES
+    type: criterion-of

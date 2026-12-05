@@ -1,0 +1,13 @@
+id: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
+type: criterion
+title: Every figure the machine record holds in a table is substituted wherever the record's documents state it
+status: active
+version: 3
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  Closes by cascade when every criterion of the channel table, the configuration and device tables, the harness table and the parts and cost tables solutions closes. At that point the record documents (the component specification, the controller I/O enumeration, the purchase list, the electrical requirements sheet, the reference machine declaration and the wiring record) render from closed-world templates; the cost estimate is a declared dated record and the cost figures the live record weighs against the declared spend are rows, with the headroom computed and bounded; every figure that is arithmetic over rows by the closed operations is a computed figure; no template anchors, declares authored or restates outside a marker a figure a row or computed figure holds; no template anchors into the earlier design folder; no Markdown note of the machine folder other than a declared dated record restates such a figure outside a substitution, a declared coincidence or a marked dated reading; and the check over the machine folder passes.
+links:
+  - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES
+    type: criterion-of

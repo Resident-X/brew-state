@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES.C8
+type: criterion
+title: The physical configuration obligation's rationale names what the cites listing surfaces and what it does not
+status: active
+version: 2
+measurement_type: binary
+verification: inspection
+text: |
+  The paragraph of OBL-PHYSICAL-CONFIGURATION-001's rationale that says its fifth criterion is carried by discipline rather than mechanism because the record lives in a document is brought current through the engine, stating that the machine record's tables and the cites listing now surface, at the moment of substitution, the documents, computed figures, rows and listed graph criteria that relied on a device or part, that the board design records and the firmware are not reached by it, and that the allocation link remains unusable; the evidence quotes the paragraph before and after. Out of scope: the obligation's text and criteria.
+links:
+  - target: SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES
+    type: criterion-of
