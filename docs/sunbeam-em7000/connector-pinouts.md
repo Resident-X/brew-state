@@ -296,6 +296,9 @@ follows is now read from the part's datasheet rather than inferred from the nami
 the fitted part matches this *revision* of the datasheet is not established, and a second-sourced or
 older variant could carry different thresholds.)*
 
+The driver therefore takes two step clocks (`FA`, `FB`) and two direction lines (`DIRA`, `DIRB`), one of
+each for each gauge.
+
 `DIRA` and `DIRB` are levels, not waveforms: high picks one direction, low the other, sampled when
 the step clock edges, static between steps. Ordinary outputs.
 
@@ -309,7 +312,7 @@ two timer channels, not one shared.
 `RST` resets the driver's phase counter. It does not tell the controller where the needle is. It is
 **active low and shared across both channels** — one pin serves both movements, so neither can be
 reset alone. The datasheet asks that it be held low while `VDD` rises and released about a
-millisecond after the supply settles, which a replacement owes at power-on.
+millisecond (1 ms) after the supply settles, which a replacement owes at power-on.
 
 Rising edges on `FA`/`FB` advance one microstep, fixed in silicon at 1/12° of shaft rotation, with
 all sixteen pins accounted for and none left to select a different mode. Pulses must be at least
@@ -662,9 +665,9 @@ divider on sheet 3-1 is 3 kΩ over 1 kΩ on a 1.25 V reference, and `VCC12` as 1
 - **Buzzer stage.** `Q8`, `2N5401` PNP, emitter on `VCC5`. Base through `R57` 1 kΩ from `U8` pin 11 (`PC7`), with `R58` 10 kΩ from the base to `VCC5`. Collector to the buzzer `BZ`, whose other side goes through `R59` 100 Ω to ground. **No diode across the buzzer** and no value or polarity on its symbol. The stage is active-low: the output pulls the base low to sound it.
 - **Anode-rail gate.** `Q7`, `2N5401` PNP, emitter on `VCC5`, base through `R39` 2 kΩ from `U8` pin 15 (`PD1`), `R40` 100 kΩ from the base to `VCC5`. The collector is the shared anode rail for every indicator. Nothing on the drawing shows PWM, though it is how the lamp is observed to ramp.
 - **Indicators.** Series resistors: `R30`, `R31` 330 Ω for `PWR`, and 300 Ω for every other element (`R32A` to `R36B`). Each group's cathode node joins its key line.
-- **Keys and switches.** Each `S1` to `S5` has a 1 kΩ (`R41` to `R45`) in series between the line and the switch, whose other side goes to `MGND`; `S6`, `S7` and `S8` (`WAT`, `HOT`, `STM`) likewise through `R46` to `R48`. Each line then reaches the MCU through a 47 Ω (`R62` to `R69`). **No pull-up resistor or pull-up rail is drawn on any of these lines**, so the OEM appears to rely on the MCU's own pull-ups. **This disagrees with the earlier text above that reads the sheet's 1 kΩ resistors as pull-ups:** on the drawing they sit between the line and ground, in series with the switch. Which reading is right on the physical board is to be checked with a meter (a pressed key should read about 1 kΩ plus 47 Ω to ground at the main-board connector).
+- **Keys and switches.** Each `S1` to `S5` has a 1 kΩ (`R41` to `R45`) in series between the line and the switch, whose other side goes to `MGND`; `S6`, `S7` and `S8` (`WAT`, `HOT`, `STM`) likewise through `R46` to `R48`. Each line then reaches the MCU through a 47 Ω (`R62` to `R69`). **No pull-up resistor or pull-up rail is drawn on any of these lines**, so the OEM appears to rely on the MCU's own pull-ups. **This disagrees with the earlier text above that reads the sheet's 1 kΩ resistors as pull-ups:** on the drawing they sit between the line and ground, in series with the switch. Which reading is right on the physical board is to be checked with a meter (a pressed key should read about 1 kΩ plus 47 Ω to ground at the main-board connector). The pull-up is therefore the replacement's to choose: one equal to the panel's 1 kΩ would put a closed key at about 2.5 V on a 5 V line.
 - **Gauge driver.** `U9` `VID66-08`, both `VDD` pins on `VCC5` with `C16` 104. Control lines go straight to the MCU with no series resistors; `R52` and `R53` 10 kΩ pull two of them (`ACLK` and `BCLK`) up to `MVCC`. Which MCU line is `RST`, `DIRA`, `FA`, `DIRB` and `FB` was inferred from the label nesting when this was read; it is now read off the board (§ Gauge and water-indicator board, the contact table).
 - **Rails.** `MVCC` (the MCU rail) is `VCC5` through jumper `JP1` and diode `D11` (1N5817). How `Q9` gates it is unreadable.
-- **Thermistors.** `RT1` to `RT3` are 100 kΩ, each with a 10 kΩ 1% resistor (`R54` to `R56`) up to `MVCC` and a 104 capacitor to ground.
+- **Thermistors.** `RT1` to `RT3` are 100 kΩ, each with a 10 kΩ 1% resistor (`R54` to `R56`) up to `MVCC` and a 104 (100 nF) capacitor to ground.
 - **Flow meter `CZ1`.** Pin 1 `VCC5`, pin 2 ground, pin 3 signal, with `R51` 2 kΩ from the signal to `VCC5`.
 

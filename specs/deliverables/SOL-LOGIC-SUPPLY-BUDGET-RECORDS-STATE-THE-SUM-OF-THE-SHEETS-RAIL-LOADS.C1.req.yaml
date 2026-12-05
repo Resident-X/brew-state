@@ -1,0 +1,12 @@
+id: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS.C1
+type: criterion
+title: The proof's rail totals, ratios and regulator junction temperature equal the arithmetic over the sheets' rail loads
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  Each +3V3 and +5V total in the main-board proof's rail budget, the header-feed case, the ratio of each to its rating and the regulator's junction temperature equal the arithmetic over the rail loads in the bring-up sheets, with the sum shown in the evidence per sheet and a statement of whether the +3V3A rows fed from +3V3 are counted in the regulator's load. Every part judged against these figures stays within its limit at the corrected figures, or the item returns the failure to the owner. Out of scope: any change to the loads, the parts or the open header-feed item.
+links:
+  - target: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS
+    type: criterion-of

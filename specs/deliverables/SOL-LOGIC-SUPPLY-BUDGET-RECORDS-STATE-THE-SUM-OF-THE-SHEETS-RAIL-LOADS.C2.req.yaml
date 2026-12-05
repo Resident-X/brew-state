@@ -1,0 +1,12 @@
+id: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS.C2
+type: criterion
+title: Every live restatement of the corrected budget figures agrees with the proof
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each live document, sheet and script that restates a corrected total, ratio or temperature of the logic supply's budget states the corrected figure, found by search over the hardware and machine record folders and listed in the evidence with its location, and any output a script derives from them is regenerated. Out of scope: dated review rounds and change records, which stay as written.
+links:
+  - target: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS
+    type: criterion-of
