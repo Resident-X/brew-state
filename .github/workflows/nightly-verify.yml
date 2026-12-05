@@ -311,6 +311,40 @@ jobs:
           sudo install -m 0755 /tmp/resvg /usr/local/bin/resvg
           resvg --version
 
+      # The circuit proof check re-runs every simulation deck and holds each
+      # measurement to the committed log, which was written by ngspice 47, the
+      # version the method names. The distribution's archive carries 42, whose
+      # results differ in the third figure on some decks and which prints a line
+      # the logs lack, so the release the method names is built from its own
+      # source archive, checked against its digest before it is unpacked, with
+      # the sparse-matrix library the version used for the logs links in. The
+      # step reads the version back, so a build that is not 47 fails here as
+      # provisioning and not as a deck differing.
+      - name: Build ngspice from its release source
+        timeout-minutes: 25
+        env:
+          # renovate: datasource=github-releases depName=ngspice/ngspice
+          NGSPICE_VERSION: "47"
+          # The digest of the archive the project publishes for this version.
+          NGSPICE_SHA256: "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends libsuitesparse-dev
+          curl -fsSL -o "${RUNNER_TEMP}/ngspice.tar.gz" \
+            "https://sourceforge.net/projects/ngspice/files/ng-spice-rework/${NGSPICE_VERSION}/ngspice-${NGSPICE_VERSION}.tar.gz/download"
+          echo "${NGSPICE_SHA256}  ${RUNNER_TEMP}/ngspice.tar.gz" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/ngspice.tar.gz" -C "${RUNNER_TEMP}"
+          cd "${RUNNER_TEMP}/ngspice-${NGSPICE_VERSION}"
+          ./configure --prefix=/usr/local --disable-debug --with-readline=no --enable-klu
+          make -j"$(nproc)"
+          sudo make install
+          installed="$(ngspice --version | grep -o 'ngspice-[0-9][0-9.]*' | head -1)"
+          if [ "${installed}" != "ngspice-${NGSPICE_VERSION}" ]; then
+            echo "ngspice is installed as ${installed:-nothing}, not ngspice-${NGSPICE_VERSION}" >&2
+            exit 1
+          fi
+          ngspice --version | head -3
+
       # The library that draws the exported fabrication layers for the board
       # tooling's production-files tests, at the exact version the method's
       # ordering step names, in a virtual environment of its own so nothing else

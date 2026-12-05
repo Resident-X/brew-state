@@ -37,7 +37,7 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 #: What the Taskfile's declaration of the complete verification lists, in order.
 DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate", "hw:verify",
-    "hw:test:round", "fw:sweep", "hw:history:all",
+    "hw:test:round", "fw:sweep", "sim:circuit-proof", "hw:history:all",
 ]
 
 
@@ -619,7 +619,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
 
     def test_the_standard_libraries_are_named_at_the_kicad_pin_and_asserted_present_without_recommended_packages(self):
         # SOL-BOARD-GATES-PASS-ON-HOSTED-RUNNER.C1: The board design check, run by the nightly verification on a hosted Ubuntu runner with the KiCad that workflow installs, passes every design the repository tracks, including the review proof design, which today reports library-configuration violations there for the standard symbol and footprint libraries. The workflow installs whatever the check needs from a free, named source at a pinned version, so no library comes from state present only on the author's machine.
-        installing = re.sub(r"\\\n\s*", " ", self.board_tools_step())
+        installing = re.sub(r"\\\n\s*", " ", self.install_step())
         (install,) = re.findall(r"apt-get install ([^\n]*)", installing)
         # Recommended packages stay out, so the libraries are named rather than left to arrive with kicad.
         self.assertIn("--no-install-recommends", install.split())
@@ -690,7 +690,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         installing = self.board_tools_step()
         for url in re.findall(r"https?://[^\s\"')]+", installing):
             with self.subTest(url=url):
-                self.assertRegex(url, r"^https://(keyserver\.ubuntu\.com|ppa\.launchpadcontent\.net|github\.com/(go-task/task|linebender/resvg))/")
+                self.assertRegex(url, r"^https://(keyserver\.ubuntu\.com|ppa\.launchpadcontent\.net|github\.com/(go-task/task|linebender/resvg)|sourceforge\.net/projects/ngspice)/")
         # No unpinned fetch piped into a shell.
         self.assertNotRegex(installing, r"\|\s*(sudo\s+)?(ba)?sh\b")
 

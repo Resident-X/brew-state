@@ -1,0 +1,20 @@
+# What `task sim:circuit-proof` (hardware/tools/circuit_proof_check.py) needs to know about this folder.
+schematic: main-board.kicad_sch
+# Relative difference allowed between a measurement a deck prints now and the same line in its committed log.
+tolerance: 1.0e-3
+# Files that are not self-contained decks, so are neither compared with the schematic nor run.
+not_decks:
+  - main-board.cir      # KiCad's own export of the whole schematic, committed for reading; carries every part, fitted or not
+  - A_interlock.cir     # the interlock deck's base file: it calls the A_models.inc subcircuits that A_gen_decks.py adds, and A_run_all.sh leaves it out
+# A deck whose result moves in the third figure with the machine that runs it. The logs were written on an arm64 laptop and the
+# nightly runs on x86-64, so a measurement taken where a transient crosses a level can land one timestep away.
+tolerances:
+  - deck: A_leak_5M_fix.cir
+    tolerance: 5.0e-3
+    reason: vpumpa read 3.96575 V in the committed log and 3.97541 V from the same ngspice 47 source on the hosted x86-64 runner, 0.24 percent apart, at a level the transient only just crosses
+# A deck that stands a part at another value than the schematic's, on purpose.
+value_differs:
+  - ref: C418
+    deck: b_nrst_press.cir
+    value: 126n
+    reason: the reset capacitor at its worst-case high value, 100 nF X7R plus 15 percent (126 nF), the slowest discharge the proof must still bring below VIL within the 300 ns an unfiltered pulse needs
