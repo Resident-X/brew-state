@@ -177,8 +177,8 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_the_timer_models_compare_offsets_are_the_parts(self):
-        _, registers, _ = register_map.peripheral_map(SVD, "TIM3")
-        model = register_map.model_constants("tim3")
+        _, registers, _ = register_map.peripheral_map(SVD, "TIM1")
+        model = register_map.model_constants("tim1")
         for index in range(model["COMPARE_CHANNELS"]):
             with self.subTest(channel=index + 1):
                 self.assertEqual(model["CCR1"] + 4 * index, registers["CCR%d" % (index + 1)])
@@ -191,7 +191,8 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
                 self.assertEqual(mapped[name][1], register_map.peripheral_map(SVD, declared)[0])
         harness = register_map.source_constants(runner.EXERCISE)
         self.assertEqual(harness["ADC1_BASE"], register_map.peripheral_map(SVD, "ADC1")[0])
-        self.assertEqual(harness["TIM3_BASE"], register_map.peripheral_map(SVD, "TIM3")[0])
+        self.assertEqual(harness["TIM1_BASE"], register_map.peripheral_map(SVD, "TIM1")[0])
+        self.assertEqual(harness["GPIOD_BASE"], register_map.peripheral_map(SVD, "GPIOD")[0])
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_no_peripheral_of_the_machine_escapes_the_access_check(self):
@@ -288,24 +289,30 @@ class TheConverterChannelsAreTheSeamsOwnTable(unittest.TestCase):
         # emulate as well as the right ones; only a figure held apart from that
         # table can tell. This tier does not read the hardware tree.
         recorded = {
-            "HW_SENSOR_BREW_TEMPERATURE": ("PA0", 16),
-            "HW_SENSOR_STEAM_TEMPERATURE": ("PA1", 17),
-            "HW_SENSOR_BREW_PRESSURE": ("PA2", 14),
-            "HW_SENSOR_STEAM_PRESSURE": ("PA3", 15),
+            "HW_SENSOR_BREW_TEMPERATURE": ("PC0", 10),
+            "HW_SENSOR_STEAM_TEMPERATURE": ("PC1", 11),
+            "HW_SENSOR_BREW_PRESSURE": ("PA6", 3),
+            "HW_SENSOR_STEAM_PRESSURE": ("PC5", 8),
         }
         sensors = seam_channels.sensor_channels()
         self.assertEqual(
             {sensors[index]: number
              for index, number in seam_channels.converter_inputs().items()},
             {sensor: number for sensor, (_, number) in recorded.items()})
+        # The pins put into analogue mode are the sensor pin table's, each on
+        # its own port, and the table's pins are the record's.
+        self.assertEqual(
+            {sensors[index]: "P%s%d" % pin for index, pin in seam_channels.sensor_input_pins().items()},
+            {sensor: pin for sensor, (pin, _) in recorded.items()})
         with open(seam_channels.CONVERTER_TABLE_SOURCE, encoding="utf-8") as handle:
             driver = handle.read()
-        analogue = re.search(
-            r"pins\.Pin\s*=\s*([^;]+);\s*pins\.Mode\s*=\s*GPIO_MODE_ANALOG;"
-            r"[^}]*?HAL_GPIO_Init\(GPIOA\b", driver)
-        self.assertEqual(
-            sorted("PA" + number for number in re.findall(r"GPIO_PIN_(\d+)", analogue.group(1))),
-            sorted(pin for pin, _ in recorded.values()))
+        analogue = driver[driver.index("static bool init_analogue_inputs(void)"):]
+        analogue = analogue[: analogue.index("\n}\n")]
+        self.assertRegex(analogue, r"pins\.Mode\s*=\s*GPIO_MODE_ANALOG;")
+        self.assertRegex(
+            analogue,
+            r"pins\.Pin\s*=\s*sensor_input_pin\[i\]\.pin;\s*"
+            r"HAL_GPIO_Init\(sensor_input_pin\[i\]\.port,")
 
     def source(self, table):
         handle = tempfile.NamedTemporaryFile("w", suffix=".c", delete=False)

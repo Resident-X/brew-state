@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED-C5-TEST-4
+type: evidence
+title: test evidence for SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:55:52.617555Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_the_project_instructions_name_the_host_tier_s_reads_and_what_checks_them_at_night
+  artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
+attested_by: crun-9fbd840d8bb0f737
+links:
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5
+    type: satisfies

@@ -357,6 +357,7 @@ class TheHostTierRunsInATreeOfTheDeclaredPathsOnly(unittest.TestCase):
 
 class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
     def test_without_paths_given_the_tree_holds_exactly_what_the_round_gate_declares(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
         files = {
             "firmware/src/a.c": "a\n",
@@ -371,10 +372,22 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
             "hardware/tools/board_other.py": "other\n",
             "hardware/tools/board_views.py": "views\n",
             "hardware/tools/tests/board_kicad_fixtures.py": "test\n",
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "channels: []\n",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "inputs: []\n",
+            "hardware/sunbeam-em7000/main-board/other.yaml": "other\n",
             "CLAUDE.md": "instructions\n",
             ".gitattributes": "* text=auto\n",
             "Taskfile.yml.orig": "o\n",
             "CLAUDE.md.orig": "o\n",
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml": "pins\n",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml": "map\n",
+            "hardware/sunbeam-em7000/main-board/parts-specification.yaml": "record\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py": "parts\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py": "constants\n",
+            "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_ends.py": "arithmetic\n",
+            "docs/sunbeam-em7000/converter-resolution-and-settling.md": "record\n",
+            "docs/sunbeam-em7000/converter-resolution-and-settling.json": "data\n",
+            "docs/sunbeam-em7000/controller-io.md": "io\n",
         }
         setting = Setting(files)
         self.addCleanup(setting.directory.cleanup)
@@ -385,6 +398,13 @@ class TheDefaultDeclaredPathsAreTheRoundGatesHostReads(unittest.TestCase):
                 "./.github/workflows/w.yml", "./Taskfile.yml", "./firmware/src/a.c", "./CLAUDE.md",
                 "./.gitattributes", "./hardware/README.md", "./hardware/tools/board_check.py",
                 "./hardware/tools/board_views.py", "./hardware/tools/tests/board_kicad_fixtures.py",
+                "./hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+                "./hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+                "./hardware/sunbeam-em7000/main-board/parts-specification.yaml",
+                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
+                "./hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
+                "./docs/sunbeam-em7000/converter-resolution-and-settling.md",
+                "./docs/sunbeam-em7000/converter-resolution-and-settling.json",
             ]),
             sorted(setting.logged("files")),
         )

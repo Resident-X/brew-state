@@ -17,13 +17,17 @@
 
 #include "machine_actuation.h"
 
-static const int output_timer_channel[] = {
-    0, /* ACTUATION_CHANNEL_BREW_HEATER */
-    1, /* ACTUATION_CHANNEL_STEAM_HEATER */
-    2  /* ACTUATION_CHANNEL_PUMP -- ACTUATION_CHANNEL_STEAM_PUMP has no entry */
+typedef struct {
+    int port;
+    int pin;
+} output_line_t;
+
+static const output_line_t output_line[] = {
+    { 3, 11 }, /* ACTUATION_CHANNEL_BREW_HEATER */
+    { 3, 12 }, /* ACTUATION_CHANNEL_STEAM_HEATER */
+    { 0, 9 }   /* ACTUATION_CHANNEL_PUMP -- ACTUATION_CHANNEL_STEAM_PUMP has no entry */
 };
 
-_Static_assert(sizeof(output_timer_channel) / sizeof(output_timer_channel[0])
-                    == (size_t)ACTUATION_CHANNEL_COUNT,
+_Static_assert(sizeof(output_line) / sizeof(output_line[0]) == (size_t)ACTUATION_CHANNEL_COUNT,
                "actuation_channel_map_incomplete: the actuation channel table has fewer "
                "entries than the vocabulary declares");

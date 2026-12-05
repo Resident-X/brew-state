@@ -49,7 +49,7 @@
 #
 # A converter input's figure is drawn from the plant bridge instead of the
 # injected window -- see plant_bridge.py -- when the closed-loop runner has
-# configured one. It is opt-in on the same terms tim3.py's own bridge call is: the
+# configured one. It is opt-in on the same terms tim1.py's own bridge call is: the
 # channel-addressing run this tier's own tests exercise configures no bridge,
 # so INJECT_BASE stays exactly what the harness wrote there on that run.
 

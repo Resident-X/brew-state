@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED-C1-TEST-2
+type: evidence
+title: test evidence for SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:55:49.113952Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_channel_pin_map.py::test_the_flow_input_and_the_steam_knob_carry_no_key_and_stay_unwired
+  artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
+attested_by: crun-9fbd840d8bb0f737
+links:
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C1
+    type: satisfies

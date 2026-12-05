@@ -2,6 +2,8 @@
 
 This record holds every round of the schematic review of `main-board.kicad_sch`, as `docs/board-design-method.md` (section "Schematic review") requires.
 
+The converter clock, sampling time, acquisition and settling figures that rows of the rounds below quote for the controller's own converter (810.5 cycles at 10 MHz among them) are what the records said when each round judged them. The settings the firmware must keep and each of those channels' settling verdict are in `docs/sunbeam-em7000/converter-resolution-and-settling.md`, which governs them.
+
 ## Round 1
 
 - **Schematic judged**: git commit 93edc2150f55882a9e8552c16e66f945e4f87723 (hardware/sunbeam-em7000/main-board/main-board.kicad_sch and its sheets; the only uncommitted file in the tree is the untracked main-board.kicad_prl).

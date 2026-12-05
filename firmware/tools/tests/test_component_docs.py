@@ -1496,7 +1496,7 @@ class AFigureOfATemplate(Project):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
         for text, figures in (
             ("from 3\u20137 V", ["3", "7 V"]), ("from 3 to 7 V", ["3", "7 V"]),
-            (f"from 3\u2013{rated()} V", ["3"]),
+            (f"from 3\u2013{rated()} W", ["3"]),
         ):
             with self.subTest(text=text):
                 self.wording(text)
@@ -1518,10 +1518,177 @@ class AFigureOfATemplate(Project):
             "version 1.2, revision 3.0, rev. 2.1, release v4.5, V2.0 and 1.2.3",
             "an STM32H743, a 74LVC1G08, row E6, an AMS1117-3.3 and a MOC3063",
             "`REQ-TEST-001.C1` and DEC-TEST-001", "`x=7.5`", "https://example.org/7.5V",
-            "{{path|evidence.md}} and I2C", "two of 6 pins in 100 steps, three-phase, 16-bit",
+            "{{path|evidence.md}} and I2C", "two of 6 pins in 100 steps, three-phase, 16-way",
         ):
             with self.subTest(text=text):
                 self.passes(text)
+
+    def undeclared(self, text: str) -> list[str]:
+        self.wording(text)
+        return [error["message"].split('"')[1] for error in self.only("figure-undeclared")]
+
+    def test_each_unit_family_prefix_and_suffix_is_a_figure(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for figure in (
+            "230 VAC", "275VAC", "12VDC", "230 Vac", "240 Vrms", "10 Apk", "5 Vpp", "3 mAdc", "2 kVA", "5 MW",
+            "3 mOhm", "4 GOhm", "7 pF", "2 nH", "3 GHz", "45 sec", "6 msec", "9 \u00b5s", "1 hr", "2 hrs", "5 mins",
+            "10 psi", "3 mbar", "2 kPa", "4 \u00b5m", "8 kg", "5 mK", "6 kilowatts", "7 microseconds", "2 mAh",
+            "3 kJ", "5 \u20ac", "6 \u00a3", "7 $", "8 euros", "140 C", "9 \u00b0C", "4 degC", "2 permille", ".5 V",
+        ):
+            with self.subTest(figure=figure):
+                self.assertEqual([figure], self.undeclared(f"at {figure} here"))
+                self.assertEqual([figure], self.undeclared(f"at {figure}."))
+
+    def test_markup_between_a_number_and_its_unit_is_read_through(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for text, figure in (
+            ("10 **mA**", "10 **mA"), ("**10** mA", "10** mA"), ("10<br>mA", "10<br>mA"), ("10<br />mA", "10<br />mA"),
+            ("10 <sub>mA</sub>", "10 <sub>mA"), ("_10_ mA", "10_ mA"), ("*10* mA", "10* mA"),
+            ("10 `mA`", "10 `mA"), ("10 __mA__", "10 __mA"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([figure], self.undeclared(f"at {text} here"))
+
+    def test_each_unit_spelling_the_declarations_and_long_names_write_is_a_figure(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for figure in (
+            "1550 milli-bar", "1550 millibar", "2 milli-bars", "5 milli-c", "5 milli-k", "2 milli-ml-s",
+            "9 milli-permille-per-bar", "9 milli-permille-per-k-s", "9 milli-permille-per-ml-per-s-s",
+            "9 milli-permille-per-permille", "9 permille-per-s", "3 milliampere", "3 milli-ampere", "4 micro-volts",
+            "2 kilo-ohm", "2 kilohm", "5 megohms", "6 kilowatt-hours", "7 millibar-per-s", "10 k", "230 VACrms",
+            "200 mVp-p", "80 \u00b0F", "0.9 N\u00b7m", "16-bit", "8 bits", "4800 bps", "38400 baud", "10 years",
+            "400 dpi",
+        ):
+            with self.subTest(figure=figure):
+                self.assertEqual([figure], self.undeclared(f"at {figure} here"))
+                self.assertEqual([figure], self.undeclared(f"at {figure}."))
+
+    def test_a_compound_or_long_spelling_is_the_same_unit_however_it_is_written(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        def unit(written: str) -> str:
+            return generator.figures(f"5 {written}")[0].unit
+
+        for one, other in (("milli-bar", "mbar"), ("millibar", "mbar"), ("milli-k", "mK"), ("milli-ampere", "mA")):
+            with self.subTest(one=one):
+                self.assertEqual(unit(other), unit(one))
+        for one, other in (("permille-per-s", "permille"), ("milli-ml-s", "mL"), ("milli-permille-per-k", "permille")):
+            with self.subTest(one=one):
+                self.assertNotEqual(unit(other), unit(one))
+        # A word that only follows a hyphen is no part of the unit.
+        for text in ("5 V-class", "5 V-min"):
+            self.assertEqual(["V"], [found.unit for found in generator.figures(text)])
+        write(self.root, LINES, "# Wiring\n\nThe floor is 25 mbar.\n")
+        self.wording("a {{authored|25 milli-bar|derived}} x")
+        self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
+
+    def test_a_thin_or_figure_space_parts_a_number_from_its_unit_and_its_thousands(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for space in ("\u2009", "\u2007"):
+            for figure in (f"7{space}V", f"1{space}550 mbar", f"140{space}C"):
+                with self.subTest(figure=figure):
+                    # The message writes any run of spaces as one plain space.
+                    self.assertEqual([" ".join(figure.split())], self.undeclared(f"at {figure} here"))
+            self.assertEqual(["1550"], [found.number for found in generator.figures(f"1{space}550 mbar")])
+
+    def test_every_unit_the_parameter_declarations_write_is_read_as_a_unit(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        sources = generator.Sources(REPOSITORY, generator.Machine())
+        units = set()
+        for name in sources.listing(generator.PARAMETER_FOLDER, "the parameter folder"):
+            if not name.endswith(generator.PARAMETER_FILES):
+                continue
+            for line in sources.text(generator.PARAMETER_FOLDER + name, "the parameter declaration").split("\n"):
+                match = None if line.startswith("#") else generator.DECLARATION.match(line.rstrip())
+                if match and match.group("unit"):
+                    units.add(match.group("unit"))
+        self.assertTrue(units)
+        for unit in sorted(units):
+            with self.subTest(unit=unit):
+                written = f"7 {unit}"
+                found = generator.figures(written)
+                self.assertEqual([(0, len(written))], [(f.start, f.end) for f in found])
+                self.assertTrue(found[0].unit)
+
+    def test_a_unit_written_after_an_anchored_figure_that_its_sentence_does_not_give_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for text in (f"{rated()} mA", f"{rated()}-ms", f"{cell('Tst heater', '470', '470 W element.')} kW"):
+            with self.subTest(text=text):
+                self.wording(f"a {text} x")
+                error = self.only("anchor-unit")[0]
+                self.assertEqual([3], error["lines"])
+                self.assertIn("gives 470 in W", error["message"])
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn("anchor-unit", [e["kind"] for e in machine["errors"]])
+                self.assertIn(f"ERROR [anchor-unit] {SPECIFICATION}", run(self.root, "check").stdout)
+        # The same unit however spelt, no unit at all, and a sentence that gives
+        # the number none.
+        self.passes(f"a {rated()} watts x, {rated()} of them")
+        write(self.root, LINES, "# Wiring\n\n## Lines\n\nThe table, in mA, reads 7.5 here.\n")
+        bare = marker("quote", "file", "lines.md", "Lines", "7.5", "The table, in mA, reads 7.5 here.")
+        self.passes(f"a {bare} mA x")
+
+    def test_a_coincidence_may_name_a_parameter_declaration(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.wording("a {{authored|1500 milli-c|datasheet}} x")
+        self.assertEqual(DECLARATION, self.only("figure-stated-by-source")[0]["source"])
+        sentence = "tst-band = 1500 milli-c @document From a synthetic book."
+        self.passes("a " + coinciding("1500 milli-c", ("../../" + DECLARATION, sentence)) + " x")
+        self.wording("a " + coinciding("1500 milli-c", ("../../" + DECLARATION, "No such 1500 milli-c.")) + " x")
+        self.assertIn("coincidence-absent", [error["kind"] for error in self.errors()])
+
+    def test_a_figure_that_starts_a_line_after_a_word_is_still_a_figure(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for text, figure in (("at least\n450 ns", "450 ns"), ("row E\n7.5 mA", "7.5 mA")):
+            with self.subTest(text=text):
+                self.assertEqual([figure], self.undeclared(text))
+
+    def test_a_bare_c_that_is_no_temperature_and_a_part_number_are_no_figures(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        self.passes("a DIP-8B, an N-channel, 2 C-states, 4 Cs, 5C, I2C, bank 2  C, a Songle SRD-05VDC-SL-C, "
+                    "TST_5V and a *starred* word")
+
+    def test_a_decimal_comma_a_thousands_separator_and_a_leading_point_are_read_as_one_number(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for text, figure in (
+            ("0,5 V", "0,5 V"), ("12,75 mA", "12,75 mA"), ("0,500 V", "0,500 V"), ("1,0005 V", "1,0005 V"),
+            ("1,000 W", "1,000 W"), ("1,000,000 ohm", "1,000,000 ohm"), ("1 001 W", "1 001 W"),
+            ("1,000.5 W", "1,000.5 W"), ("a ratio of 0,7 times", "0,7"), ("is .5 V", ".5 V"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([figure], self.undeclared(text))
+        for written, key in (("0,5 V", "0.5"), (".5 V", "0.5"), ("0,500 V", "0.500"), ("1,000 W", "1000"),
+                             ("1 001 W", "1001"), ("1,000,000 W", "1000000"), ("10,000 W", "10000")):
+            with self.subTest(written=written):
+                self.assertEqual([key], [found.number for found in generator.figures(written)])
+
+    def test_a_figure_collides_with_a_source_however_its_separators_are_written(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        for source, held in (
+            ("0,5 V", "0.5 V"), ("0.5 V", "0,5 V"), (".5 V", "0.5 V"), ("1,000 W", "1000 W"),
+            ("1 001 W", "1,001 W"), ("230 VAC", "230 V"), ("**7.5** mA", "7.5 mA"), ("140 C", "140 degC"),
+        ):
+            with self.subTest(source=source, held=held):
+                write(self.root, LINES, f"# Wiring\n\nThe line takes {source} at most.\n")
+                self.wording(f"a {{{{authored|{held}|derived}}}} x")
+                self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
+        write(self.root, LINES, "# Wiring\n\n## Lines\n\nThe line takes 0,5 V at most.\n")
+        anchor = marker("quote", "file", "lines.md", "Lines", "0.5 V", "The line takes 0,5 V at most.")
+        self.assertEqual("# S\n\na 0.5 V x\n", self.passes(f"a {anchor} x"))
+        self.passes(pin("900,0", "param", PARAMETERS, "tst.power_w", "number") + " W")
+
+    def test_a_quoted_csv_field_holds_a_number_written_with_commas(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        for row, figure in (('P1,2,"takes 0,5 V"', "0,5 V"), ('P1,2,"takes 1,000 W"', "1,000 W"),
+                            ("P1,2,0,5 V", "5 V")):
+            with self.subTest(row=row):
+                write(self.root, template(PURCHASE), f"Ref,Qty,Item,Note\n{row}\n")
+                self.assertEqual([figure],
+                                 [e["message"].split('"')[1] for e in self.only("figure-undeclared")])
+
+    def test_a_bare_number_takes_a_unit_only_from_the_figure_that_follows_it(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        self.assertEqual(["10 mA"], self.undeclared("from 10 mA to 20 here"))
+        self.assertEqual(["10", "20 mA"], sorted(self.undeclared("from 10 to 20 mA here")))
 
     def test_an_authored_figure_renders_exactly_what_it_holds(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
@@ -1581,24 +1748,40 @@ class AFigureOfATemplate(Project):
                 self.wording(text)
                 self.assertEqual(LINES, self.only("figure-stated-by-source")[0]["source"])
 
-    def test_the_parameters_the_part_record_and_the_enumeration_are_sources(self):
+    def test_the_parameter_declarations_and_the_part_record_are_sources(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         self.replace(PARAMETERS, "Made up.", "Made up at 6.25 V.")
+        self.replace(DECLARATION, "From a synthetic book.", "From a synthetic book at 6.35 V.")
         self.replace(PART, "pins:", "# rated 6.75 V\npins:")
-        self.replace(template(ENUMERATION), "one is spare.", "one is spare at {{authored|6.5 bar|derived}}.")
         self.assert_passes_once_regenerated()
-        for held, source in (("6.25 V", PARAMETERS), ("6.75 V", PART), ("6.5 bar", ENUMERATION)):
+        for held, source in (("6.25 V", PARAMETERS), ("6.35 V", DECLARATION), ("6.75 V", PART)):
             with self.subTest(held=held):
                 self.wording(f"{{{{authored|{held}|derived}}}}")
                 self.assertEqual(source, self.only("figure-stated-by-source")[0]["source"])
 
-    def test_the_documents_the_templates_and_the_earlier_copies_are_no_sources(self):
+    def test_every_prose_file_of_the_machines_folder_and_its_working_folder_is_a_source(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
-        write(self.root, COPY, "# Earlier\n\nIt drew 6.25 V.\n")
+        for path in (f"{FOLDER}/other.md", f"{FOLDER}/controller-design/other.md",
+                     f"{FOLDER}/controller-design/notes/deeper.md"):
+            with self.subTest(path=path):
+                write(self.root, path, "# Other\n\nIt drew 6.25 V.\n")
+                self.wording("{{authored|6.25 V|derived}}")
+                self.assertEqual(path, self.only("figure-stated-by-source")[0]["source"])
+                os.remove(os.path.join(self.root, path))
+
+    def test_the_documents_the_templates_the_earlier_copies_and_tables_are_no_sources(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        copies = [f"{FOLDER}/controller-design/{nested}{os.path.basename(document)}"
+                  for document in DOCUMENTS for nested in ("", "notes/", "notes/older/")]
+        for path in copies:
+            write(self.root, path, "# Earlier\n\nIt drew 6.25 V.\n")
         write(self.root, f"{FOLDER}/templates/readme.md", "It drew 6.25 V.\n")
-        self.passes("{{authored|6.25 V|derived}} and {{authored|6.25 V|derived}}")
-        write(self.root, f"{FOLDER}/controller-design/other.md", "# Other\n\nIt drew 6.25 V.\n")
-        self.only("figure-stated-by-source")
+        write(self.root, f"{FOLDER}/controller-design/parts.csv", "Part,Note\nX,6.25 V\n")
+        write(self.root, f"{FOLDER}/controller-design/parts.yaml", "note: 6.25 V\n")
+        self.passes("{{authored|6.25 V|derived}}")
+        # The enumeration is one of the four documents, so its rows are no source to the others.
+        self.replace(template(ENUMERATION), "one is spare.", "one is spare at {{authored|6.5 bar|derived}}.")
+        self.passes("{{authored|6.5 bar|derived}}")
 
     def test_a_listed_rail_spelling_is_exempt_and_no_other_figure_is_a_rail(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
@@ -1755,20 +1938,14 @@ class AFigureASourceHoldsAboutAnotherMatter(Project):
                 self.wording(marker("authored", "7.5 mm", "datasheet", *fields))
                 self.assert_error("source-malformed", template(SPECIFICATION), "is no marker")
 
-    def test_the_enumeration_is_named_by_the_other_documents_for_what_its_rows_hold(self):
+    def test_the_enumeration_is_no_source_and_cannot_be_named_as_a_coincidence(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         self.replace(template(ENUMERATION), "one is spare.", "one is spare. A boss is {{authored|6.5 bar|derived}}.")
         self.assert_passes_once_regenerated()
-        boss = "A boss is 6.5 bar."
-        self.passes(coinciding("6.5 bar", ("controller-io.md", boss)))
-        self.refused("{{authored|6.5 bar|datasheet}}", "figure-stated-by-source", ENUMERATION, "states it")
-        self.wording("x")
-        self.replace(template(ENUMERATION), boss.replace("6.5 bar", "{{authored|6.5 bar|derived}}"),
-                     coinciding("6.5 bar", ("controller-io.md", boss)))
-        # Its own rows are no source to the enumeration, so it collides with nothing.
-        self.assert_error("coincidence-unneeded", template(ENUMERATION), "name none")
+        self.passes("{{authored|6.5 bar|datasheet}}")
         write(self.root, CABLE, f"# Cable\n\n{CABLED} {SLEEVED} A tube takes 6.5 bar.\n")
-        self.assert_error("source-malformed", template(ENUMERATION), "a generated document")
+        self.wording(coinciding("6.5 bar", ("controller-io.md", "A boss is 6.5 bar.")))
+        self.assert_error("source-malformed", template(SPECIFICATION), "a generated document")
 
     def test_a_bare_end_of_a_range_is_held_as_the_figure_it_is_where_it_stands(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason

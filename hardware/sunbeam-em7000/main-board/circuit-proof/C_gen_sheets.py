@@ -14,7 +14,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)  # hardware/sunbeam-em7000/main-board
 SHEETS = os.path.join(OUT, "sheets")
-os.makedirs(SHEETS, exist_ok=True)
 
 # ---------------------------------------------------------------- the catalogue parts
 R0603 = "Resistor_SMD:R_0603_1608Metric"
@@ -314,6 +313,7 @@ WRITTEN = ((S1, "50-thermistor-inputs.yaml"), (S2, "52-flow-pressure-and-spare-a
            (S3, "57-current-sensing-inputs.yaml"))
 
 if __name__ == "__main__":
+    os.makedirs(SHEETS, exist_ok=True)
     for sheet, name in WRITTEN:
         emit(sheet, os.path.join(SHEETS, name))
     print("wrote %d sheet fragments" % len(WRITTEN))

@@ -699,12 +699,20 @@ class TheHostPathSelection(unittest.TestCase):
         return host.run, round_gate.scope(change).run_emulation, host
 
     def test_the_host_tier_reads_the_firmware_tree_the_task_runner_declaration_and_the_workflows(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
         self.assertEqual(
             (
                 "firmware/", "Taskfile.yml", ".github/workflows/", "CLAUDE.md", ".gitattributes",
                 "hardware/README.md", "hardware/tools/board_check.py", "hardware/tools/board_views.py",
                 "hardware/tools/tests/board_kicad_fixtures.py",
+                "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+                "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+                "hardware/sunbeam-em7000/main-board/parts-specification.yaml",
+                "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py",
+                "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py",
+                "docs/sunbeam-em7000/converter-resolution-and-settling.md",
+                "docs/sunbeam-em7000/converter-resolution-and-settling.json",
             ),
             round_gate.HOST_READS,
         )
@@ -2481,6 +2489,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
                     self.assertIsNone(re.search(stale, text), stale)
 
     def test_the_project_instructions_name_the_host_tier_s_reads_and_what_checks_them_at_night(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C3: The project's instructions and the firmware documentation name the round gate as the build round's verification
         text = self.read("CLAUDE.md")
         gates = text[text.index("**Gates.**"): text.index("**Generated records pin their inputs.**")]
@@ -2488,7 +2497,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
         for words in (
             "only when the branch", "changes a path the host tier reads (`HOST_READS` in `firmware/tools/round_gate.py`",
             "`firmware/`, `Taskfile.yml`, `.github/workflows/` and the few other files its tests open",
-            "`CLAUDE.md`, `.gitattributes` and four named files under `hardware/`, never the board designs",
+            "`CLAUDE.md`, `.gitattributes`, nine named files under `hardware/`, never the board designs, and the converter resolution record's two files under `docs/`",
             "the host tier runs anyway",
             "is the only verification a change gets before it merges",
         ):
@@ -2497,6 +2506,7 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
         self.assertIn("`HOST_READS`", text[text.index("**Host.**"): text.index("**Emulation.**")])
 
     def test_the_firmware_notes_name_the_declaration_and_the_check_that_holds_it(self):
+        # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C5: The real files are among the paths the round gate's host tier reads: both are added to HOST_READS, named in firmware/README.md's list of files the host tests open, counted in the project instructions' named hardware files, and the round gate tests that assert the tuple and that phrase follow.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C3: The project's instructions and the firmware documentation name the round gate as the build round's verification
         text = self.read("firmware/README.md")
         for words in (
