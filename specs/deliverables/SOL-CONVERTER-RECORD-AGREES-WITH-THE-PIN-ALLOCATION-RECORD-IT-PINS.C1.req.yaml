@@ -1,0 +1,12 @@
+id: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C1
+type: criterion
+title: The converter resolution record equals its regeneration from the pinned files as they stand
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Regenerate the converter resolution record, prose and machine-readable file, from its inputs as they stand on main, so that the hash it prints for each pinned file is that file's current hash and the committed files equal their regeneration; the record's own tests, including the two that fail on main, pass. Out of scope: any change to the pinned inputs, and any change to the record's figures other than those that follow from the inputs as they stand.
+links:
+  - target: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS
+    type: criterion-of
