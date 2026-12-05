@@ -688,6 +688,7 @@ class TheControlStepIsTheFirmwaresOwn(unittest.TestCase):
 
 class TheRecordIsGeneratedAndPinned(unittest.TestCase):
     def test_the_committed_files_are_what_their_inputs_regenerate(self):
+        # SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C1: The converter resolution record equals its regeneration from the pinned files as they stand
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
         result = Copy(self).run("--check")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -695,6 +696,7 @@ class TheRecordIsGeneratedAndPinned(unittest.TestCase):
         self.assertEqual([], differing)
 
     def test_both_files_print_the_hash_of_every_file_the_figures_are_computed_from(self):
+        # SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C1: The converter resolution record equals its regeneration from the pinned files as they stand
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
         text, inputs = read(tool.RECORD), committed()["inputs"]
         self.assertEqual({tool.ALLOCATION, tool.INPUT_MAP, tool.PARTS_RECORD, tool.PARTS_TABLE, tool.CONSTANTS, tool.GENERATOR}, set(inputs))

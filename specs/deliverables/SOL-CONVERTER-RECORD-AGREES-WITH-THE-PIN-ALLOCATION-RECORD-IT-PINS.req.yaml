@@ -1,0 +1,19 @@
+id: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS
+type: deliverable
+category: solution
+title: The converter resolution record agrees with the pin allocation record it pins
+status: active
+version: 2
+text: |
+  Restores the converter resolution record to agreement with the files it pins, for the Builder and the sensor-necessity analysis that reads the machine-readable file: both rely on the record's figures and printed input hashes matching the board records as they stand. The record prints the content hash of the pin allocation record its figures are computed from. On main that hash is stale: the record was merged first (PR #293) against the earlier pin allocation record, the channels-to-pins mapping change (its first commit is a9fe9a72, merged to main as PR #294) then moved that file, and each branch passed the round on its own, so the combined main fails the record's own tests: the hash it prints for the pin allocation record differs from the file's, and the committed prose and machine-readable files differ from their regeneration. The round's selection already covers every pinned input, so the only defect is the stale record; regenerating it from its inputs restores agreement.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C5
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 0f061415962f4193ea409765102248dddfa07eb3d1f58fb551229bdeb452de53
+  gating_profile: ""

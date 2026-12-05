@@ -1,0 +1,16 @@
+id: EV-SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS-C1-TEST
+type: evidence
+title: test evidence for SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T05:18:29.322805Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_converter_resolution.py::test_the_committed_files_are_what_their_inputs_regenerate
+  artifact_version: 67d05b9c34430ad3f186be005cd70a3aa930b57c
+attested_by: crun-b403626e1ebad819
+links:
+  - target: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C1
+    type: satisfies

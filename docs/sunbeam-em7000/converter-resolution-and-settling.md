@@ -12,7 +12,7 @@ Units: V volts, uV microvolts, F farads, nF nanofarads, pF picofarads, ohm and k
 
 | What | File | sha256 |
 |---|---|---|
-| Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `7d5043459dfab7880fdcc63135a5560f97fd9b9bcf323aa9e0bddcff8d47da40` |
+| Which channel is wired to which controller pin | `hardware/sunbeam-em7000/main-board/pin-allocation.yaml` | `1901248850a5d11a4e55d261bf1e47d716e224aae942aad73140af0a3c254986` |
 | Which controller pins reach the converter | `hardware/sunbeam-em7000/main-board/controller-input-map.yaml` | `27a77a466f1936136175cce868d7352b4cc256b66d17cc6d552ac66abb3d3794` |
 | The board's crystal and controller package, its supply regulator, reference link, burden positions and front-end catalogue numbers | `hardware/sunbeam-em7000/main-board/parts-specification.yaml` | `bda30a81f4215c96f6763cae25e4be5ab59dc734f4864fe484453507b4e2a522` |
 | Front-end component values and maker part numbers | `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` | `b7ac004d0ff650a4a345a583d2dd98f54c3a4265c63084ab26e3e08c335f8d88` |
