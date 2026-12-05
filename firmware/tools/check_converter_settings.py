@@ -9,10 +9,15 @@ Each channel the implementation reads through the controller's converter is
 mapped to its pin through the implementation's own tables, and what its source
 configures is read as text, since it compiles only for the target.
 
-A source written in a form this does not read is a finding, not a pass.
+A source written in a form this does not read is a finding, not a pass. Every
+statement in any source of the implementation that names something able to reach
+one of these settings has to be one of the recognised statements, in the file and
+function recognised for it, no more often than recognised. Anything else is named
+as a finding, however it is spelt.
 """
 
 import ast
+import collections
 import json
 import os
 import re
@@ -49,6 +54,236 @@ _ASYNC_PRESCALER = r"ADC_CLOCK_ASYNC_DIV(\d+)"
 _BY_REVISION = re.compile(
     r"^HAL_GetREVID\(\)\s*<=\s*REV_ID_Y\s*\?\s*%s\s*:\s*%s$"
     % (_ASYNC_PRESCALER, _ASYNC_PRESCALER))
+
+
+#: An identifier able to reach a converter setting: the converter and its handle,
+#: the analogue booster's controller, the clock controller and what is configured
+#: through it, the sample time, the conversion, the interval's stamps and the tick
+#: they are taken from.
+_REACHING = re.compile(
+    r"adc|syscfg|boost|smpr|sampl|periphcl|ckper|clkp|ccipr|adstart|rcc|hse|oscillator|kernel"
+    r"|channel_converted|tick|deinit|revid|asm|^instance$|^converter$|^selection$", re.IGNORECASE)
+
+#: An interrupt vector's name, which reaches nothing.
+_VECTOR_NAME = re.compile(r"^\w+_(?:IRQ)?Handler$")
+
+#: A number in the address space the part's peripherals occupy.
+_PERIPHERAL_ADDRESS = re.compile(r"\b0[xX][45][0-9A-Fa-f]{7}[uUlL]*\b")
+
+#: What a reaching statement is a finding about, by the first of these it names.
+_KINDS = (
+    ("repeat interval", r"channel_converted|tick"),
+    ("boost mode", r"ADC_CR_BOOST|BoostMode"),
+    ("booster", r"syscfg|boost"),
+    ("acquisition time", r"smpr|sampl|SetChannel"),
+    ("conversion", r"ADC\w*_Start(?!Calibration)|ADSTART|StartConversion|PollForConversion"),
+    ("converter clock", r"rcc|clk|clock|ckper|oscillator|kernel|hse|ccipr|revid"),
+)
+
+#: The recognised statements, by source file and the function (or, outside any,
+#: the empty name) they stand in. Each is recognised once for each time it is
+#: listed. <n> stands for a whole number, <name> for the rest of an identifier
+#: and <inputs> for the converter input table's entries: figures the readings
+#: above and below hold to the record.
+_RECOGNISED = {
+    ("converter_scaling.h", ""): (
+        "#define ADC_FULL_SCALE_COUNTS <n>",
+    ),
+    ("converter_scaling.c", "converter_counts_to_milli"): (
+        "if (counts > (uint32_t)ADC_FULL_SCALE_COUNTS)",
+        "*value_milli = (int32_t)(((uint64_t)counts * (uint64_t)SENSOR_FULL_SCALE_MILLI) "
+        "/ (uint64_t)ADC_FULL_SCALE_COUNTS)",
+    ),
+    ("hw_stm32_vectors.c", "SysTick_Handler"): (
+        "HAL_IncTick()",
+    ),
+    ("hw_stm32.c", ""): (
+        "static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] =",
+        "<inputs>",
+        "#define ADC_CONVERSION_TIMEOUT_MS <n>",
+        "#define ADC_CALIBRATION_POLLS <n>",
+        "#define ADC_CALIBRATION_SPINS_PER_POLL <n>",
+        "#define ADC_REPEAT_INTERVAL_MS <n>",
+        "#define ADC_REPEAT_INTERVAL_TICKS (ADC_REPEAT_INTERVAL_MS + <n>)",
+        "static ADC_HandleTypeDef adc",
+        "static bool channel_converted[HW_SENSOR_CHANNEL_COUNT]",
+        "static uint32_t channel_converted_at[HW_SENSOR_CHANNEL_COUNT]",
+        "static bool init_converter_clock(void)",
+        "static bool calibrate_converter(ADC_HandleTypeDef *converter)",
+    ),
+    ("hw_stm32.c", "enable_port_clock"): (
+        "SET_BIT(RCC->AHB4ENR, bit)",
+        "(void)READ_BIT(RCC->AHB4ENR, bit)",
+        "const uint32_t bit = RCC_AHB4ENR_GPIOAEN << index",
+    ),
+    ("hw_stm32.c", "enable_timer_clock"): (
+        "__HAL_RCC_TIM1_CLK_ENABLE()",
+    ),
+    ("hw_stm32.c", "init_converter_clock"): (
+        "RCC_OscInitTypeDef oscillator =",
+        "RCC_PeriphCLKInitTypeDef kernel =",
+        "oscillator.OscillatorType = RCC_OSCILLATORTYPE_HSE",
+        "oscillator.HSEState = RCC_HSE_ON",
+        "oscillator.PLL.PLLState = RCC_PLL_NONE",
+        "if (HAL_RCC_OscConfig(&oscillator) != HAL_OK)",
+        "kernel.PeriphClockSelection = RCC_PERIPHCLK_CKPER | RCC_PERIPHCLK_ADC",
+        "kernel.CkperClockSelection = RCC_CLKPSOURCE_HSE",
+        "kernel.AdcClockSelection = RCC_ADCCLKSOURCE_CLKP",
+        "return HAL_RCCEx_PeriphCLKConfig(&kernel) == HAL_OK",
+    ),
+    ("hw_stm32.c", "calibrate_converter"): (
+        "if (HAL_ADC_Stop(converter) != HAL_OK)",
+        "LL_ADC_StartCalibration(converter->Instance, LL_ADC_CALIB_OFFSET_LINEARITY, "
+        "LL_ADC_SINGLE_ENDED)",
+        "for (uint32_t poll = 0; poll < ADC_CALIBRATION_POLLS; poll++)",
+        "if (LL_ADC_IsCalibrationOnGoing(converter->Instance) == 0u)",
+        "for (volatile uint32_t spin = 0; spin < ADC_CALIBRATION_SPINS_PER_POLL; spin++)",
+    ),
+    ("hw_stm32.c", "init_analogue_inputs"): (
+        "__HAL_RCC_ADC12_CLK_ENABLE()",
+        "if (!init_converter_clock())",
+        "__HAL_RCC_SYSCFG_CLK_ENABLE()",
+        "HAL_SYSCFG_EnableBOOST()",
+        "memset(&adc, 0, sizeof adc)",
+        "adc.Instance = ADC1",
+        "adc.Init.ClockPrescaler = HAL_GetREVID() <= REV_ID_Y ? ADC_CLOCK_ASYNC_DIV<n> "
+        ": ADC_CLOCK_ASYNC_DIV<n>",
+        "adc.Init.Resolution = ADC_RESOLUTION_16B",
+        "adc.Init.ScanConvMode = ADC_SCAN_DISABLE",
+        "adc.Init.ContinuousConvMode = DISABLE",
+        "adc.Init.DiscontinuousConvMode = DISABLE",
+        "adc.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE",
+        "adc.Init.ExternalTrigConv = ADC_SOFTWARE_START",
+        "adc.Init.NbrOfConversion = 1",
+        "adc.Init.EOCSelection = ADC_EOC_SINGLE_CONV",
+        "adc.Init.LowPowerAutoWait = DISABLE",
+        "adc.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DR",
+        "adc.Init.Overrun = ADC_OVR_DATA_OVERWRITTEN",
+        "adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE",
+        "adc.Init.OversamplingMode = DISABLE",
+        "if (HAL_ADC_Init(&adc) != HAL_OK)",
+        "return calibrate_converter(&adc)",
+    ),
+    ("hw_stm32.c", "timer_handle"): (
+        "if (output_timer[i].Instance == timer)",
+        "handle->Instance = timer",
+    ),
+    ("hw_stm32.c", "hw_stm32_init"): (
+        "if (HAL_Init() != HAL_OK)",
+    ),
+    ("hw_stm32.c", "hw_sensor_read"): (
+        "ADC_ChannelConfTypeDef selection =",
+        "if (sensor_adc_channel[channel] == SENSOR_INPUT_NONE)",
+        "if (channel_converted[channel] && HAL_GetTick() - channel_converted_at[channel] "
+        "< ADC_REPEAT_INTERVAL_TICKS)",
+        "selection.Channel = sensor_adc_channel[channel]",
+        "selection.Rank = ADC_REGULAR_RANK_1",
+        "selection.SamplingTime = ADC_SAMPLETIME_<name>",
+        "selection.SingleDiff = ADC_SINGLE_ENDED",
+        "selection.OffsetNumber = ADC_OFFSET_NONE",
+        "if (HAL_ADC_ConfigChannel(&adc, &selection) != HAL_OK)",
+        "if (HAL_ADC_Start(&adc) != HAL_OK)",
+        "channel_converted[channel] = true",
+        "channel_converted_at[channel] = HAL_GetTick()",
+        "if (HAL_ADC_PollForConversion(&adc, ADC_CONVERSION_TIMEOUT_MS) != HAL_OK)",
+        "(void)HAL_ADC_Stop(&adc)",
+        "const uint32_t counts = HAL_ADC_GetValue(&adc)",
+        "(void)HAL_ADC_Stop(&adc)",
+    ),
+    ("hw_stm32.c", "hw_monotonic_millis"): (
+        "return HAL_GetTick()",
+    ),
+}
+
+_SLOTS = {
+    "<n>": r"\d+[uUlL]*",
+    "<name>": r"\w+",
+    "<inputs>": r"(?:(?:ADC_CHANNEL_\d+|SENSOR_INPUT_NONE) ?,? ?)+",
+}
+
+
+def _recognised_form(statement):
+    return "".join(_SLOTS.get(part, re.escape(part))
+                   for part in re.split("(%s)" % "|".join(_SLOTS), statement))
+
+
+def statements(source):
+    """(function, statement) for every statement and preprocessor line of a source
+    already stripped of comments and literals; the function is empty outside any."""
+    source = re.sub(r"\\\r?\n", " ", source)
+    found = []
+
+    def directive(match):
+        found.append(("", " ".join(match.group(0).split())))
+        return ""
+
+    code = re.sub(r"(?m)^[ \t]*#.*$", directive, source)
+    function, depth, nested, pending = "", 0, 0, ""
+    for part in re.split(r"([;{}()])", code):
+        if part in ("(", ")"):
+            nested += 1 if part == "(" else -1
+        # A semicolon inside brackets separates a loop's clauses, not statements.
+        if part not in (";", "{", "}") or (part == ";" and nested > 0):
+            pending += part
+            continue
+        statement = " ".join(pending.split())
+        if statement:
+            found.append((function, statement))
+        if part == "{":
+            header = re.search(r"(\w+)\s*\([^=]*\)$", statement)
+            if depth == 0 and header:
+                function = header.group(1)
+            depth += 1
+        elif part == "}":
+            depth -= 1
+            if depth <= 0:
+                function, depth = "", 0
+        nested, pending = 0, ""
+    if pending.strip():
+        found.append((function, " ".join(pending.split())))
+    return found
+
+
+def reaching(statement):
+    return bool(_PERIPHERAL_ADDRESS.search(statement) or "##" in statement) or any(
+        _REACHING.search(word) and not _VECTOR_NAME.match(word)
+        for word in re.findall(r"\b[A-Za-z_]\w*", statement))
+
+
+def kind_of(statement):
+    for kind, pattern in _KINDS:
+        if re.search(pattern, statement, re.IGNORECASE):
+            return kind
+    return "converter setting"
+
+
+def reach_findings(directory):
+    """Every statement in the implementation's sources that can reach a converter
+    setting and is not a recognised one at its recognised site."""
+    found = []
+    for name in sorted(os.listdir(directory)):
+        if name.startswith("."):
+            continue
+        if not name.endswith((".c", ".h")):
+            found.append("converter setting: %s is a source in a form this does not read" % name)
+            continue
+        with open(os.path.join(directory, name), encoding="utf-8") as handle:
+            source = strip_comments_and_strings(handle.read())
+        used = collections.Counter()
+        for function, statement in statements(source):
+            if not reaching(statement):
+                continue
+            allowed = _RECOGNISED.get((name, function), ())
+            for form in allowed:
+                if (re.fullmatch(_recognised_form(form), statement)
+                        and used[function, form] < allowed.count(form)):
+                    used[function, form] += 1
+                    break
+            else:
+                found.append("%s: %s, in %s: \"%s\" can reach the setting and is not a recognised "
+                             "statement there" % (kind_of(statement), name,
+                                                  function or "file scope", statement))
+    return found
 
 
 def assigned(source, field):
@@ -164,15 +399,11 @@ def boost_findings(record, source, build_flags):
     enable = called.find("HAL_SYSCFG_EnableBOOST()")
     enabled = (
         enable >= 0 and enable < called.find("HAL_ADC_Init(&adc)")
-        and "__HAL_RCC_SYSCFG_CLK_ENABLE()" in called[:enable]
-        and "HAL_SYSCFG_DisableBOOST" not in source)
+        and "__HAL_RCC_SYSCFG_CLK_ENABLE()" in called[:enable])
     if enabled != (settings["io_analog_switch_booster"] == "enabled"):
         found.append("booster: the record states it is %s, and the configuration %s it"
                      % (settings["io_analog_switch_booster"],
                         "enables" if enabled else "does not enable"))
-    if re.search(r"\bADC_CR_BOOST\w*|\bADC_ConfigureBoostMode\b", source):
-        found.append("boost mode: the implementation sets it itself rather than leaving the vendor "
-                     "library to take it from the clock, which is not read here")
     source_hz, divisions = configured_clock(source, build_flags)
     if source_hz is not None and divisions is not None:
         for revision, stated in (("Y", int(settings["boost_rev_y"])),
@@ -197,16 +428,22 @@ def acquisition_findings(source, entries):
         or cycles / entry["converter_clock_max_hz"] < entry["acquisition_time_min_s"] - 1e-9]
 
 
+#: The statements of a record that ask nothing of the implementation, whole: a
+#: statement worded any other way is taken to require something.
+NO_ORDERING = ("none required: any channel, internal channels included, may precede",)
+NOTHING = ("none",)
+
+
 def preparation_findings(entries):
     """The implementation performs one conversion for a read, in no particular
     order, discarding none and waiting for nothing; a record requiring otherwise
     requires something it does not do."""
     found = []
     for pin, entry in entries:
-        for what, key, absent in (("ordering", "conversion_ordering", "none required"),
-                                  ("discarded conversion", "discarded_conversion", "none"),
-                                  ("wait", "wait_before_sampling", "none")):
-            if not str(entry[key]).startswith(absent):
+        for what, key, absent in (("ordering", "conversion_ordering", NO_ORDERING),
+                                  ("discarded conversion", "discarded_conversion", NOTHING),
+                                  ("wait", "wait_before_sampling", NOTHING)):
+            if entry[key] not in absent:
                 found.append("%s: the record requires one for %s (%s), and the implementation "
                              "performs none" % (what, pin, entry[key]))
     return found
@@ -217,13 +454,14 @@ def interval_findings(source, entries):
     guard = re.search(
         r"if\s*\(\s*channel_converted\[channel\]\s*&&\s*HAL_GetTick\(\)\s*-\s*"
         r"channel_converted_at\[channel\]\s*<\s*(\w+)\s*\)\s*\{\s*return\s+reading\s*;\s*\}", body)
-    start = body.find("HAL_ADC_Start(&adc)")
-    stamped = [body.find(text) for text in
-               ("channel_converted[channel] = true;",
-                "channel_converted_at[channel] = HAL_GetTick();")]
-    writes = len(re.findall(r"\bchannel_converted(?:_at)?\s*\[[^\]]*\]\s*=(?!=)", source))
-    if (guard is None or not 0 <= guard.start() < start or min(stamped) < start or writes != 2
-            or re.search(r"memset\s*\(\s*&?\s*channel_converted", source)):
+    # The stamps stand between a start that succeeded and the wait for its
+    # result, so that a conversion that fails still holds the interval.
+    stamped = re.search(
+        r"if\s*\(\s*HAL_ADC_Start\(&adc\)\s*!=\s*HAL_OK\s*\)\s*\{\s*return\s+reading\s*;\s*\}\s*"
+        r"channel_converted\[channel\]\s*=\s*true\s*;\s*"
+        r"channel_converted_at\[channel\]\s*=\s*HAL_GetTick\(\)\s*;\s*"
+        r"if\s*\(\s*HAL_ADC_PollForConversion\(", body)
+    if guard is None or stamped is None or guard.start() > stamped.start():
         return ["repeat interval: nothing read here keeps a channel from being sampled again "
                 "sooner than the record assumes"]
     ticks = defined(source, guard.group(1))
@@ -235,6 +473,13 @@ def interval_findings(source, entries):
         "repeat interval: %s may be sampled again after %g s, the record assumes at least %g s"
         % (pin, guaranteed, entry["repeat_interval_min_s"])
         for pin, entry in entries if guaranteed < entry["repeat_interval_min_s"]]
+
+
+def repetition_findings(source):
+    """One read is one conversion: nothing in it goes round again."""
+    if re.search(r"\b(?:for|while|do|goto)\b", body_of(source, "hw_sensor_read")):
+        return ["conversion: a read can go round again, and convert more than once"]
+    return []
 
 
 def findings(record_path=RECORD, source_path=SOURCE, project=PROJECT):
@@ -265,7 +510,9 @@ def findings(record_path=RECORD, source_path=SOURCE, project=PROJECT):
             + boost_findings(record, source, build_flags)
             + acquisition_findings(source, entries)
             + preparation_findings(entries)
-            + interval_findings(source, entries))
+            + interval_findings(source, entries)
+            + repetition_findings(source)
+            + reach_findings(os.path.dirname(source_path)))
 
 
 def main():

@@ -202,6 +202,16 @@ class ChannelsAreSampledWithTheRecordedSettings(unittest.TestCase):
                 with self.subTest(revision=revision, instance=instance):
                     self.assertEqual((FAILED, 0), run["withheld"][instance])
 
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_a_conversion_that_did_not_complete_still_holds_the_repeat_interval(self):
+        for revision, run in RUNS.items():
+            for instance in instances():
+                with self.subTest(revision=revision, instance=instance):
+                    again = run["timed"]["after-withheld/%s" % instance]
+                    self.assertEqual(
+                        (FAILED, 0, 0),
+                        (again["status"], again["value_milli"], again["starts"]))
+
 
 class TheRunsStayOnTheSelectedPartsMachine(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
@@ -225,6 +235,19 @@ class AnInstanceNobodyModelsIsRefused(unittest.TestCase):
         self.assertEqual(["ADC1", "ADC3"], found)
         with self.assertRaises(runner.base.EmulationError):
             runner.converters(RUNS["V"]["svd"], found)
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_converter_given_or_named_in_a_form_not_read_is_refused(self):
+        for seeded in ("hadc->Instance = ADC2;", "b.Instance = (ADC_TypeDef *)ADC2;",
+                       "b.Instance = SECOND;", "table[0]->Instance = other;",
+                       "LL_ADC_REG_StartConversion(ADC2);",
+                       "static ADC_TypeDef *const all[] = { ADC1, ADC3 };",
+                       "#define SECOND ((ADC_TypeDef *)ADC2_BASE)"):
+            with self.subTest(seeded=seeded), tempfile.TemporaryDirectory() as directory:
+                with open(os.path.join(directory, "hw.c"), "w", encoding="utf-8") as handle:
+                    handle.write("a.Instance = ADC1;\n%s\n" % seeded)
+                with self.assertRaises(seam_channels.Unreadable):
+                    seam_channels.converter_instances(directory)
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
     def test_an_implementation_naming_no_converter_is_refused_rather_than_read_as_none(self):

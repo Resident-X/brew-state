@@ -213,13 +213,20 @@ read_at("soon-after-reinit", 0, 200001)
 read_at("later-after-reinit", 0, 200006)
 release_tick()
 
-# A conversion that never ends.
+# A conversion that never ends, and the same channel read again, with the fault
+# gone, at a tick still inside the interval from that conversion's start.
 for name, base in CONVERTERS:
-    set_tick(tick() + 1000)
+    started_at = tick() + 1000
+    set_tick(started_at)
     bus.WriteDoubleWord(base + ADC_FAULT, FAULT_WITHHOLD_CONVERSION)
     status, value = read_sensor(0)
     print("EMU withheld %s %d %d" % (name, status, value))
     bus.WriteDoubleWord(base + ADC_FAULT, 0)
+    hold_tick()
+    # Short of the interval by more than the one tick that may already be
+    # pending when the timer is stopped.
+    read_at("after-withheld/%s" % name, 0, started_at + 3)
+    release_tick()
 
 
 def fault_case(case, set_fault, clear_fault):
