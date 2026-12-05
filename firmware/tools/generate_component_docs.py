@@ -128,7 +128,10 @@ says is about another matter and it is declared a coincidence. Then every source
 that states it is named by at least one pair: FILE is relative to the machine's
 folder (a parameter declaration or the part record is reached from it with ".."),
 and SENTENCE stands in that file exactly once, bounded as an anchor's is,
-and holds a number and unit of FIGURE as the guard reads them. A "|" in a
+and holds a number and unit of FIGURE as the guard reads them. A range is two
+numbers: for each FILE, every one of them that the file states is held by a
+sentence named for that file, and the failure names the number left out and the
+lines of the file that state it. A "|" in a
 SENTENCE, as a table row's, is written "\\|". A pair whose FILE states no such
 figure is refused, and so is any pair on a figure that no source states. Whether
 the sentence really is about another matter is not checked.
@@ -1322,12 +1325,16 @@ CLOSING = r"[*_~`\"')\]]*"
 ABBREVIATION = r"(?<![A-Za-z])(?:approx|e\.g|i\.e|vs|cf|ca|fig|incl|resp|viz)"
 
 
-def _live(text: str) -> str:
+def _live(text: str, keep_lines: bool = False) -> str:
     """A piece of Markdown without what it no longer says or never said as prose:
-    fenced code, HTML comments and struck-through text, across paragraphs too."""
-    text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", "\n", text)
-    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", "", text)
-    return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", "", text)
+    fenced code, HTML comments and struck-through text, across paragraphs too.
+    With keep_lines, each line of what is left stands at its number in the text."""
+    def gone(replaced: str):
+        return lambda match: "\n" * match.group(0).count("\n") if keep_lines else replaced
+
+    text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", gone("\n"), text)
+    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", gone(""), text)
+    return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", gone(""), text)
 
 
 def _abbreviated(text: str) -> bool:
@@ -1859,14 +1866,26 @@ class Renderer:
                     "it is held against states it: name none",
                 ), start))
                 continue
-            held = set()
+            #: For each source named, the numbers its named sentences hold; None
+            #: where a pair of it failed, which is reported and not doubled.
+            held: dict[str, set[tuple[str, str]] | None] = {}
             for written, sentence in named:
                 try:
-                    held.add(self.coincidence(said, written, sentence, stating))
+                    source, keys = self.coincidence(said, written, sentence, stating)
+                    if held.setdefault(source, set()) is not None:
+                        held[source] |= keys
                 except Problem as problem:
                     self.problems.append((problem, start))
                     with contextlib.suppress(Problem):
-                        held.add(self.coincidence_path(written, stating))
+                        held[self.coincidence_path(written, stating)] = None
+            for source, keys in held.items():
+                for key in sorted(stating.get(source, set()) - keys) if keys is not None else ():
+                    self.problems.append((Problem(
+                        "figure-stated-by-source", source,
+                        f"{said} is declared authored ({reason}) and no sentence named for {source} "
+                        f"holds {self.spelled(parts, key)}, which that file states at "
+                        f"{self.stated_at(source, key)}: name its sentence too",
+                    ), start))
             unnamed = [source for source in stating if source not in held]
             if unnamed:
                 self.problems.append((Problem(
@@ -1897,9 +1916,24 @@ class Renderer:
             return path
         return self.quoted_file(written)
 
-    def coincidence(self, said: str, written: str, sentence: str, stating: dict) -> str:
-        """The source a coincidence names, once its sentence is found to be there and
-        to hold what that source states of the figure."""
+    def spelled(self, parts: list[Figure], key: tuple[str, str]) -> str:
+        """One of a figure's numbers with its unit, as a message names it."""
+        number, unit = next(part.key for part in parts if part.key == key)
+        return f"{number} {unit}".rstrip()
+
+    def stated_at(self, source: str, key: tuple[str, str]) -> str:
+        """The lines of a source that state a number, as a message names them."""
+        text = self.sources.content(source).decode("utf-8")
+        if source.endswith(".md"):
+            text = _live(text, keep_lines=True)
+        lines = sorted({text.count("\n", 0, f.start) + 1 for f in figures(text) if f.key == key})
+        return f"line{'s' if len(lines) > 1 else ''} {', '.join(map(str, lines))}"
+
+    def coincidence(
+        self, said: str, written: str, sentence: str, stating: dict,
+    ) -> tuple[str, set[tuple[str, str]]]:
+        """The source a coincidence names and which of the numbers it states the
+        sentence holds, once the sentence is found to be there and to hold one."""
         path = self.coincidence_path(written, stating)
         if path.startswith(self.machine.folder + "/"):
             text = self.sources.prose(path)
@@ -1922,13 +1956,14 @@ class Renderer:
                 "coincidence-absent", path,
                 f'{said} names as a coincidence the sentence "{sentence}", which {why} {path}',
             )
-        if not any(found.key in stating[path] for found in figures(sentence)):
+        keys = {found.key for found in figures(sentence)} & stating[path]
+        if not keys:
             raise Problem(
                 "coincidence-figure", path,
                 f'{said} names as a coincidence the sentence "{sentence}" of {path}, which does not '
                 "hold the figure",
             )
-        return path
+        return path, keys
 
     def verify_figures(self) -> None:
         """No figure of class F stands in the document outside a marker. The

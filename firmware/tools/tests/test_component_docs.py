@@ -1920,6 +1920,39 @@ class AFigureASourceHoldsAboutAnotherMatter(Project):
                 self.refused(coinciding("7.5 mm", ("cable.md", sentence), ("cable.md", CABLED), ("fuse.md", FUSED)),
                              "coincidence-figure", CABLE, "does not hold the figure")
 
+    def test_a_range_whose_two_numbers_one_file_states_fails_while_only_one_is_named(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        far = "The pump needs 8.5 mm of clearance."
+        # The comment and the fence state nothing and keep their lines.
+        write(self.root, CABLE,
+              f"# Cable\n\n<!-- was\n8.5 mm -->\n\n```\n8.5 mm\n```\n\n{CABLED}\n\n{far}\n\nAllow 8.5 mm.\n")
+        near = (("cable.md", CABLED), ("fuse.md", FUSED))
+        self.refused(coinciding("7.5-8.5 mm", *near), "figure-stated-by-source", CABLE,
+                     "no sentence named for", "holds 8.5 mm", "states at lines 12, 14")
+        self.refused(coinciding("7.5-8.5 mm", ("cable.md", far), ("fuse.md", FUSED)),
+                     "figure-stated-by-source", CABLE, "holds 7.5 mm", "states at line 10")
+        # With each number named it passes; the file that states one of them names that one.
+        held = coinciding("7.5-8.5 mm", *near, ("cable.md", far))
+        self.assertEqual("# S\n\na 7.5-8.5 mm x\n", self.passes(f"a {held} x"))
+        machine = run(self.root, "check", "--format", "json")
+        self.assertEqual((0, "pass"), (machine.returncode, json.loads(machine.stdout)["verdict"]))
+        said = run(self.root, "check")
+        self.assertEqual(0, said.returncode, said.stdout)
+        self.assertIn("PASSED", said.stdout)
+
+    def test_one_sentence_holding_both_numbers_of_a_range_names_both(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        both = "A gap runs 7.5 to 8.5 mm."
+        write(self.root, CABLE, f"# Cable\n\n{both}\n")
+        self.passes("a " + coinciding("7.5-8.5 mm", ("cable.md", both), ("fuse.md", FUSED)))
+
+    def test_a_range_naming_a_sentence_that_is_not_there_reports_that_sentence_alone(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, CABLE, f"# Cable\n\n{CABLED} The pump needs 8.5 mm of clearance.\n")
+        held = coinciding("7.5-8.5 mm", ("cable.md", CABLED), ("cable.md", "It needs 8.5 mm."), ("fuse.md", FUSED))
+        self.refused(held, "coincidence-absent", CABLE, "is absent from")
+        self.assertEqual(["coincidence-absent"], [error["kind"] for error in self.errors()])
+
     def test_a_named_file_that_does_not_hold_the_number_is_refused(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         held = coinciding("7.5 mm", ("cable.md", CABLED), ("fuse.md", FUSED), ("evidence.md", "observed"))
