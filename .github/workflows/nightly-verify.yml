@@ -323,7 +323,7 @@ jobs:
       - name: Build ngspice from its release source
         timeout-minutes: 25
         env:
-          # renovate: datasource=github-releases depName=ngspice/ngspice
+          # Updated by hand, with the digest below and the logs, when the held release moves.
           NGSPICE_VERSION: "47"
           # The digest of the archive the project publishes for this version.
           NGSPICE_SHA256: "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"

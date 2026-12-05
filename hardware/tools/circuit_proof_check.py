@@ -30,7 +30,8 @@ A file in the folder that is not a self-contained deck is listed under
 Exit status: 0 when every board passes, 1 when any check fails, 2 when the
 command cannot run (a tool missing, no board opts in, a conditions file unreadable).
 Needs Python 3.9 or newer with PyYAML, KiCad 10.0 or newer's `kicad-cli`, and
-ngspice 42 or newer.
+ngspice 47, the release the committed logs were written by (another release may print other
+lines or differ in the third figure, and then fails the comparison).
 """
 
 from __future__ import annotations
@@ -53,13 +54,15 @@ except ImportError:  # pragma: no cover - reported by main
 CONDITIONS = "proof-conditions.yaml"
 DEFAULT_TOLERANCE = 1e-3
 VALUE_TOLERANCE = 1e-6
+DECK_TIMEOUT_S = 600.0
+TIMED_OUT = "timed out"
 SCALES = {
     "": 1.0, "t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3,
     "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15,
 }
 NUMBER = re.compile(r"^([0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?)(meg|mil|[tgkmunpf])?[a-z]*$", re.IGNORECASE)
 PLAIN_NUMBER = re.compile(r"^-?[0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?$", re.IGNORECASE)
-DECK_PART = re.compile(r"^([RC][0-9]{3,4})\s+\S+\s+\S+\s+(\S+)")
+DECK_PART = re.compile(r"^\s*([RC][0-9]{3,4})\s+\S+\s+\S+\s+(\S+)", re.IGNORECASE)
 MEASUREMENT = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\s*=\s*(\S+)")
 PLAIN_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 DECLARED_MEASUREMENT = re.compile(r"^\s*\.?meas(?:ure)?\s+\w+\s+([A-Za-z][A-Za-z0-9_]*)\b", re.IGNORECASE)
@@ -128,7 +131,10 @@ def schematic_values(kicad_cli: str, schematic: str, scratch: str) -> dict:
     parts = {}
     for comp in ET.parse(target).getroot().iter("comp"):
         fields = {f.get("name"): (f.text or "") for f in comp.iter("field")}
-        parts[comp.get("ref")] = (comp.findtext("value") or "", fields.get("dnp", "").lower() == "true")
+        # KiCad's own do-not-populate attribute is exported as an empty `dnp` property of the part; a `dnp` field is the
+        # older convention this repository's sheets also use.
+        flagged = any(prop.get("name") == "dnp" for prop in comp.findall("property"))
+        parts[comp.get("ref")] = (comp.findtext("value") or "", flagged or fields.get("dnp", "").lower() == "true")
     return parts
 
 
@@ -147,7 +153,7 @@ def check_values(folder: str, decks: list, parts: dict, conditions: dict) -> lis
             match = DECK_PART.match(line)
             if not match:
                 continue
-            ref, deck_text = match.groups()
+            ref, deck_text = match.group(1).upper(), match.group(2)
             where = f"{deck}:{number} {ref}"
             if ref not in parts:
                 problems.append(f"{where}: the schematic has no such part")
@@ -198,9 +204,13 @@ def measurements(path: str, names: set) -> dict:
     return found
 
 
-def run_deck(ngspice: str, folder: str, deck: str):
+def run_deck(ngspice: str, folder: str, deck: str, timeout: float):
+    """Run one deck; a run that outlasts the limit is reported with the status TIMED_OUT, not left to stall the gate."""
     log = os.path.join(folder, "rerun-" + deck[:-4] + ".log")
-    done = subprocess.run([ngspice, "-b", deck, "-o", log], cwd=folder, capture_output=True, text=True)
+    try:
+        done = subprocess.run([ngspice, "-b", deck, "-o", log], cwd=folder, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return deck, TIMED_OUT, log
     return deck, done.returncode, log
 
 
@@ -210,7 +220,7 @@ def differs(old: str, new: str, tolerance: float) -> bool:
     return old != new
 
 
-def check_results(ngspice: str, folder: str, decks: list, conditions: dict, workers: int, scratch: str) -> list:
+def check_results(ngspice: str, folder: str, decks: list, conditions: dict, workers: int, scratch: str, timeout: float = DECK_TIMEOUT_S) -> list:
     work = os.path.join(scratch, "rerun")
     shutil.copytree(folder, work, ignore=shutil.ignore_patterns("*.exit"))
     problems = []
@@ -218,9 +228,12 @@ def check_results(ngspice: str, folder: str, decks: list, conditions: dict, work
     for deck in sorted(set(own) - set(decks)):
         problems.append(f"{CONDITIONS}: tolerances lists {deck}, which is not a deck of this folder")
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda d: run_deck(ngspice, work, d), decks))
+        results = list(pool.map(lambda d: run_deck(ngspice, work, d, timeout), decks))
     for deck, status, log in results:
         committed = os.path.join(folder, deck[:-4] + ".log")
+        if status == TIMED_OUT:
+            problems.append(f"{deck}: ngspice did not finish within {timeout:g} s")
+            continue
         if status != 0:
             problems.append(f"{deck}: ngspice exited {status}")
             continue
@@ -255,7 +268,7 @@ def tracked_boards(root: str) -> list:
     return sorted(os.path.join(root, os.path.dirname(os.path.dirname(p))) for p in done.stdout.split("\0") if p)
 
 
-def check_board(board: str, kicad_cli: str, ngspice: str, workers: int) -> list:
+def check_board(board: str, kicad_cli: str, ngspice: str, workers: int, timeout: float = DECK_TIMEOUT_S) -> list:
     folder = os.path.join(board, "circuit-proof")
     conditions = load_conditions(folder)
     schematic = os.path.join(board, conditions["schematic"])
@@ -267,7 +280,7 @@ def check_board(board: str, kicad_cli: str, ngspice: str, workers: int) -> list:
     with tempfile.TemporaryDirectory() as scratch:
         parts = schematic_values(kicad_cli, schematic, scratch)
         problems = check_values(folder, decks, parts, conditions)
-        problems += check_results(ngspice, folder, decks, conditions, workers, scratch)
+        problems += check_results(ngspice, folder, decks, conditions, workers, scratch, timeout)
     print(f"BOARD | {os.path.relpath(board)} | {len(decks)} deck(s) | {'FAIL' if problems else 'PASS'}")
     for problem in problems:
         print(f"  {problem}")
@@ -281,6 +294,7 @@ def main(argv=None) -> int:
     parser.add_argument("--kicad-cli", default=os.environ.get("KICAD_CLI", "kicad-cli"))
     parser.add_argument("--ngspice", default=os.environ.get("NGSPICE", "ngspice"))
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--deck-timeout", type=float, default=DECK_TIMEOUT_S, help="seconds one deck may run before it is a failure")
     args = parser.parse_args(argv)
     try:
         if yaml is None:
@@ -293,7 +307,7 @@ def main(argv=None) -> int:
             raise CannotRun(f"no tracked board has a circuit-proof/{CONDITIONS}")
         failed = False
         for board in boards:
-            failed = bool(check_board(board, args.kicad_cli, args.ngspice, args.workers)) or failed
+            failed = bool(check_board(board, args.kicad_cli, args.ngspice, args.workers, args.deck_timeout)) or failed
     except CannotRun as error:
         print(f"circuit-proof: cannot run: {error}", file=sys.stderr)
         return 2

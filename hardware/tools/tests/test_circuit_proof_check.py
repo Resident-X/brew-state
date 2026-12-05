@@ -52,7 +52,10 @@ CONDITIONS = "schematic: b.kicad_sch\ntolerance: 0.001\nnot_decks: []\nvalue_dif
 def netlist(parts: dict) -> str:
     rows = ""
     for ref, (value, dnp) in parts.items():
-        rows += f'<comp ref="{ref}"><value>{value}</value><fields><field name="dnp">{"true" if dnp else "false"}</field></fields></comp>'
+        # A part held back as KiCad's own attribute writes it (an empty `dnp` property), or by the `dnp` field some sheets use.
+        flag = '<property name="dnp"/>' if dnp == "attribute" else ""
+        field = '<field name="dnp">true</field>' if dnp is True else ""
+        rows += f'<comp ref="{ref}"><value>{value}</value><fields>{field}</fields>{flag}</comp>'
     return f"<export><components>{rows}</components></export>"
 
 
@@ -135,6 +138,14 @@ class CircuitProofCheck(unittest.TestCase):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
         self.assertFails(self.project(parts={"R101": ("10k", True), "C201": ("100 nF", False)}), "R101: the board does not fit this part")
 
+    def test_a_part_flagged_do_not_populate_by_kicads_own_attribute_fails_as_the_field_form_does(self):
+        # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
+        self.assertFails(self.project(parts={"R101": ("10k", "attribute"), "C201": ("100 nF", False)}), "R101: the board does not fit this part")
+
+    def test_an_indented_or_lower_case_deck_line_is_held_to_the_schematic_too(self):
+        # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
+        self.assertFails(self.project(deck="  r101 in out 12k\nC201 out 0 100n\n.meas tran t find v(out) at=1\n* OUT t = 1.0e-3\n"), "a.cir:1 R101: the deck has 12k")
+
     def test_a_schematic_value_that_is_not_a_number_fails_instead_of_passing_unchecked(self):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1: A deck's resistor and capacitor values are held to the board's schematic
         self.assertFails(self.project(parts={"R101": ("DNP", False), "C201": ("100 nF", False)}), "cannot compare the deck's '10k' with the schematic's 'DNP'")
@@ -211,6 +222,14 @@ class CircuitProofCheck(unittest.TestCase):
     def test_a_run_that_exits_non_zero_fails_whatever_it_printed(self):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2: Every simulation deck's measurements are held to the committed result
         self.assertFails(self.project(deck="R101 in out 10k\nC201 out 0 100n\n.meas tran t find v(out) at=1\n* OUT t = 1.0e-3\n* EXIT 3\n"), "a.cir: ngspice exited 3")
+
+    def test_a_deck_that_never_finishes_fails_after_the_limit_instead_of_stalling_the_gate(self):
+        # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2: Every simulation deck's measurements are held to the committed result
+        project = self.project(deck="R101 in out 10k\nC201 out 0 100n\n.meas tran t find v(out) at=1\n* HANG\n* OUT t = 1.0e-3\n")
+        project.ngspice = project.tool("slow-ngspice", FAKE_NGSPICE.replace("status = 0", "import time\nstatus = 0\nif any(l.startswith('* HANG') for l in open(deck)): time.sleep(30)"))
+        status, out, _ = project.run("--deck-timeout", "1")
+        self.assertEqual(1, status, out)
+        self.assertIn("a.cir: ngspice did not finish within 1 s", out)
 
     def test_a_file_listed_as_not_a_deck_is_neither_compared_nor_run(self):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2: Every simulation deck's measurements are held to the committed result

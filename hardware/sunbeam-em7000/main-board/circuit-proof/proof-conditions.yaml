@@ -6,7 +6,7 @@ tolerance: 1.0e-3
 not_decks:
   - main-board.cir      # KiCad's own export of the whole schematic, committed for reading; carries every part, fitted or not
   - A_interlock.cir     # the interlock deck's base file: it calls the A_models.inc subcircuits that A_gen_decks.py adds, and A_run_all.sh leaves it out
-# A deck whose result moves in the third figure with the machine that runs it. The logs were written on an arm64 laptop and the
+# A deck whose result moves in the third figure with the machine that runs it. The logs were written on an arm64 machine and the
 # nightly runs on x86-64, so a measurement taken where a transient crosses a level can land one timestep away.
 tolerances:
   - deck: A_leak_5M_fix.cir
