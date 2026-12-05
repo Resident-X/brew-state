@@ -77,17 +77,23 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in |
 | `peripherals/adc1.py` | the first converter, behind the seam's sensor channels, as a register model |
 | `peripherals/adc12_common.py` | the control block the first two converters share, as plain storage |
+| `peripherals/rcc.py` | the reset and clock controller: storage, with the ready flags and clock switch the vendor's code waits on |
+| `peripherals/syscfg.py` | the system configuration block, where the analogue switch booster is enabled, as plain storage |
 | `peripherals/tim1.py` | the timer behind the seam's pump outputs, as a register model |
 | `peripherals/gpiod.py` | the port behind the seam's heater outputs, plain outputs, as a register model |
-| `peripherals/dbgmcu.py` | the debug block's identity register, which the vendor's code asks the silicon revision of |
+| `peripherals/dbgmcu.py` | the debug block's identity register, which the vendor's code and the seam ask the silicon revision of |
 | `peripherals/plant_bridge.py` | closes the loop between the converter and timer models and the plant model, over the closed-loop run's own environment variables |
 | `scripts/emulation_check.resc.in` | the channel-addressing run, as the emulator is given it |
 | `scripts/exercise.py` | what is done to the artefact once loaded, for the channel-addressing run; it observes and reports, and asserts nothing |
 | `scripts/stray_stores.py` | makes the emulated core store where it has no business, so the checks on where accesses landed can be shown to report it |
+| `scripts/converter_check.resc.in` | the converter run, as the emulator is given it |
+| `scripts/converter_check.py` | drives the converter's calibration, repeat interval and faults, and reads each channel singly and back to back, on one silicon revision |
 | `scripts/closed_loop.resc.in` | the closed-loop run, as the emulator is given it |
 | `scripts/closed_loop.py` | drives the artefact's own control path through a simulated draw, against the plant bridge |
 | `tools/provision.py` | fetches the emulator and the register description, each pinned by digest, and refuses a runner a description that is not stored or has changed |
 | `tools/run_emulation_check.py` | builds the target, renders the two templates, runs the channel-addressing check, gathers findings |
+| `tools/run_converter_check.py` | the same, for the converter run; by hand, `python3 tools/run_converter_check.py Y` or `V` |
+| `tools/converter_drift.py` | the drift detector: what one converter run saw the artefact apply to each channel, and the comparator holding that to the converter resolution and settling record |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
 | `tools/run_cross_tier_check.py` | drives the closed-loop run's own draw through the host tier's loop as well, and compares the two plant trajectories interval by interval |
 | `tools/build_plant_library.py` | compiles the plant model — `src/plant/common` and the thermoblock structure `env:stm32` links — to a host-native shared library the bridge calls through ctypes |
@@ -95,6 +101,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tools/seam_channels.py` | reads the channels the seam enumerates, and the converter channels its table wires |
 | `tools/pins.json` | the exact bytes of everything fetched |
 | `tests/test_emulation_check.py` | what the channel-addressing findings have to say before they count as evidence |
+| `tests/test_converter.py` | what the converter run on each silicon revision has to have shown, and that the drift detector fails for each kind of difference between the observed behaviour and the converter resolution and settling record |
 | `tests/test_closed_loop.py` | what the closed-loop findings have to say before they count as evidence |
 | `tests/test_cross_tier.py` | what the side-by-side findings have to say, and that the comparison fails on a divergence deliberately introduced |
 | `tests/test_register_description.py` | that the register description is the pinned one of the part, and that a runner refuses it with one byte altered or not stored at all |
@@ -135,11 +142,12 @@ again. The runners do fetch the emulator when it is not there.
 
 The description in `platform/` is written by hand and maps only what the firmware
 brings up or the vendor's start-up code reaches, so that an access to anything
-else lands on nothing and is reported. No clock tree is modelled: the part starts
-on its 64 MHz internal oscillator and the firmware configures nothing else. The
-reset-and-clock model is the emulator's own; it does not implement every register
-the start-up code writes, and says so in the log, which is without consequence
-here because no model depends on a clock being gated or divided.
+else lands on nothing and is reported. No clock is run: the part starts on its
+64 MHz internal oscillator and the firmware leaves the system clock there. The
+one clock the firmware does configure, the converter's from the board's crystal,
+is held as register settings: the reset-and-clock model is this project's own,
+because the emulator's does not keep the registers that select it, and the
+converter model works the converter clock and acquisition time out from them.
 
 One access of an ordinary run, the closed-loop run included, lands on nothing by
 design. The vendor's converter
@@ -160,6 +168,15 @@ access to one of them by the firmware is reported like any other undeclared one:
 - **ADC1 `+0xE0`…** how many conversions each input has completed. A channel
   that sampled nothing is otherwise indistinguishable from one that sampled and
   got zero.
+- **ADC1 `+0x50`…`+0x94`** the faults to inject (a calibration of either kind
+  that never completes, a converter that will not be disabled, a conversion that
+  never ends), and what the model saw: the calibrations done, conversions
+  started before both, and the clock, acquisition time, boost field, booster and
+  start requests of the conversions started, with a log of every start and its
+  virtual time. They sit at offsets ADC1 declares no register at; `adc1.py` lists
+  them.
+- **RCC `+0x3F0`** a crystal that does not start, and **the debug block
+  `+0x3F0`** the silicon revision the part reports.
 - **ADC1 `+0xF0`…** the conversion result to hand back for each converter
   input. Written before the artefact runs, so each channel gets a figure no
   other channel gets and a channel reading the wrong input is caught reporting

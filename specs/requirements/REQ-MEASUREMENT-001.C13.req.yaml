@@ -1,0 +1,12 @@
+id: REQ-MEASUREMENT-001.C13
+type: criterion
+title: Every part of the control acting in one control period is given the same reading of each channel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Within one control period, every part of the control that acts on a sensed quantity is given the same reading of that quantity's channel, with the same status, and a healthy channel never reads as failed because another part of the control has already read it in that period. A reading that failed reaches every part that uses it as failed. Sharing the reading does not sample the channel more often than its front end allows, and placing the parts of the control at different times within the period, so that each samples the channel itself, does not satisfy this. Out of scope: the rate at which each channel is sampled, which the criterion on measurement resolution and update rate governs.
+links:
+  - target: REQ-MEASUREMENT-001
+    type: criterion-of
