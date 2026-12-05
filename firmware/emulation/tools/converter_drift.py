@@ -48,6 +48,10 @@ FIXED_DIVISION = {"Y": 1, "V": 2}
 NO_ORDERING = ("none required: any channel, internal channels included, may precede",)
 NOTHING = ("none",)
 
+#: The one form of a required ordering that can be held to an observation: the
+#: whole statement names the pin whose conversion has to come first.
+_AFTER_PIN = re.compile(r"after (P[A-K]\d+)")
+
 _DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(ns|us|ms|s)\b")
 _SECONDS = {"ns": 1e-9, "us": 1e-6, "ms": 1e-3, "s": 1.0}
 
@@ -181,9 +185,9 @@ def _acquisition_findings(pin, conversion, entry):
                                                   entry["acquisition_time_min_s"])]
 
 
-def _preparation_findings(pin, channel, entry):
+def _preparation_findings(pin, channel, entry, channels):
     """Ordering, discarded conversion and wait, against the conversions one read
-    of the channel started."""
+    of the channel started. `channels` is every observed channel by pin."""
     read = channel["read"]
     own = [place for place, conversion in enumerate(read)
            if conversion["input"] == channel["sensor"]]
@@ -191,10 +195,17 @@ def _preparation_findings(pin, channel, entry):
         return ["conversion: one read of %s started no conversion on it" % pin]
     used = read[own[-1]]
     found = []
-    if entry["conversion_ordering"] not in NO_ORDERING and not any(
-            conversion["input"] != channel["sensor"] for conversion in read[:own[-1]]):
-        found.append("ordering: the record requires one for %s (%s), and a read of it converts "
-                     "nothing else first" % (pin, entry["conversion_ordering"]))
+    ordering = entry["conversion_ordering"]
+    if ordering not in NO_ORDERING:
+        named = _AFTER_PIN.fullmatch(ordering)
+        predecessor = channels.get(named.group(1)) if named else None
+        if predecessor is None or predecessor["sensor"] == channel["sensor"]:
+            found.append("ordering: the record requires one for %s (%s), which names no other "
+                         "observed channel to convert first" % (pin, ordering))
+        elif not any(conversion["input"] == predecessor["sensor"]
+                     for conversion in read[:own[-1]]):
+            found.append("ordering: the record requires one for %s (%s), and a read of it does "
+                         "not convert that channel first" % (pin, ordering))
     if entry["discarded_conversion"] not in NOTHING and len(own) < 2:
         found.append("discarded conversion: the record requires one for %s (%s), and a read of it "
                      "converts it once" % (pin, entry["discarded_conversion"]))
@@ -240,7 +251,7 @@ def findings(observation, record):
             found += _clock_findings(pin, revision, conversion, settings, entry)
             found += _analogue_findings(pin, revision, conversion, settings)
             found += _acquisition_findings(pin, conversion, entry)
-        found += _preparation_findings(pin, channel, entry)
+        found += _preparation_findings(pin, channel, entry, observation["channels"])
         found += _interval_findings(pin, channel, entry)
     # One departure seen at every conversion is one finding.
     return list(dict.fromkeys(found))

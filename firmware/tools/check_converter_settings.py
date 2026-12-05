@@ -2,15 +2,19 @@
 """Hold the converter resolution and settling record to what can be checked
 without the target's binary: every channel the target's hardware implementation
 reads through the controller's converter has an entry for the pin it is read on,
-and the values the record states are ones the selected part supports.
+the values the record states are ones the selected part supports, and the crystal
+frequency the target build and the emulated converter model each declare is the
+record's converter clock source frequency.
 
 Whether the artefact applies those values is not read from its source here. The
 emulation tier observes what it applies and compares that with the record
 (emulation/tools/converter_drift.py).
 """
 
+import configparser
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +27,11 @@ import seam_channels  # noqa: E402
 RECORD = os.path.join(
     REPOSITORY, "docs", "sunbeam-em7000", "converter-resolution-and-settling.json")
 SOURCE = seam_channels.CONVERTER_TABLE_SOURCE
+BUILD = os.path.join(PROJECT, "platformio.ini")
+MODEL = os.path.join(PROJECT, "emulation", "peripherals", "adc1.py")
+
+#: The build environment of the target artefact.
+TARGET_ENVIRONMENT = "env:stm32"
 
 #: The sample times the part's converter offers, in cycles of its clock, by the
 #: names the record gives them.
@@ -75,12 +84,51 @@ def entry_findings(pin, entry):
     return found
 
 
-def findings(record_path=RECORD, source_path=SOURCE):
-    """Every way the record fails the tables of the implementation or the part."""
+def _build_value(parser, section, key, seen=()):
+    """A build option with its inheritance and ${section.key} references resolved."""
+    if (section, key) in seen or not parser.has_section(section):
+        return ""
+    seen += ((section, key),)
+    if parser.has_option(section, key):
+        return re.sub(r"\$\{([^}.]+)\.([^}]+)\}",
+                      lambda m: _build_value(parser, m.group(1), m.group(2), seen),
+                      parser.get(section, key))
+    parent = parser.get(section, "extends", fallback=None)
+    return "" if parent is None else _build_value(parser, parent.strip(), key, seen)
+
+
+def build_crystal_hz(path=BUILD):
+    """Every crystal frequency the target environment's build flags define."""
+    parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(";",))
+    with open(path, encoding="utf-8") as handle:
+        parser.read_file(handle)
+    flags = _build_value(parser, TARGET_ENVIRONMENT, "build_flags")
+    return [int(found) for found in re.findall(r"-D\s*HSE_VALUE=(\d+)[uUlL]*(?!\S)", flags)]
+
+
+def model_crystal_hz(path=MODEL):
+    """Every crystal frequency the emulated converter model declares."""
+    with open(path, encoding="utf-8") as handle:
+        return [int(found) for found in re.findall(r"^HSE_HZ = (\d+)$", handle.read(), re.MULTILINE)]
+
+
+def crystal_findings(settings, build_path=BUILD, model_path=MODEL):
+    stated = settings["converter_clock_source_hz"]
+    return ["crystal: %s declares %s Hz, the record's converter clock source is %g Hz"
+            % (name, " and ".join(map(str, declared)) or "no single", stated)
+            for name, declared in (("the target build", build_crystal_hz(build_path)),
+                                   ("the emulated converter model", model_crystal_hz(model_path)))
+            if len(declared) != 1 or declared[0] != stated]
+
+
+def findings(record_path=RECORD, source_path=SOURCE, build_path=BUILD, model_path=MODEL):
+    """Every way the record fails the tables of the implementation or the part, or
+    the declared crystal frequencies."""
     with open(record_path, encoding="utf-8") as handle:
         record = json.load(handle)
     pins = seam_channels.sensor_input_pins(source_path)
     found = setting_findings(record["settings"])
+    found += crystal_findings(record["settings"], build_path, model_path)
     for index in sorted(seam_channels.converter_inputs(source_path)):
         if index not in pins:
             found.append("record: sensor channel %d is read through the converter and states no "

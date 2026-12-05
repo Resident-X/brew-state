@@ -223,15 +223,15 @@ class TheDriverConfiguresTheConverterTheScalingAssumes(unittest.TestCase):
             "converter-resolution-and-settling.json"))["settings"]
 
         sample_time = self.configured("selection.SamplingTime")
-        chosen = re.findall(r"ADC_CLOCK_\w+", self.configured("adc.Init.ClockPrescaler"))
+        chosen = set(re.findall(r"\bADC_CLOCK_(?:A?SYNC)\w*", self.driver()))
 
         self.assertIn(sample_time, supported)
         self.assertEqual(settings["sampling_time_hal_name"], sample_time)
-        for prescaler in chosen:
-            self.assertIn(prescaler, prescalers)
+        self.assertLessEqual(chosen, set(prescalers))
+        # Which revision gets which is observed by the emulation tier.
         self.assertEqual(
-            ["ADC_CLOCK_ASYNC_DIV%d" % settings["prescaler_rev_%s" % revision]
-             for revision in ("y", "v")], chosen)
+            {"ADC_CLOCK_ASYNC_DIV%d" % settings["prescaler_rev_%s" % revision]
+             for revision in ("y", "v")}, chosen)
 
     # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C2: The count-to-value scaling in the seam implementation uses the selected part's converter resolution, and the sample time it configures is one the selected part's converter supports. A test drives the seam's conversion with a full-scale count and with a mid-scale count and asserts the value the control logic receives is the same physical quantity as before the retarget. Out of scope: the front-end circuit, and the accuracy the control needs, which measurement on the built machine settles.
     def test_a_reading_is_the_converters_count_put_through_the_scaling_unit(self):

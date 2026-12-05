@@ -37,15 +37,23 @@ class _Seeded(unittest.TestCase):
         self.source_path = os.path.join(directory.name, "hw_stm32.c")
         shutil.copyfile(check.RECORD, self.record_path)
         shutil.copyfile(check.SOURCE, self.source_path)
+        self.build_path = os.path.join(directory.name, "platformio.ini")
+        self.model_path = os.path.join(directory.name, "adc1.py")
+        shutil.copyfile(check.BUILD, self.build_path)
+        shutil.copyfile(check.MODEL, self.model_path)
 
     def findings(self):
-        return check.findings(self.record_path, self.source_path)
+        return check.findings(
+            self.record_path, self.source_path, self.build_path, self.model_path)
+
+    def alter(self, path, old, new):
+        text = read(path)
+        self.assertEqual(1, text.count(old), "%r is not there once to seed over" % old)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace(old, new))
 
     def source(self, old, new):
-        text = read(self.source_path)
-        self.assertEqual(1, text.count(old), "%r is not there once to seed over" % old)
-        with open(self.source_path, "w", encoding="utf-8") as handle:
-            handle.write(text.replace(old, new))
+        self.alter(self.source_path, old, new)
 
     def amend(self, change):
         record = json.loads(read(self.record_path))
@@ -108,6 +116,22 @@ class ARecordStatingWhatThePartDoesNotSupportFails(_Seeded):
                 self.amend(lambda r: r["channels"]["PC5"].update({key: value}))
                 (finding,) = self.findings()
                 self.assertIn("PC5", finding)
+
+class ACrystalFrequencyUnlikeTheRecordsClockSourceFails(_Seeded):
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_target_build_declaring_another_crystal_or_none_fails(self):
+        for new in ("-D HSE_VALUE=25000000UL", ""):
+            with self.subTest(seeded=new):
+                self.setUp()
+                self.alter(self.build_path, "-D HSE_VALUE=8000000UL", new)
+                (finding,) = self.findings()
+                self.assertTrue(finding.startswith("crystal: the target build"), finding)
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_an_emulated_model_declaring_another_crystal_fails(self):
+        self.alter(self.model_path, "HSE_HZ = 8000000", "HSE_HZ = 25000000")
+        (finding,) = self.findings()
+        self.assertTrue(finding.startswith("crystal: the emulated converter model"), finding)
 
 
 if __name__ == "__main__":

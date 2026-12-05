@@ -369,6 +369,28 @@ class TheDriftCheckHoldsTheObservedSettingsToTheRecord(unittest.TestCase):
                                           lambda r: r["channels"][pin].update({key: value}), [pin])
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_named_predecessor_must_be_the_one_a_read_converts_first(self):
+        for revision in RUNS:
+            pins = self.every_pin()
+            for place, pin in enumerate(pins):
+                first, other = pins[place - 1], pins[place - 2]
+                with self.subTest(revision=revision, pin=pin):
+                    # The artefact converts nothing ahead of the channel.
+                    self.assert_drift(
+                        revision, "ordering",
+                        lambda r: r["channels"][pin].update(conversion_ordering="after " + first),
+                        [pin, first])
+                    seen = copy.deepcopy(observed(revision))
+                    read = seen["channels"][pin]["read"]
+                    read.insert(0, dict(read[-1], input=seen["channels"][first]["sensor"]))
+                    for named, count in ((first, 0), (other, 1), (pin, 1)):
+                        altered = copy.deepcopy(record())
+                        altered["channels"][pin]["conversion_ordering"] = "after " + named
+                        found = converter_drift.findings(seen, altered)
+                        self.assertEqual(count, len(found), found)
+                        self.assertTrue(all(f.startswith("ordering:") for f in found), found)
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
     def test_a_pin_with_no_entry_in_the_record_fails(self):
         for revision in RUNS:
             for pin in self.every_pin():
