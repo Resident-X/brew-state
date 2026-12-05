@@ -1,11 +1,11 @@
 id: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS
 type: deliverable
 category: solution
-title: The converter resolution record agrees with the pin allocation record it pins, and a change to a pinned input runs the record's check in the round that makes it
+title: The converter resolution record agrees with the pin allocation record it pins
 status: active
-version: 1
+version: 2
 text: |
-  Restores the converter resolution record to agreement with the files it pins. The record states the content hash of the pin allocation record that its figures are computed from. A later change to the pin allocation record, the channels-to-pins mapping merged as a9fe9a72, moved that file without regenerating the record, so on main the committed record no longer matches what its inputs regenerate and the record's own tests fail: the hash it prints for the pin allocation record differs from the file's, and the committed prose and machine-readable files differ from their regeneration. The build round did not catch it when that change merged, so the cause is both the stale record and whatever let a change to a pinned input pass the round without the record's check running. Both are found and corrected in implementation.
+  Restores the converter resolution record to agreement with the files it pins, for the Builder and the sensor-necessity analysis that reads the machine-readable file: both rely on the record's figures and printed input hashes matching the board records as they stand. The record prints the content hash of the pin allocation record its figures are computed from. On main that hash is stale: the record was merged first (PR #293) against the earlier pin allocation record, the channels-to-pins mapping change (its first commit is a9fe9a72, merged to main as PR #294) then moved that file, and each branch passed the round on its own, so the combined main fails the record's own tests: the hash it prints for the pin allocation record differs from the file's, and the committed prose and machine-readable files differ from their regeneration. The round's selection already covers every pinned input, so the only defect is the stale record; regenerating it from its inputs restores agreement.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from

@@ -1,7 +1,7 @@
 id: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C2
 type: criterion
 title: A change to a file the record pins runs the record's check in the round that makes the change
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test
