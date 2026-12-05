@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED-C5-TEST-3
+type: evidence
+title: test evidence for SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:21:19.329133Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_selected_machine.py::test_the_new_harness_windows_shadow_no_register_the_part_declares
+  artifact_version: 5eb555b295cac5c340775378fe34fb183cdcc51d
+attested_by: crun-0243082e8ea31aed
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5
+    type: satisfies

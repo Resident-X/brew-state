@@ -756,8 +756,19 @@ package, so the project carries its own, `boards/genericSTM32H743VIT6.json`;
 nothing outside this tree is needed to build the target. The seam's
 implementation converts at the part's 16 bits, and the arithmetic from a count
 to the value the control logic receives sits in a file naming no vendor symbol,
-so the host tests drive it. The build asks for no hardware floating point, and
-the clock tree is left at the device's reset configuration until the board is
+so the host tests drive it. The build asks for no hardware floating point. The
+converter is clocked from the board's 8 MHz crystal, calibrated for offset and
+linearity during initialisation, and sampled with the settings the converter
+resolution and settling record states; a read of a channel sooner than the
+record's repeat interval is reported as failed.
+A drift detector in the emulation tier (`emulation/tools/converter_drift.py`)
+compares the record with what the target binary is observed to apply on each
+silicon revision: the converter clock, booster, boost mode, sample times, what
+one read converts and how soon each channel may be converted again. It reads
+behaviour, not how the source is worded. `tools/check_converter_settings.py`,
+run in `fw:test`, keeps what needs no binary: every converter channel's pin has
+a record entry, and the record states values the part supports. The system and
+bus clocks are left at the device's reset configuration until the board is
 brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
 board definition in `boards/` where the installed platform has none for the
 part, the core `tools/check_plant_arithmetic.py` requires of every plant object

@@ -18,8 +18,10 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 TOOLS = os.path.join(EMULATION_DIR, "tools")
 sys.path.insert(0, TOOLS)
 
+import converter_drift  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
+import run_converter_check as converter_runner  # noqa: E402
 import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
@@ -371,6 +373,29 @@ class _Access:
         self.Value = value
 
 
+class _Bus:
+    """The system bus as a model reading another peripheral sees it: the words
+    the test puts there, and zero everywhere else."""
+
+    def __init__(self):
+        self.words = {}
+        self.SystemBus = self
+        self.TimeElapsed = self.ElapsedVirtualTime = self
+        self.TotalMicroseconds = 0
+
+    def GetMachine(self):
+        return self
+
+    def GetCurrentCPU(self):
+        return self
+
+    def SyncTime(self):
+        pass
+
+    def ReadDoubleWord(self, address):
+        return self.words.get(address, 0)
+
+
 class _Model:
     """A peripheral model executed on the host as the emulator executes it: one
     namespace, the script run afresh for each access."""
@@ -379,7 +404,8 @@ class _Model:
         path = os.path.join(runner.PERIPHERALS, "%s.py" % name)
         with open(path, encoding="utf-8") as handle:
             self.code = compile(handle.read(), path, "exec")
-        self.namespace = {}
+        self.bus = _Bus()
+        self.namespace = {"self": self.bus}
         self.access(_Access("init"))
 
     def access(self, request):
@@ -460,6 +486,281 @@ class TheConverterModelAnswersWhatTheDriverWaitsOn(unittest.TestCase):
         self.adc.write(self.at["CR"], self.at["CR_ADEN"])
         self.adc.write(self.at["CR"], self.at["CR_ADSTART"])
         self.assertEqual(self.adc.read(self.at["DR"]), 0)
+
+
+class TheConverterModelRepresentsCalibration(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("BREW_STATE_EMULATION_PERIPHERALS_DIR", None)
+        self.adc = _Model("adc1")
+        self.at = register_map.model_constants("adc1")
+
+    def calibrate(self, request):
+        self.adc.write(self.at["CR"], self.at["CR_ADVREGEN"] | request)
+
+    def start(self):
+        self.adc.write(self.at["CR"], self.at["CR_ADVREGEN"] | self.at["CR_ADEN"])
+        self.adc.write(self.at["CR"], self.at["CR_ADVREGEN"] | self.at["CR_ADSTART"])
+
+    def early(self):
+        return self.adc.read(self.at["EARLY_STARTS"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_run_asking_for_linearity_does_both_calibrations_and_no_start_is_early(self):
+        self.calibrate(self.at["CR_ADCAL"] | self.at["CR_ADCALLIN"])
+        self.assertEqual(self.at["CALIBRATED_BOTH"], self.adc.read(self.at["CALIBRATED"]))
+        self.start()
+        self.assertEqual(0, self.early())
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_start_with_the_linearity_calibration_omitted_is_counted(self):
+        self.calibrate(self.at["CR_ADCAL"])
+        self.assertEqual(self.at["CALIBRATED_OFFSET"], self.adc.read(self.at["CALIBRATED"]))
+        self.start()
+        self.assertEqual(1, self.early())
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_start_with_no_calibration_run_or_one_lost_to_deep_power_down_is_counted(self):
+        self.start()
+        self.assertEqual(1, self.early())
+        self.adc = _Model("adc1")
+        self.calibrate(self.at["CR_ADCAL"] | self.at["CR_ADCALLIN"])
+        self.adc.write(self.at["CR"], self.at["CR_DEEPPWD"])
+        self.start()
+        self.assertEqual(1, self.early())
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_calibration_asked_of_an_enabled_or_unpowered_converter_does_nothing(self):
+        self.adc.write(self.at["CR"], self.at["CR_ADCAL"] | self.at["CR_ADCALLIN"])
+        self.assertEqual(0, self.adc.read(self.at["CALIBRATED"]))
+        self.adc.write(self.at["CR"], self.at["CR_ADVREGEN"] | self.at["CR_ADEN"])
+        self.calibrate(self.at["CR_ADCAL"] | self.at["CR_ADCALLIN"])
+        self.assertEqual(0, self.adc.read(self.at["CALIBRATED"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed
+    def test_each_calibration_kind_can_be_made_never_to_complete(self):
+        request = self.at["CR_ADCAL"] | self.at["CR_ADCALLIN"]
+        for fault in ("FAULT_HANG_OFFSET", "FAULT_HANG_LINEARITY"):
+            with self.subTest(fault=fault):
+                self.adc.write(self.at["FAULT"], self.at[fault])
+                self.calibrate(request)
+                self.assertTrue(self.adc.read(self.at["CR"]) & self.at["CR_ADCAL"])
+                self.assertEqual(0, self.adc.read(self.at["CALIBRATED"]))
+                self.adc.write(self.at["FAULT"], 0)
+                self.assertFalse(self.adc.read(self.at["CR"]) & self.at["CR_ADCAL"])
+        # A run that does not ask for linearity is not stopped by its fault.
+        self.adc.write(self.at["FAULT"], self.at["FAULT_HANG_LINEARITY"])
+        self.calibrate(self.at["CR_ADCAL"])
+        self.assertFalse(self.adc.read(self.at["CR"]) & self.at["CR_ADCAL"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed
+    def test_a_converter_made_to_refuse_disabling_stays_enabled(self):
+        self.adc.write(self.at["FAULT"], self.at["FAULT_REFUSE_DISABLE"])
+        self.assertTrue(self.adc.read(self.at["CR"]) & self.at["CR_ADEN"])
+        self.adc.write(self.at["CR"], self.at["CR_ADDIS"])
+        self.assertTrue(self.adc.read(self.at["CR"]) & self.at["CR_ADEN"])
+
+
+class TheConverterModelRepresentsClockAndAcquisitionTime(unittest.TestCase):
+    #: Revision identifiers as the debug block reports them, in its upper half.
+    REVISIONS = {"Y": 0x10036450, "V": 0x20036450}
+
+    def setUp(self):
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("BREW_STATE_EMULATION_PERIPHERALS_DIR", None)
+        self.at = register_map.model_constants("adc1")
+
+    def converted(self, revision, prescaler, sample_code, channel=10, crystal=True,
+                  kernel=True, booster=True):
+        """(clock in hertz, acquisition in nanoseconds, boost word) of one
+        conversion started with these settings."""
+        at = self.at
+        adc = _Model("adc1")
+        adc.bus.words.update({
+            at["DBGMCU_IDC"]: self.REVISIONS[revision],
+            at["RCC_CR"]: at["RCC_CR_HSERDY"] if crystal else 0,
+            at["RCC_D1CCIPR"]: 2 << at["D1CCIPR_CKPERSEL_SHIFT"],
+            at["RCC_D3CCIPR"]: (at["ADCSEL_PER_CK"] if kernel else 0)
+            << at["D3CCIPR_ADCSEL_SHIFT"],
+            at["ADC_COMMON_CCR"]: prescaler << at["CCR_PRESC_SHIFT"],
+            at["SYSCFG_PMCR"]: at["SYSCFG_PMCR_BOOSTE"] if booster else 0,
+        })
+        adc.write(at["CHANNEL_BASE"], channel)
+        register = at["SMPR1"] if channel < 10 else at["SMPR2"]
+        adc.write(register, sample_code << (3 * (channel % 10)))
+        adc.write(at["SQR1"], channel << at["SQR1_SQ1_SHIFT"])
+        adc.write(at["CR"], at["CR_ADEN"])
+        adc.write(at["CR"], at["CR_ADSTART"])
+        return (adc.read(at["CLOCK_HZ"]), adc.read(at["ACQUIRE_BASE"]),
+                adc.read(at["BOOST_SEEN"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_clock_follows_the_prescaler_and_the_revisions_own_halving(self):
+        # Prescaler field 4 divides by 8, field 2 by 4.
+        self.assertEqual((1000000, 810500, 256), self.converted("Y", 4, 7))
+        self.assertEqual((1000000, 810500, 256), self.converted("V", 2, 7))
+        self.assertEqual(2000000, self.converted("Y", 2, 7)[0])
+        self.assertEqual(500000, self.converted("V", 4, 7)[0])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_acquisition_time_follows_the_selected_channels_sample_time(self):
+        for channel in (3, 10):
+            with self.subTest(channel=channel):
+                self.assertEqual(64500, self.converted("Y", 4, 5, channel=channel)[1])
+                self.assertEqual(1500, self.converted("Y", 4, 0, channel=channel)[1])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_a_clock_not_selected_or_not_running_and_a_booster_left_off_are_reported(self):
+        self.assertEqual((0, 0), self.converted("Y", 4, 7, crystal=False)[:2])
+        self.assertEqual((0, 0), self.converted("Y", 4, 7, kernel=False)[:2])
+        self.assertEqual(0, self.converted("Y", 4, 7, booster=False)[2])
+
+
+class TheConverterModelLogsEachConversion(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("BREW_STATE_EMULATION_PERIPHERALS_DIR", None)
+        self.at = register_map.model_constants("adc1")
+        self.adc = _Model("adc1")
+        self.adc.write(self.at["CHANNEL_BASE"] + 4, 11)
+
+    def figure(self, entry, name):
+        fields = converter_drift.log_fields()
+        self.adc.write(self.at["LOG_SELECT"], entry * self.at["LOG_STRIDE"] + fields.index(name))
+        return self.adc.read(self.at["LOG_DATA"])
+
+    def start_at(self, selected_us, started_us):
+        self.adc.bus.TotalMicroseconds = selected_us
+        self.adc.write(self.at["SQR1"], 11 << self.at["SQR1_SQ1_SHIFT"])
+        self.adc.bus.TotalMicroseconds = started_us
+        self.adc.write(self.at["CR"], self.at["CR_ADEN"] | self.at["CR_ADSTART"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_each_start_is_logged_with_its_time_input_and_time_since_selection(self):
+        self.start_at(100, 130)
+        self.start_at(5200, 5207)
+        self.assertEqual(2, self.adc.read(self.at["LOG_COUNT"]))
+        for entry, started, waited in ((0, 130, 30), (1, 5207, 7)):
+            with self.subTest(entry=entry):
+                self.assertEqual(1, self.figure(entry, "input"))
+                self.assertEqual(started, self.figure(entry, "start_us"))
+                self.assertEqual(waited, self.figure(entry, "since_selection_us"))
+        self.adc.write(self.at["LOG_COUNT"], 0)
+        self.assertEqual(0, self.adc.read(self.at["LOG_COUNT"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_logged_settings_are_the_registers_at_the_start(self):
+        at = self.at
+        self.adc.bus.words.update({
+            at["DBGMCU_IDC"]: 0x20036450, at["RCC_CR"]: at["RCC_CR_HSERDY"],
+            at["RCC_D1CCIPR"]: 2 << at["D1CCIPR_CKPERSEL_SHIFT"],
+            at["RCC_D3CCIPR"]: at["ADCSEL_PER_CK"] << at["D3CCIPR_ADCSEL_SHIFT"],
+            at["ADC_COMMON_CCR"]: 2 << at["CCR_PRESC_SHIFT"],
+            at["SYSCFG_PMCR"]: at["SYSCFG_PMCR_BOOSTE"]})
+        self.adc.write(at["SMPR2"], 7 << 3)
+        self.start_at(0, 1)
+        for name, expected in (("kernel_selection", 2), ("peripheral_selection", 2),
+                               ("crystal_running", 1), ("clock_mode", 0), ("division", 4),
+                               ("clock_hz", 1000000), ("sample_half_cycles", 1621),
+                               ("boost", 0), ("booster", 1)):
+            with self.subTest(figure=name):
+                self.assertEqual(expected, self.figure(0, name))
+
+
+class TheNewModelsUseTheSelectedPartsRegisters(unittest.TestCase):
+    def peripheral(self, name):
+        return register_map.peripheral_map(SVD, name)
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_what_the_converter_model_reads_is_where_the_part_puts_it(self):
+        model = register_map.model_constants("adc1")
+        _, adc, adc_fields = self.peripheral("ADC1")
+        for name in ("SMPR1", "SMPR2"):
+            self.assertEqual(adc[name], model[name])
+        self.assertEqual(model["CR_ADCALLIN"], 1 << adc_fields["CR"]["ADCALLIN"])
+        self.assertEqual(model["CR_ADVREGEN"], 1 << adc_fields["CR"]["ADVREGEN"])
+        self.assertEqual(model["CR_BOOST_SHIFT"], adc_fields["CR"]["BOOST"])
+        rcc_base, rcc, rcc_fields = self.peripheral("RCC")
+        for constant, register in (("RCC_CR", "CR"), ("RCC_D1CCIPR", "D1CCIPR"),
+                                   ("RCC_D3CCIPR", "D3CCIPR")):
+            self.assertEqual(rcc_base + rcc[register], model[constant])
+        self.assertEqual(model["RCC_CR_HSERDY"], 1 << rcc_fields["CR"]["HSERDY"])
+        self.assertEqual(model["D1CCIPR_CKPERSEL_SHIFT"], rcc_fields["D1CCIPR"]["CKPERSRC"])
+        self.assertEqual(model["D3CCIPR_ADCSEL_SHIFT"], rcc_fields["D3CCIPR"]["ADCSRC"])
+        common_base, common, common_fields = self.peripheral("ADC12_Common")
+        self.assertEqual(common_base + common["CCR"], model["ADC_COMMON_CCR"])
+        self.assertEqual(model["CCR_CKMODE_SHIFT"], common_fields["CCR"]["CKMODE"])
+        self.assertEqual(model["CCR_PRESC_SHIFT"], common_fields["CCR"]["PRESC"])
+        syscfg_base, syscfg, syscfg_fields = self.peripheral("SYSCFG")
+        self.assertEqual(syscfg_base + syscfg["PMCR"], model["SYSCFG_PMCR"])
+        self.assertEqual(model["SYSCFG_PMCR_BOOSTE"], 1 << syscfg_fields["PMCR"]["BOOSTE"])
+        self.assertEqual(machine()["dbgmcu"][1], model["DBGMCU_IDC"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_clock_controller_model_answers_the_parts_registers_and_ready_flags(self):
+        model = register_map.model_constants("rcc")
+        _, registers, fields = self.peripheral("RCC")
+        self.assertEqual((registers["CR"], registers["CFGR"]), (model["CR"], model["CFGR"]))
+        for name in ("HSEON", "HSERDY", "HSIDIVF", "D1CKRDY", "D2CKRDY"):
+            self.assertEqual(model["CR_%s" % name], 1 << fields["CR"][name])
+        rcc = _Model("rcc")
+        rcc.write(model["CR"], model["CR_HSEON"])
+        self.assertTrue(rcc.read(model["CR"]) & model["CR_HSERDY"])
+        rcc.write(model["CRYSTAL_FAULT"], 1)
+        self.assertFalse(rcc.read(model["CR"]) & model["CR_HSERDY"])
+        rcc.write(model["CR"], model["CR_HSEON"])
+        self.assertFalse(rcc.read(model["CR"]) & model["CR_HSERDY"])
+        rcc.write(registers["D3CCIPR"], 0x20000)
+        self.assertEqual(0x20000, rcc.read(registers["D3CCIPR"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
+    def test_the_new_harness_windows_shadow_no_register_the_part_declares(self):
+        adc = register_map.model_constants("adc1")
+        windows = [adc[name] for name in ("FAULT", "CALIBRATED", "EARLY_STARTS", "CLOCK_HZ",
+                                          "BOOST_SEEN", "START_REQUESTS")]
+        windows += [adc["ACQUIRE_BASE"] + 4 * i for i in range(adc["PORT_INPUTS"])]
+        windows += [adc[name] for name in ("LOG_COUNT", "LOG_SELECT", "LOG_DATA")]
+        declared = register_map.declared_offsets(SVD, "ADC1")
+        for offset in windows:
+            with self.subTest(window=hex(offset)):
+                self.assertNotIn(offset, declared)
+                self.assertLess(offset, adc["CHANNEL_BASE"])
+        self.assertEqual(len(windows), len(set(windows)))
+        crystal = register_map.model_constants("rcc")["CRYSTAL_FAULT"]
+        self.assertNotIn(crystal, register_map.declared_offsets(SVD, "RCC"))
+        revision = register_map.model_constants("dbgmcu")["REVISION_SELECT"]
+        self.assertNotIn(revision, runner.DEBUG_OFFSETS)
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_converter_harness_addresses_are_the_models_own_windows(self):
+        harness = register_map.source_constants(converter_runner.EXERCISE)
+        adc = register_map.model_constants("adc1")
+        for name, window in (("ADC_CR", "CR"), ("ADC_FAULT", "FAULT"),
+                             ("ADC_CALIBRATED", "CALIBRATED"),
+                             ("ADC_EARLY_STARTS", "EARLY_STARTS"),
+                             ("ADC_START_REQUESTS", "START_REQUESTS"),
+                             ("ADC_LOG_COUNT", "LOG_COUNT"), ("ADC_LOG_SELECT", "LOG_SELECT"),
+                             ("ADC_LOG_DATA", "LOG_DATA"), ("LOG_STRIDE", "LOG_STRIDE"),
+                             ("ADC_CONVERSIONS", "COUNT_BASE"), ("ADC_INJECT", "INJECT_BASE")):
+            with self.subTest(address=name):
+                self.assertEqual(adc[window], harness[name])
+        for name in ("FAULT_HANG_OFFSET", "FAULT_HANG_LINEARITY", "FAULT_REFUSE_DISABLE",
+                     "FAULT_WITHHOLD_CONVERSION"):
+            self.assertEqual(adc[name], harness[name])
+        self.assertEqual(len(converter_drift.log_fields()), harness["LOG_FIELDS"])
+        self.assertLessEqual(harness["LOG_FIELDS"], adc["LOG_STRIDE"])
+        self.assertEqual(
+            machine()["rcc"][1] + register_map.model_constants("rcc")["CRYSTAL_FAULT"],
+            harness["RCC_CRYSTAL_FAULT"])
+        self.assertEqual(
+            machine()["dbgmcu"][1] + register_map.model_constants("dbgmcu")["REVISION_SELECT"],
+            harness["DBGMCU_REVISION"])
 
 
 class TheGeneratedRecordsAreTheSelectedMachines(unittest.TestCase):

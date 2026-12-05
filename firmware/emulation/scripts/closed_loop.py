@@ -441,6 +441,17 @@ print("EMU plant-last-step-ok %d" % (1 if bridge.last_step_ok else 0))
 final_brew_c = bridge.quantity(plant_bridge.PLANT_QUANTITY_BREW_TEMPERATURE_C)
 print("EMU final-brew-c %f" % final_brew_c)
 
+# What the converter the loop read through was configured as, and whether every
+# interval's reads were conversions rather than refusals: the model's own record.
+ADC1_BASE = 0x40022000
+print("EMU converter early=%d clock=%d boost=%d requests=%d acquired=%s conversions=%s" % (
+    bus.ReadDoubleWord(ADC1_BASE + 0x58),
+    bus.ReadDoubleWord(ADC1_BASE + 0x5C),
+    bus.ReadDoubleWord(ADC1_BASE + 0x90),
+    bus.ReadDoubleWord(ADC1_BASE + 0x94),
+    ",".join(str(bus.ReadDoubleWord(ADC1_BASE + 0x70 + 4 * i)) for i in range(4)),
+    ",".join(str(bus.ReadDoubleWord(ADC1_BASE + 0xE0 + 4 * i)) for i in range(4))))
+
 print("EMU call-steps %s" % ",".join("%s=%d" % (n, c) for n, c in sorted(CALL_STEPS.items())))
 
 print("EMU done")

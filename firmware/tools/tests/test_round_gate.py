@@ -597,6 +597,17 @@ class ThePathSelection(unittest.TestCase):
                     "the record is read through another entry, so removing its own would "
                     "not be noticed by the gate")
 
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_change_to_the_converter_record_or_the_firmware_settings_runs_both_tiers(self):
+        for path in (
+            "docs/sunbeam-em7000/converter-resolution-and-settling.json",
+            "firmware/src/hw/stm32/hw_stm32.c",
+            "firmware/platformio.ini",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(round_gate.reads(path, round_gate.HOST_READS))
+                self.assertTrue(round_gate.reads(path, round_gate.EMULATION_READS))
+
     def test_a_new_firmware_file_not_yet_committed_runs_it(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C2: The round gate runs both tiers when it cannot tell what changed
         self.repository.write("firmware/src/control/added.c", "int added;\n")

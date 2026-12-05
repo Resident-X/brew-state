@@ -142,11 +142,14 @@ BASE_REF = f"{REMOTE}/{MAIN}"
 #: fails when one goes stale against the inputs it pins, and the Taskfile
 #: because it is what runs the suite. The controller boards' figures record is
 #: here beside the casting-peak record it quotes, because the suite fails when
-#: the peaks it quotes differ from that record's.
+#: the peaks it quotes differ from that record's. The converter resolution and
+#: settling record is here because the suite holds the converter settings the
+#: artefact applies to it.
 EMULATION_READS = (
     "firmware/",
     "docs/casting-peak.md",
     "docs/sunbeam-em7000/controller-board-design-constraints.md",
+    "docs/sunbeam-em7000/converter-resolution-and-settling.json",
     "docs/protection-margin.md",
     "docs/parameter-dominance.md",
     "docs/parameter-identifiability.md",
