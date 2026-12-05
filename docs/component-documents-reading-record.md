@@ -1,14 +1,14 @@
 # C6 reading record: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
 
-Reader: claude-sonnet-5-5 (the same model family chose the earlier sentences, so only partly independent). This is the reading at the final tree (commit aa807c7e). It replaces the per-round notes.
+Reader: claude-sonnet-5-5 (the same model family chose the earlier sentences, so only partly independent). This is the reading at the final tree of this branch. It replaces the per-round notes.
 
 ## Method
 
 - **Bare integers and number words.** Every integer and number word (two upward, plus lone digits) outside a marker in each template, with markers, backticked names, URLs, dates and section or table numbers blanked and numbers followed by a unit left to the figure check. Each was read against the candidate sentences of the prose sources (the enumeration for the other three documents). Those that restate a source are listed per document.
-- **Anchors.** The generator confirms each anchored sentence stands once and holds its figure. Whether it states the figure currently is covered under *Currency*.
+- **Anchors.** The generator confirms each anchored sentence stands once and holds its figure. Every anchor group of each template was also read for states-versus-contains, by judging each marker's cell claim against its sentence (the per-anchor read): component specification 244 markers in 81 sentence groups, controller I/O 167 in 56, purchase list 161 in 61, electrical requirements 136 in 56; 708 markers in all. The entries not clean are under each document below. Whether a sentence is current is the separate *Currency* sweep.
 - **Coincidences.** Each declared coincidence is listed with its named sentences and a verdict, and re-tested for a same-matter source.
 - **Figures of the controller part.** The part record holds only `part`, `lcsc` and `pins`; other part facts are anchored to a governing sentence where the figure is stated or was added for it.
-- **Source files changed by this reading.** `controller-board-function-forms.md` (§ Controller: the ambient sentence and the clock and memory sentence), `connector-pinouts.md` (the "104 (100 nF)" gloss), `main-board/controller-pin-table.md` (free-list prose corrected to its rows: 18 free 5 V-rated pins; no sha256 of it is recorded in the tree). `_carry-forward/reconciliation.md` still says "20 free FT pins": a dated change record, left.
+- **Source files changed by this reading.** `controller-board-function-forms.md` (§ Controller: the ambient sentence and the clock and memory sentence), `connector-pinouts.md` (the "104 (100 nF)" gloss), `main-board/controller-pin-table.md` (free-list prose corrected to its rows: 18 free 5 V-rated pins; no sha256 of it is recorded in the tree). The per-anchor read added `controller-board-function-forms.md` (§ Controller: converter resolution and the *FT_xxx* stress limit, carrying the specification's existing datasheet citations; the datasheet was not re-read for them), `controller-board-design-constraints.md` (§ Rail budgets: the 5 V rail's 5.125 V worst case) and `connector-pinouts.md` (§ What the driver's control lines ask for: two step clocks and two direction lines; § Main-board sheet 3-3: the 2.5 V closed key for an equal pull-up). `_carry-forward/reconciliation.md` still says "20 free FT pins": a dated change record, left.
 
 ## component-specification.md
 
@@ -156,6 +156,21 @@ Added:
 - 1 x anchor `file | controller-board-division.md | The heater wall assembly, judged | 25 °C`: The owner accepted ('Yes sure') planning with **25 °C nominal and 40 °C as the stated hot-kitchen bound** for it (stated figures, unmeasured).
 - 1 x anchor `file | controller-board-division.md | The heater wall assembly, judged | 40 °C`: The owner accepted ('Yes sure') planning with **25 °C nominal and 40 °C as the stated hot-kitchen bound** for it (stated figures, unmeasured).
 
+### Every anchor read
+
+244 markers in 81 groups read; 6 entries not clean.
+
+- Brew-path I²C pins, "two" (L193, L282): the steam-path bus sentence does not state them; the figure is dropped from both cells. The other uses of that anchor stand.
+- "16-bit" converters (three markers): from the settling analysis's configured setting to a sentence added to § Controller.
+- "four load-cell data lines" and "four load-cell lines": reworded to "load-cell digital pins", as the anchored sentence states.
+- "6 V" stress limit (four markers): from the PA11/PA12 residual note to a sentence added to § Controller; the authored "4.0 V" beside it is anchored to the same sentence.
+- "5.125 V" rail worst case: from the D520 clamp row to a sentence added to constraints § Rail budgets (5 V × 1.025).
+- "24.43" controller cost: from the hand-fitted set's sentence (a coincident sum) to the cost estimate's § Parts sentence on the microcontroller's cost at the build count.
+
+243 markers now.
+
+The counts and the *changed against origin/main* list of this section predate these changes and are read with this paragraph.
+
 ## controller-io.md
 
 Counts: anchors (quote markers) 167; coincidence markers 2 on 1 distinct figures, naming 12 sentences; bare integers and number words outside a marker 166, of which 73 restate a source (listed below) and 93 restate none (the document's own tallies and arithmetic, ordinary counting words, datasheet readings no prose source states, package pin numbers, identifiers). Line numbers are the template's.
@@ -231,6 +246,15 @@ Added:
 - 1 x anchor `file | connector-pinouts.md | What the driver's control lines ask for | millisecond`: The datasheet asks that it be held low while `VDD` rises and released about a millisecond after the supply settles, which a replacement owes at power-on.
 - 1 x anchor `file | connector-pinouts.md | Gauge and water-indicator board — 9-way harness | Two`: **The two `WATER` elements share a cathode.**
 
+### Every anchor read
+
+167 markers in 56 groups read; 2 entries not clean.
+
+- "two step clocks, two direction lines": from the two-gauges sentence of *Already fitted* to a sentence added to `connector-pinouts.md` § What the driver's control lines ask for.
+- "2.5" V closed key: from the sentence resting on the superseded main-board pull-up reading to a sentence added to § Main-board sheet 3-3.
+
+The counts and the *changed against origin/main* list of this section predate these changes and are read with this paragraph.
+
 ## controller-io-bom.csv
 
 Counts: anchors (quote markers) 161; coincidence markers 1 on 1 distinct figures, naming 7 sentences; bare integers and number words outside a marker 23, of which 22 restate a source (listed below) and 1 restate none (the document's own tallies and arithmetic, ordinary counting words, datasheet readings no prose source states, package pin numbers, identifiers). Line numbers are the template's.
@@ -297,6 +321,19 @@ Added:
 - 1 x anchor `file | controller-board-function-forms.md | Coffee element switching and steam element switching | relay`: The earlier design's bought solid-state relay is **not kept**, and no relay is bought.
 - 1 x coincidence marker `4 A` (datasheet)
 - 1 x anchor `row | Gauge driver reset | Signal | millisecond`: The datasheet asks that it be held low while the supply rises and released about a millisecond after the supply settles, and for an external pull-down to hold the line low through start-up — a part on the board, not just firmware ordering.
+
+### Every anchor read
+
+161 markers in 61 groups read; 4 entries not clean.
+
+- D3 "Y 17.5 mm": the cell now says it is the lower lead's position, as the sentence does.
+- T-B3 "two pins if wired": reworded to "a pin for each converter if wired"; the marker is dropped.
+- D7 steam "120" and "1": from the coffee element's row to the steam element mains-presence row.
+- O4 "0.5" floor: from the coffee-pump-only sentence to the § Pumps: running current sizing sentence, which states it for both pumps.
+
+160 markers now.
+
+The counts and the *changed against origin/main* list of this section predate these changes and are read with this paragraph.
 
 ## control-board-electrical-requirements.csv
 
@@ -415,6 +452,18 @@ Added:
 - 1 x anchor `file | controller-board-design-constraints.md | Rail budgets | 0.533 A`: **Ended** — summed over the parts the main board carries, from the datasheet maxima each sheet group states, with the controller at 200 MHz, lowest power scale and all peripherals (240 mA; the 480 MHz configuration has no stable junction temperature at 70 °C air and is an open item): **+3V3**, 0.293 A of loads against the regulator U302 (LT1963A-3.3) limit of 0.450 A at 70 °C air, a ratio of 1.54 (0.533 A if all three analogue headers' 3.3 V feeds were loaded to their positive-temperature-coefficient fuses' hold current, which exceeds the limit and is an open item); **+5V**, 1.070 A of loads against 2.0 A, the IRM-20-5's 4 A rating at the 50 % its derating curve gives at 70 °C air (read off the chart, approximate), a ratio of 1.87.
 - 1 x anchor `file | controller-board-design-constraints.md | Rail budgets | IRM-20-5`: **Ended** — summed over the parts the main board carries, from the datasheet maxima each sheet group states, with the controller at 200 MHz, lowest power scale and all peripherals (240 mA; the 480 MHz configuration has no stable junction temperature at 70 °C air and is an open item): **+3V3**, 0.293 A of loads against the regulator U302 (LT1963A-3.3) limit of 0.450 A at 70 °C air, a ratio of 1.54 (0.533 A if all three analogue headers' 3.3 V feeds were loaded to their positive-temperature-coefficient fuses' hold current, which exceeds the limit and is an open item); **+5V**, 1.070 A of loads against 2.0 A, the IRM-20-5's 4 A rating at the 50 % its derating curve gives at 70 °C air (read off the chart, approximate), a ratio of 1.87.
 
+### Every anchor read
+
+136 markers in 56 groups read; 3 entries not clean.
+
+- E5 "1 %" divider: from a catalogue search row to the converter record's resistor tolerance sentence (§ Front ends and their worst source).
+- E6 "poll instead to save 2 pins": reworded to "save its pin"; the marker is dropped.
+- E12 "12 V coil rail": reworded to "a rail for their 12 V DC coils" of the OEM relays, the matter the sentence states.
+
+135 markers now.
+
+The counts and the *changed against origin/main* list of this section predate these changes and are read with this paragraph.
+
 ## Anchors that remain weak: none available
 
 Test applied to each: is there a field of the controller part record (`controller-part.yaml` holds `part`, `lcsc`, `pins` only, so none for any of these), or a governing sentence in a prose source or parameter declaration that states the figure? Searched with the command under *Search commands*.
@@ -479,15 +528,15 @@ Currency order for the supply budget and any as-built figure: `main-board/circui
 
 Mechanical sweep, run at the final tree:
 
-1. Extract: every `quote` marker of the four templates with its source file and section: 708 anchors on 213 distinct source sentences.
+1. Extract: every `quote` marker of the four templates with its source file and section: 708 anchors on 213 distinct source sentences (the per-anchor changes above came after it and leave 705 markers; their new sentences were read as they were chosen or written).
 2. Candidates: corpus of the machine folder's Markdown (generated documents, templates, `_carry-forward` and the controller-design copies aside) and `hardware/sunbeam-em7000/**` Markdown, `sheets/*.yaml`, `bring-up/*.yaml`. A sentence is a candidate when it holds amended, ended, supersed-, replaced, dropped, was, old, in place of, no longer, withdrawn, not kept or earlier, carries a date later than the anchor sentence's latest (any date when it has none), and shares a part number with it, or a figure with unit plus the same file and a common long word, or three common long words: 155 candidates against 40 anchor sentences.
 3. Sections: every dated amendment, superseded or Ended note in a section an anchor draws on: 22 sections.
 4. Parts: every part number and catalogue id visible in the templates searched in `hardware/sunbeam-em7000/**` and the `controller-board-*.md` records, newest value read against the sheets (run in round 4; this round added no part number).
 5. Wording filters: anchors whose source is under `_carry-forward` (9) or whose sentence holds withdrawal wording: 116; a second filter (reject-, not chosen, history, previous, void, deleted, not fitted and the like) over the rest: 22.
 
-The candidates and filter hits were read in the rounds that introduced each anchor; round 6's new anchors draw candidates only about the datasheet revision read for pin ratings and the C5271084 order swap (which the specification states), none superseding the figure. All 9 carry-forward anchors are in the weak table. Verdicts for the cells reworded or re-anchored: superseded and fixed as listed under each document; current: wall board and no bought relay, BTA16-800BWRG, brew-path rows, the two PT1000 probes and converters, 3.6 V settling supply, -40 °C, element current pending, 0.5 power-factor floor, Rail budgets row, converter record settings and PC0 row, constraints 1 % and D530 rows, routed-pin sentences, the new § Controller sentence (480 MHz is capability; the operating point at 200 MHz is stated by the Rail budgets row). No later statement: the gauge reset "millisecond", the shared water cathode, 4.36 A and 4.89 A, and the heater timing figures of `controller-design/decisions.md` D4 (0.3 s, 0.5 s, 0.43 g/s, 26 ml/min, 60 s; the 60 s sentence also names the not-kept dimmer). OEM and earlier-design parts are named as such: MOC3021, Z0409NF, HF3FD/012HST, HF32FA/012HSL, PC817, 1N4007, 2N5401, 2T0607W, 3T0618W, EM70020/24/25, VID66-08, VID29, JYPC-4, LTV814, SR6000; candidate classes MAX31865, HX711, ADS1232, ADS124S06/S08, XDB401, BTA16-class; E12's "MOC3021 class" states random-phase capability, which the designed MOC3052 has.
+The candidates and filter hits were read in the rounds that introduced each anchor; round 6's new anchors draw candidates only about the datasheet revision read for pin ratings and the C5271084 order swap (which the specification states), none superseding the figure. All 9 carry-forward anchors are in the weak table. Verdicts for the cells reworded or re-anchored: superseded and fixed as listed under each document; current: wall board and no bought relay, BTA16-800BWRG, brew-path rows, the two PT1000 probes and converters, 3.6 V settling supply, -40 °C, element current pending, 0.5 power-factor floor, Rail budgets row, converter record PC0 row and resistor tolerance sentence, constraints D530 rows, routed-pin sentences, the new § Controller sentence (480 MHz is capability; the operating point at 200 MHz is stated by the Rail budgets row). No later statement: the gauge reset "millisecond", the shared water cathode, 4.36 A and 4.89 A, and the heater timing figures of `controller-design/decisions.md` D4 (0.3 s, 0.5 s, 0.43 g/s, 26 ml/min, 60 s; the 60 s sentence also names the not-kept dimmer). OEM and earlier-design parts are named as such: MOC3021, Z0409NF, HF3FD/012HST, HF32FA/012HSL, PC817, 1N4007, 2N5401, 2T0607W, 3T0618W, EM70020/24/25, VID66-08, VID29, JYPC-4, LTV814, SR6000; candidate classes MAX31865, HX711, ADS1232, ADS124S06/S08, XDB401, BTA16-class; E12's "MOC3021 class" states random-phase capability, which the designed MOC3052 has.
 
-Limits: a supersession written without any filter word, in a section no anchor draws on and sharing no part number, would escape. Anchors hit by neither the filters nor the candidates were not given per-anchor verdicts.
+Limits: a supersession written without any filter word, in a section no anchor draws on and sharing no part number, would escape.
 
 ## Pin sweep
 
