@@ -389,7 +389,7 @@ selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
 The complete verification, `fw:verify`, runs nightly against `main`: the
 component document check unconditionally, every tier
 the round can skip, the emulation tier and the board check and its tooling tests
-unconditionally, the full sweep of the plant model's arithmetic, and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
+unconditionally, the full sweep of the plant model's arithmetic, then the circuit proof check (`sim:circuit-proof`, which holds each board's simulation decks to its schematic's values and to their committed results with ngspice 47 built on the runner; the round never runs it), and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
 the round hands the task runner the same tasks rather than copies of their
 commands. Unlike the round it does not stop at a failure: every gate runs to
 completion, the run fails naming every gate that failed, and its closing lines

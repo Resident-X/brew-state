@@ -1,0 +1,21 @@
+id: EV-SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY-C3-TEST
+type: evidence
+title: test evidence for SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:13:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: Taskfile.yml
+text: |
+  Verified commit: 87bac1d7.
+
+  Tests: hardware/tools/tests/test_circuit_proof_check.py Declaration (task declared in fw:verify and absent from the round; the nightly step builds ngspice 47 from a digest-checked archive before fw:verify and reads the version back), firmware/tools/tests/test_verify_gate.py and test_round_gate.py (gate lists, order, URL allowlist, no compiler installed): 211 tests, all pass.
+
+  Hosted run of this gate alone, from the branch: https://github.com/Resident-X/brew-state/actions/runs/47517336522 built ngspice 47 (3 min) and ran task sim:circuit-proof (68 s) to PASS on Ubuntu 24.04. The full nightly was not run.
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C3
+    type: satisfies

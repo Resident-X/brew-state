@@ -1,0 +1,12 @@
+id: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2
+type: criterion
+title: Every simulation deck's measurements are held to the committed result
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The check runs every deck again in a copy of the folder and fails a deck whose run exits non-zero, a deck with no committed log, a measurement line the run prints and the log lacks, a measurement line the log holds and the run does not print, and a measurement outside the conditions file's tolerance of the committed value. Out of scope: judging whether a measured figure meets its requirement, which stays the circuit proof record's own verdict.
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY
+    type: criterion-of

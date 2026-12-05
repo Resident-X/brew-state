@@ -1,0 +1,12 @@
+id: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C3
+type: criterion
+title: The nightly complete verification runs the circuit proof check and the build round does not
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The single declaration of the complete verification lists the check, so the nightly run of main runs it to completion even after another gate fails, on a hosted runner that installs ngspice at a held version from a named source and reads the version back, while the build round's gate does not run it. Out of scope: running the check in the round, other operating systems, and caching the ngspice install.
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY
+    type: criterion-of

@@ -40,6 +40,8 @@ HOST = ["fw:build", "fw:check", "fw:test", "fw:run"]
 EMULATION = ["fw:emulate"]
 BOARD = ["hw:verify", "hw:test:round"]
 HISTORY = "hw:history:all"
+#: The gate that holds a board's circuit proof to its schematic, which the nightly runs and the round never hands over.
+CIRCUIT_PROOF = "sim:circuit-proof"
 BOARD_READS = "hw:reads"
 #: What the gate asks the task runner for before anything else when no changed path is
 #: one the board tier reads by its name: which files the board designs read.
@@ -2272,7 +2274,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 name for name in self.verify
-                if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", HISTORY) + tuple(BOARD)
+                if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", CIRCUIT_PROOF, HISTORY) + tuple(BOARD)
             ],
             self.tasks_given("--host"),
         )
@@ -2287,6 +2289,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual([name for name in self.verify if name.startswith("hw:") and name != HISTORY],
                          self.tasks_given("--board"))
         self.assertNotIn(HISTORY, self.round_arguments())
+        self.assertNotIn(CIRCUIT_PROOF, self.round_arguments())
         self.assertEqual([BOARD_READS], self.tasks_given("--board-reads"))
         self.assertNotIn("hw:prove", self.round_arguments() + self.verify)
         self.assertNotIn("hw:test", self.round_arguments() + self.verify)
@@ -2347,7 +2350,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",
-                "fw:emulate", "hw:verify", "hw:test:round", "fw:sweep", "hw:history:all",
+                "fw:emulate", "hw:verify", "hw:test:round", "fw:sweep", "sim:circuit-proof", "hw:history:all",
             ],
             self.verify,
         )
