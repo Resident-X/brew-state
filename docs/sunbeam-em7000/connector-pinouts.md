@@ -312,7 +312,7 @@ two timer channels, not one shared.
 `RST` resets the driver's phase counter. It does not tell the controller where the needle is. It is
 **active low and shared across both channels** — one pin serves both movements, so neither can be
 reset alone. The datasheet asks that it be held low while `VDD` rises and released about a
-millisecond after the supply settles, which a replacement owes at power-on.
+millisecond (1 ms) after the supply settles, which a replacement owes at power-on.
 
 Rising edges on `FA`/`FB` advance one microstep, fixed in silicon at 1/12° of shaft rotation, with
 all sixteen pins accounted for and none left to select a different mode. Pulses must be at least
