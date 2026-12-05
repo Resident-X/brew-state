@@ -1,0 +1,23 @@
+id: EV-SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY-C2-TEST
+type: evidence
+title: test evidence for SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:13:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_circuit_proof_check.py
+text: |
+  Verified commit: 87bac1d7.
+
+  Same test run (23 tests, pass).
+
+  Tests holding C2: a measurement beyond tolerance fails and one within passes; a measurement on one side only fails; non-numeric measurements compare as text; a deck with no committed log, no declared measurement, or nothing printed fails; a non-zero exit fails; a run that outlasts the limit fails; a per-deck tolerance is honoured and a stray or reasonless one refused; only declared measurements are compared; the folder is left as found.
+
+  Real board: all 110 decks re-run under ngspice 47 on the author's machine and on a hosted Ubuntu runner (https://github.com/Resident-X/brew-state/actions/runs/47517336522, branch tmp/circuit-proof-probe) and each declared measurement equals its committed log within the conditions file.
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C2
+    type: satisfies
