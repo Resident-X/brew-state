@@ -1,0 +1,23 @@
+id: EV-SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY-C1-TEST
+type: evidence
+title: test evidence for SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:13:41Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_circuit_proof_check.py
+text: |
+  Verified commit: 87bac1d7 (branch req/SOL-BOARD-PRE-LAYOUT-PROOF-AND-BRING-UP-PROVISION/nightly-circuit-proof).
+
+  Run: python3 -m unittest test_circuit_proof_check from hardware/tools/tests, 23 tests, all pass, with stand-in kicad-cli and ngspice tools.
+
+  Tests holding C1: a matching board passes; a differing value, a part the schematic lacks, a part not fitted (KiCad's own dnp attribute and the dnp field), a non-numeric value, indented or lower-case deck lines, a stale listing and a listing naming no deck line each fail; SPICE suffixes read as numbers; a deliberate difference is allowed only at its listed value.
+
+  Real board: task sim:circuit-proof on main-board, 110 decks, PASS (397 resistor and capacitor lines compared with the netlist KiCad 10 exports).
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1
+    type: satisfies

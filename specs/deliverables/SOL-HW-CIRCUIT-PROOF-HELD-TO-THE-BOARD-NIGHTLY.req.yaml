@@ -1,0 +1,21 @@
+id: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY
+type: deliverable
+category: solution
+title: A board's circuit proof is held to its schematic and to its committed results in the nightly verification
+status: active
+version: 1
+text: |
+  A board's circuit proof is a set of simulation decks with their results committed beside them. Once the board changes, nothing says a deck still describes it or still gives its committed result, so the proof can stay green while the board moves away from it. This solution adds a check that holds each proof to its board and to its own results, and runs it in the nightly complete verification.
+
+  Approach: a board opts in by committing a conditions file in its circuit-proof folder naming its root schematic, the files that are not self-contained decks, the tolerance for a re-run result, and any deck that stands a part at another value on purpose, each with its reason. One task, hw:circuit-proof, checks every opted-in board the repository tracks. It has KiCad export the schematic's netlist and holds every resistor and capacitor line of every deck to the value the schematic gives that part; it runs every deck again with ngspice in a copy of the folder and holds each measurement line to the same line of the committed log. The task is a gate of the single declaration of the complete verification, so the nightly runs it on a hosted runner that installs ngspice from a named source at a held version; it is not a unit of the build round.
+
+  Scope: resistors and capacitors by reference designator; the parts a deck models by hand (diodes, transistors, controllers, comparators) and the wiring between them are not compared, so a deck remains the author's account of those until a later criterion takes them.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C7
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by

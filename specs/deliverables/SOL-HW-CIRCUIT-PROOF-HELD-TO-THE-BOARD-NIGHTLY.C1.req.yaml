@@ -1,0 +1,12 @@
+id: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C1
+type: criterion
+title: A deck's resistor and capacitor values are held to the board's schematic
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  For every board that opts in, the check exports the schematic's netlist and fails when a resistor or capacitor line of a simulation deck names a part the schematic lacks or does not fit, carries a value that differs from the schematic's, or is not a number, and fails when a listing of a deliberate difference is no longer needed by its deck. Out of scope: parts a deck models by hand, the wiring between parts, and the choice of tolerance case.
+links:
+  - target: SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY
+    type: criterion-of
