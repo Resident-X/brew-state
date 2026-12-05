@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: inspection
 text: |-
-  Each of the four documents is read against its template and the sources for bare integers and number words outside a marker, and for each anchored sentence of every kind of figure, which must state the figure it supports and not only contain the same number; each bare integer and number word that restates a source agrees with it, and a disagreement is corrected in the document or the source before the reading is recorded; the reading is recorded per document in the evidence. Out of scope: that an anchor's sentence occurs once and holds the figure, and that a unit, decimal or currency figure outside a marker is bound or declared, which the check enforces, and whether a source's own figure is right.
+  Each of the four documents is read against its template and the sources for bare integers and number words outside a marker, and for each anchored sentence of every kind of figure, which must state the figure it supports and not only contain the same number; for each coincidence a figure is declared as, every named sentence is about another matter than the figure, the figure restates no source and is anchored to the sentence stating it where one exists; each bare integer and number word that restates a source agrees with it, and a disagreement is corrected in the document or the source before the reading is recorded; the reading is recorded per document in the evidence. Out of scope: that an anchor's sentence occurs once and holds the figure, and that a unit, decimal or currency figure outside a marker is bound or declared, which the check enforces, and whether a source's own figure is right.
 links:
   - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES
     type: criterion-of
