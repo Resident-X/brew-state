@@ -14,6 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import converter_drift  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
 import run_emulation_check as base  # noqa: E402
@@ -27,22 +28,17 @@ EXERCISE = os.path.join(base.EMULATION_DIR, "scripts", "converter_check.py")
 REVISIONS = {"Y": 0x1003, "V": 0x2003}
 
 
-def converters(svd_path, instances=None):
-    """[(instance name, base address)] for every converter instance the hardware
-    implementation configures. An instance the machine models no converter for is
-    refused, so that one added to the firmware cannot go unexercised."""
-    found = []
-    for name in instances if instances is not None else seam_channels.converter_instances():
-        if base.CHECKED_PERIPHERALS.get(name.lower()) != name:
-            raise base.EmulationError(
-                "the hardware implementation configures %s, and the machine models no "
-                "converter for it" % name)
-        found.append((name, register_map.peripheral_map(svd_path, name)[0]))
-    return found
+def converters(svd_path):
+    """[(instance name, base address)] for every converter instance the machine
+    models. Which of them, or of the others the part has, the artefact brings up
+    is read out of what it accessed (converter_drift.converters_used)."""
+    return [(name, register_map.peripheral_map(svd_path, name)[0])
+            for name in converter_drift.modelled_converters()]
 
 
 def parse_findings(output):
-    findings = {"init": {}, "calibrated": {}, "first_starts": None, "reads": {},
+    findings = {"conversions": {}, "early_after_observation": {},
+                "init": {}, "calibrated": {}, "first_starts": None, "reads": {},
                 "read_starts": {}, "converter": {}, "timed": {}, "withheld": {},
                 "case": {}, "recovered": {}, "completed": False}
     for line in output.splitlines():
@@ -66,12 +62,14 @@ def parse_findings(output):
             fields = dict(field.split("=") for field in parts[2:])
             findings["converter"][parts[1]] = {
                 "early": int(fields["early"]),
-                "clock_hz": int(fields["clock"]),
-                "boost": int(fields["boost"]) & 0xFF,
-                "booster": bool(int(fields["boost"]) >> 8),
-                "acquired_ns": [int(v) for v in fields["acquired"].split(",")],
                 "conversions": [int(v) for v in fields["conversions"].split(",")],
             }
+        elif kind == "conversion":
+            figures = [int(v) for v in parts[3].split(",")]
+            findings["conversions"].setdefault(parts[1], []).append(
+                dict(zip(converter_drift.log_fields(), figures), converter=parts[2]))
+        elif kind == "early-after-observation":
+            findings["early_after_observation"][parts[1]] = int(parts[2])
         elif kind == "timed":
             findings["timed"][parts[1]] = {
                 "channel": int(parts[2]), "status": int(parts[3]),
@@ -108,13 +106,16 @@ def run(revision, pio=base.DEFAULT_PIO, build=True):
          "ACCESS_LOG": base.access_log_commands(),
          "REVISION": "0x%X" % REVISIONS[revision],
          "CONVERTERS": "[%s]" % ", ".join(
-             "('%s', 0x%X)" % entry for entry in converters(tooling["svd"]))})
+             "('%s', 0x%X)" % entry for entry in converters(tooling["svd"])),
+         "WIRED": "[%s]" % ", ".join(
+             str(index) for index in sorted(seam_channels.converter_inputs()))})
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
          script_file],
         cwd=base.EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     findings = parse_findings(completed.stdout)
     findings["stdout"] = completed.stdout
+    findings["revision"] = revision
     findings["svd"] = tooling["svd"]
     findings["log_text"] = ""
     if os.path.exists(log_file):
@@ -125,6 +126,7 @@ def run(revision, pio=base.DEFAULT_PIO, build=True):
         raise base.EmulationError(
             "the converter run did not finish. Emulator output follows:\n%s\n%s"
             % (completed.stdout[-8000:], completed.stderr[-4000:]))
+    findings["observation"] = converter_drift.observation(findings)
     return findings
 
 
@@ -138,6 +140,8 @@ def main(argv):
     for line in findings["stdout"].splitlines():
         if line.strip().startswith("EMU "):
             print(line.strip())
+    for finding in converter_drift.findings(findings["observation"], converter_drift.load_record()):
+        print("EMU drift %s" % finding)
     print("EMU unanswered-writes %s" % findings["unanswered_writes"])
     print("EMU unanswered-reads %s" % findings["unanswered_reads"])
     print("EMU undeclared %s" % findings["undeclared_accesses"])

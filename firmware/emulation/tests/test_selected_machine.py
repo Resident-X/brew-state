@@ -18,6 +18,7 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 TOOLS = os.path.join(EMULATION_DIR, "tools")
 sys.path.insert(0, TOOLS)
 
+import converter_drift  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
 import run_converter_check as converter_runner  # noqa: E402
@@ -379,9 +380,17 @@ class _Bus:
     def __init__(self):
         self.words = {}
         self.SystemBus = self
+        self.TimeElapsed = self.ElapsedVirtualTime = self
+        self.TotalMicroseconds = 0
 
     def GetMachine(self):
         return self
+
+    def GetCurrentCPU(self):
+        return self
+
+    def SyncTime(self):
+        pass
 
     def ReadDoubleWord(self, address):
         return self.words.get(address, 0)
@@ -611,6 +620,59 @@ class TheConverterModelRepresentsClockAndAcquisitionTime(unittest.TestCase):
         self.assertEqual(0, self.converted("Y", 4, 7, booster=False)[2])
 
 
+class TheConverterModelLogsEachConversion(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("BREW_STATE_EMULATION_PERIPHERALS_DIR", None)
+        self.at = register_map.model_constants("adc1")
+        self.adc = _Model("adc1")
+        self.adc.write(self.at["CHANNEL_BASE"] + 4, 11)
+
+    def figure(self, entry, name):
+        fields = converter_drift.log_fields()
+        self.adc.write(self.at["LOG_SELECT"], entry * self.at["LOG_STRIDE"] + fields.index(name))
+        return self.adc.read(self.at["LOG_DATA"])
+
+    def start_at(self, selected_us, started_us):
+        self.adc.bus.TotalMicroseconds = selected_us
+        self.adc.write(self.at["SQR1"], 11 << self.at["SQR1_SQ1_SHIFT"])
+        self.adc.bus.TotalMicroseconds = started_us
+        self.adc.write(self.at["CR"], self.at["CR_ADEN"] | self.at["CR_ADSTART"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_each_start_is_logged_with_its_time_input_and_time_since_selection(self):
+        self.start_at(100, 130)
+        self.start_at(5200, 5207)
+        self.assertEqual(2, self.adc.read(self.at["LOG_COUNT"]))
+        for entry, started, waited in ((0, 130, 30), (1, 5207, 7)):
+            with self.subTest(entry=entry):
+                self.assertEqual(1, self.figure(entry, "input"))
+                self.assertEqual(started, self.figure(entry, "start_us"))
+                self.assertEqual(waited, self.figure(entry, "since_selection_us"))
+        self.adc.write(self.at["LOG_COUNT"], 0)
+        self.assertEqual(0, self.adc.read(self.at["LOG_COUNT"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_the_logged_settings_are_the_registers_at_the_start(self):
+        at = self.at
+        self.adc.bus.words.update({
+            at["DBGMCU_IDC"]: 0x20036450, at["RCC_CR"]: at["RCC_CR_HSERDY"],
+            at["RCC_D1CCIPR"]: 2 << at["D1CCIPR_CKPERSEL_SHIFT"],
+            at["RCC_D3CCIPR"]: at["ADCSEL_PER_CK"] << at["D3CCIPR_ADCSEL_SHIFT"],
+            at["ADC_COMMON_CCR"]: 2 << at["CCR_PRESC_SHIFT"],
+            at["SYSCFG_PMCR"]: at["SYSCFG_PMCR_BOOSTE"]})
+        self.adc.write(at["SMPR2"], 7 << 3)
+        self.start_at(0, 1)
+        for name, expected in (("kernel_selection", 2), ("peripheral_selection", 2),
+                               ("crystal_running", 1), ("clock_mode", 0), ("division", 4),
+                               ("clock_hz", 1000000), ("sample_half_cycles", 1621),
+                               ("boost", 0), ("booster", 1)):
+            with self.subTest(figure=name):
+                self.assertEqual(expected, self.figure(0, name))
+
+
 class TheNewModelsUseTheSelectedPartsRegisters(unittest.TestCase):
     def peripheral(self, name):
         return register_map.peripheral_map(SVD, name)
@@ -663,6 +725,7 @@ class TheNewModelsUseTheSelectedPartsRegisters(unittest.TestCase):
         windows = [adc[name] for name in ("FAULT", "CALIBRATED", "EARLY_STARTS", "CLOCK_HZ",
                                           "BOOST_SEEN", "START_REQUESTS")]
         windows += [adc["ACQUIRE_BASE"] + 4 * i for i in range(adc["PORT_INPUTS"])]
+        windows += [adc[name] for name in ("LOG_COUNT", "LOG_SELECT", "LOG_DATA")]
         declared = register_map.declared_offsets(SVD, "ADC1")
         for offset in windows:
             with self.subTest(window=hex(offset)):
@@ -680,15 +743,18 @@ class TheNewModelsUseTheSelectedPartsRegisters(unittest.TestCase):
         adc = register_map.model_constants("adc1")
         for name, window in (("ADC_CR", "CR"), ("ADC_FAULT", "FAULT"),
                              ("ADC_CALIBRATED", "CALIBRATED"),
-                             ("ADC_EARLY_STARTS", "EARLY_STARTS"), ("ADC_CLOCK_HZ", "CLOCK_HZ"),
-                             ("ADC_ACQUIRE", "ACQUIRE_BASE"), ("ADC_BOOST_SEEN", "BOOST_SEEN"),
+                             ("ADC_EARLY_STARTS", "EARLY_STARTS"),
                              ("ADC_START_REQUESTS", "START_REQUESTS"),
+                             ("ADC_LOG_COUNT", "LOG_COUNT"), ("ADC_LOG_SELECT", "LOG_SELECT"),
+                             ("ADC_LOG_DATA", "LOG_DATA"), ("LOG_STRIDE", "LOG_STRIDE"),
                              ("ADC_CONVERSIONS", "COUNT_BASE"), ("ADC_INJECT", "INJECT_BASE")):
             with self.subTest(address=name):
                 self.assertEqual(adc[window], harness[name])
         for name in ("FAULT_HANG_OFFSET", "FAULT_HANG_LINEARITY", "FAULT_REFUSE_DISABLE",
                      "FAULT_WITHHOLD_CONVERSION"):
             self.assertEqual(adc[name], harness[name])
+        self.assertEqual(len(converter_drift.log_fields()), harness["LOG_FIELDS"])
+        self.assertLessEqual(harness["LOG_FIELDS"], adc["LOG_STRIDE"])
         self.assertEqual(
             machine()["rcc"][1] + register_map.model_constants("rcc")["CRYSTAL_FAULT"],
             harness["RCC_CRYSTAL_FAULT"])

@@ -156,48 +156,6 @@ def converter_inputs(path=CONVERTER_TABLE_SOURCE):
     return wired
 
 
-#: The directory holding the target implementation of the seam.
-SEAM_SOURCES = os.path.dirname(CONVERTER_TABLE_SOURCE)
-
-_CONVERTER_INSTANCE = re.compile(r"\.Instance\s*=\s*(ADC\d+)\s*;")
-
-#: Every assignment of a peripheral to a handle, however its right side is written.
-_INSTANCE_ASSIGNMENT = re.compile(r"[\w\]\)]+\s*(?:\.|->)\s*Instance\s*=(?!=)[^;]*;")
-
-#: The one assignment of a handle's peripheral that is not a converter's.
-_TIMER_ASSIGNMENT = re.compile(r"^handle->Instance\s*=\s*timer\s*;$")
-
-_CONVERTER_NAMED = re.compile(r"\b(ADC[1-9])(?:_BASE)?\b")
-
-
-def converter_instances(directory=SEAM_SOURCES):
-    """The converter instances the target implementation configures, read out of
-    every source of it, sorted by name. A handle given a peripheral in a form not
-    read here, or a converter named that no such reading accounts for, is refused.
-    """
-    found = set()
-    named = set()
-    for name in sorted(os.listdir(directory)):
-        if not name.endswith((".c", ".h")):
-            continue
-        with open(os.path.join(directory, name), encoding="utf-8") as handle:
-            source = strip_comments_and_strings(handle.read())
-        for assignment in _INSTANCE_ASSIGNMENT.findall(source):
-            resolved = _CONVERTER_INSTANCE.search(assignment)
-            if resolved is not None:
-                found.add(resolved.group(1))
-            elif not _TIMER_ASSIGNMENT.match(assignment):
-                raise Unreadable("%s: \"%s\" gives a handle a peripheral in a form that does not "
-                                 "say which converter it is" % (name, assignment))
-        named.update(_CONVERTER_NAMED.findall(source))
-    if not found:
-        raise Unreadable("no source under %s configures a converter instance" % directory)
-    if named - found:
-        raise Unreadable("%s under %s: named, but not as a converter instance a handle is given"
-                         % (", ".join(sorted(named - found)), directory))
-    return sorted(found)
-
-
 #: The table in the target implementation naming the line behind each output
 #: channel, and the one naming the pin each sensor channel's input arrives on.
 OUTPUT_LINE_TABLE = "output_line"

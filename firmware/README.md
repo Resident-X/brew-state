@@ -761,11 +761,15 @@ converter is clocked from the board's 8 MHz crystal, calibrated for offset and
 linearity during initialisation, and sampled with the settings the converter
 resolution and settling record states; a read of a channel sooner than the
 record's repeat interval is reported as failed.
-`tools/check_converter_settings.py` fails when those settings and the record
-disagree, or when any source of the implementation holds a statement that can
-reach one of them and is not one the check lists as recognised there, so a change
-to such a statement is made in that list too; its tests run in `fw:test`. The system and bus clocks are left at
-the device's reset configuration until the board is brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
+A drift detector in the emulation tier (`emulation/tools/converter_drift.py`)
+compares the record with what the target binary is observed to apply on each
+silicon revision: the converter clock, booster, boost mode, sample times, what
+one read converts and how soon each channel may be converted again. It reads
+behaviour, not how the source is worded. `tools/check_converter_settings.py`,
+run in `fw:test`, keeps what needs no binary: every converter channel's pin has
+a record entry, and the record states values the part supports. The system and
+bus clocks are left at the device's reset configuration until the board is
+brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
 board definition in `boards/` where the installed platform has none for the
 part, the core `tools/check_plant_arithmetic.py` requires of every plant object
 of a target build, and the emulation tier in `emulation/`: the machine

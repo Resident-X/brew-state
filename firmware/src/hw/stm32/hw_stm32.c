@@ -15,8 +15,8 @@
  *
  * The converter's acquisition settings are the ones the converter resolution and
  * settling record states for the pins sampled here
- * (docs/sunbeam-em7000/converter-resolution-and-settling.md); a host test reads
- * them out of this file and fails when the two disagree.
+ * (docs/sunbeam-em7000/converter-resolution-and-settling.md); the emulation tier
+ * observes what the built artefact applies and fails when the two disagree.
  */
 #include "hw_stm32.h"
 

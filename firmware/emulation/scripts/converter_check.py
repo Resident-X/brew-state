@@ -3,9 +3,10 @@
 # what the converter model saw. Every line beginning "EMU " is a finding; the
 # suite outside judges them. Nothing is asserted here.
 #
-# The runner defines two names before including this: REVISION_ID, the silicon
-# revision the emulated part reports, and CONVERTERS, the converter instances the
-# hardware implementation configures, as (name, base address) pairs.
+# The runner defines three names before including this: REVISION_ID, the silicon
+# revision the emulated part reports; CONVERTERS, the converter instances the
+# machine models, as (name, base address) pairs; and WIRED, the sensor channels
+# the hardware seam's converter table wires an input to.
 #
 # Calls are made with the core running in long stretches rather than counted one
 # instruction at a time, because two of the cases wait: the calibration's bounded
@@ -38,10 +39,12 @@ ADC_CR = 0x08
 ADC_FAULT = 0x50
 ADC_CALIBRATED = 0x54
 ADC_EARLY_STARTS = 0x58
-ADC_CLOCK_HZ = 0x5C
-ADC_ACQUIRE = 0x70
-ADC_BOOST_SEEN = 0x90
 ADC_START_REQUESTS = 0x94
+ADC_LOG_COUNT = 0x98
+ADC_LOG_SELECT = 0x9C
+ADC_LOG_DATA = 0xA8
+LOG_STRIDE = 16
+LOG_FIELDS = 12
 ADC_CONVERSIONS = 0xE0
 ADC_INJECT = 0xF0
 CONVERTER_INPUTS = 4
@@ -60,6 +63,32 @@ FAULT_REFUSE_DISABLE = 4
 FAULT_WITHHOLD_CONVERSION = 8
 
 SENSOR_CHANNEL_COUNT = 6
+
+# The driver of a run of reads made back to back by the core itself, so that
+# nothing of the host's time comes between them, assembled for the core from:
+#
+#   start:  wait SETTLE ticks of uwTick (r8), so every channel may be sampled;
+#           wait for the system timer to reach its last r11 counts before the
+#           next tick, where a start leaves the least room to the tick after;
+#           read each channel of the list at r5 (r6 long) once, through r7;
+#           call r10 unless it is zero;
+#           read each channel of the list in turn, again and again, until r9
+#           more ticks have passed; return to the trap.
+#
+# r4 points at the room for a returned reading.
+DRIVER = (
+    0xF8D8, 0x0000, 0xF8D8, 0x1000, 0x1A09, 0x2914, 0xD3FA, 0xF24E, 0x0218, 0xF2CE, 0x0200,
+    0x6810, 0x4558, 0xD9FC, 0x6810, 0x4558, 0xD8FC, 0x2000, 0x4683, 0x4620, 0xF855, 0x102B,
+    0x47B8, 0xF10B, 0x0B01, 0x45B3, 0xD3F7, 0xF1BA, 0x0F00, 0xD000, 0x47D0, 0xF8D8, 0x0000,
+    0x4481, 0xF04F, 0x0B00, 0x4620, 0xF855, 0x102B, 0x47B8, 0xF10B, 0x0B01, 0x45B3, 0xD3F7,
+    0xF8D8, 0x0000, 0xEBB9, 0x0000, 0xD8F0, 0xF240, 0x1001, 0xF2C2, 0x0000, 0x4700)
+DRIVER_AT = 0x20000300
+DRIVER_CHANNELS = 0x20000400
+# The system timer counts down from one tick's worth at 64 MHz, so this is the
+# last tenth of a tick.
+DRIVER_START_WITHIN = 6400
+# How long each run reads for, in ticks: several of any interval the guard keeps.
+DRIVER_TICKS = 40
 INJECTED = [1234, 2345, 3456, 500]
 
 # How long the core is left running between looks at where it is, in seconds of
@@ -154,6 +183,63 @@ def read_at(label, channel, at):
     print("EMU timed %s %d %d %d %d" % (label, channel, status, value, starts() - before))
 
 
+def empty_logs():
+    for _, base in CONVERTERS:
+        bus.WriteDoubleWord(base + ADC_LOG_COUNT, 0)
+
+
+def print_logs(label):
+    """Every conversion the converters logged since the logs were emptied."""
+    for name, base in CONVERTERS:
+        for entry in range(bus.ReadDoubleWord(base + ADC_LOG_COUNT)):
+            figures = []
+            for field in range(LOG_FIELDS):
+                bus.WriteDoubleWord(base + ADC_LOG_SELECT, entry * LOG_STRIDE + field)
+                figures.append(bus.ReadDoubleWord(base + ADC_LOG_DATA))
+            print("EMU conversion %s %s %s" % (label, name, ",".join(str(v) for v in figures)))
+
+
+def back_to_back(label, channels, initialise_again):
+    """Read the channels in turn as fast as the core can, from late in a tick,
+    initialising again after the first read of each if asked to."""
+    for index in range(len(DRIVER)):
+        bus.WriteWord(DRIVER_AT + 2 * index, DRIVER[index])
+    for index in range(len(channels)):
+        bus.WriteDoubleWord(DRIVER_CHANNELS + 4 * index, channels[index])
+    values = {
+        4: CALL_SCRATCH, 5: DRIVER_CHANNELS, 6: len(channels),
+        7: bus.GetSymbolAddress("hw_sensor_read") | 1, 8: bus.GetSymbolAddress("uwTick"),
+        9: DRIVER_TICKS,
+        10: bus.GetSymbolAddress("hw_stm32_init") | 1 if initialise_again else 0,
+        11: DRIVER_START_WITHIN}
+    for register in sorted(values):
+        cpu.SetRegister(register, RegisterValue.Create(values[register], 32))
+    cpu.LR = RegisterValue.Create(CALL_TRAP | 1, 32)
+    cpu.PC = RegisterValue.Create(DRIVER_AT, 32)
+    empty_logs()
+    run_until_returned(label)
+    print_logs(label)
+
+
+def observe():
+    """What the artefact applies when it reads: the conversions one read of each
+    wired channel starts, and the closest together it lets conversions start when
+    each channel, and all of them in turn, are read back to back."""
+    for channel in WIRED:
+        set_tick(tick() + 1000)
+        empty_logs()
+        read_sensor(channel)
+        print_logs("read/%d" % channel)
+    for channel in WIRED:
+        back_to_back("single/%d" % channel, [channel], False)
+        back_to_back("initialised-again/%d" % channel, [channel], True)
+    back_to_back("in-turn", list(WIRED), False)
+    back_to_back("in-turn-initialised-again", list(WIRED), True)
+    for name, base in CONVERTERS:
+        print("EMU early-after-observation %s %d" % (
+            name, bus.ReadDoubleWord(base + ADC_EARLY_STARTS)))
+
+
 bus.WriteDoubleWord(DBGMCU_REVISION, REVISION_ID)
 boost_set = ADC_CR_BOOST_REVISION_Y if REVISION_ID <= REVISION_Y else ADC_CR_BOOST_LATER
 for _, base in CONVERTERS:
@@ -183,15 +269,14 @@ for name, base in CONVERTERS:
 print("EMU first-starts %d" % starts())
 read_all("first")
 for name, base in CONVERTERS:
-    print("EMU converter %s early=%d clock=%d boost=%d acquired=%s conversions=%s" % (
+    print("EMU converter %s early=%d conversions=%s" % (
         name,
         bus.ReadDoubleWord(base + ADC_EARLY_STARTS),
-        bus.ReadDoubleWord(base + ADC_CLOCK_HZ),
-        bus.ReadDoubleWord(base + ADC_BOOST_SEEN),
-        ",".join(str(bus.ReadDoubleWord(base + ADC_ACQUIRE + 4 * i))
-                 for i in range(CONVERTER_INPUTS)),
         ",".join(str(bus.ReadDoubleWord(base + ADC_CONVERSIONS + 4 * i))
                  for i in range(CONVERTER_INPUTS))))
+
+# What the artefact applies when it reads, with the system timer running.
+observe()
 
 # The repeat interval, with the tick held so that it is exactly what is written.
 hold_tick()

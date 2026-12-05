@@ -29,12 +29,14 @@
 # on and disabled. Entering deep power-down loses both. A conversion started
 # before both are done is counted.
 #
-# And it keeps the clock and acquisition time of the conversion the firmware
-# configured, worked out at each start from the registers the firmware wrote: the
-# kernel clock the reset and clock controller selects, with the external
+# And it keeps a log of the conversions started, each with what it would be
+# converted under, worked out at the start from the registers the firmware wrote:
+# the kernel clock the reset and clock controller selects, with the external
 # oscillator at the board's crystal frequency, the common block's clock mode and
-# prescaler, the further halving revision V and later make, and the sample time
-# of the selected channel. Nothing takes that long to happen: the figure is
+# prescaler, the further halving revision V and later make, the sample time of
+# the selected channel, the boost field and the analogue switch booster. Each is
+# stamped with the emulation's virtual time, and with how long before it the
+# channel was last selected. Nothing takes that long to convert: the figures are
 # reported, not waited out.
 #
 # The windows below are not the part's: each is at an offset ADC1 declares no
@@ -54,6 +56,10 @@
 #   0x90         at the last conversion started: the BOOST field, with the
 #                analogue switch booster's enable at bit 8.
 #   0x94         conversion starts the firmware asked for, honoured or not.
+#   0x98         how many conversions the log holds. Writing it empties the log.
+#   0x9C         the logged figure to read: the conversion's place in the log
+#                times LOG_STRIDE, plus the figure's place in LOG_FIELDS.
+#   0xA8         the figure selected.
 #
 #   0xD0 + 4*n   the converter channel number input n is wired to. Written by
 #                the emulator's script from the table the hardware seam itself
@@ -147,6 +153,19 @@ CSI_HZ = 4000000
 # The crystal on the board, which the emulated part's external oscillator is.
 HSE_HZ = 8000000
 
+# What the log holds for each conversion: the input read (NO_INPUT for a channel
+# none is wired to), the virtual time of the start in microseconds, the kernel
+# clock selection, the peripheral clock selection, whether the crystal is
+# running, the common block's clock mode, the division its prescaler makes, the
+# converter clock in hertz (0 when the selected source is not running or not
+# modelled), the selected channel's sample time in half cycles, the microseconds
+# since the channel was selected, the BOOST field and the booster's enable.
+LOG_FIELDS = ("input", "start_us", "kernel_selection", "peripheral_selection",
+              "crystal_running", "clock_mode", "division", "clock_hz",
+              "sample_half_cycles", "since_selection_us", "boost", "booster")
+LOG_STRIDE = 16
+NO_INPUT = 0xFF
+
 CALIBRATED_OFFSET = 1
 CALIBRATED_LINEARITY = 2
 CALIBRATED_BOTH = 3
@@ -166,6 +185,9 @@ CLOCK_HZ = 0x5C
 ACQUIRE_BASE = 0x70
 BOOST_SEEN = 0x90
 START_REQUESTS = 0x94
+LOG_COUNT = 0x98
+LOG_SELECT = 0x9C
+LOG_DATA = 0xA8
 
 CHANNEL_BASE = 0xD0
 COUNT_BASE = 0xE0
@@ -204,14 +226,30 @@ def _revision():
     return _word(DBGMCU_IDC) >> 16
 
 
+def _now_us():
+    machine = self.GetMachine()
+    # The core's own progress, which virtual time otherwise lags by up to a
+    # synchronisation quantum.
+    machine.SystemBus.GetCurrentCPU().SyncTime()
+    return int(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds) & 0xFFFFFFFF
+
+
+def _kernel_selection():
+    return (_word(RCC_D3CCIPR) >> D3CCIPR_ADCSEL_SHIFT) & SELECTOR_MASK
+
+
+def _peripheral_selection():
+    return (_word(RCC_D1CCIPR) >> D1CCIPR_CKPERSEL_SHIFT) & SELECTOR_MASK
+
+
 def _kernel_clock_hz():
     """The converter's asynchronous kernel clock as the reset and clock
     controller selects it, 0 for a source that is not running or a PLL, which
     this machine does not model.
     """
-    if (_word(RCC_D3CCIPR) >> D3CCIPR_ADCSEL_SHIFT) & SELECTOR_MASK != ADCSEL_PER_CK:
+    if _kernel_selection() != ADCSEL_PER_CK:
         return 0
-    chosen = (_word(RCC_D1CCIPR) >> D1CCIPR_CKPERSEL_SHIFT) & SELECTOR_MASK
+    chosen = _peripheral_selection()
     sources = ((RCC_CR_HSIRDY, HSI_HZ), (RCC_CR_CSIRDY, CSI_HZ), (RCC_CR_HSERDY, HSE_HZ))
     if chosen >= len(sources):
         return 0
@@ -219,17 +257,21 @@ def _kernel_clock_hz():
     return hertz if _word(RCC_CR) & ready else 0
 
 
-def _converter_clock_hz():
+def _clock():
+    """(clock mode, division, converter clock in hertz), the last two 0 for a
+    prescaler the part does not offer."""
     common = _word(ADC_COMMON_CCR)
     mode = (common >> CCR_CKMODE_SHIFT) & SELECTOR_MASK
     if mode:
-        hertz = HSI_HZ // SYNC_DIVIDERS[mode]
+        division = SYNC_DIVIDERS[mode]
+        hertz = HSI_HZ // division
     else:
         prescaler = (common >> CCR_PRESC_SHIFT) & CCR_PRESC_MASK
         if prescaler >= len(ASYNC_DIVIDERS):
-            return 0
-        hertz = _kernel_clock_hz() // ASYNC_DIVIDERS[prescaler]
-    return hertz // 2 if _revision() > REVISION_Y else hertz
+            return mode, 0, 0
+        division = ASYNC_DIVIDERS[prescaler]
+        hertz = _kernel_clock_hz() // division
+    return mode, division, hertz // 2 if _revision() > REVISION_Y else hertz
 
 
 def _sample_half_cycles():
@@ -239,15 +281,28 @@ def _sample_half_cycles():
     return SMP_HALF_CYCLES[(registers.get(register, 0) >> shift) & ((1 << SMP_BITS) - 1)]
 
 
-def _observe_start(control, index):
-    """Keep what a conversion started now would be converted under."""
-    hertz = _converter_clock_hz()
-    observed[CLOCK_HZ] = hertz
+def _log_start(control, index):
+    """Keep what a conversion started now is converted under, and when."""
+    now = _now_us()
+    mode, division, hertz = _clock()
+    half_cycles = _sample_half_cycles()
+    boost = (control >> CR_BOOST_SHIFT) & CR_BOOST_MASK
     booster = 1 if _word(SYSCFG_PMCR) & SYSCFG_PMCR_BOOSTE else 0
-    observed[BOOST_SEEN] = (((control >> CR_BOOST_SHIFT) & CR_BOOST_MASK)
-                            | (booster << BOOSTER_SHIFT))
+    log.append((
+        NO_INPUT if index is None else index, now, _kernel_selection(), _peripheral_selection(),
+        1 if _word(RCC_CR) & RCC_CR_HSERDY else 0, mode, division, hertz, half_cycles,
+        (now - selected_at) & 0xFFFFFFFF, boost, booster))
+    observed[CLOCK_HZ] = hertz
+    observed[BOOST_SEEN] = boost | (booster << BOOSTER_SHIFT)
     if index is not None:
-        acquired[index] = (_sample_half_cycles() * 500000000 // hertz) if hertz else 0
+        acquired[index] = (half_cycles * 500000000 // hertz) if hertz else 0
+
+
+def _logged(selection):
+    entry, field = selection // LOG_STRIDE, selection % LOG_STRIDE
+    if entry >= len(log) or field >= len(LOG_FIELDS):
+        return 0
+    return log[entry][field]
 
 
 def _calibrate(control, requested):
@@ -284,6 +339,9 @@ if request.IsInit:
     calibrated = 0
     observed = {EARLY_STARTS: 0, CLOCK_HZ: 0, BOOST_SEEN: 0, START_REQUESTS: 0}
     acquired = [0] * PORT_INPUTS
+    log = []
+    selection = 0
+    selected_at = 0
 
 elif request.IsWrite:
     offset = request.Offset
@@ -296,6 +354,10 @@ elif request.IsWrite:
         conversions[_window(offset, COUNT_BASE)] = value
     elif _window(offset, ACQUIRE_BASE) is not None:
         acquired[_window(offset, ACQUIRE_BASE)] = value
+    elif offset == LOG_COUNT:
+        del log[:]
+    elif offset == LOG_SELECT:
+        selection = int(value)
     elif offset == FAULT:
         fault = value
         calibrated = 0
@@ -328,7 +390,7 @@ elif request.IsWrite:
             # A converter that is not enabled converts nothing.
             if control & CR_ADEN:
                 index = _selected_input()
-                _observe_start(control, index)
+                _log_start(control, index)
                 if index is not None:
                     conversions[index] = conversions[index] + 1
                 if not withheld:
@@ -339,6 +401,8 @@ elif request.IsWrite:
         registers[ISR] = status
     else:
         registers[offset] = value
+        if offset == SQR1:
+            selected_at = _now_us()
 
 elif request.IsRead:
     offset = request.Offset
@@ -350,6 +414,12 @@ elif request.IsRead:
         request.Value = conversions[_window(offset, COUNT_BASE)]
     elif _window(offset, ACQUIRE_BASE) is not None:
         request.Value = acquired[_window(offset, ACQUIRE_BASE)]
+    elif offset == LOG_COUNT:
+        request.Value = len(log)
+    elif offset == LOG_SELECT:
+        request.Value = selection
+    elif offset == LOG_DATA:
+        request.Value = _logged(selection)
     elif offset == FAULT:
         request.Value = fault
     elif offset == CALIBRATED:

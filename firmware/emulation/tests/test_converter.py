@@ -4,26 +4,24 @@ done under emulation, on each silicon revision the board may carry.
 Each revision is run once for the whole suite (converter_check.py drives the
 cases) and every assertion reads what that run's converter model saw. The
 settings held to are the ones the converter resolution and settling record states
-for the pin each channel is read on.
+for the pin each channel is read on, by the one comparator in converter_drift.py;
+it is shown to fail by giving it the same observation and a copy of the record
+altered for each kind of drift.
 """
 
-import json
+import copy
 import os
 import sys
-import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
-FIRMWARE_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
-REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 sys.path.insert(0, TOOLS)
 
+import converter_drift  # noqa: E402
+import register_map  # noqa: E402
 import run_converter_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
-
-RECORD = os.path.join(
-    REPOSITORY_DIR, "docs", "sunbeam-em7000", "converter-resolution-and-settling.json")
 
 ABSENT, FAILED, VALID = 0, 1, 2
 
@@ -50,8 +48,7 @@ def setUpModule():
 
 
 def record():
-    with open(RECORD, encoding="utf-8") as handle:
-        return json.load(handle)
+    return converter_drift.load_record()
 
 
 def wired():
@@ -65,16 +62,18 @@ def sensor_count():
     return len(seam_channels.sensor_channels())
 
 
-def instances():
-    return seam_channels.converter_instances()
+def observed(revision):
+    return RUNS[revision]["observation"]
 
 
 class EveryConverterIsCalibratedBeforeItConverts(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
-    def test_each_instance_has_both_calibrations_done_by_the_end_of_initialisation(self):
+    def test_each_instance_brought_up_has_both_calibrations_done_by_the_end_of_initialisation(self):
         for revision, run in RUNS.items():
             self.assertEqual(1, run["init"]["first"])
-            for instance in instances():
+            self.assertIn("ADC1", observed(revision)["converters"])
+            self.assertEqual([], observed(revision)["unmodelled"])
+            for instance in observed(revision)["converters"]:
                 with self.subTest(revision=revision, instance=instance):
                     self.assertEqual(CALIBRATED_BOTH, run["calibrated"][instance])
             # Initialisation itself converts nothing.
@@ -83,11 +82,28 @@ class EveryConverterIsCalibratedBeforeItConverts(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
     def test_no_instance_started_a_conversion_before_both_calibrations(self):
         for revision, run in RUNS.items():
-            for instance in instances():
+            for instance in observed(revision)["converters"]:
                 with self.subTest(revision=revision, instance=instance):
                     converter = run["converter"][instance]
                     self.assertEqual(0, converter["early"])
                     self.assertGreater(sum(converter["conversions"]), 0)
+                    # Nor in any of the reads that follow an initialisation again.
+                    self.assertEqual(0, run["early_after_observation"][instance])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
+    def test_a_second_instance_the_artefact_writes_is_found_and_reported_as_unmodelled(self):
+        run = RUNS["V"]
+        second, third = (register_map.peripheral_map(run["svd"], name)[0]
+                         for name in ("ADC2", "ADC3"))
+        for name, address in (("ADC2", second + 0x08), ("ADC3", third + 0x08)):
+            with self.subTest(instance=name):
+                used, unmodelled = converter_drift.converters_used(
+                    run["accesses"], run["unanswered_writes"] + ["%x" % address], run["svd"])
+                self.assertEqual((["ADC1", name], [name]), (used, unmodelled))
+                observation = dict(observed("V"), converters=used, unmodelled=unmodelled)
+                found = converter_drift.findings(observation, record())
+                self.assertEqual(["converter"], [f.split(":")[0] for f in found])
+                self.assertIn(name, found[0])
 
 
 class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
@@ -116,7 +132,7 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed
     def test_an_error_or_a_calibration_that_never_completes_fails_initialisation_and_reads(self):
         for revision, run in RUNS.items():
-            for instance in instances():
+            for instance in observed(revision)["converters"]:
                 for fault in CALIBRATION_FAULTS:
                     with self.subTest(revision=revision, instance=instance, fault=fault):
                         self.assert_case(run, "%s/%s" % (instance, fault))
@@ -135,38 +151,65 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
 
 
 class ChannelsAreSampledWithTheRecordedSettings(unittest.TestCase):
-    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
-    def test_the_converter_clock_boost_and_booster_are_the_records_on_each_revision(self):
-        settings = record()["settings"]
-        for revision, run in RUNS.items():
-            for instance in instances():
-                with self.subTest(revision=revision, instance=instance):
-                    converter = run["converter"][instance]
-                    self.assertEqual(
-                        settings["converter_clock_nominal_hz"], converter["clock_hz"])
-                    expected = (int(settings["boost_rev_y"]) if revision == "Y"
-                                else int(settings["boost_rev_v"], 2))
-                    self.assertEqual(expected, converter["boost"])
-                    self.assertEqual(
-                        settings["io_analog_switch_booster"] == "enabled", converter["booster"])
+    def channels(self):
+        """(revision, pin, what was observed on it, the record's entry for it)."""
+        pins = {"P%s%d" % pin for index, pin in seam_channels.sensor_input_pins().items()
+                if index in seam_channels.converter_inputs()}
+        for revision in RUNS:
+            self.assertEqual(pins, set(observed(revision)["channels"]))
+            for pin, channel in observed(revision)["channels"].items():
+                yield revision, pin, channel, record()["channels"][pin]
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
-    def test_every_channel_is_acquired_for_at_least_the_time_its_pin_requires(self):
-        for revision, run in RUNS.items():
-            (instance,) = instances()
-            acquired = run["converter"][instance]["acquired_ns"]
-            conversions = run["converter"][instance]["conversions"]
-            for channel, entry in wired().items():
-                with self.subTest(revision=revision, channel=channel):
-                    self.assertEqual(1, conversions[channel], "the channel was not converted once")
-                    self.assertAlmostEqual(
-                        entry["sampling_time_cycles"] / entry["converter_clock_nominal_hz"] * 1e9,
-                        acquired[channel], delta=1)
-                    self.assertGreaterEqual(
-                        acquired[channel] / 1e9, entry["acquisition_time_min_s"])
-            self.assertEqual(len(wired()), run["read_starts"]["first"],
-                             "reading each channel once asked for other than one conversion each: "
-                             "the record requires no ordering and no discarded conversion")
+    def test_every_conversion_has_the_records_clock_boost_and_booster_on_each_revision(self):
+        settings = record()["settings"]
+        for revision, pin, channel, entry in self.channels():
+            boost = (int(settings["boost_rev_y"]) if revision == "Y"
+                     else int(settings["boost_rev_v"], 2))
+            with self.subTest(revision=revision, pin=pin):
+                self.assertTrue(channel["conversions"])
+                for conversion in channel["conversions"]:
+                    self.assertEqual(
+                        (converter_drift.KERNEL_PERIPHERAL_CLOCK,
+                         converter_drift.PERIPHERAL_CRYSTAL, converter_drift.ASYNCHRONOUS, 1),
+                        tuple(conversion[name] for name in (
+                            "kernel_selection", "peripheral_selection", "clock_mode",
+                            "crystal_running")))
+                    self.assertEqual(
+                        settings["prescaler_rev_%s" % revision.lower()], conversion["division"])
+                    self.assertEqual(entry["converter_clock_nominal_hz"], conversion["clock_hz"])
+                    self.assertEqual(boost, conversion["boost"])
+                    self.assertEqual(settings["io_analog_switch_booster"] == "enabled",
+                                     bool(conversion["booster"]))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_one_read_converts_the_channel_once_for_at_least_the_time_its_pin_requires(self):
+        for revision, pin, channel, entry in self.channels():
+            with self.subTest(revision=revision, pin=pin):
+                # The record asks for no ordering and no discarded conversion.
+                (conversion,) = channel["read"]
+                self.assertEqual(channel["sensor"], conversion["input"])
+                cycles = conversion["sample_half_cycles"] / 2.0
+                self.assertEqual(entry["sampling_time_cycles"], cycles)
+                self.assertGreaterEqual(
+                    cycles / conversion["clock_hz"], entry["acquisition_time_min_s"])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
+    def test_read_back_to_back_no_channel_is_converted_again_sooner_than_the_interval(self):
+        for revision, pin, channel, entry in self.channels():
+            with self.subTest(revision=revision, pin=pin):
+                index = channel["sensor"]
+                for label in ("single/%d" % index, "initialised-again/%d" % index, "in-turn",
+                              "in-turn-initialised-again"):
+                    runs = [c for c in RUNS[revision]["conversions"][label]
+                            if c["input"] == index]
+                    self.assertGreaterEqual(len(runs), 3, "%s was not read for long" % label)
+                # No sooner than the record assumes, and within a tick of it: the
+                # reads did press up against whatever holds them apart.
+                self.assertGreaterEqual(
+                    channel["shortest_start_to_start_s"], entry["repeat_interval_min_s"])
+                self.assertLess(
+                    channel["shortest_start_to_start_s"], entry["repeat_interval_min_s"] + 0.001)
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
     def test_a_read_sooner_than_the_repeat_interval_fails_and_starts_nothing(self):
@@ -198,14 +241,14 @@ class ChannelsAreSampledWithTheRecordedSettings(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
     def test_a_conversion_that_does_not_complete_reads_the_channel_as_failed(self):
         for revision, run in RUNS.items():
-            for instance in instances():
+            for instance in observed(revision)["converters"]:
                 with self.subTest(revision=revision, instance=instance):
                     self.assertEqual((FAILED, 0), run["withheld"][instance])
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
     def test_a_conversion_that_did_not_complete_still_holds_the_repeat_interval(self):
         for revision, run in RUNS.items():
-            for instance in instances():
+            for instance in observed(revision)["converters"]:
                 with self.subTest(revision=revision, instance=instance):
                     again = run["timed"]["after-withheld/%s" % instance]
                     self.assertEqual(
@@ -225,35 +268,112 @@ class TheRunsStayOnTheSelectedPartsMachine(unittest.TestCase):
                     run["unanswered_writes"])
 
 
-class AnInstanceNobodyModelsIsRefused(unittest.TestCase):
-    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
-    def test_a_converter_added_to_the_implementation_without_a_model_is_refused(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with open(os.path.join(directory, "hw.c"), "w", encoding="utf-8") as handle:
-                handle.write("a.Instance = ADC1;\nb.Instance = ADC3; /* c.Instance = ADC2 */\n")
-            found = seam_channels.converter_instances(directory)
-        self.assertEqual(["ADC1", "ADC3"], found)
-        with self.assertRaises(runner.base.EmulationError):
-            runner.converters(RUNS["V"]["svd"], found)
+class TheDriftCheckHoldsTheObservedSettingsToTheRecord(unittest.TestCase):
+    """The real observation of each revision and the real comparator, against the
+    record as it stands and against copies of it altered."""
 
-    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
-    def test_a_converter_given_or_named_in_a_form_not_read_is_refused(self):
-        for seeded in ("hadc->Instance = ADC2;", "b.Instance = (ADC_TypeDef *)ADC2;",
-                       "b.Instance = SECOND;", "table[0]->Instance = other;",
-                       "LL_ADC_REG_StartConversion(ADC2);",
-                       "static ADC_TypeDef *const all[] = { ADC1, ADC3 };",
-                       "#define SECOND ((ADC_TypeDef *)ADC2_BASE)"):
-            with self.subTest(seeded=seeded), tempfile.TemporaryDirectory() as directory:
-                with open(os.path.join(directory, "hw.c"), "w", encoding="utf-8") as handle:
-                    handle.write("a.Instance = ADC1;\n%s\n" % seeded)
-                with self.assertRaises(seam_channels.Unreadable):
-                    seam_channels.converter_instances(directory)
+    def drift(self, revision, change):
+        altered = copy.deepcopy(record())
+        change(altered)
+        return converter_drift.findings(observed(revision), altered)
 
-    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
-    def test_an_implementation_naming_no_converter_is_refused_rather_than_read_as_none(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaises(seam_channels.Unreadable):
-                seam_channels.converter_instances(directory)
+    def assert_drift(self, revision, kind, change, pins):
+        """The altered record draws findings of one kind, naming exactly `pins`."""
+        found = self.drift(revision, change)
+        self.assertEqual({kind}, {finding.split(":")[0] for finding in found}, found)
+        self.assertEqual(
+            set(pins),
+            {pin for pin in observed(revision)["channels"]
+             if any(" %s" % pin in finding for finding in found)}, found)
+
+    def every_pin(self):
+        pins = sorted(observed("V")["channels"])
+        self.assertEqual(len(wired()), len(pins))
+        return pins
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_the_artefact_as_it_stands_has_no_finding_on_either_revision(self):
+        for revision in RUNS:
+            with self.subTest(revision=revision):
+                self.assertEqual([], converter_drift.findings(observed(revision), record()))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_clock_the_record_does_not_cover_fails(self):
+        for revision in RUNS:
+            prescaler = "prescaler_rev_%s" % revision.lower()
+            with self.subTest(revision=revision, altered=prescaler):
+                self.assert_drift(revision, "converter clock",
+                                  lambda r: r["settings"].update({prescaler: 16}),
+                                  self.every_pin())
+            with self.subTest(revision=revision, altered="source"):
+                self.assert_drift(revision, "converter clock",
+                                  lambda r: r["settings"].update(converter_clock_source_hz=25e6),
+                                  self.every_pin())
+            for pin in self.every_pin():
+                with self.subTest(revision=revision, altered=pin):
+                    self.assert_drift(
+                        revision, "converter clock",
+                        lambda r: r["channels"][pin].update(converter_clock_nominal_hz=500000.0),
+                        [pin])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_booster_unlike_the_records_fails(self):
+        for revision in RUNS:
+            with self.subTest(revision=revision):
+                self.assert_drift(
+                    revision, "booster",
+                    lambda r: r["settings"].update(io_analog_switch_booster="disabled"),
+                    self.every_pin())
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_boost_mode_unlike_the_records_fails_on_the_revision_it_is_stated_for(self):
+        for revision, key, value, other in (("Y", "boost_rev_y", 1, "V"),
+                                            ("V", "boost_rev_v", "01", "Y")):
+            with self.subTest(revision=revision):
+                change = lambda r: r["settings"].update({key: value})
+                self.assert_drift(revision, "boost mode", change, self.every_pin())
+                self.assertEqual([], self.drift(other, change))
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_longer_acquisition_time_stated_for_any_one_pin_fails(self):
+        for revision in RUNS:
+            for pin in self.every_pin():
+                for key, value in (("acquisition_time_min_s", 0.001),
+                                   ("sampling_time_cycles", 811.5)):
+                    with self.subTest(revision=revision, pin=pin, altered=key):
+                        self.assert_drift(revision, "acquisition time",
+                                          lambda r: r["channels"][pin].update({key: value}), [pin])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_longer_repeat_interval_stated_for_any_one_pin_fails(self):
+        for revision in RUNS:
+            for pin in self.every_pin():
+                with self.subTest(revision=revision, pin=pin):
+                    self.assert_drift(
+                        revision, "repeat interval",
+                        lambda r: r["channels"][pin].update(repeat_interval_min_s=0.006), [pin])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_stated_ordering_discarded_conversion_or_wait_the_artefact_does_not_perform_fails(self):
+        for revision in RUNS:
+            for pin in self.every_pin():
+                for key, value, kind in (
+                        ("conversion_ordering", "after the internal reference", "ordering"),
+                        ("conversion_ordering", "none required except after the reference",
+                         "ordering"),
+                        ("discarded_conversion", "one before each read", "discarded conversion"),
+                        ("wait_before_sampling", "2 ms after selection", "wait"),
+                        ("wait_before_sampling", "until the front end has settled", "wait")):
+                    with self.subTest(revision=revision, pin=pin, stated=value):
+                        self.assert_drift(revision, kind,
+                                          lambda r: r["channels"][pin].update({key: value}), [pin])
+
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
+    def test_a_pin_with_no_entry_in_the_record_fails(self):
+        for revision in RUNS:
+            for pin in self.every_pin():
+                with self.subTest(revision=revision, pin=pin):
+                    self.assert_drift(revision, "record", lambda r: r["channels"].pop(pin), [pin])
 
 
 if __name__ == "__main__":

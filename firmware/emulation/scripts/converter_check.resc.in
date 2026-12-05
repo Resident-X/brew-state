@@ -21,6 +21,7 @@ sysbus ApplySVD @{{SVD}}
 
 python "REVISION_ID = {{REVISION}}"
 python "CONVERTERS = {{CONVERTERS}}"
+python "WIRED = {{WIRED}}"
 
 include @{{EXERCISE}}
 
