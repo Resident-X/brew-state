@@ -1,0 +1,16 @@
+id: EV-SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES-C2-TEST-8
+type: evidence
+title: test evidence for SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T10:08:02.083837Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_range_naming_a_sentence_that_is_not_there_reports_that_sentence_alone
+  artifact_version: 701e824b949632cf0aecced1a0893b19e686fb24
+attested_by: crun-7522653636fa3bb9
+links:
+  - target: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2
+    type: satisfies

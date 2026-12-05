@@ -1,0 +1,12 @@
+id: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS.C3
+type: criterion
+title: Each passage of the board division record that states the earlier budget names the proof as governing
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each passage of the board division record that states the earlier supply budget (939 mA, 2.13 times) carries a dated note that the as-built proof supersedes it and gives the proof's figure, and the passages are listed in the evidence with their locations. Out of scope: rewriting the division record's working or any figure other than by the note.
+links:
+  - target: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS
+    type: criterion-of

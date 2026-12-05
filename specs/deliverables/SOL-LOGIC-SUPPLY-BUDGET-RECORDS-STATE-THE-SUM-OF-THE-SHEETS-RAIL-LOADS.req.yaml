@@ -1,0 +1,19 @@
+id: SOL-LOGIC-SUPPLY-BUDGET-RECORDS-STATE-THE-SUM-OF-THE-SHEETS-RAIL-LOADS
+type: deliverable
+category: solution
+title: The logic supply's budget records state the sum of the sheets' rail loads, and a record of the earlier budget names what supersedes it
+status: active
+version: 1
+text: |
+  Restores agreement between the logic supply's budget records and the sheets' rail loads, for the builder judging the supply module and the 3.3 V regulator against their limits, who reads the proof's totals and the board division record's earlier budget. Two defects. The main-board proof's +3V3 total (0.293 A) is about 4 mA below the sum of the +3V3 rail loads in the bring-up sheets (0.297 A), and the totals derived from it (the header-feed case, the +5V total and its ratio to the module's rating, the regulator's junction temperature) carry the slip. No pass or fail verdict changes at the corrected figures. Separately, the board division record still states the earlier estimate of the budget (939 mA, 2.13 times) without saying that the as-built proof supersedes it, although the as-built proof gives about 1.07 A and a ratio of about 1.87.
+
+  Scope: the proof's rail budget rows and every live restatement of them, and a dated supersession note at each passage of the division record that states the earlier budget, naming the proof as governing. The division record's working is not rewritten. Out of scope: any change to the module, the regulator or the loads, the open header-feed item, and dated review rounds and change records, which stay as written.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-MACHINE-RECORD-001.C6
+    type: targets
+  - target: REQ-ELECTRICAL-INSTALL-001.C13
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
