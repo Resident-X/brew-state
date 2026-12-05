@@ -120,10 +120,11 @@ def channel_map_commands(source=seam_channels.CONVERTER_TABLE_SOURCE):
 CHECKED_PERIPHERALS = {
     "adc1": "ADC1",
     "adc12Common": "ADC12_Common",
-    "tim3": "TIM3",
+    "tim1": "TIM1",
     "rcc": "RCC",
     "gpioPortA": "GPIOA",
     "gpioPortC": "GPIOC",
+    "gpioPortD": "GPIOD",
     "flashController": "Flash",
     "fmcBank1Control": "FMC",
 }
@@ -273,8 +274,49 @@ def access_findings(log_text, svd_path):
     }
 
 
-def parse_findings(output):
-    """Turn the emulator's `EMU ` lines into the record the suite reads."""
+#: The port whose pins the machine models the plain outputs on.
+PLAIN_OUTPUT_PORT = "D"
+
+
+def channel_state(entry, lines):
+    """One reported output state, with each output channel's own part of it.
+
+    The run reports the whole modelled timer and port; which compare channel or
+    pin backs each output channel is the seam's own output line table's to say.
+    A timer-driven channel's value is its compare register and its writes are
+    that register's; a plain output's value is its pin, 1 on and 0 off, and its
+    writes are the writes that named that pin.
+    """
+    values = []
+    writes = []
+    for index, line in enumerate(lines):
+        if line["compare"] is not None:
+            if line["compare"] >= len(entry["compare_values"]):
+                raise EmulationError(
+                    "output channel %d is on compare channel %d, which the timer model does not "
+                    "hold" % (index, line["compare"] + 1))
+            values.append(entry["compare_values"][line["compare"]])
+            writes.append(entry["compare_writes"][line["compare"]])
+        else:
+            if line["port"] != PLAIN_OUTPUT_PORT:
+                raise EmulationError(
+                    "output channel %d is a plain output on port %s, and the machine models plain "
+                    "outputs on port %s only" % (index, line["port"], PLAIN_OUTPUT_PORT))
+            values.append((entry["pins"] >> line["pin"]) & 1)
+            writes.append(entry["pin_writes"][line["pin"]])
+    entry["values"] = values
+    entry["writes"] = writes
+    return entry
+
+
+def parse_findings(output, lines=None):
+    """Turn the emulator's `EMU ` lines into the record the suite reads.
+
+    `lines` is the seam's output line table as seam_channels reads it; it is
+    read from the seam's source when not given.
+    """
+    if lines is None:
+        lines = seam_channels.output_lines()
     findings = {
         "image": None,
         "injected": {},
@@ -317,13 +359,15 @@ def parse_findings(output):
         elif kind == "conversions":
             findings["conversions"][int(parts[1])] = int(parts[2])
         elif kind == "output":
-            findings["compare"].append({
+            findings["compare"].append(channel_state({
                 "label": parts[1],
                 "level": int(parts[2]),
                 "accepted": int(parts[3]) != 0,
-                "values": [int(v) for v in parts[4].split(",")],
-                "writes": [int(v) for v in parts[5].split(",")],
-            })
+                "compare_values": [int(v) for v in parts[4].split(",")],
+                "compare_writes": [int(v) for v in parts[5].split(",")],
+                "pins": int(parts[6]),
+                "pin_writes": [int(v) for v in parts[7].split(",")],
+            }, lines))
         elif kind == "refusal":
             findings["refusals"][parts[1]] = int(parts[2]) != 0
         elif kind == "tick":

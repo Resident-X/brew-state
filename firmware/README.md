@@ -284,16 +284,25 @@ changes something the host tier reads: anything under `firmware/`, the
 `.github/workflows/` that the firmware tooling's tests check, or one of the few
 other files those tests open (`CLAUDE.md`, `.gitattributes`,
 `hardware/README.md`, `hardware/tools/board_check.py`,
-`hardware/tools/board_views.py` and
-`hardware/tools/tests/board_kicad_fixtures.py`; no board design among them). That set of paths
+`hardware/tools/board_views.py`,
+`hardware/tools/tests/board_kicad_fixtures.py`, and the converter resolution and
+settling record (`docs/sunbeam-em7000/converter-resolution-and-settling.md` and
+`docs/sunbeam-em7000/converter-resolution-and-settling.json`) with the files it
+is computed from
+(`hardware/sunbeam-em7000/main-board/pin-allocation.yaml`,
+`hardware/sunbeam-em7000/main-board/controller-input-map.yaml`,
+`hardware/sunbeam-em7000/main-board/parts-specification.yaml`,
+`hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` and
+`hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py`); no
+board design among them). That set of paths
 is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py),
 and the complete verification holds it to being the whole of what the tier
 reads: `task fw:host-closure` runs the tier in a git repository holding only the
 tracked files under those paths (`--include-untracked` to the tool also takes new
 files not yet committed, for a probe before commit), so a test that starts reading anything else fails at
 night rather than slipping past the round's selection. A branch that changes
-only documents, the requirement graph or a board design runs neither the host
-tier nor the emulation tier. The round runs the emulation
+only documents the tests do not open, the requirement graph or a board design
+runs neither the host tier nor the emulation tier. The round runs the emulation
 tier only when the branch changes something the emulation reads: anything under
 `firmware/`, the analysis records under `docs/` the emulation suite checks
 against, or the `Taskfile.yml` that runs it. What changed is measured from the
@@ -585,14 +594,22 @@ which output is which:
 python3 tools/check_pin_assignment.py --firmware <source> --include-dir <dir> --record <pin-allocation.yaml>
 ```
 
-It reads the output pin table out of the
-firmware source, the positional array of pins in the order of the channel
-vocabulary's enumerators, and the port the table's pins are initialised on from
-the `HAL_GPIO_Init` call that consumes it, and writes each pin as the port
-letter then number, as in `PC6`. It matches each channel to the record entry
-whose `firmware_channel` names it, and takes no part in the rest of the record,
-which the board check holds. Each failure names the channel and both pins where
-both exist. It covers the output channels; `check_sensor_assignment.py` covers the sensor
+It reads the output line table out of the
+firmware source, the positional array of lines in the order of the channel
+vocabulary's enumerators. Each entry states its own port, pin and drive form (a
+timer channel such as `OUTPUT_DRIVE_TIM1_CH2`, or a plain output), so channels
+on different ports and driven in different ways are each read where they are
+stated. It writes each pin as the port letter then number, as in `PC6`. It
+matches each channel to the record entry whose `firmware_channel` names it, and
+compares the port, pin and drive form with the entry's `controller_pin` and
+`firmware_drive` (a timer channel written `TIMn_CHm`, or the word `output`). It
+takes no part in the rest of the record, which the board check holds. It also
+refuses a different timer or channel, an alternate function naming a different
+timer, a timer field disagreeing with the drive form, a channel named twice, a
+shared pin, a table shorter or longer than the enumeration, and an entry whose
+port, pin or drive cannot be read. Each failure names the channel and both
+sides where both exist. Exit status is 0 when the assignment matches, 1 when it
+does not, 2 when the check could not inspect its input. It covers the output channels; `check_sensor_assignment.py` covers the sensor
 channels. It needs PyYAML (`pip install pyyaml`, or the `python3-yaml` package), as the mutation sweep does: without it the check exits 2 and says it
 could not inspect, which is not a pass, and its tests require PyYAML rather than
 skip. Its tests use synthetic firmware, vocabulary and records only.
@@ -610,7 +627,10 @@ of the sensor channel enumeration, resolves each input through the map's
 `inputs` list (`converter_input` as the firmware names it, `controller_pin`
 written as the record writes a pin), and compares the result with the record
 entries that carry a `firmware_sensor` key, leaving every other entry to the
-checks that own it. A channel the firmware states as wired to no input is not an
+checks that own it. It also reads the firmware's `sensor_adc_channel[]` and
+`sensor_input_pin[]` tables, and fails when the pin the firmware states for a
+channel differs from the map's, when a pin is stated for a channel wired to no
+input, or when none is stated for a channel that has one. A channel the firmware states as wired to no input is not an
 assignment, so a record entry naming a pin for it fails. It uses the output pin
 check's strict reader, exit statuses (0 matches, 1 mismatch, 2 could not
 inspect) and PyYAML requirement, and its tests use synthetic firmware, maps and

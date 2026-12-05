@@ -1,7 +1,7 @@
 # Runs the closed loop this solution builds: commands a delivery on the
 # target artefact, then drives its own control_step entry point -- the same
-# one main()'s infinite loop calls -- across a simulated draw, with TIM3's
-# compare writes and ADC1's converter reads answered by the models tim3.py and
+# one main()'s infinite loop calls -- across a simulated draw, with TIM1's
+# compare writes and ADC1's converter reads answered by the models tim1.py and
 # adc1.py wire to plant_bridge.py rather than by fixed figures the harness
 # injects. Every line beginning "EMU " is a finding; the runner outside reads
 # them and decides whether they are the right ones, on the same terms
@@ -227,7 +227,7 @@ def read_symbol_u32(name):
 bus.WriteWord(CALL_TRAP, CALL_TRAP_INSTRUCTION)
 
 # The plant bridge, read directly for the baseline and the final quantity this
-# script's own findings report. tim3.py and adc1.py reach the same singleton
+# script's own findings report. tim1.py and adc1.py reach the same singleton
 # through the identical environment variable and import path; constructing it
 # here first only decides which of the three scripts happens to pay for the
 # model's own initialisation.
@@ -238,6 +238,16 @@ sys.path.insert(0, os.environ["BREW_STATE_EMULATION_PERIPHERALS_DIR"])
 import plant_bridge  # noqa: E402
 
 bridge = plant_bridge.get()
+
+# The heaters are plain outputs, on or off at their pins, so the level the
+# control law commanded each at is read where the seam holds it, at the moment
+# the bridge steps on the pump's compare write -- the heaters having been
+# written before the pump in the same interval.
+commanded_address = bus.GetSymbolAddress("output_commanded_permille")
+bridge.attach_commanded_levels(
+    lambda: [bus.ReadWord(commanded_address + 2 * index)
+             for index in range(plant_bridge.ACTUATION_CHANNEL_COUNT)])
+
 baseline_brew_c = bridge.quantity(plant_bridge.PLANT_QUANTITY_BREW_TEMPERATURE_C)
 print("EMU baseline-brew-c %f" % baseline_brew_c)
 
@@ -403,8 +413,9 @@ for step_index in range(DRAW_STEPS):
     if not call("control_command_flow", [STATE_SCRATCH, asked_for]):
         flow_refusals += 1
     results.append(call("control_step", [STATE_SCRATCH]))
-    # The level the heater was actually driven at over this interval, read off
-    # the compare register the seam wrote it to rather than worked out here. It
+    # The level the heater was actually driven at over this interval, as the
+    # bridge read it from the seam's commanded levels when it stepped, rather
+    # than worked out here. It
     # is what says whether the loop was controlling or merely holding the
     # element at its limit, and a run pinned at the limit throughout is one
     # whose converter reading changed nothing it did.

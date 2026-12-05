@@ -27,7 +27,7 @@ import seam_channels  # noqa: E402
 FINDINGS = None
 
 # Read out of closed_loop.py's own source rather than duplicated here, on the
-# same terms register_map.py already reads tim3.py's and adc1.py's register
+# same terms register_map.py already reads tim1.py's and adc1.py's register
 # constants without executing either -- closed_loop.py references Renode's
 # `bus`/`cpu`/`monitor` at module scope and cannot be imported outside it.
 DRAW_STEPS = register_map.source_constants(runner.EXERCISE)["DRAW_STEPS"]
@@ -43,7 +43,7 @@ INCLUDE_DIR = os.path.join(FIRMWARE_DIR, "include")
 CONVERTER_SCALING_SOURCE = os.path.join(
     FIRMWARE_DIR, "src", "hw", "stm32", "converter_scaling.h")
 
-# plant_bridge.py is a plain importable module -- unlike tim3.py, adc1.py and
+# plant_bridge.py is a plain importable module -- unlike tim1.py, adc1.py and
 # closed_loop.py, nothing at its top level touches Renode's request/bus/cpu
 # globals -- so its own vocabulary constants are read by importing it, the
 # same way any of this bridge's other consumers would.
@@ -210,9 +210,63 @@ class PlantModelIsTheHostTiersOwnImplementation(unittest.TestCase):
             seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
 
 
+class ThePlantIsHandedTheCommandedLevel(unittest.TestCase):
+    """The plant bridge hands the plant each heater's commanded level, read from
+    the seam, and each pump's level from its own compare register."""
+
+    def bridge(self):
+        environment = {
+            plant_bridge.LIBRARY_ENV: FINDINGS["plant_library"],
+            plant_bridge.PARAMETERS_ENV: runner.PLANT_PARAMETERS,
+        }
+        with mock.patch.dict(os.environ, environment):
+            return plant_bridge.PlantBridge()
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: hw_output_set stores each channel's commanded level in output_commanded_permille[], and the emulated plant is handed that level read from the symbol at the pump compare write, so its input equals the host seam's. Another test asserts the plant bridge hands the plant the commanded level.
+    def test_the_bridge_hands_the_plant_each_heaters_commanded_level_at_the_pump_write(self):
+        bridge = self.bridge()
+        commanded = [437, 1, 0, 0]
+        bridge.attach_commanded_levels(lambda: list(commanded))
+        bridge.on_compare_write(0, 250)
+        self.assertEqual(0, bridge.step_count, "a write to the steam pump's compare channel stepped the plant")
+        bridge.on_compare_write(1, 600)
+        self.assertEqual(1, bridge.step_count)
+        self.assertTrue(bridge.last_step_ok)
+        self.assertEqual([437, 1, 600, 250], bridge.actuation_levels)
+        commanded[0], commanded[1] = 999, 0
+        bridge.on_compare_write(1, 0)
+        self.assertEqual([999, 0, 0, 250], bridge.actuation_levels,
+                         "a heater level between zero and full scale did not reach the plant as commanded")
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: The emulated plant is handed that level read from the symbol at the pump compare write.
+    def test_a_step_with_no_reader_of_the_commanded_levels_is_refused(self):
+        bridge = self.bridge()
+        bridge.on_compare_write(1, 600)
+        self.assertEqual(0, bridge.step_count)
+        self.assertFalse(bridge.last_step_ok)
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: The emulated plant is handed that level read from the symbol at the pump compare write, so its input equals the host seam's.
+    def test_the_bridges_compare_channels_and_plain_outputs_are_the_seams_own_table(self):
+        lines = seam_channels.output_lines()
+        self.assertEqual(
+            {line["compare"]: index for index, line in enumerate(lines) if line["compare"] is not None},
+            plant_bridge.ACTUATION_CHANNEL_BY_COMPARE)
+        self.assertEqual(
+            tuple(index for index, line in enumerate(lines) if line["compare"] is None),
+            plant_bridge.PLAIN_OUTPUT_CHANNELS)
+        self.assertEqual({"TIM1"}, {line["timer"] for line in lines if line["timer"] is not None},
+                         "the bridge is stepped by tim1.py, and a pump is driven by another timer")
+
+    # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C2: The emulated plant is handed the commanded level read from the symbol at the pump compare write, so its input equals the host seam's.
+    def test_the_draw_handed_the_plant_heater_levels_between_zero_and_full_scale(self):
+        levels = {entry["heater_permille"] for entry in FINDINGS["trajectory"]}
+        self.assertTrue(any(0 < level < 1000 for level in levels),
+                        "every heater level the plant was handed was off or full, as a pin would read")
+
+
 class ActuationReachesThePlantModelEveryInterval(unittest.TestCase):
     """SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C2: Actuation the firmware
-    commands through TIM3 reaches the plant model every control interval.
+    commands through TIM1 reaches the plant model every control interval.
     """
 
     # SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C2: reaches the plant model

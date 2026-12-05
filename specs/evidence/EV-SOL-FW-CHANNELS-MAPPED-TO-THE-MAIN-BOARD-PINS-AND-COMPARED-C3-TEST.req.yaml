@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED-C3-TEST
+type: evidence
+title: test evidence for SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-04T12:55:50.363881Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_pin_assignment_checks.py::test_a_table_spanning_two_ports_passes
+  artifact_version: 9fd80088e2909e3e22bfbb8ff2e4ecf83129ad3f
+attested_by: crun-9fbd840d8bb0f737
+links:
+  - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C3
+    type: satisfies

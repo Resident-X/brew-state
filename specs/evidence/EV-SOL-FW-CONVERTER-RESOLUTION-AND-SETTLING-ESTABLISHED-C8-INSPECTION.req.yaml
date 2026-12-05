@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED-C8-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-04T12:07:52.85392Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_converter_resolution.py::test_every_verdict_follows_from_the_figures_and_formulas_the_record_prints
+  artifact_version: 1134a673873a69e9705f30d002b3c9ef79f8c0ba
+attested_by: crun-25a0fd16174fda75
+links:
+  - target: SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C8
+    type: satisfies
