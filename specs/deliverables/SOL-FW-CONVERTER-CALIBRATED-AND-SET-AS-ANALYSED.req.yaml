@@ -36,8 +36,8 @@ links:
   - target: SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 independent brief reviewer
-  fingerprint: 26abae03c7241424bed9f10934e4044bcb3411b3daa7c10221b30176f22db99b
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 3966ad4caa07f1df47bdbd4d04fe6b0fcc7e72c2bccff37baad5093abd669a36
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2
