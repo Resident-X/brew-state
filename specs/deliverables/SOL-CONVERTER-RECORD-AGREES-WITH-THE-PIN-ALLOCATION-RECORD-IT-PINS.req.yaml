@@ -13,3 +13,7 @@ links:
     type: targets
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 0f061415962f4193ea409765102248dddfa07eb3d1f58fb551229bdeb452de53
+  gating_profile: ""
