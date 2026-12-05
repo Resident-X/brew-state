@@ -92,12 +92,21 @@ DRIVER_TICKS = 40
 INJECTED = [1234, 2345, 3456, 500]
 
 # How long the core is left running between looks at where it is, in seconds of
-# the host's time, and how long one call is given before it is reported as never
-# returning. Nothing a run reports depends on how long the core ran on at the
-# return address.
+# the host's time. Nothing a run reports depends on how long the core ran on at
+# the return address.
 LOOK_EVERY_S = 0.002
 LOOK_AT_MOST_EVERY_S = 0.5
-CALL_LIMIT_S = 120.0
+# How long one call is given before it is reported as never returning, in the
+# emulated machine's own time, so a heavily loaded host cannot fail a call that
+# would have returned. It is well above the longest bounded wait the firmware
+# makes (the crystal's start-up timeout of a few seconds). The host-time limit is
+# only a backstop for an emulator that stops advancing at all.
+CALL_LIMIT_VIRTUAL_S = 30.0
+CALL_BACKSTOP_HOST_S = 1800.0
+
+
+def virtual_seconds():
+    return machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds / 1e6
 
 
 def returned():
@@ -108,14 +117,20 @@ def run_until_returned(name):
     cpu.ExecutionMode = ExecutionMode.Continuous
     wait = LOOK_EVERY_S
     started = time.time()
-    while time.time() - started < CALL_LIMIT_S:
+    started_virtual = virtual_seconds()
+    while virtual_seconds() - started_virtual < CALL_LIMIT_VIRTUAL_S:
+        if time.time() - started >= CALL_BACKSTOP_HOST_S:
+            raise Exception("%s: the emulator did not advance %d emulated seconds "
+                            "within %d seconds of host time"
+                            % (name, CALL_LIMIT_VIRTUAL_S, CALL_BACKSTOP_HOST_S))
         machine.Start()
         time.sleep(wait)
         machine.Pause()
         if returned():
             return
         wait = min(wait * 2, LOOK_AT_MOST_EVERY_S)
-    raise Exception("%s did not return within %d seconds" % (name, CALL_LIMIT_S))
+    raise Exception("%s did not return within %d emulated seconds"
+                    % (name, CALL_LIMIT_VIRTUAL_S))
 
 
 def call(name, args):
@@ -168,8 +183,15 @@ def tick():
 
 
 def hold_tick():
-    """Stop the system timer, so the tick is only what the harness writes."""
+    """Stop the system timer, so the tick is only what the harness writes.
+
+    A timer interrupt that became pending before the timer stopped is still
+    taken the next time the core runs. One call is made here so that it is
+    taken now, not inside the next timed read, where it would move the tick
+    on by one after the harness wrote it and could put a stamp a tick ahead
+    of the read that follows."""
     bus.WriteDoubleWord(SYSTICK_CONTROL, 0)
+    call("HAL_GetTick", [])
 
 
 def release_tick():
