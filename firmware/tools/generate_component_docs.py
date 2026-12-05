@@ -63,6 +63,9 @@ count, held in words or in digits:
                                                        generated document or
                                                        template
 
+A unit the figure is written with, after the marker too, must be one its sentence
+gives that number, where the sentence gives it any.
+
 A section is the text under the one heading of that name, down to the next
 heading of its level or above. The declared configuration, the enumeration and
 any other quoted file are read, for every marker that draws on them, without
@@ -74,11 +77,15 @@ is of class F: a number written with a unit, a decimal number, or a currency
 amount. The units are the families of _FAMILIES (volts, amperes, watts and VA,
 watt and ampere hours, joules, ohms, hertz, farads, henries, seconds, bar,
 pascals, metres, grams, litres and kelvin), each with the SI prefixes listed
-there, in symbols and names, a voltage or current also with AC, DC, rms, pk or pp
+there, in symbols and names (a prefix's word against the name or hyphenated to
+it, as in milli-bar), the compounds the parameter declarations write (milli-c,
+permille-per-s, milli-ml-s), a voltage or current also with AC, DC, rms, pk or pp
 against it (read as the plain unit), and those of _PLAIN_UNITS (minutes, hours,
-degrees, psi, per cent and permille, bytes, bits per second, currency names,
-codes and signs, and the like). A unit is written against the number, a space or
-a hyphen between, or in the resistor and rail notations 4k7, 2R2, 10k and 3V3; a
+degrees, psi, per cent and permille, bits, bytes, bits per second, currency
+names, codes and signs, and the like). A unit is written against the number, a
+space (no-break, narrow no-break, figure and thin included, each of which also
+parts thousands) or a hyphen between, or in the resistor and rail notations 4k7,
+2R2, 10k, 10 k and 3V3; a
 currency sign or code before a number makes it an amount too. A C alone is
 degrees Celsius only with one space after its number and no letter, digit or
 hyphenated word joined to it. A text is read without its emphasis marks,
@@ -119,7 +126,8 @@ number as written and the same unit once the unit's spelling, spacing and number
 separators are set aside, fails and is anchored instead, unless what the source
 says is about another matter and it is declared a coincidence. Then every source
 that states it is named by at least one pair: FILE is relative to the machine's
-folder, and SENTENCE stands in that file exactly once, bounded as an anchor's is,
+folder (a parameter declaration or the part record is reached from it with ".."),
+and SENTENCE stands in that file exactly once, bounded as an anchor's is,
 and holds a number and unit of FIGURE as the guard reads them. A SENTENCE holds no
 "|". A pair whose FILE states no such figure is refused, and so is any pair on a
 figure that no source states. Whether the sentence really is about another matter
@@ -313,7 +321,9 @@ _PREFIXES = {
 }
 _SCALED = ("p", "n", "u", "m", "", "k", "M", "G")
 #: What may be written against a voltage or a current and leaves it that unit.
-_SUPPLY_SUFFIXES = ("", "AC", "DC", "Ac", "Dc", "ac", "dc", "rms", "RMS", "pk", "pp")
+_SUPPLY_SUFFIXES = (
+    "", "AC", "DC", "Ac", "Dc", "ac", "dc", "rms", "RMS", "ACrms", "ACRMS", "DCrms", "DCRMS", "pk", "pp", "p-p",
+)
 #: Each family of units a prefix applies to: the base unit, the prefixes it
 #: takes, its symbols and its names.
 _FAMILIES = (
@@ -321,15 +331,15 @@ _FAMILIES = (
     ("A", _SCALED, ("A",), ("amp", "amps", "ampere", "amperes")),
     ("W", _SCALED, ("W",), ("watt", "watts")),
     ("VA", _SCALED, ("VA",), ()),
-    ("Wh", ("m", "", "k", "M", "G"), ("Wh",), ()),
-    ("Ah", ("m", ""), ("Ah",), ()),
+    ("Wh", ("m", "", "k", "M", "G"), ("Wh",), ("watthour", "watthours", "watt-hour", "watt-hours")),
+    ("Ah", ("m", ""), ("Ah",), ("amp-hour", "amp-hours", "ampere-hour", "ampere-hours")),
     ("J", ("u", "m", "", "k", "M"), ("J",), ("joule", "joules")),
-    ("ohm", _SCALED, ("ohm", "ohms", "Ohm", "Ohms", "\u03a9", "\u2126"), ()),
-    ("Hz", _SCALED, ("Hz",), ("hertz",)),
+    ("ohm", _SCALED, ("ohm", "ohms", "Ohm", "Ohms", "\u03a9", "\u2126"), ("ohm", "ohms")),
+    ("Hz", _SCALED, ("Hz", "HZ"), ("hertz",)),
     ("F", _SCALED, ("F",), ("farad", "farads")),
     ("H", _SCALED, ("H",), ("henry", "henries")),
     ("s", ("p", "n", "u", "m", ""), ("s", "sec"), ("second", "seconds")),
-    ("bar", ("m", ""), ("bar",), ("bars",)),
+    ("bar", ("m", ""), ("bar",), ("bar", "bars")),
     ("Pa", ("m", "", "k", "M", "G"), ("Pa",), ("pascal", "pascals")),
     ("m", ("n", "u", "m", "c", "", "k"), ("m",), ("metre", "metres", "meter", "meters")),
     ("g", ("u", "m", "", "k"), ("g",), ("gram", "grams")),
@@ -339,11 +349,13 @@ _FAMILIES = (
 #: The units no prefix is applied to, and their spellings.
 _PLAIN_UNITS = {
     "s": "secs", "min": "min mins minute minutes", "h": "h hr hrs hour hours",
-    "degC": "degC \u00b0C \u2103", "deg": "deg degree degrees \u00b0", "psi": "psi PSI",
-    "A2s": "A2s A\u00b2s", "mm2": "mm2 mm\u00b2", "Nm": "Nm",
+    "degC": "degC \u00b0C \u2103", "degF": "degF \u00b0F \u2109", "deg": "deg degree degrees \u00b0",
+    "psi": "psi PSI", "A2s": "A2s A\u00b2s", "mm2": "mm2 mm\u00b2", "mil2": "mil2", "in2": "in2 in\u00b2",
+    "Nm": "Nm N\u00b7m N.m", "day": "day days", "week": "week weeks", "month": "month months",
+    "year": "year years", "dpi": "dpi", "px": "px", "DMIPS": "DMIPS", "AWG": "AWG", "baud": "baud",
     "%": "% percent", "permille": "permille \u2030", "ppm": "ppm", "dB": "dB", "rpm": "rpm",
     "byte": "byte bytes", "kbyte": "kbyte kbytes Kbyte Kbytes kB KB KiB", "Mbyte": "Mbyte Mbytes MB MiB",
-    "bit/s": "bit/s", "kbit/s": "kbit/s", "Mbit/s": "Mbit/s",
+    "bit": "bit bits", "bit/s": "bit/s bps", "kbit/s": "kbit/s kbps", "Mbit/s": "Mbit/s Mbps",
     "oz": "oz", "mil": "mil", "inch": "inch inches",
     "USD": "USD $", "AUD": "AUD", "EUR": "EUR \u20ac euro euros", "GBP": "GBP \u00a3",
     "dollar": "dollar dollars", "cent": "cent cents",
@@ -351,15 +363,19 @@ _PLAIN_UNITS = {
 
 
 def _unit_spellings() -> dict[str, str]:
-    """Each spelling of a unit, with the unit it is."""
+    """Each spelling of a unit, with the unit it is. A prefix's word is written
+    against a unit's name or parted from it by a hyphen."""
     found: dict[str, str] = {}
     for base, prefixes, symbols, names in _FAMILIES:
         suffixes = _SUPPLY_SUFFIXES if base in ("V", "A") else ("",)
         for prefix in prefixes:
             letters, word = _PREFIXES[prefix]
             spelt = [letter + symbol + suffix for letter in letters for symbol in symbols for suffix in suffixes]
-            for spelling in spelt + [word + name for name in names]:
+            joints = ("", "-") if word else ("",)
+            for spelling in spelt + [word + joint + name for joint in joints for name in names]:
                 found[spelling] = prefix + base
+            if base == "ohm" and prefix in ("k", "M"):
+                found.update(dict.fromkeys((word[:-1] + "ohm", word[:-1] + "ohms"), prefix + base))
     for unit, spellings in _PLAIN_UNITS.items():
         found.update(dict.fromkeys(spellings.split(), unit))
     found["per cent"] = "%"
@@ -367,14 +383,57 @@ def _unit_spellings() -> dict[str, str]:
 
 
 _UNIT_NAMES = _unit_spellings()
+#: What a unit is spelt as only after a prefix's word and a hyphen, or as a later
+#: part of a compound unit, as the parameter declarations write it.
+_PART_NAMES = {**_UNIT_NAMES, "c": "degC", "C": "degC", "k": "K"}
+#: A prefix's word, with the letters it puts before a unit.
+_PREFIX_WORDS = {word: letters[0] for letters, word in _PREFIXES.values() if word}
 _CURRENCIES = {"US$": "USD", "AU$": "AUD", "A$": "AUD", "$": "USD", "\u20ac": "EUR", "\u00a3": "GBP",
                "USD": "USD", "AUD": "AUD", "EUR": "EUR", "GBP": "GBP"}
-_UNIT = "(?:" + "|".join(re.escape(u) for u in sorted(_UNIT_NAMES, key=len, reverse=True)) + r")(?![A-Za-z0-9_])"
-_GAP = "[ \t\r\n\u00a0\u202f]"
+
+
+def _one_of(spellings) -> str:
+    """A pattern for one of some spellings, ended where it stands."""
+    return "(?:" + "|".join(re.escape(u) for u in sorted(spellings, key=len, reverse=True)) + r")(?![A-Za-z0-9_])"
+
+
+#: A unit: one spelling, or a compound the parameter declarations write. A
+#: compound opens with a prefix's word and a hyphen before a unit, or a unit and
+#: "-per-"; each part after that follows a hyphen, "-per-" where it divides.
+_PREFIXED = "(?:" + "|".join(_PREFIX_WORDS) + ")-" + _one_of(_PART_NAMES)
+_PARTS_AFTER = "(?:-(?:per-)?" + _one_of(_PART_NAMES) + ")*"
+_UNIT = (
+    "(?:" + _PREFIXED + _PARTS_AFTER + "|" + _one_of(_UNIT_NAMES)
+    + "(?:-per-" + _one_of(_PART_NAMES) + _PARTS_AFTER + ")?)"
+)
+
+
+def _unit_of(written: str) -> str | None:
+    """The unit a text spells, in one spelling, and None when it spells none."""
+    if written in _UNIT_NAMES:
+        return _UNIT_NAMES[written]
+    if not re.fullmatch(_UNIT, written):
+        return None
+    prefixed = re.match("(" + "|".join(_PREFIX_WORDS) + ")-", written)
+    letters = _PREFIX_WORDS[prefixed.group(1)] if prefixed else ""
+    rest = written[prefixed.end():] if prefixed else written
+    # The longest part first at each place, "per" being no unit.
+    part = re.compile(r"(?P<joint>-per-|-)?(?P<part>" + _one_of(_PART_NAMES) + ")")
+    pieces = [letters]
+    for match in part.finditer(rest):
+        joint = {None: "", "-per-": "/", "-": "\u00b7"}[match.group("joint")]
+        pieces.append(joint + _PART_NAMES[match.group("part")])
+    return "".join(pieces)
+
+
+#: The spaces a number is written with besides the plain one: no-break, narrow
+#: no-break, figure and thin.
+_SPACES = "\u00a0\u202f\u2007\u2009"
+_GAP = "[ \t\r\n" + _SPACES + "]"
 #: A number: its thousands parted by spaces or commas, its decimals by a point
 #: or a comma, or nothing before its point.
 _NUMBER = (
-    r"(?:(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)|\d+(?:,\d{3}(?!\d))*)(?:[.,]\d+)?"
+    r"(?:(?:\d{1,3}(?:[ " + _SPACES + r"]\d{3})+(?!\d)|\d+(?:,\d{3}(?!\d))*)(?:[.,]\d+)?"
     r"|(?<![A-Za-z_])\.\d+)(?:/\d+(?:[.,]\d+)?)?"
 )
 
@@ -386,8 +445,10 @@ def _figure_pattern() -> re.Pattern:
         rf"|(?P<split>(?<![A-Za-z0-9_.])\d+[VkRM]\d+)(?![A-Za-z0-9_])"
         rf"|(?<![\d.])(?P<number>{_NUMBER})"
         rf"(?:(?:{_GAP}{{0,3}}|-)(?P<unit>{_UNIT})|(?P<short>[kM])(?![A-Za-z0-9_])"
+        # A spaced k is kilohms, as a resistor is named in passing.
+        rf"|[ {_SPACES}](?P<spaced>k)(?![A-Za-z0-9_\-/\u03a9\u2126])"
         # A bare C is degrees only apart from its number and joined to nothing.
-        rf"|(?P<celsius>[ \u00a0\u202f]C(?![A-Za-z0-9_]|-[A-Za-z0-9])))?"
+        rf"|(?P<celsius>[ {_SPACES}]C(?![A-Za-z0-9_]|-[A-Za-z0-9])))?"
     )
 
 
@@ -405,7 +466,7 @@ def _normal(number: str) -> str:
     """A number with its separators set aside: thousands joined, a decimal comma
     written as a point and a digit before a leading point. A comma parts
     thousands when exactly three digits follow it, unless a lone 0 leads it."""
-    number = re.sub(r"[ \u00a0\u202f]", "", number)
+    number = re.sub("[ " + _SPACES + "]", "", number)
     number = re.sub(r"(?<![\d.,])0,(?=\d)", "0.", number)
     number = re.sub(r",(?=\d{3}(?!\d))", "", number).replace(",", ".")
     return re.sub(r"(?<!\d)\.(?=\d)", "0.", number)
@@ -452,7 +513,7 @@ def _masked(text: str, records: bool) -> str:
     text = URL.sub(_blank, text)
     for low, high in list(_backticked(text, records)):
         inside = text[low:high]
-        if _NAME_IN_BACKTICKS.fullmatch(inside) and inside not in _UNIT_NAMES:
+        if _NAME_IN_BACKTICKS.fullmatch(inside) and _unit_of(inside) is None:
             text = text[:low] + "\1" * (high - low) + text[high:]
     if records:
         parts = text.split('"')
@@ -508,11 +569,11 @@ def figures(text: str, records: bool = False) -> list[Figure]:
             whole, letter, part = re.match(r"(\d+)(\D)(\d+)", match.group("split")).groups()
             unit = {"V": "V", "k": "kohm", "R": "ohm", "M": "Mohm"}[letter]
             found.append((start, figure(match, f"{whole}.{part}", unit, "split")))
-        elif match.group("unit") or match.group("short") or match.group("celsius"):
+        elif match.group("unit") or match.group("short") or match.group("spaced") or match.group("celsius"):
             if match.group("unit"):
-                unit = _UNIT_NAMES[match.group("unit")]
+                unit = _unit_of(match.group("unit"))
             else:
-                unit = {"k": "kohm", "M": "Mohm"}.get(match.group("short"), "degC")
+                unit = {"k": "kohm", "M": "Mohm"}.get(match.group("short") or match.group("spaced"), "degC")
             found.append((start, figure(match, match.group("number"), unit, "number")))
         else:
             bare.append(match)
@@ -1152,7 +1213,7 @@ def _same(written: str, value: str) -> bool:
         return True
     if written.lower() in NUMBER_WORDS:
         written = str(NUMBER_WORDS.index(written.lower()))
-    if re.fullmatch(r"-?[\d.,\u00a0\u202f ]*\d", written):
+    if re.fullmatch(r"-?[\d., " + _SPACES + r"]*\d", written):
         written = _normal(written)
     try:
         return Decimal(written) == Decimal(value)
@@ -1201,12 +1262,12 @@ def _stands(text: str, figure: str, ignore_case: bool = False) -> bool:
             re.search(r"[A-Za-z\d.]$|\d[,/\u2044]$", before)
             or re.search(r"(?<!\w)[-\u2212]$", before)
             or (re.match(r"\d{3}(?!\d)", figure)
-                and re.search(r"(?<![\w.])\d{1,3}(?:[, \u00a0\u202f]\d{3})*[, \u00a0\u202f]$", before))
+                and re.search(r"(?<![\w.])\d{1,3}(?:[, " + _SPACES + r"]\d{3})*[, " + _SPACES + r"]$", before))
         ):
             continue
         if figure[-1].isdigit() and (
             re.match(r"[.,/\u2044]?\d|(?:st|nd|rd|th)(?![A-Za-z])", after)
-            or (re.search(r"(?<![\d.])\d{1,3}$", figure) and re.match(r"[, \u00a0\u202f]\d{3}(?!\d)", after))
+            or (re.search(r"(?<![\d.])\d{1,3}$", figure) and re.match(r"[, " + _SPACES + r"]\d{3}(?!\d)", after))
         ):
             continue
         if figure[0].isalpha() and re.search(r"[A-Za-z]$", before):
@@ -1354,6 +1415,9 @@ class Renderer:
         self.spans: list[tuple[int, int, str, str]] = []
         self.problems: list[tuple[Problem, int | None]] = []
         self.output: str | None = None
+        #: The sentence each figure anchored in prose is taken from, by where it
+        #: starts in the output.
+        self.anchors: dict[int, str] = {}
         #: The coincidences each declared figure names, by where it starts in the output.
         self.coincidences: dict[int, list[tuple[str, str]]] = {}
 
@@ -1376,6 +1440,8 @@ class Renderer:
             end = match.end()
             try:
                 value, source, locator = self.substitute(match.group(1))
+                if match.group(1).startswith("quote|"):
+                    self.anchors[length] = " ".join(match.group(1).split("|")[-1].split())
             except Problem as problem:
                 self.problems.append((problem, length))
                 value = match.group(0) if problem.written is None else problem.written
@@ -1403,6 +1469,7 @@ class Renderer:
         self.verify_ids()
         self.verify_sections()
         self.verify_figures()
+        self.verify_anchored_units()
         self.verify_authored()
         return self
 
@@ -1724,6 +1791,30 @@ class Renderer:
             "or currency amount, nor a range of them"
         )
 
+    def verify_anchored_units(self) -> None:
+        """A figure anchored in prose is written with the unit its sentence gives
+        that number, a unit written after the marker included. A number the
+        sentence gives no unit is not compared."""
+        if not self.anchors:
+            return
+        standing = figures(self.output, self.document.endswith(".csv"))
+        for start, end, source, _ in self.spans:
+            sentence = self.anchors.get(start)
+            if sentence is None:
+                continue
+            said = figures(sentence)
+            for figure in standing:
+                if not (figure.unit and start <= figure.held[0] and figure.held[1] <= end):
+                    continue
+                units = {found.unit for found in said if found.number == figure.number and found.unit}
+                if units and figure.unit not in units:
+                    self.problems.append((Problem(
+                        "anchor-unit", source,
+                        f'the anchored figure "{self.output[figure.start:figure.end]}" at line '
+                        f"{self.line(start)} of {self.document} is read in {figure.unit}, and its sentence "
+                        f'"{sentence}" gives {figure.number} in {", ".join(sorted(units))}',
+                    ), start))
+
     def verify_authored(self) -> None:
         """No figure declared authored, a listed rail aside, is one a source states,
         unless it names the coinciding sentence of every source that does. Its unit
@@ -1761,7 +1852,7 @@ class Renderer:
                 except Problem as problem:
                     self.problems.append((problem, start))
                     with contextlib.suppress(Problem):
-                        held.add(self.quoted_file(written))
+                        held.add(self.coincidence_path(written, stating))
             unnamed = [source for source in stating if source not in held]
             if unnamed:
                 self.problems.append((Problem(
@@ -1783,11 +1874,23 @@ class Renderer:
         reference = self.machine.reference
         return {source: found[source] for source in sorted(found, key=lambda path: (path != reference, path))}
 
+    def coincidence_path(self, written: str, stating: dict) -> str:
+        """The path of a file a coincidence names, relative to the machine's folder:
+        a prose file of that folder, or a source outside it that states the
+        figure, a parameter declaration or the controller part record."""
+        path = posixpath.normpath(posixpath.join(self.machine.folder, written))
+        if not written.startswith("/") and path in stating and not path.startswith(self.machine.folder + "/"):
+            return path
+        return self.quoted_file(written)
+
     def coincidence(self, said: str, written: str, sentence: str, stating: dict) -> str:
         """The source a coincidence names, once its sentence is found to be there and
         to hold what that source states of the figure."""
-        path = self.quoted_file(written)
-        text = self.sources.prose(path)
+        path = self.coincidence_path(written, stating)
+        if path.startswith(self.machine.folder + "/"):
+            text = self.sources.prose(path)
+        else:
+            text = self.sources.text(path, "the source")
         if path not in stating:
             raise Problem(
                 "coincidence-file", path,
