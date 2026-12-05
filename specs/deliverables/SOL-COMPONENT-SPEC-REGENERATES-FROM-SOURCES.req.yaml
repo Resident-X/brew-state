@@ -18,8 +18,8 @@ links:
   - target: OBL-PHYSICAL-CONFIGURATION-001.C1
     type: targets
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 (independent brief reviewer)
-  fingerprint: fe69488c9499c75a768dfcea846d7056f4ad2a6250be5c69fb21a55751be317f
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: b4aa022bd8a8a3d39ed511a320bf7e5e93790a84d39c942bbcc5fbdcd387798d
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2
