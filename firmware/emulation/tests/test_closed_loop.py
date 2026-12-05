@@ -398,9 +398,10 @@ class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):
         self.assertTrue(converter["booster"])
         for acquired in converter["acquired_ns"]:
             self.assertGreaterEqual(acquired / 1e9, settings["acquisition_time_min_s"])
-        # No interval's read was refused as too soon: each wired channel was
-        # converted in every interval, and nothing was asked for that did not
-        # convert.
+        # Each wired channel was converted at least once for every interval of
+        # the draw, and every conversion asked for completed. A read refused as
+        # too soon asks for no conversion, so this bounds refusals through the
+        # per-channel count only; the refusal itself is tested in test_converter.
         for conversions in converter["conversions"]:
             self.assertGreaterEqual(conversions, DRAW_STEPS)
         self.assertEqual(sum(converter["conversions"]), converter["requests"])
