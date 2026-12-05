@@ -7,15 +7,22 @@
  * reason.
  *
  * This compiles against the STM32H743 the machine's controller selection names.
- * It configures the peripherals the seam uses and leaves the clock tree at the
- * device's reset configuration: which oscillator and PLL settings are right is
- * settled when the board is brought up. Whether these peripheral settings drive
- * real hardware correctly cannot be established until then.
+ * It configures the peripherals the seam uses. Of the clock tree it starts the
+ * board's crystal and takes the converter's kernel clock from it, and leaves the
+ * system and bus clocks at the device's reset configuration: which PLL settings
+ * are right is settled when the board is brought up. Whether these peripheral
+ * settings drive real hardware correctly cannot be established until then.
+ *
+ * The converter's acquisition settings are the ones the converter resolution and
+ * settling record states for the pins sampled here
+ * (docs/sunbeam-em7000/converter-resolution-and-settling.md); a host test reads
+ * them out of this file and fails when the two disagree.
  */
 #include "hw_stm32.h"
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "stm32h7xx_hal.h"
 
@@ -147,8 +154,35 @@ static volatile uint16_t output_commanded_permille[ACTUATION_CHANNEL_COUNT];
 /* How long to wait for a conversion before treating the reading as untrustworthy. */
 #define ADC_CONVERSION_TIMEOUT_MS 10u
 
+/*
+ * The bound on the wait for calibration, as loop iterations rather than as time
+ * off the millisecond tick: this many polls of the converter, each followed by
+ * this many turns of an empty loop.
+ *
+ * The maker's longest offset and linearity calibration is 165010 cycles of the
+ * converter clock, which at the 1 MHz the converter is clocked at here and the
+ * 64 MHz the core runs at from reset is under 10.6 million core cycles. The
+ * bound is 50 million turns of the inner loop, each at least one core cycle, so
+ * it is more than four times that. What it comes to in time on silicon, and what
+ * a faster core clock makes of it, is measured on the board.
+ */
+#define ADC_CALIBRATION_POLLS 50000u
+#define ADC_CALIBRATION_SPINS_PER_POLL 1000u
+
+/* The shortest time allowed between two conversion starts on one channel, and
+ * the tick differences that guarantee it: the tick has 1 ms resolution, so one
+ * more than the interval, or two starts could be nearly a tick closer. */
+#define ADC_REPEAT_INTERVAL_MS 5u
+#define ADC_REPEAT_INTERVAL_TICKS (ADC_REPEAT_INTERVAL_MS + 1u)
+
 static ADC_HandleTypeDef adc;
 static bool peripherals_ready;
+
+/* The tick each channel's last conversion was started at, if it has had one.
+ * Kept across initialisations: initialising again does not recharge a front end,
+ * so it is no reason to sample one sooner. */
+static bool channel_converted[HW_SENSOR_CHANNEL_COUNT];
+static uint32_t channel_converted_at[HW_SENSOR_CHANNEL_COUNT];
 
 /*
  * One handle for each timer the output table names, and the handle each
@@ -181,6 +215,57 @@ static bool enable_timer_clock(const TIM_TypeDef *timer)
     return false;
 }
 
+/*
+ * Take the converter's kernel clock from the board's crystal, by way of the
+ * peripheral clock. False when the crystal does not start. HSE_VALUE, which the
+ * vendor library works the converter's boost mode out from, is declared to it by
+ * the build as the crystal's frequency.
+ */
+static bool init_converter_clock(void)
+{
+    RCC_OscInitTypeDef oscillator = { 0 };
+    RCC_PeriphCLKInitTypeDef kernel = { 0 };
+
+    oscillator.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+    oscillator.HSEState = RCC_HSE_ON;
+    oscillator.PLL.PLLState = RCC_PLL_NONE;
+    if (HAL_RCC_OscConfig(&oscillator) != HAL_OK) {
+        return false;
+    }
+
+    kernel.PeriphClockSelection = RCC_PERIPHCLK_CKPER | RCC_PERIPHCLK_ADC;
+    kernel.CkperClockSelection = RCC_CLKPSOURCE_HSE;
+    kernel.AdcClockSelection = RCC_ADCCLKSOURCE_CLKP;
+    return HAL_RCCEx_PeriphCLKConfig(&kernel) == HAL_OK;
+}
+
+/*
+ * Calibrate an initialised converter for offset and linearity, which the part
+ * does in the one run, before it is first enabled. False when the converter
+ * cannot be taken disabled for the run, or the run does not complete within the
+ * bound above.
+ *
+ * The vendor library's own calibration call is not used because its wait is
+ * fixed at several hundred million polls, which is far beyond what the maker's
+ * calibration time needs at this clock.
+ */
+static bool calibrate_converter(ADC_HandleTypeDef *converter)
+{
+    if (HAL_ADC_Stop(converter) != HAL_OK) {
+        return false;
+    }
+    LL_ADC_StartCalibration(converter->Instance, LL_ADC_CALIB_OFFSET_LINEARITY,
+                            LL_ADC_SINGLE_ENDED);
+    for (uint32_t poll = 0; poll < ADC_CALIBRATION_POLLS; poll++) {
+        if (LL_ADC_IsCalibrationOnGoing(converter->Instance) == 0u) {
+            return true;
+        }
+        for (volatile uint32_t spin = 0; spin < ADC_CALIBRATION_SPINS_PER_POLL; spin++) {
+        }
+    }
+    return false;
+}
+
 static bool init_analogue_inputs(void)
 {
     GPIO_InitTypeDef pins = { 0 };
@@ -198,8 +283,21 @@ static bool init_analogue_inputs(void)
         HAL_GPIO_Init(sensor_input_pin[i].port, &pins);
     }
 
+    if (!init_converter_clock()) {
+        return false;
+    }
+    /* The booster on the analogue switches, which the converter's published
+     * accuracy figures are conditional on. */
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    HAL_SYSCFG_EnableBOOST();
+
+    /* A handle as at reset, so that an earlier initialisation that failed leaves
+     * nothing behind for this one to refuse on. */
+    memset(&adc, 0, sizeof adc);
     adc.Instance = ADC1;
-    adc.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
+    /* Revision V and later halve the converter clock once more by themselves. */
+    adc.Init.ClockPrescaler =
+        HAL_GetREVID() <= REV_ID_Y ? ADC_CLOCK_ASYNC_DIV8 : ADC_CLOCK_ASYNC_DIV4;
     adc.Init.Resolution = ADC_RESOLUTION_16B;
     adc.Init.ScanConvMode = ADC_SCAN_DISABLE;
     adc.Init.ContinuousConvMode = DISABLE;
@@ -214,7 +312,12 @@ static bool init_analogue_inputs(void)
     adc.Init.LeftBitShift = ADC_LEFTBITSHIFT_NONE;
     adc.Init.OversamplingMode = DISABLE;
 
-    return HAL_ADC_Init(&adc) == HAL_OK;
+    /* The converter's boost mode is set by the vendor library here, from the
+     * clock configured above. */
+    if (HAL_ADC_Init(&adc) != HAL_OK) {
+        return false;
+    }
+    return calibrate_converter(&adc);
 }
 
 /* The handle for a timer, set up the first time a channel names it. */
@@ -333,10 +436,16 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
     if (!peripherals_ready) {
         return reading;
     }
+    /* Sooner than the front end behind the pin has recovered from the last
+     * sample: no conversion is started, and no earlier value stands in. */
+    if (channel_converted[channel] &&
+        HAL_GetTick() - channel_converted_at[channel] < ADC_REPEAT_INTERVAL_TICKS) {
+        return reading;
+    }
 
     selection.Channel = sensor_adc_channel[channel];
     selection.Rank = ADC_REGULAR_RANK_1;
-    selection.SamplingTime = ADC_SAMPLETIME_64CYCLES_5;
+    selection.SamplingTime = ADC_SAMPLETIME_810CYCLES_5;
     selection.SingleDiff = ADC_SINGLE_ENDED;
     selection.OffsetNumber = ADC_OFFSET_NONE;
     if (HAL_ADC_ConfigChannel(&adc, &selection) != HAL_OK) {
@@ -346,6 +455,8 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
     if (HAL_ADC_Start(&adc) != HAL_OK) {
         return reading;
     }
+    channel_converted[channel] = true;
+    channel_converted_at[channel] = HAL_GetTick();
     if (HAL_ADC_PollForConversion(&adc, ADC_CONVERSION_TIMEOUT_MS) != HAL_OK) {
         (void)HAL_ADC_Stop(&adc);
         return reading;
