@@ -128,10 +128,10 @@ says is about another matter and it is declared a coincidence. Then every source
 that states it is named by at least one pair: FILE is relative to the machine's
 folder (a parameter declaration or the part record is reached from it with ".."),
 and SENTENCE stands in that file exactly once, bounded as an anchor's is,
-and holds a number and unit of FIGURE as the guard reads them. A SENTENCE holds no
-"|". A pair whose FILE states no such figure is refused, and so is any pair on a
-figure that no source states. Whether the sentence really is about another matter
-is not checked.
+and holds a number and unit of FIGURE as the guard reads them. A "|" in a
+SENTENCE, as a table row's, is written "\\|". A pair whose FILE states no such
+figure is refused, and so is any pair on a figure that no source states. Whether
+the sentence really is about another matter is not checked.
 
 The sources a collision is judged against are every prose (Markdown) file of the
 machine's folder, its working folder included, the declared configuration among
@@ -1396,6 +1396,21 @@ def _backticked(text: str, records: bool):
             yield runs[opening][1], runs[opening + 1][0]
 
 
+def _fields(marker: str) -> list[str]:
+    """The fields of a marker, its kind first. A quote's sentence is its last
+    field and keeps every "|" it holds. A coincidence's sentence is followed by
+    further pairs, so a "|" it holds, as a table row's does, is written "\\|"."""
+    parts = marker.split("|")
+    if parts[0] == "quote":
+        wanted = QUOTED.get(parts[1]) if len(parts) > 1 else None
+        if wanted is not None and len(parts) > wanted + 2:
+            return parts[:wanted + 1] + ["|".join(parts[wanted + 1:])]
+        return parts
+    if parts[0] == "authored":
+        return [part.replace("\\|", "|") for part in re.split(r"(?<!\\)\|", marker)]
+    return parts
+
+
 class Renderer:
     """One document rendered from its template.
 
@@ -1441,7 +1456,7 @@ class Renderer:
             try:
                 value, source, locator = self.substitute(match.group(1))
                 if match.group(1).startswith("quote|"):
-                    self.anchors[length] = " ".join(match.group(1).split("|")[-1].split())
+                    self.anchors[length] = " ".join(_fields(match.group(1))[-1].split())
             except Problem as problem:
                 self.problems.append((problem, length))
                 value = match.group(0) if problem.written is None else problem.written
@@ -1449,7 +1464,7 @@ class Renderer:
             if match.group(1).startswith("device|"):
                 locator = match.group(1)
             if locator.startswith("authored "):
-                named = match.group(1).split("|")[3:]
+                named = _fields(match.group(1))[3:]
                 self.coincidences[length] = [
                     (file, " ".join(sentence.split())) for file, sentence in zip(named[::2], named[1::2])
                 ]
@@ -1543,13 +1558,12 @@ class Renderer:
 
     def substitute(self, marker: str) -> tuple[str, str, str]:
         """The value a marker stands for, the source it came from and where in it."""
-        kind, *arguments = marker.split("|")
+        kind, *arguments = _fields(marker)
         unknown = self.malformed(f"{{{{{marker}}}}} is no marker")
         if kind == "quote":
             wanted = QUOTED.get(arguments[0]) if arguments else None
-            if wanted is None or len(arguments) < wanted + 1:
+            if wanted is None or len(arguments) != wanted + 1:
                 raise unknown
-            arguments = arguments[:wanted] + ["|".join(arguments[wanted:])]
         elif kind == "pin":
             if len(arguments) < 2 or arguments[1] not in PINNABLE or len(arguments) - 2 not in FIELDS[arguments[1]]:
                 raise unknown

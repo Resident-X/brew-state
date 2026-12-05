@@ -1609,6 +1609,18 @@ class AFigureOfATemplate(Project):
                 self.assertEqual([(0, len(written))], [(f.start, f.end) for f in found])
                 self.assertTrue(found[0].unit)
 
+    def test_a_unit_that_an_anchored_table_row_does_not_give_fails(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
+        write(self.root, f"{FOLDER}/fuse.md", "# Fuse\n\n| Part | Note |\n| --- | --- |\n| F1 | 7.5 mm long |\n")
+        for row in ("| F1 | 7.5 mm long |", "F1 | 7.5 mm long"):
+            with self.subTest(row=row):
+                held = marker("quote", "file", "fuse.md", "Fuse", "7.5", row)
+                self.assertEqual("# S\n\na 7.5 mm x\n", self.passes(f"a {held} mm x"))
+                self.wording(f"a {held} kW x")
+                error = self.only("anchor-unit")[0]
+                self.assertEqual([3], error["lines"])
+                self.assertIn("gives 7.5 in mm", error["message"])
+
     def test_a_unit_written_after_an_anchored_figure_that_its_sentence_does_not_give_fails(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         for text in (f"{rated()} mA", f"{rated()}-ms", f"{cell('Tst heater', '470', '470 W element.')} kW"):
@@ -1922,6 +1934,23 @@ class AFigureASourceHoldsAboutAnotherMatter(Project):
                 self.assert_error("source-malformed", template(SPECIFICATION), "a quote names")
         self.wording("a " + coinciding("7.5 mm", ("gone.md", CABLED)))
         self.assert_error("source-missing", f"{FOLDER}/gone.md", "is missing")
+
+    def test_a_figure_a_source_holds_only_in_a_table_row_is_named_by_the_row_with_its_bars_escaped(self):
+        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
+        # The cell alone stands twice, so only the whole row names one place.
+        write(self.root, FUSE, "# Fuse\n\n| Part | Note |\n| --- | --- |\n| F1 | 7.5 mm |\n| F2 | 7.5 mm |\n")
+        cable = ("cable.md", CABLED)
+        row = "\\|".join(("", " F1 ", " 7.5 mm ", ""))
+        held = coinciding("7.5 mm", cable, ("fuse.md", row))
+        self.assertEqual("# S\n\na 7.5 mm x\n", self.passes(f"a {held} x"))
+        listed = generator.authored(self.root, FOLDER)
+        named = [c["sentence"] for d in listed["documents"] for a in d["authored"] for c in a["coincidences"]]
+        self.assertIn("| F1 | 7.5 mm |", named)
+        self.refused(coinciding("7.5 mm", cable, ("fuse.md", "7.5 mm")), "coincidence-absent", FUSE,
+                     "occurs 2 times")
+        gone = row.replace("F1", "F9")
+        self.refused(coinciding("7.5 mm", cable, ("fuse.md", gone)), "coincidence-absent", FUSE,
+                     "| F9 | 7.5 mm |", "is absent from")
 
     def test_a_figure_that_collides_with_nothing_names_no_coincidence(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
