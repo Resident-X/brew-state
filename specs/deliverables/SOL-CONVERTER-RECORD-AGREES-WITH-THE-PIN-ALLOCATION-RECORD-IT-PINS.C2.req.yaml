@@ -1,0 +1,12 @@
+id: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS.C2
+type: criterion
+title: A change to a file the record pins runs the record's check in the round that makes the change
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Find why the change that moved the pin allocation record passed the build round with the record stale, and make a change to any file the record pins run the record's check in the round that makes it, shown by a test that moves a pinned file in a synthetic project and fails the round's selection without the check. Out of scope: other records' selection, and the requirement to declare every verification unit's reads.
+links:
+  - target: SOL-CONVERTER-RECORD-AGREES-WITH-THE-PIN-ALLOCATION-RECORD-IT-PINS
+    type: criterion-of
