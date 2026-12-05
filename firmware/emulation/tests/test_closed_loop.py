@@ -7,6 +7,7 @@ the emulator itself.
 """
 
 import hashlib
+import json
 import os
 import re
 import sys
@@ -379,6 +380,30 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
         self.assertEqual(
             FINDINGS["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"],
             "flash under emulation does not hold the loadable segments of the artefact")
+
+
+class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):
+    # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
+    def test_every_interval_of_the_draw_converted_every_channel_under_the_recorded_settings(self):
+        record_path = os.path.join(
+            FIRMWARE_DIR, "..", "docs", "sunbeam-em7000", "converter-resolution-and-settling.json")
+        with open(record_path, encoding="utf-8") as handle:
+            settings = json.load(handle)["settings"]
+        converter = FINDINGS["converter"]
+
+        self.assertEqual(1, FINDINGS["init"])
+        self.assertEqual(0, converter["early"], "a conversion started before calibration")
+        self.assertEqual(settings["converter_clock_nominal_hz"], converter["clock_hz"])
+        self.assertEqual(0, converter["boost"])
+        self.assertTrue(converter["booster"])
+        for acquired in converter["acquired_ns"]:
+            self.assertGreaterEqual(acquired / 1e9, settings["acquisition_time_min_s"])
+        # No interval's read was refused as too soon: each wired channel was
+        # converted in every interval, and nothing was asked for that did not
+        # convert.
+        for conversions in converter["conversions"]:
+            self.assertGreaterEqual(conversions, DRAW_STEPS)
+        self.assertEqual(sum(converter["conversions"]), converter["requests"])
 
 
 class TheLoopClosesOnTheSelectedPartsMachine(unittest.TestCase):

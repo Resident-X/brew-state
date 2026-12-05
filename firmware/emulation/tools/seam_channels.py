@@ -156,6 +156,25 @@ def converter_inputs(path=CONVERTER_TABLE_SOURCE):
     return wired
 
 
+#: The directory holding the target implementation of the seam.
+SEAM_SOURCES = os.path.dirname(CONVERTER_TABLE_SOURCE)
+
+_CONVERTER_INSTANCE = re.compile(r"\.Instance\s*=\s*(ADC\d+)\b")
+
+
+def converter_instances(directory=SEAM_SOURCES):
+    """The converter instances the target implementation configures, read out of
+    every source of it, sorted by name."""
+    found = set()
+    for name in sorted(os.listdir(directory)):
+        if name.endswith(".c"):
+            with open(os.path.join(directory, name), encoding="utf-8") as handle:
+                found.update(_CONVERTER_INSTANCE.findall(strip_comments_and_strings(handle.read())))
+    if not found:
+        raise Unreadable("no source under %s configures a converter instance" % directory)
+    return sorted(found)
+
+
 #: The table in the target implementation naming the line behind each output
 #: channel, and the one naming the pin each sensor channel's input arrives on.
 OUTPUT_LINE_TABLE = "output_line"

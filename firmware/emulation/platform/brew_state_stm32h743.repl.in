@@ -26,9 +26,11 @@
 // the peripheral behind the hardware seam's sensor channels; the timer and the
 // port are the peripherals behind its output channels.
 //
-// No clock tree is modelled. The part starts from its internal oscillator at
-// 64 MHz and this firmware configures nothing else, so that is what the core's
-// system timer runs at.
+// No clock is run. The part starts from its internal oscillator at 64 MHz and
+// this firmware leaves the system clock there, so that is what the core's system
+// timer runs at. The clock the firmware does configure, the converter's from the
+// board's crystal, is held as register settings the converter model reads and
+// reports.
 //
 // One thing is left out of this file: where the Python models are on the machine
 // running the check. The emulator resolves a peripheral model's path against its
@@ -69,7 +71,18 @@ axiSram: Memory.MappedMemory @ sysbus 0x24000000
 dtcm: Memory.MappedMemory @ sysbus 0x20000000
     size: 0x20000
 
-rcc: Miscellaneous.STM32H7_RCC @ sysbus 0x58024400
+// The reset and clock controller is a model of this project's: the emulator's
+// own does not keep the registers that select the converter's kernel clock.
+rcc: Python.PythonPeripheral @ sysbus <0x58024400, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/rcc.py"
+
+// The system configuration block, where the analogue switch booster is enabled.
+syscfg: Python.PythonPeripheral @ sysbus <0x58000400, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/syscfg.py"
 
 // Reached by the vendor's start-up code, which sets the flash wait states.
 flashController: MTD.STM32H7_FlashController @ sysbus 0x52002000
@@ -83,8 +96,8 @@ flashController: MTD.STM32H7_FlashController @ sysbus 0x52002000
 fmcBank1Control: Memory.ArrayMemory @ sysbus 0x52004000
     size: 0x4
 
-// Reached by the vendor's start-up code and by its converter driver, both of
-// which ask which silicon revision they are running on.
+// Reached by the vendor's start-up code, by its converter driver and by the
+// seam, which ask which silicon revision they are running on.
 dbgmcu: Python.PythonPeripheral @ sysbus <0x5C001000, +0x400>
     size: 0x400
     initable: true

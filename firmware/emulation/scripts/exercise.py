@@ -72,11 +72,13 @@ PLAIN_OUTPUT_LEVELS = [0, 1, 1000]
 # A count above the converter's own full scale is a sample that came back and
 # cannot be trusted, which is the seam's failed reading rather than its absent
 # one -- an input is fitted and did answer; the answer is unusable. It is the
-# failure this model can produce: a conversion that never completes would be the
-# other, but the seam waits for one against a clock this firmware never advances
-# under emulation, so a model withholding completion would hang the run rather
-# than be reported by it.
+# failure this run produces. A conversion that never completes is the other, which
+# the converter check beside this run drives, with the core running freely so the
+# seam's wait against the tick ends.
 FAILING_SENSOR_CHANNEL = 0
+
+# Long enough after one read of a channel that the seam samples it again.
+REPEAT_INTERVAL_PASSED_MS = 10
 UNUSABLE_COUNTS = 65536
 
 # The largest figure the converter's 16-bit data can hold.
@@ -123,6 +125,19 @@ def read_sensor(channel):
     if value >= 0x80000000:
         value -= 0x100000000
     return status, value
+
+
+def advance_tick(milliseconds):
+    """Let the seam's millisecond counter pass an interval without the core
+    running through it."""
+    address = bus.GetSymbolAddress("uwTick")
+    bus.WriteDoubleWord(address, bus.ReadDoubleWord(address) + milliseconds)
+
+
+def read_sensor_later(channel):
+    """The channel read again once its repeat interval has passed."""
+    advance_tick(REPEAT_INTERVAL_PASSED_MS)
+    return read_sensor(channel)
 
 
 def compare_values():
@@ -189,17 +204,17 @@ for index in range(CONVERTER_INPUTS):
 # -- read once more, so that the failure is shown to have been this model's
 # doing rather than something broken about the channel.
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, UNUSABLE_COUNTS)
-status, value = read_sensor(FAILING_SENSOR_CHANNEL)
+status, value = read_sensor_later(FAILING_SENSOR_CHANNEL)
 print("EMU failed %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, INJECTED[FAILING_SENSOR_CHANNEL])
-status, value = read_sensor(FAILING_SENSOR_CHANNEL)
+status, value = read_sensor_later(FAILING_SENSOR_CHANNEL)
 print("EMU restored %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
 
 # The converter's whole range: the largest figure a 16-bit conversion can
 # produce is a trustworthy reading of the seam's full scale, one count below the
 # first figure that is not.
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, FULL_SCALE_COUNTS)
-status, value = read_sensor(FAILING_SENSOR_CHANNEL)
+status, value = read_sensor_later(FAILING_SENSOR_CHANNEL)
 print("EMU full_scale %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, INJECTED[FAILING_SENSOR_CHANNEL])
 

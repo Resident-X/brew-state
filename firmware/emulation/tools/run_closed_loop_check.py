@@ -90,6 +90,7 @@ def parse_findings(output):
         "plant_step_count": None,
         "plant_last_step_ok": None,
         "call_steps": {},
+        "converter": None,
         "completed": False,
     }
     for line in output.splitlines():
@@ -101,6 +102,17 @@ def parse_findings(output):
         if kind == "image":
             findings["image"] = {
                 "base": int(parts[1]), "length": int(parts[2]), "fnv1a64": int(parts[3])}
+        elif kind == "converter":
+            fields = keyed(parts[1:])
+            findings["converter"] = {
+                "early": int(fields["early"]),
+                "clock_hz": int(fields["clock"]),
+                "boost": int(fields["boost"]) & 0xFF,
+                "booster": bool(int(fields["boost"]) >> 8),
+                "requests": int(fields["requests"]),
+                "acquired_ns": [int(v) for v in fields["acquired"].split(",")],
+                "conversions": [int(v) for v in fields["conversions"].split(",")],
+            }
         elif kind == "baseline-brew-c":
             findings["baseline_brew_c"] = float(parts[1])
         elif kind == "final-brew-c":
