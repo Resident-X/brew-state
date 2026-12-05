@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED-C1-TEST-6
+type: evidence
+title: test evidence for SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:21:16.515412Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_selected_machine.py::test_a_start_with_no_calibration_run_or_one_lost_to_deep_power_down_is_counted
+  artifact_version: 5eb555b295cac5c340775378fe34fb183cdcc51d
+attested_by: crun-0243082e8ea31aed
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1
+    type: satisfies

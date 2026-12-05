@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED-C4-TEST-4
+type: evidence
+title: test evidence for SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-05T12:21:18.32099Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_converter.py::test_a_longer_acquisition_time_stated_for_any_one_pin_fails
+  artifact_version: 5eb555b295cac5c340775378fe34fb183cdcc51d
+attested_by: crun-0243082e8ea31aed
+links:
+  - target: SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4
+    type: satisfies
