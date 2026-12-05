@@ -1,0 +1,32 @@
+id: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE
+type: decision
+title: The machine record's figures are YAML tables in the machine folder, and documents substitute from them rather than restating them
+status: active
+version: 1
+text: |
+  The figures a machine's record holds, such as its supply and rail voltages, its loads and wiring currents, its fitted devices, its harness pin assignments and the catalogue prices and stock of the parts a controller is built from, are kept as rows in YAML tables in the machine's own folder, one table per kind of fact, each row carrying an identifier and how the figure was established. The component specification, the controller I/O enumeration, the purchase list and the electrical requirements sheet, and the machine's prose notes that argue from those figures, are templates that substitute a figure from its row and never type it. A figure that is arithmetic over rows, a total, a product or a ratio with its rounding stated, such as a spend or a current worked from a supply and a resistance, is computed from the rows. The figures that remain prose are rationale, provenance and judgement, such as a margin or a worst case chosen, and a figure a table holds is substituted, never anchored or declared authored. The tables come in increments, each retiring the restatements of one family of figures from the templates.
+rationale: |
+  Context: three independent reviews of the generated documents each found figures restated from prose sources that no check could see, because a figure held in a free-form sentence has no structural owner and "every number in prose" has no edge. Anchoring each restatement to its source sentence only moves the problem: it needed a marker per figure, and where no sentence stated a figure the marker had to be given a coincidental one.
+
+  Trade-offs: a figure with one owner row is changed once and every document follows on regeneration, which is what a statement that depends on a declared value naming the declaration asks for, and what a derived document agreeing with its record asks for. An adopter of a machine of the same shape fills in rows, which is supplying parameters. Text tables in git keep the repository rebuildable with only the repository and the task runner, diff and review in a pull request, and follow the board design records already held as YAML in the machine's folder. A database server is out because a rebuilder does not have one; a single-file database adds no query power that a few hundred rows need and does not diff. Arithmetic has one right answer, so a figure that is a sum, a product or a ratio over rows is computed and cannot go stale; a judgement can be reasonable and still wrong, so it stays authored with its inputs substituted. Anything wider would need an expression language. The cost is that the machine's prose notes become templates, so a figure is edited in its table and the notes regenerated.
+
+  Reversibility: moving a family of figures into a table is one increment and reverts by restoring the sentence and its anchor; the tables are plain files, so the choice of format can change without changing what the documents say.
+
+  Consequences: the generator gains a row marker and computed totals; the closed-world check stays as the net for the figures that remain prose and refuses a figure a table holds if it is anchored or declared authored; each later increment names the family of figures it retires and the criterion it advances.
+options_considered:
+  - option: YAML tables in the machine folder own the figures and the documents are templates that substitute from them
+    reason_rejected: ""
+  - option: Prose sources own the figures and each document anchors to the sentence that states the figure
+    reason_rejected: an anchor is still a restatement, it needs a marker per figure and a sentence that states each, and three reviews each found more figures with no owner
+  - option: A database server or a single-file database owns the figures
+    reason_rejected: a rebuilder holding only the repository and the task runner has no server, and a single-file database does not diff and adds no query power a few hundred rows need
+  - option: Prose documents stop stating figures and refer to the declaration
+    reason_rejected: the documents the controller is sourced from have to carry the figures to be usable, so this leaves them unreadable
+chosen: YAML tables in the machine folder own the figures and the documents are templates that substitute from them
+links:
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C6
+    type: addresses
+  - target: REQ-MACHINE-RECORD-001.C6
+    type: addresses
+  - target: PER-ADOPTER-001.C2
+    type: addresses

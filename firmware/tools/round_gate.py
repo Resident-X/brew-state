@@ -87,6 +87,13 @@ the tree it runs in, who controls the gate itself. A change that escapes the
 selection meets the reviews before it merges and the nightly complete
 verification after.
 
+Beside the tiers the round has one unit of the host group that is not a host
+tier task: the check that the machine's generated component documents match
+what regeneration gives. It runs after the host tier, only when a changed path
+is one the generator lists as read, through a task of its own, or is the round
+gate's selection code or the task definition file (DOCS_SELECTION), and runs
+when what changed or that listing cannot be told.
+
 Everything it decides is printed as a plain statement -- which tiers ran, which
 was skipped and why, the paths it judged by, whether the sweep ran, was skipped,
 was not reached or could not run, and when it ran how many changed lines it
@@ -98,7 +105,8 @@ The exit status is the verdict.
 Usage: round_gate.py --task <executable> --host <task> [--host <task> ...]
                      --emulation <task> [--emulation <task> ...]
                      --board <task> [--board <task> ...] --board-reads <task>
-                     --sweep <task> [--repo <dir>]
+                     --sweep <task> [--docs <task> --docs-reads <task>]
+                     [--repo <dir>]
 """
 
 from __future__ import annotations
@@ -192,6 +200,15 @@ HOST_READS = (
 #: hardware tree, so they need no entry of their own.
 BOARD_READS = (
     "hardware/",
+    "firmware/tools/round_gate.py",
+    "firmware/tools/task_gate.py",
+    "Taskfile.yml",
+)
+
+#: The paths that run the component document check by name: the round gate's
+#: selection code and the task definition file. Every other path that runs it is
+#: one the generator lists as read.
+DOCS_SELECTION = (
     "firmware/tools/round_gate.py",
     "firmware/tools/task_gate.py",
     "Taskfile.yml",
@@ -676,6 +693,89 @@ def board_scope(
     )
 
 
+@dataclass
+class DocsScope:
+    """Whether the component document check runs, and the statement of why."""
+
+    run: bool
+    reason: str
+    judged: list[str] = field(default_factory=list)
+
+    @property
+    def would(self) -> str:
+        """What the check would have done had the round reached it, as a verb phrase."""
+        return "run" if self.run else "been skipped"
+
+
+def docs_scope(
+    change: Change,
+    listing: Callable[[], tuple[list[str] | None, str]],
+    base_ref: str = BASE_REF,
+) -> DocsScope:
+    """Whether the component document check runs for the change, and why.
+
+    It is judged on the changed paths alone, as the board tier is. The files the
+    generator reads are listed only when no changed path is one that runs the
+    check by name, and when that listing fails or names no file the
+    check runs.
+    """
+    at = f"HEAD {change.head}" if change.head else "HEAD"
+    if change.paths is None:
+        return DocsScope(
+            True,
+            f"could not tell what changed at {at}: {change.problem}. "
+            "Running the check rather than skipping it.",
+        )
+    against = (
+        f"measured from merge-base {change.base} with {base_ref} "
+        f"to {at} and the working tree"
+    )
+    read = [path for path in change.paths if reads(path, DOCS_SELECTION)]
+    if read:
+        return DocsScope(
+            True, f"the branch changes {len(read)} path(s) that select the check, {against}:", read
+        )
+    if not change.paths:
+        return DocsScope(False, f"the branch changes nothing, {against}.")
+    listed, problem = listing()
+    if listed is not None and not listed:
+        listed, problem = None, "the listing succeeded and named no file"
+    if listed is None:
+        return DocsScope(
+            True,
+            f"could not list the files the document generator reads at {at} ({problem}), so "
+            "whether a changed path is one of them cannot be told. Running the check rather than "
+            "skipping it.",
+        )
+    read = [path for path in change.paths if reads_listed(path, listed)]
+    if read:
+        return DocsScope(
+            True,
+            f"the branch changes {len(read)} path(s) the document generator reads, {against}:",
+            read,
+        )
+    return DocsScope(
+        False,
+        f"none of the {len(change.paths)} changed path(s) is one the document generator reads, "
+        f"{against}. Changed paths judged:",
+        list(change.paths),
+    )
+
+
+#: How the closing lines name the check.
+DOCS_UNIT = "component document check, a unit of the host group,"
+
+
+def _docs_passed(chosen: DocsScope | None, name: str | None) -> None:
+    """The closing statement of a check the round got past: it ran and passed, or was skipped."""
+    if chosen is None:
+        return
+    if chosen.run:
+        _statement(f"The {DOCS_UNIT} ran and passed ({name}), because", chosen)
+    else:
+        _statement(f"The {DOCS_UNIT} was correctly SKIPPED, because", chosen)
+
+
 LABEL = "round gate"
 
 
@@ -914,13 +1014,16 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
 
 def gate(
     task: str, host: list[str], emulation: list[str], board: list[str], board_reads: str,
-    sweep: str, repo: str,
+    sweep: str, repo: str, docs: str | None = None, docs_reads: str | None = None,
 ) -> int:
     """Run the round, print what it did and why, and return its exit status."""
     change = changed(repo)
     chosen = scope(change)
     chosen_host = host_scope(change)
     chosen_board = board_scope(change, lambda: list_reads(task, board_reads, repo))
+    chosen_docs = (
+        docs_scope(change, lambda: list_reads(task, docs_reads, repo)) if docs else None
+    )
     _say(
         "round gate: the host tier runs only for a change to something it reads, the firmware "
         "tree, the task definition file, the workflow declarations or the few other files its "
@@ -946,6 +1049,12 @@ def gate(
         else "round gate: board tier WILL BE SKIPPED, because",
         chosen_board,
     )
+    if chosen_docs is not None:
+        _statement(
+            f"round gate: {DOCS_UNIT} WILL RUN, because" if chosen_docs.run
+            else f"round gate: {DOCS_UNIT} WILL BE SKIPPED, because",
+            chosen_docs,
+        )
     if change.lines_unknown_because:
         _say(
             "round gate: the round cannot tell which plant lines the branch changes "
@@ -975,6 +1084,53 @@ def gate(
                 f"tier passed, it would have {chosen_board.would}, because",
                 chosen_board,
             )
+            if chosen_docs is not None:
+                _statement(
+                    f"The {DOCS_UNIT} was NOT REACHED, so it neither passed nor failed. Had the "
+                    f"host tier passed, it would have {chosen_docs.would}, because",
+                    chosen_docs,
+                )
+            _say(NOT_REACHED)
+            return 1
+
+    if chosen_docs is not None and chosen_docs.run:
+        status, missing = task_gate.run_noting(
+            task, docs, repo, LABEL, "host group", MISSING_TOOL
+        )
+        if status != 0:
+            _say()
+            if missing:
+                _say(
+                    f"ROUND GATE FAILED: the {DOCS_UNIT} COULD NOT RUN at {docs} (exit status "
+                    f"{status}), because a tool it needs is missing or too old. The round does "
+                    "not skip it for that, and it neither passed nor found a problem. The tool, "
+                    "as the task named it:"
+                )
+                for line in missing:
+                    _say(f"    {line}")
+                _say("Install the tool named above, then run the round again.")
+            else:
+                _say(
+                    f"ROUND GATE FAILED: the {DOCS_UNIT} failed at {docs} (exit status {status}). "
+                    "The task's output above names each document, source and the command that "
+                    "regenerates it."
+                )
+            if chosen_host.run:
+                _say(f"The host tier ran and passed ({', '.join(host)}).")
+            else:
+                _statement("The host tier was correctly SKIPPED, because", chosen_host)
+            _statement(f"The {DOCS_UNIT} ran because", chosen_docs)
+            _statement(
+                "The emulation tier was NOT REACHED, so it neither passed nor failed. Had the "
+                "check passed, it would have "
+                + ("run, because" if chosen.run_emulation else "been skipped, because"),
+                chosen,
+            )
+            _statement(
+                "The board tier was NOT REACHED, so it neither passed nor failed. Had the "
+                f"check passed, it would have {chosen_board.would}, because",
+                chosen_board,
+            )
             _say(NOT_REACHED)
             return 1
 
@@ -995,6 +1151,7 @@ def gate(
                     f"emulation tier passed, it would have {chosen_board.would}, because",
                     chosen_board,
                 )
+                _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
                 return 1
 
@@ -1016,6 +1173,7 @@ def gate(
             _statement("The host tier was correctly SKIPPED, because", chosen_host)
         if not chosen.run_emulation:
             _statement("The emulation tier was correctly SKIPPED, because", chosen)
+        _docs_passed(chosen_docs, docs)
         _say(NOT_REACHED)
         return 1
 
@@ -1049,6 +1207,7 @@ def gate(
                 if not chosen.run_emulation:
                     _statement("The emulation tier was correctly SKIPPED, because", chosen)
                 _statement("The board tier ran because", chosen_board)
+                _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
                 return 1
 
@@ -1073,6 +1232,7 @@ def gate(
         _statement("The board tier ran because", chosen_board)
     else:
         _statement("The board tier was correctly SKIPPED, because", chosen_board)
+    _docs_passed(chosen_docs, docs)
     _say(outcome.detail)
     return 1 if outcome.failed else 0
 
@@ -1095,10 +1255,17 @@ def main(argv: list[str] | None = None) -> int:
         help="the mutation sweep's task, run restricted to the lines the branch changes",
     )
     parser.add_argument("--repo", default=os.getcwd(), help="the repository root (default: here)")
+    parser.add_argument("--docs", help="the task that checks the generated component documents")
+    parser.add_argument(
+        "--docs-reads", help="the task that lists, one per line, the files the document generator reads"
+    )
     arguments = parser.parse_args(argv)
+    if (arguments.docs is None) != (arguments.docs_reads is None):
+        parser.error("--docs and --docs-reads are given together or not at all")
     return gate(
         arguments.task, arguments.host, arguments.emulation, arguments.board,
         arguments.board_reads, arguments.sweep, arguments.repo,
+        arguments.docs, arguments.docs_reads,
     )
 
 
