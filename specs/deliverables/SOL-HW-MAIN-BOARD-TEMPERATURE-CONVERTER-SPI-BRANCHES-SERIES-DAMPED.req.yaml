@@ -28,3 +28,5 @@ links:
     type: targets
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
+    type: depends-on
