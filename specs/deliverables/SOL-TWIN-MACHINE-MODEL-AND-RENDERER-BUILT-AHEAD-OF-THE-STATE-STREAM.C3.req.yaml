@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3
+type: criterion
+title: The build fails when a part inside the casing leaves the body or the manifest names a part the model lacks
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build the inside-parts module to check every tube, wire and part against the body's volumes, read from the outside module at build time, and the build to check every manifest name against the objects in the scene; either failure stops the build naming the part. Tests seed one run outside the body and one manifest name with no object and check each is caught. Whether parts collide with each other, and whether each part is where it is on the real machine, are out of scope: positions inside the casing are estimates until the owner's photographs of the inside are compared under the task's fidelity criterion.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

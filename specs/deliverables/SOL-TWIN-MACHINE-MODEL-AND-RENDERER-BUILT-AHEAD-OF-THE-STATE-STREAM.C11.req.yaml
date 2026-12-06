@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C11
+type: criterion
+title: The firmware's host simulation drives the twin live through a state source and a bridge
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build a state source in `twin/web/` that reads state frames from a running process as server-sent events and a panel input that posts key presses and knob turns back, selected for a pane showing the simulated machine and never for a pane showing the real one; when no frame arrives for two seconds the pane shows nothing, so a stalled stream leaves no stale state on screen. Build `twin/bridge/` to link the firmware's own control, estimator and plant sources for the host with no change to the firmware, step them at the firmware's tick, and serve their state as frames with the viewer's files on one port, publishing only what the firmware's seam or estimator holds, never the plant's hidden truth, and omitting any input the simulation does not have. A figure the bridge works out and the firmware does not hold (the volume dispensed, the delivery time, the machine's state, warm-up progress) is marked as an estimate and named as the bridge's own in the readme. Tests cover frame conversion, the set of keys a frame may carry, the marks, the panel mapping, the stall, and an end-to-end run against a stand-in simulation process; one test builds the bridge from the firmware's host sources and checks that a frame it serves carries only documented keys, so a firmware change that breaks the bridge is caught. The wire format is out of scope: it is provisional, and the increment that specifies the protocol replaces it.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

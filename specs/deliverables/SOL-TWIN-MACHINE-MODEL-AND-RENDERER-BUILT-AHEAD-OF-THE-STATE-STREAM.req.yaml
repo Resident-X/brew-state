@@ -1,0 +1,57 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+type: deliverable
+category: solution
+title: The twin's machine model and renderer are built ahead of the state stream, for the later increments to connect to
+status: active
+version: 1
+text: |
+  The twin's machine model and its browser renderer, built ahead of the two increments the twin waits on, so that those increments connect to something that exists and do not build their own. It lives in the repository's `twin/` folder: `twin/model/` holds the Blender scripts and `twin/web/` the viewer.
+
+  What a later increment uses, and where:
+
+  - The model. One headless Blender command (`twin/model/build.py`) builds the whole machine from scripts into one glTF file and a manifest. The outside, the panel and its fittings, the parts inside the casing and the controller boards are separate script modules sharing one set of conventions (`twin/model/common.py`). The controller boards are not modelled: they are exported from the committed KiCad designs (`twin/model/export_boards.py`) and placed at their mounted positions from the machine record.
+  - The manifest. It names every part the viewer moves or lights and the state input that drives it. It is the contract between the model and the viewer, written once in `twin/model/common.py`. A part is bound to a named input listed with its class (measured, reported of a delivery, anticipated from sensing not yet fitted, commanded, estimated or driven) in `twin/model/common.py`, or, for a panel key or knob, to a control name.
+  - The state source. The renderer draws only from state frames delivered through one state-source interface (`twin/web/state-source.js`). The increment that specifies the display-link protocol supplies a source that reads the machine's published state, and the list of inputs above is what the twin needs that protocol to carry for each part to follow the machine. Until then the only source is a scripted stand-in, named as one. The twin shows only what the machine publishes: a part whose state the machine cannot know stays at rest and cannot be moved in the view, and a quantity that is not published is shown as nothing.
+  - The panel input. A pane showing the simulated machine is given a panel-input object that receives key presses and knob turns. The panel increment supplies one that reaches the simulated machine's panel inputs where a physical press would arrive. A pane showing the real machine is given none.
+
+  - The live driver. `twin/bridge/` links the firmware's own control, estimator and plant sources for the host, steps them, and serves their state as frames to the viewer, with key presses going back; the viewer's live state source reads it. This is the firmware and plant model driving the twin on a laptop. Driving it from the controller board against a simulated plant replaces the simulation process and keeps the frame and the two endpoints. Its wire format is provisional until the protocol increment specifies the real one.
+  - The headline. Each pane gives first place to what an operator watches: volume dispensed and delivery time, in-line brew pressure and temperature, milk temperature while steaming, warm-up progress and the machine's state. The inputs follow the sensing of the controller being built (temperature and pressure in each line, each thermoblock's casing temperature, the flow meter), not the machine as found. The firmware does not yet hold the volume dispensed, a delivery time that survives the delivery's end, a ready state or warm-up progress; until the delivery and panel work publish them, the bridge works them out and marks them as estimates.
+
+  The model is built by scripts run headless and not through a live modelling session, so that anyone with the tools can rebuild it from the repository and a board design change is picked up by re-running two commands. Reference photographs of the whole machine supplied by the owner are used to build the model and are not kept in the repository.
+
+  This leaf closes the task's criterion that the boards in the twin are the boards as designed. It advances, and does not close, the criteria that need the machine's real published state, the simulated machine's panel, or the owner's photographs of the inside: the view following the machine as it runs, panel controls acting on the simulated controller, gauges following the firmware's outputs, the side-by-side view of a simulated and a real machine, recognition and recorded fidelity of the parts inside, and use away from the machine.
+
+  Settled before the build:
+
+  - Tests of the model build are Python standard-library tests under `twin/model/tests/`, driving Blender and KiCad's command line as subprocesses the way the board tooling's tests drive KiCad, one file per process. A synthetic board design for those tests is built in a temporary repository with the board tooling's own fixtures; the tests never read the real designs. The viewer keeps its JavaScript tests and the bridge its Python tests.
+  - The exported model, manifest and board exports stay untracked. The verification builds into a temporary folder.
+  - The board export finds and version-checks KiCad with the board check's own routine, finds the boards from the tracked designs, reads each outline from its design, and writes beside each export a record of the design's content hash and the KiCad version, as the printed case's board model does.
+  - The inside-parts and boards modules take the body's volumes from the outside module only; a failure to load it fails the build.
+  - The manifest contract's kinds and input names are data in `twin/model/common.py` that the build writes into the manifest, and the viewer is tested against that data.
+  - Verification: a twin tier in the round gate (`firmware/tools/round_gate.py`) after the board tier, as three units each with its own list of paths read, following the board tier's handling of unknown changes and of a missing tool (DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL). The bridge's unit reads the firmware sources it links. The nightly installs pinned Blender and JavaScript runtime builds checked by digest, and the stock 3D model library at the pinned KiCad version.
+  - Minimum versions are those the work was verified on: Blender 5.3, Node 24, KiCad 10.0. They are stated in `hardware/README.md`, in each task's description, in the project instructions' account of the gates, and in `twin/README.md`.
+rationale: |
+  The model, the manifest and the renderer do not depend on the state stream or on the simulated panel: they depend only on the machine record, the board designs and photographs. Building them first gives the protocol increment a concrete list of what the twin needs published, and gives the panel increment a place to plug the simulated panel in, before either is specified. Recording the leaf in the graph is what lets those increments find it.
+
+  It is one leaf and not several because the model, the manifest and the renderer share one contract and were built and checked together; splitting them would put that contract across leaf boundaries before it has been used by a second consumer.
+links:
+  - target: DEL-INCREMENT-THREE-DIMENSIONAL-TWIN.C8
+    type: derives-from
+  - target: REQ-MACHINE-TWIN-VIEW-001.C8
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C2
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C3
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C6
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C12
+    type: targets
+  - target: REQ-MACHINE-TWIN-VIEW-001.C13
+    type: targets
+  - target: DEC-TWIN-AUTHORED-IN-BLENDER-RENDERED-FROM-GLTF
+    type: justified-by
+  - target: REQ-LIVE-DELIVERY-VIEW-001.C1
+    type: targets
+  - target: REQ-LIVE-DELIVERY-VIEW-001.C6
+    type: targets

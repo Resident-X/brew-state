@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C12
+type: criterion
+title: Each pane's headline shows what an operator watches, from the published state alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build each pane a headline display, drawn only from the state frame, that gives first place to what an operator watches: while brewing, the volume dispensed and the delivery time, then the in-line brew pressure and temperature and the flow; while steaming, the milk temperature and the steam pressure; while heating, each side's progress; ready, needs-you and fault as distinct states; and a tank-low notice. A figure that is not published is shown as a dash, an estimate keeps its mark, and with no published machine state there is no headline. The finished shot's volume and time stay shown while the machine keeps publishing them. Pump levels, valve states, heater duty, casing temperatures and supply current stay out of the headline, in a list that is closed until opened and in readouts shown with the inside views. The view may exaggerate how a published quantity looks, with moving flow along each tube, a heat colour on each block and a pressure glow at the group, and shows no quantity that is not published. Tests cover the headline for each state, held figures after a shot, absent figures and an absent machine state. Puck resistance and supply voltage in the headline are out of scope until the machine publishes them.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

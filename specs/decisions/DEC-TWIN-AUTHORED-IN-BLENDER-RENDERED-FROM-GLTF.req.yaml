@@ -3,16 +3,20 @@ type: decision
 category: tactical
 title: The twin's machine model is authored in Blender, exported as glTF and rendered live in the connected interface's web UI from the machine's state stream
 status: active
-version: 1
+version: 2
 decided_by: david
 text: |
-  The twin's machine model is authored in Blender and exported to glTF (as GLB), and the connected interface's web UI renders it live from the machine's state stream. The model of the machine does not exist yet. It is made in Blender from the machine record (docs/sunbeam-em7000/reference-machine.md) and its measurements, against reference photographs (those already in docs/sunbeam-em7000/photos/ and ones the owner supplies). The agent builds the scene through a connection to a running Blender session; the owner supplies photographs and does not model.
+  The twin's machine model is authored in Blender and exported to glTF (as GLB), and the connected interface's web UI renders it live from the machine's state stream. The model of the machine does not exist yet. It is made in Blender from the machine record (docs/sunbeam-em7000/reference-machine.md) and its measurements, against reference photographs (those already in docs/sunbeam-em7000/photos/ and ones the owner supplies). The owner's photographs of the whole machine are held by the owner and are not kept in the repository; what they establish about the machine's outside is written into the machine record. The agent builds the scene from scripts kept in the repository and run by Blender with no session open, so anyone with the tools rebuilds the model from the repository; the owner supplies photographs and does not model.
 
   The controller boards are not modelled by hand. Each is exported from its committed KiCad design as GLB with kicad-cli (`pcb export glb`, available in the project's KiCad) and placed in the Blender scene at its mounted position taken from the machine record. Regenerating the board models after a design change is part of the twin.
 
   The browser renders the exported scene and moves its parts from the same state stream the connected interface already consumes. What the rendering shows is fed only by the state the machine publishes, so the rendering cannot tell a simulated machine from a real one. Whether the view's panel controls act, and the label saying which machine is shown, come from what the view is connected to and not from the state stream. Blender (GPL) and glTF are named as tools; nothing is copied from other projects.
 
   In simulation the twin's panel is the simulated panel. A click on one of its keys or knobs reaches the simulated machine's panel inputs, the simulator's panel, exactly where a physical key press would arrive, and never the machine's defined protocol. A delivery therefore still starts only on a press of the panel (REQ-MACHINE-INTERFACE-001.C18, REQ-SIMULATED-MACHINE-001.C3). The gauge needles, indicators and buzzer are driven from the emulated gauge-driver, indicator and buzzer outputs. The simple simulated panel of the first increment is replaced by the twin once the twin increment lands. When the twin shows a real machine its panel controls send nothing. Shown side by side, each pane is labelled as simulated or real and only the simulated one responds to its controls.
+
+  The twin shows only what the machine publishes: what it measures, what it commands and what its own models estimate, each marked as which. A part whose state the machine cannot know (the true water level, where the steam wand points, whether the portafilter is fitted) is shown at rest and cannot be moved in the view, and a quantity the machine does not publish is shown as nothing.
+
+  The model carries the project's name on its front badge and the Staircase mark on its back panel in place of the maker's name. This is a deliberate departure from the real machine's appearance and is not a fidelity finding.
 rationale: |
   Context: the owner wants a fully simulated world and a three-dimensional twin that can later mirror the real machine, viewable remotely, and wants the machine modelled well, boards included. The twin has to render in the connected interface's web UI so that it works wherever that interface runs, and its rendering has to be fed only by published machine state so it cannot tell simulated from real, while the panel's inputs and the label come from the connection the view is pointed at. The 3D model of the machine does not exist yet.
 
@@ -21,6 +25,8 @@ rationale: |
   Reversibility: authoring and rendering are separated by the interchange file. Replacing the authoring tool or the renderer rewrites one side, not the other, and the state stream the twin reads is the machine's own surface, which does not change. Replacing the whole approach discards the model, which is an authoring cost and not a cost to the machine.
 
   Consequences: the interface software gains a renderer fed by the state stream and the project gains a regeneration step for board models, so a board design change is not complete for the twin until they are regenerated. Fidelity is judged against the owner's photographs and the machine record, so the twin's accuracy is only as good as those supplied. The viewer observes only; the twin never starts a delivery, which DEC-NO-REMOTE-ACTUATION keeps true wherever it is watched from.
+
+  Amended 2026-12-06, at the first build of the model. Building through a live Blender session was dropped for scripts run with no session open: the model is then rebuilt from the repository by one command and a board design change is picked up by re-running the export and the build, which a scene built by hand in a session does not give. The owner ruled that his photographs of the whole machine are not kept in the repository, that the twin shows nothing the machine cannot sense or estimate, and that the model carries the project's own marks.
 options_considered:
   - option: Authored in Blender, exported as glTF and rendered live in the connected interface's web UI from the machine's state stream
     reason_rejected: ""

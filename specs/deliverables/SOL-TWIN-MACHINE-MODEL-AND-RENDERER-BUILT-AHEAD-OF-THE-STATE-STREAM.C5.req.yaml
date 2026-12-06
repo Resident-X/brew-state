@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C5
+type: criterion
+title: The renderer draws only from state frames delivered through one state-source interface
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build the viewer in `twin/web/` so that everything the rendering shows is computed from the manifest and the latest state frame by logic with no access to the page, the connection or the source behind the frame, and so that the renderer is never told which machine it shows. The sources shipped are a scripted stand-in, named as one wherever it is shown, and the provisional live source for a simulated pane that this solution's bridge criterion delivers. Tests check that the scene computed from a frame is the same whatever the pane is connected to, that a missing input leaves its part at rest without error, and each binding at the ends, middle and outside of its range. A source that reads the machine's published state over the display link is out of scope: the increment that specifies the protocol supplies it.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of
