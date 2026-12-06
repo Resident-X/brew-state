@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9
+type: criterion
+title: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Add task-runner commands for the board export, the model build, and the tests of the model build, the viewer and the bridge, and put the three sets of tests in the project's verification as three units, so that the build round runs each one when the branch changes a path that one reads (the model's unit reads the twin's model scripts and the board designs it exports), a branch that selects none needs no Blender, KiCad or JavaScript runtime, and the nightly runs all three unconditionally, with a missing or too-old Blender, KiCad or JavaScript runtime stopping the run naming the tool rather than skipping. State the tools and minimum versions where the project states its other tool prerequisites. Tests of the selection use synthetic changed-path lists. Checking the rendered picture against photographs is out of scope: it is an inspection under the task's fidelity criterion.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

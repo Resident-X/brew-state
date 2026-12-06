@@ -1,0 +1,16 @@
+id: EV-SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM-C3-TEST-6
+type: evidence
+title: test evidence for SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-06T15:43:11.23504Z"
+artifact:
+  kind: external
+  reference: twin/model/tests/test_build.py::test_the_build_checks_a_solid_part_a_seeded_module_leaves_outside
+  artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
+attested_by: crun-710c58e0d8df93c3
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3
+    type: satisfies

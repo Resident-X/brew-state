@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C7
+type: criterion
+title: The viewer shows nothing for a quantity the machine does not publish and marks each value it does show
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build the viewer so that a part whose input is absent from the state frame asserts nothing: its stream is hidden, its tube is unlit, it has no heat tint, it does not shake, its needle is at rest, its indicator is dark and the tank's water is not drawn. Carry the mark each published quantity has (measured, estimated or commanded) from the frame to the pane's list of published values, and show a value with no mark as unmarked, never as measured. The steam wand, portafilter, water tank and drip tray stay at their modelled rest in every pane and cannot be moved. The scripted stand-in publishes nothing a real machine could not, and a test holds its frames to the documented set of keys. Tests cover an absent input for each kind of part and each mark. Showing where an unsensed part is on a simulated machine is out of scope: the machine publishes no such state.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

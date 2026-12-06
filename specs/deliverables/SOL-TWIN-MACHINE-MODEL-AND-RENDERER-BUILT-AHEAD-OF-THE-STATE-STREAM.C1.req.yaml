@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C1
+type: criterion
+title: One command builds the machine model from scripts into one glTF file and a manifest of its parts
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build `twin/model/build.py` so that Blender, run headless from a clean start, loads the part modules (outside, panel and fittings, inside parts, boards), exports the scene as one compressed binary glTF file and writes the manifest beside it, and exits non-zero naming the module when any module fails. The outside module puts the project's name on the front badge and the Staircase mark, from the repository's own artwork, on the back panel, and no maker's name anywhere on the model. A test runs the command in a temporary output folder and checks that both files are written, that the glTF file loads that a deliberately failing module makes the command fail, and that the built model holds the badge and the mark and no text naming a maker. The exported model and manifest are generated files and are not tracked. How closely the shapes match the real machine is out of scope here: that is judged against photographs under the task's recognition and fidelity criteria.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

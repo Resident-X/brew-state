@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: Every verification unit declares what it reads, checked nightly against what it is seen to read
 status: active
-version: 2
+version: 3
 text: |
   Why this exists. The build round selects whole tiers by changed path. A one-sentence edit to a document that a single cheap check reads runs that check's whole tier, up to forty-five minutes. DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL now has the round select individual verification units by what each one reads, so every unit has to declare its reads, narrowly and truthfully. This solution:
   - writes those declarations;
@@ -20,7 +20,8 @@ text: |
   - one test module of the firmware tooling;
   - one test module of the emulation suite;
   - one test file of the board tooling;
-  - the pre-order check of one board design.
+  - the pre-order check of one board design;
+  - one test file of the machine twin's model build, the twin viewer's test file, and the twin bridge's test module, once SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM has put them in the round.
 
   These are not units: the full-sweep shards, the changed-lines sweep, the host tier's closed-tree run and the seeded-fault proof.
 
@@ -29,7 +30,7 @@ text: |
   - What it lists:
     - repository paths: a file, a folder taken whole, or a glob;
     - named products;
-    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter.
+    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter, and for the twin's units the modelling tool and the JavaScript runtime.
   - Commit-read inputs. An input the unit reads from the last commit rather than from the working tree is marked so. The proof-design tests read their designs this way.
   - Code a unit loads. The repository code a Python unit loads is found from its imports, not declared by hand. That covers module-level, function-level and conditional imports, and modules found through a folder the unit adds to the import path. It is followed transitively through repository modules.
   - Products. A product is a shared, expensive output that several units consume: each host and target build, each simulation run the emulation modules share, and the native build the analysis records regenerate from. A product is declared once, with its own reads and tools. A unit that names a product inherits those, transitively.

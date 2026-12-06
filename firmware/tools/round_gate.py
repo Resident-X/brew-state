@@ -27,6 +27,17 @@ cannot see. A missing or too-old tool stops the round naming the tool, rather
 than skipping the tier. The tier runs after the host and emulation tiers and
 before the sweep.
 
+The twin tier runs after the board tier and before the sweep, as three units
+each selected on the changed paths alone by what it reads: the tests of the
+machine twin's model build (TWIN_MODEL_READS, with every KiCad file and every
+file a board design reads, since the build exports the board designs), the
+tests of its viewer (TWIN_VIEWER_READS) and the tests of its host bridge
+(TWIN_BRIDGE_READS, the firmware tree among them, since the bridge is built from
+the firmware's host sources). A branch that selects none of them needs no
+Blender, KiCad or JavaScript runtime for them. Each runs when the changed paths
+cannot be told, and a selected unit whose tool is missing or too old stops the
+round naming the tool, as the board tier does.
+
 After those, the round runs the mutation sweep restricted to the mutants on the
 lines the branch changes in the sweep's population, so new plant arithmetic
 meets mutation testing before it merges rather than at the next nightly run. It
@@ -106,6 +117,7 @@ Usage: round_gate.py --task <executable> --host <task> [--host <task> ...]
                      --emulation <task> [--emulation <task> ...]
                      --board <task> [--board <task> ...] --board-reads <task>
                      --sweep <task> [--docs <task> --docs-reads <task>]
+                     [--twin-model <task> --twin-viewer <task> --twin-bridge <task>]
                      [--repo <dir>]
 """
 
@@ -208,6 +220,87 @@ BOARD_READS = (
     "Taskfile.yml",
 )
 
+#: The files every twin unit's selection reads beside its own: the round gate's
+#: selection code and the task runner's definition file, which names and runs the
+#: unit, as the board tier takes them.
+TWIN_GATE_FILES = (
+    "firmware/tools/round_gate.py",
+    "firmware/tools/task_gate.py",
+    "Taskfile.yml",
+)
+
+#: Each unit's reads are the repository files its tests open, taken from the
+#: tests and what they import: nothing the tests do not open, nothing they open
+#: left out.
+#:
+#: Every path the twin's model unit (the tests of the model build) reads on its
+#: name: the model's scripts and the shared tool-version checks; the machine's
+#: hardware folder, which holds the board designs the build exports, the heater
+#: wall board's printed case meshes it imports and the logo artwork the outside
+#: module embosses; the board tooling it locates and version-checks KiCad with
+#: and reads each outline through, the board fixtures and the project file its
+#: synthetic designs are built from; the twin's ignore file, which a test holds
+#: to keeping the generated model untracked; the twin's readme, which a test holds to the code, and the test runner it runs
+#: through. Every
+#: KiCad file wherever it sits, and every file the board designs are listed as
+#: reading, count too (TwinUnit.boards), as they do for the board tier.
+TWIN_MODEL_READS = (
+    "twin/model/",
+    "twin/tools.py",
+    "twin/.gitignore",
+    "twin/README.md",
+    "hardware/sunbeam-em7000/",
+    "hardware/tools/board_check.py",
+    "hardware/tools/board_geometry.py",
+    "hardware/tools/sexpr.py",
+    "hardware/tools/tests/board_fixtures.py",
+    "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    "firmware/tools/run_tool_tests.py",
+) + TWIN_GATE_FILES
+
+#: Every path the twin's viewer unit reads: the viewer, its tests and their
+#: runner, the model's shared conventions, whose manifest contract the viewer is
+#: tested against, and the shared tool-version checks.
+TWIN_VIEWER_READS = (
+    "twin/web/",
+    "twin/model/common.py",
+    "twin/tools.py",
+) + TWIN_GATE_FILES
+
+#: Every path the twin's bridge unit reads: the bridge and its tests; the
+#: model's shared conventions, whose manifest contract the bridge's tests hold
+#: its input names to; and the firmware tree taken whole, since the bridge is
+#: built from the firmware's host compilation database, which reaches the
+#: sources, headers, parameter declarations, build configuration and the build
+#: scripts under the firmware's tooling, and the tests run through the firmware
+#: tooling's runner. A firmware-only branch so selects this unit, which needs
+#: PlatformIO as the host tier does, and no other twin unit. The bridge finds
+#: PlatformIO itself and imports nothing from the twin's tool-version checks.
+TWIN_BRIDGE_READS = (
+    "twin/bridge/",
+    "twin/model/common.py",
+    "firmware/",
+) + TWIN_GATE_FILES
+
+
+@dataclass(frozen=True)
+class TwinUnit:
+    """One unit of the twin tier: its key, how the round names it, what it reads,
+    and whether every KiCad file and every file a board design reads count as read."""
+
+    key: str
+    title: str
+    reads: tuple[str, ...]
+    boards: bool = False
+
+
+#: The twin tier's units, in the order the round runs them.
+TWIN_UNITS = (
+    TwinUnit("model", "twin model unit", TWIN_MODEL_READS, True),
+    TwinUnit("viewer", "twin viewer unit", TWIN_VIEWER_READS),
+    TwinUnit("bridge", "twin bridge unit", TWIN_BRIDGE_READS),
+)
+
 #: The paths that run the component document check by name: the round gate's
 #: selection code and the task definition file. Every other path that runs it is
 #: one the generator lists as read.
@@ -251,6 +344,14 @@ def reads_board(path: str) -> bool:
         reads(path, BOARD_READS)
         or KICAD_FILE.search(name) is not None
         or name in BOARD_FILE_NAMES
+    )
+
+
+def reads_twin(path: str, unit: TwinUnit) -> bool:
+    """Whether a twin unit reads the path on its name alone, a repository-relative one."""
+    name = path.rsplit("/", 1)[-1]
+    return reads(path, unit.reads) or (
+        unit.boards and (KICAD_FILE.search(name) is not None or name in BOARD_FILE_NAMES)
     )
 
 
@@ -765,6 +866,78 @@ def docs_scope(
     )
 
 
+@dataclass
+class TwinScope:
+    """Whether one twin unit runs, and the statement of why."""
+
+    run: bool
+    reason: str
+    judged: list[str] = field(default_factory=list)
+
+    @property
+    def would(self) -> str:
+        """What the unit would have done had the round reached it, as a verb phrase."""
+        return "run" if self.run else "been skipped"
+
+
+def twin_scope(
+    change: Change,
+    unit: TwinUnit,
+    listing: Callable[[], tuple[list[str] | None, str]],
+    base_ref: str = BASE_REF,
+) -> TwinScope:
+    """Whether a twin unit runs for the change, and why.
+
+    It is judged on the changed paths alone, as the board tier is: unknown
+    changed paths run it and unknown changed lines do not. For the model unit,
+    which exports the board designs, the files the designs read are listed, as
+    the board tier lists them, only when no changed path is already one it reads
+    by name, and when that listing fails it runs rather than being skipped on a
+    guess.
+    """
+    at = f"HEAD {change.head}" if change.head else "HEAD"
+    if change.paths is None:
+        return TwinScope(
+            True,
+            f"could not tell what changed at {at}: {change.problem}. "
+            f"Running the {unit.title} rather than skipping it.",
+        )
+    against = (
+        f"measured from merge-base {change.base} with {base_ref} "
+        f"to {at} and the working tree"
+    )
+    read = [path for path in change.paths if reads_twin(path, unit)]
+    if read:
+        return TwinScope(
+            True, f"the branch changes {len(read)} path(s) the {unit.title} reads, {against}:", read
+        )
+    if not change.paths:
+        return TwinScope(False, f"the branch changes nothing, {against}.")
+    if unit.boards:
+        listed, problem = listing()
+        if listed is None:
+            return TwinScope(
+                True,
+                f"could not list the files the board designs read at {at} ({problem}), so whether "
+                f"a changed path is one of them cannot be told. Running the {unit.title} rather "
+                "than skipping it.",
+            )
+        read = [path for path in change.paths if reads_listed(path, listed)]
+        if read:
+            return TwinScope(
+                True,
+                f"the branch changes {len(read)} path(s) a board design reads, which the "
+                f"{unit.title} exports, {against}:",
+                read,
+            )
+    return TwinScope(
+        False,
+        f"none of the {len(change.paths)} changed path(s) is one the {unit.title} reads, "
+        f"{against}. Changed paths judged:",
+        list(change.paths),
+    )
+
+
 #: How the closing lines name the check.
 DOCS_UNIT = "component document check, a unit of the host group,"
 
@@ -814,8 +987,12 @@ def list_reads(task: str, name: str, repo: str) -> tuple[list[str] | None, str]:
 
 
 def _tiers(host: list[str], ran_host: bool, emulation: list[str], ran_emulation: bool,
-           board: list[str], ran_board: bool) -> str:
-    """The clause saying which tiers ran and passed, and the tasks each ran."""
+           board: list[str], ran_board: bool, twin: list[str] | None = None) -> str:
+    """The clause saying which tiers ran and passed, and the tasks each ran.
+
+    `twin` is the twin tier's tasks that ran and passed, or None when the round
+    was given no twin tier.
+    """
     parts = []
     if ran_host:
         parts.append(("host", host))
@@ -823,7 +1000,11 @@ def _tiers(host: list[str], ran_host: bool, emulation: list[str], ran_emulation:
         parts.append(("emulation", emulation))
     if ran_board:
         parts.append(("board", board))
+    if twin:
+        parts.append(("twin", twin))
     if not parts:
+        if twin is not None:
+            return "no tier ran, the host, emulation, board and twin tiers each having been skipped"
         return "no tier ran, the host, emulation and board tiers each having been skipped"
     if len(parts) == 1:
         kind, tasks = parts[0]
@@ -1018,12 +1199,38 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
 def gate(
     task: str, host: list[str], emulation: list[str], board: list[str], board_reads: str,
     sweep: str, repo: str, docs: str | None = None, docs_reads: str | None = None,
+    twin: dict[str, str] | None = None,
 ) -> int:
-    """Run the round, print what it did and why, and return its exit status."""
+    """Run the round, print what it did and why, and return its exit status.
+
+    `twin` maps each twin unit's key to its task; None gives the round no twin tier.
+    """
     change = changed(repo)
     chosen = scope(change)
     chosen_host = host_scope(change)
-    chosen_board = board_scope(change, lambda: list_reads(task, board_reads, repo))
+    # The files the board designs read are listed at most once, for the board
+    # tier and the twin's model unit alike.
+    listed: list[tuple[list[str] | None, str]] = []
+
+    def board_listing() -> tuple[list[str] | None, str]:
+        if not listed:
+            listed.append(list_reads(task, board_reads, repo))
+        return listed[0]
+
+    chosen_board = board_scope(change, board_listing)
+    chosen_twin = [
+        (unit, twin[unit.key], twin_scope(change, unit, board_listing)) for unit in TWIN_UNITS
+    ] if twin else []
+
+    def twin_not_reached(after: str) -> None:
+        """Each twin unit, stated as not reached and what it would have done had `after` passed."""
+        for unit, name, chosen_unit in chosen_twin:
+            _statement(
+                f"The {unit.title} ({name}) was NOT REACHED, so it neither passed nor failed. Had "
+                f"{after} passed, it would have {chosen_unit.would}, because",
+                chosen_unit,
+            )
+
     chosen_docs = (
         docs_scope(change, lambda: list_reads(task, docs_reads, repo)) if docs else None
     )
@@ -1052,6 +1259,18 @@ def gate(
         else "round gate: board tier WILL BE SKIPPED, because",
         chosen_board,
     )
+    if chosen_twin:
+        _say(
+            "round gate: after the board tier, the twin tier's three units, the tests of the model "
+            "build, of the viewer and of the bridge, each run only for a change to a path that unit "
+            "reads, and anyway when the round cannot tell what changed."
+        )
+    for unit, name, chosen_unit in chosen_twin:
+        _statement(
+            f"round gate: {unit.title} ({name}) WILL RUN, because" if chosen_unit.run
+            else f"round gate: {unit.title} ({name}) WILL BE SKIPPED, because",
+            chosen_unit,
+        )
     if chosen_docs is not None:
         _statement(
             f"round gate: {DOCS_UNIT} WILL RUN, because" if chosen_docs.run
@@ -1093,6 +1312,7 @@ def gate(
                     f"host tier passed, it would have {chosen_docs.would}, because",
                     chosen_docs,
                 )
+            twin_not_reached("the host tier")
             _say(NOT_REACHED)
             return 1
 
@@ -1134,6 +1354,7 @@ def gate(
                 f"check passed, it would have {chosen_board.would}, because",
                 chosen_board,
             )
+            twin_not_reached("the check")
             _say(NOT_REACHED)
             return 1
 
@@ -1154,6 +1375,7 @@ def gate(
                     f"emulation tier passed, it would have {chosen_board.would}, because",
                     chosen_board,
                 )
+                twin_not_reached("the emulation tier")
                 _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
                 return 1
@@ -1176,6 +1398,7 @@ def gate(
             _statement("The host tier was correctly SKIPPED, because", chosen_host)
         if not chosen.run_emulation:
             _statement("The emulation tier was correctly SKIPPED, because", chosen)
+        twin_not_reached("the board tier")
         _docs_passed(chosen_docs, docs)
         _say(NOT_REACHED)
         return 1
@@ -1210,14 +1433,65 @@ def gate(
                 if not chosen.run_emulation:
                     _statement("The emulation tier was correctly SKIPPED, because", chosen)
                 _statement("The board tier ran because", chosen_board)
+                twin_not_reached("the board tier")
                 _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
                 return 1
 
+    ran_twin: list[str] | None = [] if chosen_twin else None
+    for index, (unit, name, chosen_unit) in enumerate(chosen_twin):
+        if not chosen_unit.run:
+            continue
+        status, missing = task_gate.run_noting(
+            task, name, repo, LABEL, "twin tier", MISSING_TOOL
+        )
+        if status != 0:
+            before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board,
+                            chosen_board.run, ran_twin)
+            _say()
+            if missing:
+                _say(
+                    f"ROUND GATE FAILED: the twin tier COULD NOT RUN at {name} (exit status "
+                    f"{status}), because a tool the {unit.title} needs is missing or too old. The "
+                    "round does not skip the unit for that, and the unit neither passed nor found "
+                    "a problem. The tool, as the task named it:"
+                )
+                for line in missing:
+                    _say(f"    {line}")
+                _say("Install the tool named above, then run the round again.")
+            else:
+                _say(
+                    f"ROUND GATE FAILED: the twin tier failed at {name} (exit status {status}). "
+                    "This is a finding, not a failure to look: the task's output above names each "
+                    "failing test."
+                )
+            _say(before[0].upper() + before[1:] + ".")
+            if not chosen_host.run:
+                _statement("The host tier was correctly SKIPPED, because", chosen_host)
+            if not chosen.run_emulation:
+                _statement("The emulation tier was correctly SKIPPED, because", chosen)
+            if not chosen_board.run:
+                _statement("The board tier was correctly SKIPPED, because", chosen_board)
+            for earlier_unit, _, earlier in chosen_twin[:index]:
+                if not earlier.run:
+                    _statement(f"The {earlier_unit.title} was correctly SKIPPED, because", earlier)
+            _statement(f"The {unit.title} ran because", chosen_unit)
+            for later_unit, later_name, later in chosen_twin[index + 1:]:
+                _statement(
+                    f"The {later_unit.title} ({later_name}) was NOT REACHED, so it neither passed "
+                    f"nor failed. Had the {unit.title} passed, it would have {later.would}, because",
+                    later,
+                )
+            _docs_passed(chosen_docs, docs)
+            _say(NOT_REACHED)
+            return 1
+        ran_twin.append(name)
+
     outcome = sweep_step(task, sweep, repo, change)
 
     _say()
-    tiers = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, chosen_board.run)
+    tiers = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, chosen_board.run,
+                   ran_twin)
     if outcome.failed:
         _say(f"ROUND GATE FAILED: {outcome.verdict}.")
         _say(tiers[0].upper() + tiers[1:] + ".")
@@ -1235,6 +1509,11 @@ def gate(
         _statement("The board tier ran because", chosen_board)
     else:
         _statement("The board tier was correctly SKIPPED, because", chosen_board)
+    for unit, name, chosen_unit in chosen_twin:
+        if chosen_unit.run:
+            _statement(f"The {unit.title} ran and passed ({name}), because", chosen_unit)
+        else:
+            _statement(f"The {unit.title} was correctly SKIPPED, because", chosen_unit)
     _docs_passed(chosen_docs, docs)
     _say(outcome.detail)
     return 1 if outcome.failed else 0
@@ -1262,13 +1541,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--docs-reads", help="the task that lists, one per line, the files the document generator reads"
     )
+    for unit in TWIN_UNITS:
+        parser.add_argument(
+            f"--twin-{unit.key}", dest=f"twin_{unit.key}",
+            help=f"the task the {unit.title} runs (the three twin options are given together)",
+        )
     arguments = parser.parse_args(argv)
     if (arguments.docs is None) != (arguments.docs_reads is None):
         parser.error("--docs and --docs-reads are given together or not at all")
+    twin = {unit.key: getattr(arguments, f"twin_{unit.key}") for unit in TWIN_UNITS}
+    given = [key for key, name in twin.items() if name is not None]
+    if given and len(given) != len(TWIN_UNITS):
+        parser.error(", ".join(f"--twin-{unit.key}" for unit in TWIN_UNITS)
+                     + " are given together or not at all")
     return gate(
         arguments.task, arguments.host, arguments.emulation, arguments.board,
         arguments.board_reads, arguments.sweep, arguments.repo,
-        arguments.docs, arguments.docs_reads,
+        arguments.docs, arguments.docs_reads, twin if given else None,
     )
 
 

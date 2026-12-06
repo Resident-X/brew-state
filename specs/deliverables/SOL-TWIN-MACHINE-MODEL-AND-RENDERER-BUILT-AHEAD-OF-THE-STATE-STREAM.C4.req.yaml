@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C4
+type: criterion
+title: The manifest names every part the viewer moves or lights, with the input that drives it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Write the manifest contract once, in `twin/model/common.py`, and have every part module return its entries: gauge needles, indicators, keys and knobs; tubes that carry fluid, visible streams, parts that warm, parts that glow with a pressure, pumps that shake, the tank's water and the points a readout of published values hangs from, each bound to named state inputs; the casing pieces to hide to look inside; and the labelled parts inside and the boards. The contract lists every input with its class: measured, reported of a delivery, anticipated from sensing not yet fitted, commanded, estimated or driven. No entry binds a part to a quantity the machine cannot know. The viewer rejects a manifest entry of a kind or shape outside the contract with an error naming the entry. Tests cover each kind, an unknown kind and a malformed entry, with synthetic manifests, and a test holds the viewer's kinds and input names to the contract's list. What each input means on the wire is out of scope: that belongs to the increment that specifies the protocol.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

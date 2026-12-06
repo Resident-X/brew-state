@@ -143,9 +143,11 @@ jobs:
     # one-run limit or a hung run is cancelled with the job and the night shows
     # cancelled rather than the failing design. The floor is the limit in
     # minutes plus an hour; the rest covers the emulation tier and a full
-    # design check, neither yet timed in a hosted run. A larger limit needs a
-    # larger budget; a test holds the two together.
-    timeout-minutes: 240
+    # design check, neither yet timed in a hosted run, and the machine twin's
+    # tools and tests (some 20 minutes more: the three-dimensional model library,
+    # Blender and Node.js installed, then the twin's three units). A larger limit
+    # needs a larger budget; a test holds the two together.
+    timeout-minutes: 260
     steps:
       # Actions are pinned to the commit a release points at rather than to the
       # tag, for the reason the sweep workflow gives beside its own pins.
@@ -202,12 +204,14 @@ jobs:
       # one the archive publishes before it is trusted, and the package is
       # named at an exact version. The package installs without its
       # recommended packages, which would also bring the manuals, the demonstration
-      # projects and the three-dimensional model library, some 3 GB the checks never
-      # open; the standard symbol and footprint libraries, which the board check
+      # projects and the three-dimensional model library, some 3 GB the board checks
+      # never open; the standard symbol and footprint libraries, which the board check
       # reads through the library tables KiCad installs with itself, are named
       # beside it at the same version instead. The three-dimensional models are
-      # left out on purpose: a model KiCad cannot find is a state the views report
-      # for any board, and no check depends on one being present. After installing,
+      # left out of this step on purpose: a model KiCad cannot find is a state the
+      # views report for any board, and no board check depends on one being
+      # present. The machine twin's export does, and a later step of its own
+      # installs them at the same pin. After installing,
       # the step asserts each package is at its pin and the two library-table
       # templates are present, so a runner without the libraries fails here as
       # provisioning, not as one board violation per part. The rasteriser is the
@@ -310,6 +314,77 @@ jobs:
           tar -xzf /tmp/resvg.tar.gz -C /tmp resvg
           sudo install -m 0755 /tmp/resvg /usr/local/bin/resvg
           resvg --version
+
+      # The machine twin's tools. KiCad's stock three-dimensional model library,
+      # at the KiCad pin and from the same archive, so that a board export finds
+      # every part model a design names, as the twin's export requires; it is
+      # read back at its pin. Blender and Node.js are the releases their projects
+      # publish, each checked against the digest the project lists for the
+      # archive before it is unpacked, and read back by version, so a runner that
+      # installs another fails here as provisioning rather than as a twin unit
+      # failing. Blender runs headless, with the few X and GL client libraries
+      # its program links against from the distribution's own release. Each step
+      # hands its program to the verification as BLENDER or NODE, which the twin
+      # tasks read.
+      - name: Install KiCad's three-dimensional model library for the twin
+        timeout-minutes: 20
+        env:
+          KICAD_VERSION: "10.0.8~ubuntu24.04.1"
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends "kicad-packages3d=${KICAD_VERSION}"
+          installed="$(dpkg-query -W -f='${Version}' kicad-packages3d)"
+          if [ "${installed}" != "${KICAD_VERSION}" ]; then
+            echo "kicad-packages3d is installed at ${installed:-nothing}, not ${KICAD_VERSION}" >&2
+            exit 1
+          fi
+          if [ ! -d /usr/share/kicad/3dmodels/Resistor_SMD.3dshapes ]; then
+            echo "KiCad's stock three-dimensional models are not at /usr/share/kicad/3dmodels" >&2
+            exit 1
+          fi
+
+      - name: Install Blender
+        timeout-minutes: 15
+        env:
+          # Updated by hand, with the digest below, when the held release moves.
+          BLENDER_VERSION: "5.3.0"
+          # The digest the project lists for this archive in blender-5.3.0.sha256.
+          BLENDER_SHA256: "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05"
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y --no-install-recommends \
+            libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1
+          curl -fsSL -o "${RUNNER_TEMP}/blender.tar.xz" \
+            "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          echo "${BLENDER_SHA256}  ${RUNNER_TEMP}/blender.tar.xz" | sha256sum -c -
+          tar -xJf "${RUNNER_TEMP}/blender.tar.xz" -C "${RUNNER_TEMP}"
+          blender="${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender"
+          installed="$("${blender}" --version | head -1)"
+          if [ "${installed}" != "Blender ${BLENDER_VERSION}" ]; then
+            echo "Blender reports ${installed:-nothing}, not Blender ${BLENDER_VERSION}" >&2
+            exit 1
+          fi
+          echo "BLENDER=${blender}" >> "${GITHUB_ENV}"
+
+      - name: Install Node.js
+        env:
+          # renovate: datasource=node-version depName=node
+          NODE_VERSION: "24.14.0"
+          # The digest the project lists for this archive in its SHASUMS256.txt.
+          NODE_SHA256: "41cd79bb7877c81605a9e68ec4c91547774f46a40c67a17e34d7179ef11729df"
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "${RUNNER_TEMP}/node.tar.xz" \
+            "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "${NODE_SHA256}  ${RUNNER_TEMP}/node.tar.xz" | sha256sum -c -
+          tar -xJf "${RUNNER_TEMP}/node.tar.xz" -C "${RUNNER_TEMP}"
+          node="${RUNNER_TEMP}/node-v${NODE_VERSION}-linux-x64/bin/node"
+          installed="$("${node}" --version)"
+          if [ "${installed}" != "v${NODE_VERSION}" ]; then
+            echo "Node.js reports ${installed:-nothing}, not v${NODE_VERSION}" >&2
+            exit 1
+          fi
+          echo "NODE=${node}" >> "${GITHUB_ENV}"
 
       # The circuit proof check re-runs every simulation deck and holds each
       # measurement to the committed log, which was written by ngspice 47, the
