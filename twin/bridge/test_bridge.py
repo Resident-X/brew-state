@@ -100,6 +100,9 @@ class FrameConversion(unittest.TestCase):
         self.assertEqual(q["pressure.steam"], "measured")
         self.assertEqual(q["temperature.brew_outlet"], "estimated")
         self.assertEqual(q["flow.coffee"], "estimated")
+        # the steam contact is read by the firmware; the hot water knob is the bridge's own echo of a press it applied
+        self.assertEqual(q["switch.steam"], "measured")
+        self.assertEqual(q["switch.hot_water"], "estimated")
         for name in ("pump_coffee", "pump_steam", "heater_coffee", "heater_steam"):
             self.assertEqual(q["actuator." + name], "commanded")
         self.assertEqual(set(q), ALLOWED_QUALITY_KEYS)

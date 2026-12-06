@@ -2217,8 +2217,8 @@ class TheTwinUnitsAreEachJudgedOnThePathsTheyRead(unittest.TestCase):
             ("twin/web/twin-core.js", {"viewer"}),
             ("twin/web/test/run.py", {"viewer"}),
             ("twin/bridge/serve.py", {"bridge"}),
-            ("twin/model/common.py", {"model", "viewer"}),
-            ("twin/tools.py", {"model", "viewer", "bridge"}),
+            ("twin/model/common.py", {"model", "viewer", "bridge"}),
+            ("twin/tools.py", {"model", "viewer"}),
             ("hardware/sunbeam-em7000/main-board/main-board.kicad_pcb", {"model"}),
             ("hardware/sunbeam-em7000/heater-wall-board/case/out/tray.stl", {"model"}),
             ("elsewhere/library.kicad_sym", {"model"}),
@@ -2393,7 +2393,7 @@ class TheTwinTierRunsAfterTheBoardTierAndBeforeTheSweep(unittest.TestCase):
 
     def test_a_missing_blender_stops_the_round_naming_it_and_the_later_units_are_not_reached(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
-        self.repository.write("twin/tools.py", "changed\n")
+        self.repository.write("twin/model/common.py", "changed\n")
         message = "Blender was not found or could not be run at 'blender'. Install Blender 5.3 or newer"
         result, asked, runner = self.gate(missing_tool={"twin:test:model": message})
         self.assertEqual(1, result.returncode)
@@ -2414,7 +2414,7 @@ class TheTwinTierRunsAfterTheBoardTierAndBeforeTheSweep(unittest.TestCase):
 
     def test_a_missing_node_after_the_model_unit_passed_names_node_and_what_passed(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
-        self.repository.write("twin/tools.py", "changed\n")
+        self.repository.write("twin/model/common.py", "changed\n")
         message = "Node.js at 'node' is v20.11.0, older than the 24 the viewer's tests need"
         result, asked, _ = self.gate(missing_tool={"twin:test:viewer": message})
         self.assertEqual(1, result.returncode)

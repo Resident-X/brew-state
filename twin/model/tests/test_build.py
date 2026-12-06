@@ -10,6 +10,7 @@ import json
 import os
 import stat
 import subprocess
+import sys
 import unittest
 
 import twin_fixtures as fx
@@ -131,6 +132,20 @@ class AFailingModuleFailsTheCommandNamingIt(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("BUILD FAILED IN: seeded_syntax", done.stdout)
         self.assertEqual(os.listdir(out), [])
+
+    def test_a_partial_build_without_an_explicit_out_is_refused_and_writes_nothing(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C1: One command builds the machine model from scripts into one glTF file and a manifest of its parts
+        default = os.path.join(fx.REPO, "twin", "web", "assets")
+        before = sorted(os.listdir(default)) if os.path.isdir(default) else None
+        done = fx.run([sys.executable, fx.BUILD, "--blender", fx.BLENDER, "--boards", STATE["boards"],
+                       "--root", STATE["repo"], "--only", "boards"])
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("--only builds a partial model", done.stderr)
+        self.assertIn("explicit --out", done.stderr)
+        self.assertEqual(before, sorted(os.listdir(default)) if os.path.isdir(default) else None)
+        # with an explicit --out the partial build is allowed
+        out = fx.scratch("twin-out-")
+        self.assertEqual(fx.build(out, STATE["boards"], STATE["repo"], "--only", "boards").returncode, 0)
 
     def test_a_missing_blender_stops_with_cannot_run(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C1: One command builds the machine model from scripts into one glTF file and a manifest of its parts

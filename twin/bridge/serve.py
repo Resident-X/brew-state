@@ -147,10 +147,13 @@ def frame_from_state(state):
             frame["ready"][name] = value
             quality["ready." + name] = "estimated"
 
-    for key, name in (("steam_knob", "steam"), ("hot_water_knob", "hot_water")):
+    # The steam knob contact is read by the steam law through the seam: measured. The hot water
+    # knob is the state the bridge applied from its own press handling and no firmware channel
+    # reads it, so it is the bridge's own, marked estimated.
+    for key, name, mark in (("steam_knob", "steam", "measured"), ("hot_water_knob", "hot_water", "estimated")):
         if isinstance(seen.get(key), bool):
             frame["switches"][name] = seen[key]
-            quality["switch." + name] = "measured"
+            quality["switch." + name] = mark
 
     for name in ACTUATOR_IDS:
         value = _number(cmd.get(name), 0.0, 1.0)

@@ -17,7 +17,11 @@ exported, or when the imported board's size differs from the recorded outline.
 The twin shows what the design's own export shows and adds no part model from
 outside the repository and KiCad's own library. A 3D model the design names
 that KiCad cannot find fails the export of that board, naming it and the model,
-and leaves no export of that board behind.
+and leaves no export of that board behind. The one exception is a model KiCad's
+own library does not hold, since its stock footprints name some it does not
+ship (ABSENT_FROM_KICAD_LIBRARY): each is listed there by name, and the record
+repeats those the board uses under "absent_library_models". The export file's
+own sha256 is recorded too ("glb_sha256"), so a swapped file is caught.
 
 kicad-cli is found and version-checked by the board check's own routine
 (--kicad-cli, else KICAD_CLI, else kicad-cli on PATH). At most two exports run
@@ -62,6 +66,15 @@ BASE_FLAGS = ["--force", "--subst-models", "--include-pads", "--include-silkscre
 COPPER_FLAGS = ["--include-tracks", "--include-zones"]
 
 MAX_PARALLEL = 2
+
+# The 3D models KiCad's own library does not ship although its stock footprints name
+# them, by library-relative path; a missing model not listed here still fails the export.
+ABSENT_FROM_KICAD_LIBRARY = (
+    "Fuse.3dshapes/Fuse_1812_4532Metric.step",
+    "Fuse.3dshapes/Fuse_Schurter_UMT250.step",
+    "Fuse.3dshapes/Fuse_Littelfuse-NANO2-451_453.step",
+    "Oscillator.3dshapes/Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.step",
+)
 
 # What kicad-cli prints, and exits zero after, for a 3D model it cannot find.
 MISSING_MODEL = re.compile(r"Could not add 3D model for (\S+?)\.?\s*$")
@@ -125,6 +138,15 @@ def missing_models(output):
     return found
 
 
+def listed_absent(path):
+    """The ABSENT_FROM_KICAD_LIBRARY entry a missing model's path ends in, else None."""
+    normal = path.replace("\\", "/")
+    for entry in ABSENT_FROM_KICAD_LIBRARY:
+        if normal == entry or normal.endswith("/" + entry):
+            return entry
+    return None
+
+
 def _remove(*paths):
     for p in paths:
         if os.path.exists(p):
@@ -148,7 +170,9 @@ def export(cli, version, root, out, name, layout, copper):
         run = ["nice", "-n", "10", *command] if shutil.which("nice") else command
         done = subprocess.run(run, capture_output=True, text=True, cwd=work)
         said = done.stdout + done.stderr
-        missing = missing_models(said)
+        found_missing = missing_models(said)
+        missing = [(ref, path) for ref, path in found_missing if listed_absent(path) is None]
+        absent = sorted({listed_absent(path) for _, path in found_missing} - {None})
         if done.returncode != 0 or not os.path.exists(written) or missing:
             if missing:
                 raise ExportFailed(
@@ -165,6 +189,8 @@ def export(cli, version, root, out, name, layout, copper):
         "outline_mm": list(outline_of(src)),
         "command": ["kicad-cli", *command[1:-3], "--output", name + ".glb", layout],
         "kicad_cli_version": version,
+        "glb_sha256": sha256_of(glb),
+        "absent_library_models": absent,
     }
     with open(record_path, "w", encoding="utf-8") as handle:
         json.dump(record, handle, indent=1)
@@ -216,6 +242,8 @@ def main(argv=None):
             record, size = done
             print(f"{name}: {size / 1e6:.1f} MB  {os.path.relpath(os.path.join(out, name + '.glb'), root)}  "
                   f"layout sha256 {record['kicad_pcb_sha256'][:12]}  kicad-cli {version}")
+            for entry in record["absent_library_models"]:
+                print(f"{name}: model not in KiCad's library, listed: {entry}")
     if failed:
         print(f"EXPORT FAILED FOR: {', '.join(failed)}", file=sys.stderr)
         return 1

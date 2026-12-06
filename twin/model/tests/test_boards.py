@@ -11,9 +11,13 @@ import json
 import os
 import shutil
 import stat
+import sys
 import unittest
 
 import twin_fixtures as fx
+
+sys.path.insert(0, fx.MODEL)
+import export_boards  # noqa: E402
 
 TASK = "task twin:boards"
 
@@ -119,6 +123,13 @@ class AMissingOrMismatchedBoardFailsTheBuild(unittest.TestCase):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
         repo, boards = exported_repo()
         shutil.copy(os.path.join(boards, fx.WALL + ".glb"), os.path.join(boards, fx.MAIN + ".glb"))
+        # the record is brought up to the swapped file, so only the outline can tell it
+        record_path = os.path.join(boards, fx.MAIN + ".json")
+        with open(record_path, encoding="utf-8") as handle:
+            record = json.load(handle)
+        record["glb_sha256"] = hashlib.sha256(open(os.path.join(boards, fx.MAIN + ".glb"), "rb").read()).hexdigest()
+        with open(record_path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
         done, out = build_boards(repo, boards)
         self.assert_fails_naming(done, out, fx.MAIN, "the exported board is 45.00 x 75.00 mm, its design's outline "
                                  "131.00 x 125.60 mm", f"run `{TASK}`")
@@ -149,6 +160,40 @@ class AMissingOrMismatchedBoardFailsTheBuild(unittest.TestCase):
         self.assertIn(fx.MAIN + ".glb", os.listdir(boards))
         built, out = build_boards(repo, boards)
         self.assert_fails_naming(built, out, fx.WALL, "no export of the committed design", f"run `{TASK}`")
+
+    def test_an_export_file_swapped_for_another_boards_fails_naming_the_board_and_the_command(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
+        repo, boards = exported_repo()
+        with open(os.path.join(boards, fx.MAIN + ".json"), encoding="utf-8") as handle:
+            record = json.load(handle)
+        self.assertEqual(record["glb_sha256"], hashlib.sha256(open(os.path.join(boards, fx.MAIN + ".glb"), "rb").read()).hexdigest())
+        shutil.copy(os.path.join(boards, fx.WALL + ".glb"), os.path.join(boards, fx.MAIN + ".glb"))
+        done, out = build_boards(repo, boards)
+        self.assert_fails_naming(done, out, fx.MAIN, "is not the file its record describes", f"run `{TASK}`")
+
+    def test_a_model_kicad_s_library_does_not_hold_passes_and_is_recorded_and_any_other_missing_one_fails(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
+        repo, boards = exported_repo()
+        x0, y0 = fx.OUTLINES[fx.WALL][:2]
+        listed = "Fuse.3dshapes/Fuse_Schurter_UMT250.step"
+        self.assertIn(listed, export_boards.ABSENT_FROM_KICAD_LIBRARY)
+        fx.write_board(repo, fx.WALL, [fx.part("R1", x0 + 10, y0 + 10),
+                                       fx.part("F1", x0 + 20, y0 + 30, model="${KIPRJMOD}/models/" + listed)])
+        done = fx.export(repo, boards, fx.WALL)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        with open(os.path.join(boards, fx.WALL + ".json"), encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle)["absent_library_models"], [listed])
+        with open(os.path.join(boards, fx.MAIN + ".json"), encoding="utf-8") as handle:
+            self.assertEqual(json.load(handle)["absent_library_models"], [])
+        self.assertIn(listed, done.stdout)
+        # a missing model that is not listed still fails, with the listed one beside it
+        fx.write_board(repo, fx.WALL, [fx.part("F1", x0 + 20, y0 + 30, model="${KIPRJMOD}/models/" + listed),
+                                       fx.part("U7", x0 + 10, y0 + 10, model="${KIPRJMOD}/models/Fuse.3dshapes/Other.step")])
+        done = fx.export(repo, boards, fx.WALL)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("could not find 1 3D model(s)", done.stderr)
+        self.assertIn("U7", done.stderr)
+        self.assertNotIn("F1 ", done.stderr.split("EXPORT FAILED FOR")[0])
 
     def test_a_tracked_board_the_twin_cannot_place_fails_naming_it(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build

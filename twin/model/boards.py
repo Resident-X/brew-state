@@ -246,7 +246,7 @@ def board_records():
 
     Fails, naming every board at fault and the command that regenerates the exports, when
     a board has no export or no record, when its layout file differs from the one exported,
-    or when the twin has no mounted position for it.
+    when the exported file is not the one its record describes, or when the twin has no mounted position for it.
     """
     problems = []
     records = {}
@@ -273,6 +273,11 @@ def board_records():
             problems.append(f"{name}: the committed design differs from the one exported (exported "
                             f"{record.get('kicad_pcb')} sha256 {str(record.get('kicad_pcb_sha256'))[:12]}, "
                             f"the design is now {layout} sha256 {str(now)[:12]}): run `{EXPORT_TASK}`")
+            continue
+        if record.get("glb_sha256") != _sha256(glb):
+            problems.append(f"{name}: {os.path.basename(glb)} is not the file its record describes (the record holds "
+                            f"sha256 {str(record.get('glb_sha256'))[:12]}, the file is {_sha256(glb)[:12]}): "
+                            f"run `{EXPORT_TASK}`")
             continue
         outline = record.get("outline_mm")
         if not (isinstance(outline, list) and len(outline) == 4 and outline[2] > outline[0]

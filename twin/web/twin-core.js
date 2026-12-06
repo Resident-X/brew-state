@@ -608,9 +608,13 @@ export function nextShellMode(mode) {
  *   simulated: has a panelInput ({press(controlId), turn(controlId, value)}).
  *   real:      has none. Passing one is refused, so no code path from the
  *              viewer to a real machine's panel can exist.
- *              A source that declares itself a mock (isMock), or a simulated
- *              machine's stream (simulationOnly), is refused too: what is
- *              labelled REAL MACHINE is never a stand-in or a simulation.
+ *              A real pane accepts only a source that itself declares, as an
+ *              own property, that it carries a real machine's state
+ *              (realMachine === true). Anything else is refused, including a
+ *              source that declares itself a mock (isMock) or a simulated
+ *              machine's stream (simulationOnly), a wrapper around either,
+ *              and a subclass of either: what is labelled REAL MACHINE is
+ *              never a stand-in or a simulation.
  * The label comes from "kind" and from nothing else.
  */
 export function createPaneConnection(config) {
@@ -627,6 +631,9 @@ export function createPaneConnection(config) {
   }
   if (kind === 'real' && source.simulationOnly === true) {
     throw new TypeError("pane connection: a real machine pane must not be fed by a simulated machine's stream");
+  }
+  if (kind === 'real' && !(Object.prototype.hasOwnProperty.call(source, 'realMachine') && source.realMachine === true)) {
+    throw new TypeError('pane connection: a real machine pane accepts only a source that declares it carries a real machine\'s state (realMachine)');
   }
   const conn = { kind, label: PANE_LABELS[kind], source, note: typeof config.note === 'string' ? config.note : '' };
   if (kind === 'real') {

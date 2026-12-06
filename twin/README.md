@@ -83,7 +83,7 @@ To run without a network, vendor three.js beside the viewer (from the `three` np
 - **The model** is drawn by the scripts in `model/`, to nominal outside dimensions until measured ones are recorded; the boards are the committed KiCad layouts.
 - **The default state stream is a scripted stand-in.** `web/state-source.js` defines the `StateSource` interface the viewer depends on and ships `MockStateSource`, the scripted stand-in machine (heat-up, ready, a brew, steam, hot water, off) with plausible numbers. It is not the firmware and not a physical simulation, and the pane it feeds says so ("scripted stand-in, not the firmware"). `?source=live` replaces it with `LiveStateSource`, which shows what the host bridge publishes (see the last section).
 - **The simulated pane** is fed by that stand-in, and its keys and knobs feed the stand-in's panel inputs (power toggles, a cup key starts or stops the scripted brew, the steam knob turns steam on).
-- **The real-machine pane** has no state stream connected and shows the machine at rest, until the increment that specifies the display-link protocol supplies a source that reads the machine's published state. It is never fed by the stand-in or by the bridge: `createPaneConnection` refuses a source that declares itself a mock (`isMock`) or a simulated machine's stream (`simulationOnly`) for a pane labelled REAL MACHINE.
+- **The real-machine pane** has no state stream connected and shows the machine at rest, until the increment that specifies the display-link protocol supplies a source that reads the machine's published state. It is never fed by the stand-in or by the bridge: `createPaneConnection` accepts for a pane labelled REAL MACHINE only a source that itself declares, as an own property, that it carries a real machine's state (`realMachine === true`); the idle source is the only shipped one that does. A source without the declaration, a wrapper around or a subclass of the stand-in or the live source, is refused with an error naming the pane.
 
 ## Rules the viewer's structure keeps
 
@@ -269,7 +269,7 @@ An unknown control answers 404, a malformed body or a wrong action 400, a dead s
 | `pressure.brew`, `pressure.steam` | the plant pressures as the seam presents them to the law (ideal sensor, no noise or lag) | measured |
 | `flow.coffee` | the rate the plant works out from the pump's drive, fed to the seam's flow channel (no meter model) | estimated |
 | `switch.steam` | the steam knob contact the steam law reads | measured |
-| `switch.hot_water` | the knob state the bridge applied (no firmware channel reads it) | measured |
+| `switch.hot_water` | the knob state the bridge applied from its own press handling (no firmware channel reads it), so the bridge's own and not a sensor reading | estimated |
 | `actuator.pump_coffee`, `pump_steam`, `heater_coffee`, `heater_steam` | the levels the laws wrote to the output channels, 0..1 | commanded |
 
 The operator's headline group is the **bridge's own**: worked out by the bridge, not held by the firmware, and published marked `estimated`; this is provisional until the delivery and panel work publish them. The simulation line carries it under `derived` so that is visible:

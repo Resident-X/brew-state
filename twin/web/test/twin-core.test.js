@@ -32,6 +32,7 @@ const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 function manualSource() {
   const subs = new Set();
   return {
+    realMachine: true,
     subscribe(cb) { subs.add(cb); return () => subs.delete(cb); },
     publish(frame) { for (const cb of subs) cb(frame); },
     count: () => subs.size,
@@ -232,8 +233,38 @@ test('a pane labelled real machine refuses a mock state source', function realPa
   // the same mock is what a simulated pane is built from
   const sim = createPaneConnection({ kind: 'simulated', source: mock, panelInput: mock.panelInput });
   assert.equal(sim.label, 'SIMULATED');
-  // a source that is not a mock is accepted for the real pane
+  // the idle source, which declares it carries a real machine's state, is accepted
   assert.equal(createPaneConnection({ kind: 'real', source: new IdleStateSource() }).label, 'REAL MACHINE');
+});
+
+test('a real pane accepts only a source that declares it carries a real machine, however the source is built', function realPaneIsOptIn() {
+  // SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C6: A pane's label and whether its controls act come from its connection, and a real pane has no panel input
+  const mock = new MockStateSource({ gauges: ['tst_a'], indicators: [], controls: ['tst_key'], autoplay: false });
+  const refused = /accepts only a source that declares/;
+  // neither flag, nor the declaration
+  assert.throws(() => createPaneConnection({ kind: 'real', source: { subscribe() { return () => {}; } } }), refused);
+  // the declaration must be true, and must be the source's own
+  assert.throws(() => createPaneConnection({ kind: 'real', source: { realMachine: 'yes', subscribe() { return () => {}; } } }), refused);
+  const inherited = Object.create({ realMachine: true });
+  inherited.subscribe = () => () => {};
+  assert.throws(() => createPaneConnection({ kind: 'real', source: inherited }), refused);
+  // a wrapper forwarding subscribe to the stand-in
+  const wrapper = { subscribe: (cb) => mock.subscribe(cb) };
+  assert.throws(() => createPaneConnection({ kind: 'real', source: wrapper }), refused);
+  // a subclass of the stand-in, and one of the live source
+  class Sub extends MockStateSource {}
+  const sub = new Sub({ gauges: [], indicators: [], controls: [], autoplay: false });
+  assert.throws(() => createPaneConnection({ kind: 'real', source: sub }), /mock|accepts only/);
+  class LiveSub extends LiveStateSource {}
+  assert.throws(() => createPaneConnection({ kind: 'real', source: new LiveSub('', fakeStream()) }), /simulated machine's stream|accepts only/);
+  // the refusal names the pane kind
+  assert.throws(() => createPaneConnection({ kind: 'real', source: wrapper }), /real machine pane/);
+  // the idle source declares it and is accepted; the stand-in and the live source never declare it
+  assert.equal(new IdleStateSource().realMachine, true);
+  assert.equal(Object.prototype.hasOwnProperty.call(mock, 'realMachine'), false);
+  assert.equal(createPaneConnection({ kind: 'real', source: new IdleStateSource() }).kind, 'real');
+  // a simulated pane is not held to the declaration
+  assert.equal(createPaneConnection({ kind: 'simulated', source: wrapper, panelInput: recordingPanel() }).label, 'SIMULATED');
 });
 
 test('the page shows a simulated pane beside the real one by default, and two simulated panes on request', function pageShowsLabelledPanesSideBySide() {

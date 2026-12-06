@@ -50,6 +50,12 @@ import { checkFrame } from './twin-core.js';
 
 /** A source that never publishes: the pane shows the machine at rest. */
 export class IdleStateSource {
+  constructor() {
+    // Nothing is connected, so nothing but the machine at rest can be shown:
+    // the only shipped source a real pane accepts.
+    this.realMachine = true;
+  }
+
   subscribe() {
     return () => {};
   }

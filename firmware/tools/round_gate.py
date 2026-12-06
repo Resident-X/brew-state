@@ -229,6 +229,10 @@ TWIN_GATE_FILES = (
     "Taskfile.yml",
 )
 
+#: Each unit's reads are the repository files its tests open, taken from the
+#: tests and what they import: nothing the tests do not open, nothing they open
+#: left out.
+#:
 #: Every path the twin's model unit (the tests of the model build) reads on its
 #: name: the model's scripts and the shared tool-version checks; the machine's
 #: hardware folder, which holds the board designs the build exports, the heater
@@ -261,16 +265,18 @@ TWIN_VIEWER_READS = (
     "twin/tools.py",
 ) + TWIN_GATE_FILES
 
-#: Every path the twin's bridge unit reads: the bridge and its tests, the shared
-#: tool-version checks, and the firmware tree taken whole, since the bridge is
+#: Every path the twin's bridge unit reads: the bridge and its tests; the
+#: model's shared conventions, whose manifest contract the bridge's tests hold
+#: its input names to; and the firmware tree taken whole, since the bridge is
 #: built from the firmware's host compilation database, which reaches the
 #: sources, headers, parameter declarations, build configuration and the build
 #: scripts under the firmware's tooling, and the tests run through the firmware
 #: tooling's runner. A firmware-only branch so selects this unit, which needs
-#: PlatformIO as the host tier does, and no other twin unit.
+#: PlatformIO as the host tier does, and no other twin unit. The bridge finds
+#: PlatformIO itself and imports nothing from the twin's tool-version checks.
 TWIN_BRIDGE_READS = (
     "twin/bridge/",
-    "twin/tools.py",
+    "twin/model/common.py",
     "firmware/",
 ) + TWIN_GATE_FILES
 

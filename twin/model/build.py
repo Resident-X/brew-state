@@ -13,6 +13,7 @@ from the exports `task twin:boards` writes) and writes DIR/machine.glb (Draco
 compressed) and DIR/manifest.json, {"contract": common.CONTRACT, "nodes": [...]}.
 DIR defaults to twin/web/assets; --boards defaults to DIR/boards and --root, the
 repository whose tracked board designs the boards are checked against, to this one.
+--only builds a partial model and is refused without an explicit --out.
 --extra DIR loads every *.py module in DIR after those, each built the same way; one
 named as a standard module takes its place.
 
@@ -57,6 +58,9 @@ def _options(argv):
         else:
             raise SystemExit(f"build: unknown option {a!r}")
         i += 1
+    if opts["only"] and not any(a == "--out" for a in argv):
+        raise SystemExit("build: --only builds a partial model, so it needs an explicit --out DIR; "
+                         "it never writes the default twin/web/assets, where a partial model would look complete")
     opts["out"] = os.path.abspath(opts["out"])
     opts["boards"] = os.path.abspath(opts["boards"] or os.path.join(opts["out"], "boards"))
     opts["root"] = os.path.abspath(opts["root"])
