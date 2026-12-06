@@ -62,7 +62,7 @@ FAULT_HANG_LINEARITY = 2
 FAULT_REFUSE_DISABLE = 4
 FAULT_WITHHOLD_CONVERSION = 8
 
-SENSOR_CHANNEL_COUNT = 6
+SENSOR_CHANNEL_COUNT = 8
 
 # The driver of a run of reads made back to back by the core itself, so that
 # nothing of the host's time comes between them, assembled for the core from:

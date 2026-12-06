@@ -636,6 +636,23 @@ check's strict reader, exit statuses (0 matches, 1 mismatch, 2 could not
 inspect) and PyYAML requirement, and its tests use synthetic firmware, maps and
 records only.
 
+`check_store_sector.py` holds the linked target image to where its
+non-volatile store is:
+
+```
+python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
+```
+
+The hardware seam keeps its records, the mains channels' calibration first, in
+one 128 Kbyte flash sector the linker script `boards/stm32h743vit6_image_in_bank1.ld`
+holds back from the image, in the bank no part of the image is in, so erasing it
+never stalls the code the control step runs from. The check reads the store's
+bounds from the image's own symbols, fails when any allocated section or any
+loadable segment, by run or by load address, lies in that bank, and fails when
+the image does not carry the calibration write function the builder calls over
+the debug probe. Exit status is 0 when the image passes, 1 when it does not, 2
+when the file is not an ELF image it can read; its tests use synthetic images.
+
 The plant model's invariants are additionally exercised across the range each
 coefficient declares admissible, rather than at the one nominal value. The
 bounds are discovered through the seam by offering a description and seeing

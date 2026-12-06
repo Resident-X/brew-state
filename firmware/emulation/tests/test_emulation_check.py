@@ -36,6 +36,8 @@ SENSOR_CHANNELS = {
     3: "HW_SENSOR_STEAM_PRESSURE",
     4: "HW_SENSOR_FLOW",
     5: "HW_SENSOR_STEAM_KNOB",
+    6: "HW_SENSOR_MAINS_VOLTAGE",
+    7: "HW_SENSOR_MAINS_CURRENT",
 }
 OUTPUT_CHANNELS = {
     0: "ACTUATION_CHANNEL_BREW_HEATER",
@@ -52,6 +54,19 @@ OUTPUT_CHANNELS = {
 # were wired to -- but the answer the seam owes for them is the same, so this
 # is a set rather than a pair of separately-named channels.
 UNWIRED_SENSOR_CHANNELS = frozenset({4, 5})
+
+# The channels read from the mains measurement chip on the serial port rather
+# than through a converter input. This run gives the chip no samples, so they
+# report no figure; what they are judged on here is that they take no converter
+# input and carry a calibration state. The mains run beside this one
+# (test_mains_channels.py) is where they are read.
+MAINS_SENSOR_CHANNELS = frozenset({6, 7})
+
+# Every channel no converter input backs.
+NOT_CONVERTER_CHANNELS = UNWIRED_SENSOR_CHANNELS | MAINS_SENSOR_CHANNELS
+
+HW_CALIBRATION_NOT_APPLICABLE = 0
+HW_CALIBRATION_UNCALIBRATED = 1
 
 HW_READING_ABSENT = 0
 HW_READING_FAILED = 1
@@ -207,7 +222,7 @@ class SensorChannelsAreModelled(unittest.TestCase):
     # the status and figure the model was put into.
     def test_every_wired_sensor_channel_reports_the_figure_its_own_input_was_given(self):
         for channel, name in SENSOR_CHANNELS.items():
-            if channel in UNWIRED_SENSOR_CHANNELS:
+            if channel in NOT_CONVERTER_CHANNELS:
                 continue
             with self.subTest(channel=name):
                 counts = FINDINGS["injected"][channel]
@@ -225,7 +240,7 @@ class SensorChannelsAreModelled(unittest.TestCase):
     def test_no_two_sensor_channels_reported_the_same_figure(self):
         reported = [FINDINGS["sensor"][channel]["value_milli"]
                     for channel in SENSOR_CHANNELS
-                    if channel not in UNWIRED_SENSOR_CHANNELS]
+                    if channel not in NOT_CONVERTER_CHANNELS]
         self.assertEqual(
             len(set(reported)), len(reported),
             "two sensor channels reached the same modelled converter input")
@@ -236,7 +251,7 @@ class SensorChannelsAreModelled(unittest.TestCase):
     # reads back exactly the status and figure the model was put into.
     def test_each_wired_channel_caused_exactly_one_conversion_on_its_own_input(self):
         for channel, name in SENSOR_CHANNELS.items():
-            if channel in UNWIRED_SENSOR_CHANNELS:
+            if channel in NOT_CONVERTER_CHANNELS:
                 continue
             with self.subTest(channel=name):
                 self.assertEqual(
@@ -256,7 +271,7 @@ class SensorChannelsAreModelled(unittest.TestCase):
                     % SENSOR_CHANNELS[channel])
         self.assertEqual(
             sum(FINDINGS["conversions"].values()),
-            len(SENSOR_CHANNELS) - len(UNWIRED_SENSOR_CHANNELS),
+            len(SENSOR_CHANNELS) - len(NOT_CONVERTER_CHANNELS),
             "a conversion was started that no wired channel accounts for")
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C2: ... a model that can be
@@ -345,6 +360,34 @@ class SensorChannelsAreModelled(unittest.TestCase):
             counts * SENSOR_FULL_SCALE_MILLI // ADC_FULL_SCALE_COUNTS,
             "%s recovered with a figure its own converter input was not given"
             % SENSOR_CHANNELS[channel])
+
+
+class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
+
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
+    def test_every_channel_but_the_mains_channels_reports_not_applicable_in_each_status(self):
+        statuses = set()
+        for kind in ("sensor", "failed"):
+            for channel, reading in FINDINGS[kind].items():
+                if channel in MAINS_SENSOR_CHANNELS or channel not in SENSOR_CHANNELS:
+                    continue
+                with self.subTest(kind=kind, channel=SENSOR_CHANNELS[channel]):
+                    self.assertEqual(HW_CALIBRATION_NOT_APPLICABLE, reading["calibration"])
+                    statuses.add(reading["status"])
+        self.assertEqual({HW_READING_ABSENT, HW_READING_FAILED, HW_READING_VALID}, statuses)
+
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
+    def test_the_mains_channels_carry_the_stores_state_without_a_figure(self):
+        # This run's flash holds no record that verifies, so both mains readings
+        # are uncalibrated, and the chip has been given no samples, so neither
+        # reports a figure.
+        for channel in sorted(MAINS_SENSOR_CHANNELS):
+            with self.subTest(channel=SENSOR_CHANNELS[channel]):
+                reading = FINDINGS["sensor"][channel]
+                self.assertIn(reading["status"], (HW_READING_ABSENT, HW_READING_FAILED))
+                self.assertEqual(HW_CALIBRATION_UNCALIBRATED, reading["calibration"])
+        self.assertEqual(HW_CALIBRATION_NOT_APPLICABLE,
+                         FINDINGS["sensor"][max(SENSOR_CHANNELS) + 1]["calibration"])
 
 
 class OutputChannelsAreSeparatelyAddressable(unittest.TestCase):

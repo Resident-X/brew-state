@@ -62,6 +62,13 @@ def sensor_count():
     return len(seam_channels.sensor_channels())
 
 
+def mains():
+    """The sensor channels read from the mains measurement chip: fitted, and read
+    through no converter input, so a failed bring-up leaves them failed too."""
+    return set(index for index, name in seam_channels.sensor_channels().items()
+               if "MAINS" in name)
+
+
 def observed(revision):
     return RUNS[revision]["observation"]
 
@@ -112,7 +119,8 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
         self.assertEqual(sensor_count(), len(reads))
         for channel, (status, value) in reads.items():
             with self.subTest(case=label, channel=channel):
-                self.assertEqual(FAILED if channel in wired() else ABSENT, status)
+                self.assertEqual(FAILED if channel in wired() or channel in mains() else ABSENT,
+                                 status)
                 self.assertEqual(0, value, "a reading that is not valid carries no value")
         self.assertEqual(0, run["read_starts"][label], "a conversion was started")
 
@@ -127,6 +135,13 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
         self.assertEqual(1, run["recovered"][case])
         for channel, (status, _) in run["reads"][case + "/recovered"].items():
             with self.subTest(case=case, recovered=channel):
+                if channel in mains():
+                    # This run gives the mains measurement chip no samples, so a
+                    # mains channel has no figure to report: absent while its
+                    # first window would still be filling, failed once samples
+                    # are overdue.
+                    self.assertIn(status, (ABSENT, FAILED))
+                    continue
                 self.assertEqual(VALID if channel in wired() else ABSENT, status)
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed

@@ -102,7 +102,7 @@ def run(revision, pio=base.DEFAULT_PIO, build=True):
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "converter_check_%s.resc" % revision),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": base.channel_map_commands(),
+         "CHANNEL_MAP": base.machine_setup_commands(),
          "ACCESS_LOG": base.access_log_commands(),
          "REVISION": "0x%X" % REVISIONS[revision],
          "CONVERTERS": "[%s]" % ", ".join(

@@ -1,0 +1,41 @@
+# The mains channels run, as the emulator is given it: the same machine and
+# artefact as the channel-addressing run, with the mains measurement chip behind
+# the serial port given samples to report, and the calibration store written by
+# the artefact's own write function.
+
+logFile @{{LOG}} true
+logLevel 0
+
+mach create "brew-state-mains"
+
+machine LoadPlatformDescription @{{PLATFORM}}
+
+# Which converter channel each input of the converter model is wired to, and
+# which pins the mains measurement chip is on, as the seam's table and the board's
+# pin allocation record give them.
+{{CHANNEL_MAP}}
+
+# What a reset of the machine does, as a power cycle of the part does it: the
+# core takes its stack and entry from the image's vector table in bank 1 again.
+# The image is loaded again with it; nothing of it is in bank 2, so the store
+# keeps what was written there.
+macro reset
+"""
+    cpu VectorTableOffset 0x08000000
+    sysbus LoadELF @{{ELF}}
+"""
+runMacro $reset
+
+sysbus ApplySVD @{{SVD}}
+
+{{ACCESS_LOG}}
+
+python "PLAN_FILE = r'{{PLAN}}'"
+python "CHIP_COMMANDS = {{CHIP_COMMANDS}}"
+python "CHIP_WINDOWS = {{CHIP_WINDOWS}}"
+python "DATA_READY = {{DATA_READY}}"
+python "CONVERTER_INJECT = {{CONVERTER_INJECT}}"
+
+include @{{EXERCISE}}
+
+quit
