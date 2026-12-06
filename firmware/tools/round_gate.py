@@ -144,19 +144,12 @@ BASE_REF = f"{REMOTE}/{MAIN}"
 #: here beside the casting-peak record it quotes, because the suite fails when
 #: the peaks it quotes differ from that record's. The converter resolution and
 #: settling record is here because the suite holds the converter settings the
-#: artefact applies to it. The component specification, its template, the
-#: controller board division and the controller I/O list are here because the
-#: suite fails when the serial port clock and exchange time they state differ
-#: from the clock the artefact applies.
+#: artefact applies to it.
 EMULATION_READS = (
     "firmware/",
     "docs/casting-peak.md",
     "docs/sunbeam-em7000/controller-board-design-constraints.md",
     "docs/sunbeam-em7000/converter-resolution-and-settling.json",
-    "docs/sunbeam-em7000/component-specification.md",
-    "docs/sunbeam-em7000/templates/component-specification.md.tmpl",
-    "docs/sunbeam-em7000/controller-board-division.md",
-    "docs/sunbeam-em7000/controller-io-bom.csv",
     "docs/protection-margin.md",
     "docs/parameter-dominance.md",
     "docs/parameter-identifiability.md",

@@ -440,7 +440,9 @@ static bool init_outputs(void)
 /*
  * Whether the port stands as it was set up: enabled, still master, with no mode
  * fault, and holding the clock, mode and frame the handle asked for. A port that
- * came up otherwise is not one this seam can answer for.
+ * came up otherwise is not one this seam can answer for. It confirms that the
+ * writes took, not that the settings are within the port's limits: the edge and
+ * clock limits are judged under emulation against what this image leaves.
  */
 static bool serial_bus_confirmed(const SPI_HandleTypeDef *handle)
 {

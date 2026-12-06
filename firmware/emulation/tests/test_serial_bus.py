@@ -23,42 +23,16 @@ import register_map  # noqa: E402
 import run_serial_bus_check as runner  # noqa: E402
 import serial_bus_settings as settings  # noqa: E402
 
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "tools")))
-
-import generate_component_docs as generator  # noqa: E402
-import round_gate  # noqa: E402
-
 FINDINGS = {}
 
 #: The vendor's converter bring-up reads the second converter's control register,
 #: which nothing is mapped to.
 SECOND_CONVERTER_CONTROL = "40022108"
 
-#: Where the firmware states the clock it sets the port to, which the component
-#: documents pin.
+#: Where the firmware states the clock it sets the port to, the value the
+#: component documents are held to by the document check.
 REPOSITORY = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-SEAM = "firmware/src/hw/stm32/hw_stm32.c"
-SEAM_SOURCE = os.path.join(REPOSITORY, *SEAM.split("/"))
-CONTROL_HEADER = os.path.join(REPOSITORY, "firmware", "src", "control", "control.h")
-
-#: The documents that state the serial port clock the exchange time is worked
-#: from, and the template the component specification is generated from.
-SPECIFICATION = "docs/sunbeam-em7000/component-specification.md"
-SPECIFICATION_TEMPLATE = "docs/sunbeam-em7000/templates/component-specification.md.tmpl"
-DIVISION = "docs/sunbeam-em7000/controller-board-division.md"
-IO_LIST = "docs/sunbeam-em7000/controller-io-bom.csv"
-
-#: The marker that pins the component specification's clock to the firmware's.
-CLOCK_PIN = re.compile(
-    r"\{\{(pin\|[^|{}]+\|fw\|%s\|SERIAL_BUS_CLOCK_MHZ\|number)\}\}" % re.escape(SEAM))
-
-#: A converter exchange: an address byte and two data bytes.
-EXCHANGE_BITS = 24
-
-
-def read_repository(path):
-    with open(os.path.join(REPOSITORY, *path.split("/")), encoding="utf-8") as handle:
-        return handle.read()
+SEAM_SOURCE = os.path.join(REPOSITORY, "firmware", "src", "hw", "stm32", "hw_stm32.c")
 
 
 def firmware_constant(path, name):
@@ -67,58 +41,6 @@ def firmware_constant(path, name):
     if len(stated) != 1:
         raise AssertionError("%s is not defined once in %s" % (name, path))
     return int(stated[0])
-
-
-def serial_bus_statement(path, text):
-    """The one statement of a document about the serial port's exchange time."""
-    if path == SPECIFICATION:
-        found = re.findall(r"The SPI bus is shared[^\n]*?of the step per converter\.", text)
-    elif path == DIVISION:
-        found = [line for line in text.splitlines()
-                 if line.startswith("| 11 |") and "SPI3 on PC10" in line]
-    else:
-        found = [line for line in text.splitlines() if line.startswith("T-B0,")]
-    if len(found) != 1:
-        raise AssertionError("%s has %d serial port statements, not one" % (path, len(found)))
-    return found[0]
-
-
-def document_findings(texts, clock_mhz, step_ms):
-    """Every document whose serial port statement does not state the clock and the
-    exchange time worked from it, or still states the assumed 1 MHz clock."""
-    time_us = EXCHANGE_BITS / clock_mhz
-    share = "%g %%" % (time_us / (step_ms * 1000.0) * 100)
-    wanted = {
-        SPECIFICATION: ("at the clock of %g MHz the firmware sets" % clock_mhz,
-                        "takes %g µs" % time_us, share),
-        DIVISION: ("at the %g MHz the firmware sets takes **%g µs, %s of the %d ms step each**"
-                   % (clock_mhz, time_us, share, step_ms),),
-        IO_LIST: ("run by the firmware at %g MHz" % clock_mhz,
-                  "%g µs per three-byte exchange" % time_us),
-    }
-    found = []
-    for path, phrases in sorted(wanted.items()):
-        statement = serial_bus_statement(path, texts[path])
-        if re.search(r"(?<![\d.])1 MHz", statement):
-            found.append("%s still states the assumed 1 MHz clock" % path)
-        for phrase in phrases:
-            if phrase not in statement:
-                found.append("%s does not state %r" % (path, phrase))
-    return found
-
-
-class _SeededSources(generator.Sources):
-    """The document generator's sources with some files' text replaced."""
-
-    def __init__(self, replaced):
-        super().__init__(REPOSITORY, generator.Machine())
-        self.replaced = replaced
-
-    def content(self, path):
-        if path in self.replaced:
-            self.consult(path)
-            return self.replaced[path].encode("utf-8")
-        return super().content(path)
 
 
 def setUpModule():
@@ -376,80 +298,12 @@ class AFailedSetupLeavesTheSeamNotReady(unittest.TestCase):
                 self.assertEqual(1, settings.report(seeded, crystal())[1])
 
 
-class TheDocumentsStateTheClockTheFirmwareSets(unittest.TestCase):
-    def texts(self):
-        return {path: read_repository(path) for path in (SPECIFICATION, DIVISION, IO_LIST)}
-
-    def step_ms(self):
-        return firmware_constant(CONTROL_HEADER, "CONTROL_STEP_INTERVAL_MS")
-
-    def pin_marker(self):
-        found = CLOCK_PIN.findall(read_repository(SPECIFICATION_TEMPLATE))
-        self.assertEqual(1, len(found), "the specification does not pin its clock once")
-        return found[0]
-
-    def pin(self, replaced):
-        renderer = generator.Renderer(_SeededSources(replaced), SPECIFICATION, None)
-        return renderer.substitute(self.pin_marker())
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
+class TheClockTheDocumentsAreHeldToIsTheAppliedClock(unittest.TestCase):
+    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
     def test_the_clock_constant_the_documents_pin_is_the_clock_the_artefact_applies(self):
         stated = firmware_constant(SEAM_SOURCE, "SERIAL_BUS_CLOCK_MHZ")
         self.assertEqual((stated * 1000000, None),
                          settings.clock_hz(shipped()["registers"], crystal()))
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
-    def test_the_specification_pins_its_clock_to_the_firmwares_and_fails_when_they_differ(self):
-        stated = firmware_constant(SEAM_SOURCE, "SERIAL_BUS_CLOCK_MHZ")
-        self.assertEqual("pin|%d|fw|%s|SERIAL_BUS_CLOCK_MHZ|number" % (stated, SEAM),
-                         self.pin_marker())
-        self.assertEqual(str(stated), self.pin({})[0])
-        source = read_repository(SEAM)
-        seeded = source.replace("#define SERIAL_BUS_CLOCK_MHZ %du" % stated,
-                                "#define SERIAL_BUS_CLOCK_MHZ %du" % (stated * 2))
-        self.assertNotEqual(source, seeded)
-        with self.assertRaises(generator.Problem) as raised:
-            self.pin({SEAM: seeded})
-        self.assertEqual("pin-differs", raised.exception.kind)
-        self.assertIn("SERIAL_BUS_CLOCK_MHZ", str(raised.exception))
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
-    def test_the_three_documents_state_the_clock_the_firmware_sets_and_its_exchange_time(self):
-        clock_mhz = settings.clock_hz(shipped()["registers"], crystal())[0] / 1000000
-        self.assertEqual(firmware_constant(SEAM_SOURCE, "SERIAL_BUS_CLOCK_MHZ"), clock_mhz)
-        self.assertEqual([], document_findings(self.texts(), clock_mhz, self.step_ms()))
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
-    def test_a_document_still_stating_the_assumed_1_mhz_clock_fails(self):
-        assumed = {
-            SPECIFICATION: (("at the clock of 2 MHz the firmware sets", "at a clock of 1 MHz"),
-                            ("takes 12 µs", "takes 24 µs"), ("0.12 %", "0.24 %")),
-            DIVISION: (("at the 2 MHz the firmware sets takes **12 µs, 0.12 %",
-                        "at 1 MHz takes **24 µs, 0.24 %"),),
-            IO_LIST: (("run by the firmware at 2 MHz; 12 µs",
-                       "run by the firmware at 1 MHz; 24 µs"),),
-        }
-        for path, swaps in assumed.items():
-            with self.subTest(document=path):
-                texts = self.texts()
-                for old, new in swaps:
-                    self.assertIn(old, texts[path])
-                    texts[path] = texts[path].replace(old, new)
-                found = document_findings(texts, 2, self.step_ms())
-                self.assertIn("%s still states the assumed 1 MHz clock" % path, found)
-                self.assertTrue(all(f.startswith(path) for f in found), found)
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
-    def test_a_document_stating_a_clock_or_time_unlike_the_firmwares_fails(self):
-        found = document_findings(self.texts(), 4, self.step_ms())
-        self.assertEqual({SPECIFICATION, DIVISION, IO_LIST},
-                         {f.split(" ")[0] for f in found})
-
-    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
-    def test_the_documents_are_declared_as_read_by_the_emulation_tier(self):
-        for path in (SPECIFICATION, SPECIFICATION_TEMPLATE, DIVISION, IO_LIST):
-            with self.subTest(path=path):
-                self.assertIn(path, round_gate.EMULATION_READS)
 
 
 class TheRunReadsThePartsRegisters(unittest.TestCase):

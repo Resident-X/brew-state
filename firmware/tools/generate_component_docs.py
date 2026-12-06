@@ -63,6 +63,16 @@ count, held in words or in digits:
                                                        generated document or
                                                        template
 
+A quote's FIGURE may instead be drawn from a firmware line, written in its place
+as five fields:
+
+    fw|FILE|SYMBOL|FIELD|UNIT   the figure is the value the {{fw|FILE|SYMBOL|FIELD}}
+                                marker gives, FIELD being value, number or hz, a
+                                space and UNIT; the quote fails, as a typed
+                                figure's does, when its sentence does not
+                                contain that figure, so the prose and the firmware
+                                cannot come to state different figures
+
 A unit the figure is written with, after the marker too, must be one its sentence
 gives that number, where the sentence gives it any.
 
@@ -266,6 +276,11 @@ SECTION = "section "
 FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
           "path": (1, 2), "external": (1,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
+#: A quote's figure drawn from a firmware line takes this many fields more, after
+#: the "fw" written where a typed figure stands: the file, symbol, field and unit.
+DRAWN = 4
+#: The fields of a firmware line that give a figure a quote may be drawn from.
+DRAWABLE = ("value", "number", "hz")
 #: The extensions of files the repository keeps: a name that ends in one is a
 #: path, there or not, and no external name. The header and assembler extensions
 #: are left out, being how a vendor's file is named.
@@ -824,6 +839,9 @@ class Sources:
                 fields = match.group(1).split("|")
                 if fields[0] == "pin":
                     fields = fields[2:]
+                elif fields[0] == "quote" and fields[1:2] and fields[1] in QUOTED:
+                    figure = QUOTED[fields[1]]
+                    fields = fields[figure:figure + 4] if fields[figure:figure + 1] == ["fw"] else []
                 if len(fields) == 4 and fields[0] == "fw":
                     found.add(fields[1])
         return found
@@ -1410,6 +1428,8 @@ def _fields(marker: str) -> list[str]:
     parts = marker.split("|")
     if parts[0] == "quote":
         wanted = QUOTED.get(parts[1]) if len(parts) > 1 else None
+        if wanted is not None and len(parts) > wanted + DRAWN + 1 and parts[wanted] == "fw":
+            wanted += DRAWN
         if wanted is not None and len(parts) > wanted + 2:
             return parts[:wanted + 1] + ["|".join(parts[wanted + 1:])]
         return parts
@@ -1569,6 +1589,11 @@ class Renderer:
         unknown = self.malformed(f"{{{{{marker}}}}} is no marker")
         if kind == "quote":
             wanted = QUOTED.get(arguments[0]) if arguments else None
+            if wanted is not None and len(arguments) > wanted and arguments[wanted - 1] == "fw":
+                wanted += DRAWN
+                if len(arguments) == wanted + 1 and arguments[wanted - 2] not in DRAWABLE:
+                    raise self.malformed(f"{{{{{marker}}}}} draws its figure from a firmware line's "
+                                         f"{arguments[wanted - 2]}, which is no figure")
             if wanted is None or len(arguments) != wanted + 1:
                 raise unknown
         elif kind == "pin":
@@ -1613,6 +1638,11 @@ class Renderer:
         return path
 
     def marker_quote(self, kind: str, *arguments: str):
+        drawn = QUOTED[kind] - 2
+        if arguments[drawn] == "fw":
+            path, symbol, field, unit = arguments[drawn + 1:drawn + 1 + DRAWN]
+            number, _, _ = self.marker_fw(path, symbol, field)
+            arguments = (*arguments[:drawn], f"{number} {unit}", *arguments[drawn + 1 + DRAWN:])
         if kind == "row":
             channel, column, figure, sentence = arguments
             source, locator = self.machine.enumeration, f'row "{channel}", column {column}'
