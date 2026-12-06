@@ -1,0 +1,21 @@
+id: SOL-COMPONENT-SPEC-FREE-PINS-FOLLOW-THE-MAIN-BOARD-PIN-ALLOCATION
+type: deliverable
+category: solution
+title: The component specification states as free only the pins the main board's pin allocation record leaves unassigned
+status: active
+version: 1
+text: |
+  Restores the component specification's headroom argument to agreement with the main board as allocated, for the Builder who relies on its count of free pins when placing an anticipated channel. The specification's pin-budget and headroom paragraphs list PA15, PC6 and PC8 among the free pins rated for 5 V, and count the free and remaining pins from that list, but the main board's pin allocation record (hardware/sunbeam-em7000/main-board/pin-allocation.yaml) assigns PA15 to the mains measurement chip's chip select, PC6 to its data-ready line and PC8 to its reset. The list is typed prose in the specification's template, neither derived from the pin record nor checked against it, so it went stale silently when the board allocated those pins. Found while building SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK, which uses PA15 as a chip select.
+
+  The fix makes the free-pin list and the counts stated from it follow the pin record, so a pin the record assigns cannot be stated as free, and a later allocation change fails the document check rather than leaving the argument wrong. Where DEL-MACHINE-FIGURES-HELD-IN-TABLES's increment for the channels the controller serves already moves these figures into a table the specification renders from, this leaf is built there rather than as a separate mechanism.
+
+  Locus: the component specification's template and generator inputs, and the document check.
+rationale: |-
+  Placed in the maintenance lane as a defect in delivered behaviour: the component specification's headroom argument, delivered under DEL-COMPONENT-SPECIFICATION, states pins the board has since allocated as free. It traces to the headroom requirement whose argument the stale list falsifies.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C2
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
