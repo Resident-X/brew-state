@@ -177,8 +177,9 @@ class AMissingOrMismatchedBoardFailsTheBuild(unittest.TestCase):
         x0, y0 = fx.OUTLINES[fx.WALL][:2]
         listed = "Fuse.3dshapes/Fuse_Schurter_UMT250.step"
         self.assertIn(listed, export_boards.ABSENT_FROM_KICAD_LIBRARY)
+        library = "${KICAD10_3DMODEL_DIR}/" + listed
         fx.write_board(repo, fx.WALL, [fx.part("R1", x0 + 10, y0 + 10),
-                                       fx.part("F1", x0 + 20, y0 + 30, model="${KIPRJMOD}/models/" + listed)])
+                                       fx.part("F1", x0 + 20, y0 + 30, model=library)])
         done = fx.export(repo, boards, fx.WALL)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         with open(os.path.join(boards, fx.WALL + ".json"), encoding="utf-8") as handle:
@@ -187,13 +188,44 @@ class AMissingOrMismatchedBoardFailsTheBuild(unittest.TestCase):
             self.assertEqual(json.load(handle)["absent_library_models"], [])
         self.assertIn(listed, done.stdout)
         # a missing model that is not listed still fails, with the listed one beside it
-        fx.write_board(repo, fx.WALL, [fx.part("F1", x0 + 20, y0 + 30, model="${KIPRJMOD}/models/" + listed),
+        fx.write_board(repo, fx.WALL, [fx.part("F1", x0 + 20, y0 + 30, model=library),
                                        fx.part("U7", x0 + 10, y0 + 10, model="${KIPRJMOD}/models/Fuse.3dshapes/Other.step")])
         done = fx.export(repo, boards, fx.WALL)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("could not find 1 3D model(s)", done.stderr)
         self.assertIn("U7", done.stderr)
         self.assertNotIn("F1 ", done.stderr.split("EXPORT FAILED FOR")[0])
+
+    def test_a_listed_model_named_under_the_projects_own_folder_still_fails(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
+        repo, boards = exported_repo()
+        x0, y0 = fx.OUTLINES[fx.WALL][:2]
+        listed = "Fuse.3dshapes/Fuse_Schurter_UMT250.step"
+        fx.write_board(repo, fx.WALL, [fx.part("F1", x0 + 20, y0 + 30, model="${KIPRJMOD}/models/" + listed)])
+        done = fx.export(repo, boards, fx.WALL)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("could not find 1 3D model(s)", done.stderr)
+        self.assertIn("F1 ", done.stderr)
+        self.assertNotIn(fx.WALL + ".glb", os.listdir(boards))
+
+    def test_listed_absent_matches_only_the_library_variable_or_its_resolved_folder(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
+        listed = "Fuse.3dshapes/Fuse_Schurter_UMT250.step"
+        saved = dict(os.environ)
+        try:
+            for key in [k for k in os.environ if k.startswith("KICAD")]:
+                del os.environ[key]
+            self.assertEqual(export_boards.listed_absent("${KICAD10_3DMODEL_DIR}/" + listed), listed)
+            self.assertEqual(export_boards.listed_absent("${KICAD9_3DMODEL_DIR}\\" + listed.replace("/", "\\")), listed)
+            for other in ("${KIPRJMOD}/models/" + listed, "/work/models/" + listed, "/lib/3d/" + listed, listed,
+                          "${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Other.step"):
+                self.assertIsNone(export_boards.listed_absent(other), other)
+            os.environ["KICAD10_3DMODEL_DIR"] = "/lib/3d/"
+            self.assertEqual(export_boards.listed_absent("/lib/3d/" + listed), listed)
+            self.assertIsNone(export_boards.listed_absent("/lib/3dx/" + listed))
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
 
     def test_a_tracked_board_the_twin_cannot_place_fails_naming_it(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build

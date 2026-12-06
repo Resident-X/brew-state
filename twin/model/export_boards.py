@@ -19,7 +19,8 @@ outside the repository and KiCad's own library. A 3D model the design names
 that KiCad cannot find fails the export of that board, naming it and the model,
 and leaves no export of that board behind. The one exception is a model KiCad's
 own library does not hold, since its stock footprints name some it does not
-ship (ABSENT_FROM_KICAD_LIBRARY): each is listed there by name, and the record
+ship (ABSENT_FROM_KICAD_LIBRARY): each is listed there by name, counts only when
+the design names it under KiCad's 3D model library, and the record
 repeats those the board uses under "absent_library_models". The export file's
 own sha256 is recorded too ("glb_sha256"), so a swapped file is caught.
 
@@ -138,13 +139,30 @@ def missing_models(output):
     return found
 
 
+LIBRARY_VARIABLE = re.compile(r"^[$][{(]KICAD\d*_3DMODEL_DIR[})]/(.+)$")
+LIBRARY_FOLDER_VARIABLE = re.compile(r"^KICAD\d*_3DMODEL_DIR$")
+
+
 def listed_absent(path):
-    """The ABSENT_FROM_KICAD_LIBRARY entry a missing model's path ends in, else None."""
+    """The ABSENT_FROM_KICAD_LIBRARY entry a missing model's path names under KiCad's 3D model library, else None.
+
+    Only a path under the library's own variable (as the design names it) or under the library folder
+    that variable resolves to in the environment counts; the same file name under the project's own
+    folder, or anywhere else, is a missing model like any other.
+    """
     normal = path.replace("\\", "/")
-    for entry in ABSENT_FROM_KICAD_LIBRARY:
-        if normal == entry or normal.endswith("/" + entry):
-            return entry
-    return None
+    relative = None
+    held = LIBRARY_VARIABLE.match(normal)
+    if held:
+        relative = held.group(1)
+    else:
+        for key, folder in os.environ.items():
+            if LIBRARY_FOLDER_VARIABLE.match(key) and folder:
+                prefix = folder.replace("\\", "/").rstrip("/") + "/"
+                if normal.startswith(prefix):
+                    relative = normal[len(prefix):]
+                    break
+    return relative if relative in ABSENT_FROM_KICAD_LIBRARY else None
 
 
 def _remove(*paths):
