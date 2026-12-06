@@ -355,6 +355,10 @@ def fault_case(case, set_fault, clear_fault):
     clear_fault()
     set_tick(tick() + 1000)
     print("EMU case-recovered %s %d" % (case, init()))
+    # Read a set time after the start rather than whenever the start happened to
+    # finish, so the mains channels -- their chip given no samples -- are past
+    # its start allowance and report failed on every case alike.
+    set_tick(tick() + 1000)
     read_all(case + "/recovered")
 
 

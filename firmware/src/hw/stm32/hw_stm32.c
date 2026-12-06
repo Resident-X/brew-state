@@ -718,7 +718,7 @@ typedef struct {
 } mains_window_t;
 
 static mains_window_t mains_window;
-static bool mains_chip_ready;
+static volatile bool mains_chip_ready;
 static uint32_t mains_ready_tick;
 
 /* The CRC the chip's frames carry: CCITT, x^16 + x^12 + x^5 + 1, seeded with all ones. */
@@ -747,11 +747,11 @@ static int32_t mains_code(uint32_t word)
 }
 
 /*
- * One frame with the chip: `command` sent, and the frame that came back with it
- * in `frame`. False when the exchange did not complete or the frame's CRC does
- * not match its contents.
+ * One frame's exchange with the chip: `command` sent, and the frame that came
+ * back with it in `frame`. False when the port did not move every byte, which
+ * says the port is not running, not that the chip answered wrongly.
  */
-static bool mains_frame(uint16_t command, uint16_t data, uint8_t frame[MAINS_FRAME_BYTES])
+static bool mains_exchange(uint16_t command, uint16_t data, uint8_t frame[MAINS_FRAME_BYTES])
 {
     uint8_t out[MAINS_FRAME_BYTES] = { 0 };
 
@@ -759,10 +759,22 @@ static bool mains_frame(uint16_t command, uint16_t data, uint8_t frame[MAINS_FRA
     out[1] = (uint8_t)command;
     out[3] = (uint8_t)(data >> 8);
     out[4] = (uint8_t)data;
-    if (!serial_exchange(&serial_bus_select[MAINS_CHIP_SELECT], out, frame, MAINS_FRAME_BYTES)) {
-        return false;
-    }
+    return serial_exchange(&serial_bus_select[MAINS_CHIP_SELECT], out, frame, MAINS_FRAME_BYTES);
+}
+
+/* Whether a frame's CRC matches its contents. */
+static bool mains_frame_checks(const uint8_t frame[MAINS_FRAME_BYTES])
+{
     return (mains_word(frame, 3u) >> 8) == mains_crc(frame, 3u * MAINS_WORD_BYTES);
+}
+
+/*
+ * One frame with the chip, as mains_exchange(). False when the exchange did not
+ * complete or the frame's CRC does not match its contents.
+ */
+static bool mains_frame(uint16_t command, uint16_t data, uint8_t frame[MAINS_FRAME_BYTES])
+{
+    return mains_exchange(command, data, frame) && mains_frame_checks(frame);
 }
 
 /* The 16-bit response a frame opens with. */
@@ -896,13 +908,25 @@ static bool init_mains_chip(void)
  * its memory is unsound or the sample is not new, is not a sample: before the
  * first sound one it is the chip still coming up and is passed over, and after
  * it the window is begun again and the channels report failed until it fills.
+ *
+ * A port that does not move a byte within its bound is another matter: it has
+ * already held the core here, at the top priority, for the whole bound, and
+ * would do so again on every data-ready edge. The data-ready interrupt is taken
+ * off and the chip given up on until the next start, so the channels report
+ * failed from then on and the core is not held again.
  */
 static void mains_take_sample(void)
 {
     uint8_t frame[MAINS_FRAME_BYTES];
-    const bool exchanged = mains_frame(MAINS_COMMAND_NULL, 0u, frame);
+
+    if (!mains_exchange(MAINS_COMMAND_NULL, 0u, frame)) {
+        HAL_NVIC_DisableIRQ(MAINS_DRDY_IRQ);
+        mains_chip_ready = false;
+        mains_window.faulted = true;
+        return;
+    }
     const uint32_t status = mains_response(frame);
-    const bool sound = exchanged && (status & MAINS_STATUS_RESET) == 0u &&
+    const bool sound = mains_frame_checks(frame) && (status & MAINS_STATUS_RESET) == 0u &&
                        (status & MAINS_STATUS_WLENGTH_MASK) == MAINS_STATUS_WLENGTH_24 &&
                        (status & (MAINS_STATUS_FUSE_FAIL | MAINS_STATUS_SEC_FAIL)) == 0u &&
                        (status & MAINS_STATUS_DRDY_BOTH) == MAINS_STATUS_DRDY_BOTH;
@@ -948,7 +972,12 @@ static hw_reading_t read_mains(hw_sensor_channel_t channel)
 {
     const mains_channel_t chip_channel =
         channel == HW_SENSOR_MAINS_VOLTAGE ? MAINS_CHANNEL_VOLTAGE : MAINS_CHANNEL_CURRENT;
-    hw_reading_t reading = { HW_READING_FAILED, 0, mains_calibration_state() };
+    /* What is in use is taken once, before anything else: the reading's state
+     * and the correction applied to it both come from this one copy, so a write
+     * taking effect part-way through the reading cannot pair one write's state
+     * with another's correction. */
+    const mains_calibration_t in_use = mains_calibration_now();
+    hw_reading_t reading = { HW_READING_FAILED, 0, in_use.state };
 
     if (!peripherals_ready || !mains_chip_ready) {
         return reading;
@@ -975,9 +1004,8 @@ static hw_reading_t read_mains(hw_sensor_channel_t channel)
         return reading;
     }
 
-    const mains_correction_t correction = mains_calibration_in_use(chip_channel);
     reading.value_milli = mains_rms_milli(chip_channel, mains_samples, MAINS_WINDOW_SAMPLES,
-                                          &correction);
+                                          &in_use.correction[chip_channel]);
     reading.status = HW_READING_VALID;
     return reading;
 }
@@ -990,6 +1018,13 @@ hw_store_state_t hw_calibration_store_state(void)
 bool hw_stm32_init(void)
 {
     peripherals_ready = false;
+
+    /* The stored calibration is read first, whatever becomes of the rest of the
+     * start: the mains readings carry the state the store gives them even when
+     * the converter, the serial port or the chip does not come up and they
+     * report failed. The store is read from memory-mapped flash, which needs
+     * nothing the start below sets up. */
+    mains_calibration_start();
 
     if (HAL_Init() != HAL_OK) {
         return false;
@@ -1004,10 +1039,8 @@ bool hw_stm32_init(void)
         return false;
     }
 
-    /* The stored calibration is read whatever becomes of the chip, and a chip
-     * that does not come up fails its own two channels, not the start: every
-     * other channel and every output is still the machine's to use. */
-    mains_calibration_start();
+    /* A chip that does not come up fails its own two channels, not the start:
+     * every other channel and every output is still the machine's to use. */
     (void)init_mains_chip();
 
     peripherals_ready = true;

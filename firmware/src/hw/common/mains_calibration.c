@@ -1,5 +1,6 @@
 #include "mains_calibration.h"
 
+#include <stdatomic.h>
 #include <string.h>
 
 #include "nv_store.h"
@@ -194,31 +195,23 @@ int32_t mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t 
 }
 
 /*
- * What is in use: both channels' corrections and the calibration state, held
- * as two complete copies with one of them current. A write fills the copy not
- * in use and then switches to it with a single store, so a reading taken at any
- * point before that store -- the write still erasing, programming or verifying
- * -- finds the previous values and state whole, and one taken after it finds
- * the new ones whole.
+ * What is in use, held as two complete copies with one of them current. A write
+ * fills the copy not in use and then switches to it with a single store, so a
+ * reading taken at any point before that store -- the write still erasing,
+ * programming or verifying -- finds the previous values and state whole, and one
+ * taken after it finds the new ones whole. The copy is filled before the switch
+ * is made: a release fence stands between them, so neither the compiler nor the
+ * core may make the switch visible before the copy's contents (on the target it
+ * is a data memory barrier).
  */
-typedef struct {
-    mains_correction_t correction[MAINS_CHANNEL_COUNT];
-    hw_calibration_state_t state;
-} in_use_t;
-
 /* Before the first start, both copies stand at the drawn scale, uncalibrated:
  * nothing has been read, so nothing calibrated can be in use. */
-static in_use_t in_use[2] = {
+static mains_calibration_t in_use[2] = {
     { { { MAINS_GAIN_UNITY_PPM, 0 }, { MAINS_GAIN_UNITY_PPM, 0 } }, HW_CALIBRATION_UNCALIBRATED },
     { { { MAINS_GAIN_UNITY_PPM, 0 }, { MAINS_GAIN_UNITY_PPM, 0 } }, HW_CALIBRATION_UNCALIBRATED },
 };
 static volatile uint32_t current;
 static volatile hw_store_state_t store_state;
-
-static const in_use_t *in_use_now(void)
-{
-    return &in_use[current & 1u];
-}
 
 static void take_into_use(const mains_correction_t corrections[MAINS_CHANNEL_COUNT],
                           hw_calibration_state_t state)
@@ -229,6 +222,7 @@ static void take_into_use(const mains_correction_t corrections[MAINS_CHANNEL_COU
         in_use[next].correction[channel] = corrections[channel];
     }
     in_use[next].state = state;
+    atomic_thread_fence(memory_order_release);
     current = next;
 }
 
@@ -261,22 +255,16 @@ void mains_calibration_start(void)
     store_state = HW_STORE_FAILED_VERIFICATION;
 }
 
-hw_calibration_state_t mains_calibration_state(void)
+mains_calibration_t mains_calibration_now(void)
 {
-    return in_use_now()->state;
+    const uint32_t at = current & 1u;
+    atomic_thread_fence(memory_order_acquire);
+    return in_use[at];
 }
 
 hw_store_state_t mains_calibration_store_state(void)
 {
     return store_state;
-}
-
-mains_correction_t mains_calibration_in_use(mains_channel_t channel)
-{
-    if ((unsigned)channel >= (unsigned)MAINS_CHANNEL_COUNT) {
-        return drawn_scale[0];
-    }
-    return in_use_now()->correction[channel];
 }
 
 bool mains_calibration_write(int32_t voltage_gain_ppm, int32_t voltage_offset_codes,

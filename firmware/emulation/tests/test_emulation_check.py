@@ -379,12 +379,13 @@ class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
     def test_the_mains_channels_carry_the_stores_state_without_a_figure(self):
         # This run's flash holds no record that verifies, so both mains readings
-        # are uncalibrated, and the chip has been given no samples, so neither
-        # reports a figure.
+        # are uncalibrated, and the chip has been given no samples and is read
+        # past its start allowance, so both report failed as overdue.
         for channel in sorted(MAINS_SENSOR_CHANNELS):
             with self.subTest(channel=SENSOR_CHANNELS[channel]):
                 reading = FINDINGS["sensor"][channel]
-                self.assertIn(reading["status"], (HW_READING_ABSENT, HW_READING_FAILED))
+                self.assertEqual(HW_READING_FAILED, reading["status"])
+                self.assertEqual(0, reading["value_milli"])
                 self.assertEqual(HW_CALIBRATION_UNCALIBRATED, reading["calibration"])
         self.assertEqual(HW_CALIBRATION_NOT_APPLICABLE,
                          FINDINGS["sensor"][max(SENSOR_CHANNELS) + 1]["calibration"])

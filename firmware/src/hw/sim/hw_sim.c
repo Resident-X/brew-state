@@ -223,7 +223,7 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
     /* The mains channels carry the store's calibration state whatever their
      * status; every other channel takes no stored calibration. */
     if (channel == HW_SENSOR_MAINS_VOLTAGE || channel == HW_SENSOR_MAINS_CURRENT) {
-        reading.calibration = mains_calibration_state();
+        reading.calibration = mains_calibration_now().state;
     }
 
     /*

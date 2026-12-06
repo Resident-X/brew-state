@@ -86,7 +86,7 @@ static void assert_mains_calibration(hw_calibration_state_t expected, const char
 
 static void assert_in_use(mains_channel_t channel, int32_t gain_ppm, int32_t offset_codes)
 {
-    const mains_correction_t in_use = mains_calibration_in_use(channel);
+    const mains_correction_t in_use = mains_calibration_now().correction[channel];
     TEST_ASSERT_EQUAL_INT32(gain_ppm, in_use.gain_ppm);
     TEST_ASSERT_EQUAL_INT32(offset_codes, in_use.offset_codes);
 }
@@ -144,8 +144,8 @@ void test_a_reading_is_corrected_by_the_stored_gain(void)
 
     TEST_ASSERT_TRUE(mains_calibration_write(1100000, 0, 900000, 0));
 
-    const mains_correction_t voltage = mains_calibration_in_use(MAINS_CHANNEL_VOLTAGE);
-    const mains_correction_t current = mains_calibration_in_use(MAINS_CHANNEL_CURRENT);
+    const mains_correction_t voltage = mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
+    const mains_correction_t current = mains_calibration_now().correction[MAINS_CHANNEL_CURRENT];
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_VOLTAGE, 1100000.0),
                             mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_CURRENT, 900000.0),
@@ -165,13 +165,13 @@ void test_a_reading_is_corrected_by_the_stored_offset(void)
     TEST_ASSERT_TRUE(mains_calibration_write(MAINS_GAIN_UNITY_PPM, 30000,
                                              MAINS_GAIN_UNITY_PPM, -30000));
 
-    const mains_correction_t voltage = mains_calibration_in_use(MAINS_CHANNEL_VOLTAGE);
+    const mains_correction_t voltage = mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_VOLTAGE, 400000.0),
                             mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
 
     /* The current channel's offset is the other way, so its centre moves to
      * 60000 codes and the square's root-mean-square takes that in. */
-    const mains_correction_t current = mains_calibration_in_use(MAINS_CHANNEL_CURRENT);
+    const mains_correction_t current = mains_calibration_now().correction[MAINS_CHANNEL_CURRENT];
     TEST_ASSERT_EQUAL_INT32(
         expected_milli(MAINS_CHANNEL_CURRENT, sqrt(400000.0 * 400000.0 + 60000.0 * 60000.0)),
         mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &current));
@@ -311,17 +311,32 @@ void test_a_write_whose_read_back_raises_a_flash_error_changes_nothing_in_use(vo
     TEST_ASSERT_EQUAL_INT(HW_STORE_FAILED_VERIFICATION, hw_calibration_store_state());
 }
 
-/* What a reading taken during a write found, at each program step. */
+/* What a reading taken during a write found, at each program step: the seam's
+ * state, and the whole of what was in use, taken once. */
 static hw_calibration_state_t seen_state[4];
 static mains_correction_t seen_voltage[4];
+static mains_calibration_t seen_whole[4];
 static unsigned readings_taken;
 
 static void read_during_write(void)
 {
     if (readings_taken < 4u) {
         seen_state[readings_taken] = hw_sensor_read(HW_SENSOR_MAINS_CURRENT).calibration;
-        seen_voltage[readings_taken] = mains_calibration_in_use(MAINS_CHANNEL_VOLTAGE);
+        seen_whole[readings_taken] = mains_calibration_now();
+        seen_voltage[readings_taken] = seen_whole[readings_taken].correction[MAINS_CHANNEL_VOLTAGE];
         readings_taken++;
+    }
+}
+
+static void assert_whole(const mains_calibration_t *expected, const mains_calibration_t *seen,
+                         const char *message)
+{
+    TEST_ASSERT_EQUAL_INT_MESSAGE(expected->state, seen->state, message);
+    for (unsigned channel = 0u; channel < (unsigned)MAINS_CHANNEL_COUNT; channel++) {
+        TEST_ASSERT_EQUAL_INT32_MESSAGE(expected->correction[channel].gain_ppm,
+                                        seen->correction[channel].gain_ppm, message);
+        TEST_ASSERT_EQUAL_INT32_MESSAGE(expected->correction[channel].offset_codes,
+                                        seen->correction[channel].offset_codes, message);
     }
 }
 
@@ -352,6 +367,47 @@ void test_a_reading_taken_while_a_write_is_in_progress_keeps_the_previous_values
         TEST_ASSERT_EQUAL_INT32(5, seen_voltage[i].offset_codes);
     }
     assert_in_use(MAINS_CHANNEL_VOLTAGE, 1200000, 9);
+}
+
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1: A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
+void test_what_a_reading_takes_into_use_is_one_writes_values_and_state_whole(void)
+{
+    /* Calibrated with one write's values, so the state and every correction of
+     * the next write differ from them. */
+    TEST_ASSERT_TRUE(mains_calibration_write(1100000, 5, 1150000, -7));
+    const mains_calibration_t before = mains_calibration_now();
+    const mains_calibration_t expected_before = {
+        { { 1150000, -7 }, { 1100000, 5 } }, HW_CALIBRATION_CALIBRATED
+    };
+    assert_whole(&expected_before, &before, "the first write is not what is in use");
+
+    /* At every step of a write that verifies, what a reading takes is the
+     * previous write's values and state, all of them. */
+    readings_taken = 0u;
+    hw_sim_store_on_program(read_during_write);
+    TEST_ASSERT_TRUE(mains_calibration_write(1200000, 9, 1250000, -11));
+    hw_sim_store_on_program(NULL);
+    TEST_ASSERT_EQUAL_UINT(2u, readings_taken);
+    for (unsigned i = 0u; i < readings_taken; i++) {
+        assert_whole(&before, &seen_whole[i], "a reading during the write mixed two writes");
+    }
+
+    /* What a reading took before the write is its own copy: the write did not
+     * reach into it, and what is in use now is the new write's, all of it. */
+    assert_whole(&expected_before, &before, "the write changed a copy a reading already held");
+    const mains_calibration_t after = mains_calibration_now();
+    const mains_calibration_t expected_after = {
+        { { 1250000, -11 }, { 1200000, 9 } }, HW_CALIBRATION_CALIBRATED
+    };
+    assert_whole(&expected_after, &after, "the verified write did not take effect whole");
+
+    /* And a write that fails its verification leaves the whole of it as it was. */
+    programs_seen = 0u;
+    hw_sim_store_on_program(spoil_after_check_value);
+    TEST_ASSERT_FALSE(mains_calibration_write(900000, 1, 900000, 1));
+    hw_sim_store_on_program(NULL);
+    const mains_calibration_t failed = mains_calibration_now();
+    assert_whole(&expected_after, &failed, "a failed write changed part of what is in use");
 }
 
 /* --- C2: the mains channels are read through the seam ------------------------- */
@@ -563,7 +619,8 @@ void test_a_start_with_a_failing_record_marks_the_readings_exactly_as_a_start_wi
             with_none[c][s] = hw_sensor_read(mains[c]);
         }
     }
-    const mains_correction_t none_voltage = mains_calibration_in_use(MAINS_CHANNEL_VOLTAGE);
+    const mains_correction_t none_voltage =
+        mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
 
     store_a_verified_record();
     hw_sim_store()[AT_CURRENT_GAIN] ^= 0x10u;
@@ -583,7 +640,8 @@ void test_a_start_with_a_failing_record_marks_the_readings_exactly_as_a_start_wi
             TEST_ASSERT_EQUAL_INT(with_none[c][s].calibration, with_failing[c][s].calibration);
         }
     }
-    const mains_correction_t failing_voltage = mains_calibration_in_use(MAINS_CHANNEL_VOLTAGE);
+    const mains_correction_t failing_voltage =
+        mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
     TEST_ASSERT_EQUAL_INT32(none_voltage.gain_ppm, failing_voltage.gain_ppm);
     TEST_ASSERT_EQUAL_INT32(none_voltage.offset_codes, failing_voltage.offset_codes);
 }
@@ -713,6 +771,7 @@ int main(void)
     RUN_TEST(test_a_write_whose_check_value_does_not_match_changes_nothing_in_use);
     RUN_TEST(test_a_write_whose_read_back_raises_a_flash_error_changes_nothing_in_use);
     RUN_TEST(test_a_reading_taken_while_a_write_is_in_progress_keeps_the_previous_values_and_state);
+    RUN_TEST(test_what_a_reading_takes_into_use_is_one_writes_values_and_state_whole);
     RUN_TEST(test_the_simulated_build_returns_the_value_a_test_sets_for_each_mains_channel);
     RUN_TEST(test_the_reading_is_the_root_mean_square_of_a_100_ms_window_at_50_and_60_hz);
     RUN_TEST(test_the_window_is_the_samples_of_100_ms_and_the_scale_is_the_boards_drawn_scale);

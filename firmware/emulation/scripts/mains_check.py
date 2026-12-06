@@ -7,13 +7,15 @@
 # and to spoil its verification. Every line beginning "EMU " is a finding; the
 # suite outside judges them. Nothing is asserted here.
 #
-# The runner defines five names before including this: PLAN_FILE, a file of
+# The runner defines six names before including this: PLAN_FILE, a file of
 # Python literals naming the samples of each stretch and the values of each
 # write; CHIP_COMMANDS, the writes that tell the port's model which pins the chip
 # is on, made again after every reset; CHIP_WINDOWS, the chip model's host-side
 # windows, as {name: address}; DATA_READY, the chip's data-ready pin as the
 # board's record gives it, as (port letter, pin number); CONVERTER_INJECT, where
-# the converter model takes the figure its first input hands back.
+# the converter model takes the figure its first input hands back;
+# CONVERTER_FAULT, the converter model's fault window and the fault that keeps
+# its calibration from starting, as (address, value).
 
 from Antmicro.Renode.Peripherals.CPU import RegisterValue
 
@@ -69,12 +71,16 @@ CHIP_REGISTERS = (0x02, 0x03, 0x04, 0x31)
 CONVERTER_UNUSABLE = 65536
 CONVERTER_REPEAT_US = 10000
 
+# How many single instructions after a data-ready edge the core is watched for
+# taking the interrupt: far more than the few the core needs to take it.
+EDGE_STEPS = 200
+
 # Every symbol the run calls or reads, looked up once: a reset of the machine
 # leaves the emulator unable to look a symbol up again.
 SYMBOLS = dict((name, bus.GetSymbolAddress(name)) for name in (
     "main", "hw_stm32_init", "hw_sensor_read", "hw_calibration_store_state",
     "mains_calibration_write", "nv_store_program", "nv_store_read", "uwTick",
-    "__calibration_store_start"))
+    "__calibration_store_start", "HAL_NVIC_EnableIRQ"))
 
 STORE = SYMBOLS["__calibration_store_start"]
 TICK = SYMBOLS["uwTick"]
@@ -141,12 +147,20 @@ def signed(value):
 
 
 def read(channel):
-    bus.WriteDoubleWord(CALL_SCRATCH, 0xFFFF)
-    bus.WriteDoubleWord(CALL_SCRATCH + 4, 0)
-    bus.WriteDoubleWord(CALL_SCRATCH + 8, UNWRITTEN)
+    prepare_read()
     call("hw_sensor_read", [CALL_SCRATCH, channel])
     # The two enumerations are a byte wide on the target, so only the low byte of
     # each word is theirs.
+    return read_back()
+
+
+def prepare_read():
+    bus.WriteDoubleWord(CALL_SCRATCH, 0xFFFF)
+    bus.WriteDoubleWord(CALL_SCRATCH + 4, 0)
+    bus.WriteDoubleWord(CALL_SCRATCH + 8, UNWRITTEN)
+
+
+def read_back():
     return (bus.ReadDoubleWord(CALL_SCRATCH) & 0xFF, signed(bus.ReadDoubleWord(CALL_SCRATCH + 4)),
             bus.ReadDoubleWord(CALL_SCRATCH + 8) & 0xFF)
 
@@ -155,6 +169,39 @@ def report_mains(label, kind="reading"):
     for channel in (MAINS_VOLTAGE, MAINS_CURRENT):
         status, value, calibration = read(channel)
         print("EMU %s %s %d %d %d %d" % (kind, label, channel, status, value, calibration))
+
+
+def report_reading_interrupted_by_write(channel, label):
+    """Read one mains channel, stopping the read where it turns the data-ready
+    interrupt back on -- after it has taken the window's samples and before it
+    applies a correction -- and making the whole of write `label` there before
+    it goes on."""
+    prepare_read()
+    call_until("hw_sensor_read", [CALL_SCRATCH, channel], "HAL_NVIC_EnableIRQ")
+    nested(lambda: write(label))
+    run_until_returned("hw_sensor_read")
+    status, value, calibration = read_back()
+    print("EMU nested %s %d %d %d %d" % (label, channel, status, value, calibration))
+
+
+def edge(label):
+    """Drive the data-ready pin low once with a sample waiting, and say whether
+    the core took the interrupt for it and how many frames the chip exchanged."""
+    frames = bus.ReadDoubleWord(CHIP_WINDOWS["frames"])
+    bus.WriteDoubleWord(CHIP_WINDOWS["ready"], 1)
+    advance_time(SAMPLE_PERIOD_US)
+    DATA_READY_PORT.OnGPIO(DATA_READY_PIN, False)
+    entered = 0
+    for _ in range(EDGE_STEPS):
+        cpu.Step(1)
+        if not returned():
+            entered = 1
+            break
+    if entered:
+        run_until_returned("the data-ready interrupt")
+    DATA_READY_PORT.OnGPIO(DATA_READY_PIN, True)
+    print("EMU edge %s %d %d" % (label, entered,
+                                 bus.ReadDoubleWord(CHIP_WINDOWS["frames"]) - frames))
 
 
 def report_others(label):
@@ -354,5 +401,36 @@ bus.WriteDoubleWord(CHIP_WINDOWS["fault"], CHIP_WINDOWS["fault_silent"])
 start("silent-start")
 report_mains("silent-start")
 report_store("silent-start")
+
+# A converter whose calibration cannot start, so the seam's start fails before
+# the chip is brought up: the mains readings still carry the stored state.
+reset_machine()
+bus.WriteDoubleWord(CHIP_WINDOWS["fault"], 0)
+bus.WriteDoubleWord(CONVERTER_FAULT[0], CONVERTER_FAULT[1])
+start("converter-failed-start")
+report_mains("converter-failed-start")
+report_store("converter-failed-start")
+bus.WriteDoubleWord(CONVERTER_FAULT[0], 0)
+
+# A reading interrupted part-way by a whole write keeps one write's values and
+# state, all of them; the next reading takes the new write's.
+reset_machine()
+bus.WriteDoubleWord(CONVERTER_FAULT[0], 0)
+bus.WriteDoubleWord(CHIP_WINDOWS["fault"], 0)
+start("late")
+feed("late")
+for channel, label in ((MAINS_VOLTAGE, "torn-voltage"), (MAINS_CURRENT, "torn-current")):
+    report_store("before-" + label)
+    report_reading_interrupted_by_write(channel, label)
+    report_store(label)
+    report_mains(label)
+
+# The port stops moving bytes with the chip running: the first data-ready edge
+# finds it so, and no edge after it holds the core again.
+bus.WriteDoubleWord(CHIP_WINDOWS["port_fault"], CHIP_WINDOWS["port_fault_not_held"])
+edge("wedged-first")
+report_mains("wedged")
+edge("wedged-second")
+report_mains("wedged-later")
 
 print("EMU done")

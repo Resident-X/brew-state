@@ -82,6 +82,11 @@ FAILING_SENSOR_CHANNEL = 0
 
 # Long enough after one read of a channel that the seam samples it again.
 REPEAT_INTERVAL_PASSED_MS = 10
+
+# Long enough after the start that the mains measurement chip, given no samples
+# in this run, is past its start allowance: its two channels then read failed as
+# overdue, whatever time the start itself happened to take.
+MAINS_START_ALLOWANCE_PASSED_MS = 1000
 UNUSABLE_COUNTS = 65536
 
 # The largest figure the converter's 16-bit data can hold.
@@ -206,6 +211,7 @@ report_outputs("after-init", 0, 1)
 
 # Every sensor channel the seam declares, including the ones this board wires no
 # converter input to, and one past the end of the set.
+advance_tick(MAINS_START_ALLOWANCE_PASSED_MS)
 for channel in range(SENSOR_CHANNEL_COUNT + 1):
     status, value, calibration = read_sensor_marked(channel)
     print("EMU sensor %d %d %d %d" % (channel, status, value, calibration))

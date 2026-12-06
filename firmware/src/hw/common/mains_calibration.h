@@ -118,14 +118,26 @@ int32_t mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t 
  */
 void mains_calibration_start(void);
 
-/* The calibration state both mains readings carry. */
-hw_calibration_state_t mains_calibration_state(void);
+/*
+ * What is in use: both channels' corrections, indexed by mains_channel_t, and
+ * the calibration state both mains readings carry.
+ */
+typedef struct {
+    mains_correction_t correction[MAINS_CHANNEL_COUNT];
+    hw_calibration_state_t state;
+} mains_calibration_t;
+
+/*
+ * The whole of what is in use, taken at one instant: the corrections and the
+ * state always come from the same write or start, never one from before a write
+ * and the other from after it. A reading takes this once and draws both its
+ * state and its correction from the copy; there is deliberately no accessor for
+ * either part alone.
+ */
+mains_calibration_t mains_calibration_now(void);
 
 /* The store's verification state, as hw_calibration_store_state() reports it. */
 hw_store_state_t mains_calibration_store_state(void);
-
-/* The correction in use for one channel. */
-mains_correction_t mains_calibration_in_use(mains_channel_t channel);
 
 /*
  * Write both channels' gain and offset to the store, the check value last, then

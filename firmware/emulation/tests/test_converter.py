@@ -135,14 +135,16 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
         self.assertEqual(1, run["recovered"][case])
         for channel, (status, _) in run["reads"][case + "/recovered"].items():
             with self.subTest(case=case, recovered=channel):
+                # The run gives the mains measurement chip no samples and reads
+                # a second after the recovered start, past the chip's start
+                # allowance, so both mains channels report failed as overdue.
                 if channel in mains():
-                    # This run gives the mains measurement chip no samples, so a
-                    # mains channel has no figure to report: absent while its
-                    # first window would still be filling, failed once samples
-                    # are overdue.
-                    self.assertIn(status, (ABSENT, FAILED))
-                    continue
-                self.assertEqual(VALID if channel in wired() else ABSENT, status)
+                    expected = FAILED
+                elif channel in wired():
+                    expected = VALID
+                else:
+                    expected = ABSENT
+                self.assertEqual(expected, status)
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed
     def test_an_error_or_a_calibration_that_never_completes_fails_initialisation_and_reads(self):

@@ -60,6 +60,10 @@ WRITES = {
     "read-error": (1100000, 0, 1100000, 0),
     "mismatch": (900000, 10, 900000, 10),
     "recovered": (1007000, 5, 993000, -5),
+    # Each made in the middle of a reading of one channel, and each unlike the
+    # write before it in every value.
+    "torn-voltage": (1300000, 70000, 700000, -60000),
+    "torn-current": (800000, -50000, 1250000, 45000),
 }
 
 
@@ -92,7 +96,10 @@ def plan():
             ("after-restart", WINDOW, 50.0, {"volts": 221.0, "amps": 3.3,
                                              "dc": (-30000, 40000)}),
             ("silent", 1, 50.0, {}),
-            ("resumed", WINDOW, 60.0, {"volts": 240.0, "amps": 0.05})):
+            ("resumed", WINDOW, 60.0, {"volts": 240.0, "amps": 0.05}),
+            # After a reset with the recovered write's record in flash: the
+            # window a reading is interrupted part-way through, by a whole write.
+            ("late", WINDOW, 50.0, {"volts": 228.0, "amps": 2.6, "dc": (-4000, 6000)})):
         segments[label] = stretch(count, index, frequency, **extra)
         index += count
     return segments
@@ -116,7 +123,19 @@ def chip_windows(svd_path):
         ("frames", "CHIP_FRAMES"), ("fault", "CHIP_FAULT"),
         ("register_select", "CHIP_REGISTER_SELECT"), ("register_value", "CHIP_REGISTER_VALUE"))}
     windows["fault_silent"] = model["CHIP_FAULT_SILENT"]
+    # The port's own fault window: configuration writes not held, which leaves
+    # an enabled port that no longer moves a byte.
+    windows["port_fault"] = base_address + model["FAULT"]
+    windows["port_fault_not_held"] = model["FAULT_CONFIGURATION_NOT_HELD"]
     return windows
+
+
+def converter_fault(svd_path):
+    """(the converter model's fault window, the fault that refuses its disable):
+    a converter whose calibration cannot start, so the seam's start fails."""
+    model = register_map.model_constants("adc1")
+    return (register_map.peripheral_map(svd_path, "ADC1")[0] + model["FAULT"],
+            model["FAULT_REFUSE_DISABLE"])
 
 
 def chip_commands(svd_path, pins):
@@ -128,7 +147,7 @@ def chip_commands(svd_path, pins):
 
 def parse_findings(output):
     findings = {"init": {}, "store": {}, "reading": {}, "nested": {}, "other": {}, "fed": {},
-                "write": {}, "chip": {}, "completed": False}
+                "write": {}, "chip": {}, "edge": {}, "completed": False}
     for line in output.splitlines():
         line = line.strip()
         if not line.startswith("EMU "):
@@ -152,6 +171,8 @@ def parse_findings(output):
             findings["fed"][parts[1]] = {"presented": int(parts[2]), "read": int(parts[3])}
         elif kind == "write":
             findings["write"][parts[1]] = int(parts[2])
+        elif kind == "edge":
+            findings["edge"][parts[1]] = {"entered": int(parts[2]), "frames": int(parts[3])}
         elif kind == "chip":
             findings["chip"].setdefault(parts[1], {})[int(parts[2])] = int(parts[3])
     return findings
@@ -182,7 +203,8 @@ def run(pio=base.DEFAULT_PIO, build=True):
          "CHIP_WINDOWS": repr(chip_windows(tooling["svd"])),
          "DATA_READY": repr(tuple(pins["data_ready"])),
          "CONVERTER_INJECT": "0x%X" % (register_map.peripheral_map(tooling["svd"], "ADC1")[0]
-                                       + register_map.model_constants("adc1")["INJECT_BASE"])})
+                                       + register_map.model_constants("adc1")["INJECT_BASE"]),
+         "CONVERTER_FAULT": repr(converter_fault(tooling["svd"]))})
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
          script_file],

@@ -38,7 +38,7 @@ CHIP_CHANNEL = {VOLTAGE: runner.CHIP_VOLTAGE, CURRENT: runner.CHIP_CURRENT}
 
 #: The order the run presents its stretches of samples in.
 ORDER = ["short", "complete", "sine50", "sine60", "refresh", "after-restart", "silent",
-         "resumed"]
+         "resumed", "late"]
 
 
 def setUpModule():
@@ -158,6 +158,26 @@ class TheReadingIsTheWindowsRootMeanSquare(unittest.TestCase):
             self.assertEqual(HW_READING_VALID, reading("resumed", channel)["status"])
         # A chip silent from the start does not stop the rest of the seam coming up.
         self.assertEqual(1, FINDINGS["init"]["silent-start"])
+
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: Each of the two mains channels is a sensor channel of the hardware seam that every implementation answers, and its reading is the root-mean-square of the chip's samples over the 100 ms just elapsed, refreshed every control step, in millivolts and milliamps. A test fails if a reading is not refreshed every control step, if the simulated build does not return the value a test sets for each channel. An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel at both 50 Hz and 60 Hz, if that value differs from the one the host build's correction and root-mean-square compute from the same samples and record, if the channel does not report absent until a full 100 ms of samples exists after start, or if the channel is not reported failed when the chip does not answer. Out of scope: the channels' accuracy figures, which the board's error-budget record carries, and the plant model's electrical side, which the first increment builds.
+    def test_a_port_that_stops_moving_bytes_fails_the_channels_and_is_not_waited_on_again(self):
+        # Valid just before, so the failure below is the port's.
+        for channel in (VOLTAGE, CURRENT):
+            self.assertEqual(HW_READING_VALID, reading("torn-current", channel)["status"])
+        first = FINDINGS["edge"]["wedged-first"]
+        self.assertEqual(1, first["entered"], "the first data-ready edge was not taken")
+        self.assertEqual(0, first["frames"], "the stopped port still exchanged a frame")
+        for label in ("wedged", "wedged-later"):
+            for channel in (VOLTAGE, CURRENT):
+                with self.subTest(case=label, channel=channel):
+                    got = reading(label, channel)
+                    self.assertEqual(HW_READING_FAILED, got["status"])
+                    self.assertEqual(0, got["value_milli"])
+                    self.assertEqual(CALIBRATED, got["calibration"])
+        # Every later edge would hold the core at the top priority for the
+        # exchange's whole bound again; the interrupt is off, so none is taken.
+        self.assertEqual(0, FINDINGS["edge"]["wedged-second"]["entered"],
+                         "a data-ready edge after the port stopped was taken again")
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: Each of the two mains channels is a sensor channel of the hardware seam that every implementation answers, and its reading is the root-mean-square of the chip's samples over the 100 ms just elapsed, refreshed every control step, in millivolts and milliamps. A test fails if a reading is not refreshed every control step, if the simulated build does not return the value a test sets for each channel. An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel at both 50 Hz and 60 Hz, if that value differs from the one the host build's correction and root-mean-square compute from the same samples and record, if the channel does not report absent until a full 100 ms of samples exists after start, or if the channel is not reported failed when the chip does not answer. Out of scope: the channels' accuracy figures, which the board's error-budget record carries, and the plant model's electrical side, which the first increment builds.
     def test_the_chip_is_read_on_spi3_and_the_pins_the_records_gives_and_set_up_as_the_board_assumes(self):
@@ -291,6 +311,28 @@ class TheStoredCalibrationIsAppliedPerSample(unittest.TestCase):
                              reading("recovered", channel)["value_milli"])
 
 
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1: A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
+    def test_a_reading_interrupted_by_a_whole_write_keeps_one_writes_values_and_state(self):
+        samples = window("late", restart_after="late")
+        self.assertEqual(record("recovered"), record("before-torn-voltage"))
+        for channel, label in ((VOLTAGE, "torn-voltage"), (CURRENT, "torn-current")):
+            with self.subTest(channel=channel):
+                self.assertEqual(1, FINDINGS["write"][label])
+                self.assertEqual(STORE_VERIFIED, FINDINGS["store"][label]["state"])
+                before, after = record("before-" + label), record(label)
+                self.assertNotEqual(host(samples, channel, before), host(samples, channel, after))
+                got = reading(label, channel, kind="nested")
+                self.assertEqual(HW_READING_VALID, got["status"])
+                self.assertEqual(CALIBRATED, got["calibration"])
+                self.assertEqual(host(samples, channel, before), got["value_milli"],
+                                 "the reading paired what was in use when it began with the "
+                                 "correction of a write made part-way through it")
+                # The next reading takes the new write's, all of it.
+                following = reading(label, channel)
+                self.assertEqual(CALIBRATED, following["calibration"])
+                self.assertEqual(host(samples, channel, after), following["value_milli"])
+
+
 class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
@@ -311,7 +353,8 @@ class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
                 ("start", HW_READING_ABSENT, UNCALIBRATED),
                 ("restart", HW_READING_ABSENT, CALIBRATED),
                 ("silent", HW_READING_FAILED, CALIBRATED),
-                ("silent-start", HW_READING_FAILED, CALIBRATED)):
+                ("silent-start", HW_READING_FAILED, CALIBRATED),
+                ("converter-failed-start", HW_READING_FAILED, CALIBRATED)):
             for channel in (VOLTAGE, CURRENT):
                 with self.subTest(label=label, channel=channel):
                     got = reading(label, channel)
@@ -319,6 +362,21 @@ class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
                     self.assertEqual(calibration, got["calibration"])
         self.assertEqual(STORE_VERIFIED, FINDINGS["store"]["silent-start"]["state"])
 
+
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
+    def test_a_start_that_fails_before_the_chip_still_gives_the_mains_readings_the_stored_state(self):
+        # The start fails at the converter, before the serial port and the chip
+        # are reached, with a verified record in flash from the image's own write.
+        self.assertEqual(0, FINDINGS["init"]["converter-failed-start"])
+        self.assertEqual(STORE_VERIFIED, FINDINGS["store"]["converter-failed-start"]["state"])
+        self.assertEqual(record("recovered"), record("converter-failed-start"))
+        for channel in (VOLTAGE, CURRENT):
+            with self.subTest(channel=channel):
+                got = reading("converter-failed-start", channel)
+                self.assertEqual(HW_READING_FAILED, got["status"])
+                self.assertEqual(0, got["value_milli"])
+                self.assertEqual(CALIBRATED, got["calibration"],
+                                 "a failed start left the mains readings without the stored state")
 
 SENSOR_CHANNEL_COUNT = 8
 
