@@ -1,0 +1,28 @@
+id: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
+type: deliverable
+category: solution
+title: The main board's signal study is redone on the board as it will be ordered and the limits citing it follow
+status: active
+version: 1
+text: |
+  Redoes the main board's signal study (hardware/sunbeam-em7000/main-board/signal-study.md) on the board as it will be ordered, so the firmware limits and bring-up readings that cite it rest on the copper being built.
+
+  Why it is needed. The study is a model of the board at commit c25f3af6 (2026-11-05), and says itself that a design change after that commit is not covered. The board has since been re-pinned and re-routed: the SPI bus moved from SPI2 to SPI3 on other controller pins, with its trunk and branch point re-routed, and the pins of seven other nets moved during routing (PHASE2-CHANGE-LIST.md). That change list planned the study to be "redone whole in phase 9", and planned DEL-HW-MAIN-BOARD-DESIGNED.C27 and DEL-HW-BRING-UP.C21 to be re-derived from the redone study, but no criterion ever required the redo, so it stayed a plan in a working document while three things came to rest on the v1 figures: C27's firmware limits (edges 5 ns or slower, clock 4 MHz or lower, which SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK builds), C21's bring-up limits, and the decision whether to fit series damping on the temperature converters' SPI3 branches (SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED). Its other sections (crystals, sense-chain pickup, supply impedance) were also taken on the v1 copper. The study's scripts and outputs were never committed, so it cannot be re-run from the repository.
+
+  When to build it. Before the main board is ordered: if the re-routed copper rings worse than the v1 model, the firmware limits or the board may need to change, and REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 asks that such an issue be resolved before order rather than found at bring-up. Whether this leaf holds the order is the owner's ordering decision.
+
+  Settled for the build:
+    - Every section is redone on the board commit to be ordered, by the study's stated method, and the study names that commit.
+    - The models, decks and scripts and their inputs are committed with the study, so it can be re-run and checked, as the circuit proof is.
+    - Each figure another node cites is chased: where the redone figures change what DEL-HW-MAIN-BOARD-DESIGNED.C27, DEL-HW-BRING-UP.C21 or the firmware's SPI3 setting requires, the owning node is amended or superseded and the firmware or board follows.
+
+  Locus: the main board's folder (the study, its models and the board file it reads), and the nodes citing the study.
+rationale: |-
+  Placed in the maintenance lane because a redo planned for the re-routed board was never required by a criterion, leaving delivered limits (the firmware's SPI3 setting and the bring-up readings) resting on a model of superseded copper. It traces to the requirement that a design issue with more than low risk of needing correction on the delivered board is resolved before order.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

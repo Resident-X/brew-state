@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: inspection
-text: |-
-  The main board carries a 33 ohm series resistor, on a footprint that also takes 0 ohm, in the SCK and MOSI paths to each of the two MAX31865 temperature converters, placed at the driven end of the branch that serves them, with MISO left without one; the board's records list each part, and the board passes its pre-order checks, connectivity check and placement history with them fitted.
+text: |
+  The main board carries a series resistor, of the value C2's analysis sets (33 ohm nominal), on a footprint that also takes 0 ohm, in the SCK and MOSI paths to the two MAX31865 temperature converters, placed at the driven end of those paths after the tee to the mains measurement chip's branch so the mains chip's path does not pass through it, with MISO left without one; the board's records list each part, and the board passes its pre-order checks, connectivity check and placement history with them fitted.
 links:
   - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED
     type: criterion-of

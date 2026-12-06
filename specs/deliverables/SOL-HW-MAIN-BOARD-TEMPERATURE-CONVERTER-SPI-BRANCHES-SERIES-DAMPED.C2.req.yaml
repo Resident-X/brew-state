@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: analysis
-text: |-
-  An analysis of the changed board, by the signal study's method for the SPI3 lines, shows the overshoot at the SCK and MOSI pins of both MAX31865 temperature converters is 0.3 V or less at the controller's fastest edge setting and lowest output impedance over the stated dielectric range, so the damping holds whatever the controller's unpublished minimum edge time is; the study's section for those inputs is updated to the changed board and states the result.
+text: |
+  An analysis of the board as changed, by the signal study's method for the SPI3 lines, shows the overshoot at the SCK and MOSI pins of both MAX31865 temperature converters is 0.3 V or less, the customary input margin above the supply, which the converter's maker does not publish, at the controller's fastest edge setting and lowest output impedance over the stated dielectric range, with the resistors' value and placement chosen to meet it; the study's section for those inputs is updated to the changed board and states the result, and the simulation deck or script and its inputs are committed with it so the figures can be re-run.
 links:
   - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED
     type: criterion-of
