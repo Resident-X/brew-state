@@ -5,9 +5,9 @@ title: A heater that draws while commanded off takes the simulated machine to a 
 status: active
 priority: should
 level: task
-version: 1
+version: 2
 text: |-
-  The second thread. A heater commanded off that still carries current is detected on the aggregate mains current reading down to the lowest current a partly failed part of its chain passes in this machine, as the heater chain's design records state it. The firmware removes power from the affected load and anything depending on it, shows the fault on the panel and tells the operator what act restores service, and holds the safe state until the operator acknowledges it at the panel. It never resumes on its own assessment that the fault has cleared.
+  The second thread. A heater commanded off that still carries current is detected on the aggregate mains current reading down to the lowest current a partly failed part of its chain passes in this machine, as the heater chain's design records state it. How that detection treats a mains current reading the hardware seam marks uncalibrated (SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET), whose uncorrected offset sits in the range of that current, is decided here. The firmware removes power from the affected load and anything depending on it, shows the fault on the panel and tells the operator what act restores service, and holds the safe state until the operator acknowledges it at the panel. It never resumes on its own assessment that the fault has cleared.
 
   The firmware fault path is exercised with the hardware protective chain absent from the plant model, so that the firmware's response is seen alone (DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT). The fault is injected into the simulated machine by the failure-injection path built in the first increment, and the fault and what was observed are retained for the builder. The plant gains a heater load whose off state can be defeated; the emulation gains the heater switching pins from the boards' records.
 
