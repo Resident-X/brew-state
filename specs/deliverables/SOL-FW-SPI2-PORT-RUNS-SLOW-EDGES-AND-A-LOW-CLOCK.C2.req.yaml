@@ -1,0 +1,12 @@
+id: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C2
+type: criterion
+title: The firmware sets SPI3 up as a mode 1 master with its chip selects deselected, and a failed setup leaves the seam not ready
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Under the emulation tier, once the target image's start-up completes, SPI3 is enabled as master in SPI mode 1 (clock idle low, data captured on the second edge) with 8-bit frames, and each of its three chip selects (the two temperature converters' and the mains measurement chip's) is an output driven high, deselected, from before the port is enabled; a seeded failure of a step of the port's setup leaves the hardware seam reporting its peripherals not ready, as a timer or converter setup failure does. A test fails a start-up that leaves the port disabled, in slave mode, in another SPI mode or another frame size, a chip select low or not an output when the port is enabled, or the seam ready after a failed setup step.
+links:
+  - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK
+    type: criterion-of

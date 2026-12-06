@@ -1156,6 +1156,102 @@ class AFigureFromAnotherProseFileIsAnchored(Project):
         self.assertTrue(round_gate.reads_listed(WIRING, result.stdout.splitlines()))
 
 
+BUS = "firmware/src/tst_bus.h"
+BUS_TEXT = "#pragma once\n#define TST_BUS_MHZ 2u\n"
+DIVISION = f"{FOLDER}/tst-division.md"
+DIVISION_TEXT = "# Tst division\n\n## Tst bus\n\nThe bus runs at the 2 MHz the firmware sets.\n"
+BUS_SENTENCE = "The bus runs at the 2 MHz the firmware sets."
+
+
+def bus_quote(sentence: str = BUS_SENTENCE, *drawn: str) -> str:
+    return marker("quote", "file", "tst-division.md", "Tst bus",
+                  *(drawn or ("fw", BUS, "TST_BUS_MHZ", "number", "MHz")), sentence)
+
+
+class AQuotedFigureDrawnFromTheFirmware(Project):
+    """A prose file quoted for a clock whose figure is drawn from the firmware's
+    own value, beside a specification that pins the same value."""
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, BUS, BUS_TEXT)
+        write(self.root, DIVISION, DIVISION_TEXT)
+        self.drawn(f"Run at {bus_quote()}.")
+        self.assert_passes_once_regenerated()
+
+    def drawn(self, wording: str) -> None:
+        write(self.root, template(PURCHASE), f"Ref,Qty,Item\nB1,1,\"{wording}\"\n")
+
+    def pinned(self) -> None:
+        write(self.root, template(SPECIFICATION),
+              f"# S\n\nThe bus runs at {pin('2', 'fw', BUS, 'TST_BUS_MHZ', 'number')} MHz.\n")
+
+    def failing(self, document: str, kind: str, source: str, words: str) -> None:
+        """The failure, in the report and in what the command prints as text and as JSON."""
+        self.assert_error(kind, source, words)
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        for said in (f"ERROR [{kind}] {document}", f"source: {source}", f"regenerate with: {COMMAND}"):
+            self.assertIn(said, text.stdout)
+        machine = run(self.root, "check", "--format", "json")
+        self.assertEqual(1, machine.returncode)
+        self.assertIn(
+            (kind, document, source, COMMAND),
+            [(e["kind"], e["document"], e["source"], e["command"]) for e in json.loads(machine.stdout)["errors"]],
+        )
+
+    def test_the_figure_is_written_from_the_firmware_while_the_quoted_file_agrees(self):
+        # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
+        self.assertEqual('Ref,Qty,Item\nB1,1,"Run at 2 MHz."\n', read(self.root, PURCHASE))
+        self.pinned()
+        self.assert_passes_once_regenerated()
+        self.assertEqual(0, run(self.root, "check").returncode)
+        self.assertEqual("pass", json.loads(run(self.root, "check", "--format", "json").stdout)["verdict"])
+        # Firmware, quoted file and the quote's sentence moved together still agree.
+        self.replace(BUS, "TST_BUS_MHZ 2u", "TST_BUS_MHZ 4u")
+        self.replace(DIVISION, "the 2 MHz", "the 4 MHz")
+        self.drawn(f"Run at {bus_quote(BUS_SENTENCE.replace('2 MHz', '4 MHz'))}.")
+        write(self.root, template(SPECIFICATION),
+              f"# S\n\nThe bus runs at {pin('4', 'fw', BUS, 'TST_BUS_MHZ', 'number')} MHz.\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual('Ref,Qty,Item\nB1,1,"Run at 4 MHz."\n', read(self.root, PURCHASE))
+
+    def test_a_firmware_clock_change_fails_the_specifications_pin_and_the_quote(self):
+        # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
+        self.pinned()
+        self.assert_passes_once_regenerated()
+        self.replace(BUS, "TST_BUS_MHZ 2u", "TST_BUS_MHZ 4u")
+        self.failing(SPECIFICATION, "pin-differs", BUS, 'the pinned figure "2" no longer holds')
+        self.failing(PURCHASE, "anchor-figure", DIVISION, 'does not contain the figure "4 MHz"')
+
+    def test_a_quoted_file_stating_another_clock_than_the_firmwares_fails(self):
+        # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
+        assumed = BUS_SENTENCE.replace("2 MHz", "1 MHz")
+        self.replace(DIVISION, BUS_SENTENCE, assumed)
+        self.failing(PURCHASE, "anchor-absent", DIVISION, "is absent from")
+        # The quote's sentence edited to match the file is still held to the firmware.
+        self.drawn(f"Run at {bus_quote(assumed)}.")
+        self.failing(PURCHASE, "anchor-figure", DIVISION, 'does not contain the figure "2 MHz"')
+
+    def test_a_drawn_figure_takes_only_a_figure_field_and_every_field(self):
+        # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
+        self.drawn(bus_quote(BUS_SENTENCE, "fw", BUS, "TST_BUS_MHZ", "line", "MHz"))
+        self.failing(PURCHASE, "source-malformed", template(PURCHASE), "line, which is no figure")
+        self.drawn(bus_quote(BUS_SENTENCE, "fw", BUS, "TST_BUS_MHZ", "number"))
+        self.failing(PURCHASE, "source-malformed", template(PURCHASE), "is no marker")
+        self.drawn(bus_quote(BUS_SENTENCE, "fw", BUS, "TST_GONE", "number", "MHz"))
+        self.failing(PURCHASE, "symbol-absent", BUS, "TST_GONE")
+
+    def test_the_drawn_firmware_file_is_listed_as_read_and_its_symbol_is_a_known_name(self):
+        # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3: Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. The document check fails the component specification when its pinned clock differs from the firmware's, and fails the controller board division's row or the controller I/O list when the clock they state differs from the firmware's, so none can still state the assumed 1 MHz clock; the document generator's tests over synthetic projects show each failure.
+        result = run(self.root, "reads")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn(BUS, result.stdout.splitlines())
+        self.assertIn(BUS, json.loads(run(self.root, "reads", "--format", "json").stdout)["reads"])
+        self.drawn(f"Run at {bus_quote()}, TST_BUS_MHZ.")
+        self.failing(PURCHASE, "unmarked-citation", template(PURCHASE), "TST_BUS_MHZ")
+
+
 class TheVerdictNamesDocumentSourceAndCommand(Project):
     def test_a_difference_is_reported_in_text_and_json_with_its_document_source_and_command(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON

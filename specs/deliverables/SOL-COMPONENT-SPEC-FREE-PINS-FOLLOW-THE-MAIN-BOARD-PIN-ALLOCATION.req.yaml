@@ -1,0 +1,24 @@
+id: SOL-COMPONENT-SPEC-FREE-PINS-FOLLOW-THE-MAIN-BOARD-PIN-ALLOCATION
+type: deliverable
+category: solution
+title: The component specification states as free only the pins the main board's pin allocation record leaves unassigned
+status: active
+version: 1
+text: |
+  Restores the component specification's headroom argument to agreement with the main board as allocated, for the Builder who relies on its count of free pins when placing an anticipated channel. The specification's pin-budget and headroom paragraphs list pins as free, and count free and remaining pins from those lists, that the main board's pin allocation record (hardware/sunbeam-em7000/main-board/pin-allocation.yaml) assigns: at the time this was found, PA15 (the mains measurement chip's chip select), PC6 (its data-ready line), PC8 (its reset), PC7 (the polarity output), PB3 (the debug trace output), PA0 (a spare analogue input), and PA11 and PA12 (USB). The lists are typed prose in the specification's template, neither derived from the pin record nor checked against it, so they went stale silently as the board allocated those pins. Found while building SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK, which uses PA15 as a chip select.
+
+  Settled for the build:
+    - The headroom argument is stated of the board as allocated, taken from the main board's own records: the controller pin table (hardware/sunbeam-em7000/main-board/controller-pin-table.md) gives every port pin with its 5 V class and its connection, and the pin allocation record gives the pins assigned to channels. A free pin is a port pin the table leaves unconnected and the record does not assign; every free-pin list, every count of free or remaining pins and every split by 5 V class is computed from those two records. The figures the specification states for the allocation before routing are removed rather than kept beside the current ones, since two unlabelled allocations in one argument is the defect; the history of the earlier allocation stays in the repository's history.
+    - The check belongs to the document check, so a change to either record or the specification selects it, and it fails a stated free pin the records show as connected or assigned and a count that differs from the records'.
+    - This leaf builds its own check now; it does not wait on the machine-figures tables work, whose headroom increment is later.
+
+  Locus: the component specification's template and generator inputs, and the document check.
+rationale: |-
+  Placed in the maintenance lane as a defect in delivered behaviour: the component specification's headroom argument, delivered under DEL-COMPONENT-SPECIFICATION, states pins the board has since allocated as free. It traces to the headroom requirement whose argument the stale list falsifies.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-HEADROOM-001.C2
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

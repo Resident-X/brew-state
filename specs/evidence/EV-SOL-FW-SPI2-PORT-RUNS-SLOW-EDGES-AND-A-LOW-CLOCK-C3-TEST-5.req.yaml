@@ -1,0 +1,16 @@
+id: EV-SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK-C3-TEST-5
+type: evidence
+title: test evidence for SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-06T09:40:53.315372Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_drawn_figure_takes_only_a_figure_field_and_every_field
+  artifact_version: b9b371e3c6bf6470b91240a3721fbe8ca59d6548
+attested_by: crun-e102c96e1ee819b0
+links:
+  - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3
+    type: satisfies

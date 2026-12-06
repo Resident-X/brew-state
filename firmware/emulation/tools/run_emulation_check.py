@@ -121,6 +121,7 @@ CHECKED_PERIPHERALS = {
     "adc1": "ADC1",
     "adc12Common": "ADC12_Common",
     "tim1": "TIM1",
+    "spi3": "SPI3",
     "rcc": "RCC",
     "syscfg": "SYSCFG",
     "gpioPortA": "GPIOA",

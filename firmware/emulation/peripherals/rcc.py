@@ -8,6 +8,8 @@
 # register as written and adds the one behaviour the vendor's code waits on: a
 # ready flag follows its enable bit, and the system clock switch reports the
 # source it was asked for. No clock is run: the core stays at its reset 64 MHz.
+# The serial port's kernel clock selection and clock enable are held the same
+# way, as written, for the serial port's check to read back.
 #
 # One window is not the part's, sits above the last register the block declares
 # and is addressed only from the host side of the emulator:

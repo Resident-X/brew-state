@@ -18,13 +18,14 @@
 // does not use (instruction TCM, the AHB and backup SRAMs) are left out, so an
 // access to one is reported rather than quietly stored.
 //
-// The converter, its common-control block, the timer, the heater outputs' port
-// and the debug identity register are modelled in Python rather than taken from
-// the emulator's library, because the question asked of them is not what a real
-// converter would report: it is which input the firmware selected, which compare
-// register or output pin it wrote and which offsets it touched. The converter is
-// the peripheral behind the hardware seam's sensor channels; the timer and the
-// port are the peripherals behind its output channels.
+// The converter, its common-control block, the timer, the heater outputs' port,
+// the serial port and the debug identity register are modelled in Python rather
+// than taken from the emulator's library, because the question asked of them is
+// not what a real converter would report: it is which input the firmware
+// selected, which compare register or output pin it wrote, how it set the port
+// up and which offsets it touched. The converter is the peripheral behind the
+// hardware seam's sensor channels; the timer and the port are the peripherals
+// behind its output channels.
 //
 // No clock is run. The part starts from its internal oscillator at 64 MHz and
 // this firmware leaves the system clock there, so that is what the core's system
@@ -103,8 +104,9 @@ dbgmcu: Python.PythonPeripheral @ sysbus <0x5C001000, +0x400>
     initable: true
     filename: "{{PERIPHERALS}}/dbgmcu.py"
 
-// PA6 carries the brew pressure converter input, and PA8 and PA9 the timer
-// compare outputs of the steam pump and the pump gates.
+// PA6 carries the brew pressure converter input, PA8 and PA9 the timer compare
+// outputs of the steam pump and the pump gates, and PA15 the mains measurement
+// chip's select on the serial port.
 gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x58020000, +0x400>
     modeResetValue: 0xABFFFFFF
     outputSpeedResetValue: 0x0C000000
@@ -112,12 +114,14 @@ gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x58020000, +0x400>
     numberOfAFs: 16
 
 // PC0, PC1 and PC5 carry the brew and steam temperature and the steam pressure
-// converter inputs.
+// converter inputs, and PC10, PC11 and PC12 the serial port's clock, input and
+// output.
 gpioPortC: GPIOPort.STM32_GPIOPort @ sysbus <0x58020800, +0x400>
     modeResetValue: 0xFFFFFFFF
     numberOfAFs: 16
 
-// PD11 and PD12 carry the brew and steam heater drives, plain outputs.
+// PD11 and PD12 carry the brew and steam heater drives, plain outputs, and PD0
+// and PD1 the temperature converters' selects on the serial port.
 gpioPortD: Python.PythonPeripheral @ sysbus <0x58020C00, +0x400>
     size: 0x400
     initable: true
@@ -137,6 +141,13 @@ adc12Common: Python.PythonPeripheral @ sysbus <0x40022300, +0x100>
     size: 0x100
     initable: true
     filename: "{{PERIPHERALS}}/adc12_common.py"
+
+// The serial port the two temperature converters and the mains measurement chip
+// share, set up at start-up and given no traffic here.
+spi3: Python.PythonPeripheral @ sysbus <0x40003C00, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/spi3.py"
 
 tim1: Python.PythonPeripheral @ sysbus <0x40010000, +0x400>
     size: 0x400
