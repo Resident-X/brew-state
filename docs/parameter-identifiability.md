@@ -17,7 +17,7 @@ This is not a fit and it is not a purchase order. Nothing here recovers a coeffi
 | What | File | sha256 |
 |---|---|---|
 | The machine's coefficients | `firmware/params/thermoblock.params` | `a05cf3fa70a704725f37d36ce7575874f03921cb89da29773cda0c5ca9a7e062` |
-| What a reading off it may be | `firmware/params/thermoblock.limits` | `d71d41f4ea5ef907696cfec6059e4b2b00a76fdb2f937d40781ec91910ce26a1` |
+| What a reading off it may be | `firmware/params/thermoblock.limits` | `177db8187d2244d839bf623a9bca238c1cac83b4b80795d6334b30a723062575` |
 | The steam side's design figures | `firmware/params/steam_control.declaration` | `5734f7095f6b438c4587b7e03f68168602cc18bd90ad5510e1fe92d77e4cf3b9` |
 | The bands a delivery is held to | `firmware/params/tolerance.declaration` | `c5bb5a51a4a9ad71496ac8405dee688736a6635e0f2df06433168055aefdec17` |
 
