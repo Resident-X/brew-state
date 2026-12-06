@@ -35,6 +35,6 @@ links:
   - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer)
-  fingerprint: 6bf31018d8f56d9ec15e9d219efe5dd0e2dd00a5beb788ca9439d70930ef05ca
+  confirmer: claude-opus-5-5
+  fingerprint: 7d097ca1f0dcd1931f736cec0f09dfb2523eac4411152742d7fb9ffc014a4a0f
   gating_profile: ""
