@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |
-  Write `twin/README.md` for someone rebuilding this elsewhere: the tools needed, how to export the boards, build the model and serve the viewer, the manifest contract, the state frame and every input name the manifest uses, the state-source and panel-input interfaces a later increment implements, what the scripted stand-in does and that it is not the firmware, and that the viewer's rendering library is loaded from the network so that use with no network needs it kept alongside. The check is that each of those is stated and matches the code. Keeping the rendering library in the repository is out of scope: it belongs to the leaf that delivers use away from the machine.
+  Write `twin/README.md` for someone rebuilding this elsewhere: the tools needed, how to export the boards, build the model and serve the viewer, the manifest contract, the state frame and every input name the manifest uses, the state-source and panel-input interfaces a later increment implements, what the scripted stand-in does and that it is not the firmware, that the bridge runs the firmware's host build and not the target image under emulation, and that the viewer's rendering library is loaded from the network so that use with no network needs it kept alongside. The check is that each of those is stated and matches the code. Keeping the rendering library in the repository is out of scope: it belongs to the leaf that delivers use away from the machine.
 links:
   - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
     type: criterion-of
