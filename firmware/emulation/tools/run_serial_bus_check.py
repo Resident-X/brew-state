@@ -52,6 +52,16 @@ PORT_FAULTS = {
 }
 
 
+#: The faster settings written to the edge registers once the runs end: the
+#: fastest output speed on the clock and data outputs, and the
+#: high-speed-at-low-voltage option on.
+FAST_SETTINGS = {
+    "GPIOC.OSPEEDR": sum(0x3 << (2 * number)
+                         for _, number in serial_bus_settings.JUDGED_PINS.values()),
+    "SYSCFG.CCCSR": serial_bus_settings.CCCSR_HSLV,
+}
+
+
 def registers(svd_path):
     """{"PERIPHERAL.REGISTER": address} for every register read back."""
     found = {}
@@ -83,8 +93,11 @@ def _literal(mapping):
 
 
 def parse_findings(output):
-    """{label: {"init", "registers", "port", "ready"}} and whether the run ended."""
+    """{label: {"init", "registers", "port", "ready"}}, {register: {"written",
+    "read"}} for each faster setting written once the runs end, and whether the run
+    ended."""
     runs = {}
+    kept = {}
     completed = False
     for line in output.splitlines():
         line = line.strip()
@@ -95,6 +108,9 @@ def parse_findings(output):
         if kind == "done":
             completed = True
             continue
+        if kind == "kept":
+            kept[parts[1]] = {"written": int(parts[2]), "read": int(parts[3])}
+            continue
         run = runs.setdefault(parts[1], {"registers": {}, "port": {}})
         if kind == "init":
             run["init"] = int(parts[2])
@@ -104,7 +120,7 @@ def parse_findings(output):
             run["port"][parts[2]] = int(parts[3])
         elif kind == "ready":
             run["ready"] = {"output_accepted": int(parts[2]), "sensor_status": int(parts[3])}
-    return runs, completed
+    return runs, kept, completed
 
 
 def observation(run, failed_setups=None):
@@ -141,12 +157,14 @@ def run(pio=base.DEFAULT_PIO, build=True):
          "REGISTERS": _literal(registers(tooling["svd"])),
          "PORT_WINDOWS": _literal(port_windows(tooling["svd"])),
          "PORT_FAULTS": "[%s]" % ", ".join("('%s', %d)" % item for item in port_faults()),
-         "CONVERTER_INJECT": "0x%X" % converter_inject(tooling["svd"])})
+         "CONVERTER_INJECT": "0x%X" % converter_inject(tooling["svd"]),
+         "FAST_SETTINGS": "{%s}" % ", ".join(
+             "'%s': 0x%X" % item for item in sorted(FAST_SETTINGS.items()))})
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
          script_file],
         cwd=base.EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-    runs, finished = parse_findings(completed.stdout)
+    runs, kept, finished = parse_findings(completed.stdout)
     if not finished:
         raise base.EmulationError(
             "the serial port run did not finish. Emulator output follows:\n%s\n%s"
@@ -155,7 +173,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
     if os.path.exists(log_file):
         with open(log_file, encoding="utf-8", errors="replace") as handle:
             log_text = handle.read()
-    findings = {"runs": runs, "stdout": completed.stdout, "svd": tooling["svd"],
+    findings = {"runs": runs, "kept": kept, "stdout": completed.stdout, "svd": tooling["svd"],
                 "crystal_hz": serial_bus_settings.declared_crystal_hz()}
     findings.update(base.access_findings(log_text, tooling["svd"]))
     findings["observation"] = observation(runs["first"], failed_setups(runs))

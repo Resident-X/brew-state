@@ -81,6 +81,27 @@ class TheShippedConfigurationPasses(unittest.TestCase):
         self.assertEqual((8000000, None), settings.kernel_clock_hz(registers, crystal()))
         self.assertEqual((2000000, None), settings.clock_hz(registers, crystal()))
 
+    # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
+    def test_a_faster_setting_written_to_the_edge_registers_is_read_back(self):
+        # The shipped reads are the reset values, so they show the low setting only
+        # if a faster one would have been kept: the models hold each faster setting
+        # written to them once the runs end.
+        kept = FINDINGS["kept"]
+        self.assertEqual({"GPIOC.OSPEEDR", "SYSCFG.CCCSR"}, set(kept))
+        ospeedr = kept["GPIOC.OSPEEDR"]
+        for name, pin in settings.JUDGED_PINS.items():
+            with self.subTest(pin=name):
+                self.assertEqual(3, (ospeedr["written"] >> (2 * pin[1])) & 0x3)
+                self.assertEqual(3, (ospeedr["read"] >> (2 * pin[1])) & 0x3)
+        self.assertEqual(settings.CCCSR_HSLV, kept["SYSCFG.CCCSR"]["written"])
+        self.assertTrue(kept["SYSCFG.CCCSR"]["read"] & settings.CCCSR_HSLV)
+        # And the comparator fails the registers as they would then be read.
+        seeded = shipped()
+        seeded["registers"]["GPIOC.OSPEEDR"] = ospeedr["read"]
+        found = settings.setting_findings(seeded, crystal())
+        self.assertEqual(len(settings.JUDGED_PINS), len(found))
+        self.assertTrue(all(line.startswith("edge: ") for line in found))
+
 
 class TheCheckFailsAFastEdge(unittest.TestCase):
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
@@ -257,6 +278,8 @@ class AFailedSetupLeavesTheSeamNotReady(unittest.TestCase):
         for case in runner.PORT_FAULTS:
             with self.subTest(fault=case):
                 self.assertEqual(0, runs[case]["init"])
+                # The port is left off, so a port not standing as set never drives the bus.
+                self.assertFalse(runs[case]["registers"]["SPI3.CR1"] & settings.CR1_SPE)
                 self.assertEqual({"output_accepted": 0, "sensor_status": settings.READING_FAILED},
                                  runs[case]["ready"])
                 self.assertEqual([], settings.failed_setup_findings(

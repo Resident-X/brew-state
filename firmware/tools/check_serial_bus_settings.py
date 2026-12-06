@@ -84,13 +84,14 @@ def figure_findings(figures, datasheet, tables, title):
 
 
 def crystal_findings(build_path=BUILD):
+    """A finding when the target build does not declare exactly one crystal
+    frequency. The port check reads its crystal from that one declaration and from
+    nowhere else, so there is no second figure to compare it with; the firmware
+    holds its port clock and division to the same declaration at compile time."""
     declared = check_converter_settings.build_crystal_hz(build_path)
     if len(declared) != 1:
         return ["crystal: the target build declares %s crystal frequencies, not one"
                 % (" and ".join(map(str, declared)) or "no")]
-    if judged.declared_crystal_hz(build_path) != declared[0]:
-        return ["crystal: the port check works from %r Hz, the target build declares %d Hz"
-                % (judged.declared_crystal_hz(build_path), declared[0])]
     return []
 
 

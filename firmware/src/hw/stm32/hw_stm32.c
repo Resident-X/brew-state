@@ -468,7 +468,7 @@ static bool serial_bus_confirmed(const SPI_HandleTypeDef *handle)
  * The peripheral clock this takes the port's kernel clock from is the crystal,
  * set by the converter's setup, which runs first.
  */
-static bool init_serial_bus(void)
+static bool configure_serial_bus(void)
 {
     RCC_PeriphCLKInitTypeDef kernel = { 0 };
     GPIO_InitTypeDef pins = { 0 };
@@ -532,6 +532,22 @@ static bool init_serial_bus(void)
     __HAL_SPI_CLEAR_MODFFLAG(&serial_bus);
     __HAL_SPI_ENABLE(&serial_bus);
     return serial_bus_confirmed(&serial_bus);
+}
+
+/*
+ * Set the shared serial port up as configure_serial_bus() does. A setup that
+ * fails at any step leaves the port disabled, whether this setup enabled it or an
+ * earlier start-up did, so a port that does not stand as set never drives the
+ * bus. The register is written directly because the handle may not yet name the
+ * port when an early step fails.
+ */
+static bool init_serial_bus(void)
+{
+    if (configure_serial_bus()) {
+        return true;
+    }
+    CLEAR_BIT(SERIAL_BUS->CR1, SPI_CR1_SPE);
+    return false;
 }
 
 bool hw_stm32_init(void)

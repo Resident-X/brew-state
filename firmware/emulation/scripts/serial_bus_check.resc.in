@@ -23,6 +23,7 @@ python "REGISTERS = {{REGISTERS}}"
 python "PORT_WINDOWS = {{PORT_WINDOWS}}"
 python "PORT_FAULTS = {{PORT_FAULTS}}"
 python "CONVERTER_INJECT = {{CONVERTER_INJECT}}"
+python "FAST_SETTINGS = {{FAST_SETTINGS}}"
 
 include @{{EXERCISE}}
 

@@ -5,12 +5,14 @@
 # setup in which one step of the port's failed. Every line beginning "EMU " is a
 # finding; the suite outside judges them. Nothing is asserted here.
 #
-# The runner defines four names before including this: REGISTERS, the registers
+# The runner defines five names before including this: REGISTERS, the registers
 # read back once start-up completes, as {name: address} taken from the part's
 # register description; PORT_WINDOWS, the port model's host-side windows, as
 # {name: address}; PORT_FAULTS, the faults the port model can inject, as
-# [(name, bits)]; and CONVERTER_INJECT, where the converter model takes the
-# figure its first input hands back.
+# [(name, bits)]; CONVERTER_INJECT, where the converter model takes the figure
+# its first input hands back; and FAST_SETTINGS, the faster settings written to
+# the edge registers once the runs end, as {name: bits}, to show each register's
+# model keeps such a write rather than reading back its reset value.
 #
 # Calls are made with the core running in long stretches, as the converter run
 # makes them: the converter's calibration and the crystal's start-up wait against
@@ -151,5 +153,14 @@ for case, bits in PORT_FAULTS:
     print("EMU init %s %d" % (recovered, init()))
     report_port(recovered)
     report_ready(recovered)
+
+# Whether the models of the registers that set the edges keep a faster setting
+# written to them, so a faster setting the artefact left would be read back. Each
+# register is put back as the runs left it.
+for name, bits in sorted(FAST_SETTINGS.items()):
+    before = bus.ReadDoubleWord(REGISTERS[name])
+    bus.WriteDoubleWord(REGISTERS[name], before | bits)
+    print("EMU kept %s %d %d" % (name, bits, bus.ReadDoubleWord(REGISTERS[name])))
+    bus.WriteDoubleWord(REGISTERS[name], before)
 
 print("EMU done")
