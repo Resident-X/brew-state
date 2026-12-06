@@ -21,9 +21,12 @@
  *
  * It also sets up the serial port the board's two temperature converters and its
  * mains measurement chip share, with the slow edges and low clock the routed
- * board's signal study asks for, and sends nothing on it: the exchanges with
- * those chips belong to the drivers that make them. The emulation tier reads the
- * edge and clock settings the built artefact applies and judges them.
+ * board's signal study asks for. The emulation tier reads the edge and clock
+ * settings the built artefact applies and judges them. Of the three chips on it,
+ * only the mains measurement chip is driven here: it is reset and set up at
+ * start, and every sample it produces is read on its data-ready signal, so the
+ * supply voltage and current channels can each report the root-mean-square of
+ * the samples of the 100 ms just elapsed, corrected by the stored calibration.
  */
 #include "hw_stm32.h"
 
@@ -35,6 +38,7 @@
 
 #include "converter_scaling.h"
 #include "hw_interface.h"
+#include "mains_calibration.h"
 
 /*
  * What a channel this board carries no input for is written as, so that such a
@@ -75,7 +79,14 @@ static const uint32_t sensor_adc_channel[HW_SENSOR_CHANNEL_COUNT] = {
      * told the second was the first would hold a machine ready for a draw it
      * could never be told had begun, with nothing anywhere saying why.
      */
-    SENSOR_INPUT_NONE /* HW_SENSOR_STEAM_KNOB */
+    SENSOR_INPUT_NONE, /* HW_SENSOR_STEAM_KNOB */
+    /*
+     * The supply voltage and current are not converter inputs either: they are
+     * the two channels of the isolated mains measurement chip on the serial
+     * port, read below on that chip's data-ready signal.
+     */
+    SENSOR_INPUT_NONE, /* HW_SENSOR_MAINS_VOLTAGE */
+    SENSOR_INPUT_NONE  /* HW_SENSOR_MAINS_CURRENT */
 };
 
 /* A port pin, as the board's record names it: the port and the pin on it. */
@@ -95,7 +106,9 @@ static const port_pin_t sensor_input_pin[HW_SENSOR_CHANNEL_COUNT] = {
     { GPIOA, GPIO_PIN_6 }, /* HW_SENSOR_BREW_PRESSURE */
     { GPIOC, GPIO_PIN_5 }, /* HW_SENSOR_STEAM_PRESSURE */
     { NULL, 0u },          /* HW_SENSOR_FLOW */
-    { NULL, 0u }           /* HW_SENSOR_STEAM_KNOB */
+    { NULL, 0u },          /* HW_SENSOR_STEAM_KNOB */
+    { NULL, 0u },          /* HW_SENSOR_MAINS_VOLTAGE */
+    { NULL, 0u }           /* HW_SENSOR_MAINS_CURRENT */
 };
 
 /*
@@ -215,6 +228,20 @@ _Static_assert((2u << (SERIAL_BUS_PRESCALER >> SPI_CFG1_MBR_Pos)) == SERIAL_BUS_
                "serial_bus_prescaler: the prescaler setting does not divide by SERIAL_BUS_DIVISION");
 _Static_assert(HSE_VALUE == (unsigned long)SERIAL_BUS_CLOCK_MHZ * 1000000ul * SERIAL_BUS_DIVISION,
                "serial_bus_clock: the crystal over SERIAL_BUS_DIVISION is not SERIAL_BUS_CLOCK_MHZ");
+
+/* Which entry of the select table above addresses the mains measurement chip. */
+#define MAINS_CHIP_SELECT 2u
+
+/*
+ * The mains measurement chip's own two lines, as the main board's pin
+ * allocation record gives them: its data-ready output, which falls when a
+ * sample of both channels is ready, and its reset input, held low to reset it.
+ */
+#define MAINS_DRDY_PORT GPIOC
+#define MAINS_DRDY_PIN GPIO_PIN_6
+#define MAINS_DRDY_IRQ EXTI9_5_IRQn
+#define MAINS_RESET_PORT GPIOC
+#define MAINS_RESET_PIN GPIO_PIN_8
 
 static ADC_HandleTypeDef adc;
 static SPI_HandleTypeDef serial_bus;
@@ -550,6 +577,416 @@ static bool init_serial_bus(void)
     return false;
 }
 
+/*
+ * The longest a byte of an exchange may wait on the port, as polls of its status
+ * register. A byte at the port's 2 MHz takes 4 us, a few hundred polls at the
+ * core's clock; the bound is far past that, and is met only by a port that is
+ * not running.
+ */
+#define SERIAL_BYTE_POLLS 100000u
+
+/*
+ * Exchange `count` bytes with the chip on `select`: the select driven low, each
+ * byte sent and the byte that came back with it kept, the select driven high.
+ *
+ * The port stays enabled between exchanges, with no transfer size set, so it
+ * runs each byte as it is given one and stops its clock when it has none -- it is
+ * never disabled and enabled again, which would have it take its configuration
+ * afresh with a chip selected. Whatever it still holds from before is drained
+ * with the select high, before the chip is addressed. False when the port is not
+ * enabled or does not move a byte within the bound above.
+ */
+static bool serial_exchange(const port_pin_t *select, const uint8_t *out, uint8_t *in,
+                            size_t count)
+{
+    SPI_TypeDef *const port = SERIAL_BUS;
+    volatile uint8_t *const transmit = (volatile uint8_t *)&port->TXDR;
+    const volatile uint8_t *const receive = (const volatile uint8_t *)&port->RXDR;
+
+    while ((port->SR & SPI_SR_RXP) != 0u) {
+        (void)*receive;
+    }
+    if ((port->CR1 & SPI_CR1_SPE) == 0u) {
+        return false;
+    }
+
+    bool moved = true;
+    HAL_GPIO_WritePin(select->port, select->pin, GPIO_PIN_RESET);
+    if ((port->CR1 & SPI_CR1_CSTART) == 0u) {
+        SET_BIT(port->CR1, SPI_CR1_CSTART);
+    }
+    for (size_t i = 0u; i < count && moved; i++) {
+        uint32_t polls = 0u;
+        while ((port->SR & SPI_SR_TXP) == 0u && ++polls < SERIAL_BYTE_POLLS) {
+        }
+        *transmit = out[i];
+        polls = 0u;
+        while ((port->SR & SPI_SR_RXP) == 0u && ++polls < SERIAL_BYTE_POLLS) {
+        }
+        if ((port->SR & SPI_SR_RXP) == 0u) {
+            moved = false;
+            break;
+        }
+        in[i] = *receive;
+    }
+    HAL_GPIO_WritePin(select->port, select->pin, GPIO_PIN_SET);
+    return moved;
+}
+
+/*
+ * The mains measurement chip, an AMC131M02 (TI SBASA56), as the board sets it
+ * up: an 8 MHz crystal of its own, divided by 2 to a 4 MHz modulator clock, an
+ * oversampling ratio of 1024, so a sample of both channels every 256 us; the
+ * current shunt on its channel 0 at a gain of 32 and the voltage divider on its
+ * channel 1 at a gain of 1, as the board's leak detection and error budget
+ * records assume.
+ *
+ * It talks in frames of four 24-bit words. The host sends a command and three
+ * words of zeros, and receives the response to the previous frame's command,
+ * channel 0's sample, channel 1's sample and a CRC over the first three words;
+ * every 16-bit command, response and register value sits in the top of its word.
+ */
+#define MAINS_WORD_BYTES 3u
+#define MAINS_FRAME_BYTES (4u * MAINS_WORD_BYTES)
+
+#define MAINS_COMMAND_NULL 0x0000u
+#define MAINS_COMMAND_RREG(address) (0xA000u | ((uint32_t)(address) << 7))
+#define MAINS_COMMAND_WREG(address) (0x6000u | ((uint32_t)(address) << 7))
+#define MAINS_RESPONSE_WREG(address) (0x4000u | ((uint32_t)(address) << 7))
+
+#define MAINS_REGISTER_ID 0x00u
+#define MAINS_REGISTER_STATUS 0x01u
+#define MAINS_REGISTER_MODE 0x02u
+#define MAINS_REGISTER_CLOCK 0x03u
+#define MAINS_REGISTER_GAIN 0x04u
+#define MAINS_REGISTER_DCDC_CTRL 0x31u
+
+/* The identity register's top byte: reserved bits 0010 and a channel count of 2. */
+#define MAINS_ID_MASK 0xFF00u
+#define MAINS_ID 0x2200u
+
+/*
+ * The settings written, each read back before the chip is trusted:
+ *  - MODE: the reset flag cleared, 24-bit words, the SPI timeout on, the output
+ *    CRC as CCITT, data-ready low from a sample until it has been read;
+ *  - CLOCK: both channels on, the clock divided by 2, oversampling 1024, high
+ *    resolution -- the part's own reset value, written so it is stated;
+ *  - GAIN: channel 0 at 32, channel 1 at 1;
+ *  - DCDC_CTRL: the isolated supply's converter on, in the range that holds a
+ *    4 MHz modulator clock.
+ */
+#define MAINS_MODE_SETTING 0x0110u
+#define MAINS_CLOCK_SETTING 0x030Eu
+#define MAINS_GAIN_SETTING 0x0005u
+#define MAINS_DCDC_SETTING 0x0001u
+
+/* The status word every sample frame opens with, and the bits a sample is held to:
+ * no reset since it was set up, 24-bit words, the isolated supply up, the
+ * internal memory sound, and a new sample on both channels. */
+#define MAINS_STATUS_RESET (1u << 10)
+#define MAINS_STATUS_WLENGTH_MASK (3u << 8)
+#define MAINS_STATUS_WLENGTH_24 (1u << 8)
+#define MAINS_STATUS_FUSE_FAIL (1u << 7)
+#define MAINS_STATUS_SEC_FAIL (1u << 6)
+#define MAINS_STATUS_DRDY_BOTH 0x0003u
+
+/*
+ * How long the chip may go without a sound sample before its channels are
+ * failed: from start, the time its isolated supply is given to come up; once
+ * sampling, one control step, against a sample every 256 us.
+ */
+#define MAINS_START_ALLOWANCE_MS 100u
+#define MAINS_SAMPLE_STALE_MS 10u
+
+/* How many times, 1 ms apart, the status is read for the isolated supply to come
+ * up once its converter is on, before the chip is given up on. */
+#define MAINS_SUPPLY_POLLS 20u
+
+/*
+ * What the data-ready interrupt keeps: the last window's samples of both
+ * channels, in the chip's channel order, as a ring; how many of them have been
+ * sound since the window last began filling; whether a frame that was not sound
+ * has been seen since then; and when the last sound one arrived.
+ */
+typedef struct {
+    int32_t samples[MAINS_CHANNEL_COUNT][MAINS_WINDOW_SAMPLES];
+    uint32_t next;
+    uint32_t filled;
+    bool faulted;
+    bool sampling;
+    uint32_t last_sample_tick;
+} mains_window_t;
+
+static mains_window_t mains_window;
+static bool mains_chip_ready;
+static uint32_t mains_ready_tick;
+
+/* The CRC the chip's frames carry: CCITT, x^16 + x^12 + x^5 + 1, seeded with all ones. */
+static uint16_t mains_crc(const uint8_t *data, size_t count)
+{
+    uint16_t crc = 0xFFFFu;
+    for (size_t i = 0u; i < count; i++) {
+        crc = (uint16_t)(crc ^ (uint16_t)((uint16_t)data[i] << 8));
+        for (unsigned bit = 0u; bit < 8u; bit++) {
+            crc = (crc & 0x8000u) != 0u ? (uint16_t)((crc << 1) ^ 0x1021u) : (uint16_t)(crc << 1);
+        }
+    }
+    return crc;
+}
+
+static uint32_t mains_word(const uint8_t *frame, size_t index)
+{
+    const uint8_t *at = &frame[index * MAINS_WORD_BYTES];
+    return ((uint32_t)at[0] << 16) | ((uint32_t)at[1] << 8) | (uint32_t)at[2];
+}
+
+/* A sample word as the signed 24-bit code it is. */
+static int32_t mains_code(uint32_t word)
+{
+    return (int32_t)(word << 8) / 256;
+}
+
+/*
+ * One frame with the chip: `command` sent, and the frame that came back with it
+ * in `frame`. False when the exchange did not complete or the frame's CRC does
+ * not match its contents.
+ */
+static bool mains_frame(uint16_t command, uint16_t data, uint8_t frame[MAINS_FRAME_BYTES])
+{
+    uint8_t out[MAINS_FRAME_BYTES] = { 0 };
+
+    out[0] = (uint8_t)(command >> 8);
+    out[1] = (uint8_t)command;
+    out[3] = (uint8_t)(data >> 8);
+    out[4] = (uint8_t)data;
+    if (!serial_exchange(&serial_bus_select[MAINS_CHIP_SELECT], out, frame, MAINS_FRAME_BYTES)) {
+        return false;
+    }
+    return (mains_word(frame, 3u) >> 8) == mains_crc(frame, 3u * MAINS_WORD_BYTES);
+}
+
+/* The 16-bit response a frame opens with. */
+static uint16_t mains_response(const uint8_t frame[MAINS_FRAME_BYTES])
+{
+    return (uint16_t)(mains_word(frame, 0u) >> 8);
+}
+
+/* Write one register, and confirm the chip acknowledged it in the next frame. */
+static bool mains_write_register(uint8_t address, uint16_t value)
+{
+    uint8_t frame[MAINS_FRAME_BYTES];
+
+    return mains_frame((uint16_t)MAINS_COMMAND_WREG(address), value, frame) &&
+           mains_frame(MAINS_COMMAND_NULL, 0u, frame) &&
+           mains_response(frame) == (uint16_t)MAINS_RESPONSE_WREG(address);
+}
+
+/* Read one register: asked for in one frame and answered in the next. */
+static bool mains_read_register(uint8_t address, uint16_t *value)
+{
+    uint8_t frame[MAINS_FRAME_BYTES];
+
+    if (!mains_frame((uint16_t)MAINS_COMMAND_RREG(address), 0u, frame) ||
+        !mains_frame(MAINS_COMMAND_NULL, 0u, frame)) {
+        return false;
+    }
+    *value = mains_response(frame);
+    return true;
+}
+
+static bool mains_register_holds(uint8_t address, uint16_t expected)
+{
+    uint16_t value = 0u;
+    return mains_read_register(address, &value) && value == expected;
+}
+
+/* Begin the window afresh: no samples, nothing seen wrong. */
+static void mains_window_clear(void)
+{
+    mains_window.next = 0u;
+    mains_window.filled = 0u;
+    mains_window.faulted = false;
+    mains_window.sampling = false;
+    mains_window.last_sample_tick = 0u;
+}
+
+/*
+ * Reset the chip on its reset line, confirm it is the chip it should be, set it
+ * up and read every setting back, and only then take its data-ready signal.
+ * False, leaving the data-ready interrupt off and the channels failed, when the
+ * chip does not answer as an AMC131M02 or does not hold a setting.
+ */
+static bool init_mains_chip(void)
+{
+    GPIO_InitTypeDef pins = { 0 };
+    uint16_t id = 0u;
+
+    HAL_NVIC_DisableIRQ(MAINS_DRDY_IRQ);
+    mains_chip_ready = false;
+    mains_window_clear();
+
+    /* Held in reset while its lines are set up: low before the pin drives. */
+    enable_port_clock(MAINS_RESET_PORT);
+    HAL_GPIO_WritePin(MAINS_RESET_PORT, MAINS_RESET_PIN, GPIO_PIN_RESET);
+    pins.Pin = MAINS_RESET_PIN;
+    pins.Mode = GPIO_MODE_OUTPUT_PP;
+    pins.Pull = GPIO_NOPULL;
+    pins.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(MAINS_RESET_PORT, &pins);
+
+    /* Data-ready interrupts on its falling edge; the interrupt stays off until
+     * the chip is set up. */
+    enable_port_clock(MAINS_DRDY_PORT);
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    pins.Pin = MAINS_DRDY_PIN;
+    pins.Mode = GPIO_MODE_IT_FALLING;
+    HAL_GPIO_Init(MAINS_DRDY_PORT, &pins);
+
+    /* Low for 1 ms, against the 2048 crystal periods (256 us) the part needs,
+     * then 1 ms more before it is addressed, against its 5 us. */
+    HAL_Delay(1u);
+    HAL_GPIO_WritePin(MAINS_RESET_PORT, MAINS_RESET_PIN, GPIO_PIN_SET);
+    HAL_Delay(1u);
+
+    if (!mains_read_register(MAINS_REGISTER_ID, &id) || (id & MAINS_ID_MASK) != MAINS_ID) {
+        return false;
+    }
+    if (!mains_write_register(MAINS_REGISTER_GAIN, MAINS_GAIN_SETTING) ||
+        !mains_write_register(MAINS_REGISTER_CLOCK, MAINS_CLOCK_SETTING) ||
+        !mains_write_register(MAINS_REGISTER_DCDC_CTRL, MAINS_DCDC_SETTING) ||
+        !mains_write_register(MAINS_REGISTER_MODE, MAINS_MODE_SETTING)) {
+        return false;
+    }
+    if (!mains_register_holds(MAINS_REGISTER_GAIN, MAINS_GAIN_SETTING) ||
+        !mains_register_holds(MAINS_REGISTER_CLOCK, MAINS_CLOCK_SETTING) ||
+        !mains_register_holds(MAINS_REGISTER_DCDC_CTRL, MAINS_DCDC_SETTING) ||
+        !mains_register_holds(MAINS_REGISTER_MODE, MAINS_MODE_SETTING)) {
+        return false;
+    }
+
+    /* The supply fault bit is latched from power-up, so the first read of the
+     * status clears it and a later one says whether the isolated supply is up;
+     * no sample is valid before it is (SBASA56, 8.4.2). */
+    bool supply_up = false;
+    for (uint32_t poll = 0u; poll < MAINS_SUPPLY_POLLS && !supply_up; poll++) {
+        uint16_t status = 0u;
+        if (!mains_read_register(MAINS_REGISTER_STATUS, &status)) {
+            return false;
+        }
+        supply_up = poll > 0u && (status & MAINS_STATUS_SEC_FAIL) == 0u;
+        if (!supply_up) {
+            HAL_Delay(1u);
+        }
+    }
+    if (!supply_up) {
+        return false;
+    }
+
+    mains_ready_tick = HAL_GetTick();
+    mains_chip_ready = true;
+    __HAL_GPIO_EXTI_CLEAR_IT(MAINS_DRDY_PIN);
+    HAL_NVIC_SetPriority(MAINS_DRDY_IRQ, 0u, 0u);
+    HAL_NVIC_EnableIRQ(MAINS_DRDY_IRQ);
+    return true;
+}
+
+/*
+ * Read the sample the chip has ready and keep it. A frame whose CRC does not
+ * match, or whose status says the chip was reset, its isolated supply is down,
+ * its memory is unsound or the sample is not new, is not a sample: before the
+ * first sound one it is the chip still coming up and is passed over, and after
+ * it the window is begun again and the channels report failed until it fills.
+ */
+static void mains_take_sample(void)
+{
+    uint8_t frame[MAINS_FRAME_BYTES];
+    const bool exchanged = mains_frame(MAINS_COMMAND_NULL, 0u, frame);
+    const uint32_t status = mains_response(frame);
+    const bool sound = exchanged && (status & MAINS_STATUS_RESET) == 0u &&
+                       (status & MAINS_STATUS_WLENGTH_MASK) == MAINS_STATUS_WLENGTH_24 &&
+                       (status & (MAINS_STATUS_FUSE_FAIL | MAINS_STATUS_SEC_FAIL)) == 0u &&
+                       (status & MAINS_STATUS_DRDY_BOTH) == MAINS_STATUS_DRDY_BOTH;
+
+    if (!sound) {
+        if (mains_window.sampling) {
+            mains_window.next = 0u;
+            mains_window.filled = 0u;
+            mains_window.faulted = true;
+        }
+        return;
+    }
+
+    mains_window.samples[MAINS_CHANNEL_CURRENT][mains_window.next] = mains_code(mains_word(frame, 1u));
+    mains_window.samples[MAINS_CHANNEL_VOLTAGE][mains_window.next] = mains_code(mains_word(frame, 2u));
+    mains_window.next = (mains_window.next + 1u) % MAINS_WINDOW_SAMPLES;
+    if (mains_window.filled < MAINS_WINDOW_SAMPLES) {
+        mains_window.filled++;
+    }
+    if (mains_window.filled == MAINS_WINDOW_SAMPLES) {
+        mains_window.faulted = false;
+    }
+    mains_window.sampling = true;
+    mains_window.last_sample_tick = HAL_GetTick();
+}
+
+void EXTI9_5_IRQHandler(void)
+{
+    if (__HAL_GPIO_EXTI_GET_IT(MAINS_DRDY_PIN) != 0u) {
+        __HAL_GPIO_EXTI_CLEAR_IT(MAINS_DRDY_PIN);
+        if (mains_chip_ready) {
+            mains_take_sample();
+        }
+    }
+}
+
+/* The samples one reading is taken over, copied out of the ring with the
+ * data-ready interrupt held off, so a sample arriving meanwhile cannot leave the
+ * copy half one window and half the next. */
+static int32_t mains_samples[MAINS_WINDOW_SAMPLES];
+
+static hw_reading_t read_mains(hw_sensor_channel_t channel)
+{
+    const mains_channel_t chip_channel =
+        channel == HW_SENSOR_MAINS_VOLTAGE ? MAINS_CHANNEL_VOLTAGE : MAINS_CHANNEL_CURRENT;
+    hw_reading_t reading = { HW_READING_FAILED, 0, mains_calibration_state() };
+
+    if (!peripherals_ready || !mains_chip_ready) {
+        return reading;
+    }
+
+    HAL_NVIC_DisableIRQ(MAINS_DRDY_IRQ);
+    const uint32_t filled = mains_window.filled;
+    const bool faulted = mains_window.faulted;
+    const bool sampling = mains_window.sampling;
+    const uint32_t last_sample_tick = mains_window.last_sample_tick;
+    memcpy(mains_samples, mains_window.samples[chip_channel], sizeof mains_samples);
+    HAL_NVIC_EnableIRQ(MAINS_DRDY_IRQ);
+
+    const uint32_t now = HAL_GetTick();
+    if (faulted) {
+        return reading;
+    }
+    if (sampling ? now - last_sample_tick > MAINS_SAMPLE_STALE_MS
+                 : now - mains_ready_tick > MAINS_START_ALLOWANCE_MS) {
+        return reading;
+    }
+    if (filled < MAINS_WINDOW_SAMPLES) {
+        reading.status = HW_READING_ABSENT;
+        return reading;
+    }
+
+    const mains_correction_t correction = mains_calibration_in_use(chip_channel);
+    reading.value_milli = mains_rms_milli(chip_channel, mains_samples, MAINS_WINDOW_SAMPLES,
+                                          &correction);
+    reading.status = HW_READING_VALID;
+    return reading;
+}
+
+hw_store_state_t hw_calibration_store_state(void)
+{
+    return mains_calibration_store_state();
+}
+
 bool hw_stm32_init(void)
 {
     peripherals_ready = false;
@@ -567,6 +1004,12 @@ bool hw_stm32_init(void)
         return false;
     }
 
+    /* The stored calibration is read whatever becomes of the chip, and a chip
+     * that does not come up fails its own two channels, not the start: every
+     * other channel and every output is still the machine's to use. */
+    mains_calibration_start();
+    (void)init_mains_chip();
+
     peripherals_ready = true;
     return true;
 }
@@ -580,12 +1023,15 @@ hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
      * condition that is genuinely absence is the channel with no input behind
      * it, and it is answered before any of them.
      */
-    hw_reading_t reading = { HW_READING_FAILED, 0 };
+    hw_reading_t reading = { HW_READING_FAILED, 0, HW_CALIBRATION_NOT_APPLICABLE };
     ADC_ChannelConfTypeDef selection = { 0 };
 
     if ((unsigned)channel >= (unsigned)HW_SENSOR_CHANNEL_COUNT) {
         reading.status = HW_READING_ABSENT;
         return reading;
+    }
+    if (channel == HW_SENSOR_MAINS_VOLTAGE || channel == HW_SENSOR_MAINS_CURRENT) {
+        return read_mains(channel);
     }
     if (sensor_adc_channel[channel] == SENSOR_INPUT_NONE) {
         reading.status = HW_READING_ABSENT;

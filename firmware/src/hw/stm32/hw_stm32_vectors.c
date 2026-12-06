@@ -12,7 +12,8 @@
  * function per name, which is what this file does.
  *
  * SysTick is one of those aliases and is given the handler the tick counter
- * needs. Every other alias that startup file declares is written out below
+ * needs, and EXTI9_5 the one the mains measurement chip's data-ready signal
+ * needs, which hw_stm32.c defines beside the rest of that chip's driver. Every other alias that startup file declares is written out below
  * rather than derived, in the same spirit as the seam's other vocabulary
  * tables (see hw_stm32.c's sensor_adc_channel and output_line): a
  * vector the vendor's next device revision adds and this list does not name
@@ -81,7 +82,6 @@ static void unhandled_vector_trap(void)
     X(FDCAN2_IT0_IRQHandler)         \
     X(FDCAN1_IT1_IRQHandler)         \
     X(FDCAN2_IT1_IRQHandler)         \
-    X(EXTI9_5_IRQHandler)            \
     X(TIM1_BRK_IRQHandler)           \
     X(TIM1_UP_IRQHandler)            \
     X(TIM1_TRG_COM_IRQHandler)       \

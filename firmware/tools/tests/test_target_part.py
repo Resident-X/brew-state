@@ -123,7 +123,8 @@ class TheTargetNamesTheSelectedPart(unittest.TestCase):
                     included.setdefault(name, set()).add(header)
 
         self.assertEqual(
-            {"hw_stm32.c": {"stm32h7xx_hal.h"}, "hw_stm32_vectors.c": {"stm32h7xx_hal.h"}}, included
+            {"hw_stm32.c": {"stm32h7xx_hal.h"}, "hw_stm32_vectors.c": {"stm32h7xx_hal.h"},
+             "nv_store_flash.c": {"stm32h7xx_hal.h"}}, included
         )
 
     # SOL-FW-TARGET-BUILD-AND-SEAM-ON-THE-SELECTED-CONTROLLER.C1: The target environment's board definition, the seam implementation's device header, and that implementation's interrupt vector and startup source name the part the controller selection records, and the target environment builds an image for it. The environment's comment no longer says the family is nominated for a pre-hardware build. Out of scope: the emulated machine, which the emulation leaf carries; the clock tree.
@@ -133,11 +134,15 @@ class TheTargetNamesTheSelectedPart(unittest.TestCase):
 
         self.assertEqual(["startup_stm32h743xx.s"], re.findall(r"startup_\w+\.s", source))
         # The startup file gives 148 handler names a weak default; SysTick has a
-        # handler of its own and every other one is listed once.
-        self.assertEqual(147, len(listed))
-        self.assertEqual(147, len(set(listed)))
+        # handler of its own, the mains measurement chip's data-ready line has
+        # one beside the rest of that chip's driver, and every other one is
+        # listed once.
+        self.assertEqual(146, len(listed))
+        self.assertEqual(146, len(set(listed)))
         self.assertNotIn("SysTick_Handler", listed)
         self.assertIn("void SysTick_Handler(void)", source)
+        self.assertNotIn("EXTI9_5_IRQHandler", listed)
+        self.assertIn("void EXTI9_5_IRQHandler(void)", read(SEAM, "hw_stm32.c"))
         for vector in ("PVD_AVD_IRQHandler", "FDCAN1_IT0_IRQHandler", "ADC3_IRQHandler",
                        "DMAMUX1_OVR_IRQHandler", "WAKEUP_PIN_IRQHandler"):
             self.assertIn(vector, listed)
