@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED.C1
+type: criterion
+title: The main board damps the SPI3 clock and data-out edges at both temperature converters with fitted series resistors
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The main board carries a 33 ohm series resistor, on a footprint that also takes 0 ohm, in the SCK and MOSI paths to each of the two MAX31865 temperature converters, placed at the driven end of the branch that serves them, with MISO left without one; the board's records list each part, and the board passes its pre-order checks, connectivity check and placement history with them fitted.
+links:
+  - target: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED
+    type: criterion-of

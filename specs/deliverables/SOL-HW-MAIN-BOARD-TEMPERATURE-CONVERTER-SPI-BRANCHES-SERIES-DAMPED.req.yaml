@@ -1,0 +1,30 @@
+id: SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED
+type: deliverable
+category: solution
+title: The main board's SPI3 clock and data-out branches to both temperature converters carry series damping resistors
+status: active
+version: 1
+text: |
+  Adds 33 ohm series resistors to the main board's SPI3 clock (SCK) and data-out (MOSI) branches to the two MAX31865 temperature converters (U620, U621), the same part and value the board already carries on the branch to the mains measurement chip (R610 on SCLK, R611 on DIN, with R613 on DOUT and R609 on its clock input).
+
+  Why it is needed. The routed board's signal study (hardware/sunbeam-em7000/main-board/signal-study.md, section 2) finds the unterminated branches to U620 and U621 overshoot by 0.8 to 1.1 V at the controller's fastest edge setting (up to 1.4 V at the thicker dielectric), putting 4.1 to 4.7 V on the MAX31865 inputs against a pin overshoot rating the maker does not publish, while the branch to the mains chip, damped by its 33 ohm parts, stays at 0.34 V or less. The study closed this in firmware rather than copper: verdict "marginal, firmware-closed". SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK sets the SPI3 pins to Low speed, whose edge the datasheet gives only as a maximum of 10 ns; at 5 ns or slower the study finds 0.3 V or less. Because the datasheet publishes no minimum edge time, the true edge may be faster than the figure the firmware setting is graded on, so the firmware closure rests on an unpublished figure (DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP), and the built board's reading (DEL-HW-BRING-UP.C21: overshoot at most 0.3 V at the speed set) is the first real check. If that reading fails, C21's fallback is to slow the edge further and then add a 33 ohm part in each MAX31865 branch, which on a board without the footprints is a hand bodge or a respin. Fitting the resistors makes the damping independent of the controller's true edge, as on the mains chip's branch, and turns that fallback into a part already fitted.
+
+  When to build it. Build it in the next change to the main board's copper before it is ordered, or in any respin after; adding it alone does not justify reopening a board that is otherwise final and proven, because reopening copper repays the pre-order checks, the board history, the circuit proof and the blind review rounds on a proof design, and the firmware setting with the bring-up reading already resolves the issue by analysis under REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7. Build it without waiting for another change if the bring-up reading fails, if the owner judges the unpublished edge figure an unacceptable risk before ordering, or if a later finding forces a respin of the main board for any reason. It does not gate the order (SOL-HW-CONTROLLER-BOARDS-ORDERED).
+
+  Settled for the build:
+    - SCK and MOSI only. MISO is driven by the converters and the mains chip toward the controller; a series part there would add delay to a read-back the study already finds marginal at 5 MHz, so MISO is left as it is.
+    - Each resistor sits at the driven end of the branch it damps, as close to where the MAX31865 branch leaves the trunk from the controller as the layout allows, one per signal per branch, or one per signal where both converters hang off one branch; the branch to the mains chip keeps its own parts.
+    - 33 ohm, from the same catalogue part as R610 and R611, on footprints that also take 0 ohm, so bring-up can bridge them if the readings show the damping is not needed.
+    - The firmware's slow edge and 2 MHz clock stay: the clock is set by the MISO read-back margin, which the resistors do not change, and the slow edge remains good practice for emissions near the converters' inputs.
+    - Out of scope: the read-back margin on MISO, and the bring-up readings themselves (DEL-HW-BRING-UP.C21), whose fallback text this change makes already fitted.
+
+  Locus: the main board's schematic and layout around the SPI3 branches to U620 and U621, its parts specification and records, and the signal study's section for those inputs.
+rationale: |-
+  Placed in the maintenance lane as a correction to delivered board-design work: the main board's design closed the temperature converters' SPI3 ringing in firmware against an unpublished edge figure, and this leaf removes that dependence in copper when the board's copper is next changed. It traces to the requirement that a design issue with more than low risk of needing correction on the delivered board is resolved before order.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
