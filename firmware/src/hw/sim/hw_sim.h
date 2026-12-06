@@ -24,8 +24,50 @@
  * no drive, clock at zero. Absent rather than failed, because a harness that
  * has stood nothing up has established that nothing is there rather than that
  * a sample was tried.
+ *
+ * It is also the simulated restart: the backing store behind the seam keeps its
+ * contents across it, and the stored calibration record is read and verified
+ * again exactly as a start of the target does. Any fault injected into the store
+ * below is withdrawn first.
  */
 void hw_sim_reset(void);
+
+/*
+ * The simulated restart as hw_sim_reset() performs it, keeping the faults
+ * injected into the store below, so a start can be made against a store whose
+ * read raises an error.
+ */
+void hw_sim_restart(void);
+
+/*
+ * The simulated backing store behind the seam.
+ *
+ * It behaves as the target's flash does where that shows: erasing sets every
+ * byte to 0xFF, and programming can only clear bits, so a word programmed twice
+ * without an erase between holds neither value. hw_sim_store() hands the bytes
+ * themselves to a suite that wants to alter a stored record in place, and
+ * hw_sim_store_erase_all() returns the store to the state it is in before
+ * anything was ever written.
+ */
+#define HW_SIM_STORE_BYTES 4096u
+
+uint8_t *hw_sim_store(void);
+void hw_sim_store_erase_all(void);
+
+/* Make every subsequent read of the store raise an error, as the target's flash
+ * does on a partly programmed word, until withdrawn. */
+void hw_sim_store_inject_read_error(bool failing);
+
+/*
+ * Let only `programs` more program operations complete; every one after them
+ * writes nothing and reports failure, as a write cut off by losing power does.
+ * A negative count withdraws the cut.
+ */
+void hw_sim_store_cut_after(int32_t programs);
+
+/* Call `hook` after every program operation, so a suite can take a reading
+ * while a write is in progress. NULL withdraws it. */
+void hw_sim_store_on_program(void (*hook)(void));
 
 /*
  * Stand a reading up on a channel, under the status a caller reading it should
@@ -35,6 +77,12 @@ void hw_sim_reset(void);
  * last of them and a single catch-all for the rest. The value is kept whatever
  * the status, and reaches a reader only under HW_READING_VALID. An out-of-range
  * channel is ignored.
+ *
+ * For the two mains channels the value set is the corrected reading: what the
+ * target's reading path would report once the stored gain and offset are
+ * applied. The calibration state the reading carries is not set here; it comes
+ * from the verification of the stored record over the backing store, as on the
+ * target.
  */
 void hw_sim_set_sensor(hw_sensor_channel_t channel, hw_reading_status_t status,
                        int32_t value_milli);

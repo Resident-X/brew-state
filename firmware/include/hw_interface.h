@@ -74,6 +74,18 @@ typedef enum {
      * nowhere else on this machine.
      */
     HW_SENSOR_STEAM_KNOB,
+    /*
+     * The supply voltage and the current the machine draws from it, as the
+     * isolated mains measurement chip reports them: in millivolts and
+     * milliamps, each the root-mean-square of the chip's samples over the
+     * 100 ms just elapsed. A single sample of an alternating quantity is not a
+     * reading of it, so each reports absent until a full window of samples
+     * exists after start. They are the two channels a stored gain and offset
+     * are applied to, and so the two whose reading carries a calibration state
+     * other than not applicable.
+     */
+    HW_SENSOR_MAINS_VOLTAGE,
+    HW_SENSOR_MAINS_CURRENT,
     HW_SENSOR_CHANNEL_COUNT
 } hw_sensor_channel_t;
 
@@ -108,18 +120,54 @@ typedef enum {
 } hw_reading_status_t;
 
 /*
+ * Whether a stored calibration stands behind a reading.
+ *
+ * A separate answer from the reading's status, not a fourth status: a reading
+ * taken through a channel that has not been calibrated yet is still a valid
+ * measurement, of lower known accuracy, and folding the two together would make
+ * it read as failed. A channel no stored calibration applies to carries the
+ * zeroth answer, so every reading that says nothing about calibration says that
+ * none applies. A channel that takes a stored calibration carries the state the
+ * store gives it whatever its status, so a consumer can tell an uncalibrated
+ * channel from a calibrated one even while it is absent or failed.
+ */
+typedef enum {
+    HW_CALIBRATION_NOT_APPLICABLE = 0, /* no stored calibration applies to this channel */
+    HW_CALIBRATION_UNCALIBRATED,       /* one applies, and none is stored and verified */
+    HW_CALIBRATION_CALIBRATED          /* one applies, and a verified one is in use */
+} hw_calibration_state_t;
+
+/*
  * A sensor reading in thousandths of the channel's unit -- millidegrees Celsius
  * for a temperature channel, millibar for a pressure channel, millilitres per
- * second in thousandths for a flow channel. `value_milli` carries a measurement
- * only when `status` is HW_READING_VALID; under either other status it is
- * meaningless and the control logic must not use it. It is not a reading of
- * zero, and nothing here ever substitutes a commanded figure for a measured
- * one: a channel that reports nothing reports nothing.
+ * second in thousandths for a flow channel, millivolts and milliamps for the
+ * mains channels. `value_milli` carries a measurement only when `status` is
+ * HW_READING_VALID; under either other status it is meaningless and the control
+ * logic must not use it. It is not a reading of zero, and nothing here ever
+ * substitutes a commanded figure for a measured one: a channel that reports
+ * nothing reports nothing. `calibration` is reported beside the status and is
+ * not derived from it.
  */
 typedef struct {
     hw_reading_status_t status;
     int32_t value_milli;
+    hw_calibration_state_t calibration;
 } hw_reading_t;
+
+/*
+ * Whether the stored calibration record verified, as the store last found it:
+ * at start, or after the last write. A record that is missing is absent; one
+ * that is present and fails its verification -- another layout, a check value
+ * that does not match its contents, a read the flash reported as an error -- is
+ * failed verification, and is used exactly as an absent one is. The state is
+ * reported, not repaired: nothing here rewrites a record that failed, and the
+ * state ends only when a later write verifies or the machine restarts.
+ */
+typedef enum {
+    HW_STORE_ABSENT = 0,           /* no record is stored */
+    HW_STORE_VERIFIED,             /* the record passed its verification and is in use */
+    HW_STORE_FAILED_VERIFICATION   /* a record is stored and did not pass, so none is in use */
+} hw_store_state_t;
 
 /*
  * What a channel measuring a thing that is either so or not so reports in
@@ -151,6 +199,9 @@ typedef struct {
  * is there to have been sampled.
  */
 hw_reading_t hw_sensor_read(hw_sensor_channel_t channel);
+
+/* The verification state of the stored calibration record. */
+hw_store_state_t hw_calibration_store_state(void);
 
 /*
  * Drive an output channel at `level_permille` parts per thousand of full scale.
