@@ -2,11 +2,11 @@ id: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1
 type: criterion
 title: The firmware's SPI3 configuration fails an edge faster than 5 ns or a clock above 4 MHz
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
-text: |-
-  A test of the firmware's configuration of the SPI3 port fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, by the selected controller's published edge figures for the setting chosen, and fails a clock above 4 MHz; the configuration the firmware ships passes. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
+text: |
+  A test of the firmware's configuration of the SPI3 port fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published output rise and fall time for the speed setting chosen at the datasheet table's lightest load row, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
 links:
   - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK
     type: criterion-of

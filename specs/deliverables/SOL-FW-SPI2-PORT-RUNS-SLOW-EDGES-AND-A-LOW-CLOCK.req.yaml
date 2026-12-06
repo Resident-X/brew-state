@@ -3,17 +3,25 @@ type: deliverable
 category: solution
 title: The firmware configures SPI3 with edges of 5 ns or slower and a clock of 4 MHz or lower
 status: active
-version: 3
+version: 4
 text: |
-  Builds the firmware side of the main board's criterion DEL-HW-MAIN-BOARD-DESIGNED.C27, which the board epic carries but a board design cannot satisfy: the firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, gives its SCK and MOSI outputs an edge of 5 ns or slower and runs the port at 4 MHz or lower, as the routed board's signal study asks.
+  Builds the firmware side of the main board's criterion DEL-HW-MAIN-BOARD-DESIGNED.C27, which the board epic carries but a board design cannot satisfy: the firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, gives its SCK and MOSI outputs an edge of 5 ns or slower and runs the port at 4 MHz or lower, as the routed board's signal study asks. The identifier's "SPI2" is the net name the signal study used at the board commit it was produced from; the board's pin allocation record (spi3_sck PC10, spi3_miso PC11, spi3_mosi PC12, chip selects PD0, PD1 and PA15) and the controller pin table place these chips on SPI3.
+
+  No SPI port is configured by the firmware yet, so this leaf creates the port's setup; it sends no transfers.
 
   Settled for the build:
-    - The setting is made where the firmware configures the port, through the hardware seam, so the control logic is untouched and the host and emulation tiers see it.
-    - The test reads the configuration the firmware ships and a deliberately wrong one, and fails the wrong one, so the check is proven on both.
+    - The setup is made in the hardware seam's start-up for the selected controller (DEC-HARDWARE-SEAM-AT-BUILD-TIME), beside the timer and converter setup, so the control logic is untouched. A failure of any step of it leaves the seam's peripherals marked not ready, as a timer or converter setup failure does.
+    - The port is set as master, SPI mode 1 (clock idle low, data captured on the second edge), which both the MAX31865 and the AMC131M02 accept, with 8-bit frames; the frame length each chip's transfers need belongs to the driver that sends them. The three chip selects are driven high (deselected) as outputs before the port is enabled.
+    - Its kernel clock is the peripheral clock, which the seam already sets to the 8 MHz crystal; the phase-locked loop the reset default selects stays off. The prescaler divides by 4, giving 2 MHz. Dividing by 2 (4.000 MHz, at the limit) is rejected: the study finds the MAX31865 read-back marginal at 4 MHz with the MISO load probably above the datasheet's 50 pF, and 2 MHz still serves an exchange in a small fraction of the 10 ms control step.
+    - SCK, MOSI and MISO are set to the controller's Low output speed with the I/O high-speed-at-low-voltage option off. Medium is rejected because whether it is 5 ns or slower depends on the load row of the published table.
+    - The published figure is the STM32H743 datasheet's (DS12110 Rev 11) output rise and fall time for the chosen speed setting, taken at the table's lightest load row and the 2.7 to 3.6 V supply range: that row gives the fastest edge the part states, so it is the conservative reading for a not-faster-than limit. The check holds those figures as constants citing the table, as the converter resolution check holds its datasheet figures.
+    - The check is a host-tier tool with its tests, following the converter-settings check: it reads the speed, prescaler and kernel clock source that the seam's source sets and the crystal frequency the target build declares, judges the edge by the cited figure for the speed setting found and the clock as crystal frequency over prescaler, and fails a seeded wrong configuration (a faster speed setting, a prescaler giving more than 4 MHz, the kernel clock left on the phase-locked loop) as well as passing the shipped one, so the check is proven on both. It reports in text and by exit status, as the other firmware checks do.
+    - The emulation tier gains a register-level model of SPI3 that accepts the configuration writes and reports the enabled port, and the reset-and-clock model accepts the new kernel-clock and clock-enable writes, so the target image starts under emulation. The traffic on that bus is modelled by the work that sends it: the mains chip's by DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON, and the temperature converters' by the work that reads them.
+    - The component specification's serial-bus paragraph states the SPI exchange time at the clock the firmware sets, in place of its assumed 1 MHz, regenerated through the document generator.
     - This leaf depends on the firmware target moving to the selected controller, because the speed settings and their published edge figures are that part's.
-    - Out of scope: the signal study and the readings on the built board (the bring-up task's criterion for the signal readings).
+    - Out of scope: the signal study and the readings on the built board (the bring-up task's criterion for the signal readings); the transfer driver and the chips' protocols.
 
-  Locus: the firmware's hardware-seam implementation for the SPI3 port and its host-tier test.
+  Locus: the firmware's hardware-seam implementation for the selected controller (its start-up), a host-tier check with its tests under the firmware tools, the emulation platform's peripheral models, and the component specification's template.
 rationale: |
   Placed as the sibling of SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS: a firmware behaviour the board epic requires is built by a firmware solution that derives from the epic's criterion, so the epic can close and the criterion is not left with nothing building it.
 links:
