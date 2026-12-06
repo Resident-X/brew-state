@@ -2231,7 +2231,7 @@ class TheTwinUnitsAreEachJudgedOnThePathsTheyRead(unittest.TestCase):
             ("firmware/tools/run_tool_tests.py", {"model", "bridge"}),
             ("firmware/tools/round_gate.py", {"model", "viewer", "bridge"}),
             ("Taskfile.yml", {"model", "viewer", "bridge"}),
-            ("twin/README.md", set()),
+            ("twin/README.md", {"model"}),
             ("twin/modelling-notes.md", set()),
             ("hardware/tools/board_views.py", set()),
             ("docs/machine/notes.md", set()),

@@ -240,13 +240,15 @@ TWIN_GATE_FILES = (
 #: module embosses; the board tooling it locates and version-checks KiCad with
 #: and reads each outline through, the board fixtures and the project file its
 #: synthetic designs are built from; the twin's ignore file, which a test holds
-#: to keeping the generated model untracked; and the test runner it runs through. Every
+#: to keeping the generated model untracked; the twin's readme, which a test holds to the code, and the test runner it runs
+#: through. Every
 #: KiCad file wherever it sits, and every file the board designs are listed as
 #: reading, count too (TwinUnit.boards), as they do for the board tier.
 TWIN_MODEL_READS = (
     "twin/model/",
     "twin/tools.py",
     "twin/.gitignore",
+    "twin/README.md",
     "hardware/sunbeam-em7000/",
     "hardware/tools/board_check.py",
     "hardware/tools/board_geometry.py",
