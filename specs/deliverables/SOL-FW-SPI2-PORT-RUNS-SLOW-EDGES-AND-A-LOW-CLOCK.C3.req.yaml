@@ -1,0 +1,12 @@
+id: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C3
+type: criterion
+title: Every document stating the SPI clock behind the serial-bus exchange time states the clock the firmware sets
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Every document that states the SPI clock the controller's serial-bus exchange time is worked from states the clock the firmware sets and the exchange time derived from it: the component specification's serial-bus paragraph carries the firmware's clock pinned to the firmware's own value, so the document check fails when they differ; the controller board division's row that restates it, and the controller I/O list that quotes that row, state the same clock and time. A test fails the component specification when its stated clock differs from the firmware's, and fails any of the three documents still stating the assumed 1 MHz clock.
+links:
+  - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK
+    type: criterion-of
