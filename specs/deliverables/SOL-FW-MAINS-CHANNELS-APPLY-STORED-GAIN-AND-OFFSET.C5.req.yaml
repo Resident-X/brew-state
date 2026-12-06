@@ -1,0 +1,12 @@
+id: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C5
+type: criterion
+title: The target image leaves the store's flash sector free and keeps the calibration write function for the debug probe
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A build-time check of the linked target image fails if any section of the image overlaps the flash sector the store uses, or if the image does not contain the calibration write function the bring-up calls over the debug probe. Out of scope: the debug probe and its commands, which the bring-up carries.
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET
+    type: criterion-of
