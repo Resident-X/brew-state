@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if a record altered so that its values stay within plausible range is applied, if a record of another layout version is applied, if a write cut off before its check value is written leaves a record that is applied, if a start with a failing record does not mark the mains readings as uncalibrated exactly as a start with no record does, or if the seam does not report failed verification for it. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
+  The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if a record altered so that its values stay within plausible range is applied, if a record of another layout version is applied, if a write cut off before its check value is written leaves a record that is applied, if a record whose read raises a flash error is applied, if a start with a failing record does not mark the mains readings as uncalibrated exactly as a start with no record does, or if the seam does not report failed verification for it. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
 links:
   - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET
     type: criterion-of
