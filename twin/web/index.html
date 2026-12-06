@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine twin</title>
+<link rel="stylesheet" href="style.css">
+<!-- three.js (MIT) from a CDN. For offline use, vendor it and point these two entries at the local copy (see twin/README.md). -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <h1>Machine twin</h1>
+  <span class="hint">Drag to orbit, scroll to zoom, right-drag to pan. Hover a part inside for its name.</span>
+  <button id="mute" class="btn" type="button" aria-pressed="false">Buzzer sound: off</button>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="panes" class="panes"></main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
