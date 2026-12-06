@@ -1,0 +1,29 @@
+# The serial port run, as the emulator is given it: the same machine and artefact
+# as the channel-addressing run, brought up once as it ships and then once for
+# each fault of the port's setup the port model can inject.
+
+logFile @{{LOG}} true
+logLevel 0
+
+mach create "brew-state-serial-bus"
+
+machine LoadPlatformDescription @{{PLATFORM}}
+
+# Which converter channel each input of the converter model is wired to, as the
+# hardware seam's own table declares them.
+{{CHANNEL_MAP}}
+
+sysbus LoadELF @{{ELF}}
+
+sysbus ApplySVD @{{SVD}}
+
+{{ACCESS_LOG}}
+
+python "REGISTERS = {{REGISTERS}}"
+python "PORT_WINDOWS = {{PORT_WINDOWS}}"
+python "PORT_FAULTS = {{PORT_FAULTS}}"
+python "CONVERTER_INJECT = {{CONVERTER_INJECT}}"
+
+include @{{EXERCISE}}
+
+quit

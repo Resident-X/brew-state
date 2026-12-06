@@ -13,7 +13,8 @@
 #include <stdbool.h>
 
 /*
- * Bring up the clocks, port pins, converter and timer the implementation uses.
+ * Bring up the clocks, port pins, converter, timer and serial port the
+ * implementation uses.
  * Returns false if any peripheral refuses initialisation, in which case the
  * seam's operations will report untrustworthy readings and refuse drive commands
  * rather than act on an uninitialised peripheral.

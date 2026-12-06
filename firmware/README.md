@@ -767,9 +767,22 @@ silicon revision: the converter clock, booster, boost mode, sample times, what
 one read converts and how soon each channel may be converted again. It reads
 behaviour, not how the source is worded. `tools/check_converter_settings.py`,
 run in `fw:test`, keeps what needs no binary: every converter channel's pin has
-a record entry, and the record states values the part supports. The system and
-bus clocks are left at the device's reset configuration until the board is
-brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
+a record entry, and the record states values the part supports. The seam also
+sets up SPI3, the serial port the two temperature converters and the mains
+measurement chip share, and sends nothing on it: a mode 1 master with 8-bit
+frames, its three chip selects driven high before it is enabled, every pin at the
+lowest output speed with the high-speed-at-low-voltage option off, and its kernel
+clock the 8 MHz crystal divided by 4, so 2 MHz. The routed board's signal study
+asks for edges of 5 ns or slower and a clock of 4 MHz or lower. A comparator in
+the emulation tier (`emulation/tools/serial_bus_settings.py`) reads the speed,
+option, kernel clock and prescaler registers the target binary leaves and judges
+the edge by the datasheet's published maximum rise and fall time for the speed
+setting found (DS12110 Rev 11, Tables 53 and 150, 10 pF row, 2.7 to 3.6 V). The
+sheet publishes no minimum, so the edge's true lower bound is measured on the
+built board. `tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
+cited figures, the crystal the build declares and the pins the comparator reads
+to their sources. The system and bus clocks are left at the device's reset
+configuration until the board is brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the
 board definition in `boards/` where the installed platform has none for the
 part, the core `tools/check_plant_arithmetic.py` requires of every plant object
 of a target build, and the emulation tier in `emulation/`: the machine

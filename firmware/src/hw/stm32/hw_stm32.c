@@ -8,15 +8,22 @@
  *
  * This compiles against the STM32H743 the machine's controller selection names.
  * It configures the peripherals the seam uses. Of the clock tree it starts the
- * board's crystal and takes the converter's kernel clock from it, and leaves the
- * system and bus clocks at the device's reset configuration: which PLL settings
- * are right is settled when the board is brought up. Whether these peripheral
+ * board's crystal and takes the converter's and the serial port's kernel clocks
+ * from it, and leaves the system and bus clocks at the device's reset
+ * configuration: which PLL settings are right is settled when the board is
+ * brought up. Whether these peripheral
  * settings drive real hardware correctly cannot be established until then.
  *
  * The converter's acquisition settings are the ones the converter resolution and
  * settling record states for the pins sampled here
  * (docs/sunbeam-em7000/converter-resolution-and-settling.md); the emulation tier
  * observes what the built artefact applies and fails when the two disagree.
+ *
+ * It also sets up the serial port the board's two temperature converters and its
+ * mains measurement chip share, with the slow edges and low clock the routed
+ * board's signal study asks for, and sends nothing on it: the exchanges with
+ * those chips belong to the drivers that make them. The emulation tier reads the
+ * edge and clock settings the built artefact applies and judges them.
  */
 #include "hw_stm32.h"
 
@@ -175,7 +182,42 @@ static volatile uint16_t output_commanded_permille[ACTUATION_CHANNEL_COUNT];
 #define ADC_REPEAT_INTERVAL_MS 5u
 #define ADC_REPEAT_INTERVAL_TICKS (ADC_REPEAT_INTERVAL_MS + 1u)
 
+/*
+ * The serial port the two temperature converters and the mains measurement chip
+ * share: SPI3, on the pins the main board's pin allocation record gives it, with
+ * each chip on a select of its own.
+ */
+#define SERIAL_BUS SPI3
+#define SERIAL_BUS_PINS_PORT GPIOC
+#define SERIAL_BUS_PINS (GPIO_PIN_10 | GPIO_PIN_11 | GPIO_PIN_12) /* SCK, MISO, MOSI */
+#define SERIAL_BUS_ALTERNATE GPIO_AF6_SPI3
+
+/* The chip selects, each driven high while its chip is not addressed. */
+static const port_pin_t serial_bus_select[] = {
+    { GPIOD, GPIO_PIN_0 }, /* PT1_CS, the brew-outlet temperature converter */
+    { GPIOD, GPIO_PIN_1 }, /* PT2_CS, the steam-outlet temperature converter */
+    { GPIOA, GPIO_PIN_15 } /* AMC_CS, the mains measurement chip */
+};
+
+/*
+ * The port's clock, in megahertz, and the division that makes it from the port's
+ * kernel clock, which is the peripheral clock and so the board's crystal. The
+ * signal study asks for 4 MHz or lower; dividing by 2 would sit at that limit,
+ * where the study finds a temperature converter's read-back marginal, so the
+ * division is 4. The prescaler setting is held to the division, and the division
+ * and the clock to the crystal the build declares, so none can change alone.
+ */
+#define SERIAL_BUS_CLOCK_MHZ 2u
+#define SERIAL_BUS_DIVISION 4u
+#define SERIAL_BUS_PRESCALER SPI_BAUDRATEPRESCALER_4
+
+_Static_assert((2u << (SERIAL_BUS_PRESCALER >> SPI_CFG1_MBR_Pos)) == SERIAL_BUS_DIVISION,
+               "serial_bus_prescaler: the prescaler setting does not divide by SERIAL_BUS_DIVISION");
+_Static_assert(HSE_VALUE == (unsigned long)SERIAL_BUS_CLOCK_MHZ * 1000000ul * SERIAL_BUS_DIVISION,
+               "serial_bus_clock: the crystal over SERIAL_BUS_DIVISION is not SERIAL_BUS_CLOCK_MHZ");
+
 static ADC_HandleTypeDef adc;
+static SPI_HandleTypeDef serial_bus;
 static bool peripherals_ready;
 
 /* The tick each channel's last conversion was started at, if it has had one.
@@ -395,6 +437,101 @@ static bool init_outputs(void)
     return true;
 }
 
+/*
+ * Whether the port stands as it was set up: enabled, still master, with no mode
+ * fault, and holding the clock, mode and frame the handle asked for. A port that
+ * came up otherwise is not one this seam can answer for.
+ */
+static bool serial_bus_confirmed(const SPI_HandleTypeDef *handle)
+{
+    const SPI_TypeDef *port = handle->Instance;
+    const uint32_t frame = SPI_CFG1_MBR | SPI_CFG1_DSIZE;
+    const uint32_t mode = SPI_CFG2_MASTER | SPI_CFG2_CPOL | SPI_CFG2_CPHA;
+
+    return (port->CR1 & SPI_CR1_SPE) != 0u && (port->SR & SPI_SR_MODF) == 0u &&
+           (port->CFG1 & frame) == (handle->Init.BaudRatePrescaler | handle->Init.DataSize) &&
+           (port->CFG2 & mode) ==
+               (handle->Init.Mode | handle->Init.CLKPolarity | handle->Init.CLKPhase);
+}
+
+/*
+ * Set the shared serial port up and enable it, sending nothing. The chip selects
+ * are driven high before they become outputs and before the port is enabled, so
+ * no chip is addressed while the port's lines settle. Every pin of the port is at
+ * the lowest output speed, with the high-speed-at-low-voltage option off, which
+ * gives the slowest edges the part offers. False when the kernel clock cannot be
+ * selected, the vendor library refuses the settings, or the port does not stand
+ * as set once enabled.
+ *
+ * The peripheral clock this takes the port's kernel clock from is the crystal,
+ * set by the converter's setup, which runs first.
+ */
+static bool init_serial_bus(void)
+{
+    RCC_PeriphCLKInitTypeDef kernel = { 0 };
+    GPIO_InitTypeDef pins = { 0 };
+
+    kernel.PeriphClockSelection = RCC_PERIPHCLK_SPI123;
+    kernel.Spi123ClockSelection = RCC_SPI123CLKSOURCE_CLKP;
+    if (HAL_RCCEx_PeriphCLKConfig(&kernel) != HAL_OK) {
+        return false;
+    }
+    __HAL_RCC_SPI3_CLK_ENABLE();
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    HAL_SYSCFG_DisableIOSpeedOptimize();
+
+    pins.Mode = GPIO_MODE_OUTPUT_PP;
+    pins.Pull = GPIO_NOPULL;
+    pins.Speed = GPIO_SPEED_FREQ_LOW;
+    for (size_t i = 0; i < sizeof serial_bus_select / sizeof serial_bus_select[0]; i++) {
+        enable_port_clock(serial_bus_select[i].port);
+        /* High before the pin becomes an output, so it never addresses its chip. */
+        HAL_GPIO_WritePin(serial_bus_select[i].port, serial_bus_select[i].pin, GPIO_PIN_SET);
+        pins.Pin = serial_bus_select[i].pin;
+        HAL_GPIO_Init(serial_bus_select[i].port, &pins);
+    }
+
+    enable_port_clock(SERIAL_BUS_PINS_PORT);
+    pins.Pin = SERIAL_BUS_PINS;
+    pins.Mode = GPIO_MODE_AF_PP;
+    pins.Alternate = SERIAL_BUS_ALTERNATE;
+    HAL_GPIO_Init(SERIAL_BUS_PINS_PORT, &pins);
+
+    /* A handle as at reset, as for the converter. */
+    memset(&serial_bus, 0, sizeof serial_bus);
+    serial_bus.Instance = SERIAL_BUS;
+    serial_bus.Init.Mode = SPI_MODE_MASTER;
+    serial_bus.Init.Direction = SPI_DIRECTION_2LINES;
+    serial_bus.Init.DataSize = SPI_DATASIZE_8BIT;
+    /* SPI mode 1: the clock idles low and data is captured on its second edge,
+     * which both temperature converters and the mains measurement chip accept. */
+    serial_bus.Init.CLKPolarity = SPI_POLARITY_LOW;
+    serial_bus.Init.CLKPhase = SPI_PHASE_2EDGE;
+    serial_bus.Init.NSS = SPI_NSS_SOFT;
+    serial_bus.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
+    serial_bus.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
+    serial_bus.Init.BaudRatePrescaler = SERIAL_BUS_PRESCALER;
+    serial_bus.Init.FirstBit = SPI_FIRSTBIT_MSB;
+    serial_bus.Init.TIMode = SPI_TIMODE_DISABLE;
+    serial_bus.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+    serial_bus.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
+    serial_bus.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;
+    serial_bus.Init.MasterInterDataIdleness = SPI_MASTER_INTERDATA_IDLENESS_00CYCLE;
+    serial_bus.Init.MasterReceiverAutoSusp = SPI_MASTER_RX_AUTOSUSP_DISABLE;
+    /* The port keeps its lines driven while disabled, so the clock stays at its
+     * idle level between exchanges. */
+    serial_bus.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_ENABLE;
+    serial_bus.Init.IOSwap = SPI_IO_SWAP_DISABLE;
+    if (HAL_SPI_Init(&serial_bus) != HAL_OK) {
+        return false;
+    }
+
+    /* A mode fault left from an earlier start-up is not this one's. */
+    __HAL_SPI_CLEAR_MODFFLAG(&serial_bus);
+    __HAL_SPI_ENABLE(&serial_bus);
+    return serial_bus_confirmed(&serial_bus);
+}
+
 bool hw_stm32_init(void)
 {
     peripherals_ready = false;
@@ -406,6 +543,9 @@ bool hw_stm32_init(void)
         return false;
     }
     if (!init_outputs()) {
+        return false;
+    }
+    if (!init_serial_bus()) {
         return false;
     }
 
