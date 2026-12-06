@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  The component specification's lists of free pins, and every count of free or remaining pins stated from them, name no pin that the main board's pin allocation record assigns to a channel, and the document check fails a specification that states as free a pin the record assigns.
+text: |
+  The component specification's lists of free pins, and every count of free or remaining pins it states, are those of the main board's pin allocation record and name no pin the record assigns to a channel; the document check fails a specification that states as free a pin the record assigns, or states a count of free or remaining pins that differs from the record's.
 links:
   - target: SOL-COMPONENT-SPEC-FREE-PINS-FOLLOW-THE-MAIN-BOARD-PIN-ALLOCATION
     type: criterion-of
