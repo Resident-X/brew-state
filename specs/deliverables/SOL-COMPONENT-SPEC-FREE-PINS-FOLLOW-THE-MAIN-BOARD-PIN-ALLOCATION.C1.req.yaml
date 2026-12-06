@@ -1,0 +1,12 @@
+id: SOL-COMPONENT-SPEC-FREE-PINS-FOLLOW-THE-MAIN-BOARD-PIN-ALLOCATION.C1
+type: criterion
+title: The component specification states as free only pins the main board's pin allocation record leaves unassigned
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The component specification's lists of free pins, and every count of free or remaining pins it states, including each split by 5 V class, are those computed from the main board's controller pin table (every port pin with its 5 V class and connection) and its pin allocation record (the pins assigned to channels), and name no pin either record shows as connected or assigned; the document check fails a specification that states as free a pin those records show as connected or assigned, or states a count that differs from the one they give.
+links:
+  - target: SOL-COMPONENT-SPEC-FREE-PINS-FOLLOW-THE-MAIN-BOARD-PIN-ALLOCATION
+    type: criterion-of

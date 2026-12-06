@@ -1,0 +1,16 @@
+id: EV-SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK-C1-TEST-18
+type: evidence
+title: test evidence for SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-06T09:40:50.962341Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_serial_bus.py::test_a_clock_of_exactly_4_mhz_and_one_well_below_pass
+  artifact_version: b9b371e3c6bf6470b91240a3721fbe8ca59d6548
+attested_by: crun-e102c96e1ee819b0
+links:
+  - target: SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1
+    type: satisfies

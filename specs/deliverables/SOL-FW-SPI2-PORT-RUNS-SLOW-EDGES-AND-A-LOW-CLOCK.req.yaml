@@ -3,17 +3,26 @@ type: deliverable
 category: solution
 title: The firmware configures SPI3 with edges of 5 ns or slower and a clock of 4 MHz or lower
 status: active
-version: 3
-text: |
-  Builds the firmware side of the main board's criterion DEL-HW-MAIN-BOARD-DESIGNED.C27, which the board epic carries but a board design cannot satisfy: the firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, gives its SCK and MOSI outputs an edge of 5 ns or slower and runs the port at 4 MHz or lower, as the routed board's signal study asks.
+version: 4
+text: |+
+  Builds the firmware side of the main board's criterion DEL-HW-MAIN-BOARD-DESIGNED.C27, which the board epic carries but a board design cannot satisfy: the firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, gives its SCK and MOSI outputs an edge of 5 ns or slower and runs the port at 4 MHz or lower, as the routed board's signal study asks. The identifier's "SPI2" is the net name the signal study used at the board commit it was produced from; the board's pin allocation record (spi3_sck PC10, spi3_miso PC11, spi3_mosi PC12, chip selects PD0, PD1 and PA15) and the controller pin table place these chips on SPI3.
+
+  No SPI port is configured by the firmware yet, so this leaf creates the port's setup; it sends no transfers.
 
   Settled for the build:
-    - The setting is made where the firmware configures the port, through the hardware seam, so the control logic is untouched and the host and emulation tiers see it.
-    - The test reads the configuration the firmware ships and a deliberately wrong one, and fails the wrong one, so the check is proven on both.
+    - The setup is made in the hardware seam's start-up for the selected controller (DEC-HARDWARE-SEAM-AT-BUILD-TIME), beside the timer and converter setup, so the control logic is untouched. A failure of any step of it leaves the seam's peripherals marked not ready, as a timer or converter setup failure does.
+    - The port is set as master, SPI mode 1 (clock idle low, data captured on the second edge), which both the MAX31865 and the AMC131M02 accept, with 8-bit frames; the frame length each chip's transfers need belongs to the driver that sends them. The three chip selects are driven high (deselected) as outputs before the port is enabled.
+    - Its kernel clock is the peripheral clock, which the seam already sets to the 8 MHz crystal; the phase-locked loop the reset default selects stays off. The prescaler divides by 4, giving 2 MHz. Dividing by 2 (4.000 MHz, at the limit) is rejected: the study finds the MAX31865 read-back marginal at 4 MHz with the MISO load probably above the datasheet's 50 pF, and 2 MHz still serves an exchange in a small fraction of the 10 ms control step.
+    - SCK and MOSI are set to the controller's Low output speed with the I/O high-speed-at-low-voltage option off. MISO is an input on the master, so its speed setting drives no edge and the check does not judge it; it is set Low too, so no pin of the port is left at a faster setting. Medium is rejected because whether it is 5 ns or slower depends on the load row of the published table.
+    - The published figure is the STM32H743 datasheet's (DS12110 Rev 11) maximum output rise and fall time for the chosen speed setting at the 2.7 to 3.6 V supply range with the high-speed-at-low-voltage option off, taken at the table's lightest load row (Table 53 for silicon revision Y and Table 150 for revision V, whose rows for these settings agree): Low is 10 ns at 10 pF and Medium 2.8 ns. The lightest row gives the smallest figure the sheet states for the setting. The sheet states maxima only, so the edge's true lower bound is not published; that is carried to the built board's signal readings (DEL-HW-BRING-UP.C21) as DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP directs, and this leaf grades the setting on the published figure. The check holds those figures as constants, each citing its table, row and load.
+    - The check reads what the target image applies, not how the seam's source is worded, as the converter-settings check does (SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED rejected a source-text check because it recognises only the spellings it lists). Under the emulation tier, a comparator reads the registers the target image has written once start-up completes: the output speed of the SCK and MOSI pins, the high-speed-at-low-voltage option, SPI3's kernel clock selection and the peripheral clock's source, and SPI3's prescaler. It judges the edge by the cited figure for the speed setting found, failing an edge faster than 5 ns or the high-speed-at-low-voltage option on, and the clock as the kernel clock (the crystal frequency the target build declares) over the prescaler, failing above 4 MHz or a kernel clock left on the phase-locked loop. The comparator passes the shipped image and is proven to fail seeded wrong configurations fed to it (a faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz, the kernel clock left on the phase-locked loop), as the converter check seeds altered records. A host-tier test holds the part needing no binary: the cited figures table and the crystal frequency matching the target build's declaration. Both report in text and by exit status, as the other firmware checks do.
+    - The emulation tier gains a register-level model of SPI3 that accepts the configuration writes and reports the enabled port, and the reset-and-clock model accepts the new kernel-clock and clock-enable writes, so the target image starts under emulation. The traffic on that bus is modelled by the work that sends it: the mains chip's by DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON, and the temperature converters' by the work that reads them.
+    - The assumed 1 MHz SPI clock is restated at the clock the firmware sets wherever it is stated: the component specification's serial-bus paragraph (through its template), the controller board division's row that restates it, and the controller I/O list that quotes that row, regenerated through the document generator. The component specification pins its clock to the firmware's value, and the I/O list's quote of the division row draws its clock figure from the firmware's value through the document generator's quote marker, so the document check fails any of the three that states a clock other than the firmware's. These document checks belong to the document check, not to the emulation tier, so a document-only change selects only that check.
     - This leaf depends on the firmware target moving to the selected controller, because the speed settings and their published edge figures are that part's.
-    - Out of scope: the signal study and the readings on the built board (the bring-up task's criterion for the signal readings).
+    - Out of scope: the signal study and the readings on the built board (the bring-up task's criterion for the signal readings); the transfer driver and the chips' protocols.
 
-  Locus: the firmware's hardware-seam implementation for the SPI3 port and its host-tier test.
+  Locus: the firmware's hardware-seam implementation for the selected controller (its start-up), the emulation platform's peripheral models and an emulation-tier comparator with its seeded-fault tests, a host-tier test of the cited figures under the firmware tools, the component specification and division documents with their templates, and the document generator's quote marker with its tests over synthetic projects.
+
 rationale: |
   Placed as the sibling of SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS: a firmware behaviour the board epic requires is built by a firmware solution that derives from the epic's criterion, so the epic can close and the criterion is not left with nothing building it.
 links:
@@ -25,3 +34,7 @@ links:
     type: depends-on
   - target: SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5
+  fingerprint: 7d097ca1f0dcd1931f736cec0f09dfb2523eac4411152742d7fb9ffc014a4a0f
+  gating_profile: ""
