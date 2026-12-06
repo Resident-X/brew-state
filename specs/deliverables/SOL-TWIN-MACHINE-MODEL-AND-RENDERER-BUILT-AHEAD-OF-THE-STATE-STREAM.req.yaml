@@ -57,6 +57,6 @@ links:
   - target: REQ-LIVE-DELIVERY-VIEW-001.C6
     type: targets
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer, fresh context)
-  fingerprint: 097e4363bfcab1560b5eafb3c23f0ea031c193646169ccbc9e07794f7bd5de56
+  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-8ca3149efcd89706)
+  fingerprint: 32f53bb523664ea3e139ef93dc4644e40615c9753b105109d1ebc7617923d6a8
   gating_profile: ""
