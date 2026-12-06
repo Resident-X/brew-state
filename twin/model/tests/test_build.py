@@ -54,6 +54,27 @@ def seeded_build(**modules):
     return fx.build(out, STATE["boards"], STATE["repo"], "--extra", fx.module_folder(**modules)), out
 
 
+def readme_text():
+    with open(os.path.join(fx.REPO, "twin", "README.md"), encoding="utf-8") as handle:
+        return handle.read()
+
+
+class TheReadmeRestatesTheCodeItDescribes(unittest.TestCase):
+
+    def test_the_readme_names_every_contract_input_kind_and_every_listed_absent_model(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C10: The twin's readme tells a later increment how to connect a state source and a panel input
+        sys.path.insert(0, fx.MODEL)
+        import export_boards
+        text = readme_text()
+        contract = contract_from_source()
+        for name in contract["inputs"]:
+            self.assertIn(f"`{name}`", text, f"the readme does not list the input {name}")
+        for kind in contract["kinds"]:
+            self.assertIn(f"`{kind}`", text, f"the readme does not describe the kind {kind}")
+        for model in export_boards.ABSENT_FROM_KICAD_LIBRARY:
+            self.assertIn(f"`{model}`", text, f"the readme does not list the absent model {model}")
+
+
 class TheCommandBuildsOneModelAndAManifest(unittest.TestCase):
 
     def test_a_clean_build_writes_the_model_and_the_manifest(self):
@@ -177,7 +198,6 @@ class APartOutsideTheBodyOrAMissingObjectFailsTheBuild(unittest.TestCase):
                   "    # a tube from the slot behind the splash-back out through the right cheek\n"
                   "    internals._tube('seeded_run_through_the_cheek', [(0.0, 0.05, 0.10), (0.30, 0.05, 0.10)],\n"
                   "                    0.003, collection, 'silicone_tube')\n"
-                  "    internals.check_inside(collection)\n"
                   "    return []\n")
         done, out = seeded_build(seeded_outside=source)
         self.assertEqual(done.returncode, 1, done.stdout[-2000:])
@@ -191,10 +211,53 @@ class APartOutsideTheBodyOrAMissingObjectFailsTheBuild(unittest.TestCase):
                   "def build(collection):\n"
                   "    internals._tube('seeded_run_in_the_slot', [(0.0, 0.05, 0.10), (0.05, 0.05, 0.10)],\n"
                   "                    0.003, collection, 'silicone_tube')\n"
-                  "    internals.check_inside(collection)\n"
                   "    return []\n")
         done, _ = seeded_build(seeded_inside=source)
         self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
+
+    def test_the_build_checks_a_seeded_module_that_never_calls_the_body_check(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3: The build fails when a part inside the casing leaves the body or the manifest names a part the model lacks
+        source = ("import internals\n"
+                  "def build(collection):\n"
+                  "    internals._tube('seeded_unchecked_run', [(0.0, 0.05, 0.10), (0.30, 0.05, 0.10)],\n"
+                  "                    0.003, collection, 'silicone_tube')\n"
+                  "    return []\n")
+        done, out = seeded_build(seeded_unchecked=source)
+        self.assertEqual(done.returncode, 1, done.stdout[-2000:])
+        self.assertIn("OUTSIDE BODY: seeded_unchecked_run", done.stdout)
+        self.assertIn("PARTS LEAVE THE BODY IN: seeded_unchecked", done.stdout)
+        self.assertEqual(os.listdir(out), [])
+
+    def test_the_build_checks_a_solid_part_a_seeded_module_leaves_outside(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3: The build fails when a part inside the casing leaves the body or the manifest names a part the model lacks
+        source = ("import bpy\n"
+                  "def build(collection):\n"
+                  "    bpy.ops.mesh.primitive_cube_add(size=0.05, location=(0.5, 0.0, 0.2))\n"
+                  "    cube = bpy.context.object\n"
+                  "    cube.name = 'seeded_block_outside'\n"
+                  "    for c in list(cube.users_collection):\n"
+                  "        c.objects.unlink(cube)\n"
+                  "    collection.objects.link(cube)\n"
+                  "    return []\n")
+        done, out = seeded_build(seeded_block=source)
+        self.assertEqual(done.returncode, 1, done.stdout[-2000:])
+        self.assertIn("OUTSIDE BODY: seeded_block_outside", done.stdout)
+        self.assertIn("PARTS LEAVE THE BODY IN: seeded_block", done.stdout)
+
+    def test_the_real_inside_parts_and_boards_modules_are_under_the_build_s_check(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3: The build fails when a part inside the casing leaves the body or the manifest names a part the model lacks
+        # a seeded module, built after them, displaces one real part of each out through the right cheek
+        source = ("import bpy\n"
+                  "def build(collection):\n"
+                  "    for name in ('earth_stud', 'board_main'):\n"
+                  "        bpy.data.objects[name].location.x += 1.0\n"
+                  "    return []\n")
+        done, out = seeded_build(seeded_displace=source)
+        self.assertEqual(done.returncode, 1, done.stdout[-2000:])
+        self.assertIn("OUTSIDE BODY: earth_stud", done.stdout)
+        self.assertIn("PARTS LEAVE THE BODY IN: internals", done.stdout)
+        self.assertIn("PARTS LEAVE THE BODY IN: boards", done.stdout)
+        self.assertEqual(os.listdir(out), [])
 
     def test_a_manifest_name_with_no_object_fails_the_build_naming_it(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C3: The build fails when a part inside the casing leaves the body or the manifest names a part the model lacks

@@ -196,6 +196,25 @@ class AMissingOrMismatchedBoardFailsTheBuild(unittest.TestCase):
         self.assertIn("U7", done.stderr)
         self.assertNotIn("F1 ", done.stderr.split("EXPORT FAILED FOR")[0])
 
+    def test_a_record_naming_a_model_the_exporter_does_not_list_fails_the_build_naming_the_board(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
+        repo, boards = exported_repo()
+        record_path = os.path.join(boards, fx.WALL + ".json")
+        with open(record_path, encoding="utf-8") as handle:
+            record = json.load(handle)
+        self.assertEqual(record["absent_library_models"], [])
+        record["absent_library_models"] = ["Fuse.3dshapes/Not_Listed.step"]
+        with open(record_path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
+        done, out = build_boards(repo, boards)
+        self.assert_fails_naming(done, out, fx.WALL, "names a model the exporter does not list as absent",
+                                 "Fuse.3dshapes/Not_Listed.step", f"run `{TASK}`")
+        record["absent_library_models"] = [export_boards.ABSENT_FROM_KICAD_LIBRARY[0]]
+        with open(record_path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
+        done, _ = build_boards(repo, boards)
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
+
     def test_a_listed_model_named_under_the_projects_own_folder_still_fails(self):
         # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C2: The boards in the model are exported from their committed designs and a missing or mismatched board fails the build
         repo, boards = exported_repo()

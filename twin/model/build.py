@@ -18,7 +18,8 @@ repository whose tracked board designs the boards are checked against, to this o
 named as a standard module takes its place.
 
 The build fails, exiting 1 and naming each module at fault, when a module fails to
-load or build, when a manifest entry falls outside the contract, or when a manifest
+load or build, when a part or run any module builds inside the casing leaves the body's volumes (the
+build checks every module but exterior and panel itself, once all have built), when a manifest entry falls outside the contract, or when a manifest
 name has no object in the scene; it then leaves no machine.glb or manifest.json in
 DIR, so a failed build is never mistaken for a good one. A missing Blender or one
 older than tools.MIN_BLENDER stops it with a `CANNOT RUN | ...` line and exit 2.
@@ -39,6 +40,8 @@ sys.path.insert(1, os.path.join(REPO, "twin"))
 import tools  # noqa: E402
 
 MODULES = ["exterior", "panel", "internals", "boards"]
+#: The modules that build no part inside the casing; every other module, an extra one included, is held to the body.
+OUTSIDE_MODULES = ("exterior", "panel")
 OUTPUTS = ("machine.glb", "manifest.json")
 
 
@@ -187,6 +190,7 @@ def main():
     _reset()
     manifest = []
     failed = []
+    inside = []
     for name in MODULES + _extra_modules(opts["extra"]):
         if opts["only"] and name not in opts["only"]:
             continue
@@ -209,6 +213,15 @@ def main():
         if outside:
             failed.append(name)
         manifest.extend(entries)
+        if name not in OUTSIDE_MODULES and name not in failed:
+            inside.append((name, coll))
+    for name, coll in inside:
+        try:
+            importlib.import_module("internals").check_inside(coll)
+        except Exception:
+            traceback.print_exc()
+            print(f"PARTS LEAVE THE BODY IN: {name}", flush=True)
+            failed.append(name)
     names = {o.name for o in bpy.data.objects}
     missing = [m.get("name") for m in manifest if m.get("name") not in names]
     if missing:

@@ -998,26 +998,28 @@ def build(collection):
     for w in _sweep(coll):
         print("SWEEP WARNING:", w)
 
-    check_inside(coll)
     return man
 
 
 def check_inside(coll):
     """Stop the build, naming each one, when a run or a solid part of coll leaves the body's volumes.
 
-    Runs are checked along their centre lines as _tube builds them; every mesh's bounding
-    box is checked here against the same volumes, with 1.2 mm of slack for a skin's thickness.
+    Runs are checked along their centre lines as _tube builds them (each is held until the
+    collection holding it is checked); every mesh's bounding box is checked here against the
+    same volumes, with 1.2 mm of slack for a skin's thickness. build.py calls this for every
+    module that builds parts inside the casing, once all modules have built.
     """
     bpy.context.view_layer.update()
+    mine = {o.name for o in coll.all_objects}
+    found = [e for e in _OUTSIDE if e[0] in mine]
+    _OUTSIDE[:] = [e for e in _OUTSIDE if e[0] not in mine]
     for o in coll.all_objects:
         if o.type != "MESH":
             continue
         bad = [c for c in (o.matrix_world @ Vector(v) for v in o.bound_box) if not _inside(c, 0.0012)]
         if bad:
-            _OUTSIDE.append((o.name, tuple(round(v, 3) for v in bad[0]), len(bad)))
-    if _OUTSIDE:
-        found = list(_OUTSIDE)
-        _OUTSIDE.clear()
+            found.append((o.name, tuple(round(v, 3) for v in bad[0]), len(bad)))
+    if found:
         for name, p, n in found:
             print(f"OUTSIDE BODY: {name}: {n} points, first {p}")
         raise RuntimeError(f"{len(found)} parts or runs leave the body: " + ", ".join(name for name, _, _ in found))

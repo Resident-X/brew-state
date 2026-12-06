@@ -241,6 +241,18 @@ def tracked_boards():
     return {os.path.basename(f)[:-len(".kicad_pro")]: f[:-len(".kicad_pro")] + ".kicad_pcb" for f in files}
 
 
+def listed_absent_models():
+    """The models the exporter lists as ones KiCad's own library does not hold, read from its source."""
+    import ast
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "export_boards.py"), encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "ABSENT_FROM_KICAD_LIBRARY"
+                                                for t in node.targets):
+            return tuple(ast.literal_eval(node.value))
+    raise BoardError("export_boards.py lists no ABSENT_FROM_KICAD_LIBRARY")
+
+
 def board_records():
     """Each tracked board's export record, checked against the design as it is now.
 
@@ -283,6 +295,16 @@ def board_records():
         if not (isinstance(outline, list) and len(outline) == 4 and outline[2] > outline[0]
                 and outline[3] > outline[1]):
             problems.append(f"{name}: the export's record holds no outline: run `{EXPORT_TASK}`")
+            continue
+        claimed = record.get("absent_library_models")
+        if not isinstance(claimed, list):
+            problems.append(f"{name}: the export's record holds no list of the models KiCad's library lacks: "
+                            f"run `{EXPORT_TASK}`")
+            continue
+        unlisted = [m for m in claimed if m not in listed_absent_models()]
+        if unlisted:
+            problems.append(f"{name}: the export's record names a model the exporter does not list as absent from "
+                            f"KiCad's library ({', '.join(str(m) for m in unlisted)}): run `{EXPORT_TASK}`")
             continue
         records[name] = dict(record, glb=glb)
     if problems:

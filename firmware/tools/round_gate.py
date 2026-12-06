@@ -937,7 +937,7 @@ def twin_scope(
 
 
 #: How the closing lines name the check.
-DOCS_UNIT ="component document check, a unit of the host group,"
+DOCS_UNIT = "component document check, a unit of the host group,"
 
 
 def _docs_passed(chosen: DocsScope | None, name: str | None) -> None:
