@@ -1,0 +1,16 @@
+id: EV-SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM-C1-TEST-8
+type: evidence
+title: test evidence for SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-06T15:43:01.283771Z"
+artifact:
+  kind: external
+  reference: twin/model/tests/test_build.py::test_a_too_old_blender_stops_with_cannot_run
+  artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
+attested_by: crun-710c58e0d8df93c3
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C1
+    type: satisfies

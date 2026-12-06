@@ -1,0 +1,16 @@
+id: EV-SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM-C9-TEST-15
+type: evidence
+title: test evidence for SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-06T15:43:10.135867Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_a_missing_blender_stops_the_round_naming_it_and_the_later_units_are_not_reached
+  artifact_version: 61efac08ab7728c40528dc4ea161d66c7815466e
+attested_by: crun-710c58e0d8df93c3
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9
+    type: satisfies
