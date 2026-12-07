@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The generator no longer reads the leading figure of an enumeration Count cell as a structured source: the count marker reads the channel table's count column, which holds a whole number. The tests of SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES that exercised the removed source are removed or rewritten to test what replaces it, and a synthetic test shows a template reading a count from a prose cell is refused, naming the row to use instead, in text and in JSON. A count column cell that is not a whole number is refused naming the table, row and column. Out of scope: the authored reasons, which the computed figures increment changes, and the rail reason, which the configuration increment retires.
+  The generator no longer reads the leading figure of an enumeration Count cell as a structured source: the count marker reads the channel table's count column, which holds a whole number. The tests of SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES that exercised the removed source are removed or rewritten to test what replaces it, and a synthetic test shows a template reading a count from a prose cell, or a quote-from-a-row anchor or count read naming the Count column, is refused, naming the count marker with the row id to use instead, in text and in JSON; the count marker's terms are row ids. A count column cell that is not a whole number is refused naming the table, row and column. Out of scope: the authored reasons, which the computed figures increment changes, and the rail reason, which the configuration increment retires.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of
