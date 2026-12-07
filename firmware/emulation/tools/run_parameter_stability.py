@@ -85,17 +85,19 @@ that took, so a reader can see the horizon was not sized to the answer it
 wanted.
 
 The steam side cannot be extended the same way, and the bound is not
-computational. While a wand is held open the loop answers a standing pressure
-deficit with block temperature, so the block climbs for as long as the draw
-lasts; and past the two hundred degrees the steam control declaration records
-the machine's own protection as taking over at, this description says nothing
-that can be believed -- its saturation slope is a local one at a hundred degrees
-and gives about a quarter of the true pressure up there, and the protective
-devices that would actually have opened are not modelled at all. So the steam
-extension is two settles rather than fifteen -- two is what leaves the hottest
-corner this description produces a comfortable distance under that bound, where
-three would bring it within about a tenth of the block's own rise over the draw
--- and every steam run's peak block temperature is checked against that declared
+computational. While a wand is held open the feed holds the pressure and the
+heater holds the steam dry, so the block is held near its ready target rather
+than climbing with the draw; but a longer hold is a longer time for a corner of
+the declared errors to carry the block somewhere the description does not answer
+for. Past the casting ceiling the saturation relation is read as the ceiling, so
+the pressure it reports understates what a real block would hold, and past the
+two hundred degrees the steam control declaration records the machine's own
+protection as taking over at, this description says nothing that can be believed,
+because the protective devices that would actually have opened are not modelled
+at all. So the steam extension is two settles rather than fifteen -- two is what
+the steam loop's settling needs, since its sensor sits on the block, and it
+keeps every corner this description produces a long way under that bound -- and
+every steam run's peak block temperature is checked against that declared
 bound. A run that crossed it would not be a finding about a coefficient; it would
 be this file's horizon reaching past what the description answers for, and it
 stops the analysis rather than being reported.
@@ -289,24 +291,21 @@ BREW_TAIL_MULTIPLE = 15
 #: The steam side's extension, as a multiple of the settle its course already
 #: allows.
 #:
-#: Two and not fifteen, and the figure is fixed by a bound rather than by how
-#: long a settling would like to be. While a wand is held open the loop answers a
-#: standing pressure deficit with block temperature, so the block climbs for as
-#: long as the draw lasts. Past the temperature the steam grammar records the
-#: machine's own protection as taking over at, this description says nothing that
-#: can be believed: its saturation slope is a local one at the boiling point and
-#: gives about a quarter of the true pressure up there, and the protective
-#: devices that would have opened are not modelled at all.
+#: Two and not fifteen, and the figure is bounded rather than sized to the answer.
+#: While a wand is held open the feed holds the pressure and the heater holds the
+#: steam dry, so the block is held near its ready target and does not climb with
+#: the draw; but a longer hold is more time for a corner of the declared errors to
+#: carry it somewhere the description does not answer for. Past the casting
+#: ceiling the saturation relation is read as the ceiling and understates the
+#: pressure a real block would hold, and past the temperature the steam grammar
+#: records the machine's own protection as taking over at, this description says
+#: nothing that can be believed, because the protective devices that would have
+#: opened are not modelled at all.
 #:
-#: Two settles is what leaves the hottest corner this description produces -- the
-#: shallowest saturation slope, since a block has to run hotter to make the same
-#: pressure through a shallower one -- a comfortable distance under that bound
-#: rather than a few degrees from it. Three would bring it within about a tenth
-#: of the block's own rise over the draw, which is near enough that a model moved
-#: a little would push a run past the bound and stop the analysis. How much
-#: margin was actually left is read off the runs and reported, so this figure can
-#: be seen to be the one the bound admits rather than the one that made an answer
-#: come out.
+#: Two settles is what the steam loop's settling needs, and it leaves the hottest
+#: corner this description produces a long way under that bound. How much margin
+#: was actually left is read off the runs and reported, so this figure can be seen
+#: to be the one the bound admits rather than the one that made an answer come out.
 #:
 #: The steam side can afford the shorter extension where the coffee side cannot,
 #: and that is a property of the two loops rather than a concession: the steam
@@ -572,9 +571,10 @@ def steam_block_ceiling_c(source=STEAM_GRAMMAR_SOURCE):
     against, and the account beside it says what it is: the temperature the
     machine's own protection takes over at, past which what happens is decided by
     a thermostat this model does not carry. Two further things about the
-    description fail there at once -- its saturation slope is a local one at the
-    boiling point and gives a fraction of the true pressure that far above it --
-    so a verdict taken off a run that went there would be a verdict about
+    description fail there at once -- the saturation relation is read as the
+    casting ceiling that far above it, so the pressure it reports understates what
+    a real block would hold, and the protective devices are not modelled -- so a
+    verdict taken off a run that went there would be a verdict about
     arithmetic rather than about a machine.
 
     Read from the grammar rather than written here, so a machine whose protection
@@ -1023,7 +1023,8 @@ def _under_the_ceiling(peak, ceiling, label):
         raise StabilityError(
             "the %s steam draw carried the block to %.1f C, at or past the %.1f C the steam "
             "grammar records the machine's own protection as taking over at. Past there this "
-            "description's saturation slope gives a fraction of the true pressure and the "
+            "description reads the saturation relation as the casting ceiling, so the pressure "
+            "it reports understates what a real block would hold, and the "
             "protective devices are not modelled at all, so no verdict can be taken off this run "
             "-- the horizon this analysis holds the wand open for is longer than the description "
             "answers for" % (label, peak, ceiling))
@@ -1694,14 +1695,15 @@ def report_text(findings):
           "against that rather than against the flush.")
     write("")
     write("The steam side cannot be extended the same way, and the bound is not a matter of what "
-          "it would cost to run. While a wand is held open the loop answers a standing pressure "
-          "deficit with block temperature, so the block climbs for as long as the draw lasts. "
-          "Past "
+          "it would cost to run. While a wand is held open the feed holds the pressure and the "
+          "heater holds the steam dry, so the block is held near its ready target rather than "
+          "climbing with the draw; but a longer hold is more time for a corner of the declared "
+          "errors to carry the block somewhere the description does not answer for. Past the "
+          "casting ceiling the saturation relation is read as the ceiling and understates the "
+          "pressure a real block would hold, and past "
           "the **%.0f C** the steam grammar records the machine's own protection as taking over "
-          "at, this description says nothing that can be believed — its saturation slope is a "
-          "local one at the boiling point and gives about a quarter of the true pressure up "
-          "there, "
-          "and the protective devices that would actually have opened are not modelled at all. "
+          "at, this description says nothing that can be believed, because "
+          "the protective devices that would actually have opened are not modelled at all. "
           "Every steam run's peak block temperature is checked against that bound, and a run that "
           "crossed it stops this analysis rather than being reported: it would be this horizon "
           "reaching past what the description answers for, which is a fault in the horizon and "

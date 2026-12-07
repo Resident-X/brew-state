@@ -625,12 +625,12 @@ class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase
         self.assertIn("not declared anywhere", str(unclassified.exception))
 
     # SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C1: run to a horizon --
-    # one this description answers for. The steam block climbs for as long as a
-    # wand is held open, and past the temperature the machine's own protection
-    # takes over at this description's saturation relation is a quarter of the
-    # truth. A run that went there has to stop the analysis rather than produce a
-    # verdict, and the bound has to be the one the grammar declares rather than a
-    # number written into the tool.
+    # one this description answers for. Past the casting ceiling the saturation
+    # relation is read as the ceiling, and past the temperature the machine's own
+    # protection takes over at the protective devices are not modelled. A run
+    # that went there has to stop the analysis rather than produce a verdict, and
+    # the bound has to be the one the grammar declares rather than a number
+    # written into the tool.
     def test_a_horizon_carrying_the_steam_block_past_what_the_description_answers_for_stops_it(
             self):
         ceiling = stability.steam_block_ceiling_c()
