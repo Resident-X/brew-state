@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  It is released between attempts. The panel shows waiting while it retries, and the report says load power was not confirmed.
+  Load power is released between attempts, and every retry runs the whole switch-on sequence again: the weld check with the contact open, the all-off check after closing, then confirmation. The panel shows waiting while it retries, and the report says load power was not confirmed.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

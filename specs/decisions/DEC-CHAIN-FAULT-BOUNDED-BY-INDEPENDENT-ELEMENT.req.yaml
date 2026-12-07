@@ -17,7 +17,7 @@ rationale: |
 
   Consequences: REQ-SAFETY-CHAIN-001.C8, the main board's interlock fault criterion and the interlock judgement leaf carry the third outcome; every fault resting on it names its bounding element and records that the non-restoring device is owed. The design method's single-fault rule is stricter than this and is reworded by maintenance work.
 
-  Update, 2026-12-07, owner: REQ-SAFETY-CHAIN-001.C8 now admits as detection a controller check that fails safe and observes through a measurement independent of the part it checks. This reverses the rejection above of counting a controller start-up weld test as detection, and a welded interlock contact present at switch-on is now detected without a board change (REQ-SAFETY-CHAIN-001.C9). The third outcome stands: it still carries a weld that appears after the check until the next switch-on, and every fault no such check can see.
+  Update, 2026-12-07, owner: REQ-SAFETY-CHAIN-001.C8 now admits as detection a controller check that fails safe and observes through a measurement independent of the part it checks. This reverses the rejection above of counting a controller start-up weld test as detection, and a welded interlock contact present at switch-on is detected without a board change by the start-up weld check once the firmware delivers it (REQ-SAFETY-CHAIN-001.C9); until then nothing detects a weld. The third outcome stands: it still carries a weld that appears after the check until the next switch-on, and every fault no such check can see.
 options_considered:
   - option: 'Accept a third outcome: the hazard still bounded by a named independent element of the chain'
     reason_rejected: ""

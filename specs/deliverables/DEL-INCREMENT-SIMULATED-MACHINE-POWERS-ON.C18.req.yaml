@@ -1,13 +1,13 @@
 id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C18
 type: criterion
-title: A load that draws while every load is commanded off is found at switch-on once load power is made and before any heater is commanded
+title: A load that draws while every load is commanded off is found at switch-on once load power is made and before load power is kept
 status: active
 version: 1
 measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading after load power is made means a load draws. Load power is released, every load stays off, and the machine is held off showing that a load draws while commanded off. It is found again at the next switch-on.
+  With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws. The same comparison against the contact-open reading is repeated after a confirming heater draw. Load power is released, every load stays off, and the machine is held off showing that a load draws while commanded off. It is found again at the next switch-on.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

@@ -11,8 +11,6 @@ links:
     type: derives-from
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C22
     type: derives-from
-  - target: REQ-MACHINE-INTERFACE-001.C21
-    type: targets
   - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
     type: justified-by
   - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING

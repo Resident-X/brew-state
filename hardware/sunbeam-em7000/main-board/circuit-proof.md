@@ -176,7 +176,7 @@ The two-gate pair above removes the pin question and the pick-up current, at the
 
 ### FAULT table of the interlock, derived from the drawn netlist (22 parts + U203, R208 and the bypass capacitors C201 and C206)
 
-Each part failed open, short and stuck; outcome removed / bounded by an independent element / detected. Nothing on the board detects a fault; a latent fault leaves the other channel to remove, and is found by the bring-up reading of each gate with the output toggling and held (`TP201`, `TP202`) or by a drain-source short of one switch, which shows at no gate and stays undetected. Differences from the record's table are marked **(changed)**.
+Each part failed open, short and stuck; outcome removed / bounded by an independent element / detected. Nothing on the board detects a fault. A fault that holds the contact closed is found by the firmware's start-up weld check on the aggregate mains current once the firmware delivers it (REQ-SAFETY-CHAIN-001.C9); a fault of one channel while the other still removes power stays latent and undetected. Such a latent fault leaves the other channel to remove, and is found by the bring-up reading of each gate with the output toggling and held (`TP201`, `TP202`) or by a drain-source short of one switch, which shows at no gate and stays undetected. Differences from the record's table are marked **(changed)**.
 
 | Part | Open | Short | Stuck |
 |---|---|---|---|
@@ -194,15 +194,15 @@ Each part failed open, short and stuck; outcome removed / bounded by an independ
 | R205 / R206 (node discharge) **(new)** | that channel returns to the record's circuit (held-high rest state holds its gate for 0.26 s): **removed by the other channel, whose R is intact, latent** | node held at ground: no pumping: removed | -- |
 | Q201 / Q202 | drain-source open: removed | drain-source short: **removed by the other channel, latent**; gate-source short: removed | gate open or gate-drain short: gate may hold: **removed by the other channel, latent** |
 | Stack midpoint POL_MID | open: removed | to ground bypasses Q201's partner: **removed by the other channel, latent** | -- |
-| POL_COIL_LO (coil low end and the stack's top) | open: coil unpowered: removed | **to ground: bypasses both channels: not removed, not detected: bounded by the series thermostats and the owed non-restoring device, latent (carried from the record)**; to +5V: no coil voltage: removed | -- |
+| POL_COIL_LO (coil low end and the stack's top) | open: coil unpowered: removed | **to ground: bypasses both channels: not removed: found by the start-up weld check once the firmware delivers it, and bounded by the series thermostats and the owed non-restoring device (carried from the record)**; to +5V: no coil voltage: removed | -- |
 | Supply feeds and C201 | feed open: no edge or no coil voltage: removed; C201 open: intact | feed or C201 shorted to ground: rail or buffer lost: removed | -- |
 | Clamp branch (Z + D) | one branch open: the other clamps: intact | diode short: the zener conducts forward across the coil and starves it: removed; **zener short: the diode alone clamps; coil decay 26.58 ms/H (BAS116 fit) = 70.88 + 26.58 L ms, so removal is within 100 ms only for L <= 1.10 H (record 0.71 H with a 0.7 V diode); above that later than the interval, latent and bounded as the weld is (carried)** | -- |
 | K201 coil | open: removed | turns shorted: more current, released when the drive lets go: removed | -- |
-| K201 contact | failed open: removed | -- | **welded or stuck armature: not removed by the drive: bounded by the series thermostats and the non-restoring device (carried)** |
+| K201 contact | failed open: removed | -- | **welded or stuck armature: not removed by the drive: found by the start-up weld check once the firmware delivers it, and bounded by the series thermostats and the non-restoring device (carried)** |
 | Coil-to-contact insulation | -- | barrier fault (BARRIER-1, `circuit-verdicts.md`) | -- |
 | +5V rail | lost or low: coil unpowered: removed | over its band: gates still decay without edges: removal intact | -- |
 
-A buffer that oscillates of itself, with no input edge, feeds both channels and holds the contact closed: not removed, not detected, bounded as above (carried from the record; the Schmitt input's hysteresis, 0.4-1.4 V, and the 50 kohm pull-downs make it improbable and do not exclude it). A solder bridge between the two gates leaves each bleed in parallel with the other: removed. Departures from the record's 19 parts: R205 and R206 (finding F1); the part choices (BAS116 VF 0.9 V, NX3008NBK gate leakage) change the timeout row to failed on the datasheet limits (row 'timeout against the 12 ms refresh'); no other conclusion of the record's fault table changes.
+A buffer that oscillates of itself, with no input edge, feeds both channels and holds the contact closed: not removed, found only by the start-up weld check once the firmware delivers it, bounded as above (carried from the record; the Schmitt input's hysteresis, 0.4-1.4 V, and the 50 kohm pull-downs make it improbable and do not exclude it). A solder bridge between the two gates leaves each bleed in parallel with the other: removed. Departures from the record's 19 parts: R205 and R206 (finding F1); the part choices (BAS116 VF 0.9 V, NX3008NBK gate leakage) change the timeout row to failed on the datasheet limits (row 'timeout against the 12 ms refresh'); no other conclusion of the record's fault table changes.
 
 ## B. Controller, logic supply and rails
 

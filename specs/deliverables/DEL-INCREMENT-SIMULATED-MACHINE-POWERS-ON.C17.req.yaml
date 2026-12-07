@@ -1,13 +1,13 @@
 id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C17
 type: criterion
-title: The power key from ready, waiting or a fault other than a welded contact returns the machine to standby with load power removed
+title: The power key from ready, waiting, load power not confirmed or checks that cannot run returns the machine to standby with load power removed
 status: active
 version: 1
 measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Standby has load power removed and every load off, and the next press runs the whole power-on sequence again. A welded load power contact is the exception: it stays indicated, and the press only silences the buzzer.
+  Standby has load power removed and every load off, and the next press runs the whole power-on sequence again. A load drawing while commanded off is a fault acknowledged by PRG held, and the power key does not leave it until it is acknowledged. A welded load power contact is never left by the key: it stays indicated, and the press only silences the buzzer.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of
