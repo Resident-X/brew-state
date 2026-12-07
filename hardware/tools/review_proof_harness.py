@@ -274,7 +274,10 @@ def write_baseline(path: str, source: str, seeds: Sequence[Mapping[str, Any]], k
         group["source"] = source
     group["runs"] = [outcome.as_dict() for outcome in outcomes]
     held["baselines"] = list(held["baselines"]) + [group]
-    store.atomic_write_json(path, held)
+    try:
+        store.atomic_write_json(path, held)
+    except OSError as error:
+        raise Refused([f"the baselines file {path} cannot be written ({error}); it is as it was"])
 
 
 def run_single(caller: str, callers: str, folder: str, out: str, model: str, environ: Mapping[str, str],
@@ -318,7 +321,11 @@ def run_single(caller: str, callers: str, folder: str, out: str, model: str, env
                            "before it; nothing was written"])
         outcomes.append(single_outcome(run, formed, environ, seeds, seeded_commit, matches, this_id, extra_rows, which))
     assert key is not None
-    write_baseline(path, source, seeds, key, outcomes)
+    try:
+        write_baseline(path, source, seeds, key, outcomes)
+    except Refused as error:
+        raise Refused(error.causes + [f"the {len(outcomes)} single run{'s' if len(outcomes) != 1 else ''} made and paid for are kept "
+                                      f"in {out}"])
     return (key, outcomes[0]) if runs == 1 else (key, outcomes)
 
 
@@ -328,7 +335,11 @@ def single_outcome(run: "command.Run", formed: proof.FormPlan, environ: Mapping[
     """One session of the single form on a settled run, on the real executor, in the proof's shape. `which` names the run among
     several in a refusal."""
     clock = ex.SystemClock()
-    executor = ex.ClaudeCliExecutor(program=ex.require_agent(environ), environ=dict(environ), clock=clock, out=run.streams_folder)
+    try:
+        program = ex.require_agent(environ)
+    except ex.CannotRun as error:
+        raise board_check.CannotRun(str(error))
+    executor = ex.ClaudeCliExecutor(program=program, environ=dict(environ), clock=clock, out=run.streams_folder)
     rules = run.prepared.rules
     runner = scheduler.Scheduler(executor, clock, cannot_judge=rules.cannot_judge, fail=rules.fail,
                                  retrieval=kit_caller.RETRIEVAL_TOOL in run.prepared.tools)
@@ -391,13 +402,19 @@ def baseline_lock(path: str) -> Iterator[None]:
     writing the baseline, so two invocations cannot both pay for one key and a write cannot drop another's. A lock already held is
     refused naming it, not waited for."""
     lock = f"{os.path.realpath(path)}.lock"
-    os.makedirs(os.path.dirname(lock), exist_ok=True)
-    with open(lock, "a", encoding="utf-8") as handle:
+    try:
+        os.makedirs(os.path.dirname(lock), exist_ok=True)
+        handle = open(lock, "a", encoding="utf-8")
+    except OSError as error:
+        raise Refused([f"the lock {lock} on the baselines file {path} cannot be made ({error}); nothing was run"])
+    with handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Refused([f"the lock {lock} is held by another run of a proof command on the baselines file {path}; wait for it "
                            "to finish"])
+        except OSError as error:
+            raise Refused([f"the lock {lock} on the baselines file {path} cannot be taken ({error}); nothing was run"])
         try:
             yield
         finally:

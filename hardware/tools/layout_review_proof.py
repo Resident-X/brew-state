@@ -203,7 +203,8 @@ def recorded_runs(path: str, seeds: Sequence[Mapping[str, Any]], design: str, mo
                   ) -> Optional[Tuple[proof.BaselineKey, List[proof.RunOutcome]]]:
     """The key and the recorded single-reviewer runs whose key holds this seed list, design and model, whatever prompt hash it
     records, or None when the file holds none for them (or, with `absent_ok`, is absent). A file the kit cannot load is refused,
-    and so is one that holds a group for them with no runs, which is neither recorded nor free to be added to."""
+    and so is one that holds a group for them with fewer runs than a recording makes, none included, which is neither a whole
+    recording nor free to be added to."""
     if absent_ok and not os.path.exists(path):
         return None
     try:
@@ -218,13 +219,16 @@ def recorded_runs(path: str, seeds: Sequence[Mapping[str, Any]], design: str, mo
     def fits(key: proof.BaselineKey) -> bool:
         return key.form == proof.SINGLE and all(getattr(key, name) == value for name, value in wanted.items())
 
-    for key in loaded.keys.values():
-        if fits(key):
-            return key, loaded.recorded(key)
-    empty = [key for key in held if fits(key)]
-    if empty:
-        raise Refused([f"the baselines file {path} holds a group for this seed list, design and model ({empty[0]}) with no runs; a "
-                       "partly written baseline is neither recorded nor added to, so repair or move the file"])
+    for key, group in zip(held, groups):
+        if not fits(key):
+            continue
+        count = len(group.get("runs") or [])
+        if count < RECORDED_RUNS:
+            runs = "no runs" if count == 0 else f"{count} run{'s' if count != 1 else ''}"
+            raise Refused([f"the baselines file {path} holds a group for this seed list, design and model ({key}) with {runs}, fewer "
+                           f"than the {RECORDED_RUNS} a recording makes; a partly written baseline is neither recorded nor added to, "
+                           "so repair or move the file"])
+        return key, loaded.recorded(key)
     return None
 
 
@@ -504,6 +508,10 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
         return finish(1)
     chosen = [(name, replicas) for name, replicas in ROUNDS if args.only in (None, name)]
     recording_failed = False
+
+    def after_recording(what: str) -> str:
+        """The outcome detail of a run that fails after its single runs were recorded, so the verdict never hides the recording."""
+        return f"the single runs were recorded in {baselines}; then {what}" if "recorded_singles" in result else what
     try:
         os.makedirs(work, exist_ok=True)
         seeded = seed_runner(work, args.kicad_cli, args.resvg)
@@ -563,11 +571,15 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
         if recording_failed:
             result["detail"] = (f"the single runs were not recorded: nothing was written to {baselines} and no fanned-out run was "
                                 "started")
+        elif "recorded_singles" in result:
+            result["detail"] = after_recording("the fanned-out run was refused")
         return finish(1)
     except board_check.CannotRun as error:
         result.update(result=command.CANNOT_RUN, refusals=[], detail=str(error))
         if recording_failed:
             result["detail"] += f"; the single runs were not recorded, nothing was written to {baselines}"
+        elif "recorded_singles" in result:
+            result["detail"] = after_recording(f"the fanned-out run could not run: {error}")
         return finish(2)
     record = build(seeds, key, singles, runs, {"models": models, "baseline_model": key.model, "tool_commit": tool_commit(), "seeded_commit": seeded["commit"],
                                                  "work": work, "bound": next(iter(runs.values()))[0][1]["command_report"]["bound"]})
@@ -580,7 +592,7 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
     refused_merge = [name for name, made in runs.items() if not all(extra["merged"] for _, extra in made)]
     result.update(result="WRITTEN" if held else "FAILED", refusals=[], lines=lines, record=record,
                   detail=os.path.join(work, RECORD) if held else
-                  f"the criterion is {record['verdict']['status']}; the record is {os.path.join(work, RECORD)}")
+                  after_recording(f"the criterion is {record['verdict']['status']}; the record is {os.path.join(work, RECORD)}"))
     if refused_merge:
         result["lines"].append(f"NOTE | the merge of {', '.join(refused_merge)} was refused, so no round was written; the seeds are "
                                "judged from the replicas' findings")
