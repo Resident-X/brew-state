@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
 type: criterion
-title: The enumeration, the purchase list and the electrical requirements sheet render their channel rows from the channel table
+title: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
 status: active
 version: 2
 measurement_type: binary
 verification: test
 text: |
-  The reference machine's tables/channels.yaml holds one row per enumerated channel, with the column saying whether the channel reaches the board through a harness or by no harness, and the enumeration tables of controller-io.md, the purchase list and the electrical requirements sheet render each channel's row from it; a test over the real machine folder passes the check. The regenerated documents are byte-identical to those committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the configuration, device, harness, parts and cost figures, and wording no channel row supplies.
+  The reference machine's tables/channels.yaml holds one row per enumerated channel, with the column saying whether the channel reaches the board through a harness or by no harness and a status column for a channel allocated but not enumerated, and the enumeration tables of controller-io.md render each channel's row from it. The purchase list and the electrical requirements sheet keep their own rows in their templates and state each channel fact they carry (signal, count, accuracy, resolution, update rate) through the row marker naming the channel's row, none typing it; a test over the real machine folder passes the check and a test changing one channel row and regenerating changes the enumeration and each of the two sheets at that fact. The regenerated documents are byte-identical to those committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the configuration, device, harness, parts and cost figures, wording no channel row supplies, and the rows of the two sheets that are requirement groups or parts.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

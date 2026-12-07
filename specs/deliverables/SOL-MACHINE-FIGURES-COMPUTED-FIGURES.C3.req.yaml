@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C3
+type: criterion
+title: The worked-outside-the-closed-operations reason replaces the derived and own-tally reasons
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The generator's closed set of authored reasons no longer holds "derived" or "own-tally"; it holds the reason worked outside the closed operations, which names the working, and its declared-authored listing prints it. The tests of SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES that exercised the removed reasons are removed or rewritten to test what replaces them, and a synthetic test shows a template using a removed reason is refused, naming the computed figure to use instead, in text and in JSON. Out of scope: the in-flight reasons that stand (datasheet, assumption, example) and the rail reason, which the configuration increment retires.
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: criterion-of
