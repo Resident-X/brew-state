@@ -120,9 +120,9 @@ feed-rise-limit = 10 permille-per-s @estimated Derived from the orifice law and 
 feed-pressure-gain = 20000 milli-permille-per-bar @estimated Estimated from the orifice law at the declared restriction: near the middle of the band a permille of feed moves the path by about three hundredths of a bar, so twenty permille per bar answers six tenths of an error in one step and a little under the whole of it on the tightest restriction the declared error admits -- the most a loop acting on a relation with no lag can take without oscillating. Nothing here is a measurement.
 feed-pressure-integral-gain = 40000 milli-permille-per-bar-s @estimated Estimated as an integral time of about half a second against the proportional gain above, so the pressure loop removes the error the start level leaves within the first seconds of a draw without the integral becoming the faster term. Nothing here is a measurement.
 
-# --- How the heater keeps the steam superheated ------------------------------
+# --- How the heater serves a fed draw ---------------------------------------
 
-# The superheat the heater keeps the modelled outlet at or above during a draw.
+# The floor on the estimated superheat at the modelled outlet during a fed draw.
 #
 # A superheat above saturation at the measured pressure is what the design takes
 # as the water fed having been turned; at saturation it may not have been. No
@@ -133,10 +133,12 @@ feed-pressure-integral-gain = 40000 milli-permille-per-bar-s @estimated Estimate
 # feed yields when the heater at full cannot hold it.
 superheat-setpoint = 5000 milli-k @estimated Estimated as a few kelvin above saturation at the measured pressure, the least superheat the design calls dry steam at the modelled outlet; it rests on the saturation relation and the casting-to-outlet relation in thermoblock.params, a floor: the heater holds the casting at the ready target while the estimate stands above it, and the feed yields when the heater at full cannot hold it. No outlet temperature has been measured, and droplet carry-over is not excluded by any superheat without a calorimetric test.
 
-# The gains the heater holds that superheat with. The error is in kelvin and the
-# answer is in permille of the steam element.
-superheat-gain = 40000 milli-permille-per-k @estimated Estimated as forty watts per kelvin of superheat against the declared element rating and a casting of 360 J/K: firmer than the ready-holding gain because a draw is the disturbance this loop is least able to wait out, and the outlet relation adds no lag between the casting and the estimate. Nothing here is a measurement.
-superheat-integral-gain = 2000 milli-permille-per-k-s @estimated Estimated as an integral time of twenty seconds, slow enough that the superheat approaches its setpoint from above as the feed settles rather than overshooting below it, and fast enough to take out what the feedforward below leaves over a long draw. Nothing here is a measurement.
+# The gains the heater answers a fed draw with: the error is the larger of the
+# estimated superheat's shortfall below the setpoint and the casting's below the
+# ready target. The error is in kelvin and the answer is in permille of the
+# steam element.
+superheat-gain = 40000 milli-permille-per-k @estimated Estimated as forty watts per kelvin of fed-draw error against the declared element rating and a casting of 360 J/K: firmer than the ready-holding gain because a draw is the disturbance this loop is least able to wait out, and the outlet relation adds no lag between the casting and the estimate. Nothing here is a measurement.
+superheat-integral-gain = 2000 milli-permille-per-k-s @estimated Estimated as an integral time of twenty seconds, slow enough that the fed-draw error -- the casting's shortfall from ready, or the superheat's below its floor where that is larger -- is taken out as the feed settles without overshooting, and fast enough to take out what the feedforward below leaves over a long draw. Nothing here is a measurement.
 
 # --- How the heater holds the ready target ----------------------------------
 
@@ -150,7 +152,8 @@ ready-temperature-integral-gain = 350 milli-permille-per-k-s @estimated Estimate
 # It answers a load the loop has been told about rather than one it has to
 # discover: the feed pump's level is what the loop itself just commanded, and
 # the energy the water it pushes in will take to reach saturation and turn is
-# known at that moment rather than after the outlet has gone wet.
+# known at that moment rather than after the estimated outlet superheat has
+# fallen.
 feed-load-gain = 6640 milli-permille-per-permille @estimated 3 mL/s × (2160 + 4.15 × 80 = 2492 J/mL) / 1126 W = 6.64 permille of element per permille of pump. Every figure in it is one the description supplies and none has been measured. What it still assumes is the feed pump's rate-versus-level relation, which the description states as a single full-scale figure and which no measurement has established as linear.
 
 # The duty fed forward for what the block gives up to the room, whatever else

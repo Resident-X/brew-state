@@ -297,8 +297,9 @@ static float saturation_temperature_c(const plant_parameters_t *parameters, floa
  * The relation gives a superheat only where the modelled outlet is hotter than
  * water boils at that pressure, and says nothing of droplets: a block whose heater
  * cannot pay for the sensible and latent heat of what it is fed falls towards
- * and below saturation, and its outlet carries none. Nothing is made, nothing
- * leaves and there is no outlet to speak of, so no steam has no superheat.
+ * and below saturation, and its outlet carries none, though steam is still
+ * made at the lower of the demand and the feed. Where nothing is made, nothing leaves and there is no outlet to
+ * speak of, so no steam has no superheat.
  *
  * The energy the superheat itself carries away is not charged to the casting: at
  * the rates and the few kelvin this block works at it is under a hundredth of

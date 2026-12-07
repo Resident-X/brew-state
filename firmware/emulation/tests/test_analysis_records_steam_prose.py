@@ -49,13 +49,28 @@ RETIRED = (
     r"path that sags",
     r"steam (control|loop) reads no description",
     r"built from no description",
+    r"heater holds (a |the )?(declared )?superheat",
+    r"outlet superheat while a draw is fed",
+    r"heater answers superheat and nothing else",
+    r"nothing the heater does reaches the feed",
+    r"steam is still made dry",
+    r"heater is what sets dryness",
+    r"holds dryness",
+    r"outlet has gone wet",
+    r"loop steps no model",
+    r"it steps none",
+    r"approaches its setpoint from above",
+    r"superheat loop",
 )
 
-# What is searched: every tracked text file under these, by rule. Under
-# hardware/ the notes are searched and the board tooling's code is not.
-ROOTS = ("firmware", "docs", "hardware", "twin", "README.md")
+# What is searched, by rule: every tracked file under these roots whose name
+# ends in one of these suffixes -- the text kinds this repository holds prose
+# in. Under hardware/ the notes are searched and the board tooling's code is
+# not. Files of any other kind (images, board designs, binary records) are not
+# read.
+ROOTS = ("firmware", "docs", "hardware", "twin", "README.md", "Taskfile.yml")
 SUFFIXES = (".md", ".py", ".c", ".h", ".params", ".declaration", ".limits",
-            ".tmpl", ".yml")
+            ".tmpl", ".yml", ".yaml", ".csv", ".js", ".mjs", ".json", ".txt")
 
 # What the rule leaves out, as path prefixes, each with its reason. The graph
 # (specs/) and thoughts/ (marked historical) lie outside ROOTS.

@@ -8698,7 +8698,7 @@ static void test_the_outlet_superheat_is_the_outlet_less_saturation_at_the_press
             hot += expected > 0.5 ? 1 : 0;
         }
     }
-    /* Some of the cases are dry and some wet, so the clamp at nothing is exercised both ways. */
+    /* Some of the cases carry superheat and some none, so the clamp at nothing is exercised both ways. */
     TEST_ASSERT_TRUE(hot > 4 && hot < 19);
 }
 
