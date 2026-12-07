@@ -1,7 +1,7 @@
 # The board files the signal study reads (paths from the repository root; the check re-runs the study with only these present), and the commit they are the files of. `task sim:signal-study` and the round's
 # board tooling tests (hardware/tools/tests/test_signal_study_manifest_current.py) hold every file listed here to its sha256;
 # a change to the main board's copper therefore fails until its leaf re-runs the study (run_study.py) and records the new hashes.
-commit: cdb3629e670305b9ae1ae444641d25d3cfdd0208
+commit: 283fca354678695b9c511e47f50acfa54b292250
 # the commit the order is placed on: the independently reviewed commit of SOL-HW-CONTROLLER-BOARDS-ORDERED.C11
 model_of: the main board's layout and its project file (net classes and board rules) as they stand at that commit
 inputs:
