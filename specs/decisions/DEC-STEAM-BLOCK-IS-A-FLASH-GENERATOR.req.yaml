@@ -34,3 +34,5 @@ links:
     type: addresses
   - target: DEL-BENCH-SAFETY-CHAIN-INSPECTION.C6
     type: addresses
+  - target: REQ-ROBUST-CONTROL-001.C7
+    type: addresses

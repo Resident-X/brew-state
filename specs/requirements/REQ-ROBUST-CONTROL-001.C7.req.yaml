@@ -6,7 +6,7 @@ version: 1
 measurement_type: threshold
 verification: test
 text: |
-  The steam block's casting stays at or below a declared casting ceiling in every operating phase: heating from cold, holding ready, a steam draw of any length and recovery after it, at the lowest thermal mass the machine can be in and across the declared model error. With the wand shut over held liquid the pressure the block traps is saturation at its casting, so the ceiling is what keeps that pressure far below what the steam thermostat's own trip point would allow. It is a control limit and does not by itself contain pressure without power, sensing or command; that stays with the machine's hardware layer.
+  Where the steam side is a flash generator, its block's casting stays at or below a declared casting ceiling in every operating phase: heating from cold, holding ready, a steam draw of any length and recovery after it, at the lowest thermal mass the machine can be in and across the declared model error. With the wand shut over held liquid the pressure the block traps is saturation at its casting, so the ceiling is what keeps that pressure far below what the steam thermostat's own trip point would allow. It is a control limit and does not by itself contain pressure without power, sensing or command; that stays with the machine's hardware layer.
 links:
   - target: REQ-ROBUST-CONTROL-001
     type: criterion-of
