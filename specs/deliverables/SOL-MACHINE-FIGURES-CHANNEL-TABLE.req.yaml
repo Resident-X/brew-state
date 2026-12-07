@@ -30,6 +30,6 @@ links:
   - target: REQ-MACHINE-RECORD-001.C1
     type: targets
 brief_confirmation:
-  confirmer: claude-opus-5-5 (brief reviewer, run crun-c0e33c9569438255)
-  fingerprint: feb323369b157a5f2f307416639294f768cc184fec19878408a14740b0b826b3
+  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-7218913124e3a0f9)
+  fingerprint: fb9a86154a9e87ccef812bf179bed4c41e4c9669f41534ef31a6f0ee8510ad3e
   gating_profile: ""
