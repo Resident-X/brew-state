@@ -3257,9 +3257,10 @@ static void test_the_robustness_classes_are_one_enumerated_set(void)
 
 /*
  * And room for the statement beside it, which is prose and an order larger than
- * the values it accounts for.
+ * the values it accounts for, with headroom: it passed 64 KiB once its steam
+ * omissions were written out, and the read refuses rather than truncates.
  */
-#define STATEMENT_MAX 65536
+#define STATEMENT_MAX 131072
 
 /*
  * Read the description the build names, which is the file the reference
