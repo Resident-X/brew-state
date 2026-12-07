@@ -8107,12 +8107,10 @@ def references_off_silkscreen(design: Design, tree: list) -> List[Violation]:
             continue
         layer = sexpr.child(node, "layer")
         on = str(layer[1]) if layer is not None and len(layer) > 1 else "no layer"
-        effects = sexpr.child(node, "effects") or []
-        marks = sexpr.children(node, "hide") + sexpr.children(effects, "hide")
-        hidden = "hide" in node or "hide" in effects or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in marks)
+        hidden = silk_hidden(node)
         # A footprint that is not a part of the bill of materials (a mounting hole, a fiducial) may hide its reference.
         attributes = sexpr.child(footprint, "attr") or []
-        if hidden and on == wanted and "exclude_from_bom" in attributes:
+        if hidden and on == wanted and bare_flag(attributes, "exclude_from_bom"):
             continue
         if on == wanted and not hidden:
             continue
@@ -8143,11 +8141,16 @@ KICAD_TEXT_PEN_SHARE = 1 / 8
 KICAD_BOLD_PEN_SHARE = 1 / 5
 KICAD_TEXT_PEN_LIMIT = 1 / 4
 #: The silkscreen drawings the rule reads, on the board and in a footprint; a polygon is filled unless it says otherwise,
-#: every other shape only when it says so.
+#: every other shape only when it says so. A layer alignment target is drawn as lines of its width.
 SILK_SHAPES = ("gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve",
-               "fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_poly", "fp_curve")
+               "fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_poly", "fp_curve", "target")
 SILK_POLYGONS = ("gr_poly", "fp_poly")
 SILK_TEXTS = ("gr_text", "fp_text", "property", "gr_text_box", "fp_text_box")
+#: A dimension draws its lines and arrows at its style's thickness and prints its value as a text; a table prints each
+#: cell's text and draws its border and separators at their strokes; a zone prints only its filled area.
+SILK_DIMENSION = "dimension"
+SILK_TABLE = "table"
+SILK_AREAS = ("zone",)
 SILK_LAYERS = ("F.SilkS", "B.SilkS")
 
 
@@ -8164,11 +8167,23 @@ def silk_filled(item: list) -> bool:
     return str(value) not in ("no", "none")
 
 
+def bare_flag(node: list, name: str, start: int = 1) -> bool:
+    """Whether a node carries the bare flag name, or (name yes), at or after position start: a quoted string is text,
+    never a flag, so a text or value that reads the flag's name does not set it."""
+    for item in node[start:]:
+        if isinstance(item, list):
+            if len(item) > 1 and str(item[0]) == name and str(item[1]) == "yes":
+                return True
+        elif not isinstance(item, sexpr.Quoted) and str(item) == name:
+            return True
+    return False
+
+
 def silk_hidden(node: list) -> bool:
-    """Whether a text is hidden, so prints nothing: a bare hide, or (hide yes), on the text or in its effects."""
-    effects = sexpr.child(node, "effects") or []
-    marks = sexpr.children(node, "hide") + sexpr.children(effects, "hide")
-    return "hide" in node or "hide" in effects or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in marks)
+    """Whether a text is hidden, so prints nothing: KiCad's bare hide flag, or (hide yes), on the text after its name and
+    body, or in its effects. A text or a property's value that reads hide is printed, not hidden."""
+    body = 3 if node and str(node[0]) in ("property", "fp_text") else 2
+    return bare_flag(node, "hide", body) or bare_flag(sexpr.child(node, "effects") or [], "hide")
 
 
 def silk_body(node: list) -> str:
@@ -8186,7 +8201,10 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
     by its outline. A text that is shown is held to SILK_TEXT_HEIGHT_MM by its height and to SILK_LINE_WIDTH_MM by the
     width KiCad draws its strokes at: its stated thickness, or with none stated KiCad's default share of its width, in
     either case no more than KiCad's limit of a quarter of its smaller size. A hidden or empty text prints nothing and is
-    skipped. A text box is a text, and its border a line unless it says it has none.
+    skipped. A text box is a text, and its border a line unless it says it has none. A dimension's lines and arrows are
+    lines of its style's thickness and its value a text; a table's cells are texts, and its border and separators lines
+    wherever it draws them. A zone prints its filled area. Any other item on a silkscreen layer prints at a width and
+    height the rule cannot read, so it fails rather than pass unmeasured.
     """
     found: List[Violation] = []
 
@@ -8197,6 +8215,10 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
             if node is not None and len(node) > 2:
                 point = board_geometry.xy(node, f"the silkscreen {item[0]}")
                 break
+        if point is None and str(item[0]) == SILK_TABLE:
+            cell = next(iter(sexpr.children(sexpr.child(item, "cells") or [], "table_cell")), None)
+            start = sexpr.child(cell, "start") if cell is not None else None
+            point = board_geometry.xy(start, "the silkscreen table") if start is not None and len(start) > 2 else None
         if point is None:
             points = sexpr.child(item, "pts")
             first = sexpr.child(points, "xy") if points is not None else None
@@ -8210,7 +8232,7 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
         kind = str(item[0])
         if kind == "property":
             label = f"{item[1]} text '{silk_body(item)}'"
-        elif kind in SILK_TEXTS:
+        elif kind in SILK_TEXTS or kind == "table_cell":
             label = f"{kind} '{silk_body(item)}'"
         else:
             label = kind
@@ -8243,7 +8265,7 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
         height = board_geometry.number(size, 1, what) if size is not None and len(size) > 2 else KICAD_TEXT_SIZE_MM
         width = board_geometry.number(size, 2, what) if size is not None and len(size) > 2 else KICAD_TEXT_SIZE_MM
         thickness = sexpr.child(font, "thickness")
-        bold = "bold" in font or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in sexpr.children(font, "bold"))
+        bold = bare_flag(font, "bold")
         if thickness is not None and len(thickness) > 1 and board_geometry.number(thickness, 1, what) > 0:
             pen = board_geometry.number(thickness, 1, what)
             how = ", its stated thickness"
@@ -8263,24 +8285,51 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
                 f"({SILK_SOURCE}); raise it to {SILK_TEXT_HEIGHT_MM:g} mm at least, or record the owner's acceptance in "
                 "the workmanship acceptance record with the scope SILK_TEXT_HEIGHT_MM and a count"))
 
+    def layer_of(item: list, default: str = "") -> str:
+        layer = sexpr.child(item, "layer")
+        return str(layer[1]) if layer is not None and len(layer) > 1 else default
+
     def judge(item: list, footprint: Optional[list]) -> None:
         kind = str(item[0])
-        layer = sexpr.child(item, "layer")
-        on = str(layer[1]) if layer is not None and len(layer) > 1 else ""
+        on = layer_of(item)
         if on not in SILK_LAYERS:
             return
         location = place(item, footprint, on)
         if kind in SILK_SHAPES:
             if not silk_filled(item):
                 line_width(location, stroke_width(item), "")
-            return
-        if kind in SILK_TEXTS:
+        elif kind in SILK_TEXTS:
             if silk_body(item).strip():
                 text(item, footprint, location)
             if kind.endswith("_text_box"):
                 border = sexpr.child(item, "border")
                 if border is None or len(border) < 2 or str(border[1]) != "no":
                     line_width(location, stroke_width(item), ", its border")
+        elif kind == SILK_DIMENSION:
+            style = sexpr.child(item, "style")
+            thickness = sexpr.child(style, "thickness") if style is not None else None
+            stated = board_geometry.number(thickness, 1, "the silkscreen dimension's thickness") \
+                if thickness is not None and len(thickness) > 1 else None
+            line_width(location, stated, ", its lines and arrows")
+            for value in sexpr.children(item, "gr_text"):
+                if silk_body(value).strip() and layer_of(value, on) in SILK_LAYERS:
+                    text(value, footprint, place(value, footprint, layer_of(value, on)))
+        elif kind == SILK_TABLE:
+            for part, flags in (("border", ("external", "header")), ("separators", ("rows", "cols"))):
+                drawn = sexpr.child(item, part)
+                if drawn is not None and any(bare_flag(drawn, flag) for flag in flags):
+                    line_width(location, stroke_width(drawn), f", its {part}")
+            for cell in sexpr.children(sexpr.child(item, "cells") or [], "table_cell"):
+                if silk_body(cell).strip() and layer_of(cell, on) in SILK_LAYERS:
+                    text(cell, footprint, place(cell, footprint, layer_of(cell, on)))
+        elif kind not in SILK_AREAS:
+            found.append(Violation(
+                design.project, "silk_line_width", location,
+                f"MFG-1 every silkscreen line prints at the fabricator's minimum line width: {location} is a {kind}, "
+                f"whose printed width and height the check cannot read, so it cannot be held to the {SILK_LINE_WIDTH_MM:g} "
+                f"mm minimum line width SILK_LINE_WIDTH_MM or the {SILK_TEXT_HEIGHT_MM:g} mm minimum text height "
+                f"SILK_TEXT_HEIGHT_MM ({SILK_SOURCE}); draw it as silkscreen lines and texts, or move it off the "
+                "silkscreen"))
 
     for item in tree:
         if not isinstance(item, list) or not item:
@@ -8450,9 +8499,7 @@ def designators_astray(design: Design, tree: list) -> List[Violation]:
             node = next((item for item in sexpr.children(footprint, "fp_text") if len(item) > 2 and str(item[1]) == "reference"), None)
         if node is None:
             continue
-        effects = sexpr.child(node, "effects") or []
-        marks = sexpr.children(node, "hide") + sexpr.children(effects, "hide")
-        if "hide" in node or "hide" in effects or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in marks):
+        if silk_hidden(node):
             continue
         text = text_box(footprint, node, name)
         if text is None or text[1] not in ("F.SilkS", "B.SilkS"):

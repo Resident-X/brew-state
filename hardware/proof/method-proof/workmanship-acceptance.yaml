@@ -11,7 +11,7 @@ accepted_workmanship:
   - rule: silk_line_width
     scope: "SILK_LINE_WIDTH_MM"
     count: 72
-    reason: "A proof design is never fabricated: it is marked NOT_FOR_MANUFACTURE and exists only to prove the check and the review, so a silk outline printed under the fabricator's 0.15 mm line width is never printed at all. Its 72 library outline strokes at 0.12 mm stay as its closing full layout review round judged them."
+    reason: "A proof design is never fabricated."
     bounded_by: "72 lines of silk_line_width on this proof design only; a further thin stroke fails, and no copper, spacing or safety figure is touched"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
     accepted_on: "2026-12-08"

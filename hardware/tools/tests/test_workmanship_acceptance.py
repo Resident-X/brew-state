@@ -595,6 +595,24 @@ class TheSilkFiguresAreScopes(Synthetic):
         self.assertIn("names SILK_TEXT_HEIGHT, which is no net, reference designator or text variable", self.failures(left)[0].message)
 
 
+class TheMainBoardsSilkAcceptanceHoldsOnlyItsOwnTexts(unittest.TestCase):
+    """The main board's one silk text height entry is bounded by its count, and its count alone would also pass a smaller
+    text swapped in for one of its own: every line it accepts must be a 0.8 mm text at the full stroke."""
+
+    def test_every_silk_line_of_the_main_board_is_a_0_8_mm_text_the_entry_counts(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C3: The main board's silkscreen is widened to 0.15 mm by a scripted silk-only edit on the board closed in every editor, centrelines kept and no copper touched: every unfilled stroke and text printing under 0.15 mm, and every filled shape at 0.10 or 0.12 mm outline that the edit covers, as the owner's decision of 2026-12-08 lists. After the edit kicad-cli's layout rule check and the board's existing checks are run on the board and report no new violation, and a count of silk-to-pad gaps under 0.15 mm is no greater than the 81 recorded before. The main board passes the pre-order check's silk rule, its 141 texts at 0.8 mm height (117 designators and 24 labels) passing by one workmanship-record entry whose scope is the silk text height figure, count 141, signed under the decision and owner sign-off S-46. The signal-study manifest's pins move to the widened board. Out of scope: any copper change.
+        import sexpr
+        folder = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "hardware", "sunbeam-em7000", "main-board")
+        with open(os.path.join(folder, "main-board.kicad_pcb"), encoding="utf-8") as handle:
+            found = board_check.silk_minimums(board_check.Design("main-board.kicad_pro"), sexpr.parse_one(handle.read()))
+        with open(os.path.join(folder, board_check.WORKMANSHIP_ACCEPTANCE_NAME), encoding="utf-8") as handle:
+            record = YAML.safe_load(handle)
+        entries = [e for e in record["accepted_workmanship"] if e["rule"] in ("silk_text_height", "silk_line_width")]
+        self.assertEqual([(e["rule"], e["scope"], e["count"]) for e in entries], [("silk_text_height", "SILK_TEXT_HEIGHT_MM", 141)])
+        self.assertEqual([v.rule for v in found], ["silk_text_height"] * 141, "no thin stroke, and 141 short texts")
+        heights = [v for v in found if " is 0.8 mm high, under the 1 mm minimum" not in v.message]
+        self.assertEqual(heights, [], "every text the entry accepts is 0.8 mm high")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Signal study of the routed main board (commit 283fca35)
 
-A model of the board file as it stands at commit 283fca354678695b9c511e47f50acfa54b292250, which differs from cdb3629e670305b9ae1ae444641d25d3cfdd0208, the commit the independent review pinned (the production files were exported from e5f45dc9, which changes no design file since it), only in silkscreen widened to the fabricator's 0.15 mm line width, no copper changed, so every figure modelled at cdb3629e stands: `hardware/sunbeam-em7000/main-board/main-board.kicad_pcb` and `main-board.kicad_pro`. It is a model and not a measurement: no board of this design exists yet and nothing here was measured on a bench. The study edits no board file.
+A model of the board file as it stands at commit 283fca354678695b9c511e47f50acfa54b292250, which differs from cdb3629e670305b9ae1ae444641d25d3cfdd0208, the commit the independent review pinned (the production files were exported from e5f45dc9, which changes no design file since it), only in silkscreen widened to the fabricator's 0.15 mm line width, no copper changed, so every figure modelled at cdb3629e stands. No independent review has seen 283fca35; its re-review under SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 is still owed before payment. The files modelled: `hardware/sunbeam-em7000/main-board/main-board.kicad_pcb` and `main-board.kicad_pro`. It is a model and not a measurement: no board of this design exists yet and nothing here was measured on a bench. The study edits no board file.
 
 ## Provenance
 
