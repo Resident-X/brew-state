@@ -5,7 +5,7 @@ title: One declared indication table holds how each condition is shown and the b
 status: active
 version: 1
 text: |-
-  The indication declaration, its parser, the rank rule and the build checks for one-to-one coverage and indicator-only distinctness, with the six switch-on entries.
+  The indication declaration, its parser, the rank rule and the build checks for one-to-one coverage and indicator-only distinctness, with the six switch-on entries. It builds the table mechanism toward REQ-MACHINE-INTERFACE-001.C21, whose completion stays with the full panel and gauges increment.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C21
     type: derives-from
@@ -15,6 +15,8 @@ links:
     type: justified-by
   - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
     type: justified-by
+  - target: REQ-MACHINE-INTERFACE-001.C21
+    type: targets
 design_question_answers:
   - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
     class: new-condition
