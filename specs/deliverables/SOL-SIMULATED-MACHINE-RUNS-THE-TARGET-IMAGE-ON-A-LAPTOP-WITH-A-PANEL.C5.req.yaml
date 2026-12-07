@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C5
+type: criterion
+title: The simulated machine keeps no clock across a power cycle
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The emulated machine models no battery-backed or retained clock: stopping the simulated machine and starting it again begins its time from zero, and no start passes the firmware the host's date or the earlier run's time. Out of scope: how the firmware tells the operator of a restart.
+links:
+  - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL
+    type: criterion-of

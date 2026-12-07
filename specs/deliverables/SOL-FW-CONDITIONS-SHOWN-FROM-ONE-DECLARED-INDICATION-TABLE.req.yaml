@@ -1,0 +1,45 @@
+id: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE
+type: deliverable
+category: solution
+title: One declared indication table holds how each condition is shown and the build holds it complete and distinct
+status: active
+version: 1
+text: |-
+  The indication declaration, its parser, the rank rule and the build checks for one-to-one coverage and indicator-only distinctness, with the six switch-on entries.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C21
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C22
+    type: derives-from
+  - target: REQ-MACHINE-INTERFACE-001.C21
+    type: targets
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+design_question_answers:
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: new-condition
+  - answered_by: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C2
+    class: whole-set
+  - answered_by: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1
+    class: served-statement
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: existing-capability
+  - answered_by: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C3
+    class: consumer-intent
+interfaces:
+  - firmware/platformio.ini
+  - firmware/src/app/stm32/main.c
+locus:
+  - marking: created
+    ref: firmware/params/indication.declaration
+  - marking: existing
+    ref: firmware/include
+  - marking: existing
+    ref: firmware/src
+  - marking: existing
+    ref: firmware/tools/pio_embed_description.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-1
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
