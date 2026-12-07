@@ -109,7 +109,7 @@ Other stages:
 ## What the figures rest on
 
 - The idle baseline of 30 to 55 mA is an estimate. Bring-up measures it and its spread (a criterion of `DEL-HW-BRING-UP` added with this record), and the threshold is set from them.
-- The converter's noise is typical, for channel 0 (the shunt's channel) with shorted inputs at 25 degC; in-circuit noise is not stated or measured. The Kelvin pair's pickup, bounded in `signal-study.md` at 8.4 uV rms at 11 A, is proportional to the current and in quadrature with it, so it is not a noise floor.
+- The converter's noise is typical, for channel 0 (the shunt's channel) with shorted inputs at 25 degC; in-circuit noise is not stated or measured. The Kelvin pair's pickup, bounded in `signal-study.md` at 8.6 uV rms at 11 A, is proportional to the current and in quadrature with it, so it is not a noise floor.
 - The sample rate, chop mode, gain and clock are firmware and part choices that no record fixes beyond gain 32.
 - The pump's and valve's current figures (460 mA, 190 mA) are the owner's; their waveforms are not recorded.
 - The sources are the board's sheets and records (`error-budget.md`, `signal-study.md`, `circuit-proof.md`, `traceability.md`), the AMC131M02 datasheet (SBASA56, Table 7-1, section 6.8 and Table 8-1), the IRM-20 datasheet and the T835-800B datasheet (ST DS2114 Rev 15).

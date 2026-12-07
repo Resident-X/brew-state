@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED-C2-INSPECTION-16
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T18:14:49.783837Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_serial_bus.py::test_a_faster_speed_setting_on_the_clock_or_data_output_fails
+  artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
+attested_by: crun-979083bf0329ceea
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+    type: satisfies

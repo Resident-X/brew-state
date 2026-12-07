@@ -390,7 +390,7 @@ selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
 The complete verification, `fw:verify`, runs nightly against `main`: the
 component document check unconditionally, every tier
 the round can skip, the emulation tier and the board check and its tooling tests
-unconditionally, the full sweep of the plant model's arithmetic, then the circuit proof check (`sim:circuit-proof`, which holds each board's simulation decks to its schematic's values and to their committed results with ngspice 47 built on the runner; the round never runs it), and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
+unconditionally, the full sweep of the plant model's arithmetic, then the circuit proof check (`sim:circuit-proof`, which holds each board's simulation decks to its schematic's values and to their committed results with ngspice 47 built on the runner; the round never runs it), then the signal study check (`sim:signal-study`, which holds each board's signal study to the board files its manifest pins and, with ngspice 47 and a C compiler, to its committed figures; the round holds only the pinned hashes, in the board tooling's tests), and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
 the round hands the task runner the same tasks rather than copies of their
 commands. Unlike the round it does not stop at a failure: every gate runs to
 completion, the run fails naming every gate that failed, and its closing lines
@@ -791,13 +791,15 @@ measurement chip share, and sends nothing on it: a mode 1 master with 8-bit
 frames, its three chip selects driven high before it is enabled, every pin at the
 lowest output speed with the high-speed-at-low-voltage option off, and its kernel
 clock the 8 MHz crystal divided by 4, so 2 MHz. The routed board's signal study
-asks for edges of 5 ns or slower and a clock of 4 MHz or lower. A comparator in
+asks for SCK and MOSI at the Low output speed, which it grades on the controller
+maker's IBIS model, and a clock of 4 MHz or lower. A comparator in
 the emulation tier (`emulation/tools/serial_bus_settings.py`) reads the speed,
-option, kernel clock and prescaler registers the target binary leaves and judges
-the edge by the datasheet's published maximum rise and fall time for the speed
-setting found (DS12110 Rev 11, Tables 53 and 150, 10 pF row, 2.7 to 3.6 V). The
-sheet publishes no minimum, so the edge's true lower bound is measured on the
-built board. `tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
+option, kernel clock and prescaler registers the target binary leaves, and fails
+any output speed on SCK or MOSI but Low, the option on, a clock above 4 MHz or
+one it cannot work out. A finding on the speed quotes the datasheet's published
+maximum rise and fall time for the setting found (DS12110 Rev 11, Tables 53 and
+150, 10 pF row, 2.7 to 3.6 V) as context; no edge time is a limit.
+`tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
 cited figures, the crystal the build declares and the pins the comparator reads
 to their sources. The system and bus clocks are left at the device's reset
 configuration until the board is brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the

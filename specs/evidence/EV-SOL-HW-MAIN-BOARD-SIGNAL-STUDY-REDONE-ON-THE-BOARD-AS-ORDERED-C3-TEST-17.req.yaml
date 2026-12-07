@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED-C3-TEST-17
+type: evidence
+title: test evidence for SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T18:14:47.473667Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_check.py::test_a_study_is_found_from_the_files_git_tracks_and_an_untracked_folder_is_not
+  artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
+attested_by: crun-979083bf0329ceea
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3
+    type: satisfies

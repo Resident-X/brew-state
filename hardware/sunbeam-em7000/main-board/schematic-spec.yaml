@@ -2300,7 +2300,7 @@ sheets:
     lcsc: C1658
     class: basic
     hand: false
-    function: HSE load capacitor on HSE_IN; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
+    function: HSE load capacitor on HSE_IN; 30 pF gives CL 19.9 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 5.5 and 4.1 pF per node
     mains: false
     sim_exclude: false
   - ref: C415
@@ -2313,7 +2313,7 @@ sheets:
     lcsc: C1658
     class: basic
     hand: false
-    function: HSE load capacitor on HSE_OUT; 30 pF gives CL 19.6 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 4 pF per node
+    function: HSE load capacitor on HSE_OUT; 30 pF gives CL 19.9 pF for the 20 pF crystal with the controller pin's 5 pF and the routed board's 5.5 and 4.1 pF per node
     mains: false
     sim_exclude: false
   - ref: Y402

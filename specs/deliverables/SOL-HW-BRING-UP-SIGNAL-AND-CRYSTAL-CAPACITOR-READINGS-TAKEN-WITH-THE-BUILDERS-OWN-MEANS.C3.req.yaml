@@ -1,0 +1,12 @@
+id: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS.C3
+type: criterion
+title: The incoming reading of the crystal load capacitors matches the specified values and can be taken by the builder
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The bring-up provision's reading of C414 to C417, and the open-items row it comes from, take their limits from the values and tolerance in the parts record: 30 pF parts 28.5 to 31.5 pF, and 18 pF parts 17.1 to 18.9 pF only when fitted by hand. The reading is taken on a spare or loose part with a multimeter capacitance range; where that range cannot resolve the limit, the records say so and close the value by analysis or by the supplied reel's marking. Out of scope: the capacitors' values, and the readings of the other ceramics in the same rows.
+links:
+  - target: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS
+    type: criterion-of
