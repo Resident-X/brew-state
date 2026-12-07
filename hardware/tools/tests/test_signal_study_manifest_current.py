@@ -38,12 +38,34 @@ def committed_figures():
         return json.load(handle)
 
 
+COMMIT_STAND_IN = "0123456789abcdef0123456789abcdef01234567"
+
+
 def text_of(*parts):
     with open(os.path.join(REPOSITORY, *parts), encoding="utf-8") as handle:
         return handle.read()
 
 
+def absent_commit(case, commit, environ):
+    """A shallow clone lacks the manifest's commit: skip the commit-versus-hash comparison, except where CI is set, whose checkout is full."""
+    message = f"commit {commit[:8]} is not in this clone (a shallow checkout)"
+    if environ.get("CI"):
+        case.fail(message + "; a CI checkout must hold full history so the pinned hashes are held to the commit")
+    case.skipTest(message + "; the hashes were held to it where it is")
+
+
 class ManifestsAreCurrentTest(unittest.TestCase):
+    def test_an_absent_commit_skips_on_a_developer_clone_and_fails_where_ci_is_set(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        with self.assertRaises(unittest.SkipTest):
+            absent_commit(self, COMMIT_STAND_IN, {})
+        with self.assertRaises(unittest.SkipTest):
+            absent_commit(self, COMMIT_STAND_IN, {"CI": ""})
+        with self.assertRaises(AssertionError) as raised:
+            absent_commit(self, COMMIT_STAND_IN, {"CI": "true"})
+        self.assertIn("full history", str(raised.exception))
+        self.assertIn(COMMIT_STAND_IN[:8], str(raised.exception))
+
     def test_a_signal_study_is_tracked_and_every_pinned_board_file_has_its_recorded_hash(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
         found = studies()
@@ -52,6 +74,13 @@ class ManifestsAreCurrentTest(unittest.TestCase):
             with self.subTest(folder=os.path.relpath(folder, REPOSITORY)):
                 self.assertEqual([], check.check_study(folder, True, [], REPOSITORY))
 
+    def test_the_runs_script_reserves_the_status_the_check_reads_as_cannot_run(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault."
+        script = text_of("hardware", "sunbeam-em7000", "main-board", "signal-study", "run_study.py")
+        self.assertIn(f"CANNOT_RUN_STATUS = {check.CANNOT_RUN_STATUS}\n", script)
+        self.assertIn("return CANNOT_RUN_STATUS", script)
+        self.assertNotIn("return 2", script)
+
     def test_the_manifest_names_a_commit_whose_board_files_are_the_ones_it_pins(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
         for folder in studies():
@@ -59,7 +88,7 @@ class ManifestsAreCurrentTest(unittest.TestCase):
             commit = manifest["commit"]
             known = subprocess.run(["git", "cat-file", "-e", commit + "^{commit}"], cwd=REPOSITORY, capture_output=True)
             if known.returncode != 0:
-                self.skipTest(f"commit {commit[:8]} is not in this clone (a shallow checkout); the hashes were held to it where it is")
+                absent_commit(self, commit, os.environ)
             for entry in manifest["inputs"]:
                 relative = entry["path"]
                 shown = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=REPOSITORY, capture_output=True)
@@ -119,6 +148,9 @@ class RestatedFiguresAgreeTest(unittest.TestCase):
         self.assertIn(f"about {round(figures['budget.max31865.margin_ns.4mhz'])} ns at 4 MHz", study)
         ring_5ns = max(v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.tr5\.r15\.clamp0\.U620?\d*\.\d+\.(overshoot|undershoot)_v$", k))
         self.assertIn(f"{ring_5ns:.2f} V", study)
+        ring_1ns = [v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.tr1\.r15\.clamp[01]\.U62[01]\.\d+\.(overshoot|undershoot)_v$", k)]
+        self.assertTrue(ring_1ns, "no fastest-edge MAX31865 ring figure in figures.json")
+        self.assertIn(f"{round(min(ring_1ns), 1):.1f} to {round(max(ring_1ns), 2):.2f} V", study, "the study's fastest-edge ring range is not the committed one as it rounds it")
         self.assertIn(f"{figures['shunt.pickup_uv_rms_at_11a']:.1f} uV rms at 11 A", study)
         for folder in ("decks", "fd", "manifest.yaml", "conditions.yaml", "figures.json", "run_study.py"):
             self.assertTrue(os.path.exists(os.path.join(MAIN_BOARD, "signal-study", folder)), f"signal-study/{folder} is not committed")

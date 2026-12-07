@@ -8,6 +8,9 @@ Reads the board file and project file named in manifest.yaml (paths from the rep
 (the tables the prose quotes), decks/*.cir and decks/*.log (the ngspice decks and their trimmed logs).
 `task sim:signal-study` runs this in a scratch copy and holds figures.json to the committed one within conditions.yaml.
 Needs Python 3.9 or newer with PyYAML, a C compiler (cc) and ngspice 47. No numpy.
+
+Exit status: 0 when the study ran; 75 when a tool it needs is missing (the status `signal_study_check.py` reads as "cannot run", named
+there as CANNOT_RUN_STATUS); any other non-zero status, an argument error's 2 included, is a failure.
 """
 
 from __future__ import annotations
@@ -23,6 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import yaml  # noqa: E402
+
+CANNOT_RUN_STATUS = 75
 
 import analysis  # noqa: E402
 import report  # noqa: E402
@@ -67,7 +72,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if shutil.which(args.ngspice) is None or shutil.which(args.cc) is None:
         print(f"signal-study: cannot run: {args.ngspice} and {args.cc} must both be installed", file=sys.stderr)
-        return 2
+        return CANNOT_RUN_STATUS
     manifest = load_manifest()
     board = Board(read(pinned(manifest, args.root, ".kicad_pcb")), read(pinned(manifest, args.root, ".kicad_pro")))
     planes = Planes(board)

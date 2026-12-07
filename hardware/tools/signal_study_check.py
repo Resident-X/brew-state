@@ -28,6 +28,9 @@ Limit (threat model): the check catches accidental drift and stale or unpinned r
 not a sandbox: a script that deliberately escapes the tree, by an absolute path to the real checkout or by an environment
 variable, still reaches files the tree leaves out.
 
+A study's run script reports a missing tool with exit status 75 alone; any other non-zero status, 2 from an argument error included,
+is a failed study.
+
 Exit status: 0 when every study passes, 1 when any check fails (a malformed manifest or conditions file included), 2 when
 the command cannot run (a tool missing, no study found, a folder without its files). Needs Python 3.9 or newer with
 PyYAML, and for the figures part the tools the study's script names (a C compiler and ngspice 47 for the main board's).
@@ -55,6 +58,7 @@ except ImportError:  # pragma: no cover - reported by main
 CONDITIONS = "conditions.yaml"
 MANIFEST = "manifest.yaml"
 FIGURES = "figures.json"
+CANNOT_RUN_STATUS = 75  # the exit status a study's run script reserves for "a tool I need is missing"; documented in run_study.py
 DEFAULT_TOLERANCE = 1e-3
 DEFAULT_ABSOLUTE = 1e-4
 DEFAULT_SCRIPT = "run_study.py"
@@ -256,7 +260,7 @@ def rerun(root: str, folder: str, manifest: dict, conditions: dict, extra: list,
         done = subprocess.run(command, capture_output=True, text=True, timeout=float(conditions["timeout_s"]), cwd=tree)
     except subprocess.TimeoutExpired:
         raise Malformed(f"{conditions['run']} did not finish within {conditions['timeout_s']:g} s")
-    if done.returncode == 2:
+    if done.returncode == CANNOT_RUN_STATUS:
         raise CannotRun(f"{conditions['run']} cannot run: {(done.stderr or done.stdout).strip()}")
     if done.returncode != 0:
         tail = "\n".join((done.stderr or done.stdout).strip().splitlines()[-8:])

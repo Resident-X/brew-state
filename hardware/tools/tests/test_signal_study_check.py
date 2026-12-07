@@ -38,7 +38,9 @@ out = args[args.index("--out") + 1]
 here = os.path.dirname(os.path.abspath(__file__))
 mode = open(os.path.join(here, "mode")).read().strip()
 if mode == "cannot":
-    print("no simulator", file=sys.stderr); sys.exit(2)
+    print("no simulator", file=sys.stderr); sys.exit(75)
+if mode == "usage":
+    print("usage: run_study.py: error: unrecognized arguments", file=sys.stderr); sys.exit(2)
 if mode == "crash":
     print("Traceback: boom", file=sys.stderr); sys.exit(1)
 board = open(os.path.join(here, "..", "board.kicad_pcb")).read()
@@ -400,6 +402,18 @@ class SignalStudyCheckTest(unittest.TestCase):
         status, _, err = study.run("--ngspice", sys.executable, "--cc", sys.executable)
         self.assertEqual(2, status)
         self.assertIn("no simulator", err)
+
+    def test_a_run_script_argument_error_exiting_two_is_a_failed_study_not_a_cannot_run(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.mode("usage")
+        problems = study.problems()
+        self.assertEqual(1, len(problems))
+        self.assertIn("exited 2", problems[0])
+        self.assertIn("unrecognized arguments", problems[0])
+        status, out, err = study.run("--ngspice", sys.executable, "--cc", sys.executable)
+        self.assertEqual(1, status, (out, err))
+        self.assertIn("exited 2", out + err)
 
     def test_a_missing_tool_and_a_repository_with_no_study_are_refused_not_failed(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
