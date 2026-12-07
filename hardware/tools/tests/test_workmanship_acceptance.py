@@ -277,6 +277,8 @@ class TheClosedSet(Synthetic):
         "footprint_symbol_field_mismatch": (line("footprint_symbol_field_mismatch", "Footprint D1 @ (30, 30) mm", "Field 'Description' differs (PCB: 'a', Schematic: 'b')"), "D1"),
         "footprint_symbol_mismatch": (line("footprint_symbol_mismatch", "Footprint R2 @ (30, 10) mm", "Footprint attributes don't match symbol: 'Do not populate' settings differ"), "R2"),
         "lib_footprint_mismatch": (line("lib_footprint_mismatch", "Footprint TP1 @ (10, 30) mm", "Footprint 'TP' does not match copy in library 'board'"), "TP1"),
+        "silk_line_width": (line("silk_line_width", "gr_line on F.SilkS at (3, 4) mm", "MFG-1 every silkscreen line prints at the fabricator's minimum line width: gr_line on F.SilkS at (3, 4) mm prints its strokes 0.12 mm wide, under the 0.15 mm minimum line width SILK_LINE_WIDTH_MM"), "SILK_LINE_WIDTH_MM"),
+        "silk_text_height": (line("silk_text_height", "gr_text 'LINK' on F.SilkS at (7, 8) mm", "MFG-1 every silkscreen text is at least the fabricator's minimum text height: gr_text 'LINK' on F.SilkS at (7, 8) mm is 0.8 mm high, under the 1 mm minimum text height SILK_TEXT_HEIGHT_MM"), "SILK_TEXT_HEIGHT_MM"),
     }
     #: The seven names the main board's check reports beyond the twelve workmanship and neatness ones.
     PARITY = ("pour_gap", "decoupling_via", "starved_thermal", "silk_over_copper", "footprint_symbol_field_mismatch",
@@ -298,8 +300,8 @@ class TheClosedSet(Synthetic):
 
     def test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them(self):
         # SOL-PRE-ORDER-CHECK-JUDGES-OWNER-ACCEPTED-WORKMANSHIP-LINES.C4: On a synthetic design, an entry with an empty, placeholder or angle-bracketed accepted-by value, an entry with an empty, malformed or future date, an entry naming a rule outside the closed set the leaf states (each of hole_to_hole, workmanship_rule, workmanship_figure and workmanship_pad_copper, and any rule that is not a workmanship or neatness rule), a courtyards_overlap entry used by a line that names a custom rule such as the crystal keep-clear, an items_not_allowed entry used by a line that names a rule other than the floorplan region rule, an entry naming a mains spacing, derated-voltage or pin-limit rule, an entry for a place the design does not have, and an entry that no line uses each fail the check naming the entry, and a design marked synthetic is honoured only when it is marked not for manufacture. On the same design, for each of the nineteen names of the closed set (workmanship_detour, workmanship_pad_entry, workmanship_pad_corner, workmanship_width, workmanship_direction, track_angle, track_segment_length, courtyards_overlap, test_point_courtyard, designator_astray, silk_overlap, items_not_allowed, pour_gap, decoupling_via, starved_thermal, silk_over_copper, footprint_symbol_field_mismatch, footprint_symbol_mismatch and lib_footprint_mismatch), a signed entry at the place of a line of that name, with a count equal to the lines there, is accepted and used by that line, and the same entry fails as stale when no line of that name stands at its place; a signed entry whose accepted-by value reads 'david (signed by Claude on his standing instruction of 2026-11-07)' is accepted as signed. The same entry for side_fiducials, hole_to_hole, workmanship_rule, workmanship_figure or workmanship_pad_copper fails as naming a rule outside the set. Out of scope is a well-formed signed entry that a line uses.
-        self.assertEqual(len(board_check.ACCEPTABLE_WORKMANSHIP), 19)
-        self.assertEqual(len(set(board_check.ACCEPTABLE_WORKMANSHIP)), 19)
+        self.assertEqual(len(board_check.ACCEPTABLE_WORKMANSHIP), 21)
+        self.assertEqual(len(set(board_check.ACCEPTABLE_WORKMANSHIP)), 21)
         self.assertNotIn("side_fiducials", board_check.ACCEPTABLE_WORKMANSHIP)
         self.assertIn("side_fiducials", board_check.NEVER_ACCEPTED_WORKMANSHIP)
 
@@ -565,6 +567,33 @@ class TheHardwareNotesStateTheRecord(unittest.TestCase):
             self.assertIn(f"`{rule}`", table_rows, f"the rule table has no row of its own for {rule}")
         self.assertIn("| `workmanship_acceptance` |", notes)
         self.assertIn("(`workmanship-acceptance.yaml`), read where the design's folders hold one", notes)
+
+class TheSilkFiguresAreScopes(Synthetic):
+    """The silk rule's two names are in the closed set, and an entry names the figure a silk line reads as its scope, though
+    no design sets it as a text variable."""
+
+    def test_the_silk_rules_join_the_closed_set_and_an_entry_scoped_to_their_figure_accepts_up_to_its_count(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        self.assertIn("silk_line_width", board_check.ACCEPTABLE_WORKMANSHIP)
+        self.assertIn("silk_text_height", board_check.ACCEPTABLE_WORKMANSHIP)
+        self.assertEqual(len(board_check.ACCEPTABLE_WORKMANSHIP), 21)
+        self.assertNotIn("SILK_TEXT_HEIGHT_MM", self.variables)
+        height = TheClosedSet.LINES["silk_text_height"][0]
+        width = TheClosedSet.LINES["silk_line_width"][0]
+        left, accepted = self.judge([height, height, height, width], [entry("silk_text_height", "SILK_TEXT_HEIGHT_MM", 2)])
+        self.assertEqual(len(accepted), 2)
+        self.assertIn("the owner accepts SILK_TEXT_HEIGHT_MM (2 of up to 2 lines)", accepted[1])
+        self.assertEqual([v.line() for v in left], [height.line(), width.line()],
+                         "the line beyond the count and a line of the other silk rule fail")
+
+    def test_an_entry_scoped_to_a_silk_figure_no_line_uses_is_stale_and_an_unknown_figure_is_no_place(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        left, accepted = self.judge([TheClosedSet.LINES["silk_text_height"][0]], [entry("silk_line_width", "SILK_LINE_WIDTH_MM")])
+        self.assertEqual(accepted, [])
+        self.assertIn("is used by no line", self.failures(left)[0].message)
+        left, _ = self.judge([TheClosedSet.LINES["silk_text_height"][0]], [entry("silk_text_height", "SILK_TEXT_HEIGHT")])
+        self.assertIn("names SILK_TEXT_HEIGHT, which is no net, reference designator or text variable", self.failures(left)[0].message)
+
 
 
 if __name__ == "__main__":

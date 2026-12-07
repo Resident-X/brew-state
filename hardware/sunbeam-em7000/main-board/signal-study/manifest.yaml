@@ -6,6 +6,6 @@ commit: cdb3629e670305b9ae1ae444641d25d3cfdd0208
 model_of: the main board's layout and its project file (net classes and board rules) as they stand at that commit
 inputs:
   - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb
-    sha256: 1d1efebf0522f7a535e3ecd55bf1c3a8a9c63f36a91b700e443abbd820e7e2ac
+    sha256: 4406361cfa06bd537f98a65dd607eee8765247640b751b9ae96f151608e24285
   - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pro
     sha256: f91a78572a9a13e471722cf84fa1eedaf2b351c7b556dfacd75e15e78936c7e0

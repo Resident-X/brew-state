@@ -1,0 +1,17 @@
+# workmanship-acceptance.yaml  --  the method-proof proof design.  Signed on the owner's behalf on 2026-12-08.
+#
+# The pre-order check's silk_line_width rule holds every printed silkscreen stroke to the fabricator's 0.15 mm minimum line width
+# (SILK_LINE_WIDTH_MM). This proof design's layout review has closed, and its closing full round judged its design files with the
+# stock library part outlines drawn at 0.12 mm. Widening them would change a design file after the closing round, which fails the
+# layout review history check until a further full round closes the review again. The proof is never fabricated (NOT_FOR_MANUFACTURE),
+# so its thin outlines are accepted here by one counted entry instead, as the board design method allows for a workmanship-only quality
+# on a closed, never-fabricated proof design. Its texts are all 1.0 mm or more, so it needs no silk_text_height entry.
+# SIGNER: "owner (signed on behalf, standing instruction of 2026-11-07)", listed to the owner for confirmation.
+accepted_workmanship:
+  - rule: silk_line_width
+    scope: "SILK_LINE_WIDTH_MM"
+    count: 72
+    reason: "A proof design is never fabricated: it is marked NOT_FOR_MANUFACTURE and exists only to prove the check and the review, so a silk outline printed under the fabricator's 0.15 mm line width is never printed at all. Its 72 library outline strokes at 0.12 mm stay as its closing full layout review round judged them."
+    bounded_by: "72 lines of silk_line_width on this proof design only; a further thin stroke fails, and no copper, spacing or safety figure is touched"
+    accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-08"

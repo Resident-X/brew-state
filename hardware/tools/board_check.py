@@ -2289,7 +2289,7 @@ ACCEPTABLE_WORKMANSHIP = ("workmanship_detour", "workmanship_pad_entry", "workma
                           "workmanship_direction", "track_angle", "track_segment_length", "courtyards_overlap",
                           "test_point_courtyard", "designator_astray", "silk_overlap", "items_not_allowed", "pour_gap", "decoupling_via",
                           "starved_thermal", "silk_over_copper", "footprint_symbol_field_mismatch", "footprint_symbol_mismatch",
-                          "lib_footprint_mismatch")
+                          "lib_footprint_mismatch", "silk_line_width", "silk_text_height")
 #: The severity policy record the owner may keep beside a design, its keys, and the keys of each entry in it.
 SEVERITY_POLICY_NAME = "severity-policy.yaml"
 SEVERITY_POLICY_KEYS = ("severity_policy", "synthetic")
@@ -8126,6 +8126,174 @@ def references_off_silkscreen(design: Design, tree: list) -> List[Violation]:
     return found
 
 
+#: The board fabricator's published legend minimums, the only place the check holds them: the JLCPCB PCB capabilities page,
+#: https://jlcpcb.com/capabilities/pcb-capabilities, section Legend, read 2026-12-08, gives a minimum line width of 0.15 mm
+#: ("Characters width less than 0.15mm will be unidentifiable") and a minimum text height of 1.0 mm (40 mil). Every
+#: silkscreen stroke and text that prints is held to them, and each line names the figure it reads by these names.
+SILK_LINE_WIDTH_MM = 0.15
+SILK_TEXT_HEIGHT_MM = 1.0
+SILK_SOURCE = "the JLCPCB PCB capabilities page, https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-12-08"
+#: The names of the two figures, which a workmanship acceptance entry may name as its scope.
+SILK_FIGURES = ("SILK_LINE_WIDTH_MM", "SILK_TEXT_HEIGHT_MM")
+#: The size KiCad gives a text whose font states none, in mm (60 mil), and the share of a text's width its strokes take
+#: when the font states no thickness: an eighth, or a fifth for bold text. KiCad never draws a text's strokes wider than a
+#: quarter of its smaller size. Read from KiCad 10.0.7's own reading of a layout file.
+KICAD_TEXT_SIZE_MM = 1.524
+KICAD_TEXT_PEN_SHARE = 1 / 8
+KICAD_BOLD_PEN_SHARE = 1 / 5
+KICAD_TEXT_PEN_LIMIT = 1 / 4
+#: The silkscreen drawings the rule reads, on the board and in a footprint; a polygon is filled unless it says otherwise,
+#: every other shape only when it says so.
+SILK_SHAPES = ("gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve",
+               "fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_poly", "fp_curve")
+SILK_POLYGONS = ("gr_poly", "fp_poly")
+SILK_TEXTS = ("gr_text", "fp_text", "property", "gr_text_box", "fp_text_box")
+SILK_LAYERS = ("F.SilkS", "B.SilkS")
+
+
+def silk_filled(item: list) -> bool:
+    """Whether a silkscreen shape prints its area: its fill is anything but no or none, and a polygon that states no fill
+    is filled, as KiCad reads it."""
+    fill = sexpr.child(item, "fill")
+    if fill is None or len(fill) < 2:
+        return str(item[0]) in SILK_POLYGONS
+    value = fill[1]
+    if isinstance(value, list):
+        kind = sexpr.child(fill, "type")
+        value = kind[1] if kind is not None and len(kind) > 1 else "none"
+    return str(value) not in ("no", "none")
+
+
+def silk_hidden(node: list) -> bool:
+    """Whether a text is hidden, so prints nothing: a bare hide, or (hide yes), on the text or in its effects."""
+    effects = sexpr.child(node, "effects") or []
+    marks = sexpr.children(node, "hide") + sexpr.children(effects, "hide")
+    return "hide" in node or "hide" in effects or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in marks)
+
+
+def silk_body(node: list) -> str:
+    """What a silkscreen text prints: a property's value or an fp_text's text, which follow their name or kind, or the
+    text of any other, which comes first; empty where the file writes none."""
+    index = 2 if str(node[0]) in ("property", "fp_text") else 1
+    body = node[index] if len(node) > index else ""
+    return "" if isinstance(body, list) else str(body)
+
+
+def silk_minimums(design: Design, tree: list) -> List[Violation]:
+    """Every silkscreen line and text that prints below the fabricator's legend minimums.
+
+    An unfilled shape is held to SILK_LINE_WIDTH_MM by its stroke width; a filled shape prints its area and is not judged
+    by its outline. A text that is shown is held to SILK_TEXT_HEIGHT_MM by its height and to SILK_LINE_WIDTH_MM by the
+    width KiCad draws its strokes at: its stated thickness, or with none stated KiCad's default share of its width, in
+    either case no more than KiCad's limit of a quarter of its smaller size. A hidden or empty text prints nothing and is
+    skipped. A text box is a text, and its border a line unless it says it has none.
+    """
+    found: List[Violation] = []
+
+    def where(item: list, footprint: Optional[list]) -> Tuple[float, float]:
+        point = None
+        for key in ("start", "center", "at"):
+            node = sexpr.child(item, key)
+            if node is not None and len(node) > 2:
+                point = board_geometry.xy(node, f"the silkscreen {item[0]}")
+                break
+        if point is None:
+            points = sexpr.child(item, "pts")
+            first = sexpr.child(points, "xy") if points is not None else None
+            point = board_geometry.xy(first, f"the silkscreen {item[0]}") if first is not None else (0.0, 0.0)
+        if footprint is not None:
+            point = board_geometry.placed(point, board_geometry.placement(footprint, f"the footprint {board_geometry.reference(footprint)}"))
+        return point
+
+    def place(item: list, footprint: Optional[list], layer: str) -> str:
+        x, y = where(item, footprint)
+        kind = str(item[0])
+        if kind == "property":
+            label = f"{item[1]} text '{silk_body(item)}'"
+        elif kind in SILK_TEXTS:
+            label = f"{kind} '{silk_body(item)}'"
+        else:
+            label = kind
+        owner = f"{board_geometry.reference(footprint) or '?'} " if footprint is not None else ""
+        return f"{owner}{label} on {layer} at ({coordinate(x)}, {coordinate(y)}) mm"
+
+    def line_width(location: str, width: Optional[float], how: str) -> None:
+        if width is not None and width >= SILK_LINE_WIDTH_MM - 1e-9:
+            return
+        stated = f"{width:g} mm wide{how}" if width is not None else "at a width it does not state"
+        found.append(Violation(
+            design.project, "silk_line_width", location,
+            f"MFG-1 every silkscreen line prints at the fabricator's minimum line width: {location} prints its strokes "
+            f"{stated}, under the {SILK_LINE_WIDTH_MM:g} mm minimum line width SILK_LINE_WIDTH_MM ({SILK_SOURCE}); widen "
+            f"it to {SILK_LINE_WIDTH_MM:g} mm at least, keeping its centreline, or record the owner's acceptance in the "
+            "workmanship acceptance record with the scope SILK_LINE_WIDTH_MM and a count"))
+
+    def stroke_width(item: list) -> Optional[float]:
+        stroke = sexpr.child(item, "stroke")
+        width = sexpr.child(stroke, "width") if stroke is not None else sexpr.child(item, "width")
+        return board_geometry.number(width, 1, f"the silkscreen {item[0]}'s width") if width is not None and len(width) > 1 else None
+
+    def text(item: list, footprint: Optional[list], location: str) -> None:
+        if silk_hidden(item):
+            return
+        effects = sexpr.child(item, "effects") or []
+        font = sexpr.child(effects, "font") or []
+        size = sexpr.child(font, "size")
+        what = f"the silkscreen {item[0]}"
+        height = board_geometry.number(size, 1, what) if size is not None and len(size) > 2 else KICAD_TEXT_SIZE_MM
+        width = board_geometry.number(size, 2, what) if size is not None and len(size) > 2 else KICAD_TEXT_SIZE_MM
+        thickness = sexpr.child(font, "thickness")
+        bold = "bold" in font or any(len(mark) > 1 and str(mark[1]) == "yes" for mark in sexpr.children(font, "bold"))
+        if thickness is not None and len(thickness) > 1 and board_geometry.number(thickness, 1, what) > 0:
+            pen = board_geometry.number(thickness, 1, what)
+            how = ", its stated thickness"
+        else:
+            pen = width * (KICAD_BOLD_PEN_SHARE if bold else KICAD_TEXT_PEN_SHARE)
+            how = (f", KiCad's default for a text that states no thickness, {'a fifth' if bold else 'an eighth'} of its "
+                   f"{width:g} mm width")
+        limit = KICAD_TEXT_PEN_LIMIT * min(height, width)
+        if pen > limit + 1e-9:
+            pen, how = limit, f", KiCad's limit of a quarter of its {min(height, width):g} mm size, narrower than its thickness"
+        line_width(location, round(pen, 6), how)
+        if height < SILK_TEXT_HEIGHT_MM - 1e-9:
+            found.append(Violation(
+                design.project, "silk_text_height", location,
+                f"MFG-1 every silkscreen text is at least the fabricator's minimum text height: {location} is "
+                f"{height:g} mm high, under the {SILK_TEXT_HEIGHT_MM:g} mm minimum text height SILK_TEXT_HEIGHT_MM "
+                f"({SILK_SOURCE}); raise it to {SILK_TEXT_HEIGHT_MM:g} mm at least, or record the owner's acceptance in "
+                "the workmanship acceptance record with the scope SILK_TEXT_HEIGHT_MM and a count"))
+
+    def judge(item: list, footprint: Optional[list]) -> None:
+        kind = str(item[0])
+        layer = sexpr.child(item, "layer")
+        on = str(layer[1]) if layer is not None and len(layer) > 1 else ""
+        if on not in SILK_LAYERS:
+            return
+        location = place(item, footprint, on)
+        if kind in SILK_SHAPES:
+            if not silk_filled(item):
+                line_width(location, stroke_width(item), "")
+            return
+        if kind in SILK_TEXTS:
+            if silk_body(item).strip():
+                text(item, footprint, location)
+            if kind.endswith("_text_box"):
+                border = sexpr.child(item, "border")
+                if border is None or len(border) < 2 or str(border[1]) != "no":
+                    line_width(location, stroke_width(item), ", its border")
+
+    for item in tree:
+        if not isinstance(item, list) or not item:
+            continue
+        if str(item[0]) == "footprint":
+            for drawn in item:
+                if isinstance(drawn, list) and drawn:
+                    judge(drawn, item)
+        else:
+            judge(item, None)
+    return found
+
+
 #: How far one character of a reference designator's text advances, as a share of the font's width size. KiCad draws
 #: designators in its stroke font, whose capitals and digits advance about 0.6 of the size; that is the figure the
 #: text box is built on, so a long name's extent grows with its character count.
@@ -9652,7 +9820,8 @@ def floorplan_region_rules(rules: Optional[List[list]]) -> Set[str]:
 
 
 class Places(NamedTuple):
-    """The places of a design a workmanship acceptance may name: its nets, its parts by reference and its text variables."""
+    """The places of a design a workmanship acceptance may name: its nets, its parts by reference, and its text variables
+    with the names of the silkscreen figures the check reads, each a figure a line's message names."""
     nets: Set[str]
     references: Set[str]
     figures: Set[str]
@@ -9853,7 +10022,7 @@ def judge_accepted_workmanship(yaml, repository: Repository, design: Design, tod
     try:
         with open(os.path.join(root, design.layout), encoding="utf-8") as handle:
             tree = sexpr.parse_one(handle.read())
-        places = Places(layout_nets(tree), set(board_footprints(tree)), set(map(str, variables)),
+        places = Places(layout_nets(tree), set(board_footprints(tree)), set(map(str, variables)) | set(SILK_FIGURES),
                         floorplan_region_rules(read_rules(root, design, repository)[0]))
     except (OSError, sexpr.SexprError, board_geometry.Unreadable):
         pass
@@ -9940,6 +10109,10 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
         read.append(("DECOUPLE-6 via in the decoupling path", "none, inherent zero", "0 vias between a decoupling capacitor's "
                      "supply pad and the pin it decouples"))
         read.append(("MFG-7 reference on silkscreen", "none, inherent zero", "0 references off a silkscreen layer or hidden"))
+        read.append(("MFG-1 silkscreen line width", f"SILK_LINE_WIDTH_MM, {SILK_SOURCE}",
+                     f"{SILK_LINE_WIDTH_MM:g} mm at least, the width of every printed silkscreen line and text stroke"))
+        read.append(("MFG-1 silkscreen text height", f"SILK_TEXT_HEIGHT_MM, {SILK_SOURCE}",
+                     f"{SILK_TEXT_HEIGHT_MM:g} mm at least, the height of every printed silkscreen text"))
         read.append(("MFG-9 designator beside its part", "none, inherent zero", "0 designators inside a part's courtyard or "
                      "nearer another part than their own"))
         read.append(("MFG-10 fiducials on a side", "none, the item's own count", f"{FIDUCIALS_PER_SIDE} fiducials at least on each side "
@@ -10286,6 +10459,7 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
             read.append(("DECOUPLE-6 decoupling paths measured", "the layout's pad pin types",
                          f"{len(paths)} paths of {circuits} circuits with a supply pin"))
         found += references_off_silkscreen(design, tree)
+        found += silk_minimums(design, tree)
         found += designators_astray(design, tree)
         found += judge_fiducials(design, tree, rules_record,
                                  board_rules.get("assembler_fiducials") if board_rules is not None else None, today, accepted)

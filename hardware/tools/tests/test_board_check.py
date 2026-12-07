@@ -3676,6 +3676,217 @@ json.dump(report, open(out, "w"))
                        "fill and copper of its own net that it stops short of"), read)
 
 
+#: A part with its reference on the front silkscreen at the minimums, turned a quarter, and a silk outline line of `width`.
+def silk_part(reference: str = "R1", width: float = 0.15, size: str = "1 1", thickness: str = "(thickness 0.15)", extra: str = "",
+              drawn: str = "") -> str:
+    return (f'(footprint "lib:part" (layer "F.Cu") (at 20 10 90) (property "Reference" "{reference}" (at 0 -2 90) (layer "F.SilkS") '
+            f'(effects (font (size {size}) {thickness})) {extra}) '
+            f'(fp_line (start -1 1) (end 1 1) (stroke (width {width}) (type solid)) (layer "F.SilkS")) {drawn})')
+
+
+class SilkscreenPrintsAtTheFabricatorsLegendMinimums(unittest.TestCase):
+    """MFG-1: every printed silkscreen line is at least SILK_LINE_WIDTH_MM wide and every printed text at least
+    SILK_TEXT_HEIGHT_MM high, the fabricator's published legend minimums."""
+
+    def found(self, *items):
+        return board_check.silk_minimums(DESIGN, tree_of(*items))
+
+    def lines(self, *items):
+        return [v.line() for v in self.found(*items)]
+
+    def test_the_figures_are_the_fabricators_published_minimums_held_with_their_source(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        self.assertEqual((board_check.SILK_LINE_WIDTH_MM, board_check.SILK_TEXT_HEIGHT_MM), (0.15, 1.0))
+        self.assertIn("https://jlcpcb.com/capabilities/pcb-capabilities", board_check.SILK_SOURCE)
+        self.assertIn("read 2026-12-08", board_check.SILK_SOURCE)
+        self.assertEqual(board_check.SILK_FIGURES, ("SILK_LINE_WIDTH_MM", "SILK_TEXT_HEIGHT_MM"))
+
+    def test_everything_at_the_minimums_passes(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        board = ('(gr_text "REV A" (at 5 5 0) (layer "B.SilkS") (effects (font (size 1 1) (thickness 0.15)) (justify mirror))) '
+                 '(gr_line (start 0 0) (end 10 0) (stroke (width 0.15) (type solid)) (layer "F.SilkS")) '
+                 '(gr_arc (start 0 0) (mid 1 1) (end 2 0) (stroke (width 0.2) (type solid)) (layer "B.SilkS")) '
+                 '(gr_rect (start 0 0) (end 2 2) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))')
+        self.assertEqual(self.found(silk_part(), board), [])
+
+    def test_an_unfilled_stroke_under_the_width_fails_naming_item_layer_position_figure_minimum_and_figure_name(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        found = self.found(silk_part(width=0.12))
+        self.assertEqual([(v.rule, v.location) for v in found], [("silk_line_width", "R1 fp_line on F.SilkS at (21, 11) mm")])
+        self.assertEqual(found[0].line(),
+                         "VIOLATION | a/a.kicad_pro | silk_line_width | R1 fp_line on F.SilkS at (21, 11) mm | MFG-1 every silkscreen "
+                         "line prints at the fabricator's minimum line width: R1 fp_line on F.SilkS at (21, 11) mm prints its "
+                         "strokes 0.12 mm wide, under the 0.15 mm minimum line width SILK_LINE_WIDTH_MM (the JLCPCB PCB "
+                         "capabilities page, https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-12-08); widen "
+                         "it to 0.15 mm at least, keeping its centreline, or record the owner's acceptance in the workmanship "
+                         "acceptance record with the scope SILK_LINE_WIDTH_MM and a count")
+        for shape in ('(gr_line (start 3 4) (end 10 4) (stroke (width 0.1) (type solid)) (layer "B.SilkS"))',
+                      '(gr_rect (start 3 4) (end 5 6) (stroke (width 0.1) (type solid)) (fill no) (layer "B.SilkS"))',
+                      '(gr_circle (center 3 4) (end 4 4) (stroke (width 0.1) (type solid)) (fill none) (layer "B.SilkS"))',
+                      '(gr_arc (start 3 4) (mid 4 5) (end 5 4) (stroke (width 0.1) (type solid)) (layer "B.SilkS"))',
+                      '(gr_poly (pts (xy 3 4) (xy 5 4) (xy 5 6)) (stroke (width 0.1) (type solid)) (fill no) (layer "B.SilkS"))',
+                      '(gr_curve (pts (xy 3 4) (xy 4 4) (xy 4 5) (xy 5 5)) (stroke (width 0.1) (type solid)) (layer "B.SilkS"))',
+                      '(gr_line (start 3 4) (end 10 4) (width 0.1) (layer "B.SilkS"))'):
+            with self.subTest(shape=shape):
+                found = self.found(shape)
+                self.assertEqual([v.rule for v in found], ["silk_line_width"])
+                self.assertIn(f"{shape[1:].split()[0]} on B.SilkS at (3, 4) mm prints its strokes 0.1 mm wide", found[0].message)
+
+    def test_a_stroke_that_states_no_width_fails_and_one_off_the_silkscreen_is_not_judged(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        found = self.found('(gr_line (start 3 4) (end 10 4) (layer "F.SilkS"))')
+        self.assertIn("prints its strokes at a width it does not state, under the 0.15 mm minimum", found[0].message)
+        self.assertEqual(self.found('(gr_line (start 3 4) (end 10 4) (stroke (width 0.05) (type solid)) (layer "F.Fab"))',
+                                    silk_part(width=0.12).replace('(layer "F.SilkS"))', '(layer "F.CrtYd"))')), [])
+
+    def test_a_text_under_the_height_fails_naming_its_height_the_minimum_and_the_figure_name(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        found = self.found(silk_part(size="0.8 0.8"))
+        self.assertEqual([(v.rule, v.location) for v in found], [("silk_text_height", "R1 Reference text 'R1' on F.SilkS at (18, 10) mm")])
+        self.assertIn("R1 Reference text 'R1' on F.SilkS at (18, 10) mm is 0.8 mm high, under the 1 mm minimum text height "
+                      "SILK_TEXT_HEIGHT_MM (the JLCPCB PCB capabilities page", found[0].message)
+        board = self.found('(gr_text "LINK" (at 7 8 0) (layer "F.SilkS") (effects (font (size 0.9 1.2) (thickness 0.15))))')
+        self.assertEqual([(v.rule, v.location) for v in board], [("silk_text_height", "gr_text 'LINK' on F.SilkS at (7, 8) mm")])
+        self.assertIn("is 0.9 mm high", board[0].message, "a text's height is the first figure of its size")
+
+    def test_a_text_under_the_width_fails_with_its_stated_thickness(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        found = self.found(silk_part(thickness="(thickness 0.1)"))
+        self.assertEqual([(v.rule, v.location) for v in found], [("silk_line_width", "R1 Reference text 'R1' on F.SilkS at (18, 10) mm")])
+        self.assertIn("prints its strokes 0.1 mm wide, its stated thickness, under the 0.15 mm minimum line width "
+                      "SILK_LINE_WIDTH_MM", found[0].message)
+        both = self.found('(gr_text "TP" (at 1 1 0) (layer "B.SilkS") (effects (font (size 0.5 0.5) (thickness 0.1))))')
+        self.assertEqual(sorted(v.rule for v in both), ["silk_line_width", "silk_text_height"])
+
+    def test_a_text_drawn_narrower_than_its_thickness_is_read_at_the_width_kicad_prints(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        found = self.found(silk_part(size="1.2 0.4"))
+        self.assertEqual([v.rule for v in found], ["silk_line_width"])
+        self.assertIn("prints its strokes 0.1 mm wide, KiCad's limit of a quarter of its 0.4 mm size", found[0].message)
+
+    def test_a_text_with_no_stated_thickness_is_read_at_kicads_default(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        self.assertEqual(self.found(silk_part(size="1.2 1.2", thickness="")), [], "an eighth of 1.2 mm is 0.15 mm")
+        self.assertEqual(self.found('(gr_text "A" (at 1 1 0) (layer "F.SilkS") (effects (font)))'), [],
+                         "with no size either, KiCad's 1.524 mm text is drawn 0.19 mm wide")
+        self.assertEqual(self.found(silk_part(thickness="bold")), [], "a fifth of 1 mm for bold text")
+        found = self.found(silk_part(thickness=""))
+        self.assertEqual([v.rule for v in found], ["silk_line_width"])
+        self.assertIn("prints its strokes 0.125 mm wide, KiCad's default for a text that states no thickness, an eighth of its "
+                      "1 mm width", found[0].message)
+
+    def test_a_filled_shape_is_not_judged_by_the_line_width_rule(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        for shape in ('(gr_poly (pts (xy 3 4) (xy 5 4) (xy 5 6)) (stroke (width 0.1) (type solid)) (fill yes) (layer "F.SilkS"))',
+                      '(gr_poly (pts (xy 3 4) (xy 5 4) (xy 5 6)) (stroke (width 0.1) (type solid)) (layer "F.SilkS"))',
+                      '(gr_circle (center 3 4) (end 4 4) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))',
+                      '(gr_rect (start 3 4) (end 5 6) (stroke (width 0.1) (type solid)) (fill (type hatch)) (layer "F.SilkS"))',
+                      silk_part(drawn='(fp_circle (center 0 0) (end 0.5 0) (stroke (width 0.1) (type solid)) (fill yes) (layer "F.SilkS"))')):
+            with self.subTest(shape=shape):
+                self.assertEqual(self.found(shape), [])
+
+    def test_hidden_and_empty_text_is_skipped(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        for extra in ("(hide yes)", "hide"):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.found(silk_part(size="0.5 0.5", thickness="(thickness 0.05)", extra=extra)), [])
+        self.assertEqual(self.found('(gr_text "A" (at 1 1 0) (layer "F.SilkS") (effects (font (size 0.5 0.5) (thickness 0.05)) hide))'), [])
+        self.assertEqual(self.found('(gr_text "" (at 1 1 0) (layer "F.SilkS") (effects (font (size 0.5 0.5) (thickness 0.05))))'), [])
+        self.assertEqual(sorted(v.rule for v in self.found(silk_part(size="0.5 0.5", extra="(hide no)"))),
+                         ["silk_line_width", "silk_text_height"], "a text shown by (hide no) is judged")
+
+    def test_a_text_box_is_judged_as_text_and_its_border_as_a_line(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        box = ('(gr_text_box "NOTE" (start 3 4) (end 9 6) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))) '
+               '{border} (stroke (width 0.1) (type solid)))')
+        self.assertEqual(sorted(v.rule for v in self.found(box.format(border=""))), ["silk_line_width", "silk_text_height"])
+        self.assertEqual([v.rule for v in self.found(box.format(border="(border no)"))], ["silk_text_height"])
+
+
+class TheSilkRuleIsInTheReportAndAcceptedByItsFigure(unittest.TestCase):
+    """The silk rule's lines, its two FIGURE lines and an owner's acceptance scoped to a figure name, as the report prints them,
+    from the check run whole on a synthetic design with KiCad's tool stood in for by one that reports nothing."""
+
+    def report(self, layout: str, record=None) -> list:
+        with tempfile.TemporaryDirectory() as root:
+            fake = fake_tool(os.path.join(root, "kicad-cli"), """
+import glob, json, re, sys
+args = sys.argv[1:]
+out = args[args.index("-o") + 1]
+if args[:3] == ["sch", "export", "netlist"]:
+    open(out, "w").write("(export (nets))"); sys.exit(0)
+if args[:2] == ["sch", "erc"]:
+    json.dump({"sheets": []}, open(out, "w")); sys.exit(0)
+marker = re.findall(r'rule "(pre-order check [0-9a-f]+: rules loaded)"', open(glob.glob("*.kicad_dru")[0]).read())
+json.dump({"violations": [{"type": "assertion_failure", "description": "Assertion failure (rule '" + marker[-1] + "')",
+                           "items": []}]}, open(out, "w"))
+""", sys.executable)
+            files = {"a/a.kicad_pro": none_project(NOT_FOR_MANUFACTURE="true"), "a/a.kicad_sch": schematic(),
+                     "a/a.kicad_pcb": layout, "a/a.kicad_dru": "(version 1)\n" + WORKMANSHIP}
+            if record is not None:
+                files[f"a/{board_check.WORKMANSHIP_ACCEPTANCE_NAME}"] = json.dumps({"accepted_workmanship": record})
+            for path, text in files.items():
+                write(root, path, text)
+            out = io.StringIO()
+            with mock.patch.object(board_check, "tracked_files", return_value=list(files)):
+                board_check.report(root, fake, "git", "10.0.7", TODAY, board_check.require_yaml(), out)
+            return out.getvalue().splitlines()
+
+    @staticmethod
+    def silk(lines):
+        return [line for line in lines if "silk_line_width" in line or "silk_text_height" in line]
+
+    @staticmethod
+    def layout(*items) -> str:
+        return "(kicad_pcb (version 20260206) " + " ".join(items) + ")"
+
+    def test_each_silk_failure_is_a_violation_line_of_the_report_and_its_figures_are_stated(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        lines = self.report(self.layout(silk_part("R1", size="0.8 0.8"), silk_part("R2", width=0.12),
+                                        silk_part("R3", thickness="(thickness 0.1)")))
+        self.assertEqual(sorted(line.split(" | ")[2:4] for line in self.silk(lines)),
+                         [["silk_line_width", "R2 fp_line on F.SilkS at (21, 11) mm"],
+                          ["silk_line_width", "R3 Reference text 'R3' on F.SilkS at (18, 10) mm"],
+                          ["silk_text_height", "R1 Reference text 'R1' on F.SilkS at (18, 10) mm"]])
+        self.assertTrue(all(line.startswith("VIOLATION | a/a.kicad_pro | ") for line in self.silk(lines)), lines)
+        self.assertIn("FIGURE | a/a.kicad_pro | MFG-1 silkscreen line width | SILK_LINE_WIDTH_MM, the JLCPCB PCB capabilities "
+                      "page, https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-12-08 | 0.15 mm at least, the "
+                      "width of every printed silkscreen line and text stroke", lines)
+        self.assertIn("FIGURE | a/a.kicad_pro | MFG-1 silkscreen text height | SILK_TEXT_HEIGHT_MM, the JLCPCB PCB capabilities "
+                      "page, https://jlcpcb.com/capabilities/pcb-capabilities, Legend, read 2026-12-08 | 1 mm at least, the "
+                      "height of every printed silkscreen text", lines)
+
+    def test_everything_at_the_minimums_and_the_unjudged_items_report_no_silk_line(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        lines = self.report(self.layout(
+            silk_part("R1"), silk_part("R2", size="1.2 1.2", thickness=""), silk_part("R3", size="0.5 0.5", extra="(hide yes)"),
+            '(gr_poly (pts (xy 3 4) (xy 5 4) (xy 5 6)) (stroke (width 0.1) (type solid)) (fill yes) (layer "F.SilkS"))'))
+        self.assertEqual(self.silk(lines), [])
+
+    def test_a_text_under_the_height_passes_up_to_the_count_of_an_acceptance_scoped_to_its_figure(self):
+        # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
+        entry = {"rule": "silk_text_height", "scope": "SILK_TEXT_HEIGHT_MM", "count": 2,
+                 "reason": "text at 0.8 mm where 1.0 mm does not fit, the owner's legibility decision",
+                 "bounded_by": "the designators only; no copper or spacing changes", "accepted_by": "test-owner",
+                 "accepted_on": "2026-10-01"}
+        layout = self.layout(silk_part("R1", size="0.8 0.8"), silk_part("R2", size="0.8 0.8"))
+        lines = self.report(layout, [entry])
+        self.assertEqual([line for line in self.silk(lines) if line.startswith("VIOLATION")], [])
+        accepted = [line for line in lines if line.startswith("ACCEPTED | a/a.kicad_pro | workmanship_acceptance | ")]
+        self.assertEqual(len(accepted), 2, lines)
+        self.assertIn("silk_text_height at R1 Reference text 'R1' on F.SilkS at (18, 10) mm: MFG-1 every silkscreen text", accepted[0])
+        self.assertIn("the owner accepts SILK_TEXT_HEIGHT_MM (1 of up to 2 lines): text at 0.8 mm where 1.0 mm does not fit, the "
+                      "owner's legibility decision", accepted[0])
+        beyond = self.report(self.layout(silk_part("R1", size="0.8 0.8"), silk_part("R2", size="0.8 0.8"),
+                                         silk_part("R3", size="0.8 0.8")), [entry])
+        self.assertEqual([line.split(" | ")[3] for line in self.silk(beyond) if line.startswith("VIOLATION")],
+                         ["R3 Reference text 'R3' on F.SilkS at (18, 10) mm"], "the line beyond the count fails")
+        other = self.report(self.layout(silk_part("R1", width=0.12)), [entry])
+        self.assertTrue([line for line in self.silk(other) if line.startswith("VIOLATION") and "silk_line_width" in line],
+                        "a width line is not accepted by a text height entry")
+        self.assertTrue([line for line in other if "workmanship_acceptance" in line and "is used by no line" in line], other)
+
+
 def reference_part(reference: str, layer: str = "F.SilkS", side: str = "F.Cu", extra: str = "", attributes: str = "") -> str:
     return (f'(footprint "lib:part" (layer "{side}") (at 5 5) (property "Reference" "{reference}" (at 0 0 0) (layer "{layer}") {extra}) '
             f'{attributes})')
