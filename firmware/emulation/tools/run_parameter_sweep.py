@@ -192,11 +192,14 @@ BREW_PEAK_PERMILLE = 300
 STEAM_SETTLE_STEPS = 3000
 
 # Then the wand is opened for twenty seconds, which is about what a jug of milk
-# takes, and shut again with the machine left standing. The rate is one
-# millilitre of water turned to vapour per second, which is the rate the steam
-# law's own band tests draw at -- taken from there rather than chosen afresh, so
-# that the machine this sweep leans on is the one that design was established
-# against.
+# takes, and shut again with the machine left standing. The wand asks for one
+# millilitre of water as vapour per second, which is the demand the steam law's
+# own band tests draw at -- taken from there rather than chosen afresh, so that
+# the machine this sweep leans on is the one that design was established
+# against. The steam made is the lower of that demand and the feed, and the
+# control never feeds above the feed ceiling its declaration sets, 123 permille
+# of 3 mL/s or about 0.37 mL/s, under the roughly 0.45 mL/s the element can
+# boil; the demand never binds, and the draw's rate and pressure are the feed's.
 STEAM_DRAW_STEPS = 2000
 STEAM_DEMAND_MILLI_ML_PER_S = 1000
 STEAM_REST_STEPS = 500
@@ -1050,9 +1053,8 @@ def could_not_be_weighed(entry):
     """
     reached = sorted(entry["reaches"])
     if not reached:
-        return ("neither end of its declared error moved any quantity either draw reports, so on "
-                "these two scenarios the relation it sits in does not carry to the machine's "
-                "delivered state at all")
+        return ("neither end of its declared error moved any quantity either draw reports, so "
+                "these two scenarios say nothing about the relation it sits in")
     return ("its declared error moves %s, which the machine models in full and the design "
             "declares no band for. Nothing either delivery is judged against moved at all, so "
             "there is no margin here for this coefficient's uncertainty to be a fraction of"
@@ -1531,7 +1533,8 @@ def report_text(findings):
                     % (BREW_FLUSH_STEPS * INTERVAL_MS / 1000.0, BREW_TARGET_C)
                     if side == BREW_SIDE else
                     "%.0f s held at the declared %.0f C ready state, then the wand open for "
-                    "%.0f s at %.2f mL/s, then shut"
+                    "%.0f s asking for %.2f mL/s, the steam made being the lower of that "
+                    "and the feed, then shut"
                     % (STEAM_SETTLE_STEPS * INTERVAL_MS / 1000.0, findings["steam_ready_c"],
                        STEAM_DRAW_STEPS * INTERVAL_MS / 1000.0,
                        STEAM_DEMAND_MILLI_ML_PER_S / 1000.0))

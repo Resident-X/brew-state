@@ -184,8 +184,9 @@ SHOT_PERMILLE = sweep.BREW_PEAK_PERMILLE
 FULL_SCALE_PERMILLE = 1000
 COFFEE_LEVELS = (SHOT_PERMILLE, FULL_SCALE_PERMILLE)
 
-#: The rate the steam wand is opened at: the rate the steam law's own band tests
-#: draw at, which the sweep's steam course is built from.
+#: The rate the open steam wand asks for: the demand the steam law's own band
+#: tests draw with, which the sweep's steam course is built from. The steam made
+#: is the lower of it and the feed.
 STEAM_LEVELS = (sweep.STEAM_DEMAND_MILLI_ML_PER_S,)
 
 #: How long the wand is held open, in seconds, in the runs that ask how the
@@ -898,8 +899,9 @@ def report_text(findings):
           "for each of two pump levels, %d permille of full pump scale (the level the sweep "
           "draws a shot at) and %d permille (full pump scale), runs a delivery of %d intervals, "
           "a recovery of %d, a delivery followed on the next interval by a second of %d, and a "
-          "recovery of %d. Each steam course does the same with the wand opened at %.1f "
-          "millilitres a second for %d intervals and recoveries of %d. A recovery that has not "
+          "recovery of %d. Each steam course does the same with the open wand asking for %.1f "
+          "millilitres a second, the steam made being the lower of that and what the feed "
+          "supplies, for %d intervals and recoveries of %d. A recovery that has not "
           "passed its maximum and settled back to within %.2f C of the holding value for %d "
           "intervals by its end is lengthened and run again, up to %d times its length, and "
           "refused beyond that." % (

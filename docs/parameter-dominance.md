@@ -33,7 +33,7 @@ Read from the line every draw prints saying which description its control path w
 | Side | Judged on | Declared half-width | Scenario | Judged over |
 |---|---|---|---|---|
 | brew | the temperature of the water reaching the group | 1 C | a 50 s flush onto the group, then a shot: pre-infusion, ramp, hold, taper, rest, all at 93 C commanded | intervals 5000–7198 |
-| steam | the pressure of the steam being drawn | 0.775 bar | 30 s held at the declared 137 C ready state, then the wand open for 20 s at 1.00 mL/s, then shut | intervals 3000–4999 |
+| steam | the pressure of the steam being drawn | 0.775 bar | 30 s held at the declared 137 C ready state, then the wand open for 20 s asking for 1.00 mL/s, the steam made being the lower of that and the feed, then shut | intervals 3000–4999 |
 
 ## The ranking
 
@@ -105,10 +105,10 @@ These coefficients have no dominance figure, and they are listed here instead of
 |---|---|---|
 | `brew.pressure_time_constant_s` | reaches no quantity carrying a declared band | its declared error moves `brew-bar`, which the machine models in full and the design declares no band for. Nothing either delivery is judged against moved at all, so there is no margin here for this coefficient's uncertainty to be a fraction of |
 | `pump.pressure_bar` | reaches no quantity carrying a declared band | its declared error moves `brew-bar`, which the machine models in full and the design declares no band for. Nothing either delivery is judged against moved at all, so there is no margin here for this coefficient's uncertainty to be a fraction of |
-| `steam.casting_ceiling_c` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.initial_inventory_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.liquid_capacity_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.outlet_drop_k_s_per_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
+| `steam.casting_ceiling_c` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.initial_inventory_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.liquid_capacity_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.outlet_drop_k_s_per_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
 
 ## What this sweep does not cover
 

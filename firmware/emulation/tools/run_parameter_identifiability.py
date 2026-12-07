@@ -1762,13 +1762,18 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "**%s** in each channel's own unit, the same on every channel because the seam declares "
           "one full scale for all of them." % (FIGURE_FORMAT % finding["reading"]))
     write("")
+    def highest_peak(key):
+        return max(floors[key]["peak"] for floors in finding["floors"].values())
+
     write("That single full scale is a fact about a board nobody has yet chosen instruments for, "
           "and it is not a per-channel instrument declaration. It is generous where a channel's "
           "own range is small: it is a two-hundred-unit scale standing against a steam pressure "
-          "that reaches a bar and a half and a drawn rate that reaches three millilitres a "
-          "second. Every verdict below is taken against it, so a verdict resting on a figure only "
+          "that reaches %s bar and a coffee flow that reaches %s mL/s over these runs. Every "
+          "verdict below is taken against it, so a verdict resting on a figure only "
           "just above 1 is one that a per-channel scale — or a converter with any noise on it — "
-          "would move. Treat those verdicts as weak ones rather than as firm findings.")
+          "would move. Treat those verdicts as weak ones rather than as firm findings."
+          % (FIGURE_FORMAT % highest_peak("steam-bar"),
+             FIGURE_FORMAT % highest_peak(cross_tier.FLOW_KEY)))
     write("")
     write("The second is what the model's own arithmetic could express. Every quantity it carries "
           "is IEEE-754 binary32, so two runs' figures for a channel cannot sit closer than one "
@@ -1828,10 +1833,19 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write("A coefficient out of scope is still laid out against every channel in the tables "
           "below, and still counts in the wider comparison, because a coefficient no "
           "reconstruction rests on still moves channels and so still confounds a fit against "
-          "them. It is given no verdict of its own. Two of them are the coefficients the "
-          "dominance ranking could not weigh — they reach a modelled quantity the design declares "
-          "no band for — and they are here for exactly that reason: excluded, they would leave "
-          "this record claiming a separability the machine does not have.")
+          "them. It is given no verdict of its own.")
+    unweighed = [name for name, condition, _ in findings["unweighed"]
+                 if condition == sweep.NO_BANDED_QUANTITY_REACHED and name not in finding["scoped"]]
+    if unweighed:
+        lines[-1] += (" Of them, %s %s the dominance ranking could not weigh, since %s no "
+                      "quantity the design declares a band for, and %s here for exactly that "
+                      "reason: excluded, "
+                      "a coefficient that reached no band but did move a channel would leave this "
+                      "record claiming a separability the machine does not have."
+                      % (_listed("`%s`" % name for name in unweighed),
+                         _agreeing(unweighed, "is one", "are ones"),
+                         _agreeing(unweighed, "it reaches", "they reach"),
+                         _agreeing(unweighed, "it is", "they are")))
     write("")
     write("| Coefficient | In scope | Why |")
     write("|---|---|---|")

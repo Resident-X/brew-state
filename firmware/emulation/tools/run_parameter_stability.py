@@ -383,9 +383,10 @@ GROWTH_FLOOR_BAND_FRACTION = 0.05
 #: every corner does, and a bound tight enough to catch that ripple would refuse
 #: the analysis over a property of the loop rather than over a reference that had
 #: not arrived. A fifth rather than a half because a half is not a bound at all
-#: on the argument above. The shipped model sits at about a twenty-fifth of the
-#: coffee band from its commanded temperature and about a thirtieth of the steam
-#: band from the middle of its span, so this guard has room in hand on both sides
+#: on the argument above. The shipped model sits well inside a tenth of the
+#: coffee band from its commanded temperature and of the steam band from the
+#: middle of its span -- the record prints both -- so this guard has room in hand
+#: on both sides
 #: -- which is what makes it a guard against a model that moved rather than a
 #: figure fitted to this one.
 REFERENCE_CENTRED_WITHIN = 0.2
@@ -583,7 +584,11 @@ def steam_block_ceiling_c(source=STEAM_GRAMMAR_SOURCE):
     machine's own protection takes over at, past which what happens is decided by
     a thermostat this model does not carry. The protective devices are not
     modelled, so a verdict taken off a run that went there would be a verdict
-    about arithmetic rather than about a machine.
+    about arithmetic rather than about a machine. Below it the description
+    already answers less fully for a shut block: the trapped pressure it reports
+    is capped at the casting ceiling, which nothing in the control holds the
+    casting under. A draw's judged pressure is the restriction's drop for the
+    steam made and does not read that cap.
 
     Read from the grammar rather than written here, so a machine whose protection
     opens elsewhere moves this horizon without anything in this file being

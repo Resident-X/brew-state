@@ -69,6 +69,13 @@ RETIRED = (
     r"wand (is|can be) passing",
     r"wand passing nothing",
     r"held an order hotter",
+    # The shut block's pressure is the casting's saturation, read off the run;
+    # the open wand asks for a rate and the feed decides what is made; and the
+    # count of unweighed coefficients is the run's, not a fixed two.
+    r"reaches a bar and a half",
+    r"wand opened at \S+ millilitres a second",
+    r"Two of them are the coefficients the dominance",
+    r"does not carry to the machine's delivered state",
 )
 
 # What is searched, by rule: every tracked file under these roots whose name
