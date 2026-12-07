@@ -16,6 +16,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -56,6 +57,8 @@ REQUIREMENT = "specs/requirements/REQ-TEST-001.req.yaml"
 FIRST = "specs/requirements/REQ-TEST-001.C1.req.yaml"
 SECOND = "specs/requirements/REQ-TEST-001.C2.req.yaml"
 DECISION = "specs/decisions/DEC-TEST-001.req.yaml"
+CHANNELS = f"{FOLDER}/tables/channels.yaml"
+GRADES = f"{FOLDER}/controller-board-design-constraints.md"
 UNRELATED = "specs/decisions/DEC-TEST-099.req.yaml"
 COMMAND = f"task docs:regenerate -- --machine {FOLDER}"
 
@@ -126,15 +129,39 @@ SPECIFICATION_TEMPLATE = (
     f"It draws {rated()} W,\nthat is {rated()} W again, from {POWER} W.\n"
 )
 PURCHASE_TEMPLATE = (
-    "Ref,Qty,Item\nP1,{{count|Tst pump}}," + cell("Tst pump", "AB123", "`AB123` driver") + " driver\n"
+    "Ref,Qty,Item\nP1,{{count|tst-pump}}," + cell("Tst pump", "AB123", "`AB123` driver") + " driver\n"
     "P2,1," + cell("Tst heater", "470", "470 W element.") + " W heater\n"
 )
 SHEET_TEMPLATE = (
-    f"Ref,Qty,Serves\nE1,{pin('3', 'count', 'Tst key')},REQ-TEST-001\n"
+    f"Ref,Qty,Serves\nE1,{pin('3', 'count', 'tst-key')},REQ-TEST-001\n"
     "E2,1," + cell("Tst heater", "470", "470 W element.") + " W\n"
 )
 
+GRADES_TEXT = (
+    "# Constraints\n\n### Evidence grades\n\nEach value carries one of these grades.\n\n"
+    "| Grade | Meaning |\n|---|---|\n| **measured** | Read with an instrument. |\n"
+    "| **parts list** | Read off the parts list. |\n| **inferred** | Worked out from other entries. |\n"
+    "| **owner statement** | Stated by the owner. |\n\n### Supply\n\nNothing here.\n"
+)
+
+
+def channel_rows(*rows: tuple[str, str, int, str]) -> str:
+    """A channel table of rows (id, signal, count, grade), each read off a synthetic parts list."""
+    text = "columns:\n  channel: text\n  signal: text\n  count: count\nrows:\n"
+    for identifier, signal, count, grade in rows:
+        text += (f"  - id: {identifier}\n    channel: {identifier.replace('-', ' ').capitalize()}\n"
+                 f"    signal: {signal}\n    count: {count}\n"
+                 f"    provenance: {{grade: {grade}, basis: the synthetic parts list}}\n")
+    return text
+
+
+CHANNELS_TEXT = channel_rows(("tst-pump", "AB123 driver", 2, "parts list"),
+                             ("tst-key", "contact closure", 3, "owner statement"),
+                             ("tst-heater", "element", 1, "measured"))
+
 PROJECT = {
+    CHANNELS: CHANNELS_TEXT,
+    GRADES: GRADES_TEXT,
     template(ENUMERATION): ENUMERATION_TEMPLATE,
     template(SPECIFICATION): SPECIFICATION_TEMPLATE,
     template(PURCHASE): PURCHASE_TEMPLATE,
@@ -154,7 +181,7 @@ PROJECT = {
     REQUIREMENT: node("REQ-TEST-001", "A synthetic requirement"),
     FIRST: node("REQ-TEST-001.C1", "First"),
     SECOND: node("REQ-TEST-001.C2", "Second"),
-    DECISION: node("DEC-TEST-001", "A synthetic decision"),
+    DECISION: node("DEC-TEST-001", "A synthetic decision").replace("type: criterion", "type: decision"),
     UNRELATED: node("DEC-TEST-099", "Nobody cites this"),
 }
 
@@ -312,7 +339,7 @@ class OneCommandRendersAllFour(Project):
 
     def test_line_endings_and_quoting_of_a_template_are_carried_byte_for_byte(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
-        write(self.root, template(SHEET), b'Ref,Qty\r\n"E,1","{{count|Tst key}} ""keys"""\r\n')
+        write(self.root, template(SHEET), b'Ref,Qty\r\n"E,1","{{count|tst-key}} ""keys"""\r\n')
         self.assert_differs(SHEET, template(SHEET))
         self.assert_passes_once_regenerated()
         with open(os.path.join(self.root, SHEET), "rb") as handle:
@@ -337,12 +364,12 @@ class OneCommandRendersAllFour(Project):
 
     def test_a_count_takes_an_authored_addend_and_a_pin_may_write_it_in_words(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
-        write(self.root, template(SHEET), marker("count", "Tst key+1") + " "
-              + pin("six", "count", "Tst pump+Tst key+1") + "\n")
+        write(self.root, template(SHEET), marker("count", "tst-key+1") + " "
+              + pin("six", "count", "tst-pump+tst-key+1") + "\n")
         self.assert_passes_once_regenerated()
         self.assertEqual("4 six\n", read(self.root, SHEET))
-        self.replace(template(ENUMERATION), "| 3 keys |", "| 4 keys |")
-        self.assert_error("pin-differs", ENUMERATION, 'now gives "7"')
+        self.replace(CHANNELS, "count: 3", "count: 4")
+        self.assert_error("pin-differs", CHANNELS, 'now gives "7"')
         write(self.root, template(SHEET), marker("count", "1+2") + "\n")
         self.assert_error("source-malformed", template(SHEET), "names no channel")
 
@@ -440,8 +467,8 @@ class ASourceMovingAwayFails(Project):
 
     def test_a_substituted_count_that_changes_passes_once_regenerated(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        self.replace(template(ENUMERATION), "| 2 (one each) |", "| 4 (two each) |")
-        self.assert_differs(PURCHASE, ENUMERATION)
+        self.replace(CHANNELS, "count: 2", "count: 4")
+        self.assert_differs(PURCHASE, CHANNELS)
         self.assert_passes_once_regenerated()
         self.assertIn("P1,4,AB123 driver\n", read(self.root, PURCHASE))
 
@@ -459,12 +486,12 @@ class ASourceMovingAwayFails(Project):
         for name, path, old, new, figure, given in (
             ("parameter", PARAMETERS, "900.0", "950.0", "900", "950"),
             ("part record", PART, "  - PA1\n", "  - PA1\n  - PA2\n", "2", "3"),
-            ("count", template(ENUMERATION), "| 3 keys |", "| 4 keys |", "3", "4"),
+            ("count", CHANNELS, "count: 3", "count: 4", "3", "4"),
         ):
             with self.subTest(source=name):
                 original = read(self.root, path)
                 self.replace(path, old, new)
-                source = ENUMERATION if name == "count" else path
+                source = path
                 error = self.assert_error("pin-differs", source, f'the pinned figure "{figure}" no longer holds')
                 self.assertIn(f'now gives "{given}"', error["message"])
                 for action in ("check", "regenerate"):
@@ -958,8 +985,8 @@ class ASourceMovingAwayFails(Project):
 
     def test_an_empty_term_of_a_count_is_refused(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
-        for wording in ("{{count|Tst pump+}}", "{{count|+Tst pump}}", "{{count|Tst pump+ +1}}",
-                        pin("2", "count", "Tst pump+")):
+        for wording in ("{{count|tst-pump+}}", "{{count|+tst-pump}}", "{{count|tst-pump+ +1}}",
+                        pin("2", "count", "tst-pump+")):
             with self.subTest(wording=wording):
                 self.refused(wording, "source-malformed", "a count marker has an empty term")
 
@@ -1382,7 +1409,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
             *((template(SPECIFICATION), content, template(SPECIFICATION), words) for content, words in (
                 ("{{wrong|marker}}\n", "is no marker"),
                 ("{{machine|Heating and load|rated (\\d+)}}\n", "is no marker"),
-                ("{{row|Tst pump|Signal|(AB)}}\n", "is no marker"),
+                ("{{row|tst-pump|signal}}\n", "is no marker"),
                 ("{{quote|machine|Heating and load|470}}\n", "is no marker"),
                 ("{{quote|elsewhere|Heating and load|470|Element rated 470 W.}}\n", "is no marker"),
                 ("{{quote|row|Tst pump|Signal|AB123}}\n", "is no marker"),
@@ -1438,8 +1465,8 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
 
     def test_a_count_too_long_to_be_a_number_is_malformed(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
-        self.replace(template(ENUMERATION), "| 2 (one each) |", "| " + "9" * 5000 + " |")
-        self.assert_error("source-malformed", ENUMERATION, "ValueError")
+        self.replace(CHANNELS, "count: 2", "count: " + "9" * 5000)
+        self.assert_error("source-malformed", CHANNELS, "ValueError")
 
     @unittest.skipIf(os.geteuid() == 0, "permissions do not bind the superuser")
     def test_a_parameter_folder_that_cannot_be_listed_is_unreadable(self):
@@ -1514,7 +1541,7 @@ class TheGeneratorListsWhatItReads(Project):
         # Cited paths: the first is asked after at the root and found beside the documents.
         "evidence.md", EVIDENCE, "reference-machine.md",
         # The machine's folder, whose every Markdown file a declared figure is held against.
-        f"{FOLDER}/",
+        f"{FOLDER}/", GRADES, CHANNELS, f"{FOLDER}/tables/",
         *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
         generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
@@ -2325,6 +2352,22 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         self.assertEqual([DOCS_CHECK], [a for a in asked if a not in ("hw:reads", DOCS_READS)])
         self.assertIn("The host tier was correctly SKIPPED", self.closing(result))
 
+    def test_a_changed_table_file_selects_the_check_and_a_file_no_listing_holds_does_not(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
+        text = read(self.repository.root, CHANNELS)
+        write(self.repository.root, CHANNELS, text.replace("the synthetic parts list", "the synthetic parts list again"))
+        self.assert_ran(CHANNELS)
+        self.repository.git("checkout", "-q", "--", ".")
+        write(self.repository.root, f"{FOLDER}/tables/new.yaml", "columns: {a: text}\nrows: []\n")
+        self.assert_ran(f"{FOLDER}/tables/new.yaml")
+        self.repository.git("checkout", "-q", "--", ".")
+        os.remove(os.path.join(self.repository.root, f"{FOLDER}/tables/new.yaml"))
+        write(self.repository.root, "docs/other-machine/tables/unrelated.yaml", "columns: {a: text}\nrows: []\n")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(DOCS_CHECK, asked)
+        self.assertIn(f"The {UNIT} was correctly SKIPPED", self.closing(result))
+
     def test_a_changed_generator_file_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, generator.GENERATOR, "# changed\n")
@@ -2516,6 +2559,738 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         notes = " ".join(self.text("firmware/README.md").split())
         for words in ("`task docs:check`", "`task docs:reads`", "the component document check unconditionally"):
             self.assertIn(words, notes)
+
+
+FACTS = f"{FOLDER}/tables/facts.yaml"
+FACT_COLUMNS = {
+    "note": "text", "rating": "figure", "qty": "count", "link": "reference",
+    "spare": {"kind": "text", "none": "Not applicable"},
+}
+READING = {"grade": "measured", "basis": "a reading on the synthetic machine"}
+
+
+def fact(identifier="f1", **changes) -> dict:
+    """One well-formed row of the synthetic facts table, with some cells changed;
+    a change to None leaves that key out."""
+    row = {"id": identifier, "note": "a note", "rating": "4.80 A", "qty": 3, "link": "channels:tst-pump",
+           "spare": "none", "provenance": dict(READING)}
+    row.update(changes)
+    return {key: value for key, value in row.items() if value is not None}
+
+
+class TheTableForm(Project):
+    """A table of the machine's folder is held to the table form, and each refusal names the table, row and column."""
+
+    def put(self, *rows, columns=None, name="facts") -> str:
+        path = f"{FOLDER}/tables/{name}.yaml"
+        write(self.root, path, yaml.safe_dump({"columns": columns or FACT_COLUMNS, "rows": list(rows)},
+                                              sort_keys=False, allow_unicode=True))
+        return path
+
+    def use(self, *cells: str) -> None:
+        """Substitute cells of the synthetic table's first row in the sheet."""
+        write(self.root, template(SHEET), "".join(marker("row", "facts", "f1", cell) + "\n" for cell in cells))
+
+    def refused(self, kind: str, words: str, row: str | None, column: str | None, table: str = "facts") -> dict:
+        path = f"{FOLDER}/tables/{table}.yaml"
+        found = [e for e in self.errors() if e["kind"] == kind and words in e["message"]]
+        self.assertTrue(found, (kind, words, self.errors()))
+        error = found[0]
+        self.assertEqual(path, error["source"])
+        self.assertEqual((table, row, column), (error["table"], error["row"], error["column"]))
+        self.assertIn(path, error["message"])
+        if row:
+            self.assertIn(repr(row), error["message"])
+        if column:
+            self.assertIn(repr(column), error["message"])
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode, text.stdout)
+        self.assertIn(f"ERROR [{kind}]", text.stdout)
+        self.assertIn(error["message"], text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn((kind, table, row, column),
+                      [(e["kind"], e.get("table"), e.get("row"), e.get("column")) for e in machine["errors"]])
+        return error
+
+    def test_a_well_formed_table_passes_and_a_none_cell_renders_as_its_head_declares(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1"), fact("f2", spare="a spare"))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        write(self.root, template(SHEET), "{{row|facts|f1|spare}}|{{row|facts|f2|spare}}|{{row|facts|f1|rating}}|"
+              "{{row|facts|f1|qty}}|{{row|facts|f1|link}}\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Not applicable|a spare|4.80 A|3|channels:tst-pump\n", read(self.root, SHEET))
+        self.put(fact("f1"), columns={**FACT_COLUMNS, "spare": "text"})
+        write(self.root, template(SHEET), "{{row|facts|f1|spare}}\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("none\n", read(self.root, SHEET))
+
+    def test_a_row_without_an_id_or_with_a_repeated_one_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1"), fact(None))
+        self.refused("table-row-id", "has no id", "#2", "id")
+        self.put(fact("f1"), fact("f1", note="another"))
+        self.refused("table-row-id", "repeats the id 'f1'", "f1", "id")
+        self.put(fact("f1"), fact("  "))
+        self.refused("table-row-id", "has no id", "#2", "id")
+        self.put(fact("f1"), "not a mapping")
+        self.refused("table-row", "no mapping of columns", "#2", None)
+
+    def test_a_row_that_omits_a_declared_column_or_carries_an_undeclared_one_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", rating=None))
+        self.refused("table-column", "omits a column the table declares", "f1", "rating")
+        self.put(fact("f1", extra="x"))
+        self.refused("table-column", "carries a column the table does not declare", "f1", "extra")
+
+    def test_a_head_that_declares_no_column_kind_or_a_reserved_name_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1"), columns={**FACT_COLUMNS, "note": "prose"})
+        self.refused("table-head", "declares no column kind", None, "note")
+        self.put(fact("f1"), columns={**FACT_COLUMNS, "provenance": "text"})
+        self.refused("table-head", "a row's own key", None, "provenance")
+        write(self.root, FACTS, "rows: []\n")
+        self.refused("table-head", "declares no columns", None, None)
+        write(self.root, FACTS, "columns: {note: text}\n")
+        self.refused("table-head", "holds no `rows` list", None, None)
+        write(self.root, FACTS, "- a list\n")
+        self.assert_error("source-malformed", FACTS, "holds no mapping")
+
+    def test_a_figure_in_an_unknown_unit_or_a_count_that_is_not_whole_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        for written in ("4.80 flurbs", "4.80", "A 4.80", "4 A 5 V", "4 A to 5 V", 4.8, ["4.80 A"]):
+            with self.subTest(figure=written):
+                self.put(fact("f1", rating=written))
+                code = "table-figure" if isinstance(written, str) else "table-cell"
+                self.refused(code, "", "f1", "rating")
+        for written in (2.5, "3", -1, True):
+            with self.subTest(count=written):
+                self.put(fact("f1", qty=written))
+                self.refused("table-count", "", "f1", "qty")
+        for written in ("4.80 A", "0.4-2.5 V", "1 000.50 kohm", "85–90 °C", "none"):
+            with self.subTest(good=written):
+                self.put(fact("f1", rating=written))
+                self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+
+    def test_a_reference_to_a_row_that_does_not_exist_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        for written in ("channels:no-such-row", "no-such-table:tst-pump", "tst-pump", "channels:"):
+            with self.subTest(reference=written):
+                self.put(fact("f1", link=written))
+                self.refused("table-reference", "names no row of a table", "f1", "link")
+
+    def test_a_listed_criterion_that_is_absent_or_not_active_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", criteria=["REQ-TEST-001.C1", "REQ-TEST-001.C2"]))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        self.put(fact("f1", criteria=["REQ-TEST-001.C9"]))
+        self.refused("table-node", "REQ-TEST-001.C9 cannot be used", "f1", "criteria")
+        write(self.root, SECOND, node("REQ-TEST-001.C2", "Second", status="deprecated"))
+        self.put(fact("f1", criteria=["REQ-TEST-001.C2"]))
+        self.refused("table-node", "REQ-TEST-001.C2 is not active", "f1", "criteria")
+        self.put(fact("f1", criteria="REQ-TEST-001.C1"))
+        self.refused("table-criteria", "something other than a list of ids", "f1", "criteria")
+
+    def test_a_row_with_no_provenance_or_more_than_one_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", provenance=None))
+        self.refused("table-provenance", "carries no provenance", "f1", "provenance")
+        self.put(fact("f1", provenance={}))
+        self.refused("table-provenance", "carries no provenance", "f1", "provenance")
+        self.put(fact("f1", provenance=[dict(READING), dict(READING)]))
+        self.refused("table-provenance", "carries 2 provenances", "f1", "provenance")
+        self.put(fact("f1", provenance={**READING, "decision": "DEC-TEST-001"}))
+        self.refused("table-provenance", "more than one provenance (grade, decision)", "f1", "provenance")
+        self.put(fact("f1", provenance={"basis": "alone"}))
+        self.refused("table-provenance", "no provenance kind", "f1", "provenance")
+        self.put(fact("f1", provenance={"pending": "later", "node": "REQ-TEST-001.C1"}))
+        self.refused("table-provenance", "a pending mark belongs to the cell", "f1", "provenance")
+
+    def test_a_grade_the_shared_vocabulary_does_not_hold_or_without_a_basis_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", provenance={"grade": "hearsay", "basis": "a rumour"}))
+        error = self.refused("table-grade", "'hearsay' is none of the shared evidence grades", "f1", "provenance")
+        self.assertIn(GRADES, error["message"])
+        for basis in (None, "", "  "):
+            self.put(fact("f1", provenance={"grade": "measured", **({} if basis is None else {"basis": basis})}))
+            self.refused("table-basis", "carries no basis", "f1", "provenance")
+        self.put(fact("f1", provenance={"grade": "measured", "basis": "x", "inputs": ["facts:f2"]}))
+        self.refused("table-inputs", "only an inferred grade names inputs", "f1", "provenance")
+        os.remove(os.path.join(self.root, GRADES))
+        self.put(fact("f1"))
+        self.assert_error("source-missing", GRADES, "is missing")
+
+    def test_an_inferred_grade_names_inputs_that_resolve_to_rows(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        worked = {"grade": "inferred", "basis": "worked from the pump's rating"}
+        self.put(fact("f1", provenance={**worked, "inputs": ["facts:f2", "channels:tst-pump"]}), fact("f2"))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        for inputs in (None, [], "facts:f2", [3]):
+            self.put(fact("f1", provenance={**worked, **({} if inputs is None else {"inputs": inputs})}), fact("f2"))
+            self.refused("table-inputs", "names no inputs", "f1", "provenance")
+        self.put(fact("f1", provenance={**worked, "inputs": ["facts:gone"]}), fact("f2"))
+        self.refused("table-reference", "'facts:gone' names no row", "f1", "provenance")
+
+    def test_a_decision_provenance_names_an_active_decision_node(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", provenance={"decision": "DEC-TEST-001"}))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        for named, words in (("DEC-TEST-404", "cannot be used"), ("REQ-TEST-001.C1", "is no decision"), ("", "names no decision"),
+                             (None, "names no decision")):
+            self.put(fact("f1", provenance={"decision": named}))
+            self.refused("table-provenance" if not named else "table-node", words, "f1", "provenance")
+        write(self.root, DECISION, node("DEC-TEST-001", "Gone", status="deprecated").replace("criterion", "decision"))
+        self.put(fact("f1", provenance={"decision": "DEC-TEST-001"}))
+        self.refused("table-node", "DEC-TEST-001 is not active", "f1", "provenance")
+
+    def test_a_pending_cell_names_active_work_holds_no_value_and_renders_the_mark(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        pending = {"pending": "not yet read; read at bring-up", "node": "REQ-TEST-001.C1"}
+        self.put(fact("f1", rating={"provenance": pending}))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        self.use("rating")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("pending (not yet read; read at bring-up; `REQ-TEST-001.C1`)\n", read(self.root, SHEET))
+        self.put(fact("f1", rating={"bold": True, "provenance": pending}))
+        self.assert_passes_once_regenerated()
+        self.assertEqual("**pending** (not yet read; read at bring-up; `REQ-TEST-001.C1`)\n", read(self.root, SHEET))
+        self.put(fact("f1", rating={"value": "4.80 A", "provenance": pending}))
+        self.refused("table-pending", "holds a value", "f1", "rating")
+        for broken, kind, words in (
+            ({"pending": "words", "node": "DEC-TEST-404"}, "table-node", "DEC-TEST-404 cannot be used"),
+            ({"pending": "words"}, "table-pending", "names no graph node"),
+            ({"pending": "", "node": "REQ-TEST-001.C1"}, "table-pending", "says in no words"),
+            ({"pending": "words", "node": "REQ-TEST-001.C1", "value": "x"}, "table-provenance", "has no key 'value'"),
+        ):
+            self.put(fact("f1", rating={"provenance": broken}))
+            self.refused(kind, words, "f1", "rating")
+        write(self.root, SECOND, node("REQ-TEST-001.C2", "Second", status="deprecated"))
+        self.put(fact("f1", rating={"provenance": {**pending, "node": "REQ-TEST-001.C2"}}))
+        self.refused("table-node", "REQ-TEST-001.C2 is not active", "f1", "rating")
+
+    def test_a_cell_with_its_own_provenance_is_governed_by_it(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        own = {"value": "4.80 A", "provenance": {"decision": "DEC-TEST-001"}}
+        self.put(fact("f1", rating=own))
+        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
+        self.put(fact("f1", rating={"value": "4.80 A"}))
+        self.refused("table-provenance", "carries no provenance", "f1", "rating")
+        self.put(fact("f1", rating={"provenance": {"decision": "DEC-TEST-001"}}))
+        self.refused("table-cell", "holds no value", "f1", "rating")
+        self.put(fact("f1", rating={**own, "provenance": {"grade": "hearsay", "basis": "x"}}))
+        self.refused("table-grade", "'hearsay'", "f1", "rating")
+
+    def test_a_marker_inside_a_text_cell_is_read_in_the_document_that_substitutes_it(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", note="Draws " + p(PARAMETERS, "tst.power_w", "number") + " W; see `{{path|evidence.md}}`."))
+        self.use("note")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Draws 900 W; see `evidence.md`.\n", read(self.root, SHEET))
+        # A figure the cell states outside a marker is judged in the document, which has it undeclared there.
+        self.put(fact("f1", note="Draws 143 mA."))
+        found = self.errors()
+        self.assertEqual({"figure-undeclared"}, {e["kind"] for e in found}, found)
+        self.assertEqual([SHEET], [e["document"] for e in found])
+        self.assertIn('"143 mA"', found[0]["message"])
+        # The same cell, where a document declares it, passes there; in the document that does not it fails there.
+        self.put(fact("f1", note="Draws {{authored|143 mA|derived}}."))
+        self.assert_passes_once_regenerated()
+        # A marker that names nothing is refused where the cell is substituted.
+        self.put(fact("f1", note="Cites {{device|No such device}}."))
+        self.assert_error("device-not-fitted", REFERENCE, "No such device")
+
+    def test_a_quote_from_a_row_marker_inside_a_text_cell_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", note=cell("Tst pump", "AB123", "`AB123` driver")))
+        self.refused("table-text", "quote-from-a-row marker", "f1", "note")
+        self.put(fact("f1", note="{{unclosed"))
+        self.use("note")
+        self.assert_error("source-malformed", FACTS, "opened and not closed")
+
+    def test_a_cell_that_substitutes_itself_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        self.put(fact("f1", note="again {{row|facts|f1|note}}"))
+        self.use("note")
+        self.assert_error("table-cycle", FACTS, "substitutes itself")
+
+    def test_a_table_that_cannot_be_read_is_reported_once_whatever_draws_on_it(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        write(self.root, FACTS, "columns: [unclosed\n")
+        self.assert_error("source-malformed", FACTS, "is not YAML")
+        write(self.root, FACTS, "")
+        self.assert_error("source-empty", FACTS, "is empty")
+        self.assertEqual(1, run(self.root, "regenerate").returncode)
+        self.assertEqual(1, run(self.root, "reads").returncode)
+
+
+class TheRowMarkerSubstitutesACellAsWritten(Project):
+    def put(self, *rows) -> None:
+        write(self.root, FACTS, yaml.safe_dump({"columns": FACT_COLUMNS, "rows": list(rows)},
+                                               sort_keys=False, allow_unicode=True))
+
+    def test_a_row_marker_keeps_the_spelling_of_the_cell_it_names(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        spellings = ("4.80 A", "1 000 W", "0.4–2.5 V", "85-90 °C", "12.50 kohm", "10 000.0 mA")
+        for written in spellings:
+            with self.subTest(figure=written):
+                self.put(fact("f1", rating=written))
+                write(self.root, template(SHEET), marker("row", "facts", "f1", "rating") + "\n")
+                self.assert_passes_once_regenerated()
+                self.assertEqual(written + "\n", read(self.root, SHEET))
+
+    def test_a_marker_naming_an_absent_table_row_or_column_is_refused_naming_its_template_line(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        self.put(fact("f1"))
+        for wording, kind, source, words in (
+            ("{{row|nowhere|f1|rating}}", "table-missing", f"{FOLDER}/tables/nowhere.yaml", "nowhere.yaml is missing"),
+            ("{{row|facts|f9|rating}}", "row-missing", FACTS, "has no row 'f9'"),
+            ("{{row|facts|f1|colour}}", "column-missing", FACTS, "declares no column 'colour'"),
+            ("{{rows|facts|rating=9 A|note}}", "row-missing", FACTS, "has no row where rating=9 A"),
+            ("{{rows|facts|colour=red|note}}", "source-malformed", template(SHEET), "selects by 'colour=red'"),
+        ):
+            with self.subTest(marker=wording):
+                write(self.root, template(SHEET), f"Ref,Item\nfirst line\nE1,{wording}\n")
+                error = self.assert_error(kind, source, words)
+                self.assertEqual([3], error["lines"])
+                if kind != "source-malformed":
+                    self.assertIn("line 3 of " + template(SHEET), error["message"])
+                text = run(self.root, "check")
+                self.assertIn(f"ERROR [{kind}]", text.stdout)
+                self.assertIn(words, text.stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn((kind, [3]), [(e["kind"], e["lines"]) for e in machine["errors"]])
+
+    def test_a_marker_with_the_wrong_number_of_fields_is_no_marker(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        self.put(fact("f1"))
+        for wording in ("{{row|facts|f1}}", "{{row|facts|f1|rating|x}}", "{{row|facts| |rating}}", "{{rows|facts|note}}"):
+            with self.subTest(marker=wording):
+                write(self.root, template(SHEET), wording + "\n")
+                self.assert_error("source-malformed", template(SHEET), "is no marker")
+
+    def test_changing_one_row_and_regenerating_changes_every_document_at_every_marker_naming_it(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        self.put(fact("f1", rating="4.80 A"))
+        here = marker("row", "facts", "f1", "rating")
+        for document in (ENUMERATION, SPECIFICATION, PURCHASE, SHEET):
+            path = template(document)
+            write(self.root, path, read(self.root, path).rstrip("\n") + f"\nreach {here} and {here} again\n")
+        self.assert_passes_once_regenerated()
+        for document in DOCUMENTS:
+            self.assertIn("reach 4.80 A and 4.80 A again", read(self.root, document))
+        self.put(fact("f1", rating="4.85 A"))
+        report = self.check()
+        self.assertEqual("fail", report["verdict"])
+        reached = {}
+        for entry in report["documents"]:
+            self.assertEqual("differs", entry["status"], entry)
+            reached[entry["document"]] = [(d["source"], d["locator"]) for d in entry["differences"]]
+        self.assertEqual(set(DOCUMENTS), set(reached))
+        for document, drawn in reached.items():
+            self.assertEqual({(FACTS, 'row "f1", column rating')}, set(drawn), document)
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        for document in DOCUMENTS:
+            self.assertIn(f"{document} DIFFERS from regenerated output", text.stdout)
+        self.assertIn(f'from {FACTS} (row "f1", column rating)', text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertEqual(set(DOCUMENTS), {d["document"] for d in machine["documents"] if d["status"] == "differs"})
+        self.assertEqual({(FACTS, 'row "f1", column rating')},
+                         {(diff["source"], diff["locator"]) for d in machine["documents"] for diff in d["differences"]})
+        self.assert_passes_once_regenerated()
+        for document in DOCUMENTS:
+            self.assertIn("reach 4.85 A and 4.85 A again", read(self.root, document))
+            self.assertNotIn("4.80", read(self.root, document))
+
+    def test_a_text_cell_that_changes_reaches_the_document_through_the_row(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        self.put(fact("f1", note="first wording"))
+        write(self.root, template(SHEET), "Ref,Item\nE1," + marker("row", "facts", "f1", "note") + "\n")
+        self.assert_passes_once_regenerated()
+        self.put(fact("f1", note="second wording"))
+        entry = self.assert_differs(SHEET, FACTS)
+        self.assertEqual('row "f1", column note', entry["differences"][0]["locator"])
+        self.assert_passes_once_regenerated()
+        self.assertEqual("Ref,Item\nE1,second wording\n", read(self.root, SHEET))
+
+    def test_a_rows_marker_renders_the_selected_rows_of_a_table_in_file_order(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+        self.put(fact("f1", note="one", qty=1, spare="s1"), fact("f2", note="two", qty=2, spare="none"),
+                 fact("f3", note="three", qty=3, spare="s3"))
+        write(self.root, template(SHEET), "{{rows|facts|spare=s1,s3|note;qty+spare}}\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("| one | 1 s1 |\n| three | 3 s3 |\n", read(self.root, SHEET))
+        write(self.root, template(SHEET), "{{rows|facts|spare=none|note;qty+spare;spare}}\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("| two | 2 | Not applicable |\n", read(self.root, SHEET))
+        self.put(fact("f1", note="one", qty=1, spare="s1"), fact("f2", note="changed", qty=2, spare="none"))
+        self.assert_differs(SHEET, FACTS)
+
+
+class TheCountMarkerReadsTheCountColumn(Project):
+    def test_the_count_marker_reads_the_channel_tables_count_column_by_row_id(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
+        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+1") + " "
+              + pin("6", "count", "tst-pump+tst-key+1") + "\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("6 6\n", read(self.root, SHEET))
+        # The leading figure of the enumeration's Count cell is no source: the cell may say anything.
+        self.replace(template(ENUMERATION), "| 2 (one each) |", "| 99 (one each) |")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("6 6\n", read(self.root, SHEET))
+        write(self.root, template(SHEET), marker("count", "tst-pump+tst-key+1") + "\n")
+        self.assert_passes_once_regenerated()
+        self.replace(CHANNELS, "count: 2", "count: 5")
+        self.assert_differs(SHEET, CHANNELS)
+
+    def test_a_count_read_by_channel_name_is_refused_naming_the_row_id_to_use(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
+        write(self.root, template(SHEET), "Ref,Qty\nE1,{{count|Tst pump}}\n")
+        error = self.assert_error("count-from-prose", template(SHEET), "{{count|tst-pump}}")
+        self.assertIn("line 2", error["message"])
+        self.assertEqual([2], error["lines"])
+        text = run(self.root, "check")
+        self.assertIn("ERROR [count-from-prose]", text.stdout)
+        self.assertIn("write {{count|tst-pump}}", text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn("count-from-prose", [e["kind"] for e in machine["errors"]])
+        write(self.root, template(SHEET), "Ref,Qty\nE1,{{count|no-such}}\n")
+        self.assert_error("row-missing", CHANNELS, "has no row 'no-such'")
+
+    def test_a_quote_from_a_row_anchor_naming_the_count_column_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
+        write(self.root, template(SHEET), "Ref,Qty\nE1," + cell("Tst pump", "2", "2 (one each)", "Count") + "\n")
+        error = self.assert_error("count-from-prose", template(SHEET), "reads a count from the Count cell")
+        self.assertIn("{{count|tst-pump}}", error["message"])
+        self.assertIn("line 2", error["message"])
+        self.assertIn("count-from-prose", [e["kind"] for e in json.loads(
+            run(self.root, "check", "--format", "json").stdout)["errors"]])
+        self.assertIn("ERROR [count-from-prose]", run(self.root, "check").stdout)
+        write(self.root, template(SHEET), "Ref,Qty\nE1," + cell("Tst nothing", "2", "2", "Count") + "\n")
+        self.assert_error("count-from-prose", template(SHEET), "reads a count from the Count cell")
+
+    def test_a_count_cell_that_is_no_whole_number_is_refused_naming_table_row_and_column(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
+        for written in ("2 (one each)", "2.5", "two", "-1", "'3'", "null"):
+            with self.subTest(written=written):
+                self.replace(CHANNELS, "count: 2", f"count: {written}")
+                found = [e for e in self.errors() if e["kind"] in ("table-count", "table-cell")]
+                self.assertTrue(found, written)
+                self.assertEqual(("channels", "tst-pump", "count"), (found[0]["table"], found[0]["row"], found[0]["column"]))
+                self.assertIn("ERROR [", run(self.root, "check").stdout)
+                self.replace(CHANNELS, f"count: {written}", "count: 2")
+
+    def test_a_count_whose_row_holds_no_number_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
+        self.replace(CHANNELS, "count: 2", "count: none")
+        write(self.root, template(SHEET), "Ref,Qty\nE1,{{count|tst-pump}}\n")
+        self.assert_error("value-absent", CHANNELS, "holds no whole number")
+        os.remove(os.path.join(self.root, CHANNELS))
+        self.assert_error("table-missing", CHANNELS, "is missing")
+
+
+#: Each count of channels or rows stated in the wording of a template, as read: none is a count of the
+#: enumeration's channels that the table holds, so each stays prose until the computed figures substitute it.
+READ_COUNTS_OF_ROWS = [
+    ("controller-io.md", "three channels"), ("controller-io.md", "Five rows"), ("controller-io.md", "three rows"),
+    ("controller-io.md", "Five channels"), ("controller-io.md", "two channels"), ("controller-io.md", "Three channels"),
+    ("controller-io.md", "two heater rows"), ("controller-io.md", "two pump rows"), ("controller-io.md", "five rows"),
+    ("component-specification.md", "four channels"), ("component-specification.md", "two relay-switched valve channels"),
+    ("component-specification.md", "two heater channels"), ("component-specification.md", "two heater channels"),
+    ("component-specification.md", "four channels"), ("component-specification.md", "7 channel"),
+    ("component-specification.md", "two channels"), ("component-specification.md", "seven timer channels"),
+    ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
+    ("component-specification.md", "seven channels"), ("component-specification.md", "three of four channels"),
+    ("component-specification.md", "nine channels"), ("component-specification.md", "Three PT1000 channels"),
+    ("component-specification.md", "one row"), ("component-specification.md", "Two rows"),
+]
+
+MACHINE = generator.DEFAULT_MACHINE
+REAL_TABLES = f"{MACHINE}/tables"
+REAL_DOCUMENTS = (f"{MACHINE}/controller-io.md", f"{MACHINE}/component-specification.md",
+                  f"{MACHINE}/controller-io-bom.csv", f"{MACHINE}/control-board-electrical-requirements.csv")
+
+
+def real_table(name: str) -> dict:
+    with open(os.path.join(REPOSITORY, REAL_TABLES, name + ".yaml"), encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
+
+
+def real_text(path: str) -> str:
+    with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+        return handle.read()
+
+
+class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
+    """The one place the tests read the real machine folder: its table and what the table is rendered into."""
+
+    def test_the_check_over_the_real_machine_folder_passes(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
+        report = generator.run(REPOSITORY, write=False)
+        self.assertEqual(("pass", []), (report["verdict"], report["errors"]), report)
+        self.assertEqual({"current"}, {entry["status"] for entry in report["documents"]})
+        result = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY, "--format", "json"],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual("pass", json.loads(result.stdout)["verdict"])
+        text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
+                              capture_output=True, text=True, check=False)
+        self.assertIn("PASSED: 4 document(s) match regenerated output.", text.stdout)
+
+    def test_the_reads_listing_names_the_tables(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
+        listed, report = generator.reads(REPOSITORY)
+        self.assertEqual([], report["errors"])
+        for path in (f"{REAL_TABLES}/channels.yaml", f"{REAL_TABLES}/channel-figures.yaml", f"{REAL_TABLES}/",
+                     f"{MACHINE}/controller-board-design-constraints.md"):
+            self.assertIn(path, listed)
+        # A table added to the folder is selected by the folder, before any marker names it.
+        self.assertTrue(round_gate.reads(f"{REAL_TABLES}/another.yaml", listed))
+        self.assertFalse(round_gate.reads("docs/unlisted/other.yaml", listed))
+
+    def test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
+        table = real_table("channels")
+        rows = table["rows"]
+        self.assertEqual(32, len(rows))
+        self.assertEqual({"enumerated": 24, "allocated": 3, "anticipated": 3, "not fitted": 2},
+                         {status: [r["status"] for r in rows].count(status)
+                          for status in ("enumerated", "allocated", "anticipated", "not fitted")})
+        self.assertEqual(len({r["id"] for r in rows}), 32)
+        for column in ("channel", "direction", "signal", "peripheral class", "count", "retention", "safety-relevant",
+                       "accuracy", "resolution", "update rate", "source", "harness", "harness reason", "status",
+                       "signal kind", "header and controller pins", "controller hardware", "origin"):
+            self.assertIn(column, table["columns"])
+        for row in rows:
+            self.assertEqual(set(table["columns"]) | {"id", "provenance"}, set(row), row["id"])
+            if row["status"] in ("enumerated", "allocated"):
+                self.assertIn(row["harness"], ("harness", "no harness"), row["id"])
+                self.assertNotEqual("none", row["harness reason"], row["id"])
+                self.assertIsInstance(row["count"], int, row["id"])
+            if row["status"] != "allocated":
+                for extra in ("signal kind", "header and controller pins", "controller hardware", "origin"):
+                    self.assertEqual("none", row[extra], (row["id"], extra))
+            else:
+                self.assertEqual("none", row["signal"])
+            if row["status"] in ("anticipated", "not fitted"):
+                self.assertEqual("none", row["count"] if not isinstance(row["count"], int) else "none")
+
+    def test_the_four_channel_tables_of_the_enumeration_render_from_the_table_by_status(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
+        template_text = real_text(f"{MACHINE}/templates/controller-io.md.tmpl")
+        markers = [m.group(1) for m in generator.MARKER.finditer(template_text) if m.group(1).startswith("rows|")]
+        self.assertEqual(
+            ["rows|channels|status=enumerated;direction=Input|channel;signal;peripheral class;count+count note;"
+             "retention;safety-relevant;accuracy;resolution;update rate;source",
+             "rows|channels|status=enumerated;direction=Output|channel;signal;peripheral class;count+count note;"
+             "retention;safety-relevant;accuracy;resolution;update rate;source",
+             "rows|channels|status=allocated|channel;direction;signal kind;count;header and controller pins;"
+             "controller hardware;origin",
+             "rows|channels|status=anticipated,not fitted|channel;standing;source"], markers)
+        # No channel row is typed in the template any more.
+        for line in template_text.split("\n"):
+            self.assertFalse(line.startswith("| ") and line.count("|") > 6 and "{{device|" in line, line[:80])
+        rendered = generator.table_rows(real_text(f"{MACHINE}/controller-io.md"))
+        channels = real_table("channels")["rows"]
+        self.assertEqual(32, len(rendered))
+        shown = [generator.MARKER.sub(lambda m: m.group(1).split("|")[1] if m.group(1).startswith("device|") else "",
+                                      row["channel"]).strip()[:24] for row in channels]
+        self.assertEqual(shown, [row["Channel"].strip()[:24] for row in rendered])
+
+    def test_the_two_sheets_state_their_channel_figures_and_counts_through_the_tables(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
+        figures = {row["id"] for row in real_table("channel-figures")["rows"]}
+        for name in ("controller-io-bom.csv", "control-board-electrical-requirements.csv"):
+            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
+            used = {m.group(1).split("|")[2] for m in generator.MARKER.finditer(text) if m.group(1).startswith("row|channel-figures|")}
+            self.assertTrue(used, name)
+            self.assertLessEqual(used, figures)
+            self.assertNotIn("{{quote|row|", text)
+            self.assertIn("{{count|", text)
+
+    def test_no_template_anchors_a_channel_figure_or_reads_a_count_from_a_prose_cell(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4: No template anchors a channel figure or reads a count from a prose cell
+        ids = {row["id"] for row in real_table("channels")["rows"]}
+        for name in ("controller-io.md", "component-specification.md", "controller-io-bom.csv",
+                     "control-board-electrical-requirements.csv"):
+            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
+            self.assertNotIn("{{quote|row|", text, name)
+            for match in generator.MARKER.finditer(text):
+                fields = match.group(1).split("|")
+                terms = fields[1] if fields[0] == "count" else fields[3] if fields[:1] == ["pin"] and fields[2:3] == ["count"] else None
+                if terms is not None:
+                    for term in terms.split("+"):
+                        self.assertTrue(term.isdigit() or term in ids, (name, term))
+
+    def test_the_anchors_into_the_earlier_design_folder_that_stand_hold_no_channel_figure(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4: No template anchors a channel figure or reads a count from a prose cell
+        channel_figures = set()
+        for table in ("channels", "channel-figures"):
+            for row in real_table(table)["rows"]:
+                for value in row.values():
+                    if isinstance(value, str):
+                        channel_figures |= {f.key for f in generator.figures(generator.MARKER.sub("", value))}
+                    elif isinstance(value, dict) and isinstance(value.get("value"), str):
+                        channel_figures |= {f.key for f in generator.figures(value["value"])}
+        rendered_enumeration = real_text(f"{MACHINE}/controller-io.md")
+        row_figures = set()
+        for row in generator.table_rows(rendered_enumeration):
+            for cell in row.values():
+                row_figures |= {f.key for f in generator.figures(cell)}
+        kept = 0
+        for name in ("controller-io.md", "component-specification.md"):
+            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
+            for match in generator.MARKER.finditer(text):
+                fields = generator._fields(match.group(1))
+                if fields[:2] == ["quote", "file"] and fields[2].startswith("controller-design/"):
+                    kept += 1
+                    for found in generator.figures(fields[4]):
+                        self.assertNotIn(found.key, row_figures - {("10", "A")}, fields[4:5])
+        self.assertEqual(9, kept)
+
+    def test_a_count_of_channel_rows_stated_in_prose_is_read_and_stays_prose(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
+        words = "|".join(generator.NUMBER_WORDS)
+        pattern = re.compile(rf"(?<![\w.\-])(?:{words}|\d{{1,2}})(?![\w.%\-])(?:\s+[\w\-]+){{0,2}}?\s+(?:channels?|rows?)\b",
+                             re.IGNORECASE)
+        found = []
+        for name in ("controller-io.md", "component-specification.md", "controller-io-bom.csv",
+                     "control-board-electrical-requirements.csv"):
+            text = generator.MARKER.sub("\0", real_text(f"{MACHINE}/templates/{name}.tmpl"))
+            found += [(name, " ".join(m.group(0).split())) for m in pattern.finditer(text)]
+        self.assertEqual(sorted(READ_COUNTS_OF_ROWS), sorted(found))
+
+    def test_each_rows_provenance_is_one_the_row_names_and_a_decision_is_the_rows_own(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
+        for table in ("channels", "channel-figures"):
+            for row in real_table(table)["rows"]:
+                given = row["provenance"]
+                self.assertEqual(1, len({"grade", "decision"} & set(given)), row["id"])
+                if "decision" in given:
+                    self.assertTrue(given["decision"] in " ".join(str(v) for v in row.values()), row["id"])
+                else:
+                    self.assertTrue(given["basis"].strip(), row["id"])
+        by_id = {row["id"]: row for row in real_table("channels")["rows"]}
+        for row in real_table("channel-figures")["rows"]:
+            owner = by_id[row["channel"].split(":")[1]]
+            self.assertEqual(owner["provenance"], row["provenance"], row["id"])
+        # Where the source says only that the owner remembers, or reads a thing off a drawing, the grade says that.
+        self.assertEqual("owner statement", by_id["panel-buzzer"]["provenance"]["grade"])
+        self.assertEqual("owner statement", by_id["steam-wand-temperature-sensor"]["provenance"]["grade"])
+        self.assertEqual("schematic", by_id["mains-zero-cross-detection"]["provenance"]["grade"])
+        self.assertEqual("DEC-IN-STREAM-PROBES-ANTICIPATED",
+                         by_id["brew-outlet-and-steam-outlet-temperature-probes"]["provenance"]["decision"])
+
+    def test_a_pending_cell_of_the_real_table_names_active_work_and_renders_the_mark(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
+        pending = [row for row in real_table("channel-figures")["rows"] if isinstance(row["token"], dict)]
+        self.assertEqual(["operator-panel-led-indicators-update-rate-pending"], [row["id"] for row in pending])
+        mark = ("pending (not yet read; it is read when the board carrying the device is designed, and does not "
+                "block the division of the circuitry into boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)")
+        for document in (f"{MACHINE}/controller-io.md", f"{MACHINE}/control-board-electrical-requirements.csv"):
+            self.assertIn(mark, real_text(document), document)
+
+    def test_a_changed_channel_fact_regenerates_into_the_enumeration_and_each_of_the_two_sheets(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
+        listed, _ = generator.reads(REPOSITORY)
+        with tempfile.TemporaryDirectory() as root:
+            for path in listed:
+                source = os.path.join(REPOSITORY, path)
+                if os.path.isdir(source):
+                    shutil.copytree(source, os.path.join(root, path), ignore=shutil.ignore_patterns("photos"),
+                                    dirs_exist_ok=True)
+                elif os.path.exists(source):
+                    os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+                    shutil.copy(source, os.path.join(root, path))
+            self.assertEqual("pass", generator.run(root, write=False)["verdict"])
+            figures = f"{REAL_TABLES}/channel-figures.yaml"
+            row = "coffee-thermoblock-temperature-sensor-signal-100-kohm"
+            before = {d: real_text(d) for d in REAL_DOCUMENTS}
+            with open(os.path.join(root, figures), encoding="utf-8") as handle:
+                data = yaml.safe_load(handle)
+            (changed,) = [r for r in data["rows"] if r["id"] == row]
+            self.assertEqual("100 kΩ", changed["figure"])
+            changed["figure"] = "120 kΩ"
+            with open(os.path.join(root, figures), "w", encoding="utf-8") as handle:
+                yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
+            report = generator.run(root, write=False)
+            self.assertEqual("fail", report["verdict"])
+            reached = {e["document"] for e in report["documents"] if e["status"] == "differs"}
+            self.assertLessEqual({REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]}, reached)
+            for entry in report["documents"]:
+                if entry["document"] in (REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
+                    self.assertIn((figures, f'row "{row}", column figure'),
+                                  [(d["source"], d["locator"]) for d in entry["differences"]], entry["document"])
+                for difference in entry["differences"]:
+                    self.assertIn(difference["source"], (figures, f"{REAL_TABLES}/channels.yaml"))
+            generator.run(root, write=True)
+            for document in (REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
+                with open(os.path.join(root, document), encoding="utf-8") as handle:
+                    regenerated = handle.read()
+                self.assertIn("120 kΩ", regenerated, document)
+                self.assertLess(regenerated.count("100 kΩ"), before[document].count("100 kΩ"), document)
+            self.assertEqual("pass", generator.run(root, write=False)["verdict"])
+
+
+class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
+    def text(self, path: str) -> str:
+        with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_the_instructions_and_the_readme_name_the_tables_the_reads_listing_holds(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
+        listed, report = generator.reads(REPOSITORY)
+        self.assertEqual([], report["errors"])
+        folders = [path for path in listed if path.startswith(generator.DEFAULT_MACHINE) and path.endswith("/tables/")]
+        self.assertEqual([f"{generator.DEFAULT_MACHINE}/tables/"], folders)
+        instructions = " ".join(self.text("CLAUDE.md").split())
+        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        notes = " ".join(self.text("firmware/README.md").split())
+        readme = notes[notes.index("The round also runs the component document check"):]
+        for words in (gates, readme[:readme.index("The complete verification")]):
+            self.assertIn("`tables/`", words)
+        self.assertIn("tables", gates.split("(`task docs:reads`:")[1].split(")")[0])
+        # What each says the listing holds is in the listing the real machine gives.
+        self.assertIn(f"{generator.DEFAULT_MACHINE}/tables/channels.yaml", listed)
+
+    def test_the_task_runner_describes_the_regeneration_as_reading_the_tables(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
+        taskfile = self.text("Taskfile.yml")
+        (block,) = [part for part in taskfile.split("\n\n") if part.lstrip().startswith("docs:regenerate:")]
+        description = [line for line in block.split("\n") if line.strip().startswith("desc:")][0]
+        self.assertIn("tables of figures under docs/sunbeam-em7000/tables", description)
+
+    def test_the_markers_reference_documents_the_markers_this_increment_adds_and_changes(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
+        reference = generator.__doc__
+        for words in ("{{count|ROW+ROW}}", "{{row|TABLE|ROW|COLUMN}}", "{{rows|TABLE|SELECT|COLUMNS}}",
+                      "{{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}", "pending (WORDS; `NODE-ID`)",
+                      "any marker of\nthis language but a quote of a row", "never a text cell of a\n"):
+            self.assertIn(words, reference)
+        self.assertNotIn("records held as tables rather than prose are not read", " ".join(reference.split()))
+        self.assertIn("tables of the machine's folder are read through the table\nform", reference)
+        self.assertNotIn("leading figures of the Count cells", reference)
+
+    def test_the_tables_readme_states_the_procedure_the_kinds_the_provenances_the_mark_and_every_refusal(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
+        readme = self.text(f"{generator.DEFAULT_MACHINE}/tables/README.md")
+        steps = ("choose the table of its kind", "add the row", "substitute it", "task docs:regenerate", "task docs:check")
+        positions = [readme.lower().index(step.lower()) for step in steps]
+        self.assertEqual(sorted(positions), positions)
+        for words in ("`text`", "`count`", "`figure`", "`reference`", "A shared evidence grade", "A decision", "Pending",
+                      "controller-board-design-constraints.md", "owned by the shared evidence grades section",
+                      "pending (WORDS; `NODE-ID`)", "**pending** (WORDS; `NODE-ID`)", "`{{quote|row|...}}`",
+                      "{{row|TABLE|ROW|COLUMN}}", "{{rows|TABLE|SELECT|COLUMNS}}", "{{count|ROW+ROW}}",
+                      "task docs:check -- --format json", "task docs:reads"):
+            self.assertIn(words, readme)
+        with open(generator.__file__, encoding="utf-8") as handle:
+            source = handle.read()
+        kinds = set(re.findall(r'"(table-[a-z\-]+)"', source)) | {
+            "row-missing", "column-missing", "count-from-prose", "value-absent", "source-malformed"}
+        for kind in sorted(kinds):
+            self.assertIn(f"| `{kind}` |", readme, kind)
+        # The grade vocabulary is read from the shared section: a grade it holds is not copied into the readme's rule.
+        self.assertNotIn("published unverified", readme)
 
 
 if __name__ == "__main__":
