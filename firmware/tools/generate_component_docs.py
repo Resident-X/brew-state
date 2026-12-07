@@ -222,10 +222,9 @@ range of two numbers sharing one unit; reference, a row of a table, written
 table:row. Its `rows` each carry an id, unique in the table, every declared
 column (none where the row has nothing to say), and exactly one provenance: a
 grade of the shared evidence-grade section of the board design constraints record
-with its basis (and, for inferred, the rows it was worked from, as `inputs`, or the
-dated record, section and reading it was worked in, as `record`, or both), a
-decision naming an active decision node, or, on a cell that holds no value, a
-pending mark naming the work in words and by an active node. A cell may be a mapping of its value and
+with its basis (and, for inferred, the rows it was worked from, none of them the
+row itself), a decision naming an active decision node, or, on a cell that holds
+no value, a pending mark naming the work in words and by an active node. A cell may be a mapping of its value and
 a provenance of its own, which governs that cell; a row may list the graph
 criteria that rely on it, each active. Every refusal names the table, the row and
 the column. A table with a reference column `channel` and a text column `cell`
@@ -981,8 +980,7 @@ class Tables:
                       "decision or pending", row=label, column=column)
             return None
         kind = kinds[0]
-        allowed = {"grade": {"grade", "basis", "inputs", "record"}, "decision": {"decision"},
-                   "pending": {"pending", "node"}}
+        allowed = {"grade": {"grade", "basis", "inputs"}, "decision": {"decision"}, "pending": {"pending", "node"}}
         for key in sorted(set(given) - allowed[kind]):
             self.fail(table, "table-provenance", f"a {kind} provenance has no key {key!r}",
                       row=label, column=column)
@@ -1022,25 +1020,19 @@ class Tables:
             self.fail(table, "table-basis", "a grade carries no basis: say where the figure was read, measured "
                       "or worked from", row=label, column=column)
         inputs = given.get("inputs")
-        record = given.get("record")
         if grade == "inferred":
-            if inputs is None and record is None:
-                self.fail(table, "table-inputs", "an inferred grade names neither inputs nor a record: list the rows "
-                          "it was worked from, each as table:row, or name the dated record, section and reading it "
-                          "was worked in", row=label, column=column)
-            if inputs is not None:
-                if not isinstance(inputs, list) or not inputs or not all(isinstance(item, str) for item in inputs):
-                    self.fail(table, "table-inputs", "an inferred grade's inputs are no list of rows: write each "
-                              "as table:row", row=label, column=column)
-                else:
-                    for item in inputs:
+            if not isinstance(inputs, list) or not inputs or not all(isinstance(item, str) for item in inputs):
+                self.fail(table, "table-inputs", "an inferred grade names no inputs: list the rows it was worked "
+                          "from, each as table:row", row=label, column=column)
+            else:
+                for item in inputs:
+                    if item == f"{table.name}:{label}":
+                        self.fail(table, "table-inputs", "an inferred grade names its own row as an input: list "
+                                  "the other rows it was worked from", row=label, column=column)
+                    else:
                         self.references.append((table, label, column, item))
-            if record is not None and (not isinstance(record, str) or not record.strip()):
-                self.fail(table, "table-inputs", "an inferred grade's record names no dated record, section and "
-                          "reading", row=label, column=column)
-        elif inputs is not None or record is not None:
-            self.fail(table, "table-inputs", "only an inferred grade names inputs or a record", row=label,
-                      column=column)
+        elif inputs is not None:
+            self.fail(table, "table-inputs", "only an inferred grade names inputs", row=label, column=column)
 
     def check_cell(self, table: Table, row: dict, label: str, column: str, spec: dict, written) -> None:
         pending = False

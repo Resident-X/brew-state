@@ -2716,9 +2716,7 @@ class TheTableForm(Project):
             self.put(fact("f1", provenance={"grade": "measured", **({} if basis is None else {"basis": basis})}))
             self.refused("table-basis", "carries no basis", "f1", "provenance")
         self.put(fact("f1", provenance={"grade": "measured", "basis": "x", "inputs": ["facts:f2"]}))
-        self.refused("table-inputs", "only an inferred grade names inputs or a record", "f1", "provenance")
-        self.put(fact("f1", provenance={"grade": "measured", "basis": "x", "record": "a record"}))
-        self.refused("table-inputs", "only an inferred grade names inputs or a record", "f1", "provenance")
+        self.refused("table-inputs", "only an inferred grade names inputs", "f1", "provenance")
         os.remove(os.path.join(self.root, GRADES))
         self.put(fact("f1"))
         self.assert_error("source-missing", GRADES, "is missing")
@@ -2728,21 +2726,20 @@ class TheTableForm(Project):
         worked = {"grade": "inferred", "basis": "worked from the pump's rating"}
         self.put(fact("f1", provenance={**worked, "inputs": ["facts:f2", "channels:tst-pump"]}), fact("f2"))
         self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
-        self.put(fact("f1", provenance={**worked, "inputs": ["facts:f2"], "record": "reference-machine.md § Supply, read 2026-10-13"}),
-                 fact("f2"))
-        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
-        self.put(fact("f1", provenance={**worked, "record": "reference-machine.md § Supply, read 2026-10-13"}))
-        self.assertEqual("pass", self.check()["verdict"], self.check()["errors"])
-        self.put(fact("f1", provenance=dict(worked)), fact("f2"))
-        self.refused("table-inputs", "names neither inputs nor a record", "f1", "provenance")
-        for inputs in ([], "facts:f2", [3]):
-            self.put(fact("f1", provenance={**worked, "inputs": inputs}), fact("f2"))
-            self.refused("table-inputs", "inputs are no list of rows", "f1", "provenance")
-        for record in ("", "  ", 3):
-            self.put(fact("f1", provenance={**worked, "record": record}))
-            self.refused("table-inputs", "names no dated record, section and reading", "f1", "provenance")
+        for inputs in (None, [], "facts:f2", [3]):
+            self.put(fact("f1", provenance={**worked, **({} if inputs is None else {"inputs": inputs})}), fact("f2"))
+            self.refused("table-inputs", "names no inputs", "f1", "provenance")
+        self.put(fact("f1", provenance={**worked, "inputs": ["facts:f2"], "record": "a record"}), fact("f2"))
+        self.refused("table-provenance", "has no key 'record'", "f1", "provenance")
         self.put(fact("f1", provenance={**worked, "inputs": ["facts:gone"]}), fact("f2"))
         self.refused("table-reference", "'facts:gone' names no row", "f1", "provenance")
+
+    def test_an_inferred_grade_naming_its_own_row_as_an_input_is_refused(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
+        worked = {"grade": "inferred", "basis": "worked from itself"}
+        for inputs in (["facts:f1"], ["facts:f2", "facts:f1"]):
+            self.put(fact("f1", provenance={**worked, "inputs": inputs}), fact("f2"))
+            self.refused("table-inputs", "names its own row as an input", "f1", "provenance")
 
     def test_a_decision_provenance_names_an_active_decision_node(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1: A table row without a unique id, every declared column or one honest provenance is refused
@@ -3345,12 +3342,12 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
                     continue
                 self.assertTrue(given["basis"].strip(), row["id"])
                 if given["grade"] == "inferred":
-                    self.assertTrue(given.get("inputs") or given.get("record"), row["id"])
-                    for item in given.get("inputs", []):
+                    self.assertTrue(given.get("inputs"), row["id"])
+                    for item in given["inputs"]:
                         self.assertIn(item, row_ids, row["id"])
                         self.assertNotEqual(f"{table}:{row['id']}", item, row["id"])
                 else:
-                    self.assertEqual(set(), {"inputs", "record"} & set(given), row["id"])
+                    self.assertNotIn("inputs", given, row["id"])
         # A figure row is read against its own source, so the channel row that states it may be graded otherwise.
         for row in rows["channel-figures"]:
             self.assertIn(row["channel"].split(":")[1], by_id, row["id"])

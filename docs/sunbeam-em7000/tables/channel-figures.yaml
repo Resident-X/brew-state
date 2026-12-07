@@ -49,11 +49,10 @@ rows:
   token: none
   provenance:
     grade: inferred
-    basis: the divider's sensitivity peak near 85-90 °C, where the element's resistance meets the divider resistor; carried from the earlier design's record and not re-derived here because the element's beta is pending
+    basis: the divider's sensitivity peak near 85-90 °C, where the element's resistance meets the divider resistor; carried from the earlier design's record and not re-derived here because the element's beta is pending. Worked in controller-design/_carry-forward/reconciliation.md, the controller-io.md row of the coffee thermoblock NTC (the 85-90 °C sensitivity peak belongs to the OEM 10 kΩ divider and is re-derived for another value); that record written 2026-10-23
     inputs:
     - channel-figures:coffee-thermoblock-temperature-sensor-signal-100-kohm
     - channel-figures:coffee-thermoblock-temperature-sensor-signal-10-kohm
-    record: controller-design/_carry-forward/reconciliation.md, the controller-io.md row of the coffee thermoblock NTC (the 85-90 °C sensitivity peak belongs to the OEM 10 kΩ divider and is re-derived for another value); that record written 2026-10-23
 - id: steam-thermoblock-temperature-sensor-signal-sr6000
   channel: channels:steam-thermoblock-temperature-sensor
   cell: signal
@@ -161,9 +160,8 @@ rows:
   count: none
   token: none
   provenance:
-    grade: inferred
-    basis: 'the pressure a probe''s compression gland must hold in the brew line: the coffee pump''s own rating, 15 bar (Ulka EP5, nameplate, controller-design/decisions.md F11), the line''s highest working pressure'
-    record: controller-design/temperature-sensing-front-end.md, the tee used as an elbow (compression gland rated 15 bar and 125 degC or more), read against controller-design/decisions.md F11 and reference-machine.md § Already fitted, other figures (espresso pump rated 15 bar); that record refreshed 2026-10-12
+    grade: project assumption
+    basis: 'the earlier design''s rating floor for a probe fitting in the brew water, chosen there and stated without a derivation: controller-design/temperature-sensing-front-end.md, the tee used as an elbow (compression gland rated 15 bar and 125 degC or more), refreshed 2026-10-12. It equals the espresso pump''s rating, stated in reference-machine.md § Already fitted, Other figures (rated 15 bar, the Ulka EP5''s nameplate figure, consistent across independent listings, not read from a manufacturer datasheet held there), which neither record says it was worked from; replace with the rating of the fitting bought'
 - id: steam-path-pressure-transducer-signal-xdb401
   channel: channels:steam-path-pressure-transducer
   cell: signal
@@ -190,8 +188,9 @@ rows:
   token: none
   provenance:
     grade: inferred
-    basis: an I²C bus has two signal lines (clock and data); read in controller-board-function-forms.md § Steam-path pressure sensing, Reason row (digital I²C as the baseline, a UART possible on the same two signal lines)
-    record: controller-board-function-forms.md § Steam-path pressure sensing, Reason row, as settled by the operator 2026-10-23
+    basis: 'the transducer has an I²C output, and an I²C bus has two signal lines (clock and data): controller-board-function-forms.md § Steam-path pressure sensing, Form and Reason rows (digital I²C as the baseline, a UART possible on the same two signal lines), as settled by the operator 2026-10-23'
+    inputs:
+    - channel-figures:steam-path-pressure-transducer-signal-xdb401
 - id: brew-path-pressure-sensor-signal-kind-0-5-v
   channel: channels:brew-path-pressure-sensor
   cell: signal kind
@@ -200,7 +199,7 @@ rows:
   token: none
   provenance:
     grade: owner statement
-    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED), undated in the record: the 0.5 V to 4.5 V analogue transducer'
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): the 0.5 V to 4.5 V analogue transducer; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
 - id: brew-path-pressure-sensor-signal-kind-4-5-v
   channel: channels:brew-path-pressure-sensor
   cell: signal kind
@@ -209,7 +208,7 @@ rows:
   token: none
   provenance:
     grade: owner statement
-    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED), undated in the record: the 0.5 V to 4.5 V analogue transducer'
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): the 0.5 V to 4.5 V analogue transducer; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
 - id: brew-path-pressure-sensor-header-and-controller-pins-j524
   channel: channels:brew-path-pressure-sensor
   cell: header and controller pins
@@ -218,7 +217,7 @@ rows:
   token: J524
   provenance:
     grade: owner statement
-    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED), undated in the record: header J524, from the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED'
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): header J524, from the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
 - id: brew-path-pressure-sensor-header-and-controller-pins-4
   channel: channels:brew-path-pressure-sensor
   cell: header and controller pins
@@ -227,7 +226,7 @@ rows:
   token: none
   provenance:
     grade: owner statement
-    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED), undated in the record: pin 4 of header J524'
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): pin 4 of header J524; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
 - id: brew-path-pressure-sensor-header-and-controller-pins-pa6
   channel: channels:brew-path-pressure-sensor
   cell: header and controller pins
@@ -236,7 +235,7 @@ rows:
   token: PA6
   provenance:
     grade: owner statement
-    basis: 'the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED: the controller''s PA6 conversion input; undated in the record'
+    basis: 'the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED: the controller''s PA6 conversion input; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
 - id: operator-panel-keys-signal-1-kohm
   channel: channels:operator-panel-keys
   cell: signal
@@ -660,10 +659,9 @@ rows:
   token: none
   provenance:
     grade: inferred
-    basis: '253 V divided by the coil''s cold resistance, 2.496 kΩ at 25 °C (measured, items D1.r, D1.t): 253 / 2496 = 101.4 mA, a bound'
+    basis: '253 V divided by the coil''s cold resistance, 2.496 kΩ at 25 °C (measured, items D1.r, D1.t): 253 / 2496 = 101.4 mA, a bound. Worked in connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row and the inrush working beneath it, readings of 2026-10-19'
     inputs:
     - channel-figures:two-way-solenoid-valve-signal-253-v
-    record: 'connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row and the inrush working beneath it, readings of 2026-10-19'
 - id: two-way-solenoid-valve-signal-253-v
   channel: channels:two-way-solenoid-valve
   cell: signal
@@ -752,8 +750,8 @@ rows:
   count: 5
   token: none
   provenance:
-    grade: inspected
-    basis: 'reference-machine.md § Already fitted, indicator entry: the physical spare-part panel board, traced (undated in the record): five functions: PWR, MAN, ONE, TWO and PRG'
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): five functions, pins 3 to 6 and 8: PWR, MAN, ONE, TWO and PRG'
 - id: operator-panel-led-indicators-count-1
   channel: channels:operator-panel-led-indicators
   cell: count note
@@ -761,8 +759,8 @@ rows:
   count: 1
   token: none
   provenance:
-    grade: inspected
-    basis: 'reference-machine.md § Already fitted, indicator entry: the physical spare-part panel board, traced (undated in the record): one element on PWR and ONE'
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): one indicator cathode on each of PWR (pin 3) and ONE (pin 5)'
 - id: operator-panel-led-indicators-count-2
   channel: channels:operator-panel-led-indicators
   cell: count note
@@ -770,8 +768,8 @@ rows:
   count: 2
   token: none
   provenance:
-    grade: inspected
-    basis: 'reference-machine.md § Already fitted, indicator entry: the physical spare-part panel board, traced (undated in the record): two elements on MAN, TWO and PRG'
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): two indicator cathodes on each of MAN (pin 4), TWO (pin 6) and PRG (pin 8)'
 - id: operator-panel-led-indicators-signal-330-ohm
   channel: channels:operator-panel-led-indicators
   cell: signal
@@ -888,10 +886,9 @@ rows:
   token: none
   provenance:
     grade: inferred
-    basis: a 1 kΩ pull-up equal to the panel's against the closed key's 1 kΩ plus 47 Ω on a 5 V line puts the line near 2.5 V (the divider, 5 V x 1 / (1 + 1))
+    basis: a 1 kΩ pull-up equal to the panel's against the closed key's 1 kΩ plus 47 Ω on a 5 V line puts the line near 2.5 V (the divider, 5 V x 1 / (1 + 1)). Worked in connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet (VCC5 read as 5 V from the MC34063 feedback divider on sheet 3-1), worked 2026-10-12
     inputs:
     - channel-figures:operator-panel-keys-peripheral-class-1-kohm
-    record: connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet (VCC5 read as 5 V from the MC34063 feedback divider on sheet 3-1), worked 2026-10-12
 - id: operator-panel-led-indicators-update-rate-pending
   channel: channels:operator-panel-led-indicators
   cell: update rate

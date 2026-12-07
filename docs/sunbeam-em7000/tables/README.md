@@ -56,7 +56,7 @@ Every row carries an `id`, unique in its table and kept when the row is edited, 
 
 A provenance is one of three:
 
-- **A shared evidence grade**, with its basis: `{grade: parts list, basis: where the figure was read, measured or worked from}`. The vocabulary of grades is owned by the shared evidence grades section of `../controller-board-design-constraints.md` (§ Evidence grades), which this folder reads and does not copy: use a name from its table, written as it is there. A grade with no basis is refused. For the grade `inferred`, add `inputs`, the rows it was worked from, each as `table:row`; where an input is not a row, add `record`, text naming the dated record, the section and the reading or amendment date it was worked in. An inferred grade carries `inputs`, `record` or both, and no other grade carries either.
+- **A shared evidence grade**, with its basis: `{grade: parts list, basis: where the figure was read, measured or worked from}`. The vocabulary of grades is owned by the shared evidence grades section of `../controller-board-design-constraints.md` (§ Evidence grades), which this folder reads and does not copy: use a name from its table, written as it is there. A grade with no basis is refused. For the grade `inferred`, add `inputs`, the rows it was worked from, each as `table:row`, never the row itself.
 - **A decision**: `{decision: DEC-...}`, naming the active decision node that fixes the value. It carries no grade, as the shared section says.
 - **Pending**, on a cell that holds no value: `{pending: words, node: SOL-...}`, naming in words and by an active graph node the work that will settle it. The cell has `provenance: {pending: ..., node: ...}` and no `value`; add `bold: true` to keep the bold of the mark. Whatever renders it shows ``pending (WORDS; `NODE-ID`)``, or ``**pending** (WORDS; `NODE-ID`)`` in bold, never a value.
 
@@ -92,7 +92,7 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `table-provenance` | Give the row exactly one provenance of the three above, and a pending mark only on a cell. |
 | `table-grade` | Use a grade the shared evidence grades section holds. |
 | `table-basis` | Say where the figure was read, measured or worked from. |
-| `table-inputs` | Name the rows an `inferred` grade was worked from, as `table:row`, or the dated record, section and reading it was worked in as `record`, and give neither to any other grade. |
+| `table-inputs` | Name the rows an `inferred` grade was worked from, as `table:row`, other than the row itself, and give inputs to no other grade. |
 | `table-pending` | Name the work in words and by an active node, and write no value in a pending cell. |
 | `table-missing` | A marker names a table with no file here: write the file or correct the name. |
 | `row-missing` | A marker, or a count term, names a row the table does not have, or a selection that picks none: correct the id. |
