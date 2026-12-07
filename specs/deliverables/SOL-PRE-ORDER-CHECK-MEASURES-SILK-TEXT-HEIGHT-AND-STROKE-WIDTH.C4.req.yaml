@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: inspection
-text: |
-  Every design the repository tracks passes the pre-order check's silk rule: the review-proof design is widened the same way as the main board, before the 22-seed baselines are recorded; the method-proof and circuit-review-proof designs are widened when their board file is outside the key their recorded baselines hold and accepted in their own workmanship records when it is inside, with the key checked and stated; and any other design that fails is widened the same way unless it is a proof design whose recorded baseline key holds its board file. No recorded baseline is edited or re-recorded for a design other than the review-proof design. Out of scope: any copper change and the baselines' recording.
+text: |-
+  Every design the repository tracks passes the pre-order check's silk rule: all five proof designs, review-proof, method-proof, circuit-review-proof, gate-proof and record-keys-proof, are widened the same way as the main board, with no acceptance entry added to a proof design. test_layout_review_proof's design pin moves to the recorded design hash, and no recorded baseline is edited or re-recorded in this change. Out of scope: any copper change and the baselines' recording.
 links:
   - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH
     type: criterion-of
