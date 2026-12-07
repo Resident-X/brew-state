@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""The signal study check, run on throwaway studies with a stand-in for the study's script.
+
+A throwaway repository holds a board file, a `signal-study/` folder with a manifest pinning the board file, a conditions file,
+a committed `figures.json`, and a stand-in `run_study.py` that writes figures worked out from the board file's own text, so
+every verdict comes from the check's reading of manifests, conditions and figures and never from the real board or any tool.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
+sys.path.insert(0, TOOLS)
+
+import signal_study_check as check  # noqa: E402
+
+C3 = ("The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a "
+      "re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file "
+      "or figure at fault.")
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+# The stand-in reads the pinned board file named in manifest.yaml and writes, as figures, the length of its text and what its
+# `# scale` line says, so a changed board file changes a figure and a stand-in told to misbehave does.
+STAND_IN = """#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+out = args[args.index("--out") + 1]
+here = os.path.dirname(os.path.abspath(__file__))
+mode = open(os.path.join(here, "mode")).read().strip() if os.path.exists(os.path.join(here, "mode")) else "ok"
+if mode == "cannot":
+    print("no simulator", file=sys.stderr); sys.exit(2)
+if mode == "crash":
+    print("Traceback: boom", file=sys.stderr); sys.exit(1)
+board = open(os.path.join(here, "..", "board.kicad_pcb")).read()
+figures = {"net.a.length_mm": float(len(board)), "net.a.delay_ns": 0.2500, "sck.h0.10.ring_v": 0.1000}
+if mode == "drift":
+    figures["net.a.delay_ns"] = 0.2600
+    figures["sck.h0.10.ring_v"] = 0.1004
+if mode == "extra":
+    figures["net.b.length_mm"] = 1.0
+if mode == "missing":
+    del figures["net.a.delay_ns"]
+if mode == "text":
+    figures["net.a.delay_ns"] = "slow"
+os.makedirs(out, exist_ok=True)
+json.dump(figures, open(os.path.join(out, "figures.json"), "w"))
+"""
+
+BOARD = "(kicad_pcb (net 1))\n"
+CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\n"
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class Study:
+    """A repository folder holding a board file and its signal study; `figures` are the committed figures."""
+
+    def __init__(self, board=BOARD, figures=None, conditions=CONDITIONS, manifest=None):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = self.dir.name
+        self.folder = os.path.join(self.root, "board", "signal-study")
+        os.makedirs(self.folder)
+        self.board_path = os.path.join(self.root, "board", "board.kicad_pcb")
+        self.write(self.board_path, board)
+        self.write(os.path.join(self.folder, "run_study.py"), STAND_IN)
+        committed = figures if figures is not None else {"net.a.length_mm": float(len(BOARD)), "net.a.delay_ns": 0.25, "sck.h0.10.ring_v": 0.1}
+        self.write(os.path.join(self.folder, "figures.json"), json.dumps(committed))
+        self.write(os.path.join(self.folder, "conditions.yaml"), conditions)
+        self.write(os.path.join(self.folder, "manifest.yaml"),
+                   manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n")
+
+    def write(self, path, text):
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def mode(self, name):
+        self.write(os.path.join(self.folder, "mode"), name)
+
+    def problems(self, manifest_only=False):
+        return check.check_study(self.folder, manifest_only, [])
+
+    def run(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = check.main(["--folder", self.folder, *args])
+        return status, out.getvalue(), err.getvalue()
+
+    def close(self):
+        self.dir.cleanup()
+
+
+class SignalStudyCheckTest(unittest.TestCase):
+    def study(self, **kwargs):
+        study = Study(**kwargs)
+        self.addCleanup(study.close)
+        return study
+
+    def test_a_study_whose_board_files_and_figures_match_passes_and_says_so(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        self.assertEqual([], study.problems())
+        status, out, _ = study.run("--ngspice", sys.executable, "--cc", sys.executable)
+        self.assertEqual(0, status)
+        self.assertIn("| PASS", out)
+        self.assertIn("every figure re-runs to its committed value", out)
+
+    def test_a_changed_board_file_fails_naming_the_file_and_both_hashes(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        changed = BOARD + "(segment (start 1 1))\n"
+        study.write(study.board_path, changed)
+        problems = study.problems(manifest_only=True)
+        self.assertEqual(1, len(problems))
+        self.assertIn("board.kicad_pcb", problems[0])
+        self.assertIn(sha(changed), problems[0])
+        self.assertIn(sha(BOARD), problems[0])
+        self.assertIn(COMMIT[:8], problems[0])
+
+    def test_a_single_changed_byte_in_a_pinned_file_is_enough(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.write(study.board_path, BOARD.replace("1", "2"))
+        self.assertEqual(1, len(study.problems(manifest_only=True)))
+
+    def test_the_manifest_only_check_runs_no_script_and_needs_no_tool(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.mode("crash")           # a re-run would fail; the manifest-only check never starts it
+        status, out, err = study.run("--manifest-only", "--ngspice", "/no/such/ngspice", "--cc", "/no/such/cc")
+        self.assertEqual((0, ""), (status, err))
+        self.assertIn("matches its recorded hash", out)
+        study.write(study.board_path, "(kicad_pcb (net 2))\n")
+        status, out, _ = study.run("--manifest-only")
+        self.assertEqual(1, status)
+        self.assertIn("board.kicad_pcb", out)
+        self.assertIn("FAIL", out)
+
+    def test_a_pinned_file_that_is_missing_fails_naming_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        os.remove(study.board_path)
+        problems = study.problems(manifest_only=True)
+        self.assertEqual(1, len(problems))
+        self.assertIn("board.kicad_pcb", problems[0])
+        self.assertIn("does not exist", problems[0])
+
+    def test_every_pinned_file_is_held_and_each_failure_names_its_own_file(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        second = "(setup)\n"
+        manifest = (f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n"
+                    f"  - path: ../board.kicad_pro\n    sha256: {sha(second)}\n")
+        study = self.study(manifest=manifest)
+        study.write(os.path.join(study.root, "board", "board.kicad_pro"), "(setup changed)\n")
+        problems = study.problems(manifest_only=True)
+        self.assertEqual(1, len(problems))
+        self.assertIn("board.kicad_pro", problems[0])
+        self.assertNotIn("board.kicad_pcb", problems[0])
+
+    def test_a_missing_or_malformed_manifest_fails_instead_of_passing_unchecked(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        bad = {
+            "not a mapping": "- just\n- a list\n",
+            "no commit": f"inputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "short commit": f"commit: abc123\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "no inputs": f"commit: {COMMIT}\n",
+            "empty inputs": f"commit: {COMMIT}\ninputs: []\n",
+            "no hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n",
+            "upper case hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD).upper()}\n",
+            "short hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: abcd\n",
+            "listed twice": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "unknown key": f"commit: {COMMIT}\nnote: x\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "unparseable": "commit: [unclosed\n",
+        }
+        for name, text in bad.items():
+            with self.subTest(name):
+                study = self.study(manifest=text)
+                problems = study.problems(manifest_only=True)
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn("manifest.yaml", problems[0])
+        study = self.study()
+        os.remove(os.path.join(study.folder, "manifest.yaml"))
+        problems = study.problems(manifest_only=True)
+        self.assertEqual(1, len(problems))
+        self.assertIn("manifest.yaml", problems[0])
+
+    def test_a_malformed_conditions_file_fails_naming_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        bad = {
+            "unknown key": CONDITIONS + "speed: fast\n",
+            "negative tolerance": "tolerance: -1\n",
+            "text tolerance": "tolerance: loose\n",
+            "a path as the script": "run: ../elsewhere.py\n",
+            "entry without a reason": "tolerances:\n  - figure: 'sck.*'\n    tolerance: 0.1\n",
+            "entry with a blank reason": "tolerances:\n  - figure: 'sck.*'\n    tolerance: 0.1\n    reason: '  '\n",
+            "entry with a stray key": "tolerances:\n  - figure: 'sck.*'\n    tolerance: 0.1\n    reason: x\n    note: y\n",
+            "not a mapping": "- a\n",
+        }
+        for name, text in bad.items():
+            with self.subTest(name):
+                study = self.study(conditions=text)
+                problems = study.problems()
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn("conditions.yaml", problems[0])
+
+    def test_a_figure_beyond_the_tolerance_fails_naming_the_figure_and_one_within_it_passes(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.mode("drift")           # net.a.delay_ns 0.25 -> 0.26 (4 percent); sck.h0.10.ring_v 0.1 -> 0.1004 (0.4 percent)
+        problems = study.problems()
+        self.assertEqual(2, len(problems), problems)       # both are further apart than 0.1 percent
+        self.assertTrue(any(p.startswith("net.a.delay_ns:") for p in problems))
+        self.assertTrue(any(p.startswith("sck.h0.10.ring_v:") for p in problems))
+        # a tolerance that covers the small drift and not the large one lets exactly the small one through
+        conditions = CONDITIONS.replace("tolerances: []", "tolerances:\n  - figure: 'sck.*'\n    tolerance: 0.005\n    reason: transient crossing\n")
+        study = self.study(conditions=conditions)
+        study.mode("drift")
+        problems = study.problems()
+        self.assertEqual(1, len(problems), problems)
+        self.assertTrue(problems[0].startswith("net.a.delay_ns:"))
+        self.assertIn("0.25", problems[0])
+        self.assertIn("0.26", problems[0])
+
+    def test_the_tolerance_is_relative_with_an_absolute_floor_and_its_edge_is_inclusive(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        conditions = {"tolerance": 0.01, "absolute": 0.5, "tolerances": []}
+        self.assertEqual([], check.compare_figures({"x": 100.0}, {"x": 101.0}, conditions))          # exactly 1 percent of the larger? 1.0 <= 1.01
+        self.assertEqual(1, len(check.compare_figures({"x": 100.0}, {"x": 102.5}, conditions)))     # 2.5 > 0.01 x 102.5
+        self.assertEqual([], check.compare_figures({"x": 0.0}, {"x": 0.5}, conditions))              # inside the floor although relatively infinite
+        self.assertEqual(1, len(check.compare_figures({"x": 0.0}, {"x": 0.51}, conditions)))
+        self.assertEqual(1, len(check.compare_figures({"x": 100.0}, {"x": 98.0}, conditions)))      # below as well as above
+
+    def test_a_figure_only_one_side_holds_or_that_is_not_a_number_fails_naming_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        for mode, name in (("extra", "net.b.length_mm"), ("missing", "net.a.delay_ns"), ("text", "net.a.delay_ns")):
+            with self.subTest(mode):
+                study = self.study()
+                study.mode(mode)
+                problems = study.problems()
+                self.assertEqual(1, len(problems), problems)
+                self.assertTrue(problems[0].startswith(name + ":"), problems)
+        self.assertEqual(1, len(check.compare_figures({"x": True}, {"x": True}, {"tolerance": 1, "absolute": 1, "tolerances": []})))
+        self.assertEqual(1, len(check.compare_figures({"x": float("nan")}, {"x": 1.0}, {"tolerance": 1, "absolute": 1, "tolerances": []})))
+
+    def test_a_tolerance_entry_that_matches_no_figure_fails_so_a_stale_listing_cannot_hide(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        conditions = CONDITIONS.replace("tolerances: []", "tolerances:\n  - figure: 'gone.*'\n    tolerance: 0.5\n    reason: a figure the study no longer has\n")
+        study = self.study(conditions=conditions)
+        problems = study.problems()
+        self.assertEqual(1, len(problems))
+        self.assertIn("gone.*", problems[0])
+
+    def test_a_board_change_makes_the_figures_part_fail_too_because_the_rerun_differs(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.write(study.board_path, BOARD + "(more copper)\n")
+        problems = study.problems()
+        self.assertEqual(2, len(problems), problems)
+        self.assertIn("board.kicad_pcb", problems[0])
+        self.assertTrue(problems[1].startswith("net.a.length_mm:"))
+
+    def test_a_committed_figures_file_that_is_missing_or_not_json_fails_naming_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.write(os.path.join(study.folder, "figures.json"), "{not json")
+        problems = study.problems()
+        self.assertEqual(1, len(problems))
+        self.assertIn("figures.json", problems[0])
+        os.remove(os.path.join(study.folder, "figures.json"))
+        problems = study.problems()
+        self.assertEqual(1, len(problems))
+        self.assertIn("figures.json", problems[0])
+
+    def test_a_script_that_crashes_fails_and_one_that_cannot_run_is_refused(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.mode("crash")
+        problems = study.problems()
+        self.assertEqual(1, len(problems))
+        self.assertIn("exited 1", problems[0])
+        self.assertIn("boom", problems[0])
+        study.mode("cannot")
+        status, _, err = study.run("--ngspice", sys.executable, "--cc", sys.executable)
+        self.assertEqual(2, status)
+        self.assertIn("no simulator", err)
+
+    def test_a_missing_tool_and_a_repository_with_no_study_are_refused_not_failed(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        status, _, err = study.run("--ngspice", "/no/such/ngspice", "--cc", sys.executable)
+        self.assertEqual(2, status)
+        self.assertIn("ngspice", err)
+        status, _, err = study.run("--ngspice", sys.executable, "--cc", "/no/such/cc")
+        self.assertEqual(2, status)
+        self.assertIn("/no/such/cc", err)
+        with tempfile.TemporaryDirectory() as empty:
+            subprocess.run(["git", "init", "-q"], cwd=empty, check=True)
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = check.main(["--root", empty, "--manifest-only"])
+            self.assertEqual(2, status)
+            self.assertIn("no tracked signal-study folder", err.getvalue())
+
+    def test_a_study_is_found_from_the_files_git_tracks_and_an_untracked_folder_is_not(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        subprocess.run(["git", "init", "-q"], cwd=study.root, check=True)
+        self.assertEqual([], check.tracked_studies(study.root))
+        subprocess.run(["git", "add", "-A"], cwd=study.root, check=True)
+        self.assertEqual([study.folder], check.tracked_studies(study.root))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = check.main(["--root", study.root, "--manifest-only"])
+        self.assertEqual(0, status)
+        study.write(study.board_path, "(changed)\n")
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(1, check.main(["--root", study.root, "--manifest-only"]))
+
+    def test_a_long_list_of_failures_is_cut_to_a_screen_with_the_count_of_the_rest(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            check.report("/x/signal-study", [f"fig{i}: differs" for i in range(check.MAX_LISTED + 7)])
+        self.assertIn("FAIL", out.getvalue())
+        self.assertIn("... and 7 more", out.getvalue())
+        self.assertIn(f"fig{check.MAX_LISTED - 1}:", out.getvalue())
+        self.assertNotIn(f"fig{check.MAX_LISTED}:", out.getvalue())
+
+
+class DeclarationTest(unittest.TestCase):
+    """The task, the nightly's declaration and the round's silence about the check."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+            cls.taskfile = handle.read()
+
+    def task_block(self, name):
+        start = self.taskfile.index(f"\n  {name}:\n") + 1
+        end = self.taskfile.find("\n  # ----", start)
+        following = self.taskfile.find("\n\n  ", start + 1)
+        return self.taskfile[start:min(x for x in (end, following) if x != -1)]
+
+    def test_the_task_runs_the_check_with_the_ngspice_and_compiler_the_repository_names(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        block = self.task_block("sim:signal-study")
+        self.assertIn("signal_study_check.py", block)
+        self.assertIn('--ngspice "{{.NGSPICE}}"', block)
+        self.assertIn('--cc "{{.CC}}"', block)
+        self.assertIn("ngspice 47", block)
+        self.assertIn("not by the build round", block)
+
+    def test_the_complete_verification_declares_the_check_and_the_build_round_does_not_run_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        verify = self.taskfile[self.taskfile.index("verify_gate.py --task"):]
+        verify = verify[:verify.index("\n")]
+        self.assertIn("--gate sim:signal-study", verify)
+        self.assertLess(verify.index("--gate sim:circuit-proof"), verify.index("--gate sim:signal-study"))
+        round_gate = self.taskfile[self.taskfile.index("round_gate.py --task"):]
+        round_gate = round_gate[:round_gate.index("\n")]
+        self.assertNotIn("signal-study", round_gate)
+
+    def test_the_hosted_runner_already_builds_ngspice_47_and_a_compiler_comes_with_the_runner_image(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        with open(os.path.join(REPOSITORY, ".github", "workflows", "nightly-verify.yml"), encoding="utf-8") as handle:
+            workflow = handle.read()
+        # ngspice is built from its source archive on the runner, which needs the runner's C compiler: the study's solver is built by the same one
+        self.assertIn('NGSPICE_VERSION: "47"', workflow)
+        self.assertIn("./configure", workflow)
+        self.assertIn("make -j", workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()

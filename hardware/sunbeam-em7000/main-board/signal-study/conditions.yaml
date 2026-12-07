@@ -1,0 +1,30 @@
+# What `task sim:signal-study` (hardware/tools/signal_study_check.py) needs to know about this folder.
+# The study is re-run into a scratch directory by the script below; every figure of its figures.json is held to the committed
+# figures.json to the tolerances here. The pinned board files are in manifest.yaml.
+run: run_study.py
+timeout_s: 3600
+# Relative difference allowed between a figure the re-run gives and the committed one.
+tolerance: 1.0e-3
+# Figures are written to four decimal places or fewer, so two runs agree to within the last place at least.
+absolute: 1.0e-4
+tolerances:
+  - figure: "sck.*"
+    tolerance: 5.0e-3
+    absolute: 2.0e-3
+    reason: a transient measured where a waveform crosses a level moves in the third figure between ngspice builds and between arm64 and x86-64 machines, as the circuit proof's decks do (its conditions file)
+  - figure: "mosi.*"
+    tolerance: 5.0e-3
+    absolute: 2.0e-3
+    reason: the same transient simulation as the SCK deck, with the same sensitivity at a crossing
+  - figure: "miso.*"
+    tolerance: 5.0e-3
+    absolute: 2.0e-3
+    reason: delays read at the instant a waveform crosses 70 percent of the supply, which moves with the simulator's time step
+  - figure: "budget.*"
+    tolerance: 5.0e-3
+    absolute: 2.0e-3
+    reason: sums of the transient figures above, so they move as those move
+  - figure: "pdn.*first_above*"
+    tolerance: 0.12
+    absolute: 0.0
+    reason: the sweep has 40 points a decade, so the first point above a level is one grid step (about 5.9 percent) away from its neighbour when the impedance moves by a part in a thousand; the level crossing is read to the grid

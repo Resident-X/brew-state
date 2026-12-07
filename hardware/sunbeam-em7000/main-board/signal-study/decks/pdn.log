@@ -1,0 +1,22 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * supply impedance at each supply pin, 1 a injected, base and pessimistic corners
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Warning: singular matrix:  check node p16_pess
+
+Note: Starting dynamic gmin stepping
+... (node listing trimmed)
+Warning: singular matrix:  check node p10_pess_3b
+Warning: singular matrix:  check node p10_pess_3b
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+No. of Data Rows : 161
+Note: Simulation executed from .control section 
