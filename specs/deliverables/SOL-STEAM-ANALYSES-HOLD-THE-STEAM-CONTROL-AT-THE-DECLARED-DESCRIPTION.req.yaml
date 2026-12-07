@@ -10,6 +10,8 @@ text: |
   The belief that the steam control reads no description, which the generators and the host harness state in their own prose, is replaced by a statement the run itself prints, so what a record says its steam loop was built from comes from the code once and cannot drift from it.
 
   A steam corner that passed only because its loop knew its machine, and fails once the control is held, is a control finding reported in its record; this solution does not retune the control to hide it.
+
+  The records are read by the builder (PER-BUILDER-001), who works from them to judge whether the shipped control holds the machine across the error its description declares. They need each record to say whether a corner's verdict was taken with the control held at the declared description or built from the corner, and to read a control finding as what it is: a corner at which the control as shipped, knowing only the declared description, does not hold the machine.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
