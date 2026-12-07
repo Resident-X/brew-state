@@ -279,7 +279,39 @@ The claims of `signal-study.md` added or changed when the SPI3 overshoot was gra
 | Pins U620, U621: 0.20 and 0.22 V; 0.17 to 0.22 V across heights; worst 0.2245 V; about 3.5 V peak (3.3 + 0.22) | `figures.json` `{sck,mosi}.h*.ibis.clamp*.U62[01].*`; `results.md`; `test_signal_study_ibis_corner.py` |
 | AMC pins 0.15 and 0.16 V; pads 0.16 V; no re-crossing | `figures.json` `*.ibis.clamp*.U601.*`, `*.R61[01].1.*`; `results.md` |
 | Swept pad figures 0.43, 0.22, 0.09, 0.04 V, and the worst pad reading under the worst pin | `figures.json` `*.R61[01].1.*`; `results.md` section 2 |
-| Resolved by analysis; C21's scope reading no longer closes it | REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7; the figures above against the 0.3 V of DEL-HW-BRING-UP.C21 (that criterion is not amended here) |
+| Resolved by analysis; C21's scope reading no longer closes it | REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7; the figures above against the 0.3 V of DEL-HW-BRING-UP.C21 and the MAX31865 absolute maximum of DVDD + 0.3 V (that criterion's 0.3 V limit is not changed) |
 | The verdict holds at speed Low | `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C30 |
 | HX711 supply capacitors are a known, closed finding | `independent-review.md` row M58 (owner, 2026-12-01) |
+
+### Absence claims, each searched in the repository
+
+Every statement that something is not published, unknown, absent or required by nothing, in `signal-study.md`, this record and the graph nodes this change touches, held against `git grep` for the part, the figure and the datasheet, the board file and `query`/`show` on the graph. A claim about a maker's sheet is held only to what the repository records of that sheet.
+
+| Claim | Searched | Result |
+|---|---|---|
+| MAX31865 pin overshoot rating not in the repository, or not published (study sections 2 and 8 and bottom line; the damping leaf and its C2) | `pin-limits.yaml`, `schematic-review.md` | **False, corrected**: digital pins -0.3 V to DVDD + 0.3 V (19-6478 Rev 3) |
+| Thermistor values not in the repository | `connector-pinouts.md`, `open-items.md`, `circuit-proof.md` | **False in part, corrected**: R25 and the divider recorded; beta and tolerance class are not |
+| No lower bound on the controller's output impedance | `ibis-low-speed.yaml` | **False, corrected**: no datasheet bound; the IBIS model gives 7.0 ohm at Low |
+| DC-bias loss of capacitors not in the repository | `circuit-proof.md`, `parts-specification.yaml`, `open-items.md` | **False in part, corrected**: the 22 uF output capacitors' plot is recorded |
+| There is no weight requirement (study section 4; DEL-HW-BRING-UP.C21) | `query`, REQ-GRAVIMETRIC-ENDPOINT-001, REQ-DELIVERY-FIDELITY-001 | **False, corrected**: a weight endpoint is required; no figure for its accuracy |
+| No declared accuracy for the supply current | `circuit-proof.md` E1.5, REQ-MEASUREMENT-001, DEL-HW-BRING-UP.C22 | **Overstated, corrected**: no requirement figure; C22 holds the calibrated channel to 1.6 % |
+| No accuracy declared for the in-stream probes | `circuit-proof.md` E3.1, REQ-MEASUREMENT-001, REQ-DELIVERY-FIDELITY-001 | **Overstated, corrected** to the board records, which give none |
+| No criterion requires a reading of the supply nodes of section 5 | DEL-HW-BRING-UP criteria, `open-items.md`, `bring-up-provision.md` | **False in part, corrected**: TP206, TP302 and the 5 V ripple rows are read, not DCDC_OUT, HLDO_OUT or +3V3A noise |
+| C21's limit is "not amended here" (this record) | `git diff` of DEL-HW-BRING-UP.C21 | **False, corrected**: its margins are amended, its 0.3 V is not |
+| The re-run left the supply-impedance figures inside every limit (DEC-MAIN-BOARD-3V3-RAIL-IS-A-POUR-ON-IN2) | study sections 5 and 6 | **False, corrected**: the model cannot grade the 50 mV ripple limit |
+| No stackup heights in the board file or the repository; controlled impedance not asked | board file, `manufacturer-limits.yaml`, `design-rules.md`, `fabrication-notes.md`, `docs/board-manufacturer-jlcpcb.md` | holds |
+| No published minimum edge time for the controller; the maker's IBIS file not committed; LQFP100 lists no 3.3 V model for the two pins | `serial_bus_settings.py`, `git ls-files`, `ibis-low-speed.yaml` | holds |
+| Neither slave's sheet figure for its output edge | `circuit-proof.md`, `E_spi_bus.py` | holds (none recorded) |
+| HX711 noise, supply rejection and transient current not in the repository | `git grep` HX711, PSRR, noise | holds |
+| Controller transient current not in the repository | `git grep`, `circuit-proof.md` budget | holds |
+| IRM-20 switching frequency not in the repository | `circuit-proof.md` U301 row; the 65 kHz in `mains-inlet-protection.md` is the IRM-10-5's | holds |
+| Converter internal regulator figures and ferrite impedance below 100 MHz not in the repository | `git grep` FCM1608KF (600 ohm at 100 MHz and DC resistance only) | holds |
+| Capacitor ESL not in the repository | `git grep -w ESL` | holds |
+| Crystal motional capacitance not in the repository; Y402 shunt capacitance maximum not stated | `git grep`, `open-items.md` M3 | holds |
+| No requirement on the real-time clock (study; C21; the bring-up readings leaf) | `query` real-time clock | holds |
+| No test point on SCK, MOSI, +3V3 or the 32.768 kHz crystal; TP603 to TP608 removed | board file, `bring-up-provision.md` | holds |
+| The earlier study's scripts and outputs were never committed | `git ls-tree` at c25f3af6 | holds |
+| C25 states no number for the load-cell noise; no criterion reads the amplifiers' supply pins or isolates the shunt pickup | `show` DEL-HW-BRING-UP.C21, C22, C25 | holds |
+| No phase angle and no C409 distance in the redone study | `signal-study.md` | holds |
+| No weight accuracy for the 100 ppm limit to come from ("no requirement stating one") | as the weight row above | holds |
 
