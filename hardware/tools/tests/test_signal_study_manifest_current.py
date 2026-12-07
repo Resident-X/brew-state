@@ -28,10 +28,6 @@ def studies():
 
 
 MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
-C2 = ("Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the "
-      "bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its "
-      "criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.")
-
 
 def committed_figures():
     with open(os.path.join(MAIN_BOARD, "signal-study", "figures.json"), encoding="utf-8") as handle:
@@ -56,7 +52,7 @@ def absent_commit(case, commit, environ):
 
 class ManifestsAreCurrentTest(unittest.TestCase):
     def test_an_absent_commit_skips_on_a_developer_clone_and_fails_where_ci_is_set(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; a check fails while any board design file the study reads differs from that commit's, and that check runs in the build round's board tooling tests, while the full re-run of the study against its committed figures runs in the nightly complete verification and never in the build round.
         with self.assertRaises(unittest.SkipTest):
             absent_commit(self, COMMIT_STAND_IN, {})
         with self.assertRaises(unittest.SkipTest):
@@ -75,14 +71,14 @@ class ManifestsAreCurrentTest(unittest.TestCase):
                 self.assertEqual([], check.check_study(folder, True, [], REPOSITORY))
 
     def test_the_runs_script_reserves_the_status_the_check_reads_as_cannot_run(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault."
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
         script = text_of("hardware", "sunbeam-em7000", "main-board", "signal-study", "run_study.py")
         self.assertIn(f"CANNOT_RUN_STATUS = {check.CANNOT_RUN_STATUS}\n", script)
         self.assertIn("return CANNOT_RUN_STATUS", script)
         self.assertNotIn("return 2", script)
 
     def test_the_manifest_names_a_commit_whose_board_files_are_the_ones_it_pins(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; a check fails while any board design file the study reads differs from that commit's, and that check runs in the build round's board tooling tests, while the full re-run of the study against its committed figures runs in the nightly complete verification and never in the build round.
         for folder in studies():
             manifest = check.load_manifest(folder)
             commit = manifest["commit"]
@@ -100,7 +96,7 @@ class RestatedFiguresAgreeTest(unittest.TestCase):
     """The repository files that take a limit or a figure from the study agree with the committed figures."""
 
     def test_the_firmware_sets_the_low_speed_and_a_clock_the_redone_figures_allow(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         source = text_of("firmware", "src", "hw", "stm32", "hw_stm32.c")
         setup = re.search(r"__HAL_RCC_SPI3_CLK_ENABLE\(\);(.*?)HAL_GPIO_Init\(SERIAL_BUS_PINS_PORT", source, re.S)
         self.assertIsNotNone(setup, "hw_stm32.c has no SPI3 pin setup to read")
@@ -119,7 +115,7 @@ class RestatedFiguresAgreeTest(unittest.TestCase):
         self.assertGreater(margin, 0.0, "the MAX31865 read-back has no margin left at the firmware's clock limit")
 
     def test_the_circuit_proofs_crystal_script_takes_the_studys_board_strays_to_one_decimal(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         figures = committed_figures()
         script = text_of("hardware", "sunbeam-em7000", "main-board", "circuit-proof", "b_oscillators.py")
         def rounded(node, height):
@@ -140,7 +136,7 @@ class RestatedFiguresAgreeTest(unittest.TestCase):
                 self.assertEqual([rounded(names[0], "0.07"), rounded(names[1], "0.07")], numbers(high))
 
     def test_the_studys_text_names_its_commit_and_quotes_the_figures_the_nodes_restate(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; a check fails while any board design file the study reads differs from that commit's, and that check runs in the build round's board tooling tests, while the full re-run of the study against its committed figures runs in the nightly complete verification and never in the build round.
         figures = committed_figures()
         study = text_of("hardware", "sunbeam-em7000", "main-board", "signal-study.md")
         manifest = check.load_manifest(os.path.join(MAIN_BOARD, "signal-study"))

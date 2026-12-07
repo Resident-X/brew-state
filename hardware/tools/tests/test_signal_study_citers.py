@@ -123,20 +123,20 @@ class StaleCitersTest(unittest.TestCase):
         return repository
 
     def test_a_reintroduced_old_figure_in_a_live_file_fails_naming_file_line_and_figure(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         repository = self.repository({"doc/live.md": "intro\n\nTS9: pickup 7.7 / 8.8 uV vs the step\n",
                                       "doc/other.md": "nothing here\n"})
         self.assertEqual([("doc/live.md", 3, "pickup 7.7 / 8.8 uV")], repository.stale())
 
     def test_the_same_figure_in_another_written_form_is_still_found(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         repository = self.repository({"a.md": "pickup 7.7 /  8.8 \u00b5V\n", "b.yaml": "x: TST margin 9.1\u20139.9\u00d7\n",
                                       "c.md": "| P | Yes | TS9 as Q2 | open |\n"})
         self.assertEqual([("a.md", 1, "pickup 7.7 / 8.8 uV"), ("b.yaml", 1, "TST margin 9.1-9.9x"),
                           ("c.md", 1, "| Yes | TS9 as Q2 |")], repository.stale())
 
     def test_a_dated_record_and_the_citers_record_itself_may_keep_the_old_figure(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         repository = self.repository({"doc/review.md": "round 3: pickup 7.7 / 8.8 uV\n",
                                       "records/2026/sign-off.md": "TST margin 9.1-9.9x\n",
                                       "specs/.events/log.jsonl": "pickup 7.7 / 8.8 uV\n",
@@ -144,7 +144,7 @@ class StaleCitersTest(unittest.TestCase):
         self.assertEqual([], repository.stale())
 
     def test_a_record_with_no_amended_text_or_no_dated_section_is_refused(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         empty_table = RECORD.split("| `doc/live.md:3`")[0] + "\n## Dated records\n\n- `doc/review.md`\n"
         for name, record in (("empty table", empty_table), ("no dated section", RECORD.split("## Dated records")[0])):
             with self.subTest(name):
@@ -153,7 +153,7 @@ class StaleCitersTest(unittest.TestCase):
                     repository.stale()
 
     def test_no_amended_figure_of_the_earlier_study_stands_in_a_live_file_of_this_repository(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
         listed = subprocess.run(["git", "ls-files", "-z"], cwd=REPOSITORY, capture_output=True, text=True)
         self.assertEqual(0, listed.returncode, listed.stderr)
         files = [p for p in listed.stdout.split("\0") if p and os.path.isfile(os.path.join(REPOSITORY, p))]
