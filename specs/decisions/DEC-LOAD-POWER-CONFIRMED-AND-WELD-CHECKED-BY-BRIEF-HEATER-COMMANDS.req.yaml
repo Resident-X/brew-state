@@ -1,0 +1,54 @@
+id: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+type: decision
+category: tactical
+title: Load power is confirmed and checked for a welded contact by brief heater commands read on the aggregate mains current
+status: active
+version: 1
+decided_by: david
+text: |
+  Load power is confirmed, and its contact is checked for a weld, by briefly commanding a heater and reading the aggregate mains current.
+
+  The pulse. Five whole mains cycles, the current read over the last four (turn-on is at the zero crossing). A reading is compared with an all-off reading of equal length taken just before; a rise of at least 1.0 A is a draw. A heater is pulsed only after a press of the power key, with every other load off, and only where its casting's temperature is established and below its trip point.
+
+  Weld check. With the load-power contact commanded open, before it is commanded closed, each heater is pulsed. A rise of 1.0 A or more means power cannot be removed: no load runs, load power is not commanded, and the user is told to disconnect at the wall. Where no heater can be pulsed or the current reading is absent or in doubt, load power is not commanded. The check runs again at every switch-on.
+
+  Confirmation. Load power is commanded with every load off, then the coffee heater is pulsed, and the steam heater if the coffee heater does not draw. Where neither draws, load power is released, retried about every 30 s with the panel showing waiting, and reported as the fault "load power not confirmed" after about 10 minutes. The contact is released between attempts so that its coil cools.
+
+  States. The load-power contact is open in standby. The power key from ready, waiting or fault returns the machine to standby with load power removed and retries cancelled, and the next press runs the whole sequence again, weld check first. Ready in the first increment means switched on, checks passed and load power confirmed with every load off. It makes no thermal or drink claim; readiness for a purpose stays with DEL-READINESS-PREDICTED-IN-BAND.
+
+  Proof of life. Commanding load power is producing rising edges on the proof-of-life output from completed control steps, at least one every 12 ms; removing it is ceasing to produce them. No timer or interrupt toggles that output. The plant's contact opens within 100 ms of the last edge.
+
+  Laptop interface. The simulated machine takes text commands: press and release a key, inject and clear a named failure (load power open, load power welded, coffee heater open, steam heater open), and report state. It emits JSON state lines carrying the indicators as decoded from the pins, simulated and wall time, and the simulator's own truth (contact and current) labelled apart from what the firmware sees. Injection is never reachable over the controller's protocol.
+
+  Real time. A free-running test of the whole power-on thread and at least 60 s beyond it, run serially in the emulation tier, asserts that simulated time stays within 2 % of wall-clock time on the builder's laptop. On hosted runners it records the ratio and reports the assertion skipped with its reason.
+rationale: |
+  Context: with every load off, closing the load-power contact changes nothing the mains current channel can be relied on to see. The always-on parts sit upstream of the contact, the capacitive current behind it is well under 1 mA against an idle baseline that repeats only to a few mA, and the relay coil adds about 2 mA whether or not the contact closes. The boards have no relay readback and no fitted mains-presence input. Confirmation therefore needs a load drawn on purpose, and the same stimulus with the contact commanded open finds a weld. The retry interval and time are those of DEC-MAIN-BOARD-RESIDUAL-RISKS-ACCEPTED-BY-OWNER (z17).
+
+  Arithmetic. Lowest heater current 216 V / 52.9 ohm = 4.1 A, 4 times the 1.0 A threshold. The threshold is 18 times the 55 mA idle estimate and 500 times the 2 mA coil step, and being a difference it needs neither a calibrated offset nor a measured baseline. Energy of five cycles at 50 Hz (0.1 s): coffee 100 J at 230 V and 122 J at 253 V; steam 113 J and 136 J. Against the lowest thermal masses (estimates of 320 and 360 J/K less 40 %, 192 and 216 J/K) the rise at 253 V is 0.63 K for either, harmless even with a dry casting, so water presence is not a precondition: this is a check, not heating. These are calculated, not simulated or measured.
+
+  Trade-offs: a heater pulse costs about 0.1 s of heat and some mains current at every switch-on, and leaves a weld that appears later unseen until the next switch-on, where the independent element of the chain bounds it. The coffee heater goes first because it draws less. A valve pulse moves the water path and its own relay is marginal when warm; a pump pulse moves water; a capacitive or coil-current step either is below what the baseline resolves or follows the command rather than the contact; presence inputs are not fitted; leaving power unconfirmed until first use finds the fault in the middle of a drink. A hosted runner's speed is not the laptop's, so asserting pace there would fail for a reason that says nothing about the machine; a miss on the laptop reopens DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER.
+
+  Reversibility: cheap. Every figure and state rule is firmware and test configuration, changed by amending this decision. No board changes.
+
+  Consequences: the emulation models the two heater drive pins, the supply zero crossing and the proof-of-life output, and the plant models the contact and the heater and aggregate currents. The start-up weld check counts as detection under REQ-SAFETY-CHAIN-001.C8 because it fails safe and reads a measurement independent of the contact. The records that restate the earlier rule that no controller check is detection (docs/board-design-method.md, and the main board's open items and schematic review) are not changed by this decision and are out of date on that point.
+options_considered:
+  - option: Brief heater commands read on the aggregate mains current
+    reason_rejected: ""
+  - option: Pulse a valve coil
+    reason_rejected: moves the water path, and the valve's own relay is marginal when warm
+  - option: Pulse a pump
+    reason_rejected: moves water
+  - option: Detect the capacitive or coil-current step at closure
+    reason_rejected: the capacitive step is below what the idle baseline resolves, and the coil step follows the command whether or not the contact closes
+  - option: Read the reserved mains-presence inputs
+    reason_rejected: they are not fitted on the boards
+  - option: Leave load power unconfirmed until a load is first wanted
+    reason_rejected: finds the fault in the middle of a drink and does not confirm outputs before loads run
+chosen: Brief heater commands read on the aggregate mains current
+links:
+  - target: REQ-ACTUATION-CONFIRMATION-001.C7
+    type: addresses
+  - target: REQ-SAFETY-CHAIN-001.C9
+    type: addresses
+  - target: REQ-SIMULATED-MACHINE-001.C8
+    type: addresses

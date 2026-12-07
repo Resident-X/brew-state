@@ -1,13 +1,13 @@
 id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C10
 type: criterion
-title: Load power that is not confirmed is retried for a bounded time and then reported as a fault
+title: Load power that is not confirmed is retried about every 30 s and reported as a fault after about 10 minutes
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  The operator is told it is waiting while it retries.
+text: |
+  It is released between attempts. The panel shows waiting while it retries, and the report says load power was not confirmed.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

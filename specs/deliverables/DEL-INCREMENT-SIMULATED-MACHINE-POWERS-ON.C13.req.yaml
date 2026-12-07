@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C13
+type: criterion
+title: Load power is confirmed by a brief heater command and the rise it causes in the aggregate mains current
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Five whole cycles, coffee heater then steam, a rise of at least 1.0 A over an all-off reading of equal length taken just before, and only on a heater whose casting temperature is established and below its trip point. With one heater open, load power is still confirmed.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of
