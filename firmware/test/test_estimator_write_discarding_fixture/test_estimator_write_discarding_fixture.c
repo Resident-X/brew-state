@@ -41,6 +41,8 @@ static const char LIMITS_DECLARATION[] = "@describes-no-machine\n"
                                          "steam-pressure = -1000 .. 20000\n"
                                          "flow = -1000 .. 20000\n"
                                          "steam-knob = 0 .. 1000\n"
+                                         "mains-voltage = 0 .. 1441200\n"
+                                         "mains-current = 0 .. 37500\n"
                                          "loss-tolerance-window-ms = 500\n"
                                          "excursion-bound-milli-c = 15000\n";
 

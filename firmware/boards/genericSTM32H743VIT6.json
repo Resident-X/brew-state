@@ -4,6 +4,7 @@
     "cpu": "cortex-m7",
     "extra_flags": "-DSTM32H7 -DSTM32H7xx -DSTM32H743xx",
     "f_cpu": "480000000L",
+    "ldscript": "boards/stm32h743vit6_image_in_bank1.ld",
     "mcu": "stm32h743vit6",
     "product_line": "STM32H743xx"
   },

@@ -56,6 +56,8 @@
 #define ESTIMATOR_LIMITS_STEAM_PRESSURE_WORD "steam-pressure"
 #define ESTIMATOR_LIMITS_FLOW_WORD "flow"
 #define ESTIMATOR_LIMITS_STEAM_KNOB_WORD "steam-knob"
+#define ESTIMATOR_LIMITS_MAINS_VOLTAGE_WORD "mains-voltage"
+#define ESTIMATOR_LIMITS_MAINS_CURRENT_WORD "mains-current"
 
 /*
  * Every channel word, in the order the channels are enumerated in, so that a
@@ -68,7 +70,8 @@
     {                                                                                              \
         ESTIMATOR_LIMITS_BREW_TEMPERATURE_WORD, ESTIMATOR_LIMITS_STEAM_TEMPERATURE_WORD,           \
             ESTIMATOR_LIMITS_BREW_PRESSURE_WORD, ESTIMATOR_LIMITS_STEAM_PRESSURE_WORD,             \
-            ESTIMATOR_LIMITS_FLOW_WORD, ESTIMATOR_LIMITS_STEAM_KNOB_WORD                           \
+            ESTIMATOR_LIMITS_FLOW_WORD, ESTIMATOR_LIMITS_STEAM_KNOB_WORD,                          \
+            ESTIMATOR_LIMITS_MAINS_VOLTAGE_WORD, ESTIMATOR_LIMITS_MAINS_CURRENT_WORD               \
     }
 
 /*

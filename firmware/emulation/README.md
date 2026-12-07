@@ -74,13 +74,13 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 
 | path | what it is |
 | --- | --- |
-| `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in |
+| `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in; its interrupt controller is the emulator's own, with only the mains chip's data-ready line wired through |
 | `peripherals/adc1.py` | the first converter, behind the seam's sensor channels, as a register model |
 | `peripherals/adc12_common.py` | the control block the first two converters share, as plain storage |
 | `peripherals/rcc.py` | the reset and clock controller: storage, with the ready flags and clock switch the vendor's code waits on |
 | `peripherals/syscfg.py` | the system configuration block, where the analogue switch booster is enabled, as plain storage |
 | `peripherals/tim1.py` | the timer behind the seam's pump outputs, as a register model |
-| `peripherals/spi3.py` | the serial port the temperature converters and the mains measurement chip share, as a register model that notes the chip selects at each enable and can inject a mode fault or a configuration that does not hold |
+| `peripherals/spi3.py` | the serial port the temperature converters and the mains measurement chip share, as a register model that notes the chip selects at each enable and can inject a mode fault or a configuration that does not hold, and that exchanges each byte the firmware sends with a model of the mains measurement chip behind its select, which the harness gives samples and can make stop answering |
 | `peripherals/gpiod.py` | the port behind the seam's heater outputs, plain outputs, as a register model |
 | `peripherals/dbgmcu.py` | the debug block's identity register, which the vendor's code and the seam ask the silicon revision of |
 | `peripherals/plant_bridge.py` | closes the loop between the converter and timer models and the plant model, over the closed-loop run's own environment variables |
@@ -97,6 +97,9 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tools/run_emulation_check.py` | builds the target, renders the two templates, runs the channel-addressing check, gathers findings |
 | `tools/run_converter_check.py` | the same, for the converter run; by hand, `python3 tools/run_converter_check.py Y` or `V` |
 | `tools/converter_drift.py` | the drift detector: what one converter run saw the artefact apply to each channel, and the comparator holding that to the converter resolution and settling record |
+| `scripts/mains_check.resc.in` | the mains channels run, as the emulator is given it, with the reset macro that restarts the image as a power cycle does |
+| `scripts/mains_check.py` | gives the mains measurement chip its samples and drives its data-ready pin, reads both mains channels, writes the calibration through the artefact's own write function, resets the machine with it in flash, interrupts a write to read and to spoil its verification, interrupts a read with a whole write, silences the chip, fails the converter's start with a record in flash, and stops the serial port moving bytes with the chip running |
+| `tools/run_mains_check.py` | decides that run's samples and writes, runs it, and builds the host build's own mains correction and root-mean-square into a library the suite calls to hold the artefact's figures to |
 | `tools/run_serial_bus_check.py` | the same, for the serial port run; by hand, `python3 tools/run_serial_bus_check.py`, which exits 1 when the comparator finds anything |
 | `tools/serial_bus_settings.py` | the comparator for the serial port: the datasheet's edge figures for each speed setting, and the judgement of edges, clock, mode, chip selects and a failed setup |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
@@ -107,6 +110,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tools/pins.json` | the exact bytes of everything fetched |
 | `tests/test_emulation_check.py` | what the channel-addressing findings have to say before they count as evidence |
 | `tests/test_converter.py` | what the converter run on each silicon revision has to have shown, and that the drift detector fails for each kind of difference between the observed behaviour and the converter resolution and settling record |
+| `tests/test_mains_channels.py` | what the mains run has to have shown: absent until a full window, the window's root-mean-square at 50 Hz and 60 Hz equal to the host build's figure, failed when the chip does not answer or the port stops moving bytes (and the data-ready interrupt taken off so it cannot hold the core again), and the stored gain and offset applied per sample, kept across a reset, taken into use only once a write verifies, never mixed with another write's within one reading, and carried by readings failed because the start failed |
 | `tests/test_serial_bus.py` | what the serial port run has to have shown, and that the comparator fails each seeded wrong configuration |
 | `tests/test_closed_loop.py` | what the closed-loop findings have to say before they count as evidence |
 | `tests/test_cross_tier.py` | what the side-by-side findings have to say, and that the comparison fails on a divergence deliberately introduced |

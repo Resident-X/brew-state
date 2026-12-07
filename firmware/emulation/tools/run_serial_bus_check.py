@@ -152,7 +152,7 @@ def run(pio=base.DEFAULT_PIO, build=True):
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "serial_bus_check.resc"),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": base.channel_map_commands(),
+         "CHANNEL_MAP": base.machine_setup_commands(),
          "ACCESS_LOG": base.access_log_commands(),
          "REGISTERS": _literal(registers(tooling["svd"])),
          "PORT_WINDOWS": _literal(port_windows(tooling["svd"])),

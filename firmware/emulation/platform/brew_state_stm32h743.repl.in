@@ -114,11 +114,21 @@ gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x58020000, +0x400>
     numberOfAFs: 16
 
 // PC0, PC1 and PC5 carry the brew and steam temperature and the steam pressure
-// converter inputs, and PC10, PC11 and PC12 the serial port's clock, input and
-// output.
+// converter inputs, PC10, PC11 and PC12 the serial port's clock, input and
+// output, PC6 the mains measurement chip's data-ready output and PC8 its reset
+// input. The data-ready pin is wired to the interrupt controller's line 6, as the
+// part's system configuration block routes it once PC6 is selected for that line;
+// the harness drives the pin as the chip would.
 gpioPortC: GPIOPort.STM32_GPIOPort @ sysbus <0x58020800, +0x400>
     modeResetValue: 0xFFFFFFFF
     numberOfAFs: 16
+    [6] -> exti@[6]
+
+// The external interrupt controller, the emulator's own model of this part's,
+// with only the line the firmware takes an interrupt on wired through: line 6,
+// which shares the core's interrupt 23 with lines 5 to 9.
+exti: IRQControllers.STM32H7_EXTI @ sysbus 0x58000000
+    6 -> nvic@23
 
 // PD11 and PD12 carry the brew and steam heater drives, plain outputs, and PD0
 // and PD1 the temperature converters' selects on the serial port.
@@ -143,7 +153,7 @@ adc12Common: Python.PythonPeripheral @ sysbus <0x40022300, +0x100>
     filename: "{{PERIPHERALS}}/adc12_common.py"
 
 // The serial port the two temperature converters and the mains measurement chip
-// share, set up at start-up and given no traffic here.
+// share, with a model of the mains measurement chip behind the chip's select.
 spi3: Python.PythonPeripheral @ sysbus <0x40003C00, +0x400>
     size: 0x400
     initable: true

@@ -263,10 +263,18 @@ class TheSweepRecordsEveryChannelTheMachineObserves(unittest.TestCase):
             len(flow), 1,
             "the seam enumerates %d flow channels, so which one the drawn rate stands for cannot "
             "be established" % len(flow))
+        # The supply voltage and current are channels of the seam and not
+        # measurements of the plant model, which models no electrical side, so
+        # no coefficient in scope can move them and they are not read either.
+        mains = [name for name in declared.values() if "MAINS" in name]
+        self.assertEqual(len(mains), 2, "the seam enumerates %d mains channels" % len(mains))
+        for key in sweep.OBSERVED_CHANNELS:
+            self.assertNotIn("mains", key.lower())
         self.assertEqual(
-            len(sweep.OBSERVED_CHANNELS), len(declared) - 1,
+            len(sweep.OBSERVED_CHANNELS), len(declared) - 1 - len(mains),
             "the analysis reads %d channels and the seam enumerates %d, so it is not reading "
-            "every channel but the knob" % (len(sweep.OBSERVED_CHANNELS), len(declared)))
+            "every channel but the knob and the mains channels"
+            % (len(sweep.OBSERVED_CHANNELS), len(declared)))
 
     # SOL-ESTIMATOR-PARAMETER-IDENTIFIABILITY.C1: the steam knob is out of scope
     # -- it reports an operator's valve position, not a plant-state measurement

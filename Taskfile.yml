@@ -373,6 +373,10 @@ tasks:
       # What the plant's objects really carry: the flags of the compile commands the
       # build runs, the symbols left undefined, and any fused multiply-add.
       - python3 tools/check_plant_arithmetic.py --project .
+      # The target image as linked: its store sector in a flash bank no part of
+      # the image is in, and the calibration write function the builder calls
+      # over the debug probe still in it.
+      - python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
 
   fw:run:
     desc: Run every host executable the build declares through its control-logic and plant-model entry paths under the sanitizers

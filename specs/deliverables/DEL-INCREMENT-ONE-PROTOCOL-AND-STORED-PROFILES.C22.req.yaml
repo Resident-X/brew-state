@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C22
+type: criterion
+title: Writing one stored record keeps every other record in the controller's store
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The stored profiles and presets share the controller's non-volatile store with the mains calibration record, whose write erases the store's flash sector before programming it (SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET). A test fails if writing a profile, a preset or the calibration record loses or alters any other record in the store, or if a write cut off part-way leaves another record failing verification. Out of scope: the calibration record's own layout, which the mains-channels leaf sets.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

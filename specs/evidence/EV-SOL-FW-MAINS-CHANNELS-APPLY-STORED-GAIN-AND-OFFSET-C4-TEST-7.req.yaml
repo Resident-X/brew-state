@@ -1,0 +1,16 @@
+id: EV-SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET-C4-TEST-7
+type: evidence
+title: test evidence for SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T03:44:56.164263Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_mains_channels.py::test_a_start_that_fails_before_the_chip_still_gives_the_mains_readings_the_stored_state
+  artifact_version: c22739b252726ee79244cc67e214fa632146e1a8
+attested_by: crun-c91e3047564fecf8
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4
+    type: satisfies

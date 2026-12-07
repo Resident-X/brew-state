@@ -1,0 +1,12 @@
+id: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4
+type: criterion
+title: Every sensor channel without a stored calibration reports its calibration state as not applicable, and the state is independent of the reading's status
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET
+    type: criterion-of

@@ -62,6 +62,15 @@ def sensor_count():
     return len(seam_channels.sensor_channels())
 
 
+def mains():
+    """The sensor channels read from the mains measurement chip: fitted, and read
+    through no converter input. The converter run gives the chip no samples and
+    reads past its start allowance, so they report failed in every case for that
+    reason, whether or not the converters' bring-up failed."""
+    return set(index for index, name in seam_channels.sensor_channels().items()
+               if "MAINS" in name)
+
+
 def observed(revision):
     return RUNS[revision]["observation"]
 
@@ -112,7 +121,8 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
         self.assertEqual(sensor_count(), len(reads))
         for channel, (status, value) in reads.items():
             with self.subTest(case=label, channel=channel):
-                self.assertEqual(FAILED if channel in wired() else ABSENT, status)
+                self.assertEqual(FAILED if channel in wired() or channel in mains() else ABSENT,
+                                 status)
                 self.assertEqual(0, value, "a reading that is not valid carries no value")
         self.assertEqual(0, run["read_starts"][label], "a conversion was started")
 
@@ -127,7 +137,16 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
         self.assertEqual(1, run["recovered"][case])
         for channel, (status, _) in run["reads"][case + "/recovered"].items():
             with self.subTest(case=case, recovered=channel):
-                self.assertEqual(VALID if channel in wired() else ABSENT, status)
+                # The run gives the mains measurement chip no samples and reads
+                # a second after the recovered start, past the chip's start
+                # allowance, so both mains channels report failed as overdue.
+                if channel in mains():
+                    expected = FAILED
+                elif channel in wired():
+                    expected = VALID
+                else:
+                    expected = ABSENT
+                self.assertEqual(expected, status)
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C2: A failed or unfinished calibration leaves every directly read channel reading failed
     def test_an_error_or_a_calibration_that_never_completes_fails_initialisation_and_reads(self):

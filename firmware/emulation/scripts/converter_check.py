@@ -62,7 +62,7 @@ FAULT_HANG_LINEARITY = 2
 FAULT_REFUSE_DISABLE = 4
 FAULT_WITHHOLD_CONVERSION = 8
 
-SENSOR_CHANNEL_COUNT = 6
+SENSOR_CHANNEL_COUNT = 8
 
 # The driver of a run of reads made back to back by the core itself, so that
 # nothing of the host's time comes between them, assembled for the core from:
@@ -355,6 +355,10 @@ def fault_case(case, set_fault, clear_fault):
     clear_fault()
     set_tick(tick() + 1000)
     print("EMU case-recovered %s %d" % (case, init()))
+    # Read a set time after the start rather than whenever the start happened to
+    # finish, so the mains channels -- their chip given no samples -- are past
+    # its start allowance and report failed on every case alike.
+    set_tick(tick() + 1000)
     read_all(case + "/recovered")
 
 

@@ -502,8 +502,8 @@ MUTATIONS = (
                "carrying none -- which the settings check notices as the model no longer "
                "arriving under the settings at all",
         "file": "platformio.ini",
-        "find": "build_src_filter = ${common.control_sources} ${common.delivery_sources} ${common.estimator_sources} ${common.plant_sources} +<hw/stm32/> +<app/stm32/>",
-        "replace": "build_src_filter = ${common.control_sources} ${common.delivery_sources} ${common.estimator_sources} +<hw/stm32/> +<app/stm32/>",
+        "find": "build_src_filter = ${common.control_sources} ${common.delivery_sources} ${common.estimator_sources} ${common.plant_sources} ${common.hw_common_sources} +<hw/stm32/> +<app/stm32/>",
+        "replace": "build_src_filter = ${common.control_sources} ${common.delivery_sources} ${common.estimator_sources} ${common.hw_common_sources} +<hw/stm32/> +<app/stm32/>",
         "command": MACHINE_SETTINGS,
     },
     {
