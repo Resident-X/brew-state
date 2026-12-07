@@ -104,7 +104,7 @@ declared anywhere, and inventing one is the thing the ordering above rules out; 
 provisioned at one control step, which is the budget the compute section below already reasons
 against.
 
-Five channels are not provisioned that way, and each says so in its own cell. {{device|Mains zero-cross detection}} is paced by the supply, which produces crossings whether or not a control step has come round — not a figure invented here either, but the mains frequency `{{path|reference-machine.md}}` § {{section|Supply}} already declares, and the exception exists because the quantity is an external event rate rather than a rate this design chose. The two heater mains-presence confirms are paced by the interval a command's effect is judged over, which the confirmation requirement sets rather than this document. And the low-water indicator and the buzzer are paced by the operator rather than by the loop: each has to reach somebody before they act on a machine that is not ready, which no declared figure of this design fixes and which this document does not invent one for.
+Five channels are not provisioned that way, and each says so in its own cell. {{device|Mains zero-cross detection}} is paced by the supply, which produces crossings whether or not a control step has come round — not a figure invented here either, but the mains frequency `{{path|reference-machine.md}}` § {{section|Supply}} already declares, and the exception exists because the quantity is an external event rate rather than a rate this design chose. The {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}} heater mains-presence confirms are paced by the interval a command's effect is judged over, which the confirmation requirement sets rather than this document. And the low-water indicator and the buzzer are paced by the operator rather than by the loop: each has to reach somebody before they act on a machine that is not ready, which no declared figure of this design fixes and which this document does not invent one for.
 
 ## What the retrofit keeps
 
@@ -179,7 +179,7 @@ document carries. Both are read off the meter on the bench by
 
 **On the schematic tags.** `{{path|reference-machine.md}}`'s parts list places the three-way valve
 (`3T0618W`) near the hot water arm and the two-way valve (`2T0607W`) on the thermoblock, while the
-circuit schematic drives two channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
+circuit schematic drives {{count|two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}} channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
 are now inspected: `COFVALVE` is the two-way valve and `HOTVALVE` the three-way
 (`{{path|connector-pinouts.md}}` § Mains terminals), which is the pairing both valve rows above use. Which
 of the two is the brew-and-vent valve the Protection section's fail-safe-vent hypothesis turns on,
@@ -273,7 +273,7 @@ indicator. A third future was once costed here — speaking the two-wire
 link between the OEM parts for two pins and keeping the panel board — and it does not exist:
 `DEC-U8-BOARD-RETENTION-UNVERIFIED` records that both microcontrollers sit on the main board, so
 those two wires connect {{quote|machine|Already fitted|two|The consequence is that `CMDTX` and `SLVOK` are not an inter-board link at all but a connection between two chips on the same board, both of which this project replaces.}} chips this project replaces rather than two boards, and the panel board is kept, but there is no controller on it to speak to. Serving these channels directly is not the conservative option; it is the only one.
-The cost is seven pins for the button panel — {{quote|machine|Already fitted|five|Ten switches, five signals.}} bidirectional lines carrying both the keys and
+The cost is {{count|operator-panel-keys+indicator-anode-rail-gate+panel-buzzer|words}} pins for the button panel — {{quote|machine|Already fitted|five|Ten switches, five signals.}} bidirectional lines carrying both the keys and
 their indicators, a timer output gating the anode rail, and the buzzer — and six for the gauge
 assembly: {{quote|file|connector-pinouts.md|What the driver's control lines ask for|two|The driver therefore takes two step clocks (`FA`, `FB`) and two direction lines (`DIRA`, `DIRB`), one of each for each gauge.}} step clocks, {{quote|file|connector-pinouts.md|What the driver's control lines ask for|two|The driver therefore takes two step clocks (`FA`, `FB`) and two direction lines (`DIRA`, `DIRB`), one of each for each gauge.}} direction lines, a driver reset and the low-water indicator. Thirteen,
 not the twenty-plus a separately-driven reading gives, and a headroom argument built on this
@@ -319,5 +319,5 @@ re-reading.
 | Compute and operator-interface demand | `DEL-COMPONENT-SPECIFICATION.C4` (headroom on the interfaces chosen) |
 | Channels not enumerated | Any future decision that adds or fits a brew-side pressure channel, in-stream temperature probes, a weight channel, current sensing, or an RTC |
 | Every row's peripheral class, and the whole resource tally | [`{{path|component-specification.md}}`]({{path|component-specification.md}}), whose controller assessment counts capture channels, conversion inputs and interrupt lines straight off the peripheral-class column. A row changing its class moves that assessment, and a row added or removed moves the headroom argument with it |
-| The two heater rows, the two pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These five rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
+| The {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching|words}} heater rows, the {{count|coffee-pump+steam-pump|words}} pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These five rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
 | The derived views | [`{{path|controller-io-bom.csv}}`]({{path|controller-io-bom.csv}}) and [`{{path|control-board-electrical-requirements.csv}}`]({{path|control-board-electrical-requirements.csv}}) are cut from this enumeration and move with its rows; where they disagree with it, this enumeration governs |

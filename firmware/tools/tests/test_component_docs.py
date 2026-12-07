@@ -2975,6 +2975,27 @@ class TheRowMarkerSubstitutesACellAsWritten(Project):
         error = self.assert_error("words-range", template(SHEET), "the number words stop at twenty")
         self.assertEqual(("facts", "f1", "qty"), (error["table"], error["row"], error["column"]))
 
+    def test_the_all_capital_words_field_renders_a_count_and_a_sum_and_is_refused_where_the_words_field_is(self):
+        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each bare integer under three digits and each number word in the documents this increment changes that states a channel count is read and is a substitution rendered as the word where the record wrote the word and as the digit where it wrote the digit; each that states a count of channel rows is read and listed in the evidence with its line, and stays prose for the computed figures increment.
+        self.put(fact("f1", qty=3), fact("f2", qty=21))
+        write(self.root, template(SHEET), "{{row|facts|f1|qty|WORDS}} {{row|facts|f1|qty|Words}} {{count|tst-pump+tst-key|WORDS}}\n")
+        self.assert_passes_once_regenerated()
+        self.assertEqual("THREE Three FIVE\n", read(self.root, SHEET))
+        for wording, kind, words in (
+            ("{{row|facts|f1|rating|WORDS}}", "words-column", "is no count column"),
+            ("{{row|facts|f2|qty|WORDS}}", "words-range", "the number words stop at twenty"),
+            ("{{row|facts|f1|qty|WoRDS}}", "source-malformed", "its fourth field is 'WoRDS'"),
+            ("{{count|tst-pump|WoRDS}}", "source-malformed", "its second field is 'WoRDS'"),
+        ):
+            with self.subTest(marker=wording):
+                write(self.root, template(SHEET), f"Ref,Item\nfirst line\nE1,{wording}\n")
+                self.assert_error(kind, template(SHEET), words)
+                text = run(self.root, "check")
+                self.assertIn(f"ERROR [{kind}]", text.stdout)
+                self.assertIn(words, text.stdout)
+                machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                self.assertIn((kind, [3]), [(e["kind"], e["lines"]) for e in machine["errors"]])
+
     def test_the_count_marker_with_the_words_field_renders_the_sum_as_a_number_word(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
         write(self.root, template(SHEET), "{{count|tst-pump+tst-key|words}} {{count|tst-pump+tst-key|Words}} {{count|tst-pump+tst-key}}\n")
@@ -3123,10 +3144,8 @@ class TheCountMarkerReadsTheCountColumn(Project):
 #: enumeration's channels that the table holds, so each stays prose until the computed figures substitute it.
 READ_COUNTS_OF_ROWS = [
     ("controller-io.md", "three channels"), ("controller-io.md", "Five rows"), ("controller-io.md", "three rows"),
-    ("controller-io.md", "Five channels"), ("controller-io.md", "two channels"), ("controller-io.md", "Three channels"),
-    ("controller-io.md", "two heater rows"), ("controller-io.md", "two pump rows"), ("controller-io.md", "five rows"),
-    ("component-specification.md", "four channels"), ("component-specification.md", "two relay-switched valve channels"),
-    ("component-specification.md", "two heater channels"), ("component-specification.md", "two heater channels"),
+    ("controller-io.md", "Five channels"), ("controller-io.md", "Three channels"),
+    ("controller-io.md", "five rows"),
     ("component-specification.md", "four channels"), ("component-specification.md", "7 channel"),
     ("component-specification.md", "two channels"), ("component-specification.md", "seven timer channels"),
     ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
@@ -3420,8 +3439,15 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
         kinds = set(re.findall(r'"(table-[a-z\-]+)"', source)) | {
             "row-missing", "column-missing", "count-from-prose", "value-absent", "source-malformed",
             "figure-orphan", "words-column", "words-range"}
+        # Every kind the generator emits, from each place it constructs one.
+        kinds |= set(re.findall(r'Problem\(\s*"([a-z]+(?:-[a-z]+)+)"', source))
+        kinds |= set(re.findall(r'kind, said = "([a-z]+(?:-[a-z]+)+)"', source))
+        kinds |= set(re.findall(r'"kind": "([a-z]+(?:-[a-z]+)+)"', source))
+        self.assertGreater(len(kinds), 45)
         for kind in sorted(kinds):
             self.assertIn(f"| `{kind}` |", readme, kind)
+            (fix,) = re.findall(rf"(?m)^\| `{kind}` \| (.+) \|$", readme)
+            self.assertGreater(len(fix.strip()), 10, kind)
         # The grade vocabulary is read from the shared section: a grade it holds is not copied into the readme's rule.
         self.assertNotIn("published unverified", readme)
 

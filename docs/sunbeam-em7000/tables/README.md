@@ -67,9 +67,9 @@ A text cell is rendered in the context of the document that substitutes it, so e
 In a template or a text cell:
 
 - `{{row|TABLE|ROW|COLUMN}}` substitutes one cell as written.
-- `{{row|TABLE|ROW|COLUMN|words}}` does the same for a `count` column and renders the whole number as its English number word (`three`), where the record writes the word. `Words` gives it a capital (`Three`). A count above `twenty` is refused as `words-range`, and the field on a column that is not a count as `words-column`, each naming the marker's template line. A fourth field other than `words` or `Words` is no marker.
+- `{{row|TABLE|ROW|COLUMN|words}}` does the same for a `count` column and renders the whole number as its English number word (`three`), where the record writes the word. `Words` gives it a capital (`Three`) and `WORDS` all capitals (`THREE`). A count above `twenty` is refused as `words-range`, and the field on a column that is not a count as `words-column`, each naming the marker's template line. A fourth field other than `words`, `Words` or `WORDS` is no marker.
 - `{{rows|TABLE|SELECT|COLUMNS}}` substitutes the selected rows as Markdown table lines. SELECT is `COLUMN=VALUE` pairs joined by `;`, with `,` between alternative values for one column. COLUMNS are column names joined by `;`, one table cell each, and a `+` inside one joins several columns into one cell, parted by a space and leaving out any that holds `none`.
-- `{{count|ROW+ROW}}` substitutes the sum of the channel table's `count` cells of the rows named by id (a term of digits only is an authored addend). `{{count|ROW+ROW|words}}` renders the sum as its number word, `|Words` with a capital.
+- `{{count|ROW+ROW}}` substitutes the sum of the channel table's `count` cells of the rows named by id (a term of digits only is an authored addend). `{{count|ROW+ROW|words}}` renders the sum as its number word, `|Words` with a capital, `|WORDS` in all capitals.
 
 ## What the check refuses, and the fix
 
@@ -104,3 +104,28 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `words-column` | The `words` field is on a column that is not a count: remove the field. |
 | `source-malformed` | The file is not YAML, holds no mapping, or a marker is malformed: correct what the message names. |
 | `figure-undeclared` | A figure a text cell states outside a marker stands undeclared in the document: bind it to a source or declare it, or hold it in a row. |
+| `source-missing` | A source the document reads is missing: restore the file or folder the message names, or correct the path that cites it. |
+| `source-empty` | A source the document reads is empty: write what the message names into it, or correct the path that cites it. |
+| `source-unreadable` | A source, or the committed document, cannot be read: fix the file's permissions or the path the message names. |
+| `tool-missing` | PyYAML is needed to read a YAML source and is not installed: `pip install pyyaml`. |
+| `heading-missing` | A cited heading is absent from the file or occurs more than once: write the heading once, or correct the citation to a heading the file has. |
+| `symbol-absent` | A cited firmware symbol is absent from its file: correct the symbol or the path. |
+| `path-missing` | A cited path does not exist: correct the path or restore the file. |
+| `node-unresolved` | A cited node id resolves to no graph node, or is split across a line break: write the id whole on one line, or correct it. |
+| `node-inactive` | A cited node is not active: cite an active node. |
+| `device-not-fitted` | A device marker names no device under the declared configuration's fitted-parts heading: write the leading name of a bullet there. |
+| `anchor-absent` | An anchored sentence is absent from its source: correct the sentence to one the source holds. |
+| `anchor-ambiguous` | An anchored sentence occurs more than once in its source: anchor a sentence the source holds exactly once. |
+| `anchor-unbounded` | An anchored sentence is only part of a sentence, bullet text or cell of its source: quote the whole sentence, bullet text or cell. |
+| `anchor-figure` | An anchored sentence does not contain the figure: anchor a sentence that holds it. |
+| `anchor-unit` | An anchored figure is read in a unit its sentence does not give: write the unit the sentence gives. |
+| `coincidence-file` | A coincidence names a file that is no source stating the figure: name a source that states it. |
+| `coincidence-absent` | A coincidence's sentence is absent from, or not once in, its file: name a sentence the file holds once. |
+| `coincidence-figure` | A coincidence's sentence does not hold the figure: name a sentence that does. |
+| `coincidence-unneeded` | A figure declared authored names a coincidence and no source it is held against states it: name none. |
+| `figure-stated-by-source` | A figure declared authored is one a source states: anchor it to the source that states it, or, where what that source says is about another matter, name that sentence as a coincidence. |
+| `reason-unknown` | An authored marker's reason is none the generator knows: write one of the reasons its message lists. |
+| `rail-not-listed` | A figure declared a supply rail is not a listed rail spelling: write one of the spellings its message lists. |
+| `pin-differs` | A pinned figure no longer holds in its source: read the source again, correct what the document works out from it, and write the figure it now gives. |
+| `unmarked-citation` | A declaration name or symbol stands outside a marker: write it through its marker. |
+| `document-unwritable` | A generated document cannot be written: make the file or its folder writable. |

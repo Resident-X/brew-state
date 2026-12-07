@@ -34,8 +34,8 @@ it on its own:
                                 authored addend, one no row counts. A channel
                                 named by its prefix is refused, naming the row id
                                 to write, and so is a quote of a Count cell
-    {{count|ROW+ROW|words}}     the same sum as its English number word, and with
-                                Words for a capital; a sum above twenty is
+    {{count|ROW+ROW|words}}     the same sum as its English number word, with
+                                Words for a capital and WORDS in all capitals; a sum above twenty is
                                 refused (words-range)
     {{row|TABLE|ROW|COLUMN}}    a cell of a table of the machine's folder, as
                                 written, its spelling kept: a text cell has the
@@ -46,8 +46,8 @@ it on its own:
                                 declared), and a pending cell the pending mark,
                                 pending (WORDS; `NODE-ID`), in bold where the cell
                                 has it, never a value
-    {{row|TABLE|ROW|COLUMN|words}}  a count cell as its English number word, and
-                                with Words for a capital; a count above twenty
+    {{row|TABLE|ROW|COLUMN|words}}  a count cell as its English number word, with
+                                Words for a capital and WORDS in all capitals; a count above twenty
                                 (words-range) or a column that is no count
                                 (words-column) is refused naming the template
                                 line
@@ -387,6 +387,16 @@ PARAMETER_FOLDER = "firmware/params/"
 PARAMETER_FILES = (".declaration", ".params")
 #: The fourth field of a row marker that renders a count cell as its number word.
 WORDS_FIELD = "words"
+#: The forms of the words field: lower case, a capital, all capitals.
+WORDS_FORMS = (WORDS_FIELD, WORDS_FIELD.capitalize(), WORDS_FIELD.upper())
+WORDS_FORMS_TEXT = f"{WORDS_FORMS[0]!r}, {WORDS_FORMS[1]!r} and {WORDS_FORMS[2]!r}"
+
+
+def _cased(word: str, form: str) -> str:
+    """A number word in the case its words field form asks for."""
+    return word.capitalize() if form == WORDS_FORMS[1] else word.upper() if form == WORDS_FORMS[2] else word
+
+
 #: The counts that are the same figure in digits and in words.
 NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
@@ -2297,9 +2307,9 @@ class Renderer:
                 )
             total += cell
         if words is not None:
-            if words not in (WORDS_FIELD, WORDS_FIELD.capitalize()):
+            if words not in WORDS_FORMS:
                 raise self.malformed(f"{{{{count|{rows}|{words}}}}} is no marker: its second field is {words!r}, and the only ones it takes "
-                                     f"are {WORDS_FIELD!r} and {WORDS_FIELD.capitalize()!r}")
+                                     f"are {WORDS_FORMS_TEXT}")
             if total >= len(NUMBER_WORDS):
                 raise Problem(
                     "words-range", self.template,
@@ -2309,7 +2319,7 @@ class Renderer:
                     table=table.name, row=rows, column=COUNT_COLUMN,
                 )
             word = NUMBER_WORDS[total]
-            return (word if words == WORDS_FIELD else word.capitalize()), table.path, \
+            return _cased(word, words), table.path, \
                 f'row "{rows}", column {COUNT_COLUMN}'
         return str(total), table.path, f'row "{rows}", column {COUNT_COLUMN}'
 
@@ -2426,7 +2436,7 @@ class Renderer:
                 f"stop at {NUMBER_WORDS[-1]}: write the marker without the field",
                 table=table.name, row=row.get("id"), column=column,
             )
-        return NUMBER_WORDS[number].capitalize() if arguments[3] != WORDS_FIELD else NUMBER_WORDS[number]
+        return _cased(NUMBER_WORDS[number], arguments[3])
 
     def table_marker(self, marker: str, position: int):
         """What a row marker or a rows marker stands for, with where it was drawn from
@@ -2435,10 +2445,9 @@ class Renderer:
         if len(arguments) != (3, 4)[kind == "row" and len(arguments) == 4] or \
                 not all(argument.strip() for argument in arguments):
             raise self.malformed(f"{{{{{marker}}}}} is no marker")
-        if len(arguments) == 4 and arguments[3] not in (WORDS_FIELD, WORDS_FIELD.capitalize()):
+        if len(arguments) == 4 and arguments[3] not in WORDS_FORMS:
             raise self.malformed(f"{{{{{marker}}}}} is no marker: its fourth field is {arguments[3]!r}, and the "
-                                 f"only ones a row marker takes are {WORDS_FIELD!r} and "
-                                 f"{WORDS_FIELD.capitalize()!r}")
+                                 f"only ones a row marker takes are {WORDS_FORMS_TEXT}")
         if kind == "row":
             table, row = self.found_row(arguments[0], arguments[1])
             text, source, locator, how = self.cell_text(table, row, arguments[2], position)
