@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE-C1-TEST-35
+type: evidence
+title: test evidence for SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:33:52.8469Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_target_model_checks.py::test_a_table_that_is_not_there_fails_naming_it
+  artifact_version: 762439279321fbf96757027618138a3724b1686a
+attested_by: crun-847646a3f6821608
+links:
+  - target: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1
+    type: satisfies
