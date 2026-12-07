@@ -18,13 +18,18 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 # Wordings by which the retired steam model explained itself: a pressure that
 # was an affine function of casting temperature, so that a standing pressure
 # deficit was answered by a block that climbed, and a saturation slope local to
-# the boiling point that gave a fraction of the true pressure at the top.
+# the boiling point that gave a fraction of the true pressure at the top. With
+# them, wordings that misstate what the heater holds under a draw.
 RETIRED = (
     r"deficit",
     r"saturation slope",
     r"(a )?(quarter|fraction) of the true pressure",
     r"climbs? for as long as",
     r"affine",
+    r"pressure follows the (block|casting)('s)? temperature",
+    r"bar per kelvin",
+    r"follows the dryness",
+    r"holds the steam dry",
 )
 
 
@@ -43,6 +48,15 @@ def _read(path):
         return handle.read()
 
 
+def _flat(path):
+    """A document as running text. A generator writes its prose as adjacent
+    string literals and its comments with a leading marker, so both are joined
+    and the line breaks collapsed before a wording is looked for."""
+    text = re.sub(r'"\s*\n\s*"', "", _read(path))
+    text = re.sub(r"^\s*#:?\s?", "", text, flags=re.M)
+    return re.sub(r"\s+", " ", text)
+
+
 class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestCase):
 
     # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: Every result, horizon and
@@ -54,7 +68,7 @@ class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestC
     # structure.
     def test_no_record_or_generator_states_the_retired_slope_or_a_climbing_deficit(self):
         for path in _documents():
-            text = _read(path)
+            text = _flat(path)
             self.assertTrue(text.strip(), "%s is empty" % path)
             for pattern in RETIRED:
                 with self.subTest(document=os.path.relpath(path, REPOSITORY_DIR),
@@ -67,22 +81,21 @@ class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestC
                            found.group(0) if found else None))
 
     # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: the stability record's steam
-    # horizon is explained by what holds the block under a draw -- the feed holding
-    # pressure and the heater holding dryness -- and by the casting ceiling and the
-    # protection bound, in the generator and in the record it writes alike.
+    # horizon is explained by what holds pressure and block under a draw -- the
+    # feed holding the pressure, and the heater holding the casting at the ready
+    # target with the superheat setpoint as a floor -- in the generator and in
+    # the record it writes alike.
     def test_the_steam_horizon_is_explained_by_the_flash_generator_control_law(self):
-        generator = _read(os.path.join(FIRMWARE_DIR, "emulation", "tools",
-                                       "run_parameter_stability.py"))
-        record = _read(os.path.join(REPOSITORY_DIR, "docs", "parameter-stability.md"))
-        # The generator writes the record's prose as adjacent string literals and
-        # its own comments with a leading marker, so both are joined before a
-        # clause is looked for.
-        joined = re.sub(r'"\s*\n\s*"', "", generator)
-        joined = re.sub(r"^\s*#:?\s?", "", joined, flags=re.M)
-        for name, text in (("the generator", joined), ("the record", record)):
-            flat = re.sub(r"\s+", " ", text)
-            for clause in ("the feed holds the pressure", "heater holds the steam dry",
-                           "casting ceiling"):
+        documents = (
+            ("the generator", os.path.join(FIRMWARE_DIR, "emulation", "tools",
+                                           "run_parameter_stability.py")),
+            ("the record", os.path.join(REPOSITORY_DIR, "docs", "parameter-stability.md")),
+        )
+        for name, path in documents:
+            flat = _flat(path)
+            for clause in ("the feed holds the pressure",
+                           "heater holds the casting at the ready target",
+                           "superheat setpoint as a floor"):
                 with self.subTest(document=name, clause=clause):
                     self.assertIn(clause, flat)
 

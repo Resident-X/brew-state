@@ -84,23 +84,22 @@ better part of the tail still to run. The record reports how much of the tail
 that took, so a reader can see the horizon was not sized to the answer it
 wanted.
 
-The steam side cannot be extended the same way, and the bound is not
-computational. While a wand is held open the feed holds the pressure and the
-heater holds the steam dry, so the block's temperature follows the dryness the
-heater holds rather than climbing with the draw; but a longer hold is a longer time for a corner of
-the declared errors to carry the block somewhere the description does not answer
-for. Past the casting ceiling the saturation relation is read as the ceiling, so
-the pressure it reports understates what a real block would hold, and past the
-two hundred degrees the steam control declaration records the machine's own
-protection as taking over at, this description says nothing that can be believed,
-because the protective devices that would actually have opened are not modelled
-at all. So the steam extension is two settles rather than fifteen -- two is what
-the steam loop's settling needs, since its sensor sits on the block, and it
-keeps every corner this description produces a long way under that bound -- and
-every steam run's peak block temperature is checked against that declared
-bound. A run that crossed it would not be a finding about a coefficient; it would
-be this file's horizon reaching past what the description answers for, and it
-stops the analysis rather than being reported.
+The steam side takes a shorter extension, and not because of what a longer one
+would cost to run. While a wand is held open and the draw is fed, the feed
+holds the pressure and the heater holds the casting at the ready target, with
+the superheat setpoint as a floor that raises it where the estimated outlet
+superheat falls short; nothing in that law raises the block merely because the
+draw goes on. The pressure judged here is the restriction's drop for the steam
+made, which has no lag of its own and does not read the casting's temperature,
+so what has to settle is the feed loop, whose rise limit takes the feed from
+its starting level to its ceiling in a few seconds. The block's slower
+temperature reaches that pressure only if the feed yields because the heater at
+full cannot hold the superheat. Two settles holds the wand open long enough for
+the verdict to be taken well after the feed has arrived. Every steam run's peak
+block temperature is also checked against the two hundred degrees the steam
+control declaration records the machine's own protection as taking over at. The
+protective devices that would have opened there are not modelled, so a run that
+crossed it stops this analysis rather than being reported.
 
 WHAT COUNTS AS SETTLING
 
@@ -291,27 +290,26 @@ BREW_TAIL_MULTIPLE = 15
 #: The steam side's extension, as a multiple of the settle its course already
 #: allows.
 #:
-#: Two and not fifteen, and the figure is bounded rather than sized to the answer.
-#: While a wand is held open the feed holds the pressure and the heater holds the
-#: steam dry, so the block's temperature follows the dryness the heater holds and
-#: does not climb with the draw; but a longer hold is more time for a corner of the declared errors to
-#: carry it somewhere the description does not answer for. Past the casting
-#: ceiling the saturation relation is read as the ceiling and understates the
-#: pressure a real block would hold, and past the temperature the steam grammar
-#: records the machine's own protection as taking over at, this description says
-#: nothing that can be believed, because the protective devices that would have
-#: opened are not modelled at all.
+#: Two and not fifteen, and not because of what a longer one would cost to run.
+#: While a wand is held open and the draw is fed, the feed holds the pressure
+#: and the heater holds the casting at the ready target, with the superheat
+#: setpoint as a floor that raises it where the estimated outlet superheat
+#: falls short; nothing in that law raises the block merely because the draw
+#: goes on. The pressure judged here is the restriction's drop for the steam
+#: made, which has no lag of its own and does not read the casting's
+#: temperature, so what has to settle is the feed loop, whose rise limit takes
+#: the feed from its starting level to its ceiling in a few seconds. The
+#: block's slower temperature reaches that pressure only if the feed yields
+#: because the heater at full cannot hold the superheat. Two settles holds the
+#: wand open long enough for the verdict to be taken well after the feed has
+#: arrived.
 #:
-#: Two settles is what the steam loop's settling needs, and it leaves the hottest
-#: corner this description produces a long way under that bound. How much margin
-#: was actually left is read off the runs and reported, so this figure can be seen
-#: to be the one the bound admits rather than the one that made an answer come out.
-#:
-#: The steam side can afford the shorter extension where the coffee side cannot,
-#: and that is a property of the two loops rather than a concession: the steam
-#: sensor sits on the block with nothing between them, so that loop has no slow
-#: standing mode of the kind the coffee side's conduction corner produces between
-#: the casting and the group.
+#: Every steam run's peak block temperature is also checked against the
+#: temperature the steam grammar records the machine's own protection as taking
+#: over at. The protective devices that would have opened there are not
+#: modelled, so a run that crossed it stops this analysis rather than being
+#: reported. How much margin was actually left is read off the runs and
+#: reported.
 STEAM_TAIL_MULTIPLE = 2
 
 BREW_TAIL_STEPS = BREW_TAIL_MULTIPLE * sweep.BREW_FLUSH_STEPS
@@ -570,12 +568,9 @@ def steam_block_ceiling_c(source=STEAM_GRAMMAR_SOURCE):
     It is the figure the steam control grammar already bounds a ready target
     against, and the account beside it says what it is: the temperature the
     machine's own protection takes over at, past which what happens is decided by
-    a thermostat this model does not carry. Two further things about the
-    description fail there at once -- the saturation relation is read as the
-    casting ceiling that far above it, so the pressure it reports understates what
-    a real block would hold, and the protective devices are not modelled -- so a
-    verdict taken off a run that went there would be a verdict about
-    arithmetic rather than about a machine.
+    a thermostat this model does not carry. The protective devices are not
+    modelled, so a verdict taken off a run that went there would be a verdict
+    about arithmetic rather than about a machine.
 
     Read from the grammar rather than written here, so a machine whose protection
     opens elsewhere moves this horizon without anything in this file being
@@ -1022,10 +1017,8 @@ def _under_the_ceiling(peak, ceiling, label):
     if peak >= ceiling:
         raise StabilityError(
             "the %s steam draw carried the block to %.1f C, at or past the %.1f C the steam "
-            "grammar records the machine's own protection as taking over at. Past there this "
-            "description reads the saturation relation as the casting ceiling, so the pressure "
-            "it reports understates what a real block would hold, and the "
-            "protective devices are not modelled at all, so no verdict can be taken off this run "
+            "grammar records the machine's own protection as taking over at. The protective "
+            "devices are not modelled at all, so no verdict can be taken off this run "
             "-- the horizon this analysis holds the wand open for is longer than the description "
             "answers for" % (label, peak, ceiling))
 
@@ -1339,7 +1332,7 @@ def run(description=None, limits=None, declaration=sweep.STEAM_CONTROL_DECLARATI
         # and every corner. Recorded rather than only checked, because what a
         # reader has to be able to see is how much of the margin between the
         # horizon and the bound this run actually used -- a peak sitting just
-        # under the ceiling is a horizon that a slightly different model would
+        # under that bound is a horizon that a slightly different model would
         # push past it.
         "steam_block_peak_c": max(
             [steam_block_peak_c(reference[sweep.STEAM_SIDE])]
@@ -1694,27 +1687,27 @@ def report_text(findings):
           "hundred seconds, which is twice the flush on its own. The extension has to be long "
           "against that rather than against the flush.")
     write("")
-    write("The steam side cannot be extended the same way, and the bound is not a matter of what "
-          "it would cost to run. While a wand is held open the feed holds the pressure and the "
-          "heater holds the steam dry, so the block's temperature follows the dryness the heater "
-          "holds rather than "
-          "climbing with the draw; but a longer hold is more time for a corner of the declared "
-          "errors to carry the block somewhere the description does not answer for. Past the "
-          "casting ceiling the saturation relation is read as the ceiling and understates the "
-          "pressure a real block would hold, and past "
-          "the **%.0f C** the steam grammar records the machine's own protection as taking over "
-          "at, this description says nothing that can be believed, because "
-          "the protective devices that would actually have opened are not modelled at all. "
-          "Every steam run's peak block temperature is checked against that bound, and a run that "
-          "crossed it stops this analysis rather than being reported: it would be this horizon "
-          "reaching past what the description answers for, which is a fault in the horizon and "
-          "not "
-          "a finding about a coefficient." % findings["steam_block_ceiling_c"])
+    write("The steam side takes a shorter extension, and not because of what a longer one would "
+          "cost to run. While a wand is held open and the draw is fed, the feed holds the "
+          "pressure and the heater holds the casting at the ready target, with the superheat "
+          "setpoint as a floor that raises it where the estimated outlet superheat falls short; "
+          "nothing in that law raises the block merely because the draw goes on. The pressure "
+          "judged here is the restriction's drop for the steam made, which has no lag of its own "
+          "and does not read the casting's temperature, so what has to settle is the feed loop, "
+          "whose rise limit takes the feed from its starting level to its ceiling in a few "
+          "seconds. The block's slower temperature reaches that pressure only if the feed yields "
+          "because the heater at full cannot hold the superheat. Two settles holds the wand open "
+          "long enough for the verdict to be taken well after the feed has arrived. Every steam "
+          "run's peak block temperature is also checked against the **%.0f C** the steam grammar "
+          "records the machine's own protection as taking over at. The protective devices that "
+          "would have opened there are not modelled, so a run that crossed it stops this analysis"
+          " rather than being reported."
+          % findings["steam_block_ceiling_c"])
     write("")
     write("The hottest any steam run's block actually got over this horizon, across the "
           "unperturbed machine and every corner, was **%.1f C** — %.1f C under that bound. That "
           "margin is reported for the same reason the one below is: a peak creeping towards the "
-          "ceiling is a horizon a slightly different model would push past, and that is worth "
+          "bound is a horizon a slightly different model would push past, and that is worth "
           "seeing before a run stops."
           % (findings["steam_block_peak_c"],
              findings["steam_block_ceiling_c"] - findings["steam_block_peak_c"]))

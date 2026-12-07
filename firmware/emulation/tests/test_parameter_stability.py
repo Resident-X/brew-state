@@ -625,9 +625,8 @@ class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase
         self.assertIn("not declared anywhere", str(unclassified.exception))
 
     # SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C1: run to a horizon --
-    # one this description answers for. Past the casting ceiling the saturation
-    # relation is read as the ceiling, and past the temperature the machine's own
-    # protection takes over at the protective devices are not modelled. A run
+    # one this description answers for. Past the temperature the machine's own
+    # protection takes over at, the protective devices are not modelled. A run
     # that went there has to stop the analysis rather than produce a verdict, and
     # the bound has to be the one the grammar declares rather than a number
     # written into the tool.
