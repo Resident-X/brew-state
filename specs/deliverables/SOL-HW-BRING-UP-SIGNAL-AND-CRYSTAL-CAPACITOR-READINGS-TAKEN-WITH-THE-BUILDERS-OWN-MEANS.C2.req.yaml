@@ -1,0 +1,12 @@
+id: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS.C2
+type: criterion
+title: The main board's records give the same closure for each of the five results as the superseding criterion
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The bring-up provision and its source files, the bring-up rows of open-items.md and the signal study's statements of what closes each of the five results give the method or analysis, and the limit, that the superseding criterion gives, and none still asks for an oscilloscope reading of those results. Each analysis relied on is written in the board's records with its figures and arithmetic. Out of scope: the study's model and its modelled figures.
+links:
+  - target: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS.C1
+type: criterion
+title: Each of the five signal readings is taken with the builder's means or closed by analysis before order
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  DEL-HW-BRING-UP.C21 is superseded by a criterion that gives each of its five results (SPI3 overshoot, MAX31865 read-back margin, +3V3 ripple, 32.768 kHz crystal start, load-cell pickup) one closure: a reading taken with a multimeter, bench supply, debugger or free software, with its limit; or, where those cannot measure the quantity, a stated analysis made before the order that shows the limit met, or the owner's recorded acceptance of the consequence. No closure needs an oscilloscope. A reading that relies on a firmware behaviour states that behaviour. The crystal reading applies only when a crystal is fitted. Out of scope: bring-up readings outside those five, and any change to the board or to firmware settings.
+links:
+  - target: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS
+    type: criterion-of

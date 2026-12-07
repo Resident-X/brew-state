@@ -1,0 +1,33 @@
+id: SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS
+type: deliverable
+category: solution
+title: The main board's bring-up signal readings and crystal capacitor reading are ones the builder can carry out, or are closed by analysis before order
+status: active
+version: 1
+text: |
+  Brings the main board's bring-up signal readings, and its incoming reading of the controller crystal load capacitors, to a state the builder can carry out.
+
+  Why it is needed. Found while redoing the signal study (SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED). DEL-HW-BRING-UP.C21 asks for readings that need an oscilloscope. The builder (PER-BUILDER-001) works with a multimeter and freely available software, with a bench supply and a debugger on the bench; an oscilloscope is not assumed, and a method the builder cannot execute is a method the project does not have. The instrument was assumed and never required. Separately, the bring-up provision still gives limits for the crystal load capacitors' earlier values.
+
+  Facts the build starts from.
+  - SPI3 overshoot: closed by analysis on the controller maker's IBIS model (signal-study.md section 2): 0.17 to 0.22 V at the MAX31865 pins at pin speed Low, fast corner, against 0.3 V. The verdict holds only while the pins stay at speed Low.
+  - MAX31865 read-back margin: can be shown functionally, by error-free read-back at the firmware's clock and at 4 MHz, observed through the debugger.
+  - +3V3 ripple (50 mV peak to peak at C401): no multimeter reads it, and the study models the rail's impedance but not its voltage. It needs a home method or an analysis.
+  - 32.768 kHz crystal: Y402 is not fitted and nothing relies on it. If one is fitted by hand, the firmware's LSE-ready flag is a home method.
+  - Load-cell pickup (100 ppm of full scale): the HX711 reads it itself.
+  - Crystal load capacitors: the parts record and circuit-verdicts.md give 30 pF for C414 and C415 (fitted) and 18 pF for C416 and C417 (not fitted).
+
+  Before order. A reading closed by analysis is closed before the main board is ordered. Where neither a home reading nor an analysis can show a limit met, the owner's acceptance of the stated consequence is recorded instead, as REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 allows. A shortfall that needs a board or firmware behaviour change is not absorbed into a reading's limit.
+
+  Locus: DEL-HW-BRING-UP.C21; hardware/sunbeam-em7000/main-board/bring-up/*.yaml and the bring-up provision rendered from them; the bring-up rows of open-items.md; the signal study's statements of what closes each of these results.
+rationale: |
+  A bring-up step the builder cannot perform leaves its question open on the delivered board, where a design fault costs a respin. Each question is therefore either answered with means the builder has or settled by analysis while changing the design still costs nothing. This is one leaf because both defects are in the same bring-up records and have the same cause: a step written for equipment or part values the build does not have.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
+    type: depends-on
