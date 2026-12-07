@@ -23,6 +23,10 @@ links:
     type: justified-by
   - target: SOL-PLANT-STEAM-FLASH-GENERATOR
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 (independent brief reviewer)
+  fingerprint: 8f318aed028f7769ab4a4e6b1c861c2942d1b462488164d24bf9f6724e85bc90
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
     class: whole-set
