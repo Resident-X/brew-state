@@ -143,11 +143,11 @@ static size_t word_index(const char *begin, const char *end, const char *const *
     return at;
 }
 
-static void copy_name(char *into, const char *from, size_t length)
+static void copy_name(char *into, size_t size, const char *from, size_t length)
 {
     size_t copied = length;
-    if (copied > INDICATION_NAME_MAX - 1u) {
-        copied = INDICATION_NAME_MAX - 1u;
+    if (copied > size - 1u) {
+        copied = size - 1u;
     }
     if (from != NULL && copied > 0u) {
         memcpy(into, from, copied);
@@ -161,8 +161,8 @@ static bool report(indication_declaration_error_t *error, indication_declaration
 {
     error->fault = fault;
     error->line = line;
-    copy_name(error->name, name, name_length);
-    copy_name(error->other, other, other_length);
+    copy_name(error->name, sizeof(error->name), name, name_length);
+    copy_name(error->other, sizeof(error->other), other, other_length);
     return false;
 }
 
@@ -309,7 +309,8 @@ static bool rhythm_slot(staging_t *staging, const line_t *line, size_t *slot,
                       line->what_begin, length, NULL, 0u);
     }
     *slot = staging->table.rhythm_count++;
-    copy_name(staging->table.rhythms[*slot].name, line->what_begin, length);
+    copy_name(staging->table.rhythms[*slot].name, INDICATION_NAME_MAX, line->what_begin,
+              length);
     return true;
 }
 
@@ -489,7 +490,8 @@ static bool read_entry_line(staging_t *staging, const line_t *line,
             return report(error, INDICATION_DECLARATION_UNDEFINED_RHYTHM, line->line,
                           line->name_begin, name_length, line->value_begin, value_length);
         }
-        copy_name(staging->entry_rhythm[condition], line->value_begin, value_length);
+        copy_name(staging->entry_rhythm[condition], INDICATION_NAME_MAX, line->value_begin,
+                  value_length);
         break;
     case ENTRY_SOUND:
         if (value_length >= INDICATION_NAME_MAX) {
@@ -500,7 +502,8 @@ static bool read_entry_line(staging_t *staging, const line_t *line,
             return report(error, INDICATION_DECLARATION_UNDEFINED_SOUND, line->line,
                           line->name_begin, name_length, line->value_begin, value_length);
         }
-        copy_name(staging->entry_sound[condition], line->value_begin, value_length);
+        copy_name(staging->entry_sound[condition], INDICATION_NAME_MAX, line->value_begin,
+                  value_length);
         break;
     case ENTRY_DIALS:
     default: {
@@ -570,7 +573,7 @@ static bool read_line(staging_t *staging, line_t *line, indication_declaration_e
 static bool missing(indication_declaration_error_t *error, const char *group, const char *what,
                     const char *field)
 {
-    char name[INDICATION_NAME_MAX];
+    char name[INDICATION_FIELD_NAME_MAX];
     (void)snprintf(name, sizeof(name), "%s.%s.%s", group, what, field);
     return report_words(error, INDICATION_DECLARATION_MISSING_FIELD, 0u, name, NULL);
 }

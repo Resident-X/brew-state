@@ -16,33 +16,45 @@
 #
 # How the file is written
 # -----------------------
-# One field per line, `name = value`. Blank lines and lines starting with `#`
-# are ignored. A timing or a beep count is a figure: a whole number, its unit,
-# and where it came from, as `@kind account`, the kind being document,
-# estimated or measured. Every other field is a word.
+# One field per line, `name = value`, in any order. A name holds no spaces.
+# Blank lines and lines starting with `#` are ignored; a comment goes on a line
+# of its own, never after a value. Words are matched exactly, capitals included.
 #
-#   rhythm.<name>.on  = <ms> ms @kind account   how long a lit key is on
-#   rhythm.<name>.off = <ms> ms @kind account   then off; 0 ms is steady
+# A timing or a beep count is a figure: a whole number, a space, its unit (`ms`
+# or `beeps`, `1 beeps` too), and where it came from, as `@kind account`, the
+# kind being document, estimated or measured and the account not empty. The
+# number is digits only, with no `+`, decimal point or more than 31 characters.
+# Every other field, rank included, is a word or number with no unit or origin.
 #
-#   sound.<sound>.beeps  = <n> beeps @kind account
-#   sound.<sound>.on     = <ms> ms @kind account   each beep
-#   sound.<sound>.off    = <ms> ms @kind account   between beeps, and before a
-#                                                  repeating sound starts again
+#   rhythm.<name>.on  = <ms> ms @kind account   how long a lit key is on,
+#                                               1 to 60000
+#   rhythm.<name>.off = <ms> ms @kind account   then off, 0 to 60000;
+#                                               0 ms is steady
+#
+#   sound.<sound>.beeps  = <n> beeps @kind account   1 to 16
+#   sound.<sound>.on     = <ms> ms @kind account     each beep, 1 to 60000
+#   sound.<sound>.off    = <ms> ms @kind account     0 to 60000: between beeps,
+#                                                    and before a repeating
+#                                                    sound starts again
 #   sound.<sound>.repeat = once | repeating
 #
-#   entry.<condition>.rank   = <whole number>   the highest active rank alone
+#   entry.<condition>.rank   = <whole number>   1 to 1000, no two entries alike;
+#                                               the highest active rank alone
 #                                               owns the panel
 #   entry.<condition>.class  = wait | ready | needs-you | disconnect
-#   entry.<condition>.keys   = one or more of PWR, MAN, ONE, TWO, PRG,
-#                              separated by commas
+#   entry.<condition>.keys   = one or more of PWR, MAN, ONE, TWO, PRG, each
+#                              once, separated by commas, none trailing
 #   entry.<condition>.rhythm = the name of a rhythm defined here
 #   entry.<condition>.sound  = ready | finished | needs-you | fault |
 #                              disconnect | none
 #   entry.<condition>.dials  = rest
 #
-# Rhythms are named here and may be added. The sounds are the five the panel
-# mapping names, and each is defined here once. The conditions are the ones the
-# firmware can raise, listed in include/indication_condition.h.
+# Rhythms are named here and may be added, up to 8 in all, each name at most 63
+# characters. Every rhythm named needs both its on and off, used or not. The
+# sounds are ready, finished, needs-you, fault and disconnect; each is defined
+# here once with all four fields, used or not. The conditions are the ones the
+# firmware can raise, listed in include/indication_condition.h; each has one
+# entry with all six fields.
 #
 # To change how a condition is shown, edit the lines of its entry. To change a
 # flash rate or a sound, edit the rhythm or sound it names; every entry naming
@@ -50,21 +62,36 @@
 #
 # What is refused
 # ---------------
-# The table is refused, naming what is wrong, when it is empty; when a line is
-# not `name = value`; when a field is unknown or a field is missing; when a
-# rhythm or sound field is given twice; when an entry names a rhythm or a sound
-# that is not defined, a key or class that is not one of those above, or a
-# condition the firmware cannot raise; when a condition has no entry or more
-# than one; when a figure or rank is not a whole number; when a figure has the
-# wrong unit, is out of range or has no origin; when a name is longer than 63
-# characters; when two entries share a rank; when two sounds are heard alike,
-# whatever their names and fields: beeps with no off time between them run
-# together into one tone, the off time after a sound played once is never
-# heard, and a repeating sound is one beep and one gap over and over whatever
-# its beep count; when two entries light the same keys with the same on and off
-# timings, whatever their rhythms are called; and when an entry outside the
-# disconnect class lights every key. The entries are told apart by the keys alone, because
-# a sound can be silenced or absent.
+# The table is refused, saying what is wrong, when:
+#
+#   - it holds nothing but comments and blank lines;
+#   - a line is not `name = value`, either side is empty, or the name holds a
+#     space;
+#   - a field or sound is unknown, or a field is missing;
+#   - a rhythm or sound field is given twice;
+#   - the table names more than 8 rhythms;
+#   - a rhythm's name, or the rhythm or sound an entry names, is longer than 63
+#     characters;
+#   - an entry names a rhythm or a sound that is not defined;
+#   - a key is not one of those above, is listed twice, or is left empty;
+#   - a class, repeat or dials value is not one of its words;
+#   - an entry names a condition the firmware cannot raise;
+#   - a condition has no entry, or an entry field is given twice (reported as
+#     more than one entry);
+#   - a figure or rank is not a whole number as written above;
+#   - a figure has the wrong unit or none, or has no origin of a known kind with
+#     an account;
+#   - a figure or rank is outside the range given above;
+#   - two entries share a rank;
+#   - two sounds are heard alike, whatever their names and fields: beeps with no
+#     off time between them run together into one tone, the off time after a
+#     sound played once is never heard, and a repeating sound is one beep and
+#     one gap over and over whatever its beep count;
+#   - two entries light the same keys with the same on and off timings, whatever
+#     their rhythms are called (any two rhythms with 0 ms off are both steady).
+#     Entries are told apart by the keys alone, because a sound can be silenced
+#     or absent;
+#   - an entry outside the disconnect class lights every key.
 
 # --- Rhythms ------------------------------------------------------------------
 

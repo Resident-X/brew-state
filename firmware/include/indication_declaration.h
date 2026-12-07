@@ -98,6 +98,12 @@ typedef enum { INDICATION_DIALS_REST = 0, INDICATION_DIALS_COUNT } indication_di
 /* The longest name a table or a refusal may carry, terminator included. */
 #define INDICATION_NAME_MAX 64
 
+/*
+ * The longest full field name a refusal names, terminator included: the longest
+ * rhythm name the table admits between "rhythm." and ".off".
+ */
+#define INDICATION_FIELD_NAME_MAX (INDICATION_NAME_MAX + sizeof("rhythm..off") - 1u)
+
 /* The most rhythms one table may name. */
 #define INDICATION_RHYTHM_MAX 8
 
@@ -208,7 +214,7 @@ typedef enum {
 typedef struct {
     indication_declaration_fault_t fault;
     uint32_t line;
-    char name[INDICATION_NAME_MAX];
+    char name[INDICATION_FIELD_NAME_MAX];
     char other[INDICATION_NAME_MAX];
 } indication_declaration_error_t;
 

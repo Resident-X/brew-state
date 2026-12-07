@@ -305,6 +305,21 @@ static void test_a_missing_field_is_refused_naming_it(void)
 }
 
 /// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_a_missing_field_of_the_longest_rhythm_name_is_still_named(void)
+{
+    /* 63 characters: the longest rhythm name the table admits. */
+#define LONGEST "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijk"
+    TEST_ASSERT_EQUAL_size_t(INDICATION_NAME_MAX - 1u, strlen(LONGEST));
+    append("rhythm." LONGEST ".on = 100 ms @estimated the longest name\n");
+    expect_refused(INDICATION_DECLARATION_MISSING_FIELD, "rhythm." LONGEST ".off", NULL);
+
+    setUp();
+    append("rhythm." LONGEST ".off = 100 ms @estimated the longest name\n");
+    expect_refused(INDICATION_DECLARATION_MISSING_FIELD, "rhythm." LONGEST ".on", NULL);
+#undef LONGEST
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
 static void test_an_unknown_field_is_refused_naming_it(void)
 {
     append("entry.ready.colour = green\n");
@@ -846,6 +861,7 @@ int main(void)
     RUN_TEST(test_the_five_sounds_are_declared_with_their_beep_timings_and_differ);
     RUN_TEST(test_an_empty_table_is_refused);
     RUN_TEST(test_a_missing_field_is_refused_naming_it);
+    RUN_TEST(test_a_missing_field_of_the_longest_rhythm_name_is_still_named);
     RUN_TEST(test_an_unknown_field_is_refused_naming_it);
     RUN_TEST(test_an_undefined_rhythm_or_sound_name_is_refused_naming_it);
     RUN_TEST(test_a_name_defined_twice_is_refused_naming_it);
