@@ -276,12 +276,45 @@ class ThePeakIsFoundAcrossEveryPhaseAndEveryCorner(unittest.TestCase):
                          {run["corner"]["which"] for run in found["runs"]
                           if run["side"] == casting.STEAM and run["corner"] is not None})
 
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses is recorded as such rather than stopping the analysis.
+    def test_a_coffee_corner_the_machine_refuses_is_recorded_and_the_run_continues(self):
+        refused, kept = ({"which": which, "ran": True, "joint": False, "end": end,
+                          "writes": ["brew.thermal_mass_j_per_k"], "factor": factor}
+                         for which, end, factor in ((21, "low", 0.9), (22, "high", 1.1)))
+        base = dict(self._shipped([]), corners=[refused, kept])
+        reason = "parameter brew.thermal_mass_j_per_k is refused (fault 8)"
+
+        def refusing(by_machine, at):
+            def refuse(written):
+                if os.path.basename(written).startswith(at):
+                    raise casting.cross_tier.ControlPathRefused("refused", reason, None,
+                                                                by_machine)
+            return refuse
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(casting.margin, "margin_record", return_value=base):
+                found, _ = self._run_stubbed(directory,
+                                             refuse_brew=refusing(True, "corner-21-"))
+                text = "\n".join(casting.refused_corner_lines(found))
+                with self.assertRaises(casting.cross_tier.ControlPathRefused):
+                    self._run_stubbed(directory, refuse_brew=refusing(False, "corner-21-"))
+        self.assertEqual([{"corner": refused, "reason": reason}],
+                         found["refused_coffee_machines"])
+        self.assertEqual({kept["which"]},
+                         {run["corner"]["which"] for run in found["runs"]
+                          if run["side"] == casting.COFFEE and run["corner"] is not None})
+        self.assertIn("**1 of the 2 coffee corners were not run, because the machine itself "
+                      "refuses them.**", text)
+        self.assertIn("worst over the other 1 coffee corners", text)
+        self.assertIn(reason, text)
+
     def _shipped(self, steam_corners):
         return {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 180.0,
                 "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
                 "corners": [], "steam_corners": steam_corners}
 
-    def _run_stubbed(self, workspace, refuse=None, feed=None, unsettled=None):
+    def _run_stubbed(self, workspace, refuse=None, feed=None, unsettled=None,
+                     refuse_brew=None):
         """run() with every draw stubbed and the margin reading already patched
         by the caller. Comes back with the findings and, per steam draw, its
         machine, the ready temperature commanded and its control description."""
@@ -300,6 +333,8 @@ class ThePeakIsFoundAcrossEveryPhaseAndEveryCorner(unittest.TestCase):
 
         def brew(executable, written, limits, course, scale, name, control_description=None,
                  target_c=None):
+            if refuse_brew:
+                refuse_brew(written)
             return {"description": written, "control_description": control_description,
                     "name": name}
 

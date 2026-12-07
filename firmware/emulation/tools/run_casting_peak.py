@@ -58,8 +58,8 @@ is not otherwise in the peak.
 
 Every enumerated steam corner is commanded at that one ready temperature with the
 control path held at the declared description, so nothing about a corner is
-decided from the corner's own description on the control's behalf. A corner the
-machine itself refuses has no casting to read: it is listed in the record with
+decided from the corner's own description on the control's behalf. A corner of
+either thermoblock the machine itself refuses has no casting to read: it is listed in the record with
 the reason the machine gave and left out of the worst. A corner that never fed,
 or whose casting had not settled at the longest course, is listed as a finding
 about the control; its peak is still counted, as a lower bound on what it
@@ -557,6 +557,7 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
         written = margin.corner_description(corner, nominal, description,
                                             os.path.join(workspace, COFFEE))
         machines.append((corner, written, corner_nominal(corner, nominal)))
+    refused_coffee_machines = []
     for corner, written, _ in machines:
         which = 0 if corner is None else corner["which"]
         for kind, target_c in coffee_targets.items():
@@ -567,8 +568,14 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
                                         control_description=description, target_c=target_c)
                 sources.saw(sweep.BREW_SIDE, found)
                 return found
-            result = run_phased(draw, COFFEE_LEVELS, HOLD_STEPS, DELIVERY_STEPS, RECOVERY_STEPS,
-                                CASTING_CHANNEL[COFFEE])
+            try:
+                result = run_phased(draw, COFFEE_LEVELS, HOLD_STEPS, DELIVERY_STEPS,
+                                    RECOVERY_STEPS, CASTING_CHANNEL[COFFEE])
+            except cross_tier.ControlPathRefused as refusal:
+                if corner is None or not refusal.by_machine:
+                    raise
+                refused_coffee_machines.append({"corner": corner, "reason": refusal.reason})
+                break
             runs.append(a_run(COFFEE, kind, corner, target_c, result, COFFEE_LEVELS))
 
     # Every steam corner is commanded at the ready temperature the declared
@@ -659,6 +666,7 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
         "drinking_ceiling_c": drinking_ceiling_c(tolerance),
         "steam_ready_c": steam_ready_c,
         "runs": runs,
+        "refused_coffee_machines": refused_coffee_machines,
         "refused_steam_machines": refused_steam_machines,
         "unfed_steam_corners": unfed_steam_corners,
         "unsettled_steam_corners": unsettled_steam_corners,
@@ -747,29 +755,41 @@ def draw_length_sentence(lengths):
                 _temperature(highest), _temperature(first), lengths[0][0]))
 
 
+def _excluded_corners(side, refused, total):
+    """The statement and table of one thermoblock's machine-refused corners."""
+    label = "coffee" if side == COFFEE else "steam"
+    lines = [
+        "**%d of the %d %s corners were not run, because the machine itself refuses "
+        "them.** No machine can be built from the corner's description, so there is no "
+        "casting to take a peak from. The %s figure above is the worst over the other %d "
+        "%s corners and the machine at the declared coefficients, and is not a bound for "
+        "a machine built at an excluded corner:"
+        % (len(refused), total, label, label, total - len(refused), label),
+        "",
+        "| Corner | Coefficient | End | Written at | Reason the machine gave |",
+        "|---|---|---|---|---|"]
+    for entry in refused:
+        corner = entry["corner"]
+        lines.append("| %s | %s | %s | %s | %s |" % (
+            _corner_label(corner), _coefficient(corner), corner["end"],
+            margin.FIGURE_FORMAT % corner["factor"], entry["reason"]))
+    return lines
+
+
 def refused_corner_lines(findings):
-    """The lines of the record that say which steam corners were left out
-    because the machine itself refuses them, and how many, or that none was,
-    and which of those run never fed or never settled."""
+    """The lines of the record that say which corners were left out because the
+    machine itself refuses them: any coffee ones, then how many steam ones or
+    that none was, and which of those run never fed or never settled."""
     lines = []
+    coffee = findings["refused_coffee_machines"]
+    if coffee:
+        coffee_total = len(findings["shipped"]["corners"])
+        lines.extend(_excluded_corners(COFFEE, coffee, coffee_total))
+        lines.append("")
     refused = findings["refused_steam_machines"]
     steam_total = len(findings["shipped"]["steam_corners"])
     if refused:
-        lines.append(
-            "**%d of the %d steam corners were not run, because the machine itself refuses "
-            "them.** No machine can be built from the corner's description, so there is no "
-            "casting to take a peak from. The steam figure above is the worst over the other %d "
-            "steam corners and the machine at the declared coefficients, and is not a bound for "
-            "a machine built at an excluded corner:"
-            % (len(refused), steam_total, steam_total - len(refused)))
-        lines.append("")
-        lines.append("| Corner | Coefficient | End | Written at | Reason the machine gave |")
-        lines.append("|---|---|---|---|---|")
-        for entry in refused:
-            corner = entry["corner"]
-            lines.append("| %s | %s | %s | %s | %s |" % (
-                _corner_label(corner), _coefficient(corner), corner["end"],
-                margin.FIGURE_FORMAT % corner["factor"], entry["reason"]))
+        lines.extend(_excluded_corners(STEAM, refused, steam_total))
     else:
         lines.append(
             "None of the %d steam corners was excluded: a machine was built at every one of "
@@ -954,7 +974,7 @@ def report_text(findings):
           "end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: "
           "the description stands behind no machine there, and the peak is included all the "
           "same because it can only raise a safety figure. Every corner the enumeration "
-          "covers is run, except a steam corner the machine itself refuses, which is listed "
+          "covers is run, except a corner the machine itself refuses, which is listed "
           "below with the reason and left out of the worst; "
           "the tool refuses to write this record when a corner produces no machine at all.")
     write("")

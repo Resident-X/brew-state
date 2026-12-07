@@ -9,6 +9,7 @@ the machine and what the machine actually printed back.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -335,6 +336,21 @@ class TheDrawsTakeAndStateAControlDescription(unittest.TestCase):
                 sweep.parse_steam(done.stdout), done, "the steam draw")
 
 
+def _never_feeding(machines):
+    """subprocess.run with every steam draw of a machine whose file name starts
+    with `machines` printing a trajectory on which the feed never engaged."""
+    real = subprocess.run
+
+    def run(command, *args, **keywords):
+        completed = real(command, *args, **keywords)
+        if "--steam-draw" in command and os.path.basename(command[1]).startswith(machines):
+            completed.stdout = re.sub(r"(?m)^(HOST steam-trajectory .* feed=)\d+", r"\g<1>0",
+                                      completed.stdout)
+        return completed
+
+    return mock.patch.object(subprocess, "run", side_effect=run)
+
+
 class AHeldCornerTheControlCannotCarryIsRecorded(_Analyses):
 
     def _steam_run(self, block_c, feed):
@@ -478,6 +494,45 @@ class AHeldCornerTheControlCannotCarryIsRecorded(_Analyses):
         self.assertIn((TRIMMED[0], sweep.REFUSED_BY_THE_MACHINE),
                       [(name, condition) for name, condition, _ in found["unweighed"]])
         self.assertNotIn(TRIMMED[0], [entry["coefficient"] for entry in found["swept"]])
+
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses, or that is never fed, is recorded as such rather than stopping the analysis.
+    def test_a_held_sweep_corner_that_never_fed_reaches_both_records(self):
+        coupled, _ = self.of("sweep")
+        corner = "%s-high" % TRIMMED[0]
+        with _trimmed_coefficients(), _never_feeding(corner), \
+                tempfile.TemporaryDirectory() as workspace:
+            held = identifiability.drifted_sweep(dict(coupled, workspace=workspace))
+        self.assertEqual([(TRIMMED[0], "high")], sweep.never_fed_corners(held))
+        dominance = sweep.report_text(held)
+        self.assertIn("drew and never fed the block", dominance)
+        self.assertIn("- `%s`, high corner\n" % TRIMMED[0], dominance)
+        text = identifiability.report_text(coupled, identifiability.determine(coupled), held,
+                                           identifiability.determine(held))
+        self.assertIn("these steam corners drew and never fed the block: `%s` at its high corner, "
+                      "%s." % (TRIMMED[0], identifiability.DRIFTED), text)
+
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses, or that is never fed, is recorded as such rather than stopping the analysis.
+    def test_a_margin_one_unit_re_run_that_never_feeds_is_a_changed_verdict(self):
+        with _trimmed_mapping(), _never_feeding("one-unit-"), \
+                tempfile.TemporaryDirectory() as workspace, \
+                mock.patch.object(margin, "widening_that_binds", return_value={
+                    "coefficient": "none", "declared": 0.0, "widened_to": 0.0}):
+            found = margin.run(executable=EXECUTABLE, workspace=workspace)
+        which = found["steam_verdicts"][0]["corner"]["which"]
+        steam = found["sensitivity"]["steam"]
+        self.assertEqual([(which, "above"), (which, "below")], steam["verdict_changes"])
+        self.assertEqual(0, steam["compared"])
+
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A perturbed steam corner whose block crosses the protection temperature the steam grammar records is recorded as a finding with no settling verdict rather than stopping the analysis. A held corner that is never fed is recorded as such.
+    def test_a_stability_one_unit_re_run_that_never_feeds_is_a_changed_verdict(self):
+        name = TRIMMED[0]
+        with _trimmed_coefficients(), _never_feeding("one-unit-%s-high-above" % name), \
+                tempfile.TemporaryDirectory() as workspace:
+            found = stability.run(executable=EXECUTABLE, workspace=workspace)
+        self.assertIn((name, "high", "above"),
+                      found["sensitivity"][sweep.STEAM_SIDE]["verdict_changes"])
+        self.assertNotIn((name, "high", "below"),
+                         found["sensitivity"][sweep.STEAM_SIDE]["verdict_changes"])
 
 
 if __name__ == "__main__":

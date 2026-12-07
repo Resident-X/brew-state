@@ -75,7 +75,7 @@ For each phase, the hottest casting any run reached in it, and the run that reac
 
 ## What each corner reached
 
-Every corner run, with the hottest casting it reached in any phase. A corner at the end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: the description stands behind no machine there, and the peak is included all the same because it can only raise a safety figure. Every corner the enumeration covers is run, except a steam corner the machine itself refuses, which is listed below with the reason and left out of the worst; the tool refuses to write this record when a corner produces no machine at all.
+Every corner run, with the hottest casting it reached in any phase. A corner at the end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: the description stands behind no machine there, and the peak is included all the same because it can only raise a safety figure. Every corner the enumeration covers is run, except a corner the machine itself refuses, which is listed below with the reason and left out of the worst; the tool refuses to write this record when a corner produces no machine at all.
 
 None of the 51 steam corners was excluded: a machine was built at every one of them.
 

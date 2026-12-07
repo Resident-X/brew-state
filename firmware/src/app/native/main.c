@@ -22,16 +22,17 @@
  * record of the machine and the ordinary case is that the record it holds is
  * the right one.
  *
- * The brew draw can be given a second description for that control path, and
- * then the two come apart: the machine is built from the first and the
- * reconstruction the loop drives from is built from the second. That is what a
- * machine which has fouled or aged is -- a casting somewhere its controller's
- * figures no longer describe -- and it is not the same experiment as two
- * machines each built consistently to its own coefficients. Naming it rather
- * than deriving it, on the terms the limits declaration is named rather than
- * substituted for: a run whose two descriptions are the same file has said so,
- * and a run whose control path was quietly given the machine's would be
- * reporting the first experiment under the second's name.
+ * The brew draw and the steam draw can each be given a second description for
+ * that control path, and then the two come apart: the machine is built from
+ * the first and the reconstruction the loop drives from is built from the
+ * second. That is what a machine which has fouled or aged is -- a casting
+ * somewhere its controller's figures no longer describe -- and it is not the
+ * same experiment as two machines each built consistently to its own
+ * coefficients. Naming it rather than deriving it, on the terms the limits
+ * declaration is named rather than substituted for: a run whose two
+ * descriptions are the same file has said so, and a run whose control path was
+ * quietly given the machine's would be reporting the first experiment under
+ * the second's name.
  *
  * The limits declaration is named beside it on the same terms. It says what a
  * reading off this machine may plausibly be and how long the estimator may go

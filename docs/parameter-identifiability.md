@@ -33,7 +33,7 @@ The two sweeps differ in one thing and nothing else.
 
 **Built differently.** The machine is perturbed and the control is built as stated below. What is compared is two machines each built consistently to its own coefficients, and what it answers is whether the channels could tell them apart.
 
-**Drifted.** The perturbed description goes to the machine alone, so the loop is driving a machine its own figures no longer describe rather than a different machine it is right about. What the channels carry is what a machine nothing is correcting for shows rather than what a machine built to those figures shows.
+**Drifted.** The machine is perturbed and the control is built as stated below. The question is what the channels carry of a machine that has moved while nothing has been re-measured, which is what fouling and ageing leave behind.
 
 ## What each side's control was built from
 
