@@ -20,7 +20,7 @@ text: |
 
   Locus: the main board's schematic and layout around the SPI3 branches to U620 and U621, its parts specification and records, and the signal study's section for those inputs.
 rationale: |-
-  Placed in the maintenance lane as conditional hardening of delivered board-design work: the main board's design resolves the temperature converters' SPI3 ringing by firmware edge setting and a bring-up reading, which rests on an edge figure the controller's maker does not publish; this leaf removes that reliance in copper when the board's copper is next changed. It traces to the requirement that a design issue with more than low risk of needing correction on the delivered board is resolved before order.
+  Placed in the maintenance lane as conditional hardening of delivered board-design work: the main board's design resolves the temperature converters' SPI3 ringing by the firmware's Low speed setting, closed by analysis on the controller maker's IBIS model (DEL-HW-MAIN-BOARD-DESIGNED.C30; signal-study.md section 2); this leaf removes the reliance on that setting and that model in copper when the board's copper is next changed. It traces to the requirement that a design issue with more than low risk of needing correction on the delivered board is resolved before order.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
