@@ -356,8 +356,8 @@ static float relaxation_factor(float x)
 }
 
 /*
- * The rate steam is actually leaving the machine, from the rate the step was
- * handed.
+ * The rate the wand asks for, from the rate the step was handed, guarded. The
+ * steam made can be less: it is the lower of this and the feed.
  *
  * A demand below zero is steam arriving rather than leaving, which is not a case
  * this machine has and not one these relations carry a term for. It is read as

@@ -46,6 +46,7 @@ RETIRED = (
     r"drives from no model",
     r"costs the path in pressure",
     r"gains pressure under a draw",
+    r"told is leaving as steam",
     r"path that sags",
     r"steam (control|loop) reads no description",
     r"built from no description",

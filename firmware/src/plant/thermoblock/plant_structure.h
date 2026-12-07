@@ -135,8 +135,9 @@ typedef struct {
     /*
      * The hottest casting the trapped pressure is reported for. A shut block
      * holding liquid reports saturation at the lower of its casting and this, so
-     * the reported pressure never exceeds saturation at it. It is a control
-     * limit the model applies and not containment of anything.
+     * the reported pressure never exceeds saturation at it. It bounds what the
+     * model reports and is not containment of anything; the steam control does
+     * not yet read it or hold the casting under it.
      */
     float steam_casting_ceiling_c;
     /*
