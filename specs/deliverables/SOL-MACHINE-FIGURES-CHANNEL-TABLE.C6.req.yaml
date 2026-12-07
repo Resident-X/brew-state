@@ -2,11 +2,11 @@ id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6
 type: criterion
 title: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
 status: active
-version: 3
+version: 4
 measurement_type: binary
 verification: inspection
 text: |
-  Each row of the real channel table is read against the enumeration cell, the wiring record or the decision its figures were moved from, and its provenance against the shared grades section; a row whose grade claims more than its source supports, or that carries a grade where a decision fixes the value or a value where the fact is pending, is corrected before the increment closes. Each bare integer under three digits and each number word in the documents this increment changes that states a channel count is read and is a substitution; each that states a count of channel rows is read and listed in the evidence with its line, and stays prose for the computed figures increment. The readings are recorded per row and per document in the evidence. Out of scope: whether the source itself is right, and the coincidences, dated readings and notes, which the net increment reads.
+  Each row of the real channel table is read against the enumeration cell, the wiring record or the decision its figures were moved from, and its provenance against the shared grades section; a row whose grade claims more than its source supports, or that carries a grade where a decision fixes the value or a value where the fact is pending, is corrected before the increment closes. Each bare integer under three digits and each number word in the documents this increment changes that states a channel count is read and is a substitution rendered as the word where the record wrote the word and as the digit where it wrote the digit; each that states a count of channel rows is read and listed in the evidence with its line, and stays prose for the computed figures increment. The readings are recorded per row and per document in the evidence. Out of scope: whether the source itself is right, and the coincidences, dated readings and notes, which the net increment reads.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of
