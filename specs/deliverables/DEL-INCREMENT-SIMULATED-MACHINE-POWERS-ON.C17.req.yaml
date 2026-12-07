@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Standby has load power removed and every load off, and the next press runs the whole power-on sequence again. A load drawing while commanded off is a fault acknowledged by PRG held, and the power key does not leave it until it is acknowledged. A welded load power contact is never left by the key: it stays indicated, and the press only silences the buzzer.
+  Standby has load power removed and every load off, and the next press runs the whole power-on sequence again. A load drawing while commanded off is a fault acknowledged by PRG held, as DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C27 states, and the power key does not leave it until it is acknowledged. A welded load power contact is never left by the key: it stays indicated, and the press only silences the buzzer.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

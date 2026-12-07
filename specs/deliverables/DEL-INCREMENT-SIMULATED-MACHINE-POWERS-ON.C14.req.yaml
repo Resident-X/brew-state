@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Each heater is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be commanded or the current reading is absent or in doubt (stuck, out of its range, or the zero-crossing reference lost), load power is not commanded. The check counts only once a heater pulsed with the contact open later draws on confirmation; where none does, load power is released and the outcome is that the switch-on checks cannot run.
+  Each heater is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be commanded or the current reading is absent or in doubt (stuck, out of its range, or the zero-crossing reference lost), load power is not kept available (not commanded, or released where the doubt appears later) and no heater is run beyond the brief commands of the check. The check counts only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run. Where no heater draws at all, the outcome is load power not confirmed.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

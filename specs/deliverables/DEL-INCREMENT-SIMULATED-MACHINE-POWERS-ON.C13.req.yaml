@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Five whole cycles, coffee heater then steam, a rise of at least 1.0 A over the all-off reading of equal length taken after load power is commanded and has settled, and only on a heater whose casting temperature is established and below its trip point. With one heater open, load power is still confirmed where the other was pulsed with the contact open.
+  Five whole cycles on a heater pulsed with the contact open, the coffee heater first among those, then steam; a rise of at least 1.0 A over the all-off reading of equal length taken after load power is commanded and has settled, and only on a heater whose casting temperature is established and below its trip point. A heater not pulsed with the contact open is never the one whose draw confirms. With one heater open, load power is still confirmed where the other was pulsed with the contact open.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of
