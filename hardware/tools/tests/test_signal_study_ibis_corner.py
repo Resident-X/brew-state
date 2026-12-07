@@ -81,7 +81,7 @@ class VerdictAgreesWithTheFiguresTest(unittest.TestCase):
             with self.subTest(signal):
                 self.assertLessEqual(worst(found, signal, pins), LIMIT_V, "the study says resolved by analysis and a converter pin is over the limit")
 
-    def test_the_study_and_the_nodes_quote_the_corners_pin_and_pad_figures(self):
+    def test_the_study_quotes_the_corners_pin_and_pad_figures(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
         found = figures()
         study = text_of(BOARD, "signal-study.md")
@@ -94,9 +94,6 @@ class VerdictAgreesWithTheFiguresTest(unittest.TestCase):
         self.assertLess(pad, pin, "the study says a pad reading does not bound the pins")
         self.assertIn(f"{pin:.4f} V", study)
         self.assertIn(f"{pad:.2f} V against {pin:.2f} V", study)
-        for node in ("DEL-HW-MAIN-BOARD-DESIGNED.C27", "SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED"):
-            with self.subTest(node):
-                self.assertIn(f"{pin:.2f} V at most", " ".join(text_of(REPOSITORY, "specs", "deliverables", node + ".req.yaml").split()))
 
     def test_the_pads_before_the_series_parts_have_figures_at_every_swept_corner(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.

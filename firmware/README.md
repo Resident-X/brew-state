@@ -773,13 +773,14 @@ measurement chip share, and sends nothing on it: a mode 1 master with 8-bit
 frames, its three chip selects driven high before it is enabled, every pin at the
 lowest output speed with the high-speed-at-low-voltage option off, and its kernel
 clock the 8 MHz crystal divided by 4, so 2 MHz. The routed board's signal study
-asks for edges of 5 ns or slower and a clock of 4 MHz or lower. A comparator in
+asks for SCK and MOSI at the Low output speed, which it grades on the controller
+maker's IBIS model, and a clock of 4 MHz or lower. A comparator in
 the emulation tier (`emulation/tools/serial_bus_settings.py`) reads the speed,
 option, kernel clock and prescaler registers the target binary leaves and judges
 the edge by the datasheet's published maximum rise and fall time for the speed
-setting found (DS12110 Rev 11, Tables 53 and 150, 10 pF row, 2.7 to 3.6 V). The
-sheet publishes no minimum, so the edge's true lower bound is measured on the
-built board. `tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
+setting found (DS12110 Rev 11, Tables 53 and 150, 10 pF row, 2.7 to 3.6 V),
+failing one under 5 ns, which every setting but Low is.
+`tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
 cited figures, the crystal the build declares and the pins the comparator reads
 to their sources. The system and bus clocks are left at the device's reset
 configuration until the board is brought up. Retargeting touches `src/hw/stm32/`, the build configuration, the

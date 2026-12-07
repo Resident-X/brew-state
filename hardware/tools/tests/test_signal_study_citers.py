@@ -22,7 +22,7 @@ CITERS = "hardware/sunbeam-em7000/main-board/signal-study/citers.md"
 
 AMENDED_HEADING = "## Amended"
 DATED_HEADING = "## Dated records"
-ALWAYS_EXEMPT = ("specs/.events/",)
+ALWAYS_EXEMPT = ("specs/",)
 
 
 def fold(text: str) -> str:

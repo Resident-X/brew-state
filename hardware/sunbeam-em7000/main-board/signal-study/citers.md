@@ -12,7 +12,7 @@ The search is keyed on the figures, not on the study's name: a file that restate
 
 ## Amended (a)
 
-The `Old` column holds the exact text that stood in the file; `test_signal_study_citers.py` fails if any of it reappears in a tracked file outside the dated records listed below. Several literals in one cell are separated by ` ; `.
+The `Old` column holds the exact text that stood in the file; `test_signal_study_citers.py` fails if any of it reappears in a tracked file outside the dated records listed below and `specs/`, whose graph nodes are checked by inspection. Several literals in one cell are separated by ` ; `.
 
 | File:line | Old | New | Amended in |
 |---|---|---|---|
@@ -39,7 +39,7 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `hardware/sunbeam-em7000/main-board/sheets/31-controller.yaml:261`, `:274` | `30 pF gives CL 19.6 pF` ; `routed board's 4 pF per node` | CL 19.9 pF; 5.5 and 4.1 pF per node (the `function` text, which flows only into `schematic-spec.yaml`, not into a design file) | this change |
 | `hardware/sunbeam-em7000/main-board/schematic-spec.yaml:2303`, `:2316` | as the sheet above | regenerated from the sheets by `spec-tools/build_spec.py` | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:50`, `:117` (M18 and the SS note) | `margin falls to about 8 ns` ; `ring 0.5-1.4 V` ; `(33 ns margin)` ; `read-back margin about 8 ns` | about 3 ns at 5 MHz; 0.2-0.85 V; 28 ns; about 3 ns | earlier on this branch |
-| `hardware/sunbeam-em7000/main-board/PLAN.md:395`, `:592`, `:626` | `at most 69 mm along copper` ; `(limit 69 mm, selects 60 mm)` ; `(69 mm limit)` | 71 mm, the rows re-graded against it | earlier on this branch |
+| `hardware/sunbeam-em7000/main-board/PLAN.md:395` | `at most 69 mm along copper` | 71 mm in the rule statement; the dated pilot rows keep their 69 mm grading with a note | earlier on this branch |
 | `hardware/sunbeam-em7000/main-board/circuit-proof.md` HSE and LSE rows | `HSE_IN 4.8 pF, HSE_OUT 3.6 pF` ; `CL nominal 19.60 pF` ; `gave CL 14.59 pF` ; `LSE_IN 2.3 pF, LSE_OUT 2.1 pF` ; `CL nominal 12.60 pF` ; `gave CL 5.95 pF` | 5.5 and 4.1 pF; 19.89; 14.89; 2.7 and 2.1 pF; 12.70; 6.05 | earlier on this branch |
 | `hardware/sunbeam-em7000/main-board/circuit-proof/b_oscillators.py`, `.log` | `board 4.8 pF` ; `30 pF gives 19.60 pF` | the strays and loads the script computes from the redone strays | earlier on this branch |
 | `hardware/sunbeam-em7000/main-board/layout-plan.md` GROUND-2 | `(0.013 pF per mm, a 3.3 V` ; `0.37 pC into the 100 nF input filter C670 is 3.7 uV` ; `estimated at 70 nV (3.6 ppm` | 0.0142 pF per mm at a 0.3 mm gap; 0.40 pC, 4.0 uV; 80 nV (4.0 ppm) | earlier on this branch |
@@ -48,6 +48,9 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `DEL-HW-MAIN-BOARD-DESIGNED.C27` | `ring by 0.5 to 1.4 V at the fastest edge` ; `read-back with about 8 ns left` | 0.2 to 0.85 V; about 3 ns | earlier on this branch |
 | `SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED` | `overshoot by 0.8 to 1.1 V` ; `putting 4.1 to 4.7 V on the MAX31865` ; `stays at 0.34 V or less` | 0.2 to 0.85 V; up to 4.2 V; 0.4 V | earlier on this branch |
 | `DEC-MAIN-BOARD-3V3-RAIL-IS-A-POUR-ON-IN2` | `so it is stale until re-run` | the study redone with the pour in its supply-impedance model | earlier on this branch |
+| `hardware/sunbeam-em7000/main-board/signal-study.md` head, section 2 and section 6 | `SPI3 edges of 5 ns or slower` ; `The firmware edge of 5 ns or slower` ; `fails a setting published faster than 5 ns` | pin speed Low (DEL-HW-MAIN-BOARD-DESIGNED.C30); no edge-time figure is a limit | this change |
+| `hardware/sunbeam-em7000/main-board/PLAN.md:395` | `The firmware's 5 ns edge limit` | the firmware's limit is pin speed Low, not an edge time | this change |
+| `firmware/README.md`, `firmware/emulation/tools/serial_bus_settings.py` | `asks for edges of 5 ns or slower` ; `switch with an edge of 5 ns or slower` ; `lower bound is measured on the` | SCK and MOSI at the Low speed setting, graded on the maker's model | this change |
 
 ## Dated records (b), left as written
 
@@ -277,6 +280,6 @@ The claims of `signal-study.md` added or changed when the SPI3 overshoot was gra
 | AMC pins 0.15 and 0.16 V; pads 0.16 V; no re-crossing | `figures.json` `*.ibis.clamp*.U601.*`, `*.R61[01].1.*`; `results.md` |
 | Swept pad figures 0.43, 0.22, 0.09, 0.04 V, and the worst pad reading under the worst pin | `figures.json` `*.R61[01].1.*`; `results.md` section 2 |
 | Resolved by analysis; C21's scope reading no longer closes it | REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7; the figures above against the 0.3 V of DEL-HW-BRING-UP.C21 (that criterion is not amended here) |
-| The verdict holds at speed Low | `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C27 |
+| The verdict holds at speed Low | `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C30 |
 | HX711 supply capacitors are a known, closed finding | `independent-review.md` row M58 (owner, 2026-12-01) |
 

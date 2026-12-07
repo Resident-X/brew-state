@@ -4,7 +4,7 @@ converters and the mains measurement chip share, from what it applied under
 emulation.
 
 The routed main board's signal study asks that the port's clock and data outputs
-switch with an edge of 5 ns or slower and that the port run at 4 MHz or lower.
+be left at the Low speed setting and that the port run at 4 MHz or lower.
 `setting_findings` judges the edge by the selected part's published maximum rise
 and fall time for the output speed setting each pin was left at, and the clock as
 the port's kernel clock over its prescaler. `port_findings` judges the port's mode
@@ -12,9 +12,9 @@ and its chip selects, and what the hardware seam answered after a setup that
 failed. Neither reads the implementation's source for a setting, so how the setup
 is written there is free to change while what is applied still holds.
 
-The figures are the maker's maxima. The sheet states no minimum edge time, so an
-edge's true lower bound is not published; it is measured on the built board, and
-the setting is graded here on the figure the sheet does state.
+The figures are the maker's maxima, and every speed setting but Low is published
+under the threshold below, so only Low passes. The sheet states no minimum edge
+time; the study takes the Low setting's fast edge from the maker's IBIS model.
 """
 
 import os
@@ -51,7 +51,8 @@ EDGE_FIGURES = {
                "level rise time), C=10 pF, 2.7 V<=VDD<=3.6 V, Max (compensation cell on)"},
 }
 
-#: The signal study's limits: the fastest edge and the highest clock it admits.
+#: The published edge that every speed setting but Low is under, and the highest
+#: clock the signal study admits.
 SLOWEST_EDGE_LIMIT_NS = 5.0
 CLOCK_LIMIT_HZ = 4000000
 

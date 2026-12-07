@@ -1,7 +1,7 @@
 id: DEL-HW-MAIN-BOARD-DESIGNED.C27
 type: criterion
 title: The firmware's SPI3 port runs its edges at 5 ns or slower and its clock at 4 MHz or lower, as the signal study of the routed board asks
-status: active
+status: deprecated
 version: 4
 measurement_type: binary
 verification: test
