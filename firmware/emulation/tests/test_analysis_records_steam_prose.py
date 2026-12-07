@@ -1,14 +1,13 @@
-"""What the analysis records and their generators say about the steam side's
-horizon is stated against the flash-generator relations, not the retired
-affine pressure relation.
+"""What any tracked file says about the thermoblock's steam side is stated
+against the flash-generator plant and control, not the retired model.
 
-Nothing here runs an analysis. It reads the committed records and the
-generators' text, so it costs nothing and can be run on its own.
+Nothing here runs an analysis. It reads the committed text, so it costs nothing
+and can be run on its own.
 """
 
-import glob
 import os
 import re
+import subprocess
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +21,8 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 # them, wordings that misstate what the heater holds under a draw, what the
 # steam control is built from, or what the block does under a long draw.
 RETIRED = (
-    r"deficit",
+    # A heater current short of its command is a deficit too, and not this one.
+    r"deficit(?! is the same [\d.]+ A\b)",
     r"saturation slope",
     r"(a )?(quarter|fraction) of the true pressure",
     r"climbs? for as long as",
@@ -43,38 +43,73 @@ RETIRED = (
     r"casting keeps rising",
     r"margin the first steam is made",
     r"margin-building",
+    r"drives from no model",
+    r"costs the path in pressure",
+    r"path that sags",
+    r"steam (control|loop) reads no description",
+    r"built from no description",
 )
 
-# The files that describe the thermoblock's steam side in prose, beside the
-# records and their generators. The boiler's files keep a model of their own and
-# are deliberately not among them.
-DESCRIBING = (
-    ("params", "thermoblock.md"),
-    ("params", "thermoblock.params"),
-    ("params", "steam_control.declaration"),
-    ("src", "plant", "thermoblock", "plant_structure.c"),
-    ("src", "plant", "thermoblock", "plant_structure.h"),
-    ("include", "plant_budget.h"),
-    ("include", "plant_model.h"),
-    ("include", "plant_origin.h"),
-    ("include", "plant_types.h"),
-    ("include", "steam_control_declaration.h"),
-    ("src", "control", "steam_control.c"),
-    ("src", "control", "steam_control.h"),
-    ("src", "app", "native", "main.c"),
-    ("src", "app", "native", "steam_draw.c"),
-    ("test", "test_steam_control", "test_steam_control.c"),
+# What is searched: every tracked text file under these, by rule. Under
+# hardware/ the notes are searched and the board tooling's code is not.
+ROOTS = ("firmware", "docs", "hardware", "twin", "README.md")
+SUFFIXES = (".md", ".py", ".c", ".h", ".params", ".declaration", ".limits",
+            ".tmpl", ".yml")
+
+# What the rule leaves out, as path prefixes, each with its reason. The graph
+# (specs/) and thoughts/ (marked historical) lie outside ROOTS.
+EXCLUDED = (
+    ("firmware/params/boiler", "boiler structure keeps its own steam model"),
+    ("firmware/src/plant/boiler/", "boiler structure keeps its own steam model"),
+    ("firmware/test/test_plant_boiler/", "boiler structure keeps its own steam model"),
+    ("firmware/tools/check_steam_declaration_origins.py",
+     "lists the retired wordings in order to refuse them"),
+    ("firmware/tools/tests/test_steam_declaration_origins.py",
+     "feeds the retired wordings to that refusal"),
+    ("docs/sunbeam-em7000/controller-design/",
+     "its README marks it the history of an overtaken design"),
+    ("firmware/emulation/tests/test_analysis_records_steam_prose.py",
+     "this file spells out the retired wordings"),
 )
+
+# Exact sentences that name a retired relation to say it is gone, or quote the
+# criterion that said so. Only these words are set aside, not their files.
+ALLOWED = (
+    "SOL-PLANT-STEAM-DRAW-ENERGY.C4: ...the affine relation",
+    "the old affine slope",
+    "The affine relation, the integrated pressure-deficit state and the "
+    "pressure-fall coefficient that fed it are removed",
+)
+
+# Directories a filesystem walk meets that git does not track.
+UNTRACKED_DIRECTORIES = {".git", ".pio", "__pycache__", "node_modules", "build", "out"}
+
+
+def _listed():
+    try:
+        listing = subprocess.run(
+            ["git", "ls-files", "-z", "--", *ROOTS], cwd=REPOSITORY_DIR,
+            capture_output=True, check=True, text=True).stdout
+        names = [name for name in listing.split("\0") if name]
+        if names:
+            return names
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    names = [name for name in ROOTS
+             if os.path.isfile(os.path.join(REPOSITORY_DIR, name))]
+    for root in ROOTS:
+        for folder, folders, files in os.walk(os.path.join(REPOSITORY_DIR, root)):
+            folders[:] = [f for f in folders if f not in UNTRACKED_DIRECTORIES]
+            names += [os.path.relpath(os.path.join(folder, f), REPOSITORY_DIR)
+                      .replace(os.sep, "/") for f in files]
+    return names
 
 
 def _documents():
-    records = [os.path.join(REPOSITORY_DIR, "docs", name) for name in (
-        "protection-margin.md", "parameter-dominance.md", "parameter-stability.md",
-        "parameter-identifiability.md", "casting-peak.md")]
-    generators = sorted(glob.glob(
-        os.path.join(FIRMWARE_DIR, "emulation", "tools", "run_*.py")))
-    description = [os.path.join(FIRMWARE_DIR, *parts) for parts in DESCRIBING]
-    return records + generators + description
+    prefixes = tuple(prefix for prefix, _ in EXCLUDED)
+    return [os.path.join(REPOSITORY_DIR, name) for name in sorted(_listed())
+            if name.endswith(SUFFIXES) and not name.startswith(prefixes)
+            and (not name.startswith("hardware/") or name.endswith(".md"))]
 
 
 def _read(path):
@@ -88,23 +123,38 @@ def _flat(path):
     literals are joined, the markers dropped and the line breaks collapsed before
     a wording is looked for."""
     text = re.sub(r'"\s*\n\s*"', "", _read(path))
-    text = re.sub(r"^\s*(#:?|/\*|\*)\s?", "", text, flags=re.M)
+    text = re.sub(r"^\s*(#:?|//[/!]?|/\*|\*)\s?", "", text, flags=re.M)
     return re.sub(r"\s+", " ", text)
 
 
 class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestCase):
 
-    # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: Every result, horizon and
-    # explanation a record or its generator states is reported against the
-    # flash-generator relations, with none stating the retired affine slope or a
-    # pressure deficit that climbs the block.
+    # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: Every statement about how
+    # the thermoblock structure's steam side behaves, made by any tracked file
+    # outside the requirement graph, is true of the flash-generator plant and
+    # control as built [...] This covers what the steam control reads from the
+    # description it is given; none states the retired affine slope, a pressure
+    # deficit that climbs the block, a draw that costs the steam path pressure,
+    # or a steam control that reads no description.
     # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C1: The description no longer
     # states the affine pressure relation or the pressure-deficit state for this
     # structure.
     def test_no_record_or_generator_states_the_retired_slope_or_a_climbing_deficit(self):
-        for path in _documents():
+        documents = _documents()
+        names = {os.path.relpath(path, REPOSITORY_DIR).replace(os.sep, "/")
+                 for path in documents}
+        # A rule that silently stopped reaching a tree would pass on nothing.
+        for member in ("firmware/params/thermoblock.md",
+                       "firmware/test/test_plant/test_plant.c",
+                       "firmware/test/test_steam_control/test_steam_control.c",
+                       "docs/parameter-stability.md",
+                       "docs/sunbeam-em7000/templates/controller-io.md.tmpl",
+                       "firmware/README.md", "README.md"):
+            self.assertIn(member, names)
+        for path in documents:
             text = _flat(path)
-            self.assertTrue(text.strip(), "%s is empty" % path)
+            for sentence in ALLOWED:
+                text = text.replace(sentence, "")
             for pattern in RETIRED:
                 with self.subTest(document=os.path.relpath(path, REPOSITORY_DIR),
                                   retired=pattern):
@@ -115,11 +165,10 @@ class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestC
                         % (os.path.relpath(path, REPOSITORY_DIR),
                            found.group(0) if found else None))
 
-    # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: the stability record's steam
-    # horizon is explained by what holds pressure and block under a draw -- the
-    # feed holding the pressure, and the heater holding the casting at the ready
-    # target with the superheat setpoint as a floor -- in the generator and in
-    # the record it writes alike.
+    # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3: Every statement about how
+    # the thermoblock structure's steam side behaves, made by any tracked file
+    # outside the requirement graph, is true of the flash-generator plant and
+    # control as built
     def test_the_steam_horizon_is_explained_by_the_flash_generator_control_law(self):
         documents = (
             ("the generator", os.path.join(FIRMWARE_DIR, "emulation", "tools",

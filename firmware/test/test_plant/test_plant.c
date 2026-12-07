@@ -7546,11 +7546,9 @@ static void test_a_demand_that_is_not_a_draw_is_read_as_no_draw(void)
 /// in general. What a millilitre costs to boil is a property of water and is
 /// bounded around water's own figure, with a floor above zero: a millilitre that
 /// cost nothing to vaporise is not water and would make a steam draw free again,
-/// which is the state this slice exists to leave. What a draw costs the path in
-/// pressure is a property of the machine and may be nothing -- a description of a
-/// path that sags not at all is odd rather than inadmissible -- but may not be
-/// less than nothing, because a draw that raised the pressure is the relation
-/// running backwards.
+/// which is the state this slice exists to leave. The restriction's drop for the
+/// steam made is a property of the machine: it may be zero, which is odd rather
+/// than inadmissible, but not negative.
 static void test_the_steam_draws_coefficients_carry_enforced_admissible_ranges(void)
 {
     static const size_t BOTH[] = {I_WATER_LATENT_HEAT, I_STEAM_RESTRICTION,
@@ -7570,11 +7568,10 @@ static void test_the_steam_draws_coefficients_carry_enforced_admissible_ranges(v
     TEST_ASSERT_TRUE(low[I_WATER_LATENT_HEAT] > 100.0);
     TEST_ASSERT_TRUE(high[I_WATER_LATENT_HEAT] < 100000.0);
 
-    /* A path that sags not at all is admissible; one that gains pressure under a
-     * draw is not. */
+    /* The restriction's drop for the steam made may be zero but not negative. */
     TEST_ASSERT_TRUE_MESSAGE(low[I_STEAM_RESTRICTION] == 0.0,
-                             "steam.restriction_bar_s2_per_ml2 does not admit a path that drops "
-                             "nothing, or admits one that gains pressure under a draw");
+                             "steam.restriction_bar_s2_per_ml2: the restriction's drop for the steam "
+                             "made may be zero but not negative");
     /* A block that can hold no liquid cannot be a shut block over liquid. */
     TEST_ASSERT_TRUE_MESSAGE(low[I_STEAM_CAPACITY] > 0.0,
                              "steam.liquid_capacity_ml admits a capacity of nothing");

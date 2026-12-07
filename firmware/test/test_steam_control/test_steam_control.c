@@ -2794,12 +2794,12 @@ static void test_init_is_refused_and_leaves_both_channels_off_without_either_rec
 /// off -- on exactly the terms one handed no limits record or no declaration
 /// is.
 ///
-/// This loop drives from no model, so a reader could reasonably expect it to
-/// take a declaration and nothing else. It takes both because the ready target
-/// that declaration names is a commanded temperature and the steam block
-/// carries protection of its own: how far below that protection the target has
-/// to sit is sized from what the description says its figures may be wrong by,
-/// and a loop asked to hold a block against a margin nobody stated would be
+/// This loop steps no model, but it does read the description it is given, for
+/// two things. Its superheat estimate reads the description's relations. And the
+/// ready target the declaration names is a commanded temperature and the steam
+/// block carries protection of its own: how far below that protection the target
+/// has to sit is sized from what the description says its figures may be wrong
+/// by, and a loop asked to hold a block against a margin nobody stated would be
 /// holding it against nothing.
 ///
 /// The margin reads answer nothing on a refused instance, which is what says
@@ -3470,10 +3470,10 @@ static bool lands_in_band(const steam_control_declaration_t *figures, int32_t *w
 /// Every coefficient the shipped description carries a declared error against
 /// is taken to its corner and the same draw is run against it, with the machine
 /// built from that corner's coefficients while the loop stays where it was:
-/// this loop drives from no model at all, so what a corner moves is the machine
-/// and never the belief, and the split the coffee side has to arrange
-/// deliberately is structural here. Both ends of a two-sided coefficient are
-/// run, and a coefficient whose other end the structure will not admit as a
+/// this loop steps no model, but it reads the description it is given for its
+/// superheat estimate and its margin, and this case holds that description
+/// fixed, so what a corner moves is the machine and never the belief. Both ends
+/// of a two-sided coefficient are run, and a coefficient whose other end the structure will not admit as a
 /// machine is run at the one end it does.
 ///
 /// The committed record of this side's mapping is docs/protection-margin.md,
