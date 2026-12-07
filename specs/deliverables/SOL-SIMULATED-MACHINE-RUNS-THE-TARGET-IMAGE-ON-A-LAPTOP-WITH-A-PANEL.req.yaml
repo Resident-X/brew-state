@@ -1,0 +1,57 @@
+id: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL
+type: deliverable
+category: solution
+title: The target image runs free on a laptop at real-time pace with the plant coupled and a simulated panel
+status: active
+version: 1
+text: |-
+  One command runs the unmodified target image under the emulation tier's emulator with the plant coupled, the mains chip sampling, and a text-command panel that presses keys and reports indicators and buzzer from the pins.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C1
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C3
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C5
+    type: derives-from
+  - target: REQ-SIMULATED-MACHINE-001.C2
+    type: targets
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: DEC-EMULATION-TIER-RENODE
+    type: justified-by
+  - target: DEC-SIM-VERIFICATION-TOOLCHAIN
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+design_question_answers:
+  - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3
+    class: consumer-intent
+interfaces:
+  - firmware/emulation/peripherals/plant_bridge.py
+  - firmware/emulation/peripherals/spi3.py
+  - firmware/emulation/peripherals/gpiod.py
+  - firmware/emulation/tools/build_plant_library.py
+  - hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+  - hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml
+  - docs/sunbeam-em7000/connector-pinouts.md
+locus:
+  - marking: existing
+    ref: firmware/emulation
+  - marking: existing
+    ref: firmware/emulation/platform/brew_state_stm32h743.repl.in
+  - marking: created
+    ref: firmware/emulation/tools/run_simulated_machine.py
+  - marking: existing
+    ref: Taskfile.yml
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-1
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

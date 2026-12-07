@@ -2,12 +2,12 @@ id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C12
 type: criterion
 title: An injected failure in which load power will not make is caught by the firmware's own check
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  The injection and the catch are observable on the simulated panel.
+text: |
+  The injection is made from outside the firmware and the catch is observable on the simulated panel.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

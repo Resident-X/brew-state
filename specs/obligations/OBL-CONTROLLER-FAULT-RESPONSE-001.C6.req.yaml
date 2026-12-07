@@ -2,13 +2,15 @@ id: OBL-CONTROLLER-FAULT-RESPONSE-001.C6
 type: criterion
 title: Fault detection never justifies relaxing the hardware protective chain
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: analysis
 text: |
   Firmware-side detection works while the firmware is healthy, and the hardware chain exists precisely for when it is not.
 
   Trading one against the other exchanges a mechanism that always works for one that usually does, which is the characteristic way a defence-in-depth argument gets spent.
+
+  A check the controller runs to find a latent fault of a chain element is not such a trade where it meets the conditions the protective chain's single-fault criterion sets on it: it counts as finding that fault, and it never removes an element, loosens a threshold or delays an element's action.
 links:
   - target: OBL-CONTROLLER-FAULT-RESPONSE-001
     type: criterion-of

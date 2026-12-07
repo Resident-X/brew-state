@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C27
+type: criterion
+title: Holding the service key acknowledges a load drawing while commanded off and returns the machine to standby
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Holding the service key (PRG) for 2 s in that fault returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole power-on sequence again. The 2 s hold counts from when the fault is shown, and a key already held when the fault appears must be released and held again. It is tested end to end on the simulated panel. A press shorter than the hold time does not acknowledge, and the welded-contact indication is never acknowledged this way.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

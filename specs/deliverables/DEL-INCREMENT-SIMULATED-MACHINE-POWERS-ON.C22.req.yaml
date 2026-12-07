@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C22
+type: criterion
+title: Any two entries of the indication table are told apart by the indicators alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The comparison is of the keys lit and their timings, not of names, and the buzzer is not relied on. Only the disconnect class lights all keys.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

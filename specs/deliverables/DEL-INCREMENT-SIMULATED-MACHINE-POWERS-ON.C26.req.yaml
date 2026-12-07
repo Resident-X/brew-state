@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C26
+type: criterion
+title: A load power contact that closes late is not taken as confirmed with a load drawing while commanded off
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  An injected slow-closing contact together with a shorted pump switch, and separately with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The slow-closing contact closes after a stated delay that places the close after the post-close reading and before the confirming pulse ends, and the test steps simulated time to these points.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of
