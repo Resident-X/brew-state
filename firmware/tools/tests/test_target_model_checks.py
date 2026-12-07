@@ -102,6 +102,14 @@ PUMP_TRIM_VARIANT = (
 )
 
 
+#: The fifth thing an artefact carries: how each condition is shown on the
+#: panel. Its content is no more parsed here than the others' are.
+INDICATION = (
+    "# A synthetic indication table.\n"
+    "entry.some-condition.rank = 1\n"
+)
+
+
 def target_environment(structure: str | None = None, **options):
     """One environment building for a board, as the build file would declare it."""
     terms = ["+<control/>", "+<plant/common/>", "+<hw/board/>", "+<app/board/>"]
@@ -124,6 +132,7 @@ def carrying_environment(structure: str | None = None, **options):
         "custom_embedded_limits": "params/thermoblock.limits",
         "custom_embedded_tolerance": "params/tolerance.declaration",
         "custom_embedded_pump_trim": "params/pump_trim.declaration",
+        "custom_embedded_indication": "params/indication.declaration",
     }
     declared.update(options)
     return target_environment(structure, **declared)
@@ -135,6 +144,7 @@ def host_test_environment(
     limits: str = "params/thermoblock.limits",
     tolerance: str = "params/tolerance.declaration",
     pump_trim: str = "params/pump_trim.declaration",
+    indication: str = "params/indication.declaration",
     **options,
 ):
     """The host environment that pins the tier to a description, as the build file has it.
@@ -160,6 +170,11 @@ def host_test_environment(
             f" -D REFERENCE_PUMP_TRIM_PATH='\"$PROJECT_DIR/{pump_trim}\"'"
             if pump_trim
             else ""
+        )
+        + (
+            f" -D REFERENCE_INDICATION_PATH='\"$PROJECT_DIR/{indication}\"'"
+            if indication
+            else ""
         ),
         "test_build_src": "yes",
     }
@@ -180,6 +195,7 @@ class TargetModelTree:
         self.describe("thermoblock.limits", LIMITS)
         self.describe("tolerance.declaration", TOLERANCE)
         self.describe("pump_trim.declaration", PUMP_TRIM)
+        self.describe("indication.declaration", INDICATION)
         # The directory every structure shares. It carries no structure header,
         # which is what makes it shared rather than a structure, and the real
         # tree keeps the parameter loader in it.
@@ -231,6 +247,8 @@ class TargetModelTree:
         tolerance_data: bytes | None = None,
         pump_trim_source: str = "params/pump_trim.declaration",
         pump_trim_data: bytes | None = None,
+        indication_source: str = "params/indication.declaration",
+        indication_data: bytes | None = None,
     ) -> str:
         """Render every embedding and answer the directory they went into.
 
@@ -245,6 +263,9 @@ class TargetModelTree:
         )
         self.render(
             environment, embedded_description.PUMP_TRIM, pump_trim_source, pump_trim_data
+        )
+        self.render(
+            environment, embedded_description.INDICATION, indication_source, indication_data
         )
         return self.generated(environment)
 
@@ -779,6 +800,7 @@ class AMachineCarriesTheVerifiedDescription(TargetModelCase):
                         custom_embedded_limits="params/thermoblock.limits",
                         custom_embedded_tolerance="params/tolerance.declaration",
                         custom_embedded_pump_trim="params/pump_trim.declaration",
+                        custom_embedded_indication="params/indication.declaration",
                     ),
                 ),
                 ("native_test", self.pinned),
@@ -800,6 +822,7 @@ class AMachineCarriesTheVerifiedDescription(TargetModelCase):
                         custom_embedded_description="params/thermoblock.params",
                         custom_embedded_tolerance="params/tolerance.declaration",
                         custom_embedded_pump_trim="params/pump_trim.declaration",
+                        custom_embedded_indication="params/indication.declaration",
                     ),
                 ),
                 ("native_test", self.pinned),
@@ -823,6 +846,7 @@ class AMachineCarriesTheVerifiedDescription(TargetModelCase):
                         custom_embedded_description="params/thermoblock.params",
                         custom_embedded_limits="params/thermoblock.limits",
                         custom_embedded_pump_trim="params/pump_trim.declaration",
+                        custom_embedded_indication="params/indication.declaration",
                     ),
                 ),
                 ("native_test", self.pinned),
@@ -857,6 +881,30 @@ class AMachineCarriesTheVerifiedDescription(TargetModelCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("custom_embedded_pump_trim", result.stderr)
         self.assertIn("pump trim declaration its artefact carries", result.stderr)
+
+    # SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+    def test_a_machine_build_declaring_no_indication_table_fails(self):
+        """A machine carrying everything but the table showing its conditions."""
+        self.tree.declare(
+            [
+                (
+                    "board",
+                    target_environment(
+                        "thermoblock",
+                        custom_embedded_description="params/thermoblock.params",
+                        custom_embedded_limits="params/thermoblock.limits",
+                        custom_embedded_tolerance="params/tolerance.declaration",
+                        custom_embedded_pump_trim="params/pump_trim.declaration",
+                    ),
+                ),
+                ("native_test", self.pinned),
+            ]
+        )
+        generated = self.tree.generate("board")
+        result = self.check(f"board={generated}")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("custom_embedded_indication", result.stderr)
+        self.assertIn("indication table its artefact carries", result.stderr)
 
     def test_a_build_pinning_no_description_fails(self):
         """A tier pinned to nothing has verified against nothing in particular."""
@@ -928,6 +976,28 @@ class AMachineCarriesTheVerifiedDescription(TargetModelCase):
         self.assertIn("REFERENCE_PUMP_TRIM_PATH", result.stderr)
         self.assertIn(
             "no pump trim declaration the verification tier is pinned to", result.stderr
+        )
+
+    # SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+    def test_a_build_pinning_no_indication_table_fails(self):
+        """Host tests that never loaded the table the target carries."""
+        self.tree.declare(
+            [
+                ("board", carrying_environment("thermoblock")),
+                (
+                    "native_test",
+                    host_test_environment(
+                        "thermoblock", "params/thermoblock.params", indication=""
+                    ),
+                ),
+            ]
+        )
+        generated = self.tree.generate("board")
+        result = self.check(f"board={generated}")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("REFERENCE_INDICATION_PATH", result.stderr)
+        self.assertIn(
+            "no indication table the verification tier is pinned to", result.stderr
         )
 
     def test_a_build_pinning_two_descriptions_fails(self):
@@ -1280,7 +1350,8 @@ class TheArtefactCarriesTheModel(TargetModelCase):
              descriptions=("params/thermoblock.params",),
              limits=("params/thermoblock.limits",),
              tolerances=("params/tolerance.declaration",),
-             pump_trims=("params/pump_trim.declaration",)):
+             pump_trims=("params/pump_trim.declaration",),
+             indications=("params/indication.declaration",)):
         """Link an artefact defining the given operations and carrying the given bytes.
 
         Each file goes in through the same rendering the build uses, so what a
@@ -1305,6 +1376,7 @@ class TheArtefactCarriesTheModel(TargetModelCase):
             (embedded_description.LIMITS, limits),
             (embedded_description.TOLERANCE, tolerances),
             (embedded_description.PUMP_TRIM, pump_trims),
+            (embedded_description.INDICATION, indications),
         ):
             for index, path in enumerate(carried):
                 with open(os.path.join(self.tree.root, path), "rb") as handle:
@@ -1377,6 +1449,16 @@ class TheArtefactCarriesTheModel(TargetModelCase):
         result = self.check()
         self.assertEqual(1, result.returncode)
         self.assertIn("bytes of the pump trim declaration", result.stderr)
+        self.assertIn("0 time(s)", result.stderr)
+
+    # SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+    def test_an_artefact_carrying_no_indication_table_fails(self):
+        """A table the linker dropped is a table the target never checked."""
+        self.declare("board")
+        self.link("board", indications=())
+        result = self.check()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("bytes of the indication table", result.stderr)
         self.assertIn("0 time(s)", result.stderr)
 
     def test_an_artefact_carrying_the_band_twice_fails(self):
@@ -1577,6 +1659,7 @@ class TheArtefactIsGivenWhatItCarries(TargetModelCase):
             (embedded_description.LIMITS, LIMITS, "params/thermoblock"),
             (embedded_description.TOLERANCE, TOLERANCE, "params/tolerance"),
             (embedded_description.PUMP_TRIM, PUMP_TRIM, "params/pump_trim"),
+            (embedded_description.INDICATION, INDICATION, "params/indication"),
         ):
             with open(self.rendered(embedding), "r", encoding="utf-8") as handle:
                 source, carried = embedded_description.decode(handle.read(), embedding)
@@ -1652,6 +1735,7 @@ class TheArtefactIsGivenWhatItCarries(TargetModelCase):
                         custom_embedded_description="params/thermoblock.params",
                         custom_embedded_limits="params/thermoblock.limits",
                         custom_embedded_pump_trim="params/pump_trim.declaration",
+                        custom_embedded_indication="params/indication.declaration",
                     ),
                 ),
                 ("native_test", self.pinned),
@@ -1684,6 +1768,29 @@ class TheArtefactIsGivenWhatItCarries(TargetModelCase):
         result = self.embed()
         self.assertEqual(2, result.returncode)
         self.assertIn("custom_embedded_pump_trim", result.stderr)
+        self.assertFalse(os.path.exists(self.rendered(embedded_description.DESCRIPTION)))
+
+    # SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+    def test_a_build_declaring_everything_but_the_indication_table_is_refused(self):
+        """The artefact would come up unable to show the operator its conditions."""
+        self.tree.declare(
+            [
+                (
+                    "board",
+                    target_environment(
+                        "thermoblock",
+                        custom_embedded_description="params/thermoblock.params",
+                        custom_embedded_limits="params/thermoblock.limits",
+                        custom_embedded_tolerance="params/tolerance.declaration",
+                        custom_embedded_pump_trim="params/pump_trim.declaration",
+                    ),
+                ),
+                ("native_test", self.pinned),
+            ]
+        )
+        result = self.embed()
+        self.assertEqual(2, result.returncode)
+        self.assertIn("custom_embedded_indication", result.stderr)
         self.assertFalse(os.path.exists(self.rendered(embedded_description.DESCRIPTION)))
 
     def test_a_declared_limits_file_that_is_not_there_is_refused(self):

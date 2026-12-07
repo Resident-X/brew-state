@@ -141,6 +141,12 @@ EMBEDDED_TOLERANCE_OPTION = "custom_embedded_tolerance"
 #: all, which is a louder failure than the others but the same omission.
 EMBEDDED_PUMP_TRIM_OPTION = "custom_embedded_pump_trim"
 
+#: The same declaration again, for the indication table: how each condition the
+#: firmware can raise is shown on the panel. It reaches the artefact by the same
+#: route for the same reason, and the target does not start its control path
+#: on a table its loader refuses.
+EMBEDDED_INDICATION_OPTION = "custom_embedded_indication"
+
 #: The macro a build names the description its artefact and its tests are
 #: exercised against with. An environment naming one is pinning the host
 #: verification tier to that description: it is the file the model's own tests
@@ -173,6 +179,11 @@ REFERENCE_TOLERANCE_MACRO = "REFERENCE_TOLERANCE_PATH"
 #: answers to "how hard does this design correct a rate gap" exist at once.
 REFERENCE_PUMP_TRIM_MACRO = "REFERENCE_PUMP_TRIM_PATH"
 
+#: The same, for the indication table the host tier is pinned to: the file the
+#: host tests load through the loader the target runs. One table states how
+#: conditions are shown, and a build naming a second has two answers to that.
+REFERENCE_INDICATION_MACRO = "REFERENCE_INDICATION_PATH"
+
 #: The flag options a reference description can be named in.
 _FLAG_OPTIONS = ("build_flags", "build_src_flags")
 
@@ -186,6 +197,9 @@ _REFERENCE_TOLERANCE_FLAG = re.compile(
 )
 _REFERENCE_PUMP_TRIM_FLAG = re.compile(
     r"-D\s*" + REFERENCE_PUMP_TRIM_MACRO + r"\s*=\s*[\"']*([^\"'\s]+)[\"']*"
+)
+_REFERENCE_INDICATION_FLAG = re.compile(
+    r"-D\s*" + REFERENCE_INDICATION_MACRO + r"\s*=\s*[\"']*([^\"'\s]+)[\"']*"
 )
 
 #: `${section.option}`, the build file's own reference to another value.
@@ -366,6 +380,14 @@ class Environment:
         return _project_relative(self.get(EMBEDDED_PUMP_TRIM_OPTION).strip())
 
     @property
+    def embedded_indication(self) -> str:
+        """The indication table this artefact carries compiled in, or empty.
+
+        Declared in its own right, like the four beside it.
+        """
+        return _project_relative(self.get(EMBEDDED_INDICATION_OPTION).strip())
+
+    @property
     def reference_descriptions(self) -> list[str]:
         """Every description this environment names as the one it is exercised
         against, as paths relative to the project, in the order they appear.
@@ -417,6 +439,19 @@ class Environment:
         found: list[str] = []
         for option in _FLAG_OPTIONS:
             for match in _REFERENCE_PUMP_TRIM_FLAG.finditer(self.get(option)):
+                path = _project_relative(match.group(1))
+                if path not in found:
+                    found.append(path)
+        return found
+
+    @property
+    def reference_indication(self) -> list[str]:
+        """Every indication table this environment names as the one it is
+        exercised against, on the same terms as the four above.
+        """
+        found: list[str] = []
+        for option in _FLAG_OPTIONS:
+            for match in _REFERENCE_INDICATION_FLAG.finditer(self.get(option)):
                 path = _project_relative(match.group(1))
                 if path not in found:
                     found.append(path)
@@ -763,4 +798,21 @@ def pinned_pump_trim(environments: list[Environment]) -> tuple[str, list[str]]:
         lambda environment: environment.reference_pump_trim,
         REFERENCE_PUMP_TRIM_MACRO,
         "pump trim declaration",
+    )
+
+
+def pinned_indication(environments: list[Environment]) -> tuple[str, list[str]]:
+    """The one indication table the build pins its verification to, and what
+    went wrong.
+
+    Asked separately from the four above because it answers a separate
+    question: how each condition the firmware can raise is shown. A build
+    leaving it unnamed has host tests that never loaded the table the target
+    carries, while the artefact goes out with whatever this build embedded.
+    """
+    return _pinned(
+        environments,
+        lambda environment: environment.reference_indication,
+        REFERENCE_INDICATION_MACRO,
+        "indication table",
     )

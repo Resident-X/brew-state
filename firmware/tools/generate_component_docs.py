@@ -120,7 +120,7 @@ there, in symbols and names (a prefix's word against the name or hyphenated to
 it, as in milli-bar), the compounds the parameter declarations write (milli-c,
 permille-per-s, milli-ml-s), a voltage or current also with AC, DC, rms, pk or pp
 against it (read as the plain unit), and those of _PLAIN_UNITS (minutes, hours,
-degrees, psi, per cent and permille, bits, bytes, bits per second, currency
+degrees, psi, per cent and permille, bits, bytes, beeps, bits per second, currency
 names, codes and signs, and the like). A unit is written against the number, a
 space (no-break, narrow no-break, figure and thin included, each of which also
 parts thousands) or a hyphen between, or in the resistor and rail notations 4k7,
@@ -450,7 +450,7 @@ _PLAIN_UNITS = {
     "year": "year years", "dpi": "dpi", "px": "px", "DMIPS": "DMIPS", "AWG": "AWG", "baud": "baud",
     "%": "% percent", "permille": "permille \u2030", "ppm": "ppm", "dB": "dB", "rpm": "rpm",
     "byte": "byte bytes", "kbyte": "kbyte kbytes Kbyte Kbytes kB KB KiB", "Mbyte": "Mbyte Mbytes MB MiB",
-    "bit": "bit bits", "bit/s": "bit/s bps", "kbit/s": "kbit/s kbps", "Mbit/s": "Mbit/s Mbps",
+    "bit": "bit bits", "beep": "beep beeps", "bit/s": "bit/s bps", "kbit/s": "kbit/s kbps", "Mbit/s": "Mbit/s Mbps",
     "oz": "oz", "mil": "mil", "inch": "inch inches",
     "USD": "USD $", "AUD": "AUD", "EUR": "EUR \u20ac euro euros", "GBP": "GBP \u00a3",
     "dollar": "dollar dollars", "cent": "cent cents",
