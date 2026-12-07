@@ -3449,7 +3449,9 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
         kinds |= set(re.findall(r'"kind": "([a-z]+(?:-[a-z]+)+)"', source))
         # And from every call that passes a kind literal: a refusal built by Problem(kind, ...), by malformed(said, kind)
         # on any line it spans, or by any call's kind= keyword.
+        # And from the second positional argument of every fail(table, kind, ...) call, as Tables.fail takes it.
         shaped = re.compile(r"[a-z]+(?:-[a-z]+)+")
+        walked = set()
         for call in (node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call)):
             name = getattr(call.func, "attr", None) or getattr(call.func, "id", "")
             passed = [keyword.value for keyword in call.keywords if keyword.arg == "kind"]
@@ -3457,8 +3459,13 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
                 passed.append(call.args[1])
             if name == "Problem" and call.args:
                 passed.append(call.args[0])
-            kinds |= {value.value for value in passed
-                      if isinstance(value, ast.Constant) and isinstance(value.value, str) and shaped.fullmatch(value.value)}
+            if name == "fail" and len(call.args) > 1:
+                passed.append(call.args[1])
+            walked |= {value.value for value in passed
+                       if isinstance(value, ast.Constant) and isinstance(value.value, str) and shaped.fullmatch(value.value)}
+        self.assertIn("figure-orphan", walked)
+        self.assertIn("name-unresolved", walked)
+        kinds |= walked
         self.assertIn("name-unresolved", kinds)
         self.assertGreater(len(kinds), 45)
         for kind in sorted(kinds):
