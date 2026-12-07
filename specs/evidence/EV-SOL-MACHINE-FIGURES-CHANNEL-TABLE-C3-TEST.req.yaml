@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-CHANNEL-TABLE-C3-TEST
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T06:10:48.276002Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status
+  artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
+attested_by: crun-a47c24c58104b435
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
+    type: satisfies

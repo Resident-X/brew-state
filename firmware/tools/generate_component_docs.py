@@ -28,10 +28,36 @@ it on its own:
                                 definition continued over lines is read whole
     {{part|FIELD}}              the controller part record: part, lcsc or pins
                                 (how many port pins it lists)
-    {{count|CHANNEL+CHANNEL}}   the leading figures of the Count cells of the
-                                enumeration rows whose channel starts each
-                                CHANNEL, added up; a term that is only digits is
-                                an authored addend, one no row counts
+    {{count|ROW+ROW}}           the count column of the channel table's rows
+                                (tables/channels.yaml), each named by its row id
+                                and added up; a term that is only digits is an
+                                authored addend, one no row counts. A channel
+                                named by its prefix is refused, naming the row id
+                                to write, and so is a quote of a Count cell
+    {{count|ROW+ROW|words}}     the same sum as its English number word, with
+                                Words for a capital and WORDS in all capitals; a sum above twenty is
+                                refused (words-range)
+    {{row|TABLE|ROW|COLUMN}}    a cell of a table of the machine's folder, as
+                                written, its spelling kept: a text cell has the
+                                markers it holds read in this document, a figure
+                                cell its figure with its unit, a count cell its
+                                whole number, a cell written none what the
+                                column's head says a none renders as (none unless
+                                declared), and a pending cell the pending mark,
+                                pending (WORDS; `NODE-ID`), in bold where the cell
+                                has it, never a value
+    {{row|TABLE|ROW|COLUMN|words}}  a count cell as its English number word, with
+                                Words for a capital and WORDS in all capitals; a count above twenty
+                                (words-range) or a column that is no count
+                                (words-column) is refused naming the template
+                                line
+    {{rows|TABLE|SELECT|COLUMNS}}  the rows of a table that SELECT picks, each as a
+                                Markdown table line of the cells COLUMNS names:
+                                SELECT is COLUMN=VALUE pairs joined by ";" (a
+                                comma between the values one may hold), COLUMNS
+                                the column names joined by ";" (a "+" joins cells
+                                into one, parted by a space, a none among them
+                                left out)
 
 and pinned where the document's own arithmetic or argument uses it:
 
@@ -55,6 +81,9 @@ count, held in words or in digits:
     {{quote|machine|HEADING|FIGURE|SENTENCE}}          a section of the declared
                                                        configuration
     {{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}       a cell of the enumeration
+                                                       (never a text cell of a
+                                                       table: a table's own
+                                                       cells are substituted)
     {{quote|file|FILE|HEADING|FIGURE|SENTENCE}}        a section of another prose
                                                        file of the machine's
                                                        folder, such as the wiring
@@ -152,7 +181,8 @@ them; the machine's parameter declarations, which are the .declaration and
 .params files of firmware/params/; and the controller part record. The four
 documents, their templates and the earlier copies of the documents, which are the
 files of a document's name wherever they are nested under the machine's folder,
-are not sources, and records held as tables rather than prose are not read. The
+are not sources, and the tables of the machine's folder are read through the table
+form below and not as prose, so what a table cell holds is the table's own. The
 one exemption is a supply rail, declared with the reason rail and written in one
 of the spellings of RAIL_SPELLINGS; that reason on any other figure is refused.
 Whether a reason is true is not checked: the `authored` action prints every
@@ -181,6 +211,26 @@ What else a document cites resolves too:
                                 of those); and refused too, a name that is a path
                                 of the repository or a known declaration name or
                                 symbol, or one that holds a figure of class F
+
+A table is a YAML file under tables/ in the machine's folder, one file for each
+kind of fact. Its head, `columns`, gives each column a kind (or a mapping of a
+kind and `none`, the text a none renders as): text, which may hold any marker of
+this language but a quote of a row, each read in the context of the document that
+substitutes the cell, so that the figures it states are judged there; count, a
+whole number; figure, a number held as text with a unit of the list above, or a
+range of two numbers sharing one unit; reference, a row of a table, written
+table:row. Its `rows` each carry an id, unique in the table, every declared
+column (none where the row has nothing to say), and exactly one provenance: a
+grade of the shared evidence-grade section of the board design constraints record
+with its basis (and, for inferred, the rows it was worked from, none of them the
+row itself), a decision naming an active decision node, or, on a cell that holds
+no value, a pending mark naming the work in words and by an active node. A cell may be a mapping of its value and
+a provenance of its own, which governs that cell; a row may list the graph
+criteria that rely on it, each active. Every refusal names the table, the row and
+the column. A table with a reference column `channel` and a text column `cell`
+holds one row for each figure of a channel row's cell: it is refused, as
+figure-orphan, when the cell named does not substitute the row. tables/README.md
+states the procedure for adding a figure.
 
 The enumeration is rendered first, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
@@ -244,6 +294,21 @@ TESTS = "firmware/tools/tests/test_component_docs.py"
 
 REGENERATE = "task docs:regenerate"
 FITTED_HEADING = "Already fitted"
+#: The tables of a machine's record sit in this folder of it, one YAML file each.
+TABLES = "tables"
+#: The table the count marker reads, and the column of it that holds a count.
+CHANNEL_TABLE = "channels"
+COUNT_COLUMN = "count"
+#: The shared vocabulary of evidence grades: its section of the board design constraints record.
+GRADES_FILE = "controller-board-design-constraints.md"
+GRADES_HEADING = "Evidence grades"
+#: What each column of a table's head may be, and the keys a row holds besides its columns.
+#: The two columns that make a table one row per figure of a channel's cell.
+FIGURE_CHANNEL, FIGURE_CELL = "channel", "cell"
+COLUMN_KINDS = ("text", "count", "figure", "reference")
+ROW_KEYS = ("id", "provenance", "criteria")
+#: What a cell written none renders as, unless its column's head declares another.
+NONE_WORD = "none"
 
 #: What a line on standard error begins with when a tool is missing, as the
 #: board tools write it.
@@ -273,8 +338,8 @@ CHAINED_SECTION = re.compile(r"(?:\s*\([^()]*\))?\s*[,;]?\s*(?:and\s+)?§\s*")
 SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
-FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
-          "path": (1, 2), "external": (1,)}
+FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1, 2), "device": (1, 2), "section": (1,),
+          "path": (1, 2), "external": (1,), "row": (3, 4), "rows": (3,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: A quote's figure drawn from a firmware line takes this many fields more, after
 #: the "fw" written where a typed figure stands: the file, symbol, field and unit.
@@ -320,6 +385,18 @@ OPENS_BLOCK = re.compile(r"\s*(?:[-*+]|\d{1,2}[.)])\s")
 STANDS_ALONE = re.compile(r"\s*(?:\||#{1,6}\s)")
 PARAMETER_FOLDER = "firmware/params/"
 PARAMETER_FILES = (".declaration", ".params")
+#: The fourth field of a row marker that renders a count cell as its number word.
+WORDS_FIELD = "words"
+#: The forms of the words field: lower case, a capital, all capitals.
+WORDS_FORMS = (WORDS_FIELD, WORDS_FIELD.capitalize(), WORDS_FIELD.upper())
+WORDS_FORMS_TEXT = f"{WORDS_FORMS[0]!r}, {WORDS_FORMS[1]!r} and {WORDS_FORMS[2]!r}"
+
+
+def _cased(word: str, form: str) -> str:
+    """A number word in the case its words field form asks for."""
+    return word.capitalize() if form == WORDS_FORMS[1] else word.upper() if form == WORDS_FORMS[2] else word
+
+
 #: The counts that are the same figure in digits and in words.
 NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
@@ -631,12 +708,17 @@ class Problem(Exception):
     the figure an anchor or a pin writes whether or not it holds.
     """
 
-    def __init__(self, kind: str, source: str, message: str, written: str | None = None):
+    def __init__(self, kind: str, source: str, message: str, written: str | None = None,
+                 table: str | None = None, row: str | None = None, column: str | None = None):
         super().__init__(message)
         self.kind = kind
         self.source = source
         self.message = message
         self.written = written
+        #: Where in a table of the machine's record the failure lies, when it lies in one.
+        self.table = table
+        self.row = row
+        self.column = column
 
 
 @contextlib.contextmanager
@@ -674,6 +756,8 @@ class Machine:
             f"{self.folder}/control-board-electrical-requirements.csv",
         )
         self.templates = f"{self.folder}/templates/"
+        self.tables = f"{self.folder}/{TABLES}/"
+        self.grades = f"{self.folder}/{GRADES_FILE}"
         self.reference = f"{self.folder}/reference-machine.md"
         self.part_record = f"hardware/{name}/controller-part.yaml"
         self.command = REGENERATE
@@ -682,6 +766,322 @@ class Machine:
 
     def template(self, document: str) -> str:
         return self.templates + posixpath.basename(document) + ".tmpl"
+
+
+class Table:
+    """One table of a machine's record: its head and its rows, as read."""
+
+    def __init__(self, name: str, path: str, columns: dict[str, dict], rows: list):
+        self.name = name
+        self.path = path
+        #: Each column's name with its kind and what it renders as when it is none.
+        self.columns = columns
+        self.rows = rows
+        self.by_id = {}
+        for row in rows:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                self.by_id.setdefault(row["id"], row)
+
+
+class Tables:
+    """Every table under the machine's tables folder, read and held to the table form.
+
+    A table that fails the form is still held, so that what draws on it reports
+    its own failure; the failures of the form itself are `problems`, each naming
+    the table, the row and the column.
+    """
+
+    def __init__(self, sources: "Sources"):
+        self.sources = sources
+        self.machine = sources.machine
+        self.found: dict[str, Table] = {}
+        self.problems: list[Problem] = []
+        self._grades: set[str] | Problem | None = None
+        self._checked: dict[str, Problem | None] = {}
+        self.references: list[tuple[Table, str, str, str]] = []
+        names = sources.listing(self.machine.tables, "the folder of the machine's tables")
+        for name in names:
+            path = self.machine.tables + name
+            if name.endswith(".yaml") and not os.path.isdir(sources.full(path)):
+                self.read(name[: -len(".yaml")], path)
+        for table in self.found.values():
+            self.check_rows(table)
+        for table, row, column, reference in self.references:
+            self.check_reference(table, row, column, reference)
+        for table in self.found.values():
+            self.check_orphans(table)
+
+    def check_orphans(self, table: Table) -> None:
+        """A table that names, for each row, a channel row and the column of it that states
+        the row's figure holds a row only while that cell substitutes it."""
+        if table.columns.get(FIGURE_CHANNEL, {}).get("kind") != "reference" or \
+                table.columns.get(FIGURE_CELL, {}).get("kind") != "text":
+            return
+        for row in table.rows:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                continue
+            label, reference, named = row["id"], row.get(FIGURE_CHANNEL), row.get(FIGURE_CELL)
+            if not isinstance(reference, str) or not isinstance(named, str):
+                continue
+            target_name, _, target_id = reference.partition(":")
+            target = self.found.get(target_name)
+            held = target.by_id.get(target_id) if target else None
+            if held is None:
+                continue
+            if named not in target.columns:
+                self.fail(table, "figure-orphan", f"it names the column {named!r}, which the table "
+                          f"{target.path} does not declare for row {target_id!r}", row=label, column=FIGURE_CELL)
+                continue
+            cell = held.get(named)
+            cell = cell.get("value") if isinstance(cell, dict) else cell
+            fields = [m.group(1).split("|") for m in MARKER.finditer(cell)] if isinstance(cell, str) else []
+            if not any(f[0] == "row" and f[1:3] == [table.name, label] for f in fields):
+                self.fail(table, "figure-orphan", f"the {named!r} cell of row {target_id!r} of {target.path} "
+                          f"does not substitute it: write {{{{row|{table.name}|{label}|COLUMN}}}} where the "
+                          "cell states the figure, or delete the row", row=label, column=FIGURE_CELL)
+
+    def fail(self, table: "Table | str", kind: str, said: str, row: str | None = None,
+             column: str | None = None) -> None:
+        path = table.path if isinstance(table, Table) else table
+        name = table.name if isinstance(table, Table) else posixpath.basename(path).removesuffix(".yaml")
+        where = f"the table {path}" + (f", row {row!r}" if row else "") + (f", column {column!r}" if column else "")
+        self.problems.append(Problem(kind, path, f"{where}: {said}", table=name, row=row, column=column))
+
+    def read(self, name: str, path: str) -> None:
+        try:
+            data = self.sources.mapping(path, "the table")
+        except Problem as problem:
+            self.problems.append(problem)
+            return
+        head, rows = data.get("columns"), data.get("rows")
+        columns: dict[str, dict] = {}
+        broken = False
+        if not isinstance(head, dict) or not head:
+            self.fail(path, "table-head", "its head declares no columns: it holds no `columns` mapping")
+            broken = True
+        else:
+            for column, declared in head.items():
+                spec = {"kind": declared} if isinstance(declared, str) else declared
+                if column in ROW_KEYS:
+                    self.fail(path, "table-head", f"the column name {column!r} is a row's own key", column=column)
+                    broken = True
+                elif (not isinstance(spec, dict) or spec.get("kind") not in COLUMN_KINDS
+                        or not set(spec) <= {"kind", "none"} or not isinstance(spec.get("none", ""), str)):
+                    self.fail(path, "table-head", f"it declares no column kind among {', '.join(COLUMN_KINDS)} "
+                              "(a kind, or a mapping of a kind and the text a none renders as)", column=str(column))
+                    broken = True
+                else:
+                    columns[str(column)] = {"kind": spec["kind"], "none": spec.get("none", NONE_WORD)}
+        if not isinstance(rows, list):
+            self.fail(path, "table-head", "it holds no `rows` list")
+            broken = True
+        if broken:
+            return
+        self.found[name] = Table(name, path, columns, rows)
+
+    def grades(self) -> "set[str] | Problem":
+        """The grade names of the shared evidence-grade vocabulary, or why they cannot be read."""
+        if self._grades is None:
+            try:
+                section = self.sources.section(GRADES_HEADING, self.machine.grades)
+            except Problem as problem:
+                self._grades = problem
+            else:
+                names = set()
+                for line in section.split("\n"):
+                    if line.startswith("|"):
+                        first = line.strip().strip("|").split("|")[0].strip().strip("*").strip()
+                        if first and first != "Grade" and not set(first) <= set("-: "):
+                            names.add(first)
+                self._grades = names or Problem(
+                    "source-malformed", self.machine.grades,
+                    f'the evidence grades section of {self.machine.grades} holds no grade')
+        return self._grades
+
+    def check_rows(self, table: Table) -> None:
+        seen: set[str] = set()
+        for number, row in enumerate(table.rows, 1):
+            if not isinstance(row, dict):
+                self.fail(table, "table-row", "it is no mapping of columns", row=f"#{number}")
+                continue
+            identifier = row.get("id")
+            label = identifier if isinstance(identifier, str) and identifier.strip() else f"#{number}"
+            if not isinstance(identifier, str) or not identifier.strip():
+                self.fail(table, "table-row-id", "it has no id", row=label, column="id")
+            elif identifier in seen:
+                self.fail(table, "table-row-id", f"it repeats the id {identifier!r}, which another row of the "
+                          "table already has", row=label, column="id")
+            else:
+                seen.add(identifier)
+            for column in table.columns:
+                if column not in row:
+                    self.fail(table, "table-column", "it omits a column the table declares: write none where "
+                              "the row has nothing to say", row=label, column=column)
+            for key in row:
+                if key not in table.columns and key not in ROW_KEYS:
+                    self.fail(table, "table-column", "it carries a column the table does not declare",
+                              row=label, column=str(key))
+            self.check_row_provenance(table, row, label)
+            self.check_criteria(table, row, label)
+            for column, spec in table.columns.items():
+                if column in row:
+                    self.check_cell(table, row, label, column, spec, row[column])
+
+    def check_row_provenance(self, table: Table, row: dict, label: str) -> None:
+        if "provenance" not in row:
+            self.fail(table, "table-provenance", "it carries no provenance: give it one of a grade with its "
+                      "basis, a decision, or a pending mark", row=label, column="provenance")
+            return
+        kind = self.provenance(table, label, "provenance", row["provenance"])
+        if kind == "pending":
+            self.fail(table, "table-provenance", "a row's provenance is a grade or a decision: a pending mark "
+                      "belongs to the cell that holds no value", row=label, column="provenance")
+
+    def check_criteria(self, table: Table, row: dict, label: str) -> None:
+        if "criteria" not in row:
+            return
+        listed = row["criteria"]
+        if not isinstance(listed, list) or not all(isinstance(item, str) for item in listed):
+            self.fail(table, "table-criteria", "it lists its criteria as something other than a list of ids",
+                      row=label, column="criteria")
+            return
+        for identifier in listed:
+            self.active(table, label, "criteria", identifier, "the graph criterion")
+
+    def active(self, table: Table, label: str, column: str, identifier: str, what: str,
+               kind: str | None = None) -> None:
+        try:
+            data = self.sources.node(identifier)
+        except Problem as problem:
+            self.fail(table, "table-node", f"{what} {identifier} cannot be used: {problem.message}",
+                      row=label, column=column)
+            return
+        if data.get("status") != "active":
+            self.fail(table, "table-node", f"{what} {identifier} is not active: its status is "
+                      f"{data.get('status')}", row=label, column=column)
+        elif kind and data.get("type") != kind:
+            self.fail(table, "table-node", f"{what} {identifier} is no {kind}: its type is {data.get('type')}",
+                      row=label, column=column)
+
+    def provenance(self, table: Table, label: str, column: str, given) -> str | None:
+        """The kind of provenance a mapping states, once it states exactly one in full."""
+        if isinstance(given, list):
+            self.fail(table, "table-provenance", f"it carries {len(given)} provenances, and must carry exactly "
+                      "one", row=label, column=column)
+            return None
+        if not isinstance(given, dict) or not given:
+            self.fail(table, "table-provenance", "it carries no provenance: give it one of a grade with its "
+                      "basis, a decision, or a pending mark", row=label, column=column)
+            return None
+        kinds = [kind for kind in ("grade", "decision", "pending") if kind in given]
+        if len(kinds) != 1:
+            self.fail(table, "table-provenance", "it carries " + ("no provenance kind" if not kinds else
+                      f"more than one provenance ({', '.join(kinds)})") + ": it must carry exactly one of grade, "
+                      "decision or pending", row=label, column=column)
+            return None
+        kind = kinds[0]
+        allowed = {"grade": {"grade", "basis", "inputs"}, "decision": {"decision"}, "pending": {"pending", "node"}}
+        for key in sorted(set(given) - allowed[kind]):
+            self.fail(table, "table-provenance", f"a {kind} provenance has no key {key!r}",
+                      row=label, column=column)
+        if kind == "grade":
+            self.check_grade(table, label, column, given)
+        elif kind == "decision":
+            named = given["decision"]
+            if not isinstance(named, str) or not named.strip():
+                self.fail(table, "table-provenance", "a decision provenance names no decision node",
+                          row=label, column=column)
+            else:
+                self.active(table, label, column, named, "the decision", kind="decision")
+        else:
+            words, node = given["pending"], given.get("node")
+            if not isinstance(words, str) or not words.strip():
+                self.fail(table, "table-pending", "a pending provenance says in no words what will settle it",
+                          row=label, column=column)
+            if not isinstance(node, str) or not node.strip():
+                self.fail(table, "table-pending", "a pending provenance names no graph node for the work",
+                          row=label, column=column)
+            else:
+                self.active(table, label, column, node, "the node of the work that will settle it")
+        return kind
+
+    def check_grade(self, table: Table, label: str, column: str, given: dict) -> None:
+        grade = given["grade"]
+        known = self.grades()
+        if isinstance(known, Problem):
+            if self.machine.grades not in self._checked:
+                self._checked[self.machine.grades] = known
+                self.problems.append(known)
+        elif not isinstance(grade, str) or grade not in known:
+            self.fail(table, "table-grade", f"the grade {grade!r} is none of the shared evidence grades "
+                      f"({', '.join(sorted(known))}) of {self.machine.grades}", row=label, column=column)
+        basis = given.get("basis")
+        if not isinstance(basis, str) or not basis.strip():
+            self.fail(table, "table-basis", "a grade carries no basis: say where the figure was read, measured "
+                      "or worked from", row=label, column=column)
+        inputs = given.get("inputs")
+        if grade == "inferred":
+            if not isinstance(inputs, list) or not inputs or not all(isinstance(item, str) for item in inputs):
+                self.fail(table, "table-inputs", "an inferred grade names no inputs: list the rows it was worked "
+                          "from, each as table:row", row=label, column=column)
+            else:
+                for item in inputs:
+                    if item == f"{table.name}:{label}":
+                        self.fail(table, "table-inputs", "an inferred grade names its own row as an input: list "
+                                  "the other rows it was worked from", row=label, column=column)
+                    else:
+                        self.references.append((table, label, column, item))
+        elif inputs is not None:
+            self.fail(table, "table-inputs", "only an inferred grade names inputs", row=label, column=column)
+
+    def check_cell(self, table: Table, row: dict, label: str, column: str, spec: dict, written) -> None:
+        pending = False
+        if isinstance(written, dict):
+            for key in sorted(set(written) - {"value", "provenance", "bold"}):
+                self.fail(table, "table-cell", f"a cell mapping has no key {key!r}", row=label, column=column)
+            if "provenance" not in written:
+                self.fail(table, "table-provenance", "a cell mapping carries no provenance; a cell with none "
+                          "of its own is written as its value alone", row=label, column=column)
+                return
+            kind = self.provenance(table, label, column, written["provenance"])
+            pending = kind == "pending"
+            if pending:
+                if "value" in written:
+                    self.fail(table, "table-pending", "a pending cell holds a value: it holds none until the "
+                              "work that settles it records one", row=label, column=column)
+                return
+            if "value" not in written:
+                self.fail(table, "table-cell", "a cell mapping holds no value", row=label, column=column)
+                return
+            written = written["value"]
+        if written == NONE_WORD:
+            return
+        kind = spec["kind"]
+        if kind == "count":
+            if isinstance(written, bool) or not isinstance(written, int) or written < 0:
+                self.fail(table, "table-count", f"{written!r} is not a whole number", row=label, column=column)
+        elif not isinstance(written, str) or not written.strip():
+            self.fail(table, "table-cell", f"{written!r} is not written as text", row=label, column=column)
+        elif kind == "figure":
+            found = whole_figures(written)
+            if not found or len(found) > 2 or not all(f.unit for f in found) or len({f.unit for f in found}) != 1:
+                self.fail(table, "table-figure", f"{written!r} is not one figure with a unit the generator "
+                          "knows, nor a range of two numbers sharing one unit", row=label, column=column)
+        elif kind == "reference":
+            self.references.append((table, label, column, written))
+        elif kind == "text":
+            for match in MARKER.finditer(written):
+                fields = match.group(1).split("|")
+                if fields[0] == "quote" and fields[1:2] == ["row"]:
+                    self.fail(table, "table-text", "a text cell holds a quote-from-a-row marker, which a text "
+                              "cell may not: write the figure as a row substitution", row=label, column=column)
+
+    def check_reference(self, table: Table, label: str, column: str, reference: str) -> None:
+        name, _, identifier = str(reference).partition(":")
+        target = self.found.get(name)
+        if not identifier or target is None or identifier not in target.by_id:
+            self.fail(table, "table-reference", f"{reference!r} names no row of a table: write it as table:row "
+                      "of a row that exists", row=label, column=column)
 
 
 class Sources:
@@ -700,6 +1100,13 @@ class Sources:
         self._nodes: dict[str, list[str]] | None = None
         self._known: set[str] | None = None
         self._stated: dict[tuple[str, str], list[str]] | None = None
+        self._tables: Tables | None = None
+
+    def tables(self) -> "Tables":
+        """Every table of the machine's record, read and held to the table form."""
+        if self._tables is None:
+            self._tables = Tables(self)
+        return self._tables
 
     def full(self, path: str) -> str:
         return os.path.join(self.root, *path.split("/"))
@@ -830,11 +1237,24 @@ class Sources:
     def cited_firmware(self) -> set[str]:
         """The firmware files the templates' markers cite."""
         found = set()
+        texts = []
         for document in self.machine.documents:
             try:
-                template = self.text(self.machine.template(document), "the template")
+                texts.append(self.text(self.machine.template(document), "the template"))
             except Problem:
                 continue
+        try:
+            tables = self.tables().found.values()
+        except Problem:
+            tables = ()
+        for table in tables:
+            for row in table.rows:
+                for column, spec in table.columns.items():
+                    cell = row.get(column) if isinstance(row, dict) else None
+                    cell = cell.get("value") if isinstance(cell, dict) else cell
+                    if spec["kind"] == "text" and isinstance(cell, str):
+                        texts.append(cell)
+        for template in texts:
             for match in MARKER.finditer(template):
                 fields = match.group(1).split("|")
                 if fields[0] == "pin":
@@ -1455,6 +1875,15 @@ class Renderer:
         self.template = self.machine.template(document)
         self.enumeration = enumeration
         self.spans: list[tuple[int, int, str, str]] = []
+        #: Where a cell of a table that is text landed: what it was drawn from, but no
+        #: figure it holds is bound by that, the figures inside it being judged where they stand.
+        self.regions: list[tuple[int, int, str, str]] = []
+        #: The text cells this document substitutes, each by its table, row and column.
+        self.cells: dict[tuple[str, str, str], str] = {}
+        #: The cells being expanded, innermost last, so that a cell naming itself is refused.
+        self.stack: list[tuple[str, str, str]] = []
+        #: The line of the template the marker being rendered stands on.
+        self.line_at = 0
         self.problems: list[tuple[Problem, int | None]] = []
         self.output: str | None = None
         #: The sentence each figure anchored in prose is taken from, by where it
@@ -1472,42 +1901,23 @@ class Renderer:
         except Problem as problem:
             self.problems.append((problem, None))
             return self
-        pieces: list[str] = []
-        length = 0
-        end = 0
-        for match in MARKER.finditer(template):
-            before = template[end:match.start()]
-            pieces.append(before)
-            length += len(before)
-            end = match.end()
-            try:
-                value, source, locator = self.substitute(match.group(1))
-                if match.group(1).startswith("quote|"):
-                    self.anchors[length] = " ".join(_fields(match.group(1))[-1].split())
-            except Problem as problem:
-                self.problems.append((problem, length))
-                value = match.group(0) if problem.written is None else problem.written
-                source, locator = problem.source, match.group(1)
-            if match.group(1).startswith("device|"):
-                locator = match.group(1)
-            if locator.startswith("authored "):
-                named = _fields(match.group(1))[3:]
-                self.coincidences[length] = [
-                    (file, " ".join(sentence.split())) for file, sentence in zip(named[::2], named[1::2])
-                ]
-            self.spans.append((length, length + len(value), source, locator))
-            pieces.append(value)
-            length += len(value)
-        pieces.append(template[end:])
-        authored = MARKER.sub("\0", template)
-        for braces, said in (("{{", "opened and not closed"), ("}}", "closed and not opened")):
-            if braces in authored:
-                self.problems.append((self.malformed(f"a marker is {said}"), None))
+        try:
+            tables = self.sources.tables()
+        except Problem as problem:
+            self.problems.append((problem, None))
+            return self
+        self.output = self.expand(template, 0, top=True)
+        self.braces(template, self.malformed)
         try:
             self.verify_wording(template)
         except Problem as problem:
             self.problems.append((problem, None))
-        self.output = "".join(pieces)
+        for (table, row, column), written in self.cells.items():
+            what = f"the cell of {tables.found[table].path}, row {row!r}, column {column!r}"
+            try:
+                self.verify_wording(written, tables.found[table].path, what)
+            except Problem as problem:
+                self.problems.append((problem, None))
         self.verify_ids()
         self.verify_sections()
         self.verify_figures()
@@ -1515,8 +1925,64 @@ class Renderer:
         self.verify_authored()
         return self
 
-    def verify_wording(self, template: str) -> None:
-        """Nothing in the template's own wording cites a name or a path outside a marker."""
+    def braces(self, text: str, malformed) -> None:
+        authored = MARKER.sub("\0", text)
+        for braces, said in (("{{", "opened and not closed"), ("}}", "closed and not opened")):
+            if braces in authored:
+                self.problems.append((malformed(f"a marker is {said}"), None))
+
+    def expand(self, template: str, base: int, top: bool = False) -> str:
+        """Template text with every marker in it replaced by what it stands for,
+        written at a place in the output that begins at `base`. A cell of a table
+        is expanded the same way, in the context of the document that substitutes it."""
+        pieces: list[str] = []
+        length = base
+        end = 0
+        for match in MARKER.finditer(template):
+            before = template[end:match.start()]
+            pieces.append(before)
+            length += len(before)
+            end = match.end()
+            if top:
+                self.line_at = template.count("\n", 0, match.start()) + 1
+            marker = match.group(1)
+            how = "span"
+            try:
+                if marker.split("|", 1)[0] in ("row", "rows"):
+                    value, source, locator, how = self.table_marker(marker, length)
+                else:
+                    value, source, locator = self.substitute(marker)
+                if marker.startswith("quote|"):
+                    self.anchors[length] = " ".join(_fields(marker)[-1].split())
+            except Problem as problem:
+                self.problems.append((problem, length))
+                value = match.group(0) if problem.written is None else problem.written
+                source, locator = problem.source, marker
+                how = "span"
+            if marker.startswith("device|"):
+                locator = marker
+            if locator.startswith("authored "):
+                named = _fields(marker)[3:]
+                self.coincidences[length] = [
+                    (file, " ".join(sentence.split())) for file, sentence in zip(named[::2], named[1::2])
+                ]
+            if how == "span":
+                self.spans.append((length, length + len(value), source, locator))
+            elif how == "region":
+                self.regions.append((length, length + len(value), source, locator))
+            pieces.append(value)
+            length += len(value)
+        pieces.append(template[end:])
+        return "".join(pieces)
+
+    def verify_wording(self, template: str, source: str | None = None, what: str | None = None) -> None:
+        """Nothing in the template's own wording, or in the wording of a table cell it
+        substitutes, cites a name or a path outside a marker."""
+        source = source or self.template
+        what = what or f"the template {self.template}"
+
+        def malformed(said: str, kind: str = "source-malformed") -> Problem:
+            return Problem(kind, source, f"{what} is malformed: {said}")
 
         def own(match: re.Match) -> str:
             kind, *fields = match.group(1).split("|")
@@ -1536,8 +2002,8 @@ class Renderer:
             for match in re.finditer(rf"(?<![A-Za-z0-9])(?:{longest_first})(?![A-Za-z0-9])", wording):
                 named.append(match.span())
                 self.problems.append((Problem(
-                    "unmarked-citation", self.template,
-                    f"unmarked citation in the template {self.template}: the declaration name or "
+                    "unmarked-citation", source,
+                    f"unmarked citation in {what}: the declaration name or "
                     f"symbol {match.group(0)} stands outside a marker at line {line(match.start())}",
                 ), None))
 
@@ -1552,7 +2018,7 @@ class Renderer:
                 )
                 if shaped and not overlaps(*match.span()):
                     named.append(match.span())
-                    self.problems.append((self.malformed(
+                    self.problems.append((malformed(
                         f"`{match.group(0)}` at template line {line(match.start())} is unresolved: it is "
                         "no known declaration name or firmware symbol, and a name that is not the "
                         "repository's is written with the external marker", "name-unresolved",
@@ -1562,7 +2028,7 @@ class Renderer:
             folder = cited.startswith(REPOSITORY_FOLDERS) or cited.endswith("/")
             if overlaps(*match.span()) or (not folder and NOT_A_FILE.fullmatch(cited)):
                 continue
-            self.problems.append((self.malformed(
+            self.problems.append((malformed(
                 f"it cites {cited} without a path marker at template line {line(match.start())}"
             ), None))
 
@@ -1576,6 +2042,8 @@ class Renderer:
             entry = found.setdefault((problem.kind, problem.source, problem.message), {
                 "kind": problem.kind, "document": self.document, "source": problem.source,
                 "message": problem.message, "lines": [], "command": self.machine.command,
+                **({"table": problem.table, "row": problem.row, "column": problem.column}
+                   if problem.table else {}),
             })
             if position is not None and self.output is not None:
                 line = self.line(position)
@@ -1649,6 +2117,17 @@ class Renderer:
             where = f"the {column} cell of row {channel!r} of {source}"
             if self.document == source:
                 raise self.malformed("the enumeration cannot draw from its own rows")
+            if column == "Count":
+                table = self.sources.tables().found.get(CHANNEL_TABLE)
+                named = self.channel_named(table, channel) if table else None
+                raise Problem(
+                    "count-from-prose", self.template,
+                    f"the template {self.template} reads a count from the Count cell of row {channel!r} of "
+                    f"{source} at line {self.line_at}, which is a prose cell: the count marker reads the "
+                    f"channel table's {COUNT_COLUMN} column"
+                    + (f"; write {{{{count|{named}}}}}" if named else ""),
+                    written=figure,
+                )
         else:
             if kind == "file":
                 written, heading, figure, sentence = arguments
@@ -1772,30 +2251,266 @@ class Renderer:
             )
         return found[0][column]
 
-    def marker_count(self, channels: str):
+    def channel_table(self) -> Table:
+        found = self.sources.tables().found.get(CHANNEL_TABLE)
+        if found is None:
+            raise Problem(
+                "table-missing", f"{self.machine.tables}{CHANNEL_TABLE}.yaml",
+                f"the channel table {self.machine.tables}{CHANNEL_TABLE}.yaml is missing, so a count cannot be read",
+            )
+        return found
+
+    def channel_named(self, table: Table, written: str) -> str | None:
+        """The id of the one row of the channel table whose channel name starts a text."""
+        names = []
+        for row in table.rows:
+            if isinstance(row, dict) and isinstance(row.get("channel"), str) and isinstance(row.get("id"), str):
+                shown = MARKER.sub(lambda m: m.group(1).split("|")[1] if m.group(1).startswith("device|") else "",
+                                   row["channel"])
+                if shown.strip().startswith(written):
+                    names.append(row["id"])
+        return names[0] if len(names) == 1 else None
+
+    def marker_count(self, rows: str, words: str | None = None):
         total = 0
-        terms = channels.split("+")
+        terms = rows.split("+")
         if not all(term.strip() for term in terms):
-            raise self.malformed(f"a count marker has an empty term: {channels!r}")
+            raise self.malformed(f"a count marker has an empty term: {rows!r}")
         if all(term.isdigit() for term in terms):
-            raise self.malformed(f"a count marker names no channel: {channels}")
-        for channel in terms:
-            if channel.isdigit():
+            raise self.malformed(f"a count marker names no channel: {rows}")
+        table = self.channel_table()
+        for term in terms:
+            if term.isdigit():
                 with _parsing(self.template, "the template"):
-                    total += int(channel)
+                    total += int(term)
                 continue
-            cell = self.row(channel, "Count")
-            figure = re.match(r"\d+", cell)
-            if figure is None:
+            row = table.by_id.get(term)
+            if row is None:
+                named = self.channel_named(table, term)
+                if named:
+                    raise Problem(
+                        "count-from-prose", self.template,
+                        f"the template {self.template} reads a count from a prose cell at line {self.line_at}: "
+                        f"{term!r} is a channel name, and the count marker's terms are row ids of "
+                        f"{table.path}; write {{{{count|{named}}}}}",
+                    )
                 raise Problem(
-                    "value-absent", self.machine.enumeration,
-                    f"the Count cell of row {channel!r} of the enumeration {self.machine.enumeration} starts with no figure",
+                    "row-missing", table.path,
+                    f"the table {table.path} has no row {term!r}, which the count marker at line {self.line_at} "
+                    f"of {self.template} names",
+                    table=table.name, row=term,
                 )
-            with _parsing(self.machine.enumeration, "the enumeration"):
-                total += int(figure.group(0))
-        with _parsing(self.machine.enumeration, "the enumeration"):
-            written = str(total)
-        return written, self.machine.enumeration, f'row "{channels}", column Count'
+            cell = row.get(COUNT_COLUMN)
+            if isinstance(cell, dict):
+                cell = cell.get("value")
+            if isinstance(cell, bool) or not isinstance(cell, int):
+                raise Problem(
+                    "value-absent", table.path,
+                    f"the {COUNT_COLUMN} cell of row {term!r} of the table {table.path} holds no whole number",
+                    table=table.name, row=term, column=COUNT_COLUMN,
+                )
+            total += cell
+        if words is not None:
+            if words not in WORDS_FORMS:
+                raise self.malformed(f"{{{{count|{rows}|{words}}}}} is no marker: its second field is {words!r}, and the only ones it takes "
+                                     f"are {WORDS_FORMS_TEXT}")
+            if total >= len(NUMBER_WORDS):
+                raise Problem(
+                    "words-range", self.template,
+                    f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on the "
+                    f"count {total} of {rows!r}, and the number words stop at {NUMBER_WORDS[-1]}: write the "
+                    "marker without the field",
+                    table=table.name, row=rows, column=COUNT_COLUMN,
+                )
+            word = NUMBER_WORDS[total]
+            return _cased(word, words), table.path, \
+                f'row "{rows}", column {COUNT_COLUMN}'
+        return str(total), table.path, f'row "{rows}", column {COUNT_COLUMN}'
+
+    def found_row(self, name: str, identifier: str) -> tuple[Table, dict]:
+        table = self.sources.tables().found.get(name)
+        if table is None:
+            path = f"{self.machine.tables}{name}.yaml"
+            raise Problem(
+                "table-missing", path,
+                f"the table {path} is missing, which the marker at line {self.line_at} of {self.template} names",
+                table=name,
+            )
+        row = table.by_id.get(identifier)
+        if row is None:
+            raise Problem(
+                "row-missing", table.path,
+                f"the table {table.path} has no row {identifier!r}, which the marker at line {self.line_at} "
+                f"of {self.template} names",
+                table=name, row=identifier,
+            )
+        return table, row
+
+    def cell_of(self, table: Table, row: dict, column: str):
+        """What a cell holds: its kind of content, its value or pending mark and its bold."""
+        if column not in table.columns:
+            raise Problem(
+                "column-missing", table.path,
+                f"the table {table.path} declares no column {column!r}, which the marker at line "
+                f"{self.line_at} of {self.template} names",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        if column not in row:
+            raise Problem(
+                "value-absent", table.path,
+                f"row {row.get('id')!r} of the table {table.path} holds no column {column!r}",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        written = row[column]
+        bold = False
+        if isinstance(written, dict):
+            bold = bool(written.get("bold"))
+            provenance = written.get("provenance")
+            if isinstance(provenance, dict) and "pending" in provenance:
+                mark = f"pending ({provenance.get('pending')}; `{provenance.get('node')}`)"
+                return "pending", ("**pending**" + mark[len("pending"):]) if bold else mark
+            written = written.get("value")
+        if written == NONE_WORD:
+            return "none", table.columns[column]["none"]
+        kind = table.columns[column]["kind"]
+        whole = isinstance(written, int) and not isinstance(written, bool) and written >= 0
+        if (kind == "count" and not whole) or (kind != "count" and not isinstance(written, str)):
+            raise Problem(
+                "table-cell", table.path,
+                f"the cell of row {row.get('id')!r}, column {column!r} of the table {table.path} holds "
+                f"{written!r}, which a {kind} cell may not: write it as " +
+                ("a whole number" if kind == "count" else "text"),
+                table=table.name, row=row.get("id"), column=column,
+            )
+        return kind, written
+
+    def cell_text(self, table: Table, row: dict, column: str, position: int):
+        """A cell as it stands in this document, and how it is drawn: the text of a text
+        cell is expanded here, its markers read in the context of this document."""
+        kind, written = self.cell_of(table, row, column)
+        locator = f'row "{row.get("id")}", column {column}'
+        if kind == "text":
+            key = (table.name, row.get("id"), column)
+            if key in self.stack:
+                raise Problem(
+                    "table-cycle", table.path,
+                    f"the cell of row {row.get('id')!r}, column {column!r} of the table {table.path} "
+                    "substitutes itself",
+                    table=table.name, row=row.get("id"), column=column,
+                )
+            self.cells[key] = written
+            self.stack.append(key)
+            try:
+                self.braces(written, lambda said: Problem(
+                    "source-malformed", table.path,
+                    f"the cell of {table.path}, row {row.get('id')!r}, column {column!r} is malformed: {said}"))
+                text = self.expand(written, position)
+            finally:
+                self.stack.pop()
+            return text, table.path, locator, "region"
+        if kind == "count":
+            return str(written), table.path, locator, "span"
+        if kind == "figure":
+            return written, table.path, locator, "span"
+        return str(written), table.path, locator, "region"
+
+    def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
+        """A count cell's whole number as its English number word, for the words field."""
+        column = arguments[2]
+        if table.columns[column]["kind"] != "count":
+            raise Problem(
+                "words-column", self.template,
+                f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on "
+                f"column {column!r} of the table {table.path}, which is no count column",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        if not text.isdecimal():
+            raise Problem(
+                "value-absent", table.path,
+                f"the {column} cell of row {row.get('id')!r} of the table {table.path} holds no whole number "
+                f"for the {WORDS_FIELD} field at line {self.line_at} of {self.template}",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        number = int(text)
+        if number >= len(NUMBER_WORDS):
+            raise Problem(
+                "words-range", self.template,
+                f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on "
+                f"{number}, the count of row {row.get('id')!r} of the table {table.path}, and the number words "
+                f"stop at {NUMBER_WORDS[-1]}: write the marker without the field",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        return _cased(NUMBER_WORDS[number], arguments[3])
+
+    def table_marker(self, marker: str, position: int):
+        """What a row marker or a rows marker stands for, with where it was drawn from
+        and whether its text binds the figures it holds (a figure cell) or not."""
+        kind, *arguments = marker.split("|")
+        if len(arguments) != (3, 4)[kind == "row" and len(arguments) == 4] or \
+                not all(argument.strip() for argument in arguments):
+            raise self.malformed(f"{{{{{marker}}}}} is no marker")
+        if len(arguments) == 4 and arguments[3] not in WORDS_FORMS:
+            raise self.malformed(f"{{{{{marker}}}}} is no marker: its fourth field is {arguments[3]!r}, and the "
+                                 f"only ones a row marker takes are {WORDS_FORMS_TEXT}")
+        if kind == "row":
+            table, row = self.found_row(arguments[0], arguments[1])
+            text, source, locator, how = self.cell_text(table, row, arguments[2], position)
+            if len(arguments) == 4:
+                text = self.in_words(table, row, arguments, marker, text)
+            return text, source, locator, how
+        table = self.sources.tables().found.get(arguments[0])
+        if table is None:
+            self.found_row(arguments[0], "")
+        wanted = []
+        for condition in arguments[1].split(";"):
+            column, equals, alternatives = condition.partition("=")
+            if not equals or column not in table.columns:
+                raise self.malformed(f"{{{{{marker}}}}} selects by {condition!r}, which is no column=value of "
+                                     f"{table.path}")
+            wanted.append((column, alternatives.split(",")))
+        chosen = [row for row in table.rows if isinstance(row, dict) and all(
+            self.plain(table, row, column) in alternatives for column, alternatives in wanted)]
+        if not chosen:
+            raise Problem(
+                "row-missing", table.path,
+                f"the table {table.path} has no row where {arguments[1]}, which the marker at line "
+                f"{self.line_at} of {self.template} selects",
+                table=table.name,
+            )
+        lines = []
+        length = position
+        for row in chosen:
+            opening = "| "
+            line = [opening]
+            length += len(opening)
+            for index, group in enumerate(arguments[2].split(";")):
+                if index:
+                    line.append(" | ")
+                    length += 3
+                parts = group.split("+")
+                shown = []
+                for part in parts:
+                    kind_of, _ = self.cell_of(table, row, part)
+                    if kind_of == "none" and len(parts) > 1:
+                        continue
+                    if shown:
+                        line.append(" ")
+                        length += 1
+                    text, source, locator, how = self.cell_text(table, row, part, length)
+                    (self.spans if how == "span" else self.regions).append((length, length + len(text), source, locator))
+                    line.append(text)
+                    length += len(text)
+                    shown.append(part)
+            line.append(" |")
+            length += 2
+            lines.append("".join(line))
+            length += 1
+        return "\n".join(lines), table.path, f"rows where {arguments[1]}", "none"
+
+    def plain(self, table: Table, row: dict, column: str) -> str:
+        written = row.get(column)
+        written = written.get("value") if isinstance(written, dict) else written
+        return str(written)
 
     def marker_path(self, shown: str, target: str | None = None):
         target = target or shown
@@ -2148,9 +2863,9 @@ def differences(committed: str, renderer: Renderer) -> list[dict]:
                 continue
             start, end = starts[b1], starts[b2]
             if start < end:
-                touched = [span for span in renderer.spans if span[0] < end and start < span[1]]
+                touched = [span for span in renderer.spans + renderer.regions if span[0] < end and start < span[1]]
             else:
-                touched = [span for span in renderer.spans if span[0] <= start <= span[1]]
+                touched = [span for span in renderer.spans + renderer.regions if span[0] <= start <= span[1]]
             drawn = [(span[2], span[3]) for span in touched] or [(renderer.template, "authored wording")]
             line = new.count("\n", 0, start) + 1
             for source, locator in drawn:
@@ -2181,7 +2896,8 @@ def _compare(sources: Sources, write: bool) -> dict:
     machine = sources.machine
     rendered = render_all(sources)
     failed = any(renderer.problems for renderer in rendered)
-    report = {"verdict": "pass", "command": machine.command, "documents": [], "errors": []}
+    report = {"verdict": "pass", "command": machine.command, "documents": [], "errors": table_errors(sources)}
+    failed = failed or bool(report["errors"])
     pending = []
     for renderer in rendered:
         entry = {"document": renderer.document, "status": "current", "differences": [],
@@ -2241,11 +2957,28 @@ def _compare(sources: Sources, write: bool) -> dict:
     return report
 
 
+def table_errors(sources: Sources) -> list[dict]:
+    """Each failure of the table form, once, as the report holds it: the failure
+    is the table's, not any one document's."""
+    try:
+        problems = sources.tables().problems
+    except Problem as problem:
+        problems = [problem]
+    return [
+        {"kind": problem.kind, "document": problem.source, "source": problem.source,
+         "message": problem.message, "lines": [], "command": sources.machine.command,
+         **({"table": problem.table, "row": problem.row, "column": problem.column} if problem.table else {})}
+        for problem in problems
+    ]
+
+
 def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     """Every figure each document declares authored, with its reason and line, and
     what failed in the documents, which a reader of the list must see."""
-    report = {"verdict": "pass", "command": Machine(folder).command, "documents": [], "errors": []}
-    for renderer in render_all(Sources(root, Machine(folder))):
+    sources = Sources(root, Machine(folder))
+    report = {"verdict": "pass", "command": Machine(folder).command, "documents": [],
+              "errors": table_errors(sources)}
+    for renderer in render_all(sources):
         listed = [
             {"line": renderer.line(start), "figure": renderer.output[start:end],
              "reason": locator.removeprefix("authored "),

@@ -1,12 +1,12 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
 type: criterion
-title: The enumeration, the purchase list and the electrical requirements sheet render their channel rows from the channel table
+title: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
-  The reference machine's tables/channels.yaml holds one row per enumerated channel, with the column saying whether the channel reaches the board through a harness or by no harness, and the enumeration tables of controller-io.md, the purchase list and the electrical requirements sheet render each channel's row from it; a test over the real machine folder passes the check. The regenerated documents are byte-identical to those committed before this increment except for changes the evidence lists line by line with the reason for each. Out of scope: the configuration, device, harness, parts and cost figures, and wording no channel row supplies.
+  The reference machine's tables/channels.yaml holds all 32 channel rows (the 24 enumerated, the 3 allocated and the 5 not enumerated), with the column saying whether the channel reaches the board through a harness or by no harness and a status text column taking enumerated, allocated, anticipated or not fitted, the allocated channels' extra columns being text columns written none on the other rows, and all four channel tables of controller-io.md render from it as selections by status. The purchase list and the electrical requirements sheet keep their own rows in their templates and state each channel figure and count they carry, in the signal, accuracy, resolution or update-rate wording or as a count, through the row marker, and the rows marker, `{{rows|TABLE|SELECT|COLUMNS}}`, whose SELECT is COLUMN=VALUE pairs joined by ';' with ',' between alternative values, and whose COLUMNS are joined by ';' with '+' joining cells and leaving out a none, or the count marker, naming the row that holds it, none typing it; a test over the real machine folder passes the check and a test changing one channel row and regenerating changes the enumeration and each of the two sheets at that fact. The regenerated documents are byte-identical to those committed before this increment except for unit spellings the figure column fixes and the lines where a pending cell takes the form pending (<words>; `<NODE-ID>`), the evidence listing each line with the reason for each, a number word never being among them. Out of scope: the configuration, device, harness, parts and cost figures, wording no channel row supplies, and the rows of the two sheets that are requirement groups or parts.
 links:
   - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
     type: criterion-of

@@ -1,0 +1,977 @@
+columns:
+  channel: reference
+  cell: text
+  figure: figure
+  count: count
+  token: text
+rows:
+- id: coffee-thermoblock-temperature-sensor-signal-100-kohm
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 100 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Thermistors bullet: RT1 to RT3 are 100 kΩ; the same reading is in reference-machine.md § Already fitted (the panel sheet''s base resistance). The 97.7 kΩ read on the machine at 25.4 °C (2026-10-19) is consistent with it but is not the source of this figure'
+- id: coffee-thermoblock-temperature-sensor-signal-em70025
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70025
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: parts list, thermoblock assembly, COFFEE NIC WIRE L=505MM RED 2P/2C, Sunbeam part no. EM70025'
+- id: coffee-thermoblock-temperature-sensor-signal-10-kohm
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 10 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Thermistors bullet: a 10 kΩ 1 % resistor (R54 to R56) up to MVCC for each of RT1 to RT3'
+- id: coffee-thermoblock-temperature-sensor-signal-1-percent
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 1 %
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Thermistors bullet: the divider resistors R54 to R56 are 1 % (the tolerance of the divider resistor, not of the thermistor, whose class is not established)'
+- id: coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: peripheral class
+  figure: 85-90 °C
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: the divider's sensitivity peak near 85-90 °C, where the element's resistance meets the divider resistor; carried from the earlier design's record and not re-derived here because the element's beta is pending. Worked in controller-design/_carry-forward/reconciliation.md, the controller-io.md row of the coffee thermoblock NTC (the 85-90 °C sensitivity peak belongs to the OEM 10 kΩ divider and is re-derived for another value); that record written 2026-10-23
+    inputs:
+    - channel-figures:coffee-thermoblock-temperature-sensor-signal-100-kohm
+    - channel-figures:coffee-thermoblock-temperature-sensor-signal-10-kohm
+- id: steam-thermoblock-temperature-sensor-signal-sr6000
+  channel: channels:steam-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: SR6000
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, second bullet: parts list, thermo-chamber assembly, Steam SOLEPLATE THERMISTOR SR6000 wire, Sunbeam part no. EM70020'
+- id: steam-thermoblock-temperature-sensor-signal-em70020
+  channel: channels:steam-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70020
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, second bullet: parts list, thermo-chamber assembly, Sunbeam part no. EM70020, which names the part a thermistor'
+- id: steam-wand-temperature-sensor-signal-em70024
+  channel: channels:steam-wand-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70024
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, third bullet: parts list, steam arm assembly, Steam Arm NTC WIRE L=780MM WHITE 2P/2C, Sunbeam part no. EM70024'
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-three
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 3
+  token: none
+  provenance:
+    grade: inferred
+    basis: 'the shared serial bus lines of the two converters: the decision''s about five digital pins on a shared bus with one chip select per converter, less the chip selects'
+    inputs:
+    - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-five
+    - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-two-2
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-two
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-five
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-two-2
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: inferred
+    basis: one chip select per converter and one converter per probe, as DEC-IN-STREAM-PROBES-ANTICIPATED states ("each ... read by an RTD-to-digital converter ... on a shared serial bus with its own chip select")
+    inputs:
+    - channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-two
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-2
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-3
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 3
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 125 °C
+  count: none
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'the earlier design''s rating floor for a probe in the brew water, chosen there and carried here as an input to selection: controller-design/decisions.md (brew-line probe rating 125 C or more) and controller-design/temperature-sensing-front-end.md (probe rating 125 degC or more); no fact of this machine fixes it; replace with the rating of the probe bought'
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 150 °C
+  count: none
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'the earlier design''s preferred rating: controller-design/temperature-sensing-front-end.md (150 degC preferred) and controller-design/decisions.md; chosen, not read; replace with the rating of the probe bought'
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 15 bar
+  count: none
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'the earlier design''s rating floor for a probe fitting in the brew water, chosen there and stated without a derivation: controller-design/temperature-sensing-front-end.md, the tee used as an elbow (compression gland rated 15 bar and 125 degC or more), refreshed 2026-10-12. It equals the espresso pump''s rating, stated in reference-machine.md § Already fitted, Other figures (rated 15 bar, the Ulka EP5''s nameplate figure, consistent across independent listings, not read from a manufacturer datasheet held there), which neither record says it was worked from; replace with the rating of the fitting bought'
+- id: steam-path-pressure-transducer-signal-xdb401
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: none
+  count: none
+  token: XDB401
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-function-forms.md § Steam-path pressure sensing, Form row: the operator''s preference for an XDB401-class transducer, 2026-10-23, which the earlier design also chose (controller-design/decisions.md D12); not bought'
+- id: steam-path-pressure-transducer-signal-3-3-v
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: 3.3 V
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-function-forms.md § Steam-path pressure sensing, Form row: the operator''s preference (2026-10-23) for a 3.3 V supply and an I²C output'
+- id: steam-path-pressure-transducer-count-two
+  channel: channels:steam-path-pressure-transducer
+  cell: count note
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: inferred
+    basis: 'the transducer has an I²C output, and an I²C bus has two signal lines (clock and data): controller-board-function-forms.md § Steam-path pressure sensing, Form and Reason rows (digital I²C as the baseline, a UART possible on the same two signal lines), as settled by the operator 2026-10-23'
+    inputs:
+    - channel-figures:steam-path-pressure-transducer-signal-xdb401
+- id: brew-path-pressure-sensor-signal-kind-0-5-v
+  channel: channels:brew-path-pressure-sensor
+  cell: signal kind
+  figure: 0.5 V
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): the 0.5 V to 4.5 V analogue transducer; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
+- id: brew-path-pressure-sensor-signal-kind-4-5-v
+  channel: channels:brew-path-pressure-sensor
+  cell: signal kind
+  figure: 4.5 V
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): the 0.5 V to 4.5 V analogue transducer; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
+- id: brew-path-pressure-sensor-header-and-controller-pins-j524
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: none
+  token: J524
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): header J524, from the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
+- id: brew-path-pressure-sensor-header-and-controller-pins-4
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: 4
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'controller-board-division.md § The anticipated channel kinds, order row 12 (the owner decided; allocated by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED): pin 4 of header J524; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
+- id: brew-path-pressure-sensor-header-and-controller-pins-pa6
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: none
+  token: PA6
+  provenance:
+    grade: owner statement
+    basis: 'the owner''s allocation recorded by SOL-HW-MAIN-BOARD-DISPLAY-PORT-AND-PRESSURE-SENSOR-HEADERS-ARE-ALLOCATED: the controller''s PA6 conversion input; recorded 2026-11-17, the date the allocation entered the record (commit 895f4879, the leaf and the enumeration rows); neither record dates the owner''s words earlier, and reference-machine.md and connector-pinouts.md do not mention the allocation'
+- id: operator-panel-keys-signal-1-kohm
+  channel: channels:operator-panel-keys
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: a 1 kΩ (R41 to R45) in series between the line and the switch'
+- id: operator-panel-keys-signal-47-ohm
+  channel: channels:operator-panel-keys
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: each line reaches the MCU through a 47 Ω (R62 to R69)'
+- id: control-knob-microswitches-channel-s7
+  channel: channels:control-knob-microswitches
+  cell: channel
+  figure: none
+  count: none
+  token: S7
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, the tank sensor and knob entries, and connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12): S7 (HOT) drawn as a plain switch on sheet 3-3'
+- id: control-knob-microswitches-channel-s8
+  channel: channels:control-knob-microswitches
+  cell: channel
+  figure: none
+  count: none
+  token: S8
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted and connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12): S8 (STM) drawn as a plain switch on sheet 3-3'
+- id: control-knob-microswitches-signal-1-kohm
+  channel: channels:control-knob-microswitches
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: S6, S7 and S8 likewise through R46 to R48, 1 kΩ'
+- id: control-knob-microswitches-signal-47-ohm
+  channel: channels:control-knob-microswitches
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: each line reaches the MCU through a 47 Ω (R62 to R69)'
+- id: water-level-sensor-channel-s6
+  channel: channels:water-level-sensor
+  cell: channel
+  figure: none
+  count: none
+  token: S6
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, water level sensor entry: read as S6, the schematic''s WAT line, drawn as a plain switch on sheet 3-3 (connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12))'
+- id: water-level-sensor-signal-1-kohm
+  channel: channels:water-level-sensor
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: S6 (WAT) through R46, 1 kΩ'
+- id: water-level-sensor-signal-47-ohm
+  channel: channels:water-level-sensor
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: a 47 Ω (R62 to R69) between the line and the MCU'
+- id: flow-meter-signal-cz1
+  channel: channels:flow-meter
+  cell: signal
+  figure: none
+  count: none
+  token: CZ1
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Flow meter CZ1 bullet: pin 1 VCC5, pin 2 ground, pin 3 signal; reference-machine.md § Already fitted, flow meter entry (the three-pin connector CZ1)'
+- id: flow-meter-signal-2-kohm
+  channel: channels:flow-meter
+  cell: signal
+  figure: 2 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Flow meter CZ1 bullet: R51 2 kΩ from the signal to VCC5; the 2 kΩ the inspection read between pin 1 and pin 3 (connector-pinouts.md § Flow meter) agrees but is not the source of this figure'
+- id: mains-zero-cross-detection-signal-120-kohm
+  channel: channels:mains-zero-cross-detection
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains zero-cross detection entry: circuit diagram sheet 3-1, ACL through a 1N4007 and a 120 kΩ 1 W resistor to a PC817'
+- id: mains-zero-cross-detection-signal-pc817
+  channel: channels:mains-zero-cross-detection
+  cell: signal
+  figure: none
+  count: none
+  token: PC817
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains zero-cross detection entry: circuit diagram sheet 3-1, the PC817 optocoupler'
+- id: coffee-element-mains-presence-confirm-signal-ltv814
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: none
+  count: none
+  token: LTV814
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, the AC-input optocoupler (LTV814); the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: coffee-element-mains-presence-confirm-signal-120-kohm
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, through a 120 kΩ 1 W resistor; the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: coffee-element-mains-presence-confirm-signal-1-w
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: 1 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, the 1 W rating of that 120 kΩ resistor; the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: steam-element-mains-presence-confirm-signal-ltv814
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: none
+  count: none
+  token: LTV814
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, the AC-input optocoupler (LTV814); the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: steam-element-mains-presence-confirm-signal-120-kohm
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, through a 120 kΩ 1 W resistor; the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: steam-element-mains-presence-confirm-signal-1-w
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: 1 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, mains-presence sense entry: circuit diagram sheet 3-2, the 1 W rating of that 120 kΩ resistor; the opto-isolators U4 (coffee) and U6 (steam) are on the original board, inspected 2026-10-19, but the value is read off the diagram'
+- id: coffee-thermoblock-element-switching-signal-230-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: the 230 V nominal about which the span is set, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: coffee-thermoblock-element-switching-signal-hf3fd-012hst
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: none
+  count: none
+  token: HF3FD/012HST
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: the coffee element''s relay, Hongfa HF3FD/012HST, circuit diagram sheet 3-2'
+- id: coffee-thermoblock-element-switching-signal-12-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 12 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: 12 V DC coil, circuit diagram sheet 3-2'
+- id: coffee-thermoblock-element-switching-signal-52-7-ohm
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 52.7 Ω
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'reference-machine.md § Heating and load: 52.7 Ω cold, 20.3 °C ambient, coffee element (a second reading, 52.9 Ω at 25.4 °C on 2026-10-19, is recorded beside it; this figure is the first)'
+- id: coffee-thermoblock-element-switching-signal-4-80-a
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 4.80 A
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: '253 V divided by the measured cold resistance: 253 / 52.7 = 4.80 A'
+    inputs:
+    - channel-figures:coffee-thermoblock-element-switching-signal-253-v
+    - channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm
+- id: coffee-thermoblock-element-switching-signal-253-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span (230 V nominal, +10 %), AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: coffee-thermoblock-element-switching-signal-4-4-a
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 4.4 A
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: '230 V divided by the measured cold resistance: 230 / 52.7 = 4.36, about 4.4 A'
+    inputs:
+    - channel-figures:coffee-thermoblock-element-switching-signal-230-v
+    - channel-figures:coffee-thermoblock-element-switching-signal-52-7-ohm
+- id: steam-thermoblock-element-switching-signal-230-v
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: the 230 V nominal, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: steam-thermoblock-element-switching-signal-hf3fd-012hst
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: none
+  count: none
+  token: HF3FD/012HST
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: the steam element''s relay, Hongfa HF3FD/012HST, circuit diagram sheet 3-2'
+- id: steam-thermoblock-element-switching-signal-47-0-ohm
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 47.0 Ω
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'reference-machine.md § Heating and load: 47.0 Ω cold, 20.3 °C ambient, steam element; a lower bound, since a parallel path across it can only pull the reading down (second reading 47.2 Ω at 25.4 °C on 2026-10-19)'
+- id: steam-thermoblock-element-switching-signal-5-38-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 5.38 A
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: '253 V divided by the measured cold resistance: 253 / 47.0 = 5.38 A, a ceiling'
+    inputs:
+    - channel-figures:steam-thermoblock-element-switching-signal-253-v
+    - channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm
+- id: steam-thermoblock-element-switching-signal-253-v
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: steam-thermoblock-element-switching-signal-4-9-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 4.9 A
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: '230 V divided by the measured cold resistance: 230 / 47.0 = 4.89, about 4.9 A'
+    inputs:
+    - channel-figures:steam-thermoblock-element-switching-signal-230-v
+    - channel-figures:steam-thermoblock-element-switching-signal-47-0-ohm
+- id: steam-thermoblock-element-switching-signal-10-18-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 10.18 A
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: 'both elements at 253 V: 4.80 A + 5.38 A = 10.18 A (stated in reference-machine.md § Heating and load as 10.18 A at 253 V)'
+    inputs:
+    - channel-figures:coffee-thermoblock-element-switching-signal-4-80-a
+    - channel-figures:steam-thermoblock-element-switching-signal-5-38-a
+- id: steam-thermoblock-element-switching-signal-253-v-2
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: steam-thermoblock-element-switching-signal-10-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 10 A
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Supply, Outlet rating row: owner statement, 2026-10-12, the rating of the socket outlet the machine is plugged into'
+- id: coffee-pump-signal-moc3021
+  channel: channels:coffee-pump
+  cell: signal
+  figure: none
+  count: none
+  token: MOC3021
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: the coffee pump''s MOC3021 opto-triac driver, circuit diagram sheet 3-2'
+- id: coffee-pump-source-48-w
+  channel: channels:coffee-pump
+  cell: source
+  figure: 48 W
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Heating and load, Coffee pump row: the Ulka EP5 nameplate on this machine, 2026-10-19, inspection item D3.w'
+- id: steam-pump-source-22-w
+  channel: channels:steam-pump
+  cell: source
+  figure: 22 W
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Heating and load, Steam pump row: the JYPC-4 nameplate on this machine, 2026-10-19, inspection item D4.w'
+- id: two-way-solenoid-valve-channel-2t0607w
+  channel: channels:two-way-solenoid-valve
+  cell: channel
+  figure: none
+  count: none
+  token: 2T0607W
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § What the OEM boards switch each mains load with, provenance note: the board terminal COFVALVE drives the two-way valve 2T0607W, inspected on this machine 2026-10-19 (connector-pinouts.md § Mains terminals)'
+- id: two-way-solenoid-valve-signal-hf32fa-012hsl
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: none
+  count: none
+  token: HF32FA/012HSL
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: the valve relay Hongfa HF32FA/012HSL, circuit diagram sheet 3-2'
+- id: two-way-solenoid-valve-signal-12-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 12 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, What the OEM boards switch each mains load with: 12 V DC coil, circuit diagram sheet 3-2'
+- id: two-way-solenoid-valve-signal-230-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'connector-pinouts.md § Solenoid valves: the two coils, Marking and Coil voltage rows: the coil marked AC 230 V 50 Hz, read off the coil, photographs supporting items D1.v and D2.v, 2026-10-19'
+- id: two-way-solenoid-valve-signal-9-13-5-va
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 9–13.5 VA
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'connector-pinouts.md § Solenoid valves: the two coils, Marking and Coil voltage rows: the coil marked 9–13.5 VA, items D1.v and D2.v, 2026-10-19'
+- id: two-way-solenoid-valve-signal-64-6-ma
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 64.6 mA
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: 'the marking''s upper end, 13.5 VA / 230 V = 58.7 mA, scaled to 253 V: 58.7 x 253 / 230 = 64.6 mA, as connector-pinouts.md § Solenoid valves works it'
+    inputs:
+    - channel-figures:two-way-solenoid-valve-signal-9-13-5-va
+    - channel-figures:two-way-solenoid-valve-signal-230-v
+    - channel-figures:two-way-solenoid-valve-signal-253-v
+- id: two-way-solenoid-valve-signal-101-4-ma
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 101.4 mA
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: '253 V divided by the coil''s cold resistance, 2.496 kΩ at 25 °C (measured, items D1.r, D1.t): 253 / 2496 = 101.4 mA, a bound. Worked in connector-pinouts.md § Solenoid valves: the two coils, Cold resistance row and the inrush working beneath it, readings of 2026-10-19'
+    inputs:
+    - channel-figures:two-way-solenoid-valve-signal-253-v
+- id: two-way-solenoid-valve-signal-253-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'reference-machine.md § Supply and § Heating and load: 253 V, the top of the declared span, AS 60038 Standard voltages (catalogue entry https://store.standards.org.au/product/as-60038-2022; the standard''s text was not read at that source)'
+- id: three-way-diverter-solenoid-valve-channel-3t0618w
+  channel: channels:three-way-diverter-solenoid-valve
+  cell: channel
+  figure: none
+  count: none
+  token: 3T0618W
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § What the OEM boards switch each mains load with, provenance note: the board terminal HOTVALVE drives the three-way valve 3T0618W, inspected on this machine 2026-10-19 (connector-pinouts.md § Mains terminals)'
+- id: espresso-resistance-to-pour-gauge-signal-mot1
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: MOT1
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, gauge entry: the driver is wired to the two motors MOT1 and MOT2, topology read from circuit diagram sheet 3-3'
+- id: espresso-resistance-to-pour-gauge-signal-vid66-08
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted, gauge entry: the VID66-08 read off the gauge board directly, connector-pinouts.md § Gauge driver: input thresholds (item D10.ic), 2026-10-19'
+- id: espresso-resistance-to-pour-gauge-peripheral-class-3-15-v
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: peripheral class
+  figure: 3.15 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'connector-pinouts.md § Gauge driver: input thresholds: VIH at least 3.15 V, from the VID6608 datasheet, Hong Kong VID Company, revision 1, 2022 (read at source for the record, no address given there; the fitted part''s revision is unread)'
+- id: milk-temperature-gauge-signal-mot2
+  channel: channels:milk-temperature-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: MOT2
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted, gauge entry: motor MOT2, topology read from circuit diagram sheet 3-3'
+- id: milk-temperature-gauge-signal-vid66-08
+  channel: channels:milk-temperature-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted, gauge entry: the VID66-08 read off the gauge board directly, connector-pinouts.md § Gauge driver: input thresholds (item D10.ic), 2026-10-19'
+- id: gauge-driver-reset-channel-vid66-08
+  channel: channels:gauge-driver-reset
+  cell: channel
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted, gauge entry: the VID66-08 read off the gauge board directly, connector-pinouts.md § Gauge driver: input thresholds (item D10.ic), 2026-10-19'
+- id: gauge-driver-reset-signal-1-ms
+  channel: channels:gauge-driver-reset
+  cell: signal
+  figure: 1 ms
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'connector-pinouts.md § What the driver''s control lines ask for: the datasheet asks RST be released about a millisecond after the supply settles, from the VID6608 datasheet, Hong Kong VID Company, revision 1, 2022 (read at source for the record, no address given there; the fitted part''s revision is unread)'
+- id: operator-panel-led-indicators-count-5
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): five functions, pins 3 to 6 and 8: PWR, MAN, ONE, TWO and PRG'
+- id: operator-panel-led-indicators-count-1
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 1
+  token: none
+  provenance:
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): one indicator cathode on each of PWR (pin 3) and ONE (pin 5)'
+- id: operator-panel-led-indicators-count-2
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: measured
+    basis: 'connector-pinouts.md § Front panel button and indicator board, Pin map, pins 3 to 6 and 8, graded measured (the panel-side components followed on the spare-part panel board, which § Grades in this file maps from Traced to measured): two indicator cathodes on each of MAN (pin 4), TWO (pin 6) and PRG (pin 8)'
+- id: operator-panel-led-indicators-signal-330-ohm
+  channel: channels:operator-panel-led-indicators
+  cell: signal
+  figure: 330 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Indicators bullet: R30, R31 330 Ω for PWR; the values on this machine''s own panel were not read'
+- id: operator-panel-led-indicators-signal-300-ohm
+  channel: channels:operator-panel-led-indicators
+  cell: signal
+  figure: 300 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Indicators bullet: 300 Ω for every other element (R32A to R36B); the values on this machine''s own panel were not read'
+- id: indicator-anode-rail-gate-signal-2-kohm
+  channel: channels:indicator-anode-rail-gate
+  cell: signal
+  figure: 2 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Anode-rail gate bullet: Q7 base through R39 2 kΩ from U8 pin 15'
+- id: indicator-anode-rail-gate-signal-100-kohm
+  channel: channels:indicator-anode-rail-gate
+  cell: signal
+  figure: 100 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Anode-rail gate bullet: R40 100 kΩ from the base to VCC5'
+- id: panel-buzzer-signal-1-kohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Buzzer stage bullet: Q8 base through R57 1 kΩ from U8 pin 11'
+- id: panel-buzzer-signal-10-kohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 10 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Buzzer stage bullet: R58 10 kΩ from the base to VCC5'
+- id: panel-buzzer-signal-100-ohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 100 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Buzzer stage bullet: the buzzer''s other side through R59 100 Ω to ground'
+- id: low-water-indicator-signal-150-ohm
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: 150 Ω
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'connector-pinouts.md § Gauge and water-indicator board, the water indicator''s line (item B2.map), owner''s reading of 2026-10-19: 150 Ω from contact 6 to the main board''s R46 pad, read with a meter'
+- id: low-water-indicator-signal-r46
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: none
+  count: none
+  token: R46
+  provenance:
+    grade: inspected
+    basis: 'connector-pinouts.md § Gauge and water-indicator board, the water indicator''s line (item B2.map), owner''s reading of 2026-10-19: the R46 pad designator read off the main board'
+- id: low-water-indicator-signal-0-ohm
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: 0 Ω
+  count: none
+  token: none
+  provenance:
+    grade: measured
+    basis: 'connector-pinouts.md § Gauge and water-indicator board, the water indicator''s line (item B2.map), owner''s reading of 2026-10-19: about 0 Ω from contact 6 to the R36 pad, read with a meter'
+- id: low-water-indicator-signal-r36
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: none
+  count: none
+  token: R36
+  provenance:
+    grade: inspected
+    basis: 'connector-pinouts.md § Gauge and water-indicator board, the water indicator''s line (item B2.map), owner''s reading of 2026-10-19: the R36 pad designator read off the main board'
+- id: operator-panel-keys-peripheral-class-1-kohm
+  channel: channels:operator-panel-keys
+  cell: peripheral class
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet: the 1 kΩ (R41 to R45) the panel puts in series with each key'
+- id: operator-panel-keys-peripheral-class-2-5-v
+  channel: channels:operator-panel-keys
+  cell: peripheral class
+  figure: 2.5 V
+  count: none
+  token: none
+  provenance:
+    grade: inferred
+    basis: a 1 kΩ pull-up equal to the panel's against the closed key's 1 kΩ plus 47 Ω on a 5 V line puts the line near 2.5 V (the divider, 5 V x 1 / (1 + 1)). Worked in connector-pinouts.md § Main-board sheet 3-3 read from the page images (2026-10-12), Keys and switches bullet (VCC5 read as 5 V from the MC34063 feedback divider on sheet 3-1), worked 2026-10-12
+    inputs:
+    - channel-figures:operator-panel-keys-peripheral-class-1-kohm
+- id: operator-panel-led-indicators-update-rate-pending
+  channel: channels:operator-panel-led-indicators
+  cell: update rate
+  figure: none
+  count: none
+  token:
+    provenance:
+      pending: not yet read; it is read when the board carrying the device is designed, and does not block the division of the circuitry into boards
+      node: SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4
+  provenance:
+    grade: unmeasured
+    basis: 'connector-pinouts.md § Panel indicator elements and the low-water indicator: forward voltage and the current the original drive gave each element, a quantity known to matter with no value established; the cell carries the pending mark of the work that will read it'
+- id: gauge-driver-reset-peripheral-class-five
+  channel: channels:gauge-driver-reset
+  cell: peripheral class
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'connector-pinouts.md § Gauge driver: input thresholds: all five control lines (RST, FA, DIRA, FB, DIRB), from the VID6608 datasheet, Hong Kong VID Company, revision 1, 2022 (read at source for the record, no address given there; the fitted part''s revision is unread)'
+- id: steam-path-pressure-transducer-signal-0-4-2-5-v
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: 0.4–2.5 V
+  count: none
+  token: none
+  provenance:
+    grade: published unverified
+    basis: 'controller-board-function-forms.md § Steam-path pressure sensing, Reason row: the 0.4–2.5 V variant of the preferred XDB401-class part, whose figures the record reads at the maker''s product pages (S21, https://xdbsensor.com/product/xdb401-pro-ss316l-pressure-transducer-for-coffee-machine/, read 2026-10-23); this variant figure was not checked at that page for this entry'
+- id: steam-thermoblock-element-switching-signal-5-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 5 A
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Heating and load, Mains fuse row: F1 marked F5A 250V, inspected on this machine 2026-10-19 (inspection items C4.rating, C4.type)'
+- id: mains-zero-cross-detection-update-rate-50-hz
+  channel: channels:mains-zero-cross-detection
+  cell: update rate
+  figure: 50 Hz
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Supply, Mains frequency row: owner statement, 2026-10-13, 50 Hz nominal (the row also cites the Australian grid frequency standard, unread at source)'
+- id: mains-zero-cross-detection-update-rate-60-hz
+  channel: channels:mains-zero-cross-detection
+  cell: update rate
+  figure: 60 Hz
+  count: none
+  token: none
+  provenance:
+    grade: project assumption
+    basis: the other common mains frequency, stated so a reader on a 60 Hz supply has the rate in absolute terms; controller-board-function-forms.md § Terms the entries use gives the half-cycle at 60 Hz as 8.33 ms; no fact of this machine, which runs on 50 Hz; replace with the adopter's supply frequency
+- id: weight-based-endpoint-standing-two
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'the headroom sized for up to two load-cell channels: component-specification.md § Room for the channels the graph anticipates (weight-based endpoint control, not fitted, not decided, named in REQ-HARDWARE-HEADROOM-001); replace when the weight channel is decided'
+- id: weight-based-endpoint-standing-four
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 4
+  token: none
+  provenance:
+    grade: inferred
+    basis: 'two HX711-class amplifiers, each on two pins (data and clock): 2 x 2 = 4 digital pins, as component-specification.md § Room for the channels the graph anticipates gives it (about 4 digital pins)'
+    inputs:
+    - channel-figures:weight-based-endpoint-standing-two
+- id: weight-based-endpoint-standing-two-2
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: project assumption
+    basis: the number of load-cell amplifiers (two HX711-class, or one two-channel converter) in component-specification.md § Room for the channels the graph anticipates; chosen, not read; replace when the weight channel is decided
