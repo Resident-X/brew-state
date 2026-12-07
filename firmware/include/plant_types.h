@@ -98,8 +98,8 @@ typedef enum {
      * temperature of the steam at the structure's modelled outlet less
      * saturation at the steam pressure the structure reports. It is what a claim
      * that the steam is dry rests on, and it is a modelled figure that no sensor
-     * on the machine confirms. It is nothing while no steam is made, and nothing
-     * while the outlet sits at or below saturation, which is wet steam.
+     * on the machine confirms, and it excludes no droplet carry-over. It is nothing
+     * while no steam is made, or the outlet is at or below saturation: wet steam.
      *
      * It is the one quantity a structure may answer as not observed rather than
      * as a value: a structure with no flash-generator steam side -- a boiler, and

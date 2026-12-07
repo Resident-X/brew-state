@@ -6,9 +6,10 @@ every corner of the declared error.
 The proof-of-life removal interval is chosen, 100 ms. It is held under a ceiling,
 the time a heater left fully on takes to reach its retained protection's trip
 point, and that starts from the casting's temperature at that moment. The commanded figure does not bound that: the coffee
-loop controls the water leaving the block and the steam loop controls pressure
-during a draw, and in both the casting runs hotter than the commanded figure by
-an amount no declared figure fixes. The plant model represents the casting, so
+loop controls the water leaving the block, and the steam loop holds its casting
+at the ready temperature with a superheat floor that can raise it above, and in
+both the casting runs hotter than the commanded figure by an amount no declared
+figure fixes. The plant model represents the casting, so
 the peak is read out of it rather than assumed.
 
 Nothing is added to the control path or to the host artefact. The closed-loop
@@ -65,9 +66,8 @@ or whose casting had not settled at the longest course, is listed as a finding
 about the control; its peak is still counted, as a lower bound on what it
 reaches. A failure to finish that gives no such reason still stops the run.
 
-A steam draw has no end of its own: the wand is a hand valve, and the model's
-casting keeps rising under a draw held longer than the feed can replace. The
-figure is therefore for the draw the course opens the wand for, and the record
+A steam draw has no end of its own: the wand is a hand valve. The figure is
+therefore for the draw the course opens the wand for, and the record
 carries a table of how the peak moves as the draw is lengthened rather than
 leaving the length as an unstated choice.
 
@@ -190,9 +190,8 @@ STEAM_LEVELS = (sweep.STEAM_DEMAND_MILLI_ML_PER_S,)
 
 #: How long the wand is held open, in seconds, in the runs that ask how the
 #: steam peak depends on that. The first is the draw every corner is run with.
-#: The others are longer: a draw held past what the feed can replace does not
-#: settle in the model, and what the peak does as the draw lengthens is a
-#: finding to be reported rather than a length to be chosen once and left.
+#: The others are longer: what the peak does as the draw lengthens is a finding
+#: to be reported rather than a length to be chosen once and left.
 STEAM_DRAW_SECONDS = (STEAM_DELIVERY_STEPS * sweep.INTERVAL_MS // 1000, 60, 120, 300)
 
 #: The word the tolerance declaration spells the drinking-temperature ceiling
@@ -746,9 +745,8 @@ def draw_length_sentence(lengths):
     first = lengths[0][1]
     highest = max(peak for _, peak in lengths)
     if highest > first + SETTLED_BAND_C:
-        return ("At the declared coefficients the casting does not settle under a draw held "
-                "longer than the feed can replace, and a longer draw can climb higher, as the "
-                "table shows.")
+        return ("At the declared coefficients a longer draw can climb higher, as the table "
+                "shows.")
     return ("At the declared coefficients a draw held longer does not climb higher than the "
             "longest of the lengths below (%s C against %s C at %d seconds). The corners are not "
             "run at the longer draws, so that is no statement about them." % (
@@ -835,8 +833,9 @@ def report_text(findings):
     write("The proof-of-life removal interval is 100 ms, chosen. The ceiling it must sit under, "
           "derived later from this record's peak, starts from the temperature a heater's casting "
           "has when the controller stops, and the commanded figure does not bound it: the coffee "
-          "loop controls the water leaving the block and the steam loop controls pressure during "
-          "a draw, and in both the casting runs hotter than the commanded figure by an amount no "
+          "loop controls the water leaving the block, and the steam loop holds its casting at "
+          "the ready temperature with a superheat floor at the modelled outlet that can raise "
+          "it above, and in both the casting runs hotter than the commanded figure by an amount no "
           "declared figure fixes. This record is the hottest the plant model's casting reaches "
           "while the shipped control path is holding the heater, taken over every operating "
           "phase the controller commands and every corner of the declared error whose machine "

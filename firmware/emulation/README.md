@@ -280,8 +280,9 @@ Two of the four quantities move under this draw and two do not, and which is
 which is a fact about the machine rather than about the run. A brew draw commands
 the brew heater and the pump, and there is no control entry point on this machine
 that commands anything else: the steam mass moves only under its own heater's
-duty and the steam path carries a pressure only once that mass is above
-saturation, so both steam quantities stand at what they came up at for every
+duty and, with the wand shut as it is throughout, the steam path carries a
+pressure only while the block holds liquid and that mass is above the
+saturation temperature, so both steam quantities stand at what they came up at for every
 interval of any draw. They are still compared, and the two loops still have to
 agree about them — but a comparison of two figures neither loop moved is a
 weaker statement than one of two figures both did, and the suite asserts they

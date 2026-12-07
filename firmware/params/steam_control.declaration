@@ -91,16 +91,16 @@ draw-start-feed = 61 permille @estimated Derived from the orifice law at the low
 # (mL/s)^2 is 0.37 mL/s, a hundred and twenty-three permille. No machine the
 # description admits on that figure needs more to hold the middle of the band,
 # so feed beyond it chases a band the loop could already hold. It sits just
-# under what the steam element can boil dry at its declared rating once the
-# standing loss is paid, about 0.38 mL/s, so a draw at the ceiling still leaves
-# dry steam rather than spending the element on quantity: when it binds, the
+# under what the steam element can turn wholly to vapour at its declared rating
+# once the standing loss is paid, about 0.38 mL/s, so a draw at the ceiling
+# does not spend the whole element on quantity: when it binds, the
 # loop gives up pressure before quantity, and quantity before quality. It
 # cannot also be taken from the low end of the element's error: the pump at the
 # low end of its rate needs at least 111 permille to put the band floor on the
 # declared restriction, while the element at its low end sustains about 96.
 # Where the element cannot boil what the ceiling admits, the law lets the feed
 # down instead.
-feed-ceiling = 123 permille @estimated Derived from the orifice law at the low end of the declared error on steam.restriction_bar_s2_per_ml2 and the middle of the band, as the steam rate that holds the middle on that restriction, 0.37 mL/s, in permille of steam.feed_flow_ml_per_s; checked against steam.heater_power_w and the latent and sensible heat of water as just under what the element at its described rating boils dry at the ready target, 0.38 mL/s. It cannot also be taken from the low end of the element's error. The pump at the low end of its rate needs at least 111 permille to put the band floor on the declared restriction (0.9 mL/s × 0.123 → 0.31 bar), while the element at its low end sustains about 96. Where the element cannot boil what the ceiling admits, the law lets the feed down instead. Neither the pump's rate nor the element's rating at temperature has been measured.
+feed-ceiling = 123 permille @estimated Derived from the orifice law at the low end of the declared error on steam.restriction_bar_s2_per_ml2 and the middle of the band, as the steam rate that holds the middle on that restriction, 0.37 mL/s, in permille of steam.feed_flow_ml_per_s; checked against steam.heater_power_w and the latent and sensible heat of water as just under what the element at its described rating turns wholly to vapour at the ready target, 0.38 mL/s. It cannot also be taken from the low end of the element's error. The pump at the low end of its rate needs at least 111 permille to put the band floor on the declared restriction (0.9 mL/s × 0.123 → 0.31 bar), while the element at its low end sustains about 96. Where the element cannot boil what the ceiling admits, the law lets the feed down instead. Neither the pump's rate nor the element's rating at temperature has been measured.
 
 # How fast the feed may rise above the draw-start level.
 #
@@ -124,8 +124,9 @@ feed-pressure-integral-gain = 40000 milli-permille-per-bar-s @estimated Estimate
 
 # The superheat the heater keeps the modelled outlet at or above during a draw.
 #
-# Steam above saturation at the outlet has had all its water turned; steam at
-# saturation may not have. A few kelvin above it is a margin against the
+# A superheat above saturation at the measured pressure is what the design takes
+# as the water fed having been turned; at saturation it may not have been. No
+# superheat excludes droplets carried over. A few kelvin is a margin against the
 # estimate's own error, which the law already takes at the cool end of the
 # casting-to-outlet relation's declared error. It is a floor: the heater holds
 # the casting at the ready target while the estimate stands above it, and the

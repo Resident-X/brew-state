@@ -11,12 +11,12 @@
  * steam is being made through the tube, valve and tip rather than by how hot
  * the casting is. So the two actuators split the two things a draw is judged
  * by. The feed pump holds pressure, because the steam made is what is fed. The
- * heater holds dryness -- a declared superheat of the steam at the block's
- * modelled outlet -- because whether the water fed is turned wholly to steam,
- * and how far past saturation it leaves, is the balance of heater power against
- * what that water costs to heat and boil. No loop takes pressure error into the
- * heater: a casting driven to raise pressure would be driving the one variable
- * the heater no longer sets.
+ * heater holds the casting at the ready target, with a declared superheat of the
+ * steam at the block's modelled outlet as a floor that raises it where the
+ * estimate falls short: whether the water fed is turned to vapour, and how far
+ * past saturation it leaves, is heater power against what that water costs to
+ * heat and boil. No loop takes pressure error into the heater: a casting driven
+ * to raise pressure would be driving what the heater no longer sets.
  *
  * While no draw is under way the controlled variable is the block's own
  * measured temperature, held at a declared ready target: with the wand shut and
@@ -188,9 +188,9 @@ typedef struct {
  * own records, so a change to either is a change to a declaration rather than
  * to this file.
  *
- * The description and its budget arrive here for a third reason, and it is not
- * that this loop drives from a model -- it does not, and nothing here steps
- * one. It is that the ready target the declaration names is a commanded
+ * The description and its budget arrive for two reasons, and neither is that
+ * this loop steps a model -- it steps none. Its superheat estimate reads the
+ * description's relations. And the ready target the declaration names is a commanded
  * temperature, and the steam block carries hardware protection of its own; how
  * far below that protection a target has to sit is sized from what the
  * description says its own figures may be wrong by. A loop handed a target and
@@ -295,7 +295,7 @@ bool steam_control_drawing(const steam_control_state_t *state, bool *drawing);
 
 /*
  * The law's own estimate of the superheat at the block's modelled outlet, in
- * kelvin, on its last step: the figure the heater held to the declared setpoint.
+ * kelvin, on its last step: the figure the declared setpoint is the floor for.
  * It is a modelled figure that no sensor confirms, and it is the least the
  * description's declared error on the casting-to-outlet relation admits.
  *

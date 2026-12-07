@@ -181,9 +181,9 @@ static bool believed(bool *trusted, int32_t *remembered, const steam_control_sta
  * a reading that is neither of the two answers a discrete channel is entitled
  * to give. In every one of them the loop has no evidence a draw is under way,
  * and holding the machine at ready is the softer failure -- an operator who
- * opens the wand against a loop that was never told gets a draw the block's
- * standing margin supplies and no feed behind it, which is unmistakably weak
- * rather than steam that starts acceptable and degrades.
+ * opens the wand against a loop that was never told gets a draw with no feed
+ * behind it, only what the path and the block's held liquid still give up, which
+ * is unmistakably weak rather than steam that starts acceptable and degrades.
  *
  * The middle value is refused rather than rounded to whichever answer is
  * nearer. A contact is made or it is not, and an implementation reporting
@@ -662,9 +662,9 @@ steam_control_step_result_t steam_control_step(steam_control_state_t *state)
     }
 
     /*
-     * What the heater holds. While a draw is fed it is the outlet superheat the
-     * law estimates for the feed this step commands, held at the declared
-     * setpoint; otherwise -- idle, recovering, or serving a draw it starved, which
+     * What the heater holds. While a draw is fed it is the casting at the ready
+     * target, with the outlet superheat the law estimates for the feed this step
+     * commands floored at the declared setpoint; otherwise -- idle, recovering, or serving a draw it starved, which
      * makes no steam to have a superheat -- it is the casting's temperature, held
      * at the ready target.
      */

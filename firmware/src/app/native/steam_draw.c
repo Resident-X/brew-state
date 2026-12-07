@@ -426,10 +426,10 @@ int steam_draw_run(const plant_parameters_t *machine_parameters,
         /*
          * Both driven levels are reported, and the feed's is the one a reader
          * cannot do without: the band this loop is held to states the character
-         * of the steam coming out, and before feed engages there is none coming
-         * out to have a character. Where a run's judged window begins is
-         * therefore something the run itself has to say, not something a reader
-         * can work out from the course.
+         * of the steam coming out, and a draw the loop does not feed makes none.
+         * Whether a draw was fed is decided when the wand opens, from the shut
+         * block's pressure, so it is something the run itself has to say, not
+         * something a reader can work out from the course.
          */
         float superheat_k = 0.0f;
         float pressure_bar = 0.0f;

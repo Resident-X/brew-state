@@ -532,17 +532,14 @@ def steam_judged_window(course, trajectory):
     """Which intervals of the steam draw the delivery is judged over.
 
     From the first interval on which feed actually engaged through to the last
-    on which the wand was open. The window starts where steam is first delivered
-    rather than where the wand turned, which is the band's own boundary: what
-    the band states is the character of the steam coming out, and until feed
-    engages there is none coming out to have a character. The interval before
-    that is the block earning the thermal margin the first steam is made out of,
-    which the steam law's own criteria assert about separately.
+    on which the wand was open: what the band states is the character of the
+    steam coming out, and an interval fed nothing has none. The law takes its
+    verdict once, when the wand opens, so a draw is fed from that interval or
+    not at all.
 
     The window is taken from the run it is measured against rather than from the
-    perturbed one. Where feed engages moves a little with the coefficients, and
-    a window that moved with it would be comparing two different stretches of
-    two different draws.
+    perturbed one, so that every corner is compared over the same stretch of the
+    same draw.
     """
     last_drawing = max(at for at in range(len(course)) if course[at][1] > 0)
     engaged = [reported["interval"] for reported in trajectory

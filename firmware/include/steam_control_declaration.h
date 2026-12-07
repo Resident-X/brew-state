@@ -40,7 +40,7 @@
  * sit in any particular order relative to them.
  */
 
-/* The pressure below which the steam feed pump is withheld outright. */
+/* A draw the wand opens on with the shut block below this pressure is never fed. */
 #define STEAM_CONTROL_DECLARATION_READY_PRESSURE_WORD "ready-pressure-bar"
 
 /* The block temperature the loop holds while no draw is under way. */

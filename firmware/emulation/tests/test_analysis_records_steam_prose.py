@@ -19,7 +19,8 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 # was an affine function of casting temperature, so that a standing pressure
 # deficit was answered by a block that climbed, and a saturation slope local to
 # the boiling point that gave a fraction of the true pressure at the top. With
-# them, wordings that misstate what the heater holds under a draw.
+# them, wordings that misstate what the heater holds under a draw, what the
+# steam control is built from, or what the block does under a long draw.
 RETIRED = (
     r"deficit",
     r"saturation slope",
@@ -37,6 +38,11 @@ RETIRED = (
     r"insensitive to it across the range",
     r"behind the no-draw conduction constant alone",
     r"about what the (steam )?element can boil",
+    r"steam loop controls pressure",
+    r"no description of a casting",
+    r"casting keeps rising",
+    r"margin the first steam is made",
+    r"margin-building",
 )
 
 # The files that describe the thermoblock's steam side in prose, beside the
@@ -53,6 +59,11 @@ DESCRIBING = (
     ("include", "plant_origin.h"),
     ("include", "plant_types.h"),
     ("include", "steam_control_declaration.h"),
+    ("src", "control", "steam_control.c"),
+    ("src", "control", "steam_control.h"),
+    ("src", "app", "native", "main.c"),
+    ("src", "app", "native", "steam_draw.c"),
+    ("test", "test_steam_control", "test_steam_control.c"),
 )
 
 

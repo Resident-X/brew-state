@@ -14,7 +14,7 @@ Nothing here is a measurement. It is analysis against an estimated model whose o
 |---|---|---|
 | The machine's coefficients | `firmware/params/thermoblock.params` | `82d891378ca8214a7c8f7101b4d3cd912a878fa68ca59ae7b45d6cbd4cf9945d` |
 | What a reading off it may be | `firmware/params/thermoblock.limits` | `177db8187d2244d839bf623a9bca238c1cac83b4b80795d6334b30a723062575` |
-| The steam side's design figures | `firmware/params/steam_control.declaration` | `a0a35e2e4a349d994d9d72a215fc7ed0b5d5fb0c563b5bc6393db1e5d184b820` |
+| The steam side's design figures | `firmware/params/steam_control.declaration` | `5b25fb1e838dbf55badd3ad4f2a4f80ea3daa65aa953b064051ced59f5aa832a` |
 | The bands a delivery is held to | `firmware/params/tolerance.declaration` | `c5bb5a51a4a9ad71496ac8405dee688736a6635e0f2df06433168055aefdec17` |
 
 The supply this was run against is the declared 216–253 V span about the 230 V nominal, as the description's accounts state it. How each element rating's declared error was derived from that supply is set out in the description's account beside the rating; this record does not check that derivation.

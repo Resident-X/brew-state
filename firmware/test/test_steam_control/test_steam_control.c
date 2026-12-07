@@ -514,13 +514,11 @@ static const sample_t *first_delivery(void)
  * kept measured pressure inside the declared band, and the worst offender if
  * not.
  *
- * The window starts where steam is first actually delivered rather than at the
- * instant the wand turned, and the distinction is the band's own: what the
- * band states is the character of the steam coming out, and before feed
- * engages there is none coming out to have a character. The interval before
- * that point is not unexamined -- it is exactly what the margin-building
- * criterion's own test asserts about, and what it asserts is that the block
- * spends it climbing into this band rather than delivering from below it.
+ * The window starts on the first step the record shows steam being fed: what
+ * the band states is the character of the steam coming out, and a step fed
+ * nothing has none. The loop takes its verdict once, when the wand opens, so a
+ * draw is fed from that step or not at all; the start is read off the record
+ * rather than assumed.
  */
 static bool in_band_from_first_delivery(const steam_control_declaration_t *figures,
                                         int32_t *worst)
@@ -3440,10 +3438,10 @@ static bool the_machine_at_the_corner(const protection_margin_corner_t *corner,
  * inside the band for the whole of a draw is what the steam law's own criterion
  * claims at the description's own figures; how tightly it is held as the model
  * moves is declared a degrading behaviour in params/robustness.declaration and
- * is permitted to get worse. A corner that shifts the relation between the
- * block's temperature and the path's pressure gives the loop a longer climb
- * before the band is reached at all, and judging that climb would be judging
- * the horizon rather than the machine.
+ * is permitted to get worse. A corner that moves the restriction puts the start
+ * feed's pressure elsewhere in the band, or the feed's rate elsewhere than the
+ * declared figure, and the feed loop has to travel from there; judging that
+ * travel would be judging the horizon rather than the machine.
  */
 static bool lands_in_band(const steam_control_declaration_t *figures, int32_t *worst)
 {

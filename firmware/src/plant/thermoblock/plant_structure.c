@@ -294,8 +294,8 @@ static float saturation_temperature_c(const plant_parameters_t *parameters, floa
  * casting-to-outlet relation gives for the rate steam is made at, less
  * saturation at the pressure the path carries, and nothing below that.
  *
- * Superheat appears only once the steam is dry, and the steam is dry only once
- * the casting it passes is hotter than the water boils at: a block whose heater
+ * The relation gives a superheat only where the modelled outlet is hotter than
+ * water boils at that pressure, and says nothing of droplets: a block whose heater
  * cannot pay for the sensible and latent heat of what it is fed falls towards
  * and below saturation, and its outlet carries none. Nothing is made, nothing
  * leaves and there is no outlet to speak of, so no steam has no superheat.

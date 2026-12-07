@@ -1814,12 +1814,10 @@ static void test_a_steam_demand_and_a_steam_feed_command_are_both_accepted(void)
 
     /*
      * A non-zero level on the new channel, commanded alongside a non-zero
-     * demand. Neither has a relation reading it yet -- that is
-     * SOL-PLANT-STEAM-DRAW-ENERGY's and SOL-PLANT-STEAM-DRAW-REPORTED's work --
-     * so what this test can show is that both reach as far as the structure's
-     * own step: the call is accepted rather than refused at the boundary, which
-     * is the only outcome the seam's admissibility check ties either value to
-     * this early. A demand on a channel the actuation record has no member for
+     * demand. What this test shows is only that both reach as far as the
+     * structure's own step: the call is accepted rather than refused at the
+     * boundary. What the relations then do with them is asserted by the tests of
+     * those relations. A demand on a channel the actuation record has no member for
      * cannot be refused there, so acceptance here is that value reaching the
      * structure's internal state; the feed channel reaching it is what the
      * admissibility check passing on a level thermoblock now declares in
@@ -1902,13 +1900,12 @@ static void test_the_trajectory_is_what_it_was_before_the_vocabulary_was_unified
      * claim the recording has made yet -- when the steam side gained a term for
      * what a draw costs it and the steam path's pressure gained a state of its
      * own. The demand is still zero on every row, and at zero demand both of
-     * those are required to be exactly the equations that were here before: the
-     * latent term is a coefficient multiplied by an exact zero, and the pressure
-     * is the saturation relation less a gap that a step with nothing drawn sets
-     * to nothing rather than decays. If either reduced only nearly, or if the
-     * gap survived a step at no demand, the steam column of the last three rows
-     * would move -- so this recording is now also where the reversion the whole
-     * pressure change turns on would be caught having failed. The two
+     * those were required to be exactly the equations there before: the latent
+     * term a coefficient multiplied by an exact zero, and the pressure the
+     * saturation figure with nothing taken off it. That pressure state has since
+     * been removed: a shut block over liquid now reads saturation of its casting,
+     * bounded at the casting ceiling, and a wand-open one the restriction's drop.
+     * The latent term's
      * coefficients those relations read are in the description below at values
      * that would be visible if anything read them, which is what makes the rows
      * being unchanged mean something.
@@ -5817,8 +5814,8 @@ static void test_the_omissions_the_flow_term_does_not_close_are_still_recorded(v
          * What a steam draw costs the steam mass used to be on this list and is
          * not any more, because it is now a relation the description writes out
          * rather than an absence it records. What is still absent on that side is
-         * the steam itself -- how much of it there is and what state it is in --
-         * and that is what stands here in its place. The entry was replaced
+         * the steam's quality -- how wet what reaches the wand is, past what the
+         * modelled superheat says -- and that is what stands here in its place. The entry was replaced
          * rather than deleted, because a slice that closed an omission and left
          * the list one shorter would look identical to one that lost an entry.
          */
@@ -7169,7 +7166,7 @@ static void test_a_draw_beyond_the_commanded_feed_is_honoured_at_the_feed(void)
     model_from(&asked_for_more, values);
     model_from(&asked_for_the_feed, values);
 
-    /* Above saturation first, so there is a pressure for the draw to take from
+    /* Above saturation first, so the shut block carries a pressure before the draw
      * and the two runs are compared on both relations rather than on one. */
     for (int step = 0; step < BOIL_STEPS; step++) {
         TEST_ASSERT_TRUE(plant_model_step(&asked_for_more, &DRAWING, 0.0f, STEP_MS));
@@ -7192,10 +7189,10 @@ static void test_a_draw_beyond_the_commanded_feed_is_honoured_at_the_feed(void)
 
     /*
      * And the bound was doing something: the same demand against a feed that can
-     * supply it takes the block and the path a long way further down. Without
-     * this the identity above is two runs of a relation that ignores the demand.
-     * The path reads higher against the feed that supplies it, because the steam
-     * made through the restriction is more.
+     * supply it takes the block a long way further down. Without this the
+     * identity above is two runs of a relation that ignores the demand. The path
+     * reads higher against the feed that supplies it, because the steam made
+     * through the restriction is more.
      */
     plant_model_t supplied;
     model_from(&supplied, values);
@@ -8932,7 +8929,7 @@ static void test_the_outlet_superheat_holds_the_inversion_to_its_accuracy_across
         TEST_ASSERT_FLOAT_WITHIN(1.0e-4f, (float)expected, outlet_superheat(&model));
         live += expected > 1.0 ? 1 : 0;
     }
-    /* The sweep is made of dry steam, not of cases the clamp at nothing would pass. */
+    /* The sweep is made of superheated cases, not ones the clamp at nothing would pass. */
     TEST_ASSERT_TRUE(live > 40);
 }
 
