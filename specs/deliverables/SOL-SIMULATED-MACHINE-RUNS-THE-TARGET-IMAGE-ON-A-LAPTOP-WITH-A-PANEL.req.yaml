@@ -3,9 +3,13 @@ type: deliverable
 category: solution
 title: The target image runs free on a laptop at real-time pace with the plant coupled and a simulated panel
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   One command runs the unmodified target image under the emulation tier's emulator with the plant coupled, the mains chip sampling, and a text-command panel that presses keys and reports indicators and buzzer from the pins.
+
+  Placement: a new runner, firmware/emulation/tools/run_simulated_machine.py, behind one Taskfile task, holds the command loop that later leaves of this increment register their inject and clear commands into rather than forking it. It reuses the emulation check's build-and-artefact-identity step and the platform rendering; it extends the plant bridge with a free-running step and the mains chip model with a periodic sample source at the firmware's sampling interval, each keeping the existing harness-driven path unchanged for its current users; and it adds the GPIO ports that carry the panel lines to the platform. Rejected: extending the hand-stepped closed-loop script (not free-running), the twin bridge (a host build, not the target image), and panel input over the serial protocol (the decision keeps the panel simulator-side).
+
+  Settled for the build: when free-running, the plant advances by the elapsed simulated time at each converter read and timer write, so it never steps on wall-clock time. The key names (power, manual, one cup, two cups, program) are held in a name table in the emulation tooling keyed by the board record's key channel, and a test holds its order to the record's panel connector pins; no field is added to the board records. The new board records the runner reads are added to the round gate's emulation read list.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C1
     type: derives-from
