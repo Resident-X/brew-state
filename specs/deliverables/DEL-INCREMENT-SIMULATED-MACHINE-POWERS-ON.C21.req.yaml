@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C21
+type: criterion
+title: A condition and its indication table entry that do not match one to one fail the build
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  A condition the firmware can raise with no entry, a condition with more than one, and an entry for a condition the firmware cannot raise each fail it.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

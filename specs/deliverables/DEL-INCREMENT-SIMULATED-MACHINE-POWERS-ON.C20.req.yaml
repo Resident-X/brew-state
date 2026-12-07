@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C20
+type: criterion
+title: Each switch-on outcome is shown as the declared indication table states
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Changing an entry in the table changes what is shown with no code change.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

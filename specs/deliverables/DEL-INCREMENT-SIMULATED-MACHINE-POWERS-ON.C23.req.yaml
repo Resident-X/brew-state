@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C23
+type: criterion
+title: The five switch-on outcomes show their declared lights and sounds on the emulated pins
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The outcomes are checking or retrying, ready, load power not confirmed, load draws while commanded off and contact welded. They are observed on the indicator and buzzer pins.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of
