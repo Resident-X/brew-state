@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The steam draw prints, as a host line, which description its control loop was built from. Each analysis generator states what its steam corners' loop was built from by reading that line rather than writing the claim in prose of its own, and a test fails when a committed record's statement differs from what its runs printed. Text and JSON output both carry it where the generator emits both.
+  The steam draw prints, as a host line, which description its control loop was built from. Each analysis generator states what its steam corners' loop was built from by reading that line rather than writing the claim in prose of its own, and a test fails when a committed record's statement differs from what its runs printed. The statement appears in each committed record and in the findings each generator returns.
 links:
   - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
     type: criterion-of

@@ -1,11 +1,11 @@
 id: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
 type: deliverable
 category: solution
-title: Every steam corner the analyses run holds the steam control at the declared description while the machine moves
+title: Every analysis corner that tests robustness holds the control at the declared description while the machine moves
 status: active
 version: 1
 text: |
-  The host steam draw that the analysis tools drive builds the simulated machine and the steam control loop from one and the same description. In every steam corner of the protection margin, parameter sweep, parameter stability, parameter identifiability and casting peak analyses the loop therefore knows its corner's own coefficients. The steam control reads the description it is given (it sizes its widened protection margin and admits its ready target from it, and it estimates the outlet superheat through the description's casting-to-outlet and saturation relations), so those corners show that the loop agrees with itself, which is internal consistency and nothing about the machine. The coffee side already holds its control path at the description the machine was nominally built to while only the machine moves; the steam side is brought to the same arrangement, reusing that mechanism where it fits rather than adding a second one.
+  The host steam draw that the analysis tools drive builds the simulated machine and the steam control loop from one and the same description. In every steam corner of the protection margin, parameter sweep, parameter stability, parameter identifiability and casting peak analyses the loop therefore knows its corner's own coefficients. The steam control reads the description it is given (it sizes its widened protection margin and admits its ready target from it, and it estimates the outlet superheat through the description's casting-to-outlet and saturation relations), so those corners show that the loop agrees with itself, which is internal consistency and nothing about the machine. The protection margin and casting peak analyses already hold the coffee side's control path at the declared description while only the machine moves; the stability analysis does not on either side, and the steam side nowhere does. Both are brought to the arrangement each analysis's question needs, reusing the coffee side's mechanism rather than adding a second one: corners that test robustness hold the control, and readings designed to be coupled stay coupled.
 
   The belief that the steam control reads no description, which the generators and the host harness state in their own prose, is replaced by a statement the run itself prints, so what a record says its steam loop was built from comes from the code once and cannot drift from it.
 
