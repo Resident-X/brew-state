@@ -1,0 +1,928 @@
+columns:
+  channel: reference
+  cell: text
+  figure: figure
+  count: count
+  token: text
+rows:
+- id: coffee-thermoblock-temperature-sensor-signal-100-kohm
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 100 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: the service manual parts list, thermoblock assembly, part EM70025, whose NIC reads as NTC; the signal and count are read from that line'
+- id: coffee-thermoblock-temperature-sensor-signal-em70025
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70025
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: the service manual parts list, thermoblock assembly, part EM70025, whose NIC reads as NTC; the signal and count are read from that line'
+- id: coffee-thermoblock-temperature-sensor-signal-10-kohm
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 10 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: the service manual parts list, thermoblock assembly, part EM70025, whose NIC reads as NTC; the signal and count are read from that line'
+- id: coffee-thermoblock-temperature-sensor-signal-1-percent
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: signal
+  figure: 1 %
+  count: none
+  token: none
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: the service manual parts list, thermoblock assembly, part EM70025, whose NIC reads as NTC; the signal and count are read from that line'
+- id: coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc
+  channel: channels:coffee-thermoblock-temperature-sensor
+  cell: peripheral class
+  figure: 85-90 °C
+  count: none
+  token: none
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted, first bullet: the service manual parts list, thermoblock assembly, part EM70025, whose NIC reads as NTC; the signal and count are read from that line'
+- id: steam-thermoblock-temperature-sensor-signal-sr6000
+  channel: channels:steam-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: SR6000
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted: the service manual parts list, thermo-chamber assembly, part EM70020, which names the part a thermistor'
+- id: steam-thermoblock-temperature-sensor-signal-em70020
+  channel: channels:steam-thermoblock-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70020
+  provenance:
+    grade: parts list
+    basis: 'reference-machine.md § Already fitted: the service manual parts list, thermo-chamber assembly, part EM70020, which names the part a thermistor'
+- id: steam-wand-temperature-sensor-signal-em70024
+  channel: channels:steam-wand-temperature-sensor
+  cell: signal
+  figure: none
+  count: none
+  token: EM70024
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical wand, not yet bench-verified'
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-three
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 3
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-two
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-five
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-two-2
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-2
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-3
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: none
+  count: 3
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 125 °C
+  count: none
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 150 °C
+  count: none
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar
+  channel: channels:brew-outlet-and-steam-outlet-temperature-probes
+  cell: standing
+  figure: 15 bar
+  count: none
+  token: none
+  provenance:
+    decision: DEC-IN-STREAM-PROBES-ANTICIPATED
+- id: steam-path-pressure-transducer-signal-xdb401
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: none
+  count: none
+  token: XDB401
+  provenance:
+    decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
+- id: steam-path-pressure-transducer-signal-3-3-v
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: 3.3 V
+  count: none
+  token: none
+  provenance:
+    decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
+- id: steam-path-pressure-transducer-count-two
+  channel: channels:steam-path-pressure-transducer
+  cell: count note
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
+- id: brew-path-pressure-sensor-signal-kind-0-5-v
+  channel: channels:brew-path-pressure-sensor
+  cell: signal kind
+  figure: 0.5 V
+  count: none
+  token: none
+  provenance:
+    decision: DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT
+- id: brew-path-pressure-sensor-signal-kind-4-5-v
+  channel: channels:brew-path-pressure-sensor
+  cell: signal kind
+  figure: 4.5 V
+  count: none
+  token: none
+  provenance:
+    decision: DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT
+- id: brew-path-pressure-sensor-header-and-controller-pins-j524
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: none
+  token: J524
+  provenance:
+    decision: DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT
+- id: brew-path-pressure-sensor-header-and-controller-pins-4
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: 4
+  token: none
+  provenance:
+    decision: DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT
+- id: brew-path-pressure-sensor-header-and-controller-pins-pa6
+  channel: channels:brew-path-pressure-sensor
+  cell: header and controller pins
+  figure: none
+  count: none
+  token: PA6
+  provenance:
+    decision: DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT
+- id: operator-panel-keys-signal-1-kohm
+  channel: channels:operator-panel-keys
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the pull-ups and labels, and the owner''s direct account of the physical panel for the count, not yet bench-verified'
+- id: operator-panel-keys-signal-47-ohm
+  channel: channels:operator-panel-keys
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the pull-ups and labels, and the owner''s direct account of the physical panel for the count, not yet bench-verified'
+- id: control-knob-microswitches-channel-s7
+  channel: channels:control-knob-microswitches
+  cell: channel
+  figure: none
+  count: none
+  token: S7
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual parts list for the rating and the owner''s direct account of the wiring, not yet bench-verified; the harness is inspected 2026-10-19 (connector-pinouts.md § Knob microswitches)'
+- id: control-knob-microswitches-channel-s8
+  channel: channels:control-knob-microswitches
+  cell: channel
+  figure: none
+  count: none
+  token: S8
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual parts list for the rating and the owner''s direct account of the wiring, not yet bench-verified; the harness is inspected 2026-10-19 (connector-pinouts.md § Knob microswitches)'
+- id: control-knob-microswitches-signal-1-kohm
+  channel: channels:control-knob-microswitches
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual parts list for the rating and the owner''s direct account of the wiring, not yet bench-verified; the harness is inspected 2026-10-19 (connector-pinouts.md § Knob microswitches)'
+- id: control-knob-microswitches-signal-47-ohm
+  channel: channels:control-knob-microswitches
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual parts list for the rating and the owner''s direct account of the wiring, not yet bench-verified; the harness is inspected 2026-10-19 (connector-pinouts.md § Knob microswitches)'
+- id: water-level-sensor-channel-s6
+  channel: channels:water-level-sensor
+  cell: channel
+  figure: none
+  count: none
+  token: S6
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical machine, not yet bench-verified; connector-pinouts.md § Tank water-level sensor: no harness'
+- id: water-level-sensor-signal-1-kohm
+  channel: channels:water-level-sensor
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical machine, not yet bench-verified; connector-pinouts.md § Tank water-level sensor: no harness'
+- id: water-level-sensor-signal-47-ohm
+  channel: channels:water-level-sensor
+  cell: signal
+  figure: 47 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical machine, not yet bench-verified; connector-pinouts.md § Tank water-level sensor: no harness'
+- id: flow-meter-signal-cz1
+  channel: channels:flow-meter
+  cell: signal
+  figure: none
+  count: none
+  token: CZ1
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical machine, not yet bench-verified; connector-pinouts.md § Flow meter reads the header'
+- id: flow-meter-signal-2-kohm
+  channel: channels:flow-meter
+  cell: signal
+  figure: 2 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct account of the physical machine, not yet bench-verified; connector-pinouts.md § Flow meter reads the header'
+- id: mains-zero-cross-detection-signal-120-kohm
+  channel: channels:mains-zero-cross-detection
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-1'
+- id: mains-zero-cross-detection-signal-pc817
+  channel: channels:mains-zero-cross-detection
+  cell: signal
+  figure: none
+  count: none
+  token: PC817
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-1'
+- id: coffee-element-mains-presence-confirm-signal-ltv814
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: none
+  count: none
+  token: LTV814
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U4'
+- id: coffee-element-mains-presence-confirm-signal-120-kohm
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U4'
+- id: coffee-element-mains-presence-confirm-signal-1-w
+  channel: channels:coffee-element-mains-presence-confirm
+  cell: signal
+  figure: 1 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U4'
+- id: steam-element-mains-presence-confirm-signal-ltv814
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: none
+  count: none
+  token: LTV814
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U6'
+- id: steam-element-mains-presence-confirm-signal-120-kohm
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: 120 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U6'
+- id: steam-element-mains-presence-confirm-signal-1-w
+  channel: channels:steam-element-mains-presence-confirm
+  cell: signal
+  figure: 1 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, opto-isolator U6'
+- id: coffee-thermoblock-element-switching-signal-230-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-hf3fd-012hst
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: none
+  count: none
+  token: HF3FD/012HST
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-12-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 12 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-52-7-ohm
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 52.7 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-4-80-a
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 4.80 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-253-v
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-thermoblock-element-switching-signal-4-4-a
+  channel: channels:coffee-thermoblock-element-switching
+  cell: signal
+  figure: 4.4 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-230-v
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-hf3fd-012hst
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: none
+  count: none
+  token: HF3FD/012HST
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-47-0-ohm
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 47.0 Ω
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-5-38-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 5.38 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-253-v
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-4-9-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 4.9 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-10-18-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 10.18 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-253-v-2
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: steam-thermoblock-element-switching-signal-10-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 10 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: coffee-pump-signal-moc3021
+  channel: channels:coffee-pump
+  cell: signal
+  figure: none
+  count: none
+  token: MOC3021
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted and § Heating and load: the service manual circuit diagram, sheet 3-2, for the drive stage and signal; the 48 W rating is inspected from the nameplate, 2026-10-19 (inspection item D3.w)'
+- id: coffee-pump-source-48-w
+  channel: channels:coffee-pump
+  cell: source
+  figure: 48 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted and § Heating and load: the service manual circuit diagram, sheet 3-2, for the drive stage and signal; the 48 W rating is inspected from the nameplate, 2026-10-19 (inspection item D3.w)'
+- id: steam-pump-source-22-w
+  channel: channels:steam-pump
+  cell: source
+  figure: 22 W
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted and § Heating and load: the service manual circuit diagram, sheet 3-2, for the drive stage and signal; the 22 W rating is inspected from the nameplate, 2026-10-19 (inspection item D4.w)'
+- id: two-way-solenoid-valve-channel-2t0607w
+  channel: channels:two-way-solenoid-valve
+  cell: channel
+  figure: none
+  count: none
+  token: 2T0607W
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-hf32fa-012hsl
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: none
+  count: none
+  token: HF32FA/012HSL
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-12-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 12 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-230-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 230 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-9-13-5-va
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 9–13.5 VA
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-64-6-ma
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 64.6 mA
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-101-4-ma
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 101.4 mA
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: two-way-solenoid-valve-signal-253-v
+  channel: channels:two-way-solenoid-valve
+  cell: signal
+  figure: 253 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: three-way-diverter-solenoid-valve-channel-3t0618w
+  channel: channels:three-way-diverter-solenoid-valve
+  cell: channel
+  figure: none
+  count: none
+  token: 3T0618W
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-2, for the relay and signal; the valve tag is inspected on this machine, 2026-10-19'
+- id: espresso-resistance-to-pour-gauge-signal-mot1
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: MOT1
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the driver traced from the opened machine and the circuit''s topology read from service manual circuit diagram sheet 3-3'
+- id: espresso-resistance-to-pour-gauge-signal-vid66-08
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the driver traced from the opened machine and the circuit''s topology read from service manual circuit diagram sheet 3-3'
+- id: espresso-resistance-to-pour-gauge-peripheral-class-3-15-v
+  channel: channels:espresso-resistance-to-pour-gauge
+  cell: peripheral class
+  figure: 3.15 V
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the driver traced from the opened machine and the circuit''s topology read from service manual circuit diagram sheet 3-3'
+- id: milk-temperature-gauge-signal-mot2
+  channel: channels:milk-temperature-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: MOT2
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the driver traced from the opened machine and the circuit''s topology read from service manual circuit diagram sheet 3-3'
+- id: milk-temperature-gauge-signal-vid66-08
+  channel: channels:milk-temperature-gauge
+  cell: signal
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the driver traced from the opened machine and the circuit''s topology read from service manual circuit diagram sheet 3-3'
+- id: gauge-driver-reset-channel-vid66-08
+  channel: channels:gauge-driver-reset
+  cell: channel
+  figure: none
+  count: none
+  token: VID66-08
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Gauge and water-indicator board and reference-machine.md § Already fitted: the circuit diagram sheet 3-3'
+- id: gauge-driver-reset-signal-1-ms
+  channel: channels:gauge-driver-reset
+  cell: signal
+  figure: 1 ms
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Gauge and water-indicator board and reference-machine.md § Already fitted: the circuit diagram sheet 3-3'
+- id: operator-panel-led-indicators-count-5
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: operator-panel-led-indicators-count-1
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 1
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: operator-panel-led-indicators-count-2
+  channel: channels:operator-panel-led-indicators
+  cell: count note
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: operator-panel-led-indicators-signal-330-ohm
+  channel: channels:operator-panel-led-indicators
+  cell: signal
+  figure: 330 Ω
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: operator-panel-led-indicators-signal-300-ohm
+  channel: channels:operator-panel-led-indicators
+  cell: signal
+  figure: 300 Ω
+  count: none
+  token: none
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: indicator-anode-rail-gate-signal-2-kohm
+  channel: channels:indicator-anode-rail-gate
+  cell: signal
+  figure: 2 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Front panel button and indicator board and § Main-board sheet 3-3 read from the page images: the OEM Q7 stage'
+- id: indicator-anode-rail-gate-signal-100-kohm
+  channel: channels:indicator-anode-rail-gate
+  cell: signal
+  figure: 100 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Front panel button and indicator board and § Main-board sheet 3-3 read from the page images: the OEM Q7 stage'
+- id: panel-buzzer-signal-1-kohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the drive stage, and the owner''s direct account for its location, not yet bench-verified'
+- id: panel-buzzer-signal-10-kohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 10 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the drive stage, and the owner''s direct account for its location, not yet bench-verified'
+- id: panel-buzzer-signal-100-ohm
+  channel: channels:panel-buzzer
+  cell: signal
+  figure: 100 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the drive stage, and the owner''s direct account for its location, not yet bench-verified'
+- id: low-water-indicator-signal-150-ohm
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: 150 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct observation of the running machine; harness reasoning in connector-pinouts.md'
+- id: low-water-indicator-signal-r46
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: none
+  count: none
+  token: R46
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct observation of the running machine; harness reasoning in connector-pinouts.md'
+- id: low-water-indicator-signal-0-ohm
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: 0 Ω
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct observation of the running machine; harness reasoning in connector-pinouts.md'
+- id: low-water-indicator-signal-r36
+  channel: channels:low-water-indicator
+  cell: signal
+  figure: none
+  count: none
+  token: R36
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the owner''s direct observation of the running machine; harness reasoning in connector-pinouts.md'
+- id: operator-panel-keys-peripheral-class-1-kohm
+  channel: channels:operator-panel-keys
+  cell: peripheral class
+  figure: 1 kΩ
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the pull-ups and labels, and the owner''s direct account of the physical panel for the count, not yet bench-verified'
+- id: operator-panel-keys-peripheral-class-2-5-v
+  channel: channels:operator-panel-keys
+  cell: peripheral class
+  figure: 2.5 V
+  count: none
+  token: none
+  provenance:
+    grade: owner statement
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-3, for the pull-ups and labels, and the owner''s direct account of the physical panel for the count, not yet bench-verified'
+- id: operator-panel-led-indicators-update-rate-pending
+  channel: channels:operator-panel-led-indicators
+  cell: update rate
+  figure: none
+  count: none
+  token:
+    provenance:
+      pending: not yet read; it is read when the board carrying the device is designed, and does not block the division of the circuitry into boards
+      node: SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4
+  provenance:
+    grade: inspected
+    basis: 'reference-machine.md § Already fitted: the physical spare-part panel board, traced'
+- id: gauge-driver-reset-peripheral-class-five
+  channel: channels:gauge-driver-reset
+  cell: peripheral class
+  figure: none
+  count: 5
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'connector-pinouts.md § Gauge and water-indicator board and reference-machine.md § Already fitted: the circuit diagram sheet 3-3'
+- id: steam-path-pressure-transducer-signal-0-4-2-5-v
+  channel: channels:steam-path-pressure-transducer
+  cell: signal
+  figure: 0.4–2.5 V
+  count: none
+  token: none
+  provenance:
+    decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
+- id: steam-thermoblock-element-switching-signal-5-a
+  channel: channels:steam-thermoblock-element-switching
+  cell: signal
+  figure: 5 A
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Heating and load and § Already fitted: the service manual circuit diagram, sheet 3-2, the relay stage and its signal'
+- id: mains-zero-cross-detection-update-rate-50-hz
+  channel: channels:mains-zero-cross-detection
+  cell: update rate
+  figure: 50 Hz
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-1'
+- id: mains-zero-cross-detection-update-rate-60-hz
+  channel: channels:mains-zero-cross-detection
+  cell: update rate
+  figure: 60 Hz
+  count: none
+  token: none
+  provenance:
+    grade: schematic
+    basis: 'reference-machine.md § Already fitted: the service manual circuit diagram, sheet 3-1'
+- id: weight-based-endpoint-standing-two
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'component-specification.md § Room for the channels the graph anticipates: anticipated and not decided, so the figures there are a design assumption to replace'
+- id: weight-based-endpoint-standing-four
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 4
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'component-specification.md § Room for the channels the graph anticipates: anticipated and not decided, so the figures there are a design assumption to replace'
+- id: weight-based-endpoint-standing-two-2
+  channel: channels:weight-based-endpoint
+  cell: standing
+  figure: none
+  count: 2
+  token: none
+  provenance:
+    grade: project assumption
+    basis: 'component-specification.md § Room for the channels the graph anticipates: anticipated and not decided, so the figures there are a design assumption to replace'
