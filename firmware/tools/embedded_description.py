@@ -46,8 +46,9 @@ class Embedding(NamedTuple):
 
     An artefact carries more than one: the description of the machine, the
     declaration of what a reading off that machine may plausibly be, the band
-    a delivery off it is held to, and the gains the pump trim corrects a rate
-    gap with. They are the same mechanism repeated rather than four mechanisms,
+    a delivery off it is held to, the gains the pump trim corrects a rate gap
+    with, and how each condition is shown on the panel. They are the same
+    mechanism repeated rather than five mechanisms,
     so the parts that differ between them -- the symbol defined and the file
     rendered to -- are named here and everything else is shared. A second copy
     of the renderer for a second file is how the formats would come to differ,
@@ -62,6 +63,13 @@ class Embedding(NamedTuple):
     generated_name: str
     #: What the file is, in words, for a message a reader has to act on.
     description: str
+    #: The script under tools/ that reads the file's content and refuses one the
+    #: artefact must not carry, run on it by every build that embeds it before
+    #: anything is compiled; empty for a file whose content nothing checks at
+    #: build time. Recorded here, on the embedding, so a build that embeds the
+    #: file runs its check without a line anywhere naming that build. It is run
+    #: as `<script> --file <file>` and refuses by exiting non-zero.
+    content_check: str = ""
 
 
 #: The parameter description: what the machine is.
@@ -106,8 +114,22 @@ PUMP_TRIM = Embedding(
     description="pump trim declaration",
 )
 
+#: The indication table: how each condition the firmware can raise is shown on
+#: the panel, per DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE. It travels
+#: with the other four for the same want of a filesystem on the target, and the
+#: target refuses to start its control path on a table its loader refuses. Its
+#: content is checked as it is embedded: a table is text no compile-time
+#: assertion can hold, so the build runs the one loader on it and stops,
+#: printing the loader's reason, on a table that loader refuses.
+INDICATION = Embedding(
+    symbol="reference_indication",
+    generated_name="reference_indication_bytes.h",
+    description="indication table",
+    content_check="check_indication_table.py",
+)
+
 #: All of them, in the order a build renders them.
-EMBEDDINGS = (DESCRIPTION, LIMITS, TOLERANCE, PUMP_TRIM)
+EMBEDDINGS = (DESCRIPTION, LIMITS, TOLERANCE, PUMP_TRIM, INDICATION)
 
 #: How many bytes go on one line. Narrow enough to read, wide enough that a
 #: description of a few kilobytes does not become a file of a few thousand

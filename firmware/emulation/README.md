@@ -102,6 +102,9 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tools/run_mains_check.py` | decides that run's samples and writes, runs it, and builds the host build's own mains correction and root-mean-square into a library the suite calls to hold the artefact's figures to |
 | `tools/run_serial_bus_check.py` | the same, for the serial port run; by hand, `python3 tools/run_serial_bus_check.py`, which exits 1 when the comparator finds anything |
 | `tools/serial_bus_settings.py` | the comparator for the serial port: the judgement of output speed setting (Low alone passes), clock, mode, chip selects and a failed setup, and the datasheet's edge figures its speed findings quote |
+| `scripts/indication_refusal.resc.in` | the indication refusal run, as the emulator is given it, started from reset |
+| `scripts/indication_refusal.py` | writes the seeded byte into the carried indication table when given one, traps `control_init`, and reports whether the core reached it |
+| `tools/run_indication_refusal.py` | starts the artefact as built and again with one byte of its indication table seeded so the loader refuses it |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
 | `tools/run_cross_tier_check.py` | drives the closed-loop run's own draw through the host tier's loop as well, and compares the two plant trajectories interval by interval |
 | `tools/build_plant_library.py` | compiles the plant model — `src/plant/common` and the thermoblock structure `env:stm32` links — to a host-native shared library the bridge calls through ctypes |
@@ -112,6 +115,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tests/test_converter.py` | what the converter run on each silicon revision has to have shown, and that the drift detector fails for each kind of difference between the observed behaviour and the converter resolution and settling record |
 | `tests/test_mains_channels.py` | what the mains run has to have shown: absent until a full window, the window's root-mean-square at 50 Hz and 60 Hz equal to the host build's figure, failed when the chip does not answer or the port stops moving bytes (and the data-ready interrupt taken off so it cannot hold the core again), and the stored gain and offset applied per sample, kept across a reset, taken into use only once a write verifies, never mixed with another write's within one reading, and carried by readings failed because the start failed |
 | `tests/test_serial_bus.py` | what the serial port run has to have shown, and that the comparator fails each seeded wrong configuration |
+| `tests/test_indication_refusal.py` | that the artefact as built reaches its control path from reset, and with a refused indication table halts in `main` before it |
 | `tests/test_closed_loop.py` | what the closed-loop findings have to say before they count as evidence |
 | `tests/test_cross_tier.py` | what the side-by-side findings have to say, and that the comparison fails on a divergence deliberately introduced |
 | `tests/test_register_description.py` | that the register description is the pinned one of the part, and that a runner refuses it with one byte altered or not stored at all |
