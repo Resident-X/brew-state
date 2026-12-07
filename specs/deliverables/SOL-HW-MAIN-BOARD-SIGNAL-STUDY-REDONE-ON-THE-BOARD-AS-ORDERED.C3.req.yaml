@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3
+type: criterion
+title: The signal study's check fails on a changed board input or a re-run figure outside tolerance
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
+    type: criterion-of

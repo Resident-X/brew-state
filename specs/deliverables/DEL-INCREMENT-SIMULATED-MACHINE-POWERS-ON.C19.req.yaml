@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C19
+type: criterion
+title: An injected shorted heater switch, shorted pump switch and stuck valve contact are each caught at switch-on and shown on the simulated panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Each failure is injected from outside the firmware. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

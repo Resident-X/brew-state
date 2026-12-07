@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5
+type: criterion
+title: A report lists the figures each note template, dated record and generated note leaves outside a marker
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  An argument of the existing component-document tasks selects a report that lists, for each prose note made a template, each dated record and each generated note of the machine folder, every class F figure outside a marker with its line, marking those a row holds verbatim with the row and listing each generated note with its tool, in text and in JSON; a synthetic test shows a note with an unmarked figure, a substituted figure, a dated match and a generated note each reported as such, and a folder with no note template, dated record or generated note reported as empty. The report is information for a reviewer, does not fail the check, and adds no task to the task runner. Out of scope: the record documents, whose figures the closed-world rule already lists.
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET
+    type: criterion-of

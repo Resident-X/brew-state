@@ -1,0 +1,23 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ibis_mosi_h0.20 mosi
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+... (node listing trimmed)
+l.xc0.lv0_4#branch                           0
+l.xc0.lv0_3#branch                           0
+l.xc0.lv0_2#branch                           0
+l.xc0.ls0_1#branch                           0
+l.xc0.ls0_0#branch                           0
+vc1_rail#branch                      -9.93e-12
+vc1#branch                            9.93e-12
+vc0#branch                                   0
+No. of Data Rows : 18122
+Note: Simulation executed from .control section 

@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12
+type: criterion
+title: A row marker substitutes a cell as written, and a changed row unregenerated fails the check naming each document it reaches
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, a test shows the row marker, and the rows marker, `{{rows|TABLE|SELECT|COLUMNS}}` (SELECT being COLUMN=VALUE pairs joined by ';' with ',' between alternative values, COLUMNS joined by ';' with '+' joining cells and leaving out a none), render a cell's spelling exactly (trailing zeros, thousands spaces and range dashes kept), a marker naming an absent table, row or column is refused naming the marker's template line, and changing one row and regenerating changes every document at every marker naming the row, while the check run before regenerating fails naming the row and each document it reaches. Each refusal and failure prints in text and in JSON. A count cell read with the words field renders its whole number as the English number word, written words in lower case, Words with a capital initial and WORDS in capitals, so a count the record writes at the start of a sentence or for emphasis keeps its spelling, and the count marker takes the same field over the counts it sums; and a count above the word list, or the field on a column that is not a count, is refused naming the marker's template line. Out of scope: computed figures and the number style, which the computed figures increment covers.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE
+    type: criterion-of

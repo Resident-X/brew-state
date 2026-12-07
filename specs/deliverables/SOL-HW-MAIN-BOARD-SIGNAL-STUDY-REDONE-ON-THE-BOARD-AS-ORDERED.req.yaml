@@ -3,20 +3,25 @@ type: deliverable
 category: solution
 title: The main board's signal study is redone on the board as it will be ordered and the limits citing it follow
 status: active
-version: 1
+version: 2
 text: |
   Redoes the main board's signal study (hardware/sunbeam-em7000/main-board/signal-study.md) on the board as it will be ordered, so the firmware limits and bring-up readings that cite it rest on the copper being built.
 
   Why it is needed. The study is a model of the board at commit c25f3af6 (2026-11-05), and says itself that a design change after that commit is not covered. The board has since been re-pinned and re-routed: the SPI bus moved from SPI2 to SPI3 on other controller pins, with its trunk and branch point re-routed, and the pins of seven other nets moved during routing (PHASE2-CHANGE-LIST.md). That change list planned the study to be "redone whole in phase 9", and planned DEL-HW-MAIN-BOARD-DESIGNED.C27 and DEL-HW-BRING-UP.C21 to be re-derived from the redone study, but no criterion ever required the redo, so it stayed a plan in a working document while three things came to rest on the v1 figures: C27's firmware limits (edges 5 ns or slower, clock 4 MHz or lower, which SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK builds), C21's bring-up limits, and the decision whether to fit series damping on the temperature converters' SPI3 branches (SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED). Its other sections (crystals, sense-chain pickup, supply impedance) were also taken on the v1 copper. The study's scripts and outputs were never committed, so it cannot be re-run from the repository.
 
+  Who uses it. The study's output is read by PER-BUILDER-001, the person who orders, builds and brings up the board with a multimeter, a bench supply, a debugger and free software, and no laboratory or oscilloscope. They need from this leaf the figures and the limits that cite them: which verdicts are settled before order and which, if any, would hold the order (a limit out of agreement, or a change of copper), and, when the study's check fails, the file or figure at fault. How each bring-up result is then closed with the builder's own means, or by analysis, is the work of SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS, which rests on the figures this leaf supplies; this leaf does not restate those closures. The firmware's SPI3 configuration check and its failure lines are read by the same person.
+
   When to build it. Before the main board is ordered: if the re-routed copper rings worse than the v1 model, the firmware limits or the board may need to change, and REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 asks that such an issue be resolved before order rather than found at bring-up. Whether this leaf holds the order is the owner's ordering decision.
 
   Settled for the build:
-    - Every section is redone on the board commit to be ordered, by the study's stated method, and the study names that commit.
-    - The models, decks and scripts and their inputs are committed with the study, so it can be re-run and checked, as the circuit proof is.
-    - Each figure another node cites is chased: where the redone figures change what DEL-HW-MAIN-BOARD-DESIGNED.C27, DEL-HW-BRING-UP.C21 or the firmware's SPI3 setting requires, the owning node is amended or superseded and the firmware or board follows.
+    - The board as ordered is the commit the order is uploaded from under SOL-HW-CONTROLLER-BOARDS-ORDERED.C11: the commit the independent review pinned, or a later one whose every design change has been re-reviewed. Today that is cdb3629e, and the main board's design files at the head of main are identical to it. The study models the main board's design files as they stand at that commit and names it.
+    - Every section of the study (1 to 8) is redone by its stated method on that commit, with the current net names (the bus is SPI3) and the outer-dielectric sweep of 0.07, 0.10 and 0.20 mm kept, since the maker's stackup is not recorded. Section 6 re-states each bring-up access point against the current board, since test points named in the v1 study have since been removed.
+    - The study's scripts, generated simulation decks, their logs and outputs, and a manifest of the sha256 of every board file the study reads are committed in a signal-study folder beside the circuit proof in the main board's folder, reusing the board tooling's existing s-expression reader. One task re-runs the study from the committed inputs and compares every figure with the committed output within a tolerance held in a committed conditions file. The full re-run belongs to the nightly complete verification, beside the circuit proof, never to the build round. A test in the round's board tooling tests fails when a board file the manifest pins differs from its recorded hash, so any later change to the main board's copper fails until that change's leaf re-runs the study. The study's own tests use synthetic boards, never the real board file.
+    - A limit agrees with the study when the redone worst-case figure, across the dielectric sweep and at the edge speed the limit is graded on, lies inside the limit. A figure that a node or file restates agrees when it equals the redone figure as the study rounds it.
+    - A citer is any graph node or repository file that takes a figure or limit from the study: DEL-HW-MAIN-BOARD-DESIGNED.C27, DEL-HW-BRING-UP.C21, the bring-up procedure's reading limits, the circuit proof's crystal deck inputs (regenerated and their logs re-committed if the study's stray capacitance changes), the firmware's constants, comments and notes that quote the study, the layout plan, and SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED's text. A citer whose figure changes is brought into agreement in this leaf: an unsealed node whose restated figure changes is amended with a version bump; a node whose limit changes has that criterion superseded, so evidence recorded against the old limit stays true; a finished solution is never edited.
+    - A change to firmware behaviour or to the board's copper that the redone figures require is not built in this leaf. It is carried by SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED or a new maintenance leaf, which holds the order and re-runs this study on its changed copper.
 
-  Locus: the main board's folder (the study, its models and the board file it reads), and the nodes citing the study.
+  Locus: hardware/sunbeam-em7000/main-board/ (the study, a new signal-study folder beside circuit-proof, and the board files it reads), the Taskfile's simulation and nightly tasks, the board tooling's round tests, and the nodes and files citing the study.
 rationale: |-
   Placed in the maintenance lane because a redo planned for the re-routed board was never required by a criterion, leaving delivered limits (the firmware's SPI3 setting and the bring-up readings) resting on a model of superseded copper. It traces to the requirement that a design issue with more than low risk of needing correction on the delivered board is resolved before order.
 links:
@@ -26,3 +31,9 @@ links:
     type: targets
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
+  - target: DEL-HW-MAIN-BOARD-DESIGNED.C30
+    type: derives-from
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: 0d08830f3dcd1d9419f0efb7fb8afe96693d0b1a8c6c9ea6e5203773cd34a714
+  gating_profile: ""

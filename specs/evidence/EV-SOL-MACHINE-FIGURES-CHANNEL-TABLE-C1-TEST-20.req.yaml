@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-CHANNEL-TABLE-C1-TEST-20
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T06:10:51.953523Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_figure_row_whose_channel_cell_does_not_substitute_it_is_refused_naming_table_row_and_column
+  artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
+attested_by: crun-a47c24c58104b435
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C1
+    type: satisfies

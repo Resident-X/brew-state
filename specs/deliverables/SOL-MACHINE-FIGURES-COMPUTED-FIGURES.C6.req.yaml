@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C6
+type: criterion
+title: The real machine record regenerates in agreement with the computed figures
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the regeneration this increment commits, the check over the real machine folder passes; the reads listing names tables/computed.yaml; and a round gate test shows a change to tables/computed.yaml selects the component document check while a change to no listed file skips it. Out of scope: the nightly's schedule, which is unchanged.
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: criterion-of

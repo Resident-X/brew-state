@@ -1,0 +1,12 @@
+id: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C4
+type: criterion
+title: The firmware's SPI3 configuration check decides on the Low speed setting and a clock of 4 MHz or lower
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The firmware's check of its SPI3 configuration decides on the output speed setting itself: it fails a configuration whose SCK or MOSI output is at any speed setting other than Low, one with the high-speed-at-low-voltage option on, and one whose port clock, judged as the kernel clock over the prescaler, is above 4 MHz or is taken from the phase-locked loop, naming each failure in its report and failing by exit status, while the shipped configuration passes; no edge-time threshold decides its verdict.
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
+    type: criterion-of

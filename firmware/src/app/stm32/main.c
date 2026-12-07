@@ -32,7 +32,13 @@
  * control_init refuses to come up without it on exactly the terms it refuses
  * without the band.
  *
- * All four are read through their own loaders rather than through readers
+ * The indication table travels the same way and is of another kind again: it
+ * says how each condition the firmware can raise is shown on the panel. The
+ * control path does not read it, but a machine that cannot show its conditions
+ * is not brought up, so a refused table stops the machine here as a refused
+ * description does, before the control path starts.
+ *
+ * All five are read through their own loaders rather than through readers
  * written for the target. A second parser accepts a slightly different language
  * sooner or later -- a whitespace rule, an annotation quietly skipped -- and
  * then the machine is running numbers the host tier never saw, out of a file
@@ -42,9 +48,11 @@
 #include "delivery_tolerance.h"
 #include "estimator_limits.h"
 #include "hw_stm32.h"
+#include "indication_declaration.h"
 #include "plant_model.h"
 #include "pump_trim_declaration.h"
 #include "reference_description.h"
+#include "reference_indication.h"
 #include "reference_limits.h"
 #include "reference_pump_trim.h"
 #include "reference_tolerance.h"
@@ -61,6 +69,9 @@ int main(void)
     delivery_tolerance_error_t tolerance_fault;
     pump_trim_declaration_t pump_trim;
     pump_trim_declaration_error_t pump_trim_fault;
+    /* Static rather than on the stack: the table is the largest record here. */
+    static indication_table_t indication;
+    indication_declaration_error_t indication_fault;
 
     if (!hw_stm32_init()) {
         /*
@@ -149,6 +160,21 @@ int main(void)
          * machine stops rather than avoid it. What the machine should do
          * about being left without a trim, beyond not proceeding, is a
          * fault-response concern answered elsewhere.
+         */
+        for (;;) {
+        }
+    }
+
+    if (!indication_declaration_load(reference_indication, reference_indication_length,
+                                     &indication, &indication_fault)) {
+        /*
+         * The indication table this artefact carries is not one the loader
+         * accepts: it is malformed, it does not give each condition the
+         * firmware can raise exactly one entry, or two of its entries look the
+         * same on the keys. A machine run on it could show a condition as
+         * nothing, or as another condition, and the operator has no display to
+         * tell otherwise. Stop before the control path starts rather than run
+         * a machine whose state cannot be told from its panel.
          */
         for (;;) {
         }

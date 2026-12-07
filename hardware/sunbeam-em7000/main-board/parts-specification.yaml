@@ -860,7 +860,7 @@ positions:
     class: none
     fitted_by: assembler
   # C414: maker FH (Guangdong Fenghua Advanced Tech); MPN 0603CG300J500NT; catalogue class basic
-  # HSE load capacitor (finding M6): 30 pF C0G gives CL 19.6 pF for the 20 pF crystal with the pin's 5 pF (DS12110 CIO) and the routed board's 4.8 and 3.6 pF per node; 20 pF gave 14.6 pF. Basic part C1658.
+  # HSE load capacitor (finding M6): 30 pF C0G gives CL 19.9 pF for the 20 pF crystal with the pin's 5 pF (DS12110 CIO) and the routed board's 5.5 and 4.1 pF per node; 20 pF gave 14.9 pF. Basic part C1658.
   - reference: C414
     value: 30 pF
     package: C_0603_1608Metric
@@ -888,7 +888,7 @@ positions:
     fitted: 'no'
     fitted_by: assembler
   # C416: maker Samsung Electro-Mechanics; MPN CL10C180JB8NNNC; catalogue class basic
-  # LSE load capacitor, NOT FITTED with Y402 (finding M7): the value a hand-fitted FC-135 (CL 12.5 pF) needs with the pin's 5 pF and the board's 2.3 and 2.1 pF per node is 17.8 pF; 18 pF C0G gives CL 12.6 pF (4.7 pF gave 5.95 pF).
+  # LSE load capacitor, NOT FITTED with Y402 (finding M7): the value a hand-fitted FC-135 (CL 12.5 pF) needs with the pin's 5 pF and the board's 2.7 and 2.1 pF per node is 17.6 pF; 18 pF C0G gives CL 12.7 pF (4.7 pF gave 6.05 pF).
   - reference: C416
     value: 18 pF
     package: C_0603_1608Metric

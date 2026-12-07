@@ -1,0 +1,12 @@
+id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME.C1
+type: criterion
+title: The SPI3 configuration check fails any speed setting but Low on SCK or MOSI and any clock above 4 MHz
+status: deprecated
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI output is at any speed setting other than Low, deciding on the setting and on no edge-time threshold, fails one with the high-speed-at-low-voltage option on, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler, or a kernel clock left on the phase-locked loop. The shipped configuration passes; each other speed setting seeded on SCK and on MOSI, the option on, a prescaler giving more than 4 MHz and the phase-locked loop each fail, named in the report and by exit status. Out of scope: the firmware's setting, which does not change, the study's figures, and the readings on the built board.
+links:
+  - target: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C24
+type: criterion
+title: A welded contact stays indicated until mains is removed or the controller resets
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  A press of the power key silences the buzzer and leaves the indicators as they were. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

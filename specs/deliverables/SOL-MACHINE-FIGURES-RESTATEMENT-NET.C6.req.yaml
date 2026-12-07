@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C6
+type: criterion
+title: Each coincidence, dated reading and short bare integer the net leaves on the real record is read against its source
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each coincidence and dated reading this increment declares in the real machine folder is read, recording why the number is not the row's figure or why the reading is not live; each entry of the register of dated records is read against the note it declares, confirming its whole content is a dated reading or that another tool owns it; and each bare integer under three digits and each number word in the documents and notes this increment makes templates that states a channel count is read and is a substitution, and each that states a count of channel rows is read and listed in the evidence with its line. The readings are recorded per declaration and per document in the evidence. Out of scope: whether the source itself is right, and the channel rows' provenance, which the channel table increment reads.
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET
+    type: criterion-of

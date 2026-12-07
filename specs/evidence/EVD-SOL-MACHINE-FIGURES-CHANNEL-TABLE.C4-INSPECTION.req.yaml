@@ -1,0 +1,365 @@
+id: EVD-SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4-INSPECTION
+type: evidence
+title: Each retired channel-figure anchor with the row that now supplies it, and each anchor that stands (SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T04:01:59Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/templates/
+text: |-
+  Method: inspection of the four templates against their state before this increment (origin/main). Every `{{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}` anchor into a channel-table cell that the earlier templates held was counted and listed; the current templates hold none (a repository search for `quote|row|` over the templates finds nothing, and the generator refuses one in a text cell). Each line below gives the template line of the earlier template, the channel row and column the figure was anchored to, the figure, and the figure row of tables/channel-figures.yaml (or the channel count) that now supplies it with `{{row|channel-figures|ROW|COLUMN}}`.
+
+  Counts of retired row anchors: controller-io-bom.csv.tmpl 119, control-board-electrical-requirements.csv.tmpl 76, component-specification.md.tmpl 62; total 257. The two upper ends of a range (13.5 of 9 to 13.5 at bom line 22, 2.5 of 0.4 to 2.5 at electrical line 8) were each anchored separately and are now supplied by the one range figure row, `two-way-solenoid-valve-signal-9-13-5-va` and `steam-path-pressure-transducer-signal-0-4-2-5-v`.
+
+  purchase list template (controller-io-bom.csv.tmpl): 118 listed below, plus the range end under 'Additionally'
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `100` -> coffee-thermoblock-temperature-sensor-signal-100-kohm (figure)
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `EM70025` -> coffee-thermoblock-temperature-sensor-signal-em70025 (token)
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `100` -> coffee-thermoblock-temperature-sensor-signal-100-kohm (figure)
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `10` -> coffee-thermoblock-temperature-sensor-signal-10-kohm (figure)
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `1` -> coffee-thermoblock-temperature-sensor-signal-1-percent (figure)
+  - line 2, coffee-thermoblock-temperature-sensor, peripheral class, `85-90` -> coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc (figure)
+  - line 2, coffee-thermoblock-temperature-sensor, signal, `10` -> coffee-thermoblock-temperature-sensor-signal-10-kohm (figure)
+  - line 3, steam-thermoblock-temperature-sensor, signal, `SR6000` -> steam-thermoblock-temperature-sensor-signal-sr6000 (token)
+  - line 3, steam-thermoblock-temperature-sensor, signal, `EM70020` -> steam-thermoblock-temperature-sensor-signal-em70020 (token)
+  - line 4, steam-wand-temperature-sensor, signal, `EM70024` -> steam-wand-temperature-sensor-signal-em70024 (token)
+  - line 5, brew-outlet-and-steam-outlet-temperature-probes, status, `3` -> brew-outlet-and-steam-outlet-temperature-probes-standing-three (count)
+  - line 5, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 5, brew-outlet-and-steam-outlet-temperature-probes, status, `five` -> brew-outlet-and-steam-outlet-temperature-probes-standing-five (count)
+  - line 5, brew-outlet-and-steam-outlet-temperature-probes, status, `three` -> brew-outlet-and-steam-outlet-temperature-probes-standing-three (count)
+  - line 5, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 6, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-2 (count)
+  - line 6, brew-outlet-and-steam-outlet-temperature-probes, status, `3` -> brew-outlet-and-steam-outlet-temperature-probes-standing-3 (count)
+  - line 6, brew-outlet-and-steam-outlet-temperature-probes, status, `125` -> brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc (figure)
+  - line 6, brew-outlet-and-steam-outlet-temperature-probes, status, `150` -> brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc (figure)
+  - line 6, brew-outlet-and-steam-outlet-temperature-probes, status, `15` -> brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar (figure)
+  - line 8, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-2 (count)
+  - line 9, steam-path-pressure-transducer, signal, `XDB401` -> steam-path-pressure-transducer-signal-xdb401 (token)
+  - line 9, steam-path-pressure-transducer, signal, `3.3` -> steam-path-pressure-transducer-signal-3-3-v (figure)
+  - line 9, steam-path-pressure-transducer, count, `two` -> steam-path-pressure-transducer-count-two (count)
+  - line 9, steam-path-pressure-transducer, count, `2` -> steam-path-pressure-transducer-count-two (count)
+  - line 9, steam-path-pressure-transducer, signal, `XDB401` -> steam-path-pressure-transducer-signal-xdb401 (token)
+  - line 10, brew-path-pressure-sensor, signal kind, `0.5 V` -> brew-path-pressure-sensor-signal-kind-0-5-v (figure)
+  - line 10, brew-path-pressure-sensor, signal kind, `4.5 V` -> brew-path-pressure-sensor-signal-kind-4-5-v (figure)
+  - line 10, brew-path-pressure-sensor, header and controller pins, `J524` -> brew-path-pressure-sensor-header-and-controller-pins-j524 (token)
+  - line 10, brew-path-pressure-sensor, header and controller pins, `4` -> brew-path-pressure-sensor-header-and-controller-pins-4 (count)
+  - line 10, brew-path-pressure-sensor, header and controller pins, `PA6` -> brew-path-pressure-sensor-header-and-controller-pins-pa6 (token)
+  - line 11, operator-panel-keys, signal, `1` -> operator-panel-keys-signal-1-kohm (figure)
+  - line 11, operator-panel-keys, signal, `47` -> operator-panel-keys-signal-47-ohm (figure)
+  - line 12, control-knob-microswitches, channel, `S7` -> control-knob-microswitches-channel-s7 (token)
+  - line 12, control-knob-microswitches, channel, `S8` -> control-knob-microswitches-channel-s8 (token)
+  - line 12, control-knob-microswitches, signal, `1` -> control-knob-microswitches-signal-1-kohm (figure)
+  - line 12, control-knob-microswitches, signal, `47` -> control-knob-microswitches-signal-47-ohm (figure)
+  - line 12, control-knob-microswitches, channel, `S8` -> control-knob-microswitches-channel-s8 (token)
+  - line 13, water-level-sensor, channel, `S6` -> water-level-sensor-channel-s6 (token)
+  - line 13, water-level-sensor, signal, `1` -> water-level-sensor-signal-1-kohm (figure)
+  - line 13, water-level-sensor, signal, `47` -> water-level-sensor-signal-47-ohm (figure)
+  - line 14, flow-meter, signal, `CZ1` -> flow-meter-signal-cz1 (token)
+  - line 14, flow-meter, signal, `2` -> flow-meter-signal-2-kohm (figure)
+  - line 14, flow-meter, signal, `CZ1` -> flow-meter-signal-cz1 (token)
+  - line 15, mains-zero-cross-detection, signal, `120` -> mains-zero-cross-detection-signal-120-kohm (figure)
+  - line 15, mains-zero-cross-detection, signal, `PC817` -> mains-zero-cross-detection-signal-pc817 (token)
+  - line 16, coffee-element-mains-presence-confirm, signal, `LTV814` -> coffee-element-mains-presence-confirm-signal-ltv814 (token)
+  - line 16, coffee-element-mains-presence-confirm, signal, `120` -> coffee-element-mains-presence-confirm-signal-120-kohm (figure)
+  - line 16, coffee-element-mains-presence-confirm, signal, `1` -> coffee-element-mains-presence-confirm-signal-1-w (figure)
+  - line 16, coffee-element-mains-presence-confirm, signal, `LTV814` -> coffee-element-mains-presence-confirm-signal-ltv814 (token)
+  - line 17, steam-element-mains-presence-confirm, signal, `LTV814` -> steam-element-mains-presence-confirm-signal-ltv814 (token)
+  - line 17, steam-element-mains-presence-confirm, signal, `120` -> steam-element-mains-presence-confirm-signal-120-kohm (figure)
+  - line 17, steam-element-mains-presence-confirm, signal, `1` -> steam-element-mains-presence-confirm-signal-1-w (figure)
+  - line 17, steam-element-mains-presence-confirm, signal, `LTV814` -> steam-element-mains-presence-confirm-signal-ltv814 (token)
+  - line 18, coffee-thermoblock-element-switching, signal, `230` -> coffee-thermoblock-element-switching-signal-230-v (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `HF3FD/012HST` -> coffee-thermoblock-element-switching-signal-hf3fd-012hst (token)
+  - line 18, coffee-thermoblock-element-switching, signal, `12` -> coffee-thermoblock-element-switching-signal-12-v (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `52.7` -> coffee-thermoblock-element-switching-signal-52-7-ohm (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `4.80` -> coffee-thermoblock-element-switching-signal-4-80-a (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `253` -> coffee-thermoblock-element-switching-signal-253-v (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `4.4` -> coffee-thermoblock-element-switching-signal-4-4-a (figure)
+  - line 18, coffee-thermoblock-element-switching, signal, `230` -> coffee-thermoblock-element-switching-signal-230-v (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `230` -> steam-thermoblock-element-switching-signal-230-v (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `HF3FD/012HST` -> steam-thermoblock-element-switching-signal-hf3fd-012hst (token)
+  - line 19, steam-thermoblock-element-switching, signal, `47.0` -> steam-thermoblock-element-switching-signal-47-0-ohm (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `5.38` -> steam-thermoblock-element-switching-signal-5-38-a (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `253` -> steam-thermoblock-element-switching-signal-253-v (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `4.9` -> steam-thermoblock-element-switching-signal-4-9-a (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `230` -> steam-thermoblock-element-switching-signal-230-v (figure)
+  - line 19, coffee-thermoblock-element-switching, signal, `4.80` -> coffee-thermoblock-element-switching-signal-4-80-a (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `10.18` -> steam-thermoblock-element-switching-signal-10-18-a (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `253` -> steam-thermoblock-element-switching-signal-253-v-2 (figure)
+  - line 19, steam-thermoblock-element-switching, signal, `10` -> steam-thermoblock-element-switching-signal-10-a (figure)
+  - line 20, coffee-pump, signal, `MOC3021` -> coffee-pump-signal-moc3021 (token)
+  - line 20, coffee-pump, signal, `MOC3021` -> coffee-pump-signal-moc3021 (token)
+  - line 20, coffee-pump, source, `48` -> coffee-pump-source-48-w (figure)
+  - line 21, steam-pump, source, `22` -> steam-pump-source-22-w (figure)
+  - line 22, two-way-solenoid-valve, channel, `2T0607W` -> two-way-solenoid-valve-channel-2t0607w (token)
+  - line 22, two-way-solenoid-valve, signal, `HF32FA/012HSL` -> two-way-solenoid-valve-signal-hf32fa-012hsl (token)
+  - line 22, two-way-solenoid-valve, signal, `12` -> two-way-solenoid-valve-signal-12-v (figure)
+  - line 22, two-way-solenoid-valve, signal, `12` -> two-way-solenoid-valve-signal-12-v (figure)
+  - line 22, two-way-solenoid-valve, signal, `230` -> two-way-solenoid-valve-signal-230-v (figure)
+  - line 22, two-way-solenoid-valve, signal, `9` -> two-way-solenoid-valve-signal-9-13-5-va (figure)
+  - line 22, two-way-solenoid-valve, signal, `64.6` -> two-way-solenoid-valve-signal-64-6-ma (figure)
+  - line 22, two-way-solenoid-valve, signal, `101.4` -> two-way-solenoid-valve-signal-101-4-ma (figure)
+  - line 22, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 23, three-way-diverter-solenoid-valve, channel, `3T0618W` -> three-way-diverter-solenoid-valve-channel-3t0618w (token)
+  - line 24, espresso-resistance-to-pour-gauge, signal, `MOT1` -> espresso-resistance-to-pour-gauge-signal-mot1 (token)
+  - line 24, espresso-resistance-to-pour-gauge, signal, `VID66-08` -> espresso-resistance-to-pour-gauge-signal-vid66-08 (token)
+  - line 24, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 24, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 24, espresso-resistance-to-pour-gauge, signal, `MOT1` -> espresso-resistance-to-pour-gauge-signal-mot1 (token)
+  - line 25, milk-temperature-gauge, signal, `MOT2` -> milk-temperature-gauge-signal-mot2 (token)
+  - line 25, milk-temperature-gauge, signal, `VID66-08` -> milk-temperature-gauge-signal-vid66-08 (token)
+  - line 25, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 26, gauge-driver-reset, channel, `VID66-08` -> gauge-driver-reset-channel-vid66-08 (token)
+  - line 26, gauge-driver-reset, signal, `1` -> gauge-driver-reset-signal-1-ms (figure)
+  - line 27, operator-panel-led-indicators, count, `5` -> operator-panel-led-indicators-count-5 (count)
+  - line 27, operator-panel-led-indicators, count, `1` -> operator-panel-led-indicators-count-1 (count)
+  - line 27, operator-panel-led-indicators, count, `2` -> operator-panel-led-indicators-count-2 (count)
+  - line 27, operator-panel-led-indicators, count, `1` -> operator-panel-led-indicators-count-1 (count)
+  - line 27, operator-panel-led-indicators, count, `2` -> operator-panel-led-indicators-count-2 (count)
+  - line 27, operator-panel-led-indicators, count, `2` -> operator-panel-led-indicators-count-2 (count)
+  - line 27, operator-panel-led-indicators, count, `5` -> operator-panel-led-indicators-count-5 (count)
+  - line 27, operator-panel-led-indicators, signal, `330` -> operator-panel-led-indicators-signal-330-ohm (figure)
+  - line 27, operator-panel-led-indicators, signal, `300` -> operator-panel-led-indicators-signal-300-ohm (figure)
+  - line 28, operator-panel-led-indicators, count, `five` -> operator-panel-led-indicators-count-5 (count)
+  - line 28, indicator-anode-rail-gate, signal, `2` -> indicator-anode-rail-gate-signal-2-kohm (figure)
+  - line 28, indicator-anode-rail-gate, signal, `100` -> indicator-anode-rail-gate-signal-100-kohm (figure)
+  - line 29, panel-buzzer, signal, `1` -> panel-buzzer-signal-1-kohm (figure)
+  - line 29, panel-buzzer, signal, `10` -> panel-buzzer-signal-10-kohm (figure)
+  - line 29, panel-buzzer, signal, `100` -> panel-buzzer-signal-100-ohm (figure)
+  - line 30, low-water-indicator, signal, `150` -> low-water-indicator-signal-150-ohm (figure)
+  - line 30, low-water-indicator, signal, `R46` -> low-water-indicator-signal-r46 (token)
+  - line 30, low-water-indicator, signal, `0` -> low-water-indicator-signal-0-ohm (figure)
+  - line 30, low-water-indicator, signal, `R36` -> low-water-indicator-signal-r36 (token)
+  - line 30, low-water-indicator, signal, `150` -> low-water-indicator-signal-150-ohm (figure)
+
+  electrical requirements sheet template (control-board-electrical-requirements.csv.tmpl): 75 listed below, plus the range end under 'Additionally'
+  - line 2, operator-panel-keys, signal, `1` -> operator-panel-keys-signal-1-kohm (figure)
+  - line 2, operator-panel-keys, peripheral class, `1` -> operator-panel-keys-peripheral-class-1-kohm (figure)
+  - line 2, operator-panel-keys, peripheral class, `1` -> operator-panel-keys-peripheral-class-1-kohm (figure)
+  - line 2, operator-panel-keys, peripheral class, `2.5` -> operator-panel-keys-peripheral-class-2-5-v (figure)
+  - line 2, operator-panel-keys, signal, `1` -> operator-panel-keys-signal-1-kohm (figure)
+  - line 2, operator-panel-keys, signal, `47` -> operator-panel-keys-signal-47-ohm (figure)
+  - line 3, operator-panel-led-indicators, signal, `330` -> operator-panel-led-indicators-signal-330-ohm (figure)
+  - line 3, operator-panel-led-indicators, signal, `300` -> operator-panel-led-indicators-signal-300-ohm (figure)
+  - line 3, operator-panel-led-indicators, update rate, `pending` -> operator-panel-led-indicators-update-rate-pending-not-yet-read-it-is-read-when-the-board-carrying-the-device-is-designed-and-does-not-block-the-division-of-the-circuitry-into-boards (token)
+  - line 3, indicator-anode-rail-gate, signal, `2` -> indicator-anode-rail-gate-signal-2-kohm (figure)
+  - line 3, indicator-anode-rail-gate, signal, `100` -> indicator-anode-rail-gate-signal-100-kohm (figure)
+  - line 3, operator-panel-led-indicators, count, `5` -> operator-panel-led-indicators-count-5 (count)
+  - line 4, gauge-driver-reset, peripheral class, `5` -> gauge-driver-reset-peripheral-class-five (count)
+  - line 4, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 4, espresso-resistance-to-pour-gauge, signal, `VID66-08` -> espresso-resistance-to-pour-gauge-signal-vid66-08 (token)
+  - line 4, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 4, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 4, gauge-driver-reset, peripheral class, `five` -> gauge-driver-reset-peripheral-class-five (count)
+  - line 4, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 4, espresso-resistance-to-pour-gauge, signal, `MOT1` -> espresso-resistance-to-pour-gauge-signal-mot1 (token)
+  - line 4, milk-temperature-gauge, signal, `MOT2` -> milk-temperature-gauge-signal-mot2 (token)
+  - line 4, espresso-resistance-to-pour-gauge, signal, `MOT1` -> espresso-resistance-to-pour-gauge-signal-mot1 (token)
+  - line 4, milk-temperature-gauge, signal, `MOT2` -> milk-temperature-gauge-signal-mot2 (token)
+  - line 5, panel-buzzer, signal, `1` -> panel-buzzer-signal-1-kohm (figure)
+  - line 5, panel-buzzer, signal, `10` -> panel-buzzer-signal-10-kohm (figure)
+  - line 5, panel-buzzer, signal, `100` -> panel-buzzer-signal-100-ohm (figure)
+  - line 6, coffee-thermoblock-temperature-sensor, signal, `100` -> coffee-thermoblock-temperature-sensor-signal-100-kohm (figure)
+  - line 6, coffee-thermoblock-temperature-sensor, signal, `1` -> coffee-thermoblock-temperature-sensor-signal-1-percent (figure)
+  - line 6, coffee-thermoblock-temperature-sensor, peripheral class, `85-90` -> coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc (figure)
+  - line 6, coffee-thermoblock-temperature-sensor, signal, `10` -> coffee-thermoblock-temperature-sensor-signal-10-kohm (figure)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `3` -> brew-outlet-and-steam-outlet-temperature-probes-standing-three (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-2 (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `3` -> brew-outlet-and-steam-outlet-temperature-probes-standing-3 (count)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `125` -> brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc (figure)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `150` -> brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc (figure)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `15` -> brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar (figure)
+  - line 7, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-2 (count)
+  - line 8, steam-path-pressure-transducer, count, `two` -> steam-path-pressure-transducer-count-two (count)
+  - line 8, steam-path-pressure-transducer, signal, `0.4` -> steam-path-pressure-transducer-signal-0-4-2-5-v (figure)
+  - line 8, brew-path-pressure-sensor, signal kind, `0.5 V` -> brew-path-pressure-sensor-signal-kind-0-5-v (figure)
+  - line 8, brew-path-pressure-sensor, signal kind, `4.5 V` -> brew-path-pressure-sensor-signal-kind-4-5-v (figure)
+  - line 8, brew-path-pressure-sensor, header and controller pins, `J524` -> brew-path-pressure-sensor-header-and-controller-pins-j524 (token)
+  - line 8, brew-path-pressure-sensor, header and controller pins, `4` -> brew-path-pressure-sensor-header-and-controller-pins-4 (count)
+  - line 8, brew-path-pressure-sensor, header and controller pins, `PA6` -> brew-path-pressure-sensor-header-and-controller-pins-pa6 (token)
+  - line 9, flow-meter, signal, `2` -> flow-meter-signal-2-kohm (figure)
+  - line 11, coffee-thermoblock-element-switching, signal, `52.7` -> coffee-thermoblock-element-switching-signal-52-7-ohm (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `47.0` -> steam-thermoblock-element-switching-signal-47-0-ohm (figure)
+  - line 11, coffee-thermoblock-element-switching, signal, `4.80` -> coffee-thermoblock-element-switching-signal-4-80-a (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `5.38` -> steam-thermoblock-element-switching-signal-5-38-a (figure)
+  - line 11, coffee-thermoblock-element-switching, signal, `253` -> coffee-thermoblock-element-switching-signal-253-v (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `10.18` -> steam-thermoblock-element-switching-signal-10-18-a (figure)
+  - line 11, coffee-thermoblock-element-switching, signal, `230` -> coffee-thermoblock-element-switching-signal-230-v (figure)
+  - line 11, coffee-thermoblock-element-switching, signal, `4.4` -> coffee-thermoblock-element-switching-signal-4-4-a (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `4.9` -> steam-thermoblock-element-switching-signal-4-9-a (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `10.18` -> steam-thermoblock-element-switching-signal-10-18-a (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `253` -> steam-thermoblock-element-switching-signal-253-v-2 (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `10` -> steam-thermoblock-element-switching-signal-10-a (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `253` -> steam-thermoblock-element-switching-signal-253-v-2 (figure)
+  - line 11, steam-thermoblock-element-switching, signal, `5` -> steam-thermoblock-element-switching-signal-5-a (figure)
+  - line 12, coffee-pump, signal, `MOC3021` -> coffee-pump-signal-moc3021 (token)
+  - line 13, two-way-solenoid-valve, signal, `12` -> two-way-solenoid-valve-signal-12-v (figure)
+  - line 13, two-way-solenoid-valve, signal, `64.6` -> two-way-solenoid-valve-signal-64-6-ma (figure)
+  - line 13, two-way-solenoid-valve, signal, `101.4` -> two-way-solenoid-valve-signal-101-4-ma (figure)
+  - line 13, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 13, two-way-solenoid-valve, signal, `12` -> two-way-solenoid-valve-signal-12-v (figure)
+  - line 13, two-way-solenoid-valve, channel, `2T0607W` -> two-way-solenoid-valve-channel-2t0607w (token)
+  - line 13, three-way-diverter-solenoid-valve, channel, `3T0618W` -> three-way-diverter-solenoid-valve-channel-3t0618w (token)
+  - line 14, coffee-element-mains-presence-confirm, signal, `LTV814` -> coffee-element-mains-presence-confirm-signal-ltv814 (token)
+  - line 14, coffee-element-mains-presence-confirm, signal, `120` -> coffee-element-mains-presence-confirm-signal-120-kohm (figure)
+  - line 14, coffee-element-mains-presence-confirm, signal, `1` -> coffee-element-mains-presence-confirm-signal-1-w (figure)
+  - line 18, operator-panel-led-indicators, update rate, `pending` -> operator-panel-led-indicators-update-rate-pending-not-yet-read-it-is-read-when-the-board-carrying-the-device-is-designed-and-does-not-block-the-division-of-the-circuitry-into-boards (token)
+
+  component specification template (component-specification.md.tmpl): 62 listed below
+  - line 34, mains-zero-cross-detection, update rate, `50 Hz` -> mains-zero-cross-detection-update-rate-50-hz (figure)
+  - line 34, mains-zero-cross-detection, update rate, `60 Hz` -> mains-zero-cross-detection-update-rate-60-hz (figure)
+  - line 66, coffee-thermoblock-element-switching, signal, `4.80` -> coffee-thermoblock-element-switching-signal-4-80-a (figure)
+  - line 66, coffee-thermoblock-element-switching, signal, `12` -> coffee-thermoblock-element-switching-signal-12-v (figure)
+  - line 67, steam-thermoblock-element-switching, signal, `5.38` -> steam-thermoblock-element-switching-signal-5-38-a (figure)
+  - line 70, two-way-solenoid-valve, signal, `64.6` -> two-way-solenoid-valve-signal-64-6-ma (figure)
+  - line 70, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 70, two-way-solenoid-valve, signal, `230` -> two-way-solenoid-valve-signal-230-v (figure)
+  - line 70, two-way-solenoid-valve, signal, `9–13.5` -> two-way-solenoid-valve-signal-9-13-5-va (figure)
+  - line 70, two-way-solenoid-valve, signal, `101.4` -> two-way-solenoid-valve-signal-101-4-ma (figure)
+  - line 70, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 70, two-way-solenoid-valve, signal, `12` -> two-way-solenoid-valve-signal-12-v (figure)
+  - line 71, two-way-solenoid-valve, signal, `64.6` -> two-way-solenoid-valve-signal-64-6-ma (figure)
+  - line 71, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 154, steam-path-pressure-transducer, count, `two` -> steam-path-pressure-transducer-count-two (count)
+  - line 154, steam-path-pressure-transducer, count, `two` -> steam-path-pressure-transducer-count-two (count)
+  - line 155, steam-path-pressure-transducer, count, `2` -> steam-path-pressure-transducer-count-two (count)
+  - line 183, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 187, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 187, gauge-driver-reset, peripheral class, `five` -> gauge-driver-reset-peripheral-class-five (count)
+  - line 193, brew-path-pressure-sensor, signal kind, `0.5` -> brew-path-pressure-sensor-signal-kind-0-5-v (figure)
+  - line 193, brew-path-pressure-sensor, signal kind, `4.5` -> brew-path-pressure-sensor-signal-kind-4-5-v (figure)
+  - line 195, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two (count)
+  - line 195, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two (count)
+  - line 195, weight-based-endpoint, status, `four` -> weight-based-endpoint-standing-four (count)
+  - line 195, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two (count)
+  - line 195, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two (count)
+  - line 195, weight-based-endpoint, status, `4` -> weight-based-endpoint-standing-four (count)
+  - line 195, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two-2 (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `2` -> brew-outlet-and-steam-outlet-temperature-probes-standing-2 (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `3` -> brew-outlet-and-steam-outlet-temperature-probes-standing-3 (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `5` -> brew-outlet-and-steam-outlet-temperature-probes-standing-five (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `three` -> brew-outlet-and-steam-outlet-temperature-probes-standing-three (count)
+  - line 197, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 200, weight-based-endpoint, status, `4` -> weight-based-endpoint-standing-four (count)
+  - line 200, brew-outlet-and-steam-outlet-temperature-probes, status, `5` -> brew-outlet-and-steam-outlet-temperature-probes-standing-five (count)
+  - line 232, brew-path-pressure-sensor, signal kind, `0.5` -> brew-path-pressure-sensor-signal-kind-0-5-v (figure)
+  - line 232, brew-path-pressure-sensor, signal kind, `4.5` -> brew-path-pressure-sensor-signal-kind-4-5-v (figure)
+  - line 235, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 236, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 237, weight-based-endpoint, status, `two` -> weight-based-endpoint-standing-two-2 (count)
+  - line 245, steam-path-pressure-transducer, count, `two` -> steam-path-pressure-transducer-count-two (count)
+  - line 246, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 246, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two-2 (count)
+  - line 247, weight-based-endpoint, status, `Four` -> weight-based-endpoint-standing-four (count)
+  - line 250, weight-based-endpoint, status, `four` -> weight-based-endpoint-standing-four (count)
+  - line 250, weight-based-endpoint, status, `four` -> weight-based-endpoint-standing-four (count)
+  - line 267, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 271, brew-outlet-and-steam-outlet-temperature-probes, status, `two` -> brew-outlet-and-steam-outlet-temperature-probes-standing-two (count)
+  - line 279, brew-path-pressure-sensor, signal kind, `0.5` -> brew-path-pressure-sensor-signal-kind-0-5-v (figure)
+  - line 279, brew-path-pressure-sensor, signal kind, `4.5` -> brew-path-pressure-sensor-signal-kind-4-5-v (figure)
+  - line 366, coffee-thermoblock-element-switching, signal, `4.80` -> coffee-thermoblock-element-switching-signal-4-80-a (figure)
+  - line 367, steam-thermoblock-element-switching, signal, `5.38` -> steam-thermoblock-element-switching-signal-5-38-a (figure)
+  - line 371, two-way-solenoid-valve, signal, `9–13.5` -> two-way-solenoid-valve-signal-9-13-5-va (figure)
+  - line 371, two-way-solenoid-valve, signal, `64.6` -> two-way-solenoid-valve-signal-64-6-ma (figure)
+  - line 371, two-way-solenoid-valve, signal, `101.4` -> two-way-solenoid-valve-signal-101-4-ma (figure)
+  - line 371, two-way-solenoid-valve, signal, `253` -> two-way-solenoid-valve-signal-253-v (figure)
+  - line 377, gauge-driver-reset, peripheral class, `five` -> gauge-driver-reset-peripheral-class-five (count)
+  - line 377, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 377, espresso-resistance-to-pour-gauge, peripheral class, `3.15` -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v (figure)
+  - line 377, gauge-driver-reset, peripheral class, `five` -> gauge-driver-reset-peripheral-class-five (count)
+
+  Purchase list line 27, operator-panel-led-indicators, count, `8` -> `{{count|operator-panel-led-indicators}}` (the channel table's count, 8).
+
+  Additionally retired and not in the first listing: purchase list line 22, two-way-solenoid-valve, signal, `13.5` -> two-way-solenoid-valve-signal-9-13-5-va (figure); electrical sheet line 8, steam-path-pressure-transducer, signal, `2.5` -> steam-path-pressure-transducer-signal-0-4-2-5-v (figure).
+
+  Controller I/O enumeration template (controller-io.md.tmpl): the earlier template anchored 141 figures with quote-from-file and quote-from-machine anchors, 76 of which stand unchanged (they moved verbatim with their cell into tables/channels.yaml or stayed in the template, because they cite a device, protection, decision, price or working-note figure no row holds). The other 65 were retired when the cell moved into the channel table and each figure was substituted from its figure row. Where an anchored digit is shared by several rows of one channel (for example `1` among 100 kΩ, 10 kΩ and 1 %), every row of that channel carrying that digit is named; the anchor stated the digit of one of them, and all of them are now substituted:
+  - line 152, coffee-thermoblock-temperature-sensor, `100` (machine anchor) -> coffee-thermoblock-temperature-sensor-signal-100-kohm
+  - line 152, coffee-thermoblock-temperature-sensor, `1` (machine anchor) -> coffee-thermoblock-temperature-sensor-signal-100-kohm, coffee-thermoblock-temperature-sensor-signal-10-kohm, coffee-thermoblock-temperature-sensor-signal-1-percent
+  - line 152, coffee-thermoblock-temperature-sensor, `85` (file anchor) -> coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc
+  - line 152, coffee-thermoblock-temperature-sensor, `90 °C` (file anchor) -> coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc
+  - line 152, coffee-thermoblock-temperature-sensor, `10` (machine anchor) -> coffee-thermoblock-temperature-sensor-signal-100-kohm, coffee-thermoblock-temperature-sensor-signal-10-kohm
+  - line 155, water-level-sensor, `1` (file anchor) -> water-level-sensor-signal-1-kohm
+  - line 157, control-knob-microswitches, `1` (file anchor) -> control-knob-microswitches-signal-1-kohm
+  - line 157, control-knob-microswitches, `2` (machine anchor) -> count column of row control-knob-microswitches (2)
+  - line 158, operator-panel-keys, `47` (file anchor) -> operator-panel-keys-signal-47-ohm
+  - line 158, operator-panel-keys, `2.5` (file anchor) -> operator-panel-keys-peripheral-class-2-5-v
+  - line 158, operator-panel-keys, `5` (machine anchor) -> operator-panel-keys-peripheral-class-2-5-v
+  - line 159, mains-zero-cross-detection, `120` (machine anchor) -> mains-zero-cross-detection-signal-120-kohm
+  - line 159, mains-zero-cross-detection, `50 Hz` (machine anchor) -> mains-zero-cross-detection-update-rate-50-hz
+  - line 160, coffee-element-mains-presence-confirm, `120` (machine anchor) -> coffee-element-mains-presence-confirm-signal-120-kohm
+  - line 160, coffee-element-mains-presence-confirm, `1` (machine anchor) -> coffee-element-mains-presence-confirm-signal-ltv814, coffee-element-mains-presence-confirm-signal-120-kohm, coffee-element-mains-presence-confirm-signal-1-w
+  - line 161, steam-element-mains-presence-confirm, `120` (machine anchor) -> coffee-element-mains-presence-confirm-signal-120-kohm
+  - line 161, steam-element-mains-presence-confirm, `1` (machine anchor) -> coffee-element-mains-presence-confirm-signal-ltv814, coffee-element-mains-presence-confirm-signal-120-kohm, coffee-element-mains-presence-confirm-signal-1-w
+  - line 162, steam-path-pressure-transducer, `0.4–2.5` (file anchor) -> steam-path-pressure-transducer-signal-0-4-2-5-v
+  - line 188, coffee-thermoblock-element-switching, `12` (machine anchor) -> coffee-thermoblock-element-switching-signal-hf3fd-012hst, coffee-thermoblock-element-switching-signal-12-v
+  - line 188, coffee-thermoblock-element-switching, `52.7` (machine anchor) -> coffee-thermoblock-element-switching-signal-52-7-ohm
+  - line 188, coffee-thermoblock-element-switching, `4.80` (file anchor) -> coffee-thermoblock-element-switching-signal-4-80-a
+  - line 188, coffee-thermoblock-element-switching, `253` (machine anchor) -> coffee-thermoblock-element-switching-signal-253-v
+  - line 188, coffee-thermoblock-element-switching, `4.4 A` (file anchor) -> coffee-thermoblock-element-switching-signal-4-4-a
+  - line 189, steam-thermoblock-element-switching, `47.0` (machine anchor) -> steam-thermoblock-element-switching-signal-47-0-ohm
+  - line 189, steam-thermoblock-element-switching, `5.38` (file anchor) -> steam-thermoblock-element-switching-signal-5-38-a
+  - line 189, steam-thermoblock-element-switching, `253` (machine anchor) -> steam-thermoblock-element-switching-signal-253-v, steam-thermoblock-element-switching-signal-253-v-2
+  - line 189, steam-thermoblock-element-switching, `4.9 A` (file anchor) -> steam-thermoblock-element-switching-signal-4-9-a
+  - line 189, steam-thermoblock-element-switching, `230` (machine anchor) -> steam-thermoblock-element-switching-signal-230-v
+  - line 189, steam-thermoblock-element-switching, `10.18` (machine anchor) -> steam-thermoblock-element-switching-signal-10-18-a
+  - line 189, steam-thermoblock-element-switching, `253` (machine anchor) -> steam-thermoblock-element-switching-signal-253-v, steam-thermoblock-element-switching-signal-253-v-2
+  - line 189, steam-thermoblock-element-switching, `10` (machine anchor) -> steam-thermoblock-element-switching-signal-10-18-a, steam-thermoblock-element-switching-signal-10-a
+  - line 189, steam-thermoblock-element-switching, `5` (machine anchor) -> steam-thermoblock-element-switching-signal-5-38-a, steam-thermoblock-element-switching-signal-253-v, steam-thermoblock-element-switching-signal-253-v-2, steam-thermoblock-element-switching-signal-5-a
+  - line 190, coffee-pump, `48` (machine anchor) -> coffee-pump-source-48-w
+  - line 191, steam-pump, `22` (machine anchor) -> steam-pump-source-22-w
+  - line 192, two-way-solenoid-valve, `12` (machine anchor) -> two-way-solenoid-valve-signal-hf32fa-012hsl, two-way-solenoid-valve-signal-12-v
+  - line 192, two-way-solenoid-valve, `64.6` (file anchor) -> two-way-solenoid-valve-signal-64-6-ma
+  - line 192, two-way-solenoid-valve, `101.4` (file anchor) -> two-way-solenoid-valve-signal-101-4-ma
+  - line 192, two-way-solenoid-valve, `253` (machine anchor) -> two-way-solenoid-valve-signal-253-v
+  - line 192, two-way-solenoid-valve, `230` (machine anchor) -> two-way-solenoid-valve-signal-230-v
+  - line 192, two-way-solenoid-valve, `230` (machine anchor) -> two-way-solenoid-valve-signal-230-v
+  - line 192, two-way-solenoid-valve, `9–13.5` (machine anchor) -> two-way-solenoid-valve-signal-9-13-5-va
+  - line 194, espresso-resistance-to-pour-gauge, `3.15` (file anchor) -> espresso-resistance-to-pour-gauge-peripheral-class-3-15-v
+  - line 196, gauge-driver-reset, `1 ms` (file anchor) -> gauge-driver-reset-signal-1-ms
+  - line 197, operator-panel-led-indicators, `330` (file anchor) -> operator-panel-led-indicators-signal-330-ohm
+  - line 197, operator-panel-led-indicators, `300` (file anchor) -> operator-panel-led-indicators-signal-300-ohm
+  - line 197, operator-panel-led-indicators, `8` (machine anchor) -> {{count|operator-panel-led-indicators}}
+  - line 197, operator-panel-led-indicators, `5` (machine anchor) -> operator-panel-led-indicators-count-5
+  - line 197, operator-panel-led-indicators, `1` (machine anchor) -> operator-panel-led-indicators-count-1
+  - line 197, operator-panel-led-indicators, `2` (machine anchor) -> operator-panel-led-indicators-count-2
+  - line 197, operator-panel-led-indicators, `1` (machine anchor) -> operator-panel-led-indicators-count-1
+  - line 197, operator-panel-led-indicators, `2` (machine anchor) -> operator-panel-led-indicators-count-2
+  - line 197, operator-panel-led-indicators, `2` (machine anchor) -> operator-panel-led-indicators-count-2
+  - line 198, indicator-anode-rail-gate, `2` (file anchor) -> indicator-anode-rail-gate-signal-2-kohm
+  - line 198, indicator-anode-rail-gate, `100` (file anchor) -> indicator-anode-rail-gate-signal-100-kohm
+  - line 199, panel-buzzer, `1` (file anchor) -> panel-buzzer-signal-1-kohm, panel-buzzer-signal-10-kohm, panel-buzzer-signal-100-ohm
+  - line 199, panel-buzzer, `10` (file anchor) -> panel-buzzer-signal-10-kohm, panel-buzzer-signal-100-ohm
+  - line 199, panel-buzzer, `100` (file anchor) -> panel-buzzer-signal-100-ohm
+  - line 200, low-water-indicator, `150` (file anchor) -> low-water-indicator-signal-150-ohm
+  - line 200, low-water-indicator, `0` (file anchor) -> low-water-indicator-signal-150-ohm, low-water-indicator-signal-0-ohm
+  - line 200, low-water-indicator, `150` (file anchor) -> low-water-indicator-signal-150-ohm
+  - line 314, brew-path-pressure-sensor, `0.5 V` (file anchor) -> brew-path-pressure-sensor-signal-kind-0-5-v
+  - line 314, brew-path-pressure-sensor, `4.5 V` (file anchor) -> brew-path-pressure-sensor-signal-kind-4-5-v
+  - line 330, brew-outlet-and-steam-outlet-temperature-probes, `125` (file anchor) -> brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc
+  - line 330, brew-outlet-and-steam-outlet-temperature-probes, `150` (file anchor) -> brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc
+  - line 330, brew-outlet-and-steam-outlet-temperature-probes, `15` (file anchor) -> brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc, brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar
+
+  Anchors that stand, and why no row holds their figure (18 anchors into the earlier design folder (`controller-design/`): 9 in cells of channels.yaml, 5 in the specification template, 4 in the enumeration template; and 7 citations of a controller-design file by `{{path|...}}` that anchor no figure):
+  - `controller-io.md.tmpl` 207 (×2): `240 °C` from `mains-inlet-protection.md` § The problem this addresses; no row because a thermal fuse rating of a protective device, not a channel figure
+  - `controller-io.md.tmpl` 215: `10` from `mains-inlet-protection.md` § Mains entry protection; no row because the mains lead's rating, a protection figure
+  - `controller-io.md.tmpl` 215: `1.5` from `mains-inlet-protection.md` § The chain; no row because a conductor cross-section of the protection chain
+  - `component-specification.md.tmpl` 66: `4.36 A` from `heater-drive-and-supply-timing.md` § Heater drive electrics; no row because an element current derived in a working note
+  - `component-specification.md.tmpl` 67: `4.89 A` from the same; no row because the same
+  - `component-specification.md.tmpl` 68: `0.21 A` from `_carry-forward/reconciliation.md` § 2; no row because a carried-forward pump real-power floor
+  - `component-specification.md.tmpl` 69: `0.096 A` from the same; no row because the same, steam pump
+  - `component-specification.md.tmpl` 400: `13.74 USD` from the same; no row because a price of the parts list
+  - `channels.yaml` steam-pump, signal (×5): `0.3`, `0.5`, `0.43 g`, `26`, `60 s` from `decisions.md` § Decisions; no row because timing and flow of the open steam-pump drive decision D4, a decision figure, not a channel fact
+  - `channels.yaml` two-way-solenoid-valve, signal (×3): `39`, `59`, `60` from `decisions.md` § Decisions; no row because solenoid coil current and apparent power of the coil, a device figure
+  - `channels.yaml` low-water-indicator, signal: `1.7 V` from `_carry-forward/reconciliation.md` § 1; no row because a carried-forward bias level of the indicator elements
+
+  Anchors into an enumeration cell: none stand. No template quotes a cell of the channel table, and the generator refuses one (the count-from-prose and table-text refusals).
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4
+    type: satisfies

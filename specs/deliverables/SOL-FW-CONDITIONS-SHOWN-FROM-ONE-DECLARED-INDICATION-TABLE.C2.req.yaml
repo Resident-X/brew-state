@@ -1,0 +1,12 @@
+id: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C2
+type: criterion
+title: A condition and its entry that do not match one to one fail the build
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The conditions the firmware can raise are one enumeration. The build fails, naming the condition or entry, for every condition with no entry, every condition with more than one, and every entry naming a condition outside that enumeration. Each of the three is shown by a seeded fault. Out of scope: the behaviour that raises any condition.
+links:
+  - target: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE
+    type: criterion-of

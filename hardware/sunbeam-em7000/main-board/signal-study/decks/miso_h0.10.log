@@ -1,0 +1,23 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * miso_h0.10 miso
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+... (node listing trimmed)
+l.xc0.ls0_0#branch                           0
+vc6#branch                                   0
+vc5#branch                                   0
+vc4#branch                                   0
+vc3#branch                                   0
+vc2#branch                                   0
+vc1#branch                                   0
+vc0#branch                                   0
+No. of Data Rows : 150046
+Note: Simulation executed from .control section 

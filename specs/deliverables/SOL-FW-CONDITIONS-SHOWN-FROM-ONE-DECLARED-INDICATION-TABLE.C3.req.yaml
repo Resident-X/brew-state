@@ -1,0 +1,12 @@
+id: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C3
+type: criterion
+title: Every two entries are told apart by the indicators alone
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |-
+  A build check compares every pair of entries by the keys they light and the actual on and off timings, not by rhythm or condition names and not by sound, and fails naming the pair when they match, including two differently named rhythms with equal timings. It also fails when an entry outside the disconnect class lights all keys. The check serves the operator of PER-OPERATOR-001, who runs the machine from its panel alone with no display and is told whether it is waiting, retrying or needs them (JRN-OPERATE-INTERFACE-001 extensions 1b and 2b), so no two conditions may look the same on the keys; and the builder of PER-BUILDER-001, who edits the table and is stopped by the build from making two look the same. Out of scope: whether a person finds two different timings easy to distinguish.
+links:
+  - target: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE
+    type: criterion-of

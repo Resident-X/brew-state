@@ -4,17 +4,16 @@ converters and the mains measurement chip share, from what it applied under
 emulation.
 
 The routed main board's signal study asks that the port's clock and data outputs
-switch with an edge of 5 ns or slower and that the port run at 4 MHz or lower.
-`setting_findings` judges the edge by the selected part's published maximum rise
-and fall time for the output speed setting each pin was left at, and the clock as
-the port's kernel clock over its prescaler. `port_findings` judges the port's mode
+be left at the Low speed setting and that the port run at 4 MHz or lower.
+`setting_findings` judges the output speed setting each pin was left at, passing
+Low alone, and the clock as the port's kernel clock over its prescaler. `port_findings` judges the port's mode
 and its chip selects, and what the hardware seam answered after a setup that
 failed. Neither reads the implementation's source for a setting, so how the setup
 is written there is free to change while what is applied still holds.
 
-The figures are the maker's maxima. The sheet states no minimum edge time, so an
-edge's true lower bound is not published; it is measured on the built board, and
-the setting is graded here on the figure the sheet does state.
+The study grades the Low setting itself, on the maker's IBIS model, so no edge
+time is a limit here. The part's published maximum rise and fall time for each
+setting is quoted in a finding as context only; the sheet states maxima alone.
 """
 
 import os
@@ -51,8 +50,9 @@ EDGE_FIGURES = {
                "level rise time), C=10 pF, 2.7 V<=VDD<=3.6 V, Max (compensation cell on)"},
 }
 
-#: The signal study's limits: the fastest edge and the highest clock it admits.
-SLOWEST_EDGE_LIMIT_NS = 5.0
+#: The output speed setting the signal study admits, as the value of a pin's two
+#: bits, and the highest clock it admits.
+LOW_SPEED = 0
 CLOCK_LIMIT_HZ = 4000000
 
 #: The port's pins, as port letter and pin number. The clock and data output are
@@ -120,19 +120,19 @@ def _speed(registers, pin):
 
 
 def edge_findings(observation):
-    """Every judged pin whose published edge is faster than the limit, and the
+    """Every judged pin left at a speed setting other than Low, and the
     high-speed-at-low-voltage option left on."""
     registers = observation["registers"]
     found = []
     for name, pin in sorted(JUDGED_PINS.items()):
         speed = _speed(registers, pin)
-        figure = EDGE_FIGURES[speed]
-        if figure["max_edge_ns"] < SLOWEST_EDGE_LIMIT_NS:
+        if speed != LOW_SPEED:
+            figure = EDGE_FIGURES[speed]
             found.append(
-                "edge: %s (P%s%d) is at the %s speed setting, whose published edge is %g ns at "
-                "most (%s, %s), faster than %g ns"
-                % (name, pin[0], pin[1], figure["setting"], figure["max_edge_ns"],
-                   DATASHEET, figure["row"], SLOWEST_EDGE_LIMIT_NS))
+                "edge: %s (P%s%d) is at the %s speed setting, not the %s setting; its published "
+                "edge is %g ns at most (%s, %s)"
+                % (name, pin[0], pin[1], figure["setting"], EDGE_FIGURES[LOW_SPEED]["setting"],
+                   figure["max_edge_ns"], DATASHEET, figure["row"]))
     if registers["SYSCFG.CCCSR"] & CCCSR_HSLV:
         found.append("edge: the high-speed-at-low-voltage option is on, and the published "
                      "figures graded here are for it off")

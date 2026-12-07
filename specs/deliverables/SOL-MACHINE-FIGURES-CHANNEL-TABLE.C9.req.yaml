@@ -1,7 +1,7 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C9
 type: criterion
 title: A dated reading renders as written, is never a live substitution, and is listed against its row
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

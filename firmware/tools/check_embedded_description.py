@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Fail when a machine would be built carrying bytes nobody verified.
 
-An artefact carries four files compiled in: the description of what the machine
+An artefact carries five files compiled in: the description of what the machine
 is, the declaration of what a reading off that machine may plausibly be, the
-band a delivery off it is held to, and the gains the pump trim corrects a rate
-gap with. Each is one of the things about the machine's behaviour that cannot
+band a delivery off it is held to, the gains the pump trim corrects a rate
+gap with, and the indication table saying how each condition is shown. Each is one of the things about the machine's behaviour that cannot
 be read back off it once it is running. Generating them from the files removes
 the obvious way for them to go stale, but it does not establish that the
 artefact and the host verification tier are pinned to the same files. A build
@@ -102,6 +102,12 @@ SUBJECTS = (
         build_environments.EMBEDDED_PUMP_TRIM_OPTION,
         lambda environment: environment.embedded_pump_trim,
         build_environments.pinned_pump_trim,
+    ),
+    Subject(
+        embedded_description.INDICATION,
+        build_environments.EMBEDDED_INDICATION_OPTION,
+        lambda environment: environment.embedded_indication,
+        build_environments.pinned_indication,
     ),
 )
 

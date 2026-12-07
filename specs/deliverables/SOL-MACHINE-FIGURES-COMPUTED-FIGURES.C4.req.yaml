@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C4
+type: criterion
+title: The net covers computed figures
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, a test shows that a figure a computed figure holds verbatim, stated outside a marker in a template or a note that is neither a dated record nor a generated note, fails naming the file, the line and the computed figure to substitute; that it passes when substituted, declared a coincidence naming a figure that holds the number, or marked a dated reading; and that a declared authored figure in a record document that a computed figure holds fails even when declared. Each failure prints in text and in JSON. Out of scope: figures a row holds, which the net increment covers.
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: criterion-of

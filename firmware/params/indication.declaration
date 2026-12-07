@@ -1,0 +1,181 @@
+# How each condition the firmware can raise is shown on the panel.
+#
+# DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE puts the keys a condition
+# lights, their rhythm, its sound and what the dials do here, in one table,
+# rather than in the code that raises the condition. The firmware raises
+# conditions and holds no showing of its own for any of them, so a change to
+# how a condition is shown is an edit to this file and to nothing else. The
+# defaults below are the decision's, with the flash rates and the five sounds of
+# DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING.
+#
+# The table is compiled into the target image and read at start-up by the same
+# loader the host tests read it through (src/panel/indication_declaration.c).
+# A table that loader refuses stops every build that embeds it, printing the
+# reason, fails the host tests, and stops the target before its control path
+# starts.
+#
+# How the file is written
+# -----------------------
+# One field per line, `name = value`, in any order. A name holds no spaces.
+# Blank lines and lines starting with `#` are ignored; a comment goes on a line
+# of its own, never after a value. Words are matched exactly, capitals included.
+#
+# A timing or a beep count is a figure: a whole number, a space, its unit (`ms`
+# or `beeps`, `1 beeps` too), and where it came from, as `@kind account`, the
+# kind being document, estimated or measured and the account not empty. The
+# number is digits only, with no `+`, decimal point or more than 31 characters.
+# Every other field, rank included, is a word or number with no unit or origin.
+#
+#   rhythm.<name>.on  = <ms> ms @kind account   how long a lit key is on,
+#                                               1 to 60000
+#   rhythm.<name>.off = <ms> ms @kind account   then off, 0 to 60000;
+#                                               0 ms is steady
+#
+#   sound.<sound>.beeps  = <n> beeps @kind account   1 to 16
+#   sound.<sound>.on     = <ms> ms @kind account     each beep, 1 to 60000
+#   sound.<sound>.off    = <ms> ms @kind account     0 to 60000: between beeps,
+#                                                    and before a repeating
+#                                                    sound starts again
+#   sound.<sound>.repeat = once | repeating
+#
+#   entry.<condition>.rank   = <whole number>   1 to 1000, no two entries alike;
+#                                               the highest active rank alone
+#                                               owns the panel
+#   entry.<condition>.class  = wait | ready | needs-you | disconnect
+#   entry.<condition>.keys   = one or more of PWR, MAN, ONE, TWO, PRG, each
+#                              once, separated by commas, none trailing
+#   entry.<condition>.rhythm = the name of a rhythm defined here
+#   entry.<condition>.sound  = ready | finished | needs-you | fault |
+#                              disconnect | none
+#   entry.<condition>.dials  = rest
+#
+# Rhythms are named here and may be added, up to 8 in all, each name at most 63
+# characters. Every rhythm named needs both its on and off, used or not. The
+# sounds are ready, finished, needs-you, fault and disconnect; each is defined
+# here once with all four fields, used or not. The conditions are the ones the
+# firmware can raise, listed in include/indication_condition.h; each has one
+# entry with all six fields.
+#
+# To change how a condition is shown, edit the lines of its entry. To change a
+# flash rate or a sound, edit the rhythm or sound it names; every entry naming
+# it changes with it.
+#
+# What is refused
+# ---------------
+# The table is refused, saying what is wrong, when:
+#
+#   - it holds nothing but comments and blank lines;
+#   - a line is not `name = value`, either side is empty, or the name holds a
+#     space;
+#   - a field or sound is unknown, or a field is missing;
+#   - a rhythm or sound field is given twice;
+#   - the table names more than 8 rhythms;
+#   - a rhythm's name, or the rhythm or sound an entry names, is longer than 63
+#     characters;
+#   - an entry names a rhythm or a sound that is not defined;
+#   - a key is not one of those above, is listed twice, or is left empty;
+#   - a class, repeat or dials value is not one of its words;
+#   - an entry names a condition the firmware cannot raise;
+#   - a condition has no entry, or an entry field is given twice (reported as
+#     more than one entry);
+#   - a figure or rank is not a whole number as written above;
+#   - a figure has the wrong unit or none, or has no origin of a known kind with
+#     an account;
+#   - a figure or rank is outside the range given above;
+#   - two entries share a rank;
+#   - two sounds are heard alike, whatever their names and fields: beeps with no
+#     off time between them run together into one tone, the off time after a
+#     sound played once is never heard, and a repeating sound is one beep and
+#     one gap over and over whatever its beep count;
+#   - two entries light the same keys with the same on and off timings, whatever
+#     their rhythms are called (any two rhythms with 0 ms off are both steady).
+#     Entries are told apart by the keys alone, because a sound can be silenced
+#     or absent;
+#   - an entry outside the disconnect class lights every key.
+
+# --- Rhythms ------------------------------------------------------------------
+
+rhythm.slow.on = 500 ms @document The slow flash is 1 Hz in DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING; on for half of each one-second period, 50 % duty, so the key is lit and dark for equal times.
+rhythm.slow.off = 500 ms @document The other half of the 1 Hz slow flash's one-second period, 50 % duty.
+
+rhythm.fast.on = 125 ms @document The fast flash is 4 Hz in DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING; on for half of each 250 ms period, 50 % duty, so the key is lit and dark for equal times.
+rhythm.fast.off = 125 ms @document The other half of the 4 Hz fast flash's 250 ms period, 50 % duty.
+
+rhythm.steady.on = 1000 ms @document Steady means lit without a break in DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING. With no off time the on time is never seen to end; one second is written only because a rhythm states both.
+rhythm.steady.off = 0 ms @document Steady has no off time, which is what makes it steady.
+
+# --- Sounds -------------------------------------------------------------------
+#
+# DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING asks for five distinct
+# sounds and gives no timings. These were chosen when the table was built, so
+# that each differs from the other four in its number of beeps, their length or
+# whether it repeats, and none has yet been heard on the machine's buzzer.
+
+sound.ready.beeps = 1 beeps @estimated One beep: being ready is news the operator needs once and need not act on, so it is the shortest sound.
+sound.ready.on = 500 ms @estimated Half a second, the slow flash's on time, long enough to be heard across a kitchen and not long enough to read as an alarm. Not yet heard on the buzzer.
+sound.ready.off = 500 ms @estimated A single beep played once has no gap that is heard; half a second is written only because a sound states it.
+sound.ready.repeat = once
+
+sound.finished.beeps = 2 beeps @estimated Two beeps, so a finished delivery is not mistaken for the single beep of ready.
+sound.finished.on = 250 ms @estimated A quarter second each, half of ready's beep, so the pair is about as long as ready's one. Not yet heard on the buzzer.
+sound.finished.off = 250 ms @estimated A quarter second between the two, equal to the beep, so they are heard as a pair.
+sound.finished.repeat = once
+
+sound.needs-you.beeps = 3 beeps @estimated Three beeps, more than finished, because the operator has something to do.
+sound.needs-you.on = 125 ms @estimated The fast flash's on time, so the sound keeps the rhythm of the keys it comes with. Not yet heard on the buzzer.
+sound.needs-you.off = 125 ms @estimated The fast flash's off time, for the same reason.
+sound.needs-you.repeat = once
+
+sound.fault.beeps = 2 beeps @estimated Two beeps, as many as finished, and set apart from it and from needs-you by their length.
+sound.fault.on = 750 ms @estimated Three quarters of a second each, the longest beeps here, so a load drawing while commanded off is not heard as a short chirp. Not yet heard on the buzzer.
+sound.fault.off = 250 ms @estimated A quarter second between the two, short against the beep, so they are heard as one sound.
+sound.fault.repeat = once
+
+sound.disconnect.beeps = 1 beeps @estimated One beep, repeated: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE has disconnect repeating, and a repeating single beep is a steady pulse.
+sound.disconnect.on = 125 ms @estimated The fast flash's on time, so the pulse keeps time with all five keys flashing. Not yet heard on the buzzer.
+sound.disconnect.off = 125 ms @estimated The fast flash's off time, so the pulse repeats at 4 Hz with the keys.
+sound.disconnect.repeat = repeating
+
+# --- Entries, in rank order, 6 the highest ------------------------------------
+
+entry.checking-or-retrying.rank = 1
+entry.checking-or-retrying.class = wait
+entry.checking-or-retrying.keys = PWR
+entry.checking-or-retrying.rhythm = slow
+entry.checking-or-retrying.sound = none
+entry.checking-or-retrying.dials = rest
+
+entry.ready.rank = 2
+entry.ready.class = ready
+entry.ready.keys = PWR
+entry.ready.rhythm = steady
+entry.ready.sound = ready
+entry.ready.dials = rest
+
+entry.load-power-not-confirmed.rank = 3
+entry.load-power-not-confirmed.class = needs-you
+entry.load-power-not-confirmed.keys = PWR
+entry.load-power-not-confirmed.rhythm = fast
+entry.load-power-not-confirmed.sound = needs-you
+entry.load-power-not-confirmed.dials = rest
+
+entry.checks-cannot-run.rank = 4
+entry.checks-cannot-run.class = needs-you
+entry.checks-cannot-run.keys = PWR, MAN
+entry.checks-cannot-run.rhythm = fast
+entry.checks-cannot-run.sound = needs-you
+entry.checks-cannot-run.dials = rest
+
+entry.load-draws-while-off.rank = 5
+entry.load-draws-while-off.class = needs-you
+entry.load-draws-while-off.keys = PWR, PRG
+entry.load-draws-while-off.rhythm = fast
+entry.load-draws-while-off.sound = fault
+entry.load-draws-while-off.dials = rest
+
+entry.contact-welded.rank = 6
+entry.contact-welded.class = disconnect
+entry.contact-welded.keys = PWR, MAN, ONE, TWO, PRG
+entry.contact-welded.rhythm = fast
+entry.contact-welded.sound = disconnect
+entry.contact-welded.dials = rest

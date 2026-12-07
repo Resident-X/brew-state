@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-COMPUTED-FIGURES.C5
+type: criterion
+title: Each figure the real record worked as derived is a computed figure or declared as working outside the closed operations
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each former "derived" declaration of the real machine folder's templates is read against its operands and is either a computed figure of the real tables whose result matches the figure it replaced, or a declaration of working outside the closed operations whose named working is outside them and whose stepped lookups are declared as such; each figure declared authored under any reason is read to confirm it is not a sum, product or larger-of of rows, which would make it a computed figure; each statement in the documents of a count of channel rows is read and is a computed figure over the row selection, its operand the number of rows selected; each sentence stating a judgement over a computed or bounded figure is read to confirm it carries the judgement marker and that the figure carries the bound that guards it. The regenerated documents differ from those committed before this increment only where the evidence lists the line and the reason. The readings are recorded per figure and per document in the evidence. Out of scope: whether a source figure is right.
+links:
+  - target: SOL-MACHINE-FIGURES-COMPUTED-FIGURES
+    type: criterion-of

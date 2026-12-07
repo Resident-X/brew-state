@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C25
+type: criterion
+title: Switch-on checks that cannot run hold load power off and say so
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  With no casting temperature established below its trip point, with no heater pulsed at the weld check later drawing while another heater does, or with the mains current reading absent or in doubt (stuck, out of its range, or the zero-crossing reference lost), load power is not kept available, no heater is run beyond the brief commands of the check and the panel shows the checks-cannot-run entry. Each is injected from outside the firmware, an absent and a doubtful reading among them. The case of only an unchecked heater drawing is reached with one heater open and the other casting's temperature not established until after the weld check: the injection that withholds that temperature is cleared at a stated point between the weld check and confirmation, and the test steps simulated time to that point.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

@@ -50,6 +50,7 @@ vars:
   # search path too; point at it with RESVG=... (hardware/README.md says where to get it).
   RESVG: '{{.RESVG | default "resvg"}}'
   NGSPICE: '{{.NGSPICE | default "ngspice"}}'
+  CC: '{{.CC | default "cc"}}'
   # The virtual environment gerbonara 1.6.3 is installed in, which draws the
   # exported fabrication layers: `task hw:gerbonara` creates it here, and
   # GERBONARA_VENV=... puts it elsewhere (hardware/README.md says more).
@@ -366,7 +367,7 @@ tasks:
       - python3 tools/check_parameters_are_data.py .pio/build/native_boiler/program --params params/boiler.params --params params/boiler-variant.params --limits params/boiler.limits
       # The misconfigured configurations are named because a forgotten name here
       # fails loudly rather than quietly.
-      - python3 tools/check_selection_refused.py --project . --env native_no_structure --env native_two_structures --env native_boiler_two_structures --env stm32_no_structure --env stm32_two_structures --env stm32_actuation_map_incomplete --pio {{.PIO}}
+      - python3 tools/check_selection_refused.py --project . --env native_no_structure --env native_two_structures --env native_boiler_two_structures --env stm32_no_structure --env stm32_two_structures --env stm32_actuation_map_incomplete --env stm32_indication_table_refused --pio {{.PIO}}
       # The analysis the host tier runs everything of ours under, over every
       # environment the build declares for the host.
       - python3 tools/check_sanitizers.py --project .
@@ -498,7 +499,7 @@ tasks:
       # The '--' ends the declaration. What is passed on from the command line
       # comes after it, where the driver accepts only a gate left out, so it
       # can never name another task runner or add a gate.
-      - python3 {{.FW_DIR}}/tools/verify_gate.py --task "{{.TASK_EXE}}" --gate fw:build --gate fw:check --gate fw:test --gate fw:run --gate fw:host-closure --gate docs:check --gate fw:emulate --gate hw:verify --gate hw:test:round --gate twin:test:model --gate twin:test:viewer --gate twin:test:bridge --gate fw:sweep --gate sim:circuit-proof --gate hw:history:all -- {{.CLI_ARGS}}
+      - python3 {{.FW_DIR}}/tools/verify_gate.py --task "{{.TASK_EXE}}" --gate fw:build --gate fw:check --gate fw:test --gate fw:run --gate fw:host-closure --gate docs:check --gate fw:emulate --gate hw:verify --gate hw:test:round --gate twin:test:model --gate twin:test:viewer --gate twin:test:bridge --gate fw:sweep --gate sim:circuit-proof --gate sim:signal-study --gate hw:history:all -- {{.CLI_ARGS}}
 
   # ---------------------------------------------------------------------------
   # The machine's component documents, generated from their templates and the
@@ -506,13 +507,13 @@ tasks:
   # ---------------------------------------------------------------------------
 
   docs:regenerate:
-    desc: Regenerate the component specification, the controller I/O enumeration, the purchase list and the control-board electrical requirements sheet from their templates under docs/sunbeam-em7000/templates, the requirement graph, the parameter descriptions and declarations, the cited firmware files, the declared configuration and the controller part record. Writes nothing when a source fails, naming it. Another machine record folder, with its own templates, is given with task docs:regenerate -- --machine FOLDER. Report as JSON with task docs:regenerate -- --format json. Needs Python 3.9 or newer and PyYAML; no requirement engine
+    desc: Regenerate the component specification, the controller I/O enumeration, the purchase list and the control-board electrical requirements sheet from their templates under docs/sunbeam-em7000/templates and the tables of figures under docs/sunbeam-em7000/tables (one YAML file per kind of fact, each document substituting the cells it states), the requirement graph, the parameter descriptions and declarations, the cited firmware files, the declared configuration and the controller part record. Writes nothing when a source fails, naming it. Another machine record folder, with its own templates, is given with task docs:regenerate -- --machine FOLDER. Report as JSON with task docs:regenerate -- --format json. Needs Python 3.9 or newer and PyYAML; no requirement engine
     dir: "{{.ROOT_DIR}}"
     cmds:
       - python3 {{.FW_DIR}}/tools/generate_component_docs.py regenerate --root . {{.CLI_ARGS}}
 
   docs:check:
-    desc: Fail when a committed component document differs from regenerated output, naming the document, the source each difference was drawn from and the command that regenerates it, and fail naming the source when one is missing, unreadable, malformed or empty, a cited node id is unresolved or not active, a cited declaration name, firmware symbol, device, heading or path is gone, a pinned figure's source differs or an anchored sentence no longer stands exactly once with its figure. Report as JSON with task docs:check -- --format json. Run by the build round when the branch changes a path the generator reads, and by the nightly unconditionally. Needs Python 3.9 or newer and PyYAML
+    desc: Fail when a committed component document differs from regenerated output, naming the document, the source each difference was drawn from and the command that regenerates it, and fail naming the source when one is missing, unreadable, malformed or empty, a table row lacks a unique id, a declared column or one honest provenance (the table, row and column are named), a cited node id is unresolved or not active, a cited declaration name, firmware symbol, device, heading or path is gone, a count is read from a prose cell instead of a table row's count, a pinned figure's source differs or an anchored sentence no longer stands exactly once with its figure. Report as JSON with task docs:check -- --format json. Run by the build round when the branch changes a path the generator reads, and by the nightly unconditionally. Needs Python 3.9 or newer and PyYAML
     dir: "{{.ROOT_DIR}}"
     cmds:
       - python3 {{.FW_DIR}}/tools/generate_component_docs.py check --root . {{.CLI_ARGS}}
@@ -570,6 +571,12 @@ tasks:
     dir: "{{.ROOT_DIR}}"
     cmds:
       - python3 {{.HW_DIR}}/tools/circuit_proof_check.py --root . --kicad-cli "{{.KICAD_CLI}}" --ngspice "{{.NGSPICE}}" {{.CLI_ARGS}}
+
+  sim:signal-study:
+    desc: Hold every board's signal study to the board files it models and to its own committed figures — for each tracked signal-study folder holding a conditions.yaml, require every board file its manifest.yaml pins to have the sha256 the manifest records, run the folder's own script again into a scratch directory (it reads the board's layout and project file, solves the traces' fields with a C solver it compiles, simulates the transmission lines and supply impedances with ngspice, and works out the closed-form figures), and require every figure of the figures.json it writes to equal the committed figures.json within the conditions file's tolerance. A pinned file that differs, a figure one side lacks, a figure outside its tolerance, a script that exits non-zero and a conditions entry no figure needs each fail, naming the file or figure. Run by fw:verify, so the nightly runs it, and not by the build round, which holds only the pinned hashes (the board tooling's test of the manifests, in hw:test:round). Needs ngspice 47, the release the committed figures were written by (set NGSPICE=/path/to/ngspice when ngspice is not on PATH), a C compiler (set CC=/path/to/cc when cc is not on PATH), and Python 3.9 or newer with PyYAML; the run takes a few minutes
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.HW_DIR}}/tools/signal_study_check.py --root . --ngspice "{{.NGSPICE}}" --cc "{{.CC}}" {{.CLI_ARGS}}
 
   hw:reads:
     desc: List every file the board designs the repository tracks read, one per line, a folder read whole ending in a slash and the repository's top level written ./ — each design's own folder, every sheet its schematic reaches, every library its tables name and the separation basis, pin allocation, controller part, parts specification, catalogue extract, derating policy, pin-limit, board rules and manufacturer limits records it is held to. Runs no check and needs no KiCad, and is how the build round's gate learns which changed paths reach a board design. Needs Python 3.9 or newer and git 2.11 or newer only

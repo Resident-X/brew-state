@@ -1,0 +1,27 @@
+# The indication refusal run, as the emulator is given it: the same machine and
+# artefact as the channel-addressing run, started from reset as a power-up
+# starts it, with the carried indication table either as built or with one byte
+# seeded so its loader refuses it.
+
+logFile @{{LOG}} true
+logLevel 0
+
+mach create "brew-state-indication-refusal"
+
+machine LoadPlatformDescription @{{PLATFORM}}
+
+{{CHANNEL_MAP}}
+
+cpu VectorTableOffset 0x08000000
+sysbus LoadELF @{{ELF}}
+
+sysbus ApplySVD @{{SVD}}
+
+python "LABEL = '{{LABEL}}'"
+python "SEED = {{SEED}}"
+python "RUN_FOR_S = {{RUN_FOR_S}}"
+python "CONVERTER_INJECT = {{CONVERTER_INJECT}}"
+
+include @{{EXERCISE}}
+
+quit

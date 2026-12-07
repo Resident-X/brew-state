@@ -8,18 +8,25 @@ apiece includes them. The rendered files are never checked in, because a copy of
 a description is a second description -- two records answering the same question,
 diverging the moment either is corrected.
 
-There are four of them, and an environment built through this script declares
+There are five of them, and an environment built through this script declares
 all of them or none. An artefact carrying a description of a machine and no
 statement of what a reading off that machine may plausibly be would either
 believe every reading or believe none; one carrying both and no band would come
 up with a control law holding its deliveries to nothing; and one carrying all
 three but no pump trim declaration has a control law that refuses to come up
 at all, since control_init requires the trim on the same terms it requires the
-band. None of those is a state anybody would choose deliberately -- so a
+band; and one carrying all four but no indication table has a machine that
+cannot show the operator its conditions, and does not start its control path.
+None of those is a state anybody would choose deliberately -- so a
 partial declaration is refused here rather than built.
 
 Which files those are is read off the environment rather than named here, so a
 second board declaring its own is covered without this script being edited.
+
+A file whose content the build must refuse -- the indication table, which the
+target would otherwise refuse only at start-up -- carries the name of its check
+on its embedding, and this runs that check on it before rendering it, stopping
+the build with the check's reason when it refuses.
 
 Generating the bytes from a file is not on its own an argument that they are the
 right bytes, so the check that compares them against what the verification tier
@@ -94,6 +101,11 @@ sources = [
         build_environments.EMBEDDED_PUMP_TRIM_OPTION,
         named[0].embedded_pump_trim,
     ),
+    (
+        embedded_description.INDICATION,
+        build_environments.EMBEDDED_INDICATION_OPTION,
+        named[0].embedded_indication,
+    ),
 ]
 
 stated = [entry for entry in sources if entry[2]]
@@ -136,6 +148,28 @@ for embedding, option, source in stated:
             f"pio_embed_description: no {embedding.description} at {source_path}\n"
         )
         env.Exit(2)  # noqa: F821
+
+    # A file whose content the build itself must refuse names the check that
+    # does it on its embedding, so every environment embedding it runs it and
+    # none has to say so. It runs before the file is rendered and before the
+    # byte comparison below, so a refused file stops the build for its own
+    # reason rather than for the comparison's, and nothing refused is rendered.
+    if embedding.content_check:
+        checked = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(project_dir, "tools", embedding.content_check),
+                "--file",
+                source_path,
+            ],
+            check=False,
+        )
+        if checked.returncode != 0:
+            sys.stderr.write(
+                f"pio_embed_description: '{environment_name}' embeds the {embedding.description} "
+                f"{source}, which {embedding.content_check} refuses, so the build stops\n"
+            )
+            env.Exit(checked.returncode)  # noqa: F821
 
     with open(source_path, "rb") as handle:
         rendered = embedded_description.render(source, handle.read(), embedding)

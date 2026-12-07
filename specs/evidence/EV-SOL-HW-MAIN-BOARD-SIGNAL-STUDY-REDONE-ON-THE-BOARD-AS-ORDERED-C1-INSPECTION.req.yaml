@@ -1,0 +1,18 @@
+id: EV-SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T18:14:45.801199Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_check.py::test_the_task_runs_the_check_with_the_ngspice_and_compiler_the_repository_names
+  artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
+attested_by: crun-979083bf0329ceea
+rationale: |
+  Stated check of the delivered study against each clause of C1, at the verified version ebfa43ea. Names the commit it models: signal-study.md opens with commit cdb3629e, the commit the independent review pinned and the order is placed on; the main board's design files at the branch head are byte-identical to it. Redoes every section on that commit: sections 1 to 8 of signal-study.md are rewritten from the committed scripts' outputs (nets, line models, crystals, sense-chain pickup, supply impedance, bring-up access, verdicts), with the SPI3 nets under their current names and the dielectric sweep kept, plus the controller maker's IBIS fast corner for the Low setting. Models, decks, scripts and inputs committed: signal-study/ holds the scripts, the 2-D field solver source, the decks and logs, figures.json, nets.json, results.md, conditions.yaml (tolerances and declared inputs), manifest.yaml (sha256 of the pinned layout and project files) and ibis-low-speed.yaml (the IBIS provenance and extracted values). Re-running reproduces within tolerance: task sim:signal-study re-ran the study against the committed figures and passed (run crun-06d089602fd0f94d's gate, after the IBIS change). A check fails while a pinned board file differs: test_signal_study_manifest_current and the synthetic tests of signal_study_check.py. Where it runs: the hash test is in the board tooling tests the build round runs, and the full re-run is declared in fw:verify and asserted absent from the round (test_verify_gate, test_round_gate, test_signal_study_check).
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1
+    type: satisfies

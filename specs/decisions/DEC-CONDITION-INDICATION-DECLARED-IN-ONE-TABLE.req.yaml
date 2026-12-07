@@ -1,0 +1,51 @@
+id: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+type: decision
+category: tactical
+title: Each condition's lights, sound and dial behaviour are entries in one declared indication table
+status: active
+version: 1
+decided_by: david
+text: |
+  How each condition is shown is declared in one indication table, firmware/params/indication.declaration, embedded in the image and parsed like the other declarations. The firmware raises conditions; it holds no lights, sound or dial behaviour of its own for any of them.
+
+  Format. Rhythms (on and off timings) and sounds (beep timings and repeat) are each named and defined once. Each condition has one entry stating its rank, its class (wait, ready, needs-you or disconnect), the keys it lights and their rhythm, its sound, and what the dials do.
+
+  Rank rule. The highest-ranked active condition owns the panel: its entry alone sets the keys, the sound and the dials. Entries are not blended.
+
+  Checks on the host. Every condition the firmware can raise has exactly one entry, and no entry names a condition it cannot raise. Every two entries are told apart by the indicators alone, comparing the lit keys and the actual timings, not names. Only the disconnect class lights all keys.
+
+  Sounds. The sounds are the five of DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING (ready, finished, needs you, fault, disconnect), their beep timings and repeat declared in the table. Entries may share a sound: entries are told apart by the lights alone.
+
+  Defaults, in rank order with 6 the highest. The rates are those of DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING.
+  1. Checking or retrying (wait): PWR slow, silent.
+  2. Ready (ready): PWR steady, sound "ready".
+  3. Load power not confirmed (needs-you): PWR fast, sound "needs you".
+  4. Switch-on checks cannot run (needs-you): PWR and MAN fast, sound "needs you". No heater can be pulsed because no casting temperature is established below its trip point, no heater pulsed with the contact open later draws while another does, or the mains current reading is absent or in doubt. Load power is not commanded, or is released, which fails safe (REQ-SAFETY-CHAIN-001.C8).
+  5. Load draws while commanded off (needs-you): PWR and PRG fast, sound "fault". It is acknowledged by holding PRG for 2 s, which returns the machine to standby with load power removed.
+  6. Load-power contact welded (disconnect): all five keys fast, sound "disconnect", repeating.
+  The dials stay at rest for all six.
+
+  Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on.
+
+  Ownership. DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON builds the table mechanism, these six entries, the buzzer output and its emulation model. DEL-INCREMENT-FULL-PANEL-AND-GAUGES keeps dial drive and dial behaviour, messages in drink terms and the later entries, which go into this table.
+rationale: |
+  Context: owner direction, 2026-12-07: how each condition is shown, by indicators, buzzer and dials, comes from a declared errors-and-warnings table and is not written into the code. The initial mapping is expected to change as the operator lives with it, and the switch-on checks already raise conditions with different urgency: a load drawing while commanded off shown only as a fast PWR flash would look the same as load power not confirmed.
+
+  Trade-offs: one table costs a declaration, its parser and host checks before the first condition can be shown. In return a pattern is changed in one place, the whole set can be checked for two conditions that look alike, and a change to what is shown touches no code that raises a condition. Code per state in the firmware is smaller at first, but spreads the patterns through the behaviour, so two conditions can come to look the same with nothing to notice it and each change of pattern is a change to protective code. Ranking with one owner of the panel hides a lower condition while a higher one is active; blending would show patterns no entry declares and the distinctness check could not cover. The indicators alone must separate the entries because the buzzer is silent for some, sounds once for others and can be silenced.
+
+  The weld latches because the keys cannot make the machine safe with the contact closed, so returning to a dark standby panel would hide a live hazard.
+
+  Reversibility: cheap. Patterns, sounds and ranks are table entries, changed by amending this decision and the table. The table's format is changed with its parser and checks.
+
+  Consequences: a new condition cannot be added without an entry. The dial field stays at rest until the dials are driven. Whether the buzzer needs a driven waveform or only on and off is not yet established on the boards; either way only its driver changes, not the table.
+options_considered:
+  - option: One declared indication table read by the firmware
+    reason_rejected: ""
+  - option: Per-state code in the firmware
+    reason_rejected: Spreads the patterns through the behaviour that raises the conditions, so nothing can check that every condition has one and that no two look alike, and changing what is shown changes protective code.
+chosen: One declared indication table read by the firmware
+links:
+  - target: REQ-MACHINE-INTERFACE-001.C21
+    type: addresses
+  - target: REQ-ACTUATION-CONFIRMATION-001.C6
+    type: addresses
