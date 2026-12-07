@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: inspection
 text: |
-  The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+  The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; a check fails while any board design file the study reads differs from that commit's, and that check runs in the build round's board tooling tests, while the full re-run of the study against its committed figures runs in the nightly complete verification and never in the build round.
 links:
   - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
     type: criterion-of

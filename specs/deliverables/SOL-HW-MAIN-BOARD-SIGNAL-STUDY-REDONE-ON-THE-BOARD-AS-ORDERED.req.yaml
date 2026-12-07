@@ -9,6 +9,8 @@ text: |
 
   Why it is needed. The study is a model of the board at commit c25f3af6 (2026-11-05), and says itself that a design change after that commit is not covered. The board has since been re-pinned and re-routed: the SPI bus moved from SPI2 to SPI3 on other controller pins, with its trunk and branch point re-routed, and the pins of seven other nets moved during routing (PHASE2-CHANGE-LIST.md). That change list planned the study to be "redone whole in phase 9", and planned DEL-HW-MAIN-BOARD-DESIGNED.C27 and DEL-HW-BRING-UP.C21 to be re-derived from the redone study, but no criterion ever required the redo, so it stayed a plan in a working document while three things came to rest on the v1 figures: C27's firmware limits (edges 5 ns or slower, clock 4 MHz or lower, which SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK builds), C21's bring-up limits, and the decision whether to fit series damping on the temperature converters' SPI3 branches (SOL-HW-MAIN-BOARD-TEMPERATURE-CONVERTER-SPI-BRANCHES-SERIES-DAMPED). Its other sections (crystals, sense-chain pickup, supply impedance) were also taken on the v1 copper. The study's scripts and outputs were never committed, so it cannot be re-run from the repository.
 
+  Who uses it. The study's output is read by PER-BUILDER-001, the person who orders, builds and brings up the board with a multimeter, a bench supply, a debugger and free software, and no laboratory or oscilloscope. They need from this leaf the figures and the limits that cite them: which verdicts are settled before order and which, if any, would hold the order (a limit out of agreement, or a change of copper), and, when the study's check fails, the file or figure at fault. How each bring-up result is then closed with the builder's own means, or by analysis, is the work of SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS, which rests on the figures this leaf supplies; this leaf does not restate those closures. The firmware's SPI3 configuration check and its failure lines are read by the same person.
+
   When to build it. Before the main board is ordered: if the re-routed copper rings worse than the v1 model, the firmware limits or the board may need to change, and REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7 asks that such an issue be resolved before order rather than found at bring-up. Whether this leaf holds the order is the owner's ordering decision.
 
   Settled for the build:
@@ -33,5 +35,5 @@ links:
     type: derives-from
 brief_confirmation:
   confirmer: claude-sonnet-5-5 (independent brief reviewer)
-  fingerprint: a1f0f72647c3349ea7cf68b9f0ad387cd1b5c3a9e82c01bcf162e84d80713b1e
+  fingerprint: 0d08830f3dcd1d9419f0efb7fb8afe96693d0b1a8c6c9ea6e5203773cd34a714
   gating_profile: ""
