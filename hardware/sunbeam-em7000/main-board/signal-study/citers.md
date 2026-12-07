@@ -21,7 +21,7 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `hardware/sunbeam-em7000/main-board/traceability.md:35` | `\| Yes \| SS4 as M2 \|` | SS4: about 0.5 uV (NTC_WAND, no longer the same as M2) | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:38` | `SS4: 0.06 / 0.10 uV` | SS4: 0.5 to 1.2 uV (STMP_AN, BREW_AN, SPARE_AN2) | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:39` | `\| Yes \| SS4 as M6 \|` | SS4: 0.9 to 2.1 uV (CURR1_AN, CURR2_AN, no longer the same as M6) | this change |
-| `hardware/sunbeam-em7000/main-board/traceability.md:46` | `Kelvin pair pickup 0.076 % of signal, 0.044 degree` | Kelvin pair pickup 0.057 % of signal, in quadrature (the redone study states no phase angle) | this change |
+| `hardware/sunbeam-em7000/main-board/traceability.md:46` | `Kelvin pair pickup 0.076 % of signal, 0.044 degree` | Kelvin pair pickup 0.078 % of the same-current signal (8.6 uV rms at 11 A), in quadrature (the redone study states no phase angle) | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:47` | `SS4: 0.06 of a code` | SS4: 0.07 of a code | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:48` | `WT2_SP_RAW 2.9-6.3 uV from PT2_CS` | worst 0.27 uV on WT2_INA_P (6.7 ppm of full scale) | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:49` | `VREF+ under 0.001 uV` ; `SS5 C409 5.4 mm` | VREF+ 0.05 uV; SS5: C409 and FB301 not assessed (the redone study states no C409 distance) | this change |
@@ -29,7 +29,7 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `hardware/sunbeam-em7000/main-board/traceability.md:69` | `all pins under 1.4 ohm to 50 MHz; C401 pin 11 weakest` | every controller pin under 1.4 ohm to 470 MHz; U601 DVDD weakest (94 MHz); HX711 +5V pins above it from 28 MHz | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:71` | `HSE margin 1.9-3.5x; LSE 1.0-1.8x` ; `C414/C415 20p, C416/C417 4.7p` | HSE margin 2.3-2.9x; LSE 1.07-1.40x; and the row's part values, stale since the review's capacitor change, to 30p and 18p (not fitted) | this change |
 | `hardware/sunbeam-em7000/main-board/traceability.md:117` | `C401 10.3 mm from U401.11` | C401 9.1 mm from U401.11; the HX711 supply capacitors 17 to 21 mm from their pins added | this change |
-| `hardware/sunbeam-em7000/main-board/signal-study.md:83` | `GPIO speed Low or Medium` | GPIO speed Low; Medium (edge as fast as 2.8 ns, 0.31 V at 2.5 ns) does not qualify | this change |
+| `hardware/sunbeam-em7000/main-board/signal-study.md:83` | `GPIO speed Low or Medium` | GPIO speed Low; Medium (published at 2.8 ns at most, 0.31 V at 2.5 ns) does not qualify | this change |
 | `hardware/sunbeam-em7000/main-board/PLAN.md:395` | `at 6.05 ps/mm` ; `about 2700 mm` | at 5.88 ps/mm, about 2400 mm (27.9 ns / (2 x 5.88 ps/mm)) | this change |
 | `hardware/sunbeam-em7000/main-board/circuit-verdicts.md:158` | `CL 12.6 pF with the pin and board strays` ; `review gave 5.95 pF` | CL 12.7 pF; 6.05 pF | this change |
 | `hardware/sunbeam-em7000/main-board/circuit-verdicts.md:719` | `are 30 pF (CL 19.6 pF)` | CL 19.9 pF | this change |
@@ -229,7 +229,6 @@ The hits of step 2 other than the amended lines above, with the figure that matc
 | `hardware/sunbeam-em7000/main-board/schematic-review.md:10264` | 0.5[-–— ]*to?[-–— ]*1.4 V, 4.1 to 4.7 V | b | dated review, sign-off or evidence record |
 | `hardware/sunbeam-em7000/main-board/signal-study.md:27` | 1.4 ohm | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |
 | `hardware/sunbeam-em7000/main-board/signal-study.md:56` | 88 % | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |
-| `hardware/sunbeam-em7000/main-board/signal-study.md:113` | 7.3 pF | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |
 | `hardware/sunbeam-em7000/main-board/signal-study.md:144` | 1.4 ohm | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |
 | `hardware/sunbeam-em7000/main-board/signal-study.md:146` | 1.4 ohm | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |
 | `hardware/sunbeam-em7000/main-board/signal-study.md:157` | 1.4 ohm, 71 MHz | c | the redone study itself; a redone figure or the yardstick that equals a v1 number |

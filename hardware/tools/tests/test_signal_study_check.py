@@ -235,6 +235,28 @@ class SignalStudyCheckTest(unittest.TestCase):
                 self.assertEqual(1, len(problems), problems)
                 self.assertIn("conditions.yaml", problems[0])
 
+    def test_a_non_finite_or_negative_tolerance_anywhere_in_the_conditions_is_refused_so_no_figure_goes_unheld(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        entry = "tolerances:\n  - figure: 'sck.*'\n    tolerance: {tolerance}\n    absolute: {absolute}\n    reason: transient crossing\n"
+        for value in (".nan", ".inf", "-.inf", "-1", "true"):
+            for key in ("tolerance", "absolute"):
+                with self.subTest(where="entry", key=key, value=value):
+                    fields = {"tolerance": "0.005", "absolute": "0.001", key: value}
+                    study = self.study(conditions=CONDITIONS.replace("tolerances: []\n", entry.format(**fields)))
+                    study.mode("drift")
+                    problems = study.problems()
+                    self.assertEqual(1, len(problems), problems)
+                    self.assertIn("conditions.yaml", problems[0])
+                    self.assertIn(f"sck.* has a {key} that is not a finite non-negative number", problems[0])
+            for key in ("timeout_s", "tolerance", "absolute"):
+                with self.subTest(where="top level", key=key, value=value):
+                    study = self.study(conditions=f"{key}: {value}\ninputs:\n  - mode\n")
+                    problems = study.problems()
+                    self.assertEqual(1, len(problems), problems)
+                    self.assertIn(f"`{key}` must be a finite non-negative number", problems[0])
+        finite = self.study(conditions=CONDITIONS.replace("tolerances: []\n", entry.format(tolerance="0", absolute="0")))
+        self.assertEqual([], finite.problems())
+
     def test_a_figure_beyond_the_tolerance_fails_naming_the_figure_and_one_within_it_passes(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
         study = self.study()

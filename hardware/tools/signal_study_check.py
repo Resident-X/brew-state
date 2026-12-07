@@ -139,8 +139,8 @@ def load_conditions(folder: str) -> dict:
     if not isinstance(data["run"], str) or os.path.basename(data["run"]) != data["run"]:
         raise Malformed(f"{path}: `run` must be the name of a script in the study's folder")
     for key in ("timeout_s", "tolerance", "absolute"):
-        if isinstance(data[key], bool) or not isinstance(data[key], (int, float)) or data[key] < 0 or not math.isfinite(data[key]):
-            raise Malformed(f"{path}: `{key}` must be a non-negative number")
+        if not is_number(data[key]) or data[key] < 0:
+            raise Malformed(f"{path}: `{key}` must be a finite non-negative number")
     if not isinstance(data["tooling"], list) or not all(isinstance(t, str) and t == os.path.normpath(t) and not os.path.isabs(t) and not t.startswith("..") for t in data["tooling"]):
         raise Malformed(f"{path}: `tooling` must be a list of normalised repository paths of the tool files the study imports")
     if not isinstance(data["inputs"], list):
@@ -159,8 +159,8 @@ def load_conditions(folder: str) -> dict:
         if not str(entry["reason"]).strip():
             raise Malformed(f"{path}: the tolerances entry for {entry['figure']} has an empty reason")
         for key in ("tolerance", "absolute"):
-            if key in entry and (isinstance(entry[key], bool) or not isinstance(entry[key], (int, float)) or entry[key] < 0):
-                raise Malformed(f"{path}: the tolerances entry for {entry['figure']} has a {key} that is not a non-negative number")
+            if key in entry and (not is_number(entry[key]) or entry[key] < 0):
+                raise Malformed(f"{path}: the tolerances entry for {entry['figure']} has a {key} that is not a finite non-negative number")
     return data
 
 
