@@ -9,6 +9,8 @@ text: |
   Each thermoblock's casting stays below its protection trip point by the declared margin in every phase the machine passes through: heating from cold, recovery after a draw, and a steam draw of any length, including one long enough that the casting keeps rising while the operator is still drawing. The margin holds at the lowest thermal mass the machine can be in as well as at nominal.
 
   Warm-up and recovery are commanded from the energy the heated mass and its water need, not from temperature error alone, so the approach to readiness is fast without driving the casting through the margin. What the loops regulate, the water leaving a block or the steam pressure, is not what protection acts on, and the casting is held to its margin whatever the regulated quantity is doing.
+
+  The steam casting is also held at or under the declared casting ceiling in every phase. The flash-generator decision makes that ceiling the limit the steam loop respects, bounding trapped vapour by saturation as a control limit rather than containment; the trip-point margin alone would admit a casting well above it.
 rationale: |
   The robust-control requirement was amended to require the margin on the casting, not on the regulated quantity, in every phase, and the timeliness requirement bounds overshoot on approach to readiness by that same margin. The finished loops regulate the leaving water and the steam pressure and bound the commanded target against the trip point; nothing in the graph owned holding the casting itself to the margin, including through a long steam draw, so this task owns it.
 
