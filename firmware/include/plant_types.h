@@ -85,7 +85,7 @@ typedef enum {
      * all. The wand is opened by hand, so the rate arrives at the step from
      * outside and nothing the control law writes sets it.
      *
-     * What it reports is the rate the step was told steam is leaving at, as the
+     * What it reports is the rate the wand asked the step for, as the
      * structure's own admissibility guard leaves it, over the step just taken. A
      * rate below zero, and any rate that is not finite, is reported as no draw.
      * A structure's relations may act on less than this figure, where its own
