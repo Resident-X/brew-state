@@ -1,6 +1,6 @@
 # Signal study of the routed main board (commit cdb3629e)
 
-A model of the board file as it stands at commit cdb3629e670305b9ae1ae444641d25d3cfdd0208, the commit the independent review pinned and the one the production files are exported from: `hardware/sunbeam-em7000/main-board/main-board.kicad_pcb` and `main-board.kicad_pro`. It is a model and not a measurement: no board of this design exists yet and nothing here was measured on a bench. The study edited nothing in the repository.
+A model of the board file as it stands at commit cdb3629e670305b9ae1ae444641d25d3cfdd0208, the commit the independent review pinned (the production files were exported from e5f45dc9, which changes no design file since it): `hardware/sunbeam-em7000/main-board/main-board.kicad_pcb` and `main-board.kicad_pro`. It is a model and not a measurement: no board of this design exists yet and nothing here was measured on a bench. The study edited nothing in the repository.
 
 ## Provenance
 
@@ -80,7 +80,7 @@ Reading the table: the SPI3 trunk from the controller to the converter cell is a
 | AMC pins (U601 behind R610 or R611) | none | 0.41 | 0.20 | 0.09 | 0.03 | 0.00 | 0.00 | 0.00 | 0.00 |
 | the same | diodes | 0.37 | 0.20 | 0.09 | 0.03 | 0.00 | 0.00 | 0.00 | 0.00 |
 
-At the fastest edge (1 ns, 15 ohm) the MAX31865 pins ring by 0.2 to 0.85 V across the heights and both signals (0.22 V at 0.07 mm to 0.85 V at 0.20 mm); the converter's pins, behind their 33 ohm parts, by 0.3 to 0.4 V. No run crosses a threshold again after its first crossing (zero re-crossings in every corner): the sampling edge is clean and the 33 ohm parts at R610 and R611 are effective on the AMC branch. Undershoot mirrors overshoot. Delay driver to receiver is 0.5 to 1.0 ns. Verdict: **marginal, firmware-closed.** With edge time of 5 ns or more (GPIO speed Low or Medium) overshoot is 0.2 V or less (0.18 V) against the 0.3 V the readings are held to, with no copper change. At the fastest setting the MAX31865 inputs would see up to 4.2 V against an unknown pin rating.
+At the fastest edge (1 ns, 15 ohm) the MAX31865 pins ring by 0.2 to 0.85 V across the heights and both signals (0.22 V at 0.07 mm to 0.85 V at 0.20 mm); the converter's pins, behind their 33 ohm parts, by 0.3 to 0.4 V. No run crosses a threshold again after its first crossing (zero re-crossings in every corner): the sampling edge is clean and the 33 ohm parts at R610 and R611 are effective on the AMC branch. Undershoot mirrors overshoot. Delay driver to receiver is 0.5 to 1.1 ns at the 15 ohm drive corners and 1.3 to 2.5 ns at 50 ohm. Verdict: **marginal, firmware-closed.** With edge time of 5 ns or more (GPIO speed Low; Medium does not qualify, since its edge can be as fast as 2.8 ns and at 2.5 ns the MAX31865 pins ring to 0.31 V) overshoot is 0.2 V or less (0.18 V) against the 0.3 V the readings are held to, with no copper change. At the fastest setting the MAX31865 inputs would see up to 4.2 V against an unknown pin rating.
 
 **Return path (MISO).** Drivers: AMC DOUT through R613 (Rout up to 660 ohm, the 1 mA VOH limit), MAX31865 SDO (up to 250 ohm, 1.6 mA VOH limit), each with a 2 ns output edge (assumed; neither sheet states one). The added delay at the controller pin's 0.7 VDD, counted from the source ramp's own 70 percent instant:
 
