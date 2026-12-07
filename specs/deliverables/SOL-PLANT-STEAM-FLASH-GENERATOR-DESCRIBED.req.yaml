@@ -8,6 +8,8 @@ text: |
   Complete the thermoblock description's account of the flash generator and bring every committed analysis record into line with it. The relations themselves (orifice law, held liquid inventory, saturation relation, casting ceiling with its origin, modelled outlet superheat and its heat balance) and each coefficient's declared error are already stated in the description; this work checks each against the criteria and adds what is missing, chiefly the omissions the flash-generator relations leave open. The parameter stability tool still justifies its steam horizon, and states in the record it emits, the retired behaviour in which a standing pressure deficit climbs the block; that justification and prose are rewritten against the flash-generator control law and the stability record is regenerated with its tool. The protection margin, parameter dominance, parameter identifiability and casting peak records are confirmed current against the final model, and any whose generator or pinned inputs this change alters is regenerated with its own tool.
 
   Finished delivery nodes that described the earlier steam model are left as they stand; this solution's criteria are the current statement.
+
+  The surfaces that explain the steam model, each read for its claims against the code: the thermoblock description and the rationale text of the thermoblock parameters and the steam control declaration; the plant and steam control headers and source comments; the host harness the analyses drive (the steam draw, the cross-tier draw and the native entry point); the five record generators (protection margin, parameter sweep, parameter stability, parameter identifiability, casting peak) and the records they emit; and the tests that check those records. What the analyses' steam control is built from is stated as the harness prints it, once the steam analyses hold the control at the declared description, which this solution depends on.
 links:
   - target: DEL-STEAM-PATH-FLASH-GENERATOR.C6
     type: derives-from
@@ -22,6 +24,8 @@ links:
   - target: DEC-STEAM-DRYNESS-IS-A-MODELLED-OUTLET-SUPERHEAT
     type: justified-by
   - target: SOL-PLANT-STEAM-FLASH-GENERATOR
+    type: depends-on
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
     type: depends-on
 brief_confirmation:
   confirmer: claude-opus-5-5 (independent brief reviewer)

@@ -1,0 +1,12 @@
+id: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4
+type: criterion
+title: The records are regenerated against the held control and a corner the held control fails is reported, not retuned
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Every analysis record whose steam corners change is regenerated with its own tool in the same change, and every sha256 each record prints matches the file it names. A steam corner that passed with the loop built from its own machine and fails with the control held is reported in its record as a control finding, and no coefficient, gain or declaration is changed in this solution to make it pass. Out of scope: correcting the control for any such finding, which is authored as its own node when found.
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
+    type: criterion-of

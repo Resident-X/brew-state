@@ -1,0 +1,12 @@
+id: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C1
+type: criterion
+title: The steam draw builds its control loop from a description named separately from the machine's
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The host steam draw accepts one description for the simulated machine and one for the steam control path. When the same description is named for both, its output is identical to the single-description run it replaces, so every existing caller and the cross-tier comparison keep holding. A control description the loader refuses is refused by the run, naming it, and no run proceeds on a partial or default control description.
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
+    type: criterion-of

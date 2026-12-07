@@ -1,0 +1,12 @@
+id: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2
+type: criterion
+title: Every analysis steam corner holds the steam control at the declared description while the machine moves
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  In the protection margin, parameter sweep, parameter stability, parameter identifiability and casting peak analyses, every steam corner moves the machine's description alone and builds the steam control from the declared description the machine was nominally built to. A test fails if any analysis steam corner runs a control loop built from the corner machine's description.
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
+    type: criterion-of
