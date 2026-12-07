@@ -101,6 +101,7 @@ Cc6_u621 c6_u621 0 8e-12
 Cc6_amc c6_amc 0 8e-12
 Cc6_rx c6_rx 0 5e-12
 .model DCLAMP D(IS=1e-14 N=1 RS=2)
+.save v(c0_rx) v(c1_rx) v(c2_rx) v(c3_rx) v(c4_rx) v(c5_rx) v(c6_rx)
 .tran 20p 130.0n 0 20p
 .control
 set wr_vecnames

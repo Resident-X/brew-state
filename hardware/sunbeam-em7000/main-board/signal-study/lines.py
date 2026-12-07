@@ -9,6 +9,7 @@ and the figures worked out from the waveforms are the outputs.
 
 from __future__ import annotations
 
+from array import array
 import math
 import os
 import re
@@ -120,8 +121,13 @@ def run_ngspice(ngspice: str, deck: str, workdir: str) -> Tuple[str, str]:
 
 
 def read_wrdata(path: str, n_vectors: int):
-    """Parse wrdata output: per vector a time column then a value column. Returns list of (times, values)."""
-    cols = [[] for _ in range(2 * n_vectors)]
+    """Parse wrdata output: per vector a time column then a value column. Returns list of (times, values).
+
+    One transient writes the same time column for every vector, so it is held once and shared; the columns are
+    packed doubles, not lists of Python floats, which is what keeps a deck of hundreds of thousands of rows small.
+    """
+    times = array("d")
+    cols = [array("d") for _ in range(n_vectors)]
     with open(path, encoding="utf-8") as handle:
         for line in handle:
             parts = line.split()
@@ -131,9 +137,12 @@ def read_wrdata(path: str, n_vectors: int):
                 values = [float(tok) for tok in parts]
             except ValueError:
                 continue                          # the header line of vector names
-            for i, x in enumerate(values):
-                cols[i].append(x)
-    return [(cols[2 * i], cols[2 * i + 1]) for i in range(n_vectors)]
+            if any(x != values[0] for x in values[2::2]):
+                raise RuntimeError(f"{path}: the vectors of one run do not share a time column")
+            times.append(values[0])
+            for i in range(n_vectors):
+                cols[i].append(values[2 * i + 1])
+    return [(times, cols[i]) for i in range(n_vectors)]
 
 
 def crossings(t: List[float], v: List[float], level: float, rising: bool, start: float = -1e9, stop: float = 1e9) -> List[float]:
@@ -198,6 +207,8 @@ def build_deck(title: str, dat_name: str, board: Board, solver: stackup.Solver, 
             order.append((copy["key"], label))
             names.append(f"{tag}_{port}")
     lines.append(".model DCLAMP D(IS=1e-14 N=1 RS=2)")
+    # only the measured nodes are kept: ngspice otherwise holds every node and branch of every copy for all the time points
+    lines.append(f".save {wrdata_vectors(names)}")
     lines.append(f".tran 20p {T_STOP}n 0 20p")
     lines.append(".control\nset wr_vecnames\nrun")
     lines.append(f"wrdata {dat_name} {wrdata_vectors(names)}")
