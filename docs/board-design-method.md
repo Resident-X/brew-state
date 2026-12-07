@@ -2017,6 +2017,16 @@ Wherever a rule item asks whether a track meets a pad, the pre-order check judge
 - **Kind:** rule. **Severity:** quality.
 - **Source:** `hardware/proof/review-proof/layout-review.md`, round 1, findings 1.44 to 1.48, which record that board's tracks entering long pads from their sides and at a slant; and, for the figure of 2, Altium, *Altium Designer* documentation, *SMT Rule Types*, *SMD Entry* ("Pads can always be entered from either end (the shorter edge)"; "The longer edge of the pad is considered the side. Note that the side option is only applied if the Side length > 2x End length"; "if the pad is 2mm x 1mm then the side option is ignored (all sides are treated as ends)"), https://www.altium.com/documentation/altium-designer/pcb/design-rule-types/smt, read 2026-10-15, so a pad exactly twice as long as it is wide has only ends.
 
+#### WORK-11. A zone outline carries no step under 1 mm other than a chamfer at a corner or neck
+
+- **Applies when:** always.
+- **Asks:** Seen at the zoom a reviewer works at, does the outline of every copper zone run in straight edges, with no offset or step under 1 mm in an edge, apart from a single chamfer at a corner or at a neck?
+- **Passes:** Each edge of a zone's outline is one straight line from one corner or neck to the next, and where the zone's width changes it changes by one taper of 1 mm or more. One chamfer at about 45 degrees, judged by eye, at a corner of the outline or at a neck, of any length, passes, so the short chamfers that ease a zone into a narrow neck at a part's pad pass, as does a chamfer at a zone's corner. A chamfer that is not at a corner or a neck, an offset of a few tenths of a millimetre that moves an edge sideways and leaves two parallel stretches, or a run under 1 mm between two parallel stretches of one edge, does not.
+- **Fails, as the views show it:** on `layer-F.Cu` or `layer-B.Cu`, a zone edge that kinks sideways by less than 1 mm part-way along its length, so that the strip above and the body below have edges a few tenths of a millimetre apart; the same kink in any other zone outline.
+- **Judged on:** every `layer-<copper layer>`.
+- **Kind:** judgement. **Severity:** cosmetic.
+- **Source:** `hardware/sunbeam-em7000/heater-wall-board/layout-review.md`, round 7, finding 7.2, which records a zone's edge stepping 0.3 mm inward by a 0.424 mm 45-degree run, the kind of offset `WORK-5` forbids in tracks. Not a measured rule, and the item adds no check line: `WORK-5`'s 1 mm is a track figure with no published source, and applied to zone outlines it would flag the short chamfers at necks that pass, so the figure for an outline has no source outside the check. A published guide on the edge steps of a copper pour, giving a figure, would turn this item into a measured rule.
+
 Out of scope for this section: applying the catalogue to a finished layout, which the [layout review](#layout-review) does, and producing the views it is judged on, which [Layout review views](#layout-review-views) describes.
 
 ## Schematic drawing convention
