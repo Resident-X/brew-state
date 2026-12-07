@@ -353,7 +353,7 @@ class DeclarationTest(unittest.TestCase):
         return self.taskfile[start:min(x for x in (end, following) if x != -1)]
 
     def test_the_task_runs_the_check_with_the_ngspice_and_compiler_the_repository_names(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
         block = self.task_block("sim:signal-study")
         self.assertIn("signal_study_check.py", block)
         self.assertIn('--ngspice "{{.NGSPICE}}"', block)
@@ -362,7 +362,7 @@ class DeclarationTest(unittest.TestCase):
         self.assertIn("not by the build round", block)
 
     def test_the_complete_verification_declares_the_check_and_the_build_round_does_not_run_it(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
         verify = self.taskfile[self.taskfile.index("verify_gate.py --task"):]
         verify = verify[:verify.index("\n")]
         self.assertIn("--gate sim:signal-study", verify)
@@ -372,7 +372,7 @@ class DeclarationTest(unittest.TestCase):
         self.assertNotIn("signal-study", round_gate)
 
     def test_the_hosted_runner_already_builds_ngspice_47_and_a_compiler_comes_with_the_runner_image(self):
-        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
         with open(os.path.join(REPOSITORY, ".github", "workflows", "nightly-verify.yml"), encoding="utf-8") as handle:
             workflow = handle.read()
         # ngspice is built from its source archive on the runner, which needs the runner's C compiler: the study's solver is built by the same one
