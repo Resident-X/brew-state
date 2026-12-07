@@ -303,10 +303,11 @@ int steam_draw_run(const plant_parameters_t *machine_parameters,
     }
 
     /*
-     * The bound the steam side holds trapped pressure to, stated before anything
-     * is driven so a reader of the run has it with the run. A structure with no
-     * steam ceiling states none; one that has one and cannot state it ends the
-     * run, because a run that dropped its own bound is not one to read.
+     * The bound the model's reported trapped pressure is capped at, which nothing
+     * holds the casting to, stated before anything is driven so a reader of the
+     * run has it with the run. A structure with no steam ceiling states none; one
+     * that has one and cannot state it ends the run, because a run that dropped
+     * its own bound is not one to read.
      */
     if (casting_ceiling_report(stdout, machine_parameters) == CASTING_CEILING_REFUSED) {
         (void)fprintf(stderr, "steam draw: the casting ceiling could not be stated\n");
@@ -401,7 +402,7 @@ int steam_draw_run(const plant_parameters_t *machine_parameters,
         /*
          * The rate is carried into the step rather than onto a channel, because
          * nothing commands it: the wand is a mechanical valve opened by hand,
-         * and what leaves through it arrives at the model from outside the
+         * and what it asks for arrives at the model from outside the
          * machine. It is divided down from the thousandths the course states it
          * in, which is the resolution a course file can express and not a claim
          * about what any instrument could measure -- nothing on this machine

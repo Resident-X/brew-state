@@ -2,7 +2,7 @@
  * The host tier's steam loop, run across a commanded draw, reporting what the
  * plant model underneath it did at every control interval.
  *
- * A draw here is a course of demand: how fast steam is leaving the machine over
+ * A draw here is a course of demand: how fast the wand asks for steam over
  * each interval, which is what an operator's hand on the wand decides and
  * nothing inside the machine does. The wand's microswitch follows from the same
  * course rather than being stated beside it -- see steam_draw_t below for why a
@@ -83,7 +83,7 @@ typedef struct {
     const uint32_t *interval_millis;
 
     /*
-     * The rate steam is leaving the machine during each interval, in
+     * The rate the wand asks for steam at during each interval, in
      * thousandths of a millilitre of water turned to vapour per second, one
      * entry per interval.
      *
@@ -92,7 +92,7 @@ typedef struct {
      * halves of one mechanical act: the valve the operator opens is what both
      * closes the contact and lets the steam out. A record able to state them
      * separately would be able to state a draw nobody opened the wand for, and
-     * a turned wand passing nothing -- neither of which is a machine, and both
+     * a turned wand asking for nothing -- neither of which is a machine, and both
      * of which a loop reading the contact would answer as though they were. So
      * an interval asking for a rate is an interval the contact reports made,
      * and an interval asking for nothing is one it reports open.

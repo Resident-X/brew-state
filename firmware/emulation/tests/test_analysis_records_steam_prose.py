@@ -61,6 +61,13 @@ RETIRED = (
     r"it steps none",
     r"approaches its setpoint from above",
     r"superheat loop",
+    # The ceiling caps the reported figure and nothing holds anything to it, and
+    # a course states what the wand asks for rather than what leaves.
+    r"holds? (the )?trapped pressure (to|at|under|below)",
+    r"(how fast|the rate) steam is leaving the machine",
+    r"wand (is|can be) passing",
+    r"wand passing nothing",
+    r"held an order hotter",
 )
 
 # What is searched, by rule: every tracked file under these roots whose name

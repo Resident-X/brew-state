@@ -329,7 +329,7 @@ static char *read_file(const char *path, size_t *length)
  * What the second figure means belongs to the draw being run and not to this
  * reader. The brew draw reads it as the permille the pump is asked for; the
  * steam draw reads it as the thousandths of a millilitre per second the wand is
- * passing. That is why the ceiling a figure is held to and the sentence a
+ * asking for. That is why the ceiling a figure is held to and the sentence a
  * refusal is reported in both arrive as arguments -- a reader carrying either
  * of them would be a reader that knew which draw it was serving, and the second
  * draw would then need a second copy of the whole of this.
@@ -620,15 +620,14 @@ static int run_the_steam_draw(char **arguments, const char *control_path,
      * The ceiling on a commanded rate is what the figure is carried in and not
      * a judgement about how fast a wand can pass steam. Nobody has established
      * that rate for this machine or its type, and inventing a bound here would
-     * be this file quietly declaring one. What refuses a rate the equations
-     * cannot act on is the model's own admissibility guard, which is where the
-     * question belongs.
+     * be this file quietly declaring one. How much of a rate is honoured is
+     * the plant model's to say, which is where the question belongs.
      */
     uint32_t intervals = 0u;
     uint32_t *cadence = NULL;
     uint32_t *demand = NULL;
     if (!read_the_course(arguments[2], 0xFFFFFFFFuL,
-                         "rate the wand can be passing, in thousandths of a millilitre per second",
+                         "rate the wand can be asking for, in thousandths of a millilitre per second",
                          &cadence, &demand, &intervals)) {
         return 1;
     }
