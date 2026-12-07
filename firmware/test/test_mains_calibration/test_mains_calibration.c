@@ -58,6 +58,17 @@ static double milli_per_code(mains_channel_t channel)
            HALF_SCALE_CODES;
 }
 
+/* The module's reading of a window, which a test of a valid window requires it
+ * to give. */
+static int32_t reading_of(mains_channel_t channel, const int32_t *samples, size_t count,
+                          const mains_correction_t *correction)
+{
+    int32_t rms_milli = 0;
+    TEST_ASSERT_TRUE_MESSAGE(mains_rms_milli(channel, samples, count, correction, &rms_milli),
+                             "a valid window gave no reading");
+    return rms_milli;
+}
+
 /* A square wave of `amplitude` codes about `centre`: half the window at
  * centre + amplitude, half at centre - amplitude. Its root-mean-square about
  * zero is sqrt(amplitude^2 + centre^2), and about its centre exactly
@@ -147,13 +158,13 @@ void test_a_reading_is_corrected_by_the_stored_gain(void)
     const mains_correction_t voltage = mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
     const mains_correction_t current = mains_calibration_now().correction[MAINS_CHANNEL_CURRENT];
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_VOLTAGE, 1100000.0),
-                            mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
+                            reading_of(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_CURRENT, 900000.0),
-                            mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &current));
+                            reading_of(MAINS_CHANNEL_CURRENT, samples, WINDOW, &current));
     /* And not the figure the drawn scale gives, which a path ignoring the gain
      * would report. */
     TEST_ASSERT_NOT_EQUAL(expected_milli(MAINS_CHANNEL_VOLTAGE, 1000000.0),
-                          mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
+                          reading_of(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
 }
 
 /// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1: A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
@@ -167,14 +178,14 @@ void test_a_reading_is_corrected_by_the_stored_offset(void)
 
     const mains_correction_t voltage = mains_calibration_now().correction[MAINS_CHANNEL_VOLTAGE];
     TEST_ASSERT_EQUAL_INT32(expected_milli(MAINS_CHANNEL_VOLTAGE, 400000.0),
-                            mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
+                            reading_of(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &voltage));
 
     /* The current channel's offset is the other way, so its centre moves to
      * 60000 codes and the square's root-mean-square takes that in. */
     const mains_correction_t current = mains_calibration_now().correction[MAINS_CHANNEL_CURRENT];
     TEST_ASSERT_EQUAL_INT32(
         expected_milli(MAINS_CHANNEL_CURRENT, sqrt(400000.0 * 400000.0 + 60000.0 * 60000.0)),
-        mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &current));
+        reading_of(MAINS_CHANNEL_CURRENT, samples, WINDOW, &current));
 }
 
 /// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1: A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
@@ -192,7 +203,7 @@ void test_the_offset_is_applied_to_each_sample_before_the_root_mean_square(void)
     const double raw_rms = sqrt(300000.0 * 300000.0 + 50000.0 * 50000.0);
     const int32_t after_rms = expected_milli(MAINS_CHANNEL_CURRENT, (raw_rms - 50000.0) * 1.2);
 
-    const int32_t reading = mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &correction);
+    const int32_t reading = reading_of(MAINS_CHANNEL_CURRENT, samples, WINDOW, &correction);
     TEST_ASSERT_EQUAL_INT32(per_sample, reading);
     TEST_ASSERT_NOT_EQUAL(after_rms, reading);
 }
@@ -464,7 +475,7 @@ static void assert_sine_rms(mains_channel_t channel, double frequency_hz, double
                                          phase));
     }
     const double true_rms_milli = amplitude_codes / sqrt(2.0) * milli_per_code(channel);
-    const int32_t reading = mains_rms_milli(channel, samples, WINDOW, &DRAWN_SCALE);
+    const int32_t reading = reading_of(channel, samples, WINDOW, &DRAWN_SCALE);
     const double tolerance = window_tolerance_milli(channel, frequency_hz, true_rms_milli);
     /* The tolerance is a few tenths of a percent at most, so it cannot pass a
      * reading that took another window or another scale. */
@@ -503,12 +514,48 @@ void test_the_window_is_the_samples_of_100_ms_and_the_scale_is_the_boards_drawn_
         samples[i] = (i % 2u) == 0u ? 4194304 : -4194304;
     }
     TEST_ASSERT_EQUAL_INT32(720600,
-                            mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &DRAWN_SCALE));
+                            reading_of(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &DRAWN_SCALE));
     TEST_ASSERT_EQUAL_INT32(18750,
-                            mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &DRAWN_SCALE));
+                            reading_of(MAINS_CHANNEL_CURRENT, samples, WINDOW, &DRAWN_SCALE));
 
     /* A window of no samples, or more than the window holds, is not a reading. */
-    TEST_ASSERT_EQUAL_INT32(0, mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, 0u, &DRAWN_SCALE));
+    int32_t untouched = 12345;
+    TEST_ASSERT_FALSE(mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, 0u, &DRAWN_SCALE, &untouched));
+    TEST_ASSERT_FALSE(
+        mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW + 1u, &DRAWN_SCALE, &untouched));
+    TEST_ASSERT_EQUAL_INT32(12345, untouched);
+}
+
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: Each of the two mains channels is a sensor channel of the hardware seam that every implementation answers, and its reading is the root-mean-square of the chip's samples over the 100 ms just elapsed, refreshed every control step, in millivolts and milliamps. A test fails if a reading is not refreshed every control step, if the simulated build does not return the value a test sets for each channel. An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel at both 50 Hz and 60 Hz, if that value differs from the one the host build's correction and root-mean-square compute from the same samples and record, if the channel does not report absent until a full 100 ms of samples exists after start, or if the channel is not reported failed when the chip does not answer. Out of scope: the channels' accuracy figures, which the board's error-budget record carries, and the plant model's electrical side, which the first increment builds.
+void test_a_window_holding_a_sample_outside_the_chips_code_range_gives_no_reading(void)
+{
+    /* The chip's extreme codes, at the largest gain and offset the span allows,
+     * still give a reading: the refusal is of codes the chip cannot produce. */
+    static int32_t samples[WINDOW];
+    const mains_correction_t widest = { MAINS_GAIN_LIMIT_PPM, -MAINS_OFFSET_LIMIT_CODES };
+    square_wave(samples, -1, 8388607);
+    int32_t rms_milli = 0;
+    TEST_ASSERT_TRUE(mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &widest, &rms_milli));
+    TEST_ASSERT_TRUE(rms_milli > 0);
+
+    /* One code past the chip's range at either end, anywhere in the window, and
+     * there is no reading: such a sample was not produced by the chip, and a
+     * reading made from it would not be one. Large enough codes would also carry
+     * the sum of squares past 64 bits. */
+    const int32_t outside[] = { MAINS_CODE_MAX + 1, MAINS_CODE_MIN - 1, INT32_MAX, INT32_MIN };
+    const size_t at[] = { 0u, WINDOW / 2u, WINDOW - 1u };
+    for (size_t o = 0u; o < sizeof outside / sizeof outside[0]; o++) {
+        for (size_t a = 0u; a < sizeof at / sizeof at[0]; a++) {
+            square_wave(samples, 0, 1000000);
+            samples[at[a]] = outside[o];
+            int32_t untouched = 12345;
+            TEST_ASSERT_FALSE(
+                mains_rms_milli(MAINS_CHANNEL_VOLTAGE, samples, WINDOW, &widest, &untouched));
+            TEST_ASSERT_FALSE(
+                mains_rms_milli(MAINS_CHANNEL_CURRENT, samples, WINDOW, &DRAWN_SCALE, &untouched));
+            TEST_ASSERT_EQUAL_INT32(12345, untouched);
+        }
+    }
 }
 
 /* --- C3: a record that fails verification is treated as absent ---------------- */
@@ -555,21 +602,53 @@ void test_a_record_of_another_layout_version_is_not_applied(void)
     reseal(record);
     hw_sim_reset();
     assert_treated_as_absent();
+}
 
-    /* Nor one of another type or length, each with a check value that matches. */
-    hw_sim_store_erase_all();
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
+void test_a_record_of_another_type_is_not_applied(void)
+{
     store_a_verified_record();
+
+    uint8_t *record = hw_sim_store();
     put_word(&record[AT_TYPE], get_word(&record[AT_TYPE]) ^ 0x00010000u);
     reseal(record);
     hw_sim_reset();
     assert_treated_as_absent();
+}
 
-    hw_sim_store_erase_all();
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
+void test_a_record_of_another_length_is_not_applied(void)
+{
     store_a_verified_record();
+
+    uint8_t *record = hw_sim_store();
     put_word(&record[AT_LENGTH], 32u);
     reseal(record);
     hw_sim_reset();
     assert_treated_as_absent();
+}
+
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
+void test_a_record_whose_check_word_padding_is_not_zeros_is_not_applied(void)
+{
+    /* The check value covers the first word only, so the padding after it can
+     * change and the check value still match: a set bit, as a corrupted word
+     * would carry, and an erased tail, as a word not finished would leave. */
+    const size_t padding[] = { AT_CHECK + 4u, MAINS_RECORD_BYTES - 1u };
+    const uint8_t values[] = { 0x01u, 0xFFu };
+
+    for (size_t p = 0u; p < sizeof padding / sizeof padding[0]; p++) {
+        for (size_t v = 0u; v < sizeof values / sizeof values[0]; v++) {
+            hw_sim_store_erase_all();
+            hw_sim_reset();
+            store_a_verified_record();
+
+            uint8_t *record = hw_sim_store();
+            record[padding[p]] = values[v];
+            hw_sim_reset();
+            assert_treated_as_absent();
+        }
+    }
 }
 
 /// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
@@ -816,8 +895,12 @@ int main(void)
     RUN_TEST(test_the_simulated_build_returns_the_value_a_test_sets_for_each_mains_channel);
     RUN_TEST(test_the_reading_is_the_root_mean_square_of_a_100_ms_window_at_50_and_60_hz);
     RUN_TEST(test_the_window_is_the_samples_of_100_ms_and_the_scale_is_the_boards_drawn_scale);
+    RUN_TEST(test_a_window_holding_a_sample_outside_the_chips_code_range_gives_no_reading);
     RUN_TEST(test_a_record_altered_to_other_plausible_values_is_not_applied);
     RUN_TEST(test_a_record_of_another_layout_version_is_not_applied);
+    RUN_TEST(test_a_record_of_another_type_is_not_applied);
+    RUN_TEST(test_a_record_of_another_length_is_not_applied);
+    RUN_TEST(test_a_record_whose_check_word_padding_is_not_zeros_is_not_applied);
     RUN_TEST(test_a_write_cut_off_before_its_check_value_leaves_a_record_that_is_not_applied);
     RUN_TEST(test_a_record_whose_check_value_matches_but_whose_values_are_outside_the_span_is_not_applied);
     RUN_TEST(test_a_record_whose_read_raises_a_flash_error_is_not_applied);

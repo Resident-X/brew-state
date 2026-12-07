@@ -102,14 +102,21 @@ mains_record_state_t mains_record_verify(const uint8_t record[MAINS_RECORD_BYTES
 /* One sample corrected by a channel's gain and offset, in the chip's codes. */
 int64_t mains_corrected_codes(int32_t code, const mains_correction_t *correction);
 
+/* The codes the chip can produce: its output is a 24-bit two's complement word. */
+#define MAINS_CODE_MIN (-8388608)
+#define MAINS_CODE_MAX 8388607
+
 /*
  * The root-mean-square of `count` samples of one channel, each corrected before
  * it is squared, in the seam's thousandths of the channel's unit: millivolts for
- * the voltage channel, milliamps for the current channel. `count` must be at
- * least one and at most MAINS_WINDOW_SAMPLES; zero is returned otherwise.
+ * the voltage channel, milliamps for the current channel, written to `rms_milli`.
+ * False, writing nothing, when there is no reading to give: `count` is zero or
+ * more than MAINS_WINDOW_SAMPLES, the correction is outside the span above, or a
+ * sample lies outside the chip's code range -- not a sample the chip produced,
+ * and outside the range the arithmetic is bounded for.
  */
-int32_t mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
-                        const mains_correction_t *correction);
+bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
+                     const mains_correction_t *correction, int32_t *rms_milli);
 
 /*
  * Read the stored record and take it into use if it verifies. Run at every

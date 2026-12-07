@@ -1004,8 +1004,12 @@ static hw_reading_t read_mains(hw_sensor_channel_t channel)
         return reading;
     }
 
-    reading.value_milli = mains_rms_milli(chip_channel, mains_samples, MAINS_WINDOW_SAMPLES,
-                                          &in_use.correction[chip_channel]);
+    int32_t rms_milli = 0;
+    if (!mains_rms_milli(chip_channel, mains_samples, MAINS_WINDOW_SAMPLES,
+                         &in_use.correction[chip_channel], &rms_milli)) {
+        return reading;
+    }
+    reading.value_milli = rms_milli;
     reading.status = HW_READING_VALID;
     return reading;
 }

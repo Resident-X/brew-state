@@ -266,9 +266,10 @@ def host_library(build_dir=os.path.join(base.FIRMWARE_DIR, ".pio", "build", "mai
         with open(marker, "w", encoding="utf-8") as handle:
             handle.write(digest.hexdigest() + "\n")
     loaded = ctypes.CDLL(library)
-    loaded.mains_rms_milli.restype = ctypes.c_int32
+    loaded.mains_rms_milli.restype = ctypes.c_bool
     loaded.mains_rms_milli.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_int32),
-                                       ctypes.c_size_t, ctypes.POINTER(Correction)]
+                                       ctypes.c_size_t, ctypes.POINTER(Correction),
+                                       ctypes.POINTER(ctypes.c_int32)]
     loaded.mains_record_verify.restype = ctypes.c_int
     loaded.mains_record_verify.argtypes = [ctypes.c_char_p, ctypes.POINTER(Correction * 2)]
     return loaded
@@ -291,7 +292,12 @@ def host_corrections(library, record):
 def host_reading(library, samples, chip_channel, correction):
     """The host build's reading of one chip channel over `samples`."""
     codes = (ctypes.c_int32 * len(samples))(*[s[chip_channel] for s in samples])
-    return library.mains_rms_milli(chip_channel, codes, len(samples), ctypes.byref(correction))
+    rms_milli = ctypes.c_int32(0)
+    if not library.mains_rms_milli(chip_channel, codes, len(samples), ctypes.byref(correction),
+                                   ctypes.byref(rms_milli)):
+        raise base.EmulationError("the host build gives no reading of chip channel %d over "
+                                  "these samples" % chip_channel)
+    return rms_milli.value
 
 
 def main(argv):

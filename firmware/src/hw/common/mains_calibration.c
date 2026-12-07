@@ -66,7 +66,7 @@ static uint32_t check_value(const uint8_t *data, size_t length)
 
 /*
  * Whether a gain and offset lie in the span the integer arithmetic is bounded
- * for: a full-scale code less an offset of up to 2^23, times a gain of up to
+ * for: a code in the chip's range less an offset of up to 2^23, times a gain of up to
  * four, squared and summed over a window, stays inside 64 bits. A record whose
  * check value matches but whose values lie outside it is malformed, not
  * implausible, and fails verification like any record that does not verify.
@@ -183,12 +183,18 @@ int64_t mains_corrected_codes(int32_t code, const mains_correction_t *correction
     return divide_rounded(centred * (int64_t)correction->gain_ppm, MAINS_GAIN_UNITY_PPM);
 }
 
-int32_t mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
-                        const mains_correction_t *correction)
+bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
+                     const mains_correction_t *correction, int32_t *rms_milli)
 {
     if ((unsigned)channel >= (unsigned)MAINS_CHANNEL_COUNT || samples == NULL || count == 0u ||
-        count > MAINS_WINDOW_SAMPLES || !correction_in_span(correction)) {
-        return 0;
+        count > MAINS_WINDOW_SAMPLES || correction == NULL || !correction_in_span(correction) ||
+        rms_milli == NULL) {
+        return false;
+    }
+    for (size_t i = 0u; i < count; i++) {
+        if (samples[i] < MAINS_CODE_MIN || samples[i] > MAINS_CODE_MAX) {
+            return false;
+        }
     }
 
     uint64_t sum_of_squares = 0u;
@@ -197,8 +203,9 @@ int32_t mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t 
         sum_of_squares += (uint64_t)(corrected * corrected);
     }
     const uint64_t rms_codes = root_rounded(sum_of_squares / (uint64_t)count);
-    return (int32_t)divide_rounded((int64_t)rms_codes * full_scale_milli[channel],
-                                   MAINS_HALF_SCALE_CODES);
+    *rms_milli = (int32_t)divide_rounded((int64_t)rms_codes * full_scale_milli[channel],
+                                         MAINS_HALF_SCALE_CODES);
+    return true;
 }
 
 /*
@@ -220,6 +227,9 @@ static mains_calibration_t in_use[2] = {
 static volatile uint32_t current;
 static volatile hw_store_state_t store_state;
 
+/* A reader preempted across two complete writes could find the copy it chose
+ * refilled; that cannot happen, since a write erases and programs flash, which
+ * takes far longer than one reading. */
 static void take_into_use(const mains_correction_t corrections[MAINS_CHANNEL_COUNT],
                           hw_calibration_state_t state)
 {
@@ -290,7 +300,10 @@ bool mains_calibration_write(int32_t voltage_gain_ppm, int32_t voltage_offset_co
         return false;
     }
 
-    /* The values and their word first, the check value's word last. Each step
+    /* The sector is erased before it is programmed, so a write that fails
+     * leaves the previous values in use until a restart but no stored record:
+     * the next start finds the record failed or absent and is uncalibrated.
+     * The values and their word first, the check value's word last. Each step
      * is attempted only if the one before it completed, and whatever happened,
      * what decides the outcome is the record read back. */
     if (nv_store_erase() && nv_store_program(0u, record, MAINS_RECORD_WORD_BYTES)) {
