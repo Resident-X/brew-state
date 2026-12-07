@@ -21,3 +21,7 @@ links:
     type: targets
   - target: REQ-STATE-ESTIMATION-001.C6
     type: targets
+brief_confirmation:
+  confirmer: claude-claude-sonnet-5-5
+  fingerprint: 15f3a00d858528eadf4c668d2fbe14705426e8486878798ef1a0af1eafd08370
+  gating_profile: ""
