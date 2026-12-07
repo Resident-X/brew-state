@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-CHANNEL-TABLE-C12-TEST-8
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T06:10:52.182587Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_the_words_field_beyond_the_list_or_on_a_column_that_is_no_count_is_refused_naming_the_template_line
+  artifact_version: 152a8adb6be264500c0463a7d2d09b08a6e5b9e1
+attested_by: crun-a47c24c58104b435
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C12
+    type: satisfies
