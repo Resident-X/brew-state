@@ -29,3 +29,7 @@ links:
     type: depends-on
   - target: REQ-MACHINE-RECORD-001.C1
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-f40f3930339ff2a9)
+  fingerprint: a5a83162f08c8f6320340470f97031073cb67864d52cab92e418a1c233f9fe16
+  gating_profile: ""
