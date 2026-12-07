@@ -3,9 +3,19 @@ type: deliverable
 category: solution
 title: One declared indication table holds how each condition is shown and the build holds it complete and distinct
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   The indication declaration, its parser, the rank rule and the build checks for one-to-one coverage and indicator-only distinctness, with the six switch-on entries. It builds the table mechanism toward REQ-MACHINE-INTERFACE-001.C21, whose completion stays with the full panel and gauges increment.
+
+  Placement: the table extends the existing embedded-declaration route the pump trim declaration takes, and adds no second route. That route covers the embedding list in firmware/tools/embedded_description.py, the build option and host path macro in firmware/tools/build_environments.py and firmware/platformio.ini, the embedder firmware/tools/pio_embed_description.py, the carried-file list in firmware/tools/check_target_carries_model.py, firmware/tools/check_embedded_description.py, and the refuse-then-halt load in firmware/src/app/stm32/main.c before the control path starts, as firmware/src/app/stm32/reference_pump_trim.c does for the pump trim. One C loader in firmware/src with its header in firmware/include parses the table and runs every check. The conditions are one enumeration in a firmware/include header, created here, with a count member. Rejected: a Python checker run at build time, a second parser that could disagree with the one the target runs; and a header generated from the table, which would put the showing back into source.
+
+  Settled decisions:
+  - "The build fails" means a host test in task fw:test loads the real embedded declaration through that one loader and fails, printing the refusal's reason, and seeded faults show each refusal naming the condition, entry or pair. The target image halts at load on a refused table, which the emulation tier can observe. A failure counts only when it prints its reason.
+  - "The conditions the firmware can raise" are the members of the enumeration this leaf creates. The one-to-one check runs between that enumeration and the table's entries, structurally. No behaviour raises them yet: that belongs to the switch-on check leaves.
+  - The table uses the line format of the other declarations, one field per line (for example entry.<condition>.rank), so a missing or unknown field is a structural refusal. Dial behaviour takes the single value rest until the full panel and gauges increment extends it.
+  - The slow rhythm is 1 Hz at 50 % duty (500 ms on, 500 ms off), the fast rhythm 4 Hz at 50 % duty (125 ms on, 125 ms off), and steady is on with no off time, all as figures in the table.
+  - The beep timings of the five sounds are chosen at implementation and each declared with where its figure came from. A check requires the five sounds to differ, since the panel mapping decision asks for five distinct sounds. The finished sound is declared although no switch-on entry uses it yet. The test that an entry's sound matches the decision compares sound names.
+  - The declaration's header comments tell a builder how to edit an entry and what is refused, as the other declarations' headers do.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C21
     type: derives-from
