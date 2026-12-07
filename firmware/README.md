@@ -776,10 +776,11 @@ clock the 8 MHz crystal divided by 4, so 2 MHz. The routed board's signal study
 asks for SCK and MOSI at the Low output speed, which it grades on the controller
 maker's IBIS model, and a clock of 4 MHz or lower. A comparator in
 the emulation tier (`emulation/tools/serial_bus_settings.py`) reads the speed,
-option, kernel clock and prescaler registers the target binary leaves and judges
-the edge by the datasheet's published maximum rise and fall time for the speed
-setting found (DS12110 Rev 11, Tables 53 and 150, 10 pF row, 2.7 to 3.6 V),
-failing one under 5 ns, which every setting but Low is.
+option, kernel clock and prescaler registers the target binary leaves, and fails
+any output speed on SCK or MOSI but Low, the option on, a clock above 4 MHz or
+one it cannot work out. A finding on the speed quotes the datasheet's published
+maximum rise and fall time for the setting found (DS12110 Rev 11, Tables 53 and
+150, 10 pF row, 2.7 to 3.6 V) as context; no edge time is a limit.
 `tools/check_serial_bus_settings.py`, run in `fw:test`, holds the
 cited figures, the crystal the build declares and the pins the comparator reads
 to their sources. The system and bus clocks are left at the device's reset

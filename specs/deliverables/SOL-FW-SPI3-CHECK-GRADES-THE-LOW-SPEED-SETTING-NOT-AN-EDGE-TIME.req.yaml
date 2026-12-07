@@ -2,7 +2,7 @@ id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME
 type: deliverable
 category: solution
 title: The firmware's SPI3 configuration check grades the Low speed setting and the clock, not an edge-time threshold
-status: active
+status: deprecated
 version: 1
 text: |
   Makes the firmware's check of its SPI3 configuration decide on the criterion that now holds that configuration, DEL-HW-MAIN-BOARD-DESIGNED.C30: SCK and MOSI at the controller's Low speed setting and a clock of 4 MHz or lower. It supersedes the earlier limit of an edge 5 ns or slower, which the redone signal study showed was graded on a 15 ohm driver: the controller maker's IBIS model gives the Low setting a 7 ohm driver, below the sweep's 15 ohm, so the 5 ns grading no longer bounds the converters' pins; the study grades the Low setting itself on the maker's fast corner (0.22 V against 0.3 V).
@@ -28,3 +28,5 @@ links:
     type: targets
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
+attributes:
+  deprecation_reason: 'Its work is done in SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED: the SPI3 check decides on the Low speed setting there'

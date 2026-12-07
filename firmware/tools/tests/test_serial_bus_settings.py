@@ -1,6 +1,6 @@
 """What can be held of the serial port check without the target's binary: the
-published edge figures it grades a speed setting by, the crystal frequency it
-works the port's kernel clock out from, and the pins it reads the port and its
+speed setting it passes, the published edge figures its findings quote, the
+crystal frequency it works the port's kernel clock out from, and the pins it reads the port and its
 chip selects on. What the artefact applies is judged in the emulation tier.
 
 Each departure is seeded into a copy of the figures, the build configuration or
@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
@@ -73,11 +74,7 @@ class TheCitedFiguresAreThePublishedOnes(_Seeded):
         self.assertIn("DS12110 Rev 11", judged.DATASHEET)
         self.assertEqual(("Table 53", "Table 150"),
                          tuple(" ".join(t.split()[:2]) for t in judged.TABLES))
-        # Only the Low setting is 5 ns or slower on the published figure, so
-        # Medium is graded as failing whatever the load.
-        self.assertEqual([0], [s for s, f in sorted(judged.EDGE_FIGURES.items())
-                               if f["max_edge_ns"] >= judged.SLOWEST_EDGE_LIMIT_NS])
-        self.assertEqual(5.0, judged.SLOWEST_EDGE_LIMIT_NS)
+        self.assertEqual("Low", judged.EDGE_FIGURES[judged.LOW_SPEED]["setting"])
         self.assertEqual(4000000, judged.CLOCK_LIMIT_HZ)
 
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
@@ -106,6 +103,59 @@ class TheCitedFiguresAreThePublishedOnes(_Seeded):
         self.assertTrue(check.figure_findings(
             judged.EDGE_FIGURES, judged.DATASHEET, judged.TABLES,
             "Output timing characteristics (HSLV ON)"))
+
+
+def observation(speeds=(), option=0, prescaler=1):
+    """A synthetic register observation: the port's clock on an 8 MHz crystal
+    divided by 2 << prescaler, every pin at Low except those named in speeds."""
+    ospeedr = 0
+    for pin, speed in speeds:
+        ospeedr |= speed << (2 * pin[1])
+    return {"registers": {
+        "GPIOC.OSPEEDR": ospeedr,
+        "SYSCFG.CCCSR": option,
+        "RCC.CR": judged.RCC_CR_HSERDY,
+        "RCC.D1CCIPR": judged.CKPERSEL_HSE << judged.CKPERSEL_SHIFT,
+        "RCC.D2CCIP1R": judged.SPI123SEL_PER_CK << judged.SPI123SEL_SHIFT,
+        "SPI3.CFG1": prescaler << judged.CFG1_MBR_SHIFT,
+    }}
+
+
+class TheVerdictIsTheSpeedSettingAndTheClock(unittest.TestCase):
+    # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
+    def test_the_low_setting_at_2_mhz_and_at_4_mhz_passes(self):
+        for prescaler in (1, 0):
+            with self.subTest(prescaler=prescaler):
+                self.assertEqual([], judged.setting_findings(observation(prescaler=prescaler), 8000000))
+
+    # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
+    def test_every_other_speed_setting_on_the_clock_or_data_output_fails(self):
+        for name, pin in judged.JUDGED_PINS.items():
+            for speed, setting in ((1, "Medium"), (2, "High"), (3, "Very high")):
+                with self.subTest(pin=name, speed=setting):
+                    found = judged.setting_findings(observation([(pin, speed)]), 8000000)
+                    self.assertEqual(1, len(found))
+                    self.assertTrue(found[0].startswith(
+                        "edge: %s (PC%d) is at the %s speed setting, not the Low setting; "
+                        % (name, pin[1], setting)), found[0])
+
+    # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
+    def test_the_verdict_does_not_move_with_the_published_edge_figures(self):
+        slow = {s: dict(f, max_edge_ns=100.0) for s, f in judged.EDGE_FIGURES.items()}
+        fast = {s: dict(f, max_edge_ns=0.1) for s, f in judged.EDGE_FIGURES.items()}
+        pin = judged.JUDGED_PINS["SCK"]
+        for name, figures in (("all slow", slow), ("all fast", fast)):
+            with self.subTest(figures=name), mock.patch.object(judged, "EDGE_FIGURES", figures):
+                self.assertEqual([], judged.setting_findings(observation(), 8000000))
+                self.assertEqual(1, len(judged.setting_findings(observation([(pin, 1)]), 8000000)))
+
+    # DEL-HW-MAIN-BOARD-DESIGNED.C30: The firmware that configures the controller's SPI3 port, the one that reaches the two MAX31865 temperature converters and the AMC131M02, sets its SCK and MOSI outputs to the controller's Low speed setting and runs the port at a clock of 4 MHz or lower. The routed board's signal study (signal-study.md in the board's folder), which is a model of the board file at commit cdb3629e, the commit the order is placed on, and not a measurement, grades the Low setting on the fast corner of the controller maker's IBIS model (8.9 ns from 10 to 90 percent, 7.0 ohm) and finds the unterminated branches to the two MAX31865 chips ring by 0.22 V at most at their pins against 0.3 V. The study also finds the MAX31865 read-back with about 3 ns left of the half period at 5 MHz in the worst datasheet corner and about 28 ns at 4 MHz. A test of the firmware's configuration of that port fails any other speed setting on SCK or MOSI, or a clock above 4 MHz. Out of scope: the study's figures, and the readings on the built board that check them, which the bring-up task carries.
+    def test_the_high_speed_at_low_voltage_option_and_a_clock_above_4_mhz_fail(self):
+        found = judged.setting_findings(observation(option=judged.CCCSR_HSLV), 8000000)
+        self.assertEqual(1, len(found))
+        self.assertTrue(found[0].startswith("edge: the high-speed-at-low-voltage option is on"))
+        self.assertEqual(["clock: the port runs at 5e+06 Hz, above 4000000 Hz"],
+                         judged.setting_findings(observation(prescaler=0), 10000000))
 
 
 class TheCrystalIsTheBuildsDeclaration(_Seeded):

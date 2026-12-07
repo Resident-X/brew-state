@@ -1,7 +1,7 @@
 id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME.C2
 type: criterion
 title: No live statement of the SPI3 check gives an edge time as the limit
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: inspection

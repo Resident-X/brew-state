@@ -50,7 +50,7 @@ The `Old` column holds the exact text that stood in the file; `test_signal_study
 | `DEC-MAIN-BOARD-3V3-RAIL-IS-A-POUR-ON-IN2` | `so it is stale until re-run` | the study redone with the pour in its supply-impedance model | earlier on this branch |
 | `hardware/sunbeam-em7000/main-board/signal-study.md` head, section 2 and section 6 | `SPI3 edges of 5 ns or slower` ; `The firmware edge of 5 ns or slower` ; `fails a setting published faster than 5 ns` | pin speed Low (DEL-HW-MAIN-BOARD-DESIGNED.C30); no edge-time figure is a limit | this change |
 | `hardware/sunbeam-em7000/main-board/PLAN.md:395` | `The firmware's 5 ns edge limit` | the firmware's limit is pin speed Low, not an edge time | this change |
-| `firmware/README.md`, `firmware/emulation/tools/serial_bus_settings.py` | `asks for edges of 5 ns or slower` ; `switch with an edge of 5 ns or slower` ; `lower bound is measured on the` | SCK and MOSI at the Low speed setting, graded on the maker's model | this change |
+| `firmware/README.md`, `firmware/emulation/tools/serial_bus_settings.py` | `asks for edges of 5 ns or slower` ; `switch with an edge of 5 ns or slower` ; `lower bound is measured on the` ; `failing one under 5 ns` ; `SLOWEST_EDGE_LIMIT_NS` | SCK and MOSI at the Low speed setting, graded on the maker's model | this change |
 
 ## Dated records (b), left as written
 

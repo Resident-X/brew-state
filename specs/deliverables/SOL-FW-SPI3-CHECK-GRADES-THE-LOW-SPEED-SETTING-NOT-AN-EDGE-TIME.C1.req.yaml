@@ -1,7 +1,7 @@
 id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME.C1
 type: criterion
 title: The SPI3 configuration check fails any speed setting but Low on SCK or MOSI and any clock above 4 MHz
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

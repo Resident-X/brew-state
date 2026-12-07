@@ -98,7 +98,7 @@ needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 | `tools/run_converter_check.py` | the same, for the converter run; by hand, `python3 tools/run_converter_check.py Y` or `V` |
 | `tools/converter_drift.py` | the drift detector: what one converter run saw the artefact apply to each channel, and the comparator holding that to the converter resolution and settling record |
 | `tools/run_serial_bus_check.py` | the same, for the serial port run; by hand, `python3 tools/run_serial_bus_check.py`, which exits 1 when the comparator finds anything |
-| `tools/serial_bus_settings.py` | the comparator for the serial port: the datasheet's edge figures for each speed setting, and the judgement of edges, clock, mode, chip selects and a failed setup |
+| `tools/serial_bus_settings.py` | the comparator for the serial port: the judgement of output speed setting (Low alone passes), clock, mode, chip selects and a failed setup, and the datasheet's edge figures its speed findings quote |
 | `tools/run_closed_loop_check.py` | the same, for the closed-loop check, plus building the plant model's shared library |
 | `tools/run_cross_tier_check.py` | drives the closed-loop run's own draw through the host tier's loop as well, and compares the two plant trajectories interval by interval |
 | `tools/build_plant_library.py` | compiles the plant model — `src/plant/common` and the thermoblock structure `env:stm32` links — to a host-native shared library the bridge calls through ctypes |

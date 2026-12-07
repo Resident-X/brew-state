@@ -29,6 +29,8 @@ links:
     type: targets
   - target: DEC-MAINTENANCE-CONTINUOUS-LANE
     type: justified-by
+  - target: DEL-HW-MAIN-BOARD-DESIGNED.C30
+    type: derives-from
 brief_confirmation:
   confirmer: claude-sonnet-5-5 (independent brief reviewer)
   fingerprint: a1f0f72647c3349ea7cf68b9f0ad387cd1b5c3a9e82c01bcf162e84d80713b1e
