@@ -75,7 +75,7 @@ RANDOM_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{
 
 
 def stepped_zones(layout_text):
-    """Every +3V3 zone on B.Cu in a layout, as (its outline's points, whether it carries filled copper)."""
+    """Every +3V3 zone on B.Cu in a layout, as (its outline's points, its filled copper's points)."""
     tree = sexpr.parse_one(layout_text)
     found = []
     for zone in review_seed.zones(tree, "/+3V3"):
@@ -83,7 +83,8 @@ def stepped_zones(layout_text):
             continue
         pts = sexpr.child(sexpr.child(zone, "polygon"), "pts")
         found.append(([(float(xy[1]), float(xy[2])) for xy in sexpr.children(pts, "xy")],
-                      sexpr.child(zone, "filled_polygon") is not None))
+                      [(float(xy[1]), float(xy[2])) for filled in sexpr.children(zone, "filled_polygon")
+                       for xy in sexpr.children(sexpr.child(filled, "pts"), "xy")]))
     return found
 
 
@@ -158,7 +159,12 @@ class TheSeededReviewFolder(unittest.TestCase):
                              "the committed design carries no stepped zone")
         stepped = [(outline, filled) for outline, filled in copied if outline_step(outline)]
         self.assertEqual(len(stepped), 1, copied)
-        self.assertTrue(stepped[0][1], "KiCad removed the seeded area or left it unfilled, so no step shows in the views")
+        filled = stepped[0][1]
+        self.assertTrue(filled, "KiCad removed the seeded area or left it unfilled, so no step shows in the views")
+        self.assertTrue([(x, y) for x, y in filled if abs(x - 40.5) < 0.05 and 15.8 < y < 16.05],
+                        f"the fill is carved back above the step, so its outer edge does not show: {filled}")
+        self.assertTrue([(x, y) for x, y in filled if abs(x - 39.7) < 0.05 and abs(y - 16.8) < 0.05],
+                        f"the fill does not follow the step to its foot: {filled}")
         with open(self.seeds, encoding="utf-8") as handle:
             listed = {seed["id"]: seed for seed in json.load(handle)["seeds"]}
         self.assertEqual((listed["S22"]["item"], listed["S22"]["layer"]), ("WORK-11", "B.Cu"))
