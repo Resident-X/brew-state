@@ -64,6 +64,13 @@ static uint32_t check_value(const uint8_t *data, size_t length)
     return crc ^ 0xFFFFFFFFu;
 }
 
+/*
+ * Whether a gain and offset lie in the span the integer arithmetic is bounded
+ * for: a full-scale code less an offset of up to 2^23, times a gain of up to
+ * four, squared and summed over a window, stays inside 64 bits. A record whose
+ * check value matches but whose values lie outside it is malformed, not
+ * implausible, and fails verification like any record that does not verify.
+ */
 static bool correction_in_span(const mains_correction_t *correction)
 {
     return correction->gain_ppm >= -MAINS_GAIN_LIMIT_PPM &&

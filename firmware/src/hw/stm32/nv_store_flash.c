@@ -97,8 +97,11 @@ bool nv_store_read(uint32_t offset, uint8_t *data, size_t length)
         return false;
     }
 
-    /* With faults masked, a data bus error is ignored rather than taken. */
+    /* With faults masked, a data bus error is ignored rather than taken. The
+     * mask is put back as the caller had it, so a caller that already masks
+     * faults is not unmasked by the read. */
     const uint32_t configuration = SCB->CCR;
+    const uint32_t fault_mask = __get_FAULTMASK();
     __set_FAULTMASK(1u);
     SCB->CCR = configuration | SCB_CCR_BFHFNMIGN_Msk;
     __DSB();
@@ -111,7 +114,7 @@ bool nv_store_read(uint32_t offset, uint8_t *data, size_t length)
     SCB->CCR = configuration;
     __DSB();
     __ISB();
-    __set_FAULTMASK(0u);
+    __set_FAULTMASK(fault_mask);
 
     /* The flag stands until cleared, so it is read and then cleared here, and
      * a double error on any word of this read is this read's. */

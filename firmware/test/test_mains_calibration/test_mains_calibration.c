@@ -592,6 +592,47 @@ void test_a_write_cut_off_before_its_check_value_leaves_a_record_that_is_not_app
 }
 
 /// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
+void test_a_record_whose_check_value_matches_but_whose_values_are_outside_the_span_is_not_applied(void)
+{
+    /* The edge of the span verifies and is applied, so the refusals below are
+     * the span's and not a refusal of every large value. */
+    TEST_ASSERT_TRUE(mains_calibration_write(MAINS_GAIN_LIMIT_PPM, -MAINS_OFFSET_LIMIT_CODES,
+                                             -MAINS_GAIN_LIMIT_PPM, MAINS_OFFSET_LIMIT_CODES));
+    hw_sim_reset();
+    TEST_ASSERT_EQUAL_INT(HW_STORE_VERIFIED, hw_calibration_store_state());
+    assert_in_use(MAINS_CHANNEL_VOLTAGE, MAINS_GAIN_LIMIT_PPM, -MAINS_OFFSET_LIMIT_CODES);
+
+    /* One past the span in a gain, then in an offset, each laid down with a
+     * check value that matches: intact, but beyond what the integer arithmetic
+     * is bounded for, so it fails verification like any record that does not
+     * verify. */
+    const struct {
+        unsigned at;
+        int32_t value;
+    } beyond[] = {
+        { AT_VOLTAGE_GAIN, MAINS_GAIN_LIMIT_PPM + 1 },
+        { AT_CURRENT_GAIN, -MAINS_GAIN_LIMIT_PPM - 1 },
+        { AT_VOLTAGE_OFFSET, -MAINS_OFFSET_LIMIT_CODES - 1 },
+        { AT_CURRENT_OFFSET, MAINS_OFFSET_LIMIT_CODES + 1 },
+    };
+    for (size_t i = 0u; i < sizeof beyond / sizeof beyond[0]; i++) {
+        hw_sim_store_erase_all();
+        store_a_verified_record();
+        uint8_t *record = hw_sim_store();
+        put_word(&record[beyond[i].at], (uint32_t)beyond[i].value);
+        reseal(record);
+
+        mains_correction_t untouched[MAINS_CHANNEL_COUNT] = { { 7, 7 }, { 7, 7 } };
+        TEST_ASSERT_EQUAL_INT(MAINS_RECORD_FAILED, mains_record_verify(record, untouched));
+        TEST_ASSERT_EQUAL_INT32(7, untouched[MAINS_CHANNEL_VOLTAGE].gain_ppm);
+        TEST_ASSERT_EQUAL_INT32(7, untouched[MAINS_CHANNEL_CURRENT].offset_codes);
+
+        hw_sim_reset();
+        assert_treated_as_absent();
+    }
+}
+
+/// SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C3: The calibration record is verified intact before it is applied, by a check value over its contents independent of whether its values look plausible, and the seam reports the store's verification state as absent, verified or failed verification. A test fails if any of these holds: a record altered so that its values stay within plausible range is applied; a record of another layout version is applied; a write cut off before its check value is written leaves a record that is applied; a record whose read raises a flash error is applied; a start with a failing record does not mark the mains readings uncalibrated exactly as a start with no record does; the seam does not report absent with no record, verified with a record that passes, and failed verification with a record that fails or a write whose own verification fails; a failed-verification state does not end, without a restart, when a later write verifies. Out of scope: the store's use for stored profiles and presets, which the protocol increment builds.
 void test_a_record_whose_read_raises_a_flash_error_is_not_applied(void)
 {
     store_a_verified_record();
@@ -778,6 +819,7 @@ int main(void)
     RUN_TEST(test_a_record_altered_to_other_plausible_values_is_not_applied);
     RUN_TEST(test_a_record_of_another_layout_version_is_not_applied);
     RUN_TEST(test_a_write_cut_off_before_its_check_value_leaves_a_record_that_is_not_applied);
+    RUN_TEST(test_a_record_whose_check_value_matches_but_whose_values_are_outside_the_span_is_not_applied);
     RUN_TEST(test_a_record_whose_read_raises_a_flash_error_is_not_applied);
     RUN_TEST(test_a_start_with_a_failing_record_marks_the_readings_exactly_as_a_start_with_no_record);
     RUN_TEST(test_the_seam_reports_absent_verified_and_failed_verification);

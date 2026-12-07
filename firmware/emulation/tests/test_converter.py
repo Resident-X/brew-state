@@ -64,7 +64,9 @@ def sensor_count():
 
 def mains():
     """The sensor channels read from the mains measurement chip: fitted, and read
-    through no converter input, so a failed bring-up leaves them failed too."""
+    through no converter input. The converter run gives the chip no samples and
+    reads past its start allowance, so they report failed in every case for that
+    reason, whether or not the converters' bring-up failed."""
     return set(index for index, name in seam_channels.sensor_channels().items()
                if "MAINS" in name)
 

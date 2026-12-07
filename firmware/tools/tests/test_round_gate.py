@@ -597,6 +597,20 @@ class ThePathSelection(unittest.TestCase):
                     "the record is read through another entry, so removing its own would "
                     "not be noticed by the gate")
 
+    def test_a_change_to_the_main_board_pin_allocation_record_runs_the_emulation(self):
+        # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel
+        record = "hardware/sunbeam-em7000/main-board/pin-allocation.yaml"
+        self.assertIn(record, round_gate.EMULATION_READS)
+        self.assertFalse(
+            round_gate.reads(record, tuple(
+                entry for entry in round_gate.EMULATION_READS if entry != record)),
+            "the record is read through another entry, so removing its own would "
+            "not be noticed by the gate")
+        self.repository.change_and_commit(record)
+        chosen = self.repository.scope()
+        self.assertTrue(chosen.run_emulation, chosen.reason)
+        self.assertIn(record, chosen.judged)
+
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
     def test_a_change_to_the_converter_record_or_the_firmware_settings_runs_both_tiers(self):
         for path in (
