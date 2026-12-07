@@ -181,7 +181,8 @@ def build_deck(title: str, dat_name: str, board: Board, solver: stackup.Solver, 
     """A deck with one copy of the routed network per corner.
 
     `ports` maps 'REF.PAD' to (net, port name); `series` is (port a, port b, ohms), the lumped parts that join two ports;
-    each copy is {key, driver, rout, tr_ns, clamp, caps: {port: farads}, measure: [(port, label)]}.
+    each copy is {key, driver, rout, tr_ns, clamp, caps: {port: farads}, measure: [(port, label)]}, and may name
+    package: (ohms, henries), the driver pin's series resistance and inductance between the source resistance and the port.
     Returns the deck text, the (key, label) of each waveform in the order wrdata prints them, and the subcircuit.
     """
     sub = Subckt("net", board, nets, solver, h, ports)
@@ -193,7 +194,13 @@ def build_deck(title: str, dat_name: str, board: Board, solver: stackup.Solver, 
         pins = " ".join(f"{tag}_{p}" for p in sub.port_nodes)
         lines.append(f"X{tag} {pins} net")
         lines.append(f"V{tag} {tag}_src 0 {pulse(copy['tr_ns'])}")
-        lines.append(f"R{tag}_o {tag}_src {tag}_{copy['driver']} {copy['rout']}")
+        if "package" in copy:
+            ohms, henries = copy["package"]
+            lines.append(f"R{tag}_o {tag}_src {tag}_die {copy['rout']}")
+            lines.append(f"L{tag}_pk {tag}_die {tag}_pk {henries:.4g}")
+            lines.append(f"R{tag}_pk {tag}_pk {tag}_{copy['driver']} {ohms:.4g}")
+        else:
+            lines.append(f"R{tag}_o {tag}_src {tag}_{copy['driver']} {copy['rout']}")
         for a, b, ohms in series:
             lines.append(f"R{tag}_{a}_{b} {tag}_{a} {tag}_{b} {ohms}")
         for port, farads in copy["caps"].items():

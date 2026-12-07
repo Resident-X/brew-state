@@ -30,7 +30,7 @@ Generated: do not edit. Every number is a figure of figures.json.
 | LSE_IN | 11.556 | F 11.556 | 0 | 100 % | 0.0 | 0 | C416.1 0.0425 ns (7.233 mm, straight 6.799); Y402.1 0.068 ns (11.556 mm, straight 7.773) |
 | LSE_OUT | 6.998 | F 6.998 | 0 | 100 % | 0.0 | 0 | C417.1 0.0281 ns (4.776 mm, straight 4.755); Y402.2 0.0407 ns (6.928 mm, straight 5.267) |
 
-## Section 2: worst overshoot or undershoot in volts, over both signals, three heights and every receiver of its group
+## Section 2: worst overshoot or undershoot in volts, over both signals, three heights and every receiver or pad of its group
 
 | Receiver | Clamp | 15 ohm 1 ns | 15 ohm 2.5 ns | 15 ohm 5 ns | 15 ohm 10 ns | 50 ohm 1 ns | 50 ohm 2.5 ns | 50 ohm 5 ns | 50 ohm 10 ns |
 |---|---|---|---|---|---|---|---|---|---|
@@ -38,6 +38,17 @@ Generated: do not edit. Every number is a figure of figures.json.
 | MAX31865 pins (U620, U621) | clamp diodes | 0.71 | 0.31 | 0.18 | 0.07 | 0.01 | 0.01 | 0.00 | 0.00 |
 | AMC pins (U601 behind R610/R611) | no clamp | 0.41 | 0.20 | 0.09 | 0.03 | 0.00 | 0.00 | 0.00 | 0.00 |
 | AMC pins (U601 behind R610/R611) | clamp diodes | 0.37 | 0.20 | 0.09 | 0.03 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Pads R610.1, R611.1 (before the 33 ohm) | no clamp | 0.43 | 0.22 | 0.09 | 0.04 | 0.01 | 0.00 | 0.00 | 0.00 |
+| Pads R610.1, R611.1 (before the 33 ohm) | clamp diodes | 0.39 | 0.22 | 0.09 | 0.04 | 0.01 | 0.00 | 0.00 | 0.00 |
+
+## Section 2: the maker's IBIS driver corner at GPIO speed Low (ibis-low-speed.yaml), worst overshoot / undershoot in volts over the three heights
+
+| Node | SCK no clamp | SCK clamp diodes | MOSI no clamp | MOSI clamp diodes |
+|---|---|---|---|---|
+| MAX31865 pin U620 (.12 SCK, .11 MOSI) | 0.202 / 0.202 | 0.202 / 0.202 | 0.200 / 0.200 | 0.200 / 0.200 |
+| MAX31865 pin U621 (.12 SCK, .11 MOSI) | 0.225 / 0.225 | 0.225 / 0.225 | 0.221 / 0.221 | 0.221 / 0.221 |
+| AMC pin U601 (.18 SCLK, .20 DIN) | 0.150 / 0.150 | 0.150 / 0.150 | 0.157 / 0.157 | 0.157 / 0.157 |
+| Pads R610.1, R611.1 | 0.158 / 0.158 | 0.158 / 0.158 | 0.162 / 0.162 | 0.162 / 0.162 |
 
 Largest number of threshold re-crossings in any run (both signals, every corner, every receiver): 0.
 

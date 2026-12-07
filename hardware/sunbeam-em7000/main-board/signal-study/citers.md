@@ -264,3 +264,19 @@ The hits of step 2 other than the amended lines above, with the figure that matc
 | `hardware/sunbeam-em7000/main-board/layout-review.md:6175` | 0.013 pF per mm | b | dated review record |
 | `specs/evidence/EV-SOL-HW-MAIN-BOARD-PROVEN-AND-LAID-OUT-C7-INSPECTION.req.yaml:24` | 70 nV | b | evidence of a finished solution |
 | `hardware/sunbeam-em7000/main-board/circuit-proof.md:301` | 2.18 mm | c | a SOT-323 courtyard dimension |
+
+## Claims added with the maker's driver corner
+
+The claims of `signal-study.md` added or changed when the SPI3 overshoot was graded on the controller maker's IBIS model, each with what backs it.
+
+| Claim | Backed by |
+|---|---|
+| Source archive, file, model, revision, date and hashes; the LQFP100 file's missing 3.3 V entry and the sibling packages' mapping | `ibis-low-speed.yaml` (`source`, `model`) |
+| Edge 8.94 ns, 7.0 ohm, package 6.6 and 6.1 nH | `ibis-low-speed.yaml` (`ramp`, `output_resistance`, `package_pins`, `driver_corner`); `test_signal_study_ibis_corner.py` holds the corner to the extracted figures and the decks to the corner |
+| Pins U620, U621: 0.20 and 0.22 V; 0.17 to 0.22 V across heights; worst 0.2245 V; about 3.5 V peak (3.3 + 0.22) | `figures.json` `{sck,mosi}.h*.ibis.clamp*.U62[01].*`; `results.md`; `test_signal_study_ibis_corner.py` |
+| AMC pins 0.15 and 0.16 V; pads 0.16 V; no re-crossing | `figures.json` `*.ibis.clamp*.U601.*`, `*.R61[01].1.*`; `results.md` |
+| Swept pad figures 0.43, 0.22, 0.09, 0.04 V, and the worst pad reading under the worst pin | `figures.json` `*.R61[01].1.*`; `results.md` section 2 |
+| Resolved by analysis; C21's scope reading no longer closes it | REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C7; the figures above against the 0.3 V of DEL-HW-BRING-UP.C21 (that criterion is not amended here) |
+| The verdict holds at speed Low | `firmware/src/hw/stm32/hw_stm32.c`; DEL-HW-MAIN-BOARD-DESIGNED.C27 |
+| HX711 supply capacitors are a known, closed finding | `independent-review.md` row M58 (owner, 2026-12-01) |
+

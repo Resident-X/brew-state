@@ -44,3 +44,4 @@ inputs:
   - section2.py
   - stackup.py
   - fd/cap2d.c
+  - ibis-low-speed.yaml

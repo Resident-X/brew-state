@@ -49,23 +49,35 @@ def results(board: Board, figures: Dict[str, float], info: dict) -> str:
         rows.append([short, s["length"], layers, s["vias"], f"{100 * s['plane_fraction']:.0f} %", s["longest_no_plane"], s["stub"], paths])
     out += ["", "## Section 1: the nets", "", md_table(["Net", "Length mm", "Layers (mm)", "Vias", "Plane under", "Longest run with no plane mm", "Stub mm", "Driver to pad: delay"], rows)]
     ring: Dict[tuple, float] = defaultdict(float)
-    pattern = re.compile(r"^(?:sck|mosi)\.h[\d.]+\.tr([\d.]+)\.r(\d+)\.clamp(\d)\.(U\d+)\.\d+\.(?:overshoot_v|undershoot_v)$")
+    pattern = re.compile(r"^(?:sck|mosi)\.h[\d.]+\.tr([\d.]+)\.r(\d+)\.clamp(\d)\.(U\d+|R\d+)\.\d+\.(?:overshoot_v|undershoot_v)$")
     for k, v in figures.items():
         m = pattern.match(k)
         if m:
             tr, rout, clamp, part = m.groups()
-            group = "amc" if part == "U601" else "max"
+            group = "pad" if part.startswith("R") else "amc" if part == "U601" else "max"
             ring[(group, int(clamp), rout, tr)] = max(ring[(group, int(clamp), rout, tr)], v)
     rows = []
-    for group, label in (("max", "MAX31865 pins (U620, U621)"), ("amc", "AMC pins (U601 behind R610/R611)")):
+    groups = (("max", "MAX31865 pins (U620, U621)"), ("amc", "AMC pins (U601 behind R610/R611)"), ("pad", "Pads R610.1, R611.1 (before the 33 ohm)"))
+    for group, label in groups:
         for clamp in (0, 1):
             row = [label, "no clamp" if clamp == 0 else "clamp diodes"]
             for rout in ("15", "50"):
                 for tr in ("1", "2.5", "5", "10"):
                     row.append(f"{ring[(group, clamp, rout, tr)]:.2f}")
             rows.append(row)
-    out += ["", "## Section 2: worst overshoot or undershoot in volts, over both signals, three heights and every receiver of its group",
+    out += ["", "## Section 2: worst overshoot or undershoot in volts, over both signals, three heights and every receiver or pad of its group",
             "", md_table(["Receiver", "Clamp", "15 ohm 1 ns", "15 ohm 2.5 ns", "15 ohm 5 ns", "15 ohm 10 ns", "50 ohm 1 ns", "50 ohm 2.5 ns", "50 ohm 5 ns", "50 ohm 10 ns"], rows)]
+    rows = []
+    for label, node in (("MAX31865 pin U620 (.12 SCK, .11 MOSI)", r"U620\.\d+"), ("MAX31865 pin U621 (.12 SCK, .11 MOSI)", r"U621\.\d+"),
+                        ("AMC pin U601 (.18 SCLK, .20 DIN)", r"U601\.\d+"), ("Pads R610.1, R611.1", r"R61[01]\.1")):
+        row = [label]
+        for signal in ("sck", "mosi"):
+            for clamp in (0, 1):
+                base = rf"^{signal}\.h[\d.]+\.ibis\.clamp{clamp}\.{node}\."
+                row.append(f"{worst(figures, base, 'overshoot_v'):.3f} / {worst(figures, base, 'undershoot_v'):.3f}")
+        rows.append(row)
+    out += ["", "## Section 2: the maker's IBIS driver corner at GPIO speed Low (ibis-low-speed.yaml), worst overshoot / undershoot in volts over the three heights",
+            "", md_table(["Node", "SCK no clamp", "SCK clamp diodes", "MOSI no clamp", "MOSI clamp diodes"], rows)]
     re_cross = max((v for k, v in figures.items() if k.endswith(".recross") and k.split(".")[0] in ("sck", "mosi", "miso")), default=0)
     out += ["", f"Largest number of threshold re-crossings in any run (both signals, every corner, every receiver): {re_cross:g}."]
     rows = []
