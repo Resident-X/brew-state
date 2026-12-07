@@ -430,6 +430,35 @@ class AHeldCornerTheControlCannotCarryIsRecorded(_Analyses):
                     subprocess.CompletedProcess(command, 1, "", line), "message")
                 self.assertEqual(by_machine, refusal.by_machine)
 
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses, or that is never fed, is recorded as such rather than stopping the analysis.
+    def test_the_identifiability_record_names_what_the_drifted_reading_could_not_run(self):
+        coupled, _ = self.of("sweep")
+        held, _ = self.of("drifted")
+        finding = identifiability.determine(coupled)
+        identified = [record["coefficient"] for record in finding["determination"]
+                      if record["in_scope"]
+                      and record["verdict"] == identifiability.IDENTIFIABLE]
+        gone = (identified or finding["scoped"])[0]
+        one_end = next(entry["coefficient"] for entry in held["swept"]
+                       if entry["coefficient"] != gone)
+        swept = [dict(entry, reaches_outlet=True,
+                      refused=[("high", sweep.STEAM_SIDE, "machine said no to high")])
+                 if entry["coefficient"] == one_end else entry
+                 for entry in held["swept"] if entry["coefficient"] != gone]
+        drifted = dict(held, swept=swept, unweighed=held["unweighed"] + [
+            (gone, sweep.REFUSED_BY_THE_MACHINE, "machine said no to both")])
+        drifted_finding = identifiability.determine(drifted)
+        text = identifiability.report_text(coupled, finding, drifted, drifted_finding)
+        self.assertIn("- `%s`, high corner, steam side: machine said no to high" % one_end, text)
+        self.assertIn("taken from its other end alone", text)
+        self.assertIn("- `%s`: machine said no to both" % gone, text)
+        self.assertIn("refused these coefficients at both ends", text)
+        # Never run drifted, so not reported as something the drifted reading
+        # looked at and found nothing of.
+        self.assertNotIn(gone, [entry["coefficient"] for entry in
+                                identifiability.hidden_by_drift(finding, drifted_finding)])
+        self.assertNotIn("In scope only when the machine is built differently: `%s`" % gone, text)
+
     # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses is recorded as such rather than stopping the analysis.
     def test_the_held_reading_records_a_coefficient_the_machine_refuses_at_both_ends(self):
         real = subprocess.run

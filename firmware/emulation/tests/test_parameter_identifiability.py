@@ -208,6 +208,7 @@ def _synthetic(signatures, reaches_outlet=None, length=8):
                             for key in sweep.OBSERVED_CHANNELS))
                 for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE)),
         } for name, series in signatures.items()],
+        "unweighed": [],
     }
 
 

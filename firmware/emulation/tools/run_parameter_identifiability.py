@@ -632,6 +632,13 @@ def drifted_sweep(findings):
     return _DRIFTED[key]
 
 
+def refused_at_both_ends(findings):
+    """The coefficients a held reading has no signature for because the machine
+    refused them, as {coefficient: what the machine said}."""
+    return dict((name, why) for name, condition, why in findings["unweighed"]
+                if condition == sweep.REFUSED_BY_THE_MACHINE)
+
+
 def sides_the_readings_differ_on(findings, drifted_findings):
     """Which sides' recorded signatures the two readings do not agree about.
 
@@ -782,6 +789,7 @@ def determine(findings, reading=None):
         "reading": reading_resolution() if reading is None else reading,
         "scoped": scoped,
         "determination": determination,
+        "refused_at_both_ends": refused_at_both_ends(findings),
     }
 
 
@@ -810,9 +818,13 @@ def hidden_by_drift(finding, drifted_finding):
     """
     when_drifted = dict((record["coefficient"], record)
                         for record in drifted_finding["determination"])
+    # A coefficient the machine refused outright was never run drifted, so that
+    # reading says nothing about it either way and the record names it apart.
+    unrun = drifted_finding["refused_at_both_ends"]
     hidden = []
     for record in finding["determination"]:
-        if not record["in_scope"] or record["verdict"] != IDENTIFIABLE:
+        if not record["in_scope"] or record["verdict"] != IDENTIFIABLE \
+                or record["coefficient"] in unrun:
             continue
         drifted = when_drifted.get(record["coefficient"])
         if drifted is not None and drifted["verdict"] == IDENTIFIABLE:
@@ -1705,6 +1717,24 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
               % _listed("`%s` at its %s corner, %s" % (name, corner, reading)
                         for reading, name, corner in unfed))
         write("")
+    refused = [(entry["coefficient"], corner, side, what)
+               for entry in drifted_findings["swept"] for corner, side, what in entry["refused"]]
+    if refused:
+        write("These corners of %s were refused rather than run, so each coefficient's signature "
+              "on that side is taken from its other end alone:" % READING_CLAUSE[DRIFTED])
+        write("")
+        for name, corner, side, what in refused:
+            write("- `%s`, %s corner, %s side: %s" % (name, corner, side, what))
+        write("")
+    unrun = refused_at_both_ends(drifted_findings)
+    if unrun:
+        write("The machine refused these coefficients at both ends of their declared error, so "
+              "%s has no signature and no verdict for them, and nothing below compares them "
+              "between the readings:" % READING_CLAUSE[DRIFTED])
+        write("")
+        for name, what in sorted(unrun.items()):
+            write("- `%s`: %s" % (name, what))
+        write("")
     moved = sides_the_readings_differ_on(findings, drifted_findings)
     stood_still = [side for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE) if side not in moved]
     if moved and stood_still:
@@ -1814,7 +1844,8 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
                  "neither end of its declared error moved the temperature the control path "
                  "reconstructs, so no reconstruction rests on it and nothing here is asked of it"))
     write("")
-    only_when_built = sorted(set(finding["scoped"]) - set(drifted_finding["scoped"]))
+    only_when_built = sorted(set(finding["scoped"]) - set(drifted_finding["scoped"])
+                             - set(unrun))
     only_when_drifted = sorted(set(drifted_finding["scoped"]) - set(finding["scoped"]))
     if only_when_built or only_when_drifted:
         write("The two readings do not agree about this set. %s Whether the reconstruction rests "
@@ -1830,7 +1861,9 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
                   if only_when_drifted else ""])))
         write("")
     else:
-        write("Both readings arrive at this same set from their own runs.")
+        write("Both readings arrive at this same set from their own runs%s."
+              % (", leaving aside the coefficients named above as refused at both ends"
+                 if unrun else ""))
         write("")
 
     write(SIGNATURE_HEADING)
@@ -1972,12 +2005,13 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
         _write_instrument_account(write, hidden)
     else:
         write("**No coefficient is in this position on this model.** Every coefficient the first "
-              "reading shows identifiable the second reading shows identifiable too. That is a "
+              "reading shows identifiable%s the second reading shows identifiable too. That is a "
               "finding and not an absence of one: it says the loop's own correction does not "
               "absorb any coefficient's declared error far enough to take it below what a reading "
               "could carry, so a drift check on this machine is up against the same set the "
               "commissioning question is. It is a statement about this estimated model, and a "
-              "measured one could overturn it.")
+              "measured one could overturn it."
+              % (", leaving aside any named above as refused at both ends," if unrun else ""))
         write("")
     _write_agreement(write, finding, drifted_finding)
 

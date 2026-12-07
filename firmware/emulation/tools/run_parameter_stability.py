@@ -1889,7 +1889,7 @@ def report_text(findings):
           "the band has come to rest at a delivery the design does not accept, which is a "
           "different finding and is named differently.")
     write("")
-    write("There are three verdicts a corner can leave with, and they are named here so a reader "
+    write("The verdicts a corner can leave with are named here so a reader "
           "can see what this table could have said as well as what it does. **%s** is a response "
           "that came to rest inside the margin the design holds that delivery to. **%s** is one "
           "the loop brought to rest somewhere else — it has authority and is using it at a "
