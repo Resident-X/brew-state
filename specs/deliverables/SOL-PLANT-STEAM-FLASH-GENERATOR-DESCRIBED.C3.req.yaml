@@ -1,12 +1,12 @@
 id: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
 type: criterion
-title: Every committed analysis record names the steam model as it now stands
+title: Every committed analysis record and every surface that explains the steam model states it as it now stands
 status: active
 version: 2
 measurement_type: binary
 verification: test
 text: |
-  The protection margin, parameter dominance, parameter stability, parameter identifiability and casting peak records each stand against the final flash-generator description and declarations: a record whose generator or pinned inputs this change alters is regenerated with its own tool in the same change; every sha256 each record prints matches the file it names; and the emulation staleness test passes. Every result, horizon and explanation stated by a record, by its generator, by the host harness the generator drives, or by the tests that check the record (the members this solution's text lists) is true of the flash-generator plant and control as built, including what the steam control reads from the description it is given; none states the retired affine slope, a pressure deficit that climbs the block, or a steam control that reads no description. Checked by reading each listed member's steam statements against the code, not by searching for retired phrases alone. Out of scope: hand-edited figures in any record, and interpreting the identifiability of the modelled superheat, which DEL-SENSOR-NECESSITY-PROVEN owns.
+  The protection margin, parameter dominance, parameter stability, parameter identifiability and casting peak records each stand against the final flash-generator description and declarations: a record whose generator or pinned inputs this change alters is regenerated with its own tool in the same change; every sha256 each record prints matches the file it names; and the emulation staleness test passes. These are proved by test. Every statement about the steam side made by any member this solution's text lists (the thermoblock description; the rationale text of the thermoblock parameters and of the steam control declaration; the plant and steam control headers and source comments; the host harness the analyses drive; the five record generators and the records they emit; and the tests that check those records) is true of the flash-generator plant and control as built, including what the steam control reads from the description it is given; none states the retired affine slope, a pressure deficit that climbs the block, a draw that costs the steam path pressure, or a steam control that reads no description. That is checked by inspection, reading each member's steam statements against the code, not by searching for retired phrases alone. Out of scope: hand-edited figures in any record, and interpreting the identifiability of the modelled superheat, which DEL-SENSOR-NECESSITY-PROVEN owns.
 links:
   - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED
     type: criterion-of
