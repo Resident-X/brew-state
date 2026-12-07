@@ -36,7 +36,7 @@ import json, os, sys
 args = sys.argv[1:]
 out = args[args.index("--out") + 1]
 here = os.path.dirname(os.path.abspath(__file__))
-mode = open(os.path.join(here, "mode")).read().strip() if os.path.exists(os.path.join(here, "mode")) else "ok"
+mode = open(os.path.join(here, "mode")).read().strip()
 if mode == "cannot":
     print("no simulator", file=sys.stderr); sys.exit(2)
 if mode == "crash":
@@ -44,6 +44,15 @@ if mode == "crash":
 board = open(os.path.join(here, "..", "board.kicad_pcb")).read()
 if mode == "needs_helper":
     open(os.path.join(here, "..", "..", "tools", "helper.py")).read()
+if mode == "copies_committed":
+    os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, "figures.json"), "w").write(open(os.path.join(here, "figures.json")).read()); sys.exit(0)
+if mode == "reads_deck":
+    open(os.path.join(here, "decks", "a.log")).read()
+if mode == "reads_undeclared":
+    open(os.path.join(here, "notes.txt")).read()
+if mode == "reads_declared":
+    open(os.path.join(here, "notes.txt")).read()
 if mode == "reads_unpinned":
     open(os.path.join(here, "..", "unpinned.kicad_sch")).read()
 figures = {"net.a.length_mm": float(len(board)), "net.a.delay_ns": 0.2500, "sck.h0.10.ring_v": 0.1000}
@@ -63,7 +72,7 @@ json.dump(figures, open(os.path.join(out, "figures.json"), "w"))
 """
 
 BOARD = "(kicad_pcb (net 1))\n"
-CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\n"
+CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\ninputs:\n  - mode\n"
 
 
 def sha(text: str) -> str:
@@ -83,6 +92,7 @@ class Study:
         self.write(os.path.join(self.folder, "run_study.py"), STAND_IN)
         committed = figures if figures is not None else {"net.a.length_mm": float(len(BOARD)), "net.a.delay_ns": 0.25, "sck.h0.10.ring_v": 0.1}
         self.write(os.path.join(self.folder, "figures.json"), json.dumps(committed))
+        self.write(os.path.join(self.folder, "mode"), "ok")
         self.write(os.path.join(self.folder, "conditions.yaml"), conditions)
         self.write(os.path.join(self.folder, "manifest.yaml"),
                    manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n")
@@ -283,6 +293,43 @@ class SignalStudyCheckTest(unittest.TestCase):
         problems = unlisted.problems()
         self.assertEqual(1, len(problems), problems)
         self.assertIn("helper.py", problems[0])
+
+    def test_a_script_that_reads_the_committed_figures_or_a_committed_deck_fails_instead_of_reproducing_them(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        for mode in ("copies_committed", "reads_deck"):
+            with self.subTest(mode):
+                study = self.study()
+                os.makedirs(os.path.join(study.folder, "decks"))
+                study.write(os.path.join(study.folder, "decks", "a.log"), "committed deck\n")
+                study.mode(mode)
+                problems = study.problems()
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn("run_study.py", problems[0])
+
+    def test_a_file_of_the_study_folder_is_in_the_rerun_tree_only_when_the_conditions_declare_it_as_an_input(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        undeclared = self.study()
+        undeclared.write(os.path.join(undeclared.folder, "notes.txt"), "notes\n")
+        undeclared.mode("reads_undeclared")
+        problems = undeclared.problems()
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("exited 1", problems[0])
+        declared = self.study(conditions=CONDITIONS + "  - notes.txt\n")
+        declared.write(os.path.join(declared.folder, "notes.txt"), "notes\n")
+        declared.mode("reads_declared")
+        self.assertEqual([], declared.problems())
+
+    def test_a_declared_input_that_is_missing_or_is_a_committed_output_or_leaves_the_folder_is_refused(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        for name, entry in (("missing", "absent.txt"), ("figures", "figures.json"), ("deck", "decks/a.log"), ("nets", "sub/nets.json"), ("dotdot", "../board.kicad_pcb"), ("absolute", "/etc/hosts")):
+            with self.subTest(name):
+                study = self.study(conditions=CONDITIONS + f"  - {entry}\n")
+                problems = study.problems()
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn(entry, problems[0])
+        for bad in ("inputs: notes.txt\n", "inputs:\n  - 3\n"):
+            with self.subTest(bad):
+                self.assertEqual(1, len(self.study(conditions="run: run_study.py\n" + bad).problems()))
 
     def test_two_manifest_entries_for_one_path_or_a_path_outside_the_repository_are_refused(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.

@@ -32,3 +32,15 @@ tolerances:
 # the repository tool files the study imports; the re-run tree holds these, the study folder and the pinned board files only
 tooling:
   - hardware/tools/sexpr.py
+
+# every file of this folder the study reads; the re-run tree holds these, the run script and the two record files, and nothing
+# else of the folder, so a committed output (figures.json, nets.json, results.md, decks/) can never be read back as an input
+inputs:
+  - analysis.py
+  - board_model.py
+  - lines.py
+  - netstats.py
+  - report.py
+  - section2.py
+  - stackup.py
+  - fd/cap2d.c

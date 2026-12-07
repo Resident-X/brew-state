@@ -12,12 +12,21 @@ holding a `conditions.yaml` beside a `manifest.yaml`:
    copper stays red until its leaf re-runs the study and records the new hashes. This part reads no tool and is what the
    build round's board tooling tests run (`--manifest-only`).
 2. Figures. The folder's own script (`run` in the conditions file, `run_study.py` by default) runs again, in a scratch tree
-   holding the study folder, the tool files its conditions list and only the board files the manifest pins (so a script that reads any other board file fails),
+   holding the study's inputs, the tool files its conditions list and only the board files the manifest pins (so a script that reads any other board file fails),
    writing into a scratch directory, and the `figures.json` it writes is held to the committed `figures.json`, figure by figure, to the relative
    tolerance and absolute floor the conditions file states (a figure that is sensitive to the machine it runs on has an
    entry of its own, with its reason). A figure set that is empty on either side, a figure one side lacks, a figure that is not a number, a run that exits non-zero
    and a conditions entry no figure needs each fail, naming what is at fault. The decks and logs the run writes are
    regenerated and are not compared.
+
+The tree is built from an allow-list, never by copying the folder: the study's scripts and source files `conditions.yaml` lists under
+`inputs`, the two record files, the tooling and the pinned board files. The committed outputs (`figures.json`, `nets.json`,
+`results.md`, the decks and logs) and anything else in the folder are not in it, so a script that reads one of them fails
+instead of reproducing a committed figure.
+
+Limit (threat model): the check catches accidental drift and stale or unpinned relative reads by the project's own scripts. It is
+not a sandbox: a script that deliberately escapes the tree, by an absolute path to the real checkout or by an environment
+variable, still reaches files the tree leaves out.
 
 Exit status: 0 when every study passes, 1 when any check fails (a malformed manifest or conditions file included), 2 when
 the command cannot run (a tool missing, no study found, a folder without its files). Needs Python 3.9 or newer with
@@ -107,7 +116,7 @@ def load_manifest(folder: str) -> dict:
 def load_conditions(folder: str) -> dict:
     path = os.path.join(folder, CONDITIONS)
     data = load_yaml(path)
-    unknown = sorted(set(data) - {"run", "timeout_s", "tolerance", "absolute", "tolerances", "tooling"})
+    unknown = sorted(set(data) - {"run", "timeout_s", "tolerance", "absolute", "tolerances", "tooling", "inputs"})
     if unknown:
         raise Malformed(f"{path} has unknown key(s): {', '.join(unknown)}")
     data.setdefault("run", DEFAULT_SCRIPT)
@@ -116,6 +125,7 @@ def load_conditions(folder: str) -> dict:
     data.setdefault("absolute", DEFAULT_ABSOLUTE)
     data.setdefault("tolerances", [])
     data.setdefault("tooling", [])
+    data.setdefault("inputs", [])
     if not isinstance(data["run"], str) or os.path.basename(data["run"]) != data["run"]:
         raise Malformed(f"{path}: `run` must be the name of a script in the study's folder")
     for key in ("timeout_s", "tolerance", "absolute"):
@@ -123,6 +133,14 @@ def load_conditions(folder: str) -> dict:
             raise Malformed(f"{path}: `{key}` must be a non-negative number")
     if not isinstance(data["tooling"], list) or not all(isinstance(t, str) and t == os.path.normpath(t) and not os.path.isabs(t) and not t.startswith("..") for t in data["tooling"]):
         raise Malformed(f"{path}: `tooling` must be a list of normalised repository paths of the tool files the study imports")
+    if not isinstance(data["inputs"], list):
+        raise Malformed(f"{path}: `inputs` must be a list of the study's files the study reads")
+    escaping = [str(t) for t in data["inputs"] if not (isinstance(t, str) and t == os.path.normpath(t) and not os.path.isabs(t) and not t.startswith(".."))]
+    if escaping:
+        raise Malformed(f"{path}: `inputs` must be normalised paths from the study's folder; not so: {', '.join(escaping)}")
+    outputs = [t for t in data["inputs"] if os.path.basename(t) in (FIGURES, "nets.json", "results.md") or t.split(os.sep)[0] == "decks"]
+    if outputs:
+        raise Malformed(f"{path}: `inputs` lists {', '.join(outputs)}, which the study writes; a committed output is not an input")
     if not isinstance(data["tolerances"], list):
         raise Malformed(f"{path}: `tolerances` must be a list")
     for entry in data["tolerances"]:
@@ -211,18 +229,19 @@ def read_figures(path: str) -> dict:
 
 
 def rerun(root: str, folder: str, manifest: dict, conditions: dict, extra: list, scratch: str) -> dict:
-    """Run the study's script in a scratch tree holding the study folder and only the board files the manifest pins.
+    """Run the study's script in a scratch tree holding only its declared inputs and the board files the manifest pins.
 
-    The tree has the repository's own layout, so a script that opens any board file the manifest does not pin finds nothing
-    there and fails; the pinned files are all the study can read of the board.
+    The tree has the repository's own layout and is built from an allow-list: the run script, the two record files, the
+    files `inputs` lists, the tooling and the pinned board files. A script that opens any other board file, or a committed
+    output of the study, finds nothing there and fails.
     """
     script = os.path.join(folder, conditions["run"])
     if not os.path.isfile(script):
         raise Malformed(f"{script} does not exist, so the study cannot be re-run")
     tree = os.path.join(scratch, "tree")
     where = os.path.relpath(folder, root)
-    shutil.copytree(folder, os.path.join(tree, where), ignore=shutil.ignore_patterns("__pycache__"))
-    for relative in [e["path"] for e in manifest["inputs"]] + conditions["tooling"]:
+    own = [os.path.join(where, name) for name in dict.fromkeys([conditions["run"], CONDITIONS, MANIFEST, *conditions["inputs"]])]
+    for relative in own + [e["path"] for e in manifest["inputs"]] + conditions["tooling"]:
         source = os.path.join(root, relative)
         target = os.path.join(tree, relative)
         if not os.path.isfile(source):
