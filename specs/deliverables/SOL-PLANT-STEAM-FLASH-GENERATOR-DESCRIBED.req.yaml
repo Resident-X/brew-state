@@ -28,8 +28,8 @@ links:
   - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer)
-  fingerprint: 8f318aed028f7769ab4a4e6b1c861c2942d1b462488164d24bf9f6724e85bc90
+  confirmer: claude-claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: f694d93c2df4acff18eed1cbaa75c4f44ca4f2e037d4fe9620ae37488a32a428
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
