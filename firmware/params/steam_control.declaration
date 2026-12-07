@@ -17,7 +17,8 @@
 # wand open, the pressure is the drop across the tube, valve and tip for the
 # steam being made -- the orifice law, steam.restriction_bar_s2_per_ml2 times
 # the square of the rate -- so the feed pump holds pressure, and the heater
-# holds a superheat at the block's modelled outlet. The gate's verdict is taken
+# holds the casting at the ready target, with a superheat at the block's
+# modelled outlet as a floor. The gate's verdict is taken
 # once, when the wand opens, from the shut block's pressure.
 #
 # Every figure that rests on a relation of the machine names the relation it
@@ -109,7 +110,8 @@ feed-ceiling = 123 permille @estimated Derived from the orifice law at the low e
 # ceiling in about six seconds -- quick enough that a machine whose pump
 # delivers at the low end of its declared rate still reaches the band floor in
 # the first third of a thirty-second draw -- while at the declared restriction
-# it raises the pressure no faster than about three tenths of a bar a second.
+# it raises the pressure by about three tenths of a bar a second at the start
+# level and a little over half a bar a second near the ceiling.
 # It is also the rate the feed is let down at when the heater is spent.
 feed-rise-limit = 10 permille-per-s @estimated Derived from the orifice law and the band as the rate that carries the feed from draw-start-feed to feed-ceiling in about six seconds, which brings the band floor within reach inside the first third of a thirty-second draw at the low end of the declared error on steam.feed_flow_ml_per_s. It is also the rate the feed is let down at when the heater is spent. It is not established that a faster rise would spoil a draw on a real machine.
 
@@ -118,9 +120,9 @@ feed-rise-limit = 10 permille-per-s @estimated Derived from the orifice law and 
 feed-pressure-gain = 20000 milli-permille-per-bar @estimated Estimated from the orifice law at the declared restriction: near the middle of the band a permille of feed moves the path by about three hundredths of a bar, so twenty permille per bar answers six tenths of an error in one step and a little under the whole of it on the tightest restriction the declared error admits -- the most a loop acting on a relation with no lag can take without oscillating. Nothing here is a measurement.
 feed-pressure-integral-gain = 40000 milli-permille-per-bar-s @estimated Estimated as an integral time of about half a second against the proportional gain above, so the pressure loop removes the error the start level leaves within the first seconds of a draw without the integral becoming the faster term. Nothing here is a measurement.
 
-# --- How the heater holds the steam dry --------------------------------------
+# --- How the heater keeps the steam superheated ------------------------------
 
-# The superheat at the modelled outlet the heater holds during a draw.
+# The superheat the heater keeps the modelled outlet at or above during a draw.
 #
 # Steam above saturation at the outlet has had all its water turned; steam at
 # saturation may not have. A few kelvin above it is a margin against the

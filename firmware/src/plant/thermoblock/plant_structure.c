@@ -143,7 +143,7 @@ const plant_parameter_spec_t *plant_structure_parameter_specs(size_t *count)
  * the square of the voltage across it, so a supply that sags makes both of
  * them low at once and never one of them alone. Nothing else this structure
  * carries is driven that way: a thermal mass, a loss coefficient and a
- * saturation slope are properties of a casting and of water, and no supply
+ * saturation constant are properties of a casting and of water, and no supply
  * moves them.
  */
 static const char *const SUPPLY_DRIVEN[] = {

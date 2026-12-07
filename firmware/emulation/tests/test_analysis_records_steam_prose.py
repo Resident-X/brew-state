@@ -26,10 +26,33 @@ RETIRED = (
     r"(a )?(quarter|fraction) of the true pressure",
     r"climbs? for as long as",
     r"affine",
-    r"pressure follows the (block|casting)('s)? temperature",
+    r"(?<!trapped )pressure follows the (block|casting)('s)? temperature",
     r"bar per kelvin",
     r"follows the dryness",
     r"holds the steam dry",
+    r"pressure a draw costs",
+    r"draw is taking pressure out",
+    r"loses in pressure",
+    r"pressure fall for steam",
+    r"insensitive to it across the range",
+    r"behind the no-draw conduction constant alone",
+    r"about what the (steam )?element can boil",
+)
+
+# The files that describe the thermoblock's steam side in prose, beside the
+# records and their generators. The boiler's files keep a model of their own and
+# are deliberately not among them.
+DESCRIBING = (
+    ("params", "thermoblock.md"),
+    ("params", "thermoblock.params"),
+    ("params", "steam_control.declaration"),
+    ("src", "plant", "thermoblock", "plant_structure.c"),
+    ("src", "plant", "thermoblock", "plant_structure.h"),
+    ("include", "plant_budget.h"),
+    ("include", "plant_model.h"),
+    ("include", "plant_origin.h"),
+    ("include", "plant_types.h"),
+    ("include", "steam_control_declaration.h"),
 )
 
 
@@ -39,7 +62,7 @@ def _documents():
         "parameter-identifiability.md", "casting-peak.md")]
     generators = sorted(glob.glob(
         os.path.join(FIRMWARE_DIR, "emulation", "tools", "run_*.py")))
-    description = [os.path.join(FIRMWARE_DIR, "params", "thermoblock.md")]
+    description = [os.path.join(FIRMWARE_DIR, *parts) for parts in DESCRIBING]
     return records + generators + description
 
 
@@ -50,10 +73,11 @@ def _read(path):
 
 def _flat(path):
     """A document as running text. A generator writes its prose as adjacent
-    string literals and its comments with a leading marker, so both are joined
-    and the line breaks collapsed before a wording is looked for."""
+    string literals, and comments carry a leading marker on every line, so the
+    literals are joined, the markers dropped and the line breaks collapsed before
+    a wording is looked for."""
     text = re.sub(r'"\s*\n\s*"', "", _read(path))
-    text = re.sub(r"^\s*#:?\s?", "", text, flags=re.M)
+    text = re.sub(r"^\s*(#:?|/\*|\*)\s?", "", text, flags=re.M)
     return re.sub(r"\s+", " ", text)
 
 

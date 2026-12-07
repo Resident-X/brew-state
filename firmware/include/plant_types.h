@@ -86,10 +86,10 @@ typedef enum {
      * outside and nothing the control law writes sets it.
      *
      * What it reports is the rate the step was told steam is leaving at, as the
-     * structure's own admissibility guard leaves it: the rate that structure's
-     * relations acted on over the step just taken. A rate below zero, and any
-     * rate that is not finite, is reported as no draw, which is what those
-     * relations spent. It is not a measurement of
+     * structure's own admissibility guard leaves it, over the step just taken. A
+     * rate below zero, and any rate that is not finite, is reported as no draw.
+     * A structure's relations may act on less than this figure, where its own
+     * feed bounds the steam made. It is not a measurement of
      * what a wand passed, and no structure claims the two agree.
      */
     PLANT_QUANTITY_STEAM_DRAW_ML_PER_S,

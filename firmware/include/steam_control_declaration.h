@@ -62,7 +62,7 @@
 /* How fast the feed may rise above the draw-start level. */
 #define STEAM_CONTROL_DECLARATION_FEED_RISE_LIMIT_WORD "feed-rise-limit"
 
-/* The superheat at the modelled outlet the heater holds during a draw. */
+/* The superheat the heater keeps the modelled outlet at or above during a draw. */
 #define STEAM_CONTROL_DECLARATION_SUPERHEAT_SETPOINT_WORD "superheat-setpoint"
 
 /* The gains the ready-holding phase tracks its temperature target with. */

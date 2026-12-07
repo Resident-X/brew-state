@@ -31,7 +31,7 @@
  * How a value in a description was arrived at.
  *
  * PLANT_ORIGIN_DOCUMENT covers a figure read at source and a figure derived
- * from one -- a rating off a circuit diagram, a slope taken from steam tables.
+ * from one -- a rating off a circuit diagram, a constant taken from steam tables.
  * What makes it a document origin is that the account names something a reader
  * can go and look at.
  *
