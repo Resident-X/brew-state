@@ -1,0 +1,12 @@
+id: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C8
+type: criterion
+title: The viewer shows flow, streams, heat, pressure, readouts, vibration and the tank's low state from the published inputs the manifest names
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Build the viewer to show, from state frames alone: fluid moving along each tube while every input its manifest entry requires is on and every input it excludes is off, at a speed and strength that follow the entry's published rate where it names one; coffee and hot water leaving the spouts only while the flow meter reports flow, and steam at the wand tip while the steam pump and the steam knob's switch are on; each thermoblock warming in colour with its measured temperature between the bounds its entry gives; a glow on each part bound to a published pressure, growing to the entry's full-scale pressure; a readout beside a part giving the published values its entry names; each pump shaking while it is commanded on; and the tank's water drawn at its modelled size while the tank-low switch is off and low while it is on. A pane lists the published values it is drawing from, with a dash for any the source does not publish. Tests check the rule with all inputs on, one off, one excluded input on and one missing, and each effect at the ends and outside of its range. A water level between low and not low is out of scope: the machine senses only the one switch.
+links:
+  - target: SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM
+    type: criterion-of

@@ -3,6 +3,8 @@ type: deliverable
 category: task
 title: The firmware target build, the seam implementation and the emulation tier run on the selected controller part
 status: active
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 2
 text: |

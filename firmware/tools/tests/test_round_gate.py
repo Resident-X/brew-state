@@ -39,6 +39,8 @@ import task_gate  # noqa: E402
 HOST = ["fw:build", "fw:check", "fw:test", "fw:run"]
 EMULATION = ["fw:emulate"]
 BOARD = ["hw:verify", "hw:test:round"]
+#: The twin tier's units, in the order the round runs them: the model build's, the viewer's and the bridge's tests.
+TWIN = ["twin:test:model", "twin:test:viewer", "twin:test:bridge"]
 HISTORY = "hw:history:all"
 #: The gate that holds a board's circuit proof to its schematic, which the nightly runs and the round never hands over.
 CIRCUIT_PROOF = "sim:circuit-proof"
@@ -281,6 +283,7 @@ def run_gate(
     failing: tuple[str, ...] = (),
     task: str | None = None,
     runner: FakeTaskRunner | None = None,
+    twin: bool = False,
 ):
     if runner is None:
         runner_directory = tempfile.TemporaryDirectory()
@@ -297,6 +300,9 @@ def run_gate(
     for name in BOARD:
         arguments += ["--board", name]
     arguments += ["--board-reads", BOARD_READS, "--sweep", SWEEP]
+    if twin:
+        for unit, name in zip(round_gate.TWIN_UNITS, TWIN):
+            arguments += [f"--twin-{unit.key}", name]
     result = subprocess.run(
         arguments, cwd=repository.root, capture_output=True, text=True, check=False,
         env=GIT_ENVIRONMENT,
@@ -2190,6 +2196,378 @@ class AnUntrackedDesignFailsTheRoundWhateverElseCannotBeTold(unittest.TestCase):
         self.assertIn("Running the board tier rather than skipping it", chosen.reason)
 
 
+class TheTwinUnitsAreEachJudgedOnThePathsTheyRead(unittest.TestCase):
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+
+    def chosen(self, listed=FakeTaskRunner.READS, problem: str = "") -> dict[str, round_gate.TwinScope]:
+        """Each twin unit's decision for the branch as it stands, by key."""
+        change = round_gate.changed(self.repository.root)
+        return {
+            unit.key: round_gate.twin_scope(change, unit, lambda: (None if problem else listed, problem))
+            for unit in round_gate.TWIN_UNITS
+        }
+
+    def restore(self) -> None:
+        self.repository.git("reset", "-q", "--hard", "origin/main")
+        self.repository.git("clean", "-fdq")
+
+    def selected(self, path: str) -> set[str]:
+        self.repository.write(path, "changed\n")
+        self.repository.git("add", "-A")
+        chosen = self.chosen()
+        self.restore()
+        for key, decision in chosen.items():
+            if decision.run:
+                self.assertEqual([path], decision.judged, decision.reason)
+        return {key for key, decision in chosen.items() if decision.run}
+
+    def test_each_unit_is_selected_by_a_path_it_reads_and_not_by_the_others(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for path, units in (
+            ("twin/model/build.py", {"model"}),
+            ("twin/model/tests/test_build.py", {"model"}),
+            ("twin/web/twin-core.js", {"viewer"}),
+            ("twin/web/test/run.py", {"viewer"}),
+            ("twin/bridge/serve.py", {"bridge"}),
+            ("twin/model/common.py", {"model", "viewer", "bridge"}),
+            ("twin/tools.py", {"model", "viewer"}),
+            ("hardware/sunbeam-em7000/main-board/main-board.kicad_pcb", {"model"}),
+            ("hardware/sunbeam-em7000/heater-wall-board/case/out/tray.stl", {"model"}),
+            ("elsewhere/library.kicad_sym", {"model"}),
+            ("elsewhere/fp-lib-table", {"model"}),
+            ("hardware/tools/board_geometry.py", {"model"}),
+            ("hardware/tools/tests/board_fixtures.py", {"model"}),
+            ("hardware/proof/gate-proof/gate-proof.kicad_pro", {"model"}),
+            ("firmware/src/control/loop.c", {"bridge"}),
+            ("firmware/params/thermoblock.params", {"bridge"}),
+            ("firmware/tools/run_tool_tests.py", {"model", "bridge"}),
+            ("firmware/tools/round_gate.py", {"model", "viewer", "bridge"}),
+            ("Taskfile.yml", {"model", "viewer", "bridge"}),
+            ("twin/README.md", {"model"}),
+            ("twin/modelling-notes.md", set()),
+            ("hardware/tools/board_views.py", set()),
+            ("docs/machine/notes.md", set()),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(units, self.selected(path))
+
+    def test_a_path_only_the_board_tooling_lists_as_read_selects_the_model_unit_alone(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.assertEqual({"model"}, self.selected("shared/lib/part.pretty/license.txt"))
+        self.repository.write("shared/lib/part.pretty/license.txt", "changed\n")
+        chosen = self.chosen()
+        self.assertIn("a board design reads, which the twin model unit exports", chosen["model"].reason)
+
+    def test_a_documents_only_branch_selects_no_unit_and_names_what_it_judged(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("docs/machine/notes.md")
+        self.repository.change_and_commit("specs/example.req.yaml")
+        for key, decision in self.chosen().items():
+            with self.subTest(unit=key):
+                self.assertFalse(decision.run, decision.reason)
+                self.assertIn(f"is one the twin {key} unit reads", decision.reason)
+                self.assertEqual(["docs/machine/notes.md", "specs/example.req.yaml"], sorted(decision.judged))
+
+    def test_a_firmware_only_branch_selects_the_bridge_unit_alone(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("firmware/src/control/loop.c")
+        self.repository.change_and_commit("firmware/include/hw.h")
+        chosen = self.chosen()
+        self.assertTrue(chosen["bridge"].run)
+        self.assertFalse(chosen["model"].run)
+        self.assertFalse(chosen["viewer"].run)
+
+    def test_an_empty_change_selects_no_unit_and_says_nothing_changed(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for decision in self.chosen().values():
+            self.assertFalse(decision.run)
+            self.assertIn("the branch changes nothing", decision.reason)
+
+    def test_paths_that_cannot_be_told_select_every_unit_and_say_why(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.git("update-ref", "-d", "refs/remotes/origin/main")
+        self.repository.change_and_commit("docs/machine/notes.md")
+        for key, decision in self.chosen().items():
+            with self.subTest(unit=key):
+                self.assertTrue(decision.run)
+                self.assertIn("could not tell what changed", decision.reason)
+                self.assertIn(f"Running the twin {key} unit rather than skipping it", decision.reason)
+
+    def test_a_listing_that_cannot_be_read_selects_the_model_unit_and_no_other(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("docs/machine/notes.md")
+        chosen = self.chosen(problem="hw:reads exited with status 3")
+        self.assertTrue(chosen["model"].run)
+        self.assertIn("could not list the files the board designs read", chosen["model"].reason)
+        self.assertFalse(chosen["viewer"].run)
+        self.assertFalse(chosen["bridge"].run)
+
+    def test_the_listing_is_not_asked_for_by_a_unit_that_does_not_export_the_boards(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("docs/machine/notes.md")
+        change = round_gate.changed(self.repository.root)
+        asked = []
+
+        def listing():
+            asked.append(True)
+            return FakeTaskRunner.READS, ""
+
+        for unit in round_gate.TWIN_UNITS:
+            round_gate.twin_scope(change, unit, listing)
+        self.assertEqual(1, len(asked))
+
+
+class TheTwinTierRunsAfterTheBoardTierAndBeforeTheSweep(unittest.TestCase):
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+
+    def gate(self, failing=(), **runner_options):
+        directory = tempfile.mkdtemp(dir=self.scratch.name)
+        runner = FakeTaskRunner(directory, failing, **runner_options)
+        result, asked = run_gate(self.repository, runner=runner, twin=True)
+        return result, asked, runner
+
+    def closing(self, result) -> str:
+        verdicts = [line for line in result.stdout.splitlines() if line.startswith("ROUND GATE ")]
+        self.assertEqual(1, len(verdicts), result.stdout)
+        return result.stdout[result.stdout.index(verdicts[0]):]
+
+    def test_a_viewer_change_runs_the_viewer_unit_alone_and_the_closing_lines_say_so(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.write("twin/web/twin-core.js", "changed\n")
+        result, asked, _ = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(READS_ASKED + ["twin:test:viewer", SWEEP], asked)
+        closing = self.closing(result)
+        self.assertIn("ROUND GATE PASSED: the twin tier ran and passed (twin:test:viewer)", closing)
+        self.assertIn("The twin viewer unit ran and passed (twin:test:viewer), because the branch changes 1 "
+                      "path(s) the twin viewer unit reads", closing)
+        self.assertIn("The twin model unit was correctly SKIPPED, because none of the 1 changed path(s)", closing)
+        self.assertIn("The twin bridge unit was correctly SKIPPED", closing)
+        self.assertIn("round gate: twin viewer unit (twin:test:viewer) WILL RUN, because", result.stdout)
+        self.assertIn("round gate: twin model unit (twin:test:model) WILL BE SKIPPED, because", result.stdout)
+
+    def test_a_board_change_runs_the_board_tier_then_the_model_unit_then_the_sweep(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("hardware/m/board/board.kicad_pcb")
+        result, asked, _ = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(BOARD + ["twin:test:model", SWEEP], asked)
+        self.assertIn("the board tier (hw:verify, hw:test:round) and the twin tier (twin:test:model) both ran and "
+                      "passed", self.closing(result))
+
+    def test_a_change_every_unit_reads_runs_them_in_order_after_every_other_tier(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("Taskfile.yml")
+        result, asked, _ = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(HOST + EMULATION + BOARD + TWIN + [SWEEP], asked)
+        self.assertIn("and the twin tier (twin:test:model, twin:test:viewer, twin:test:bridge) all ran and passed",
+                      self.closing(result))
+
+    def test_a_firmware_only_branch_runs_the_bridge_unit_and_needs_no_blender_kicad_or_node(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("firmware/src/control/loop.c")
+        result, asked, _ = self.gate(missing_tool={
+            "twin:test:model": "Blender was not found", "twin:test:viewer": "Node.js was not found",
+            "hw:verify": "kicad-cli was not found",
+        })
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(READS_ASKED + HOST + EMULATION + ["twin:test:bridge", SWEEP], asked)
+        self.assertNotIn("CANNOT RUN", result.stdout + result.stderr)
+        self.assertIn("The twin bridge unit ran and passed (twin:test:bridge)", self.closing(result))
+
+    def test_a_documents_only_branch_runs_no_unit_and_needs_no_tool(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.change_and_commit("docs/machine/notes.md")
+        result, asked, _ = self.gate(missing_tool={name: "missing" for name in TWIN})
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(READS_ASKED + [SWEEP], asked)
+        closing = self.closing(result)
+        self.assertIn("no tier ran, the host, emulation, board and twin tiers each having been skipped", closing)
+        for unit in ("model", "viewer", "bridge"):
+            self.assertIn(f"The twin {unit} unit was correctly SKIPPED", closing)
+
+    def test_paths_that_cannot_be_told_run_every_unit_and_say_why(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.git("update-ref", "-d", "refs/remotes/origin/main")
+        result, asked, _ = self.gate(sweep_status=1, sweep_account=None)
+        for name in TWIN:
+            self.assertIn(name, asked)
+        self.assertLess(asked.index(BOARD[-1]), asked.index(TWIN[0]))
+        closing = self.closing(result)
+        for unit in ("model", "viewer", "bridge"):
+            self.assertIn(f"The twin {unit} unit ran and passed (twin:test:{unit}), because could not tell what "
+                          "changed", closing)
+
+    def test_a_missing_blender_stops_the_round_naming_it_and_the_later_units_are_not_reached(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.write("twin/model/common.py", "changed\n")
+        message = "Blender was not found or could not be run at 'blender'. Install Blender 5.3 or newer"
+        result, asked, runner = self.gate(missing_tool={"twin:test:model": message})
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(READS_ASKED + ["twin:test:model"], asked)
+        self.assertIsNone(runner.handed_lines())
+        closing = self.closing(result)
+        self.assertIn("ROUND GATE FAILED: the twin tier COULD NOT RUN at twin:test:model (exit status 3), because "
+                      "a tool the twin model unit needs is missing or too old", closing)
+        self.assertIn(f"    CANNOT RUN | {message}", closing)
+        self.assertIn("Install the tool named above, then run the round again.", closing)
+        self.assertIn("The twin viewer unit (twin:test:viewer) was NOT REACHED, so it neither passed nor failed. "
+                      "Had the twin model unit passed, it would have run", closing)
+        self.assertIn("The twin bridge unit (twin:test:bridge) was NOT REACHED", closing)
+        self.assertIn("The mutation sweep was NOT REACHED", closing)
+        self.assertNotIn("finding, not a failure to look", closing)
+        self.assertNotIn("PASSED", result.stdout)
+        self.assertIn(f"CANNOT RUN | {message}", result.stderr)
+
+    def test_a_missing_node_after_the_model_unit_passed_names_node_and_what_passed(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.write("twin/model/common.py", "changed\n")
+        message = "Node.js at 'node' is v20.11.0, older than the 24 the viewer's tests need"
+        result, asked, _ = self.gate(missing_tool={"twin:test:viewer": message})
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(READS_ASKED + ["twin:test:model", "twin:test:viewer"], asked)
+        closing = self.closing(result)
+        self.assertIn("the twin tier COULD NOT RUN at twin:test:viewer", closing)
+        self.assertIn(f"    CANNOT RUN | {message}", closing)
+        self.assertIn("The twin tier ran and passed (twin:test:model).", closing)
+        self.assertIn("The twin viewer unit ran because", closing)
+
+    def test_a_failing_unit_is_a_finding_and_stops_the_round(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        self.repository.write("twin/bridge/serve.py", "changed\n")
+        result, asked, _ = self.gate(failing=("twin:test:bridge",))
+        self.assertEqual(1, result.returncode)
+        self.assertEqual(READS_ASKED + ["twin:test:bridge"], asked)
+        closing = self.closing(result)
+        self.assertIn("ROUND GATE FAILED: the twin tier failed at twin:test:bridge (exit status 3). This is a "
+                      "finding, not a failure to look", closing)
+        self.assertIn("The twin model unit was correctly SKIPPED", closing)
+        self.assertIn("The twin viewer unit was correctly SKIPPED", closing)
+        self.assertIn("The mutation sweep was NOT REACHED", closing)
+
+    def test_an_earlier_tier_failing_says_each_unit_was_not_reached_and_what_it_would_have_done(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for change, failing, after in (
+            ("firmware/src/control/loop.c", "fw:build", "the host tier"),
+            ("firmware/src/control/loop.c", "fw:emulate", "the emulation tier"),
+            ("hardware/m/board/board.kicad_pcb", "hw:verify", "the board tier"),
+        ):
+            with self.subTest(failing=failing):
+                self.repository.change_and_commit(change)
+                result, asked, _ = self.gate(failing=(failing,))
+                self.assertEqual(1, result.returncode)
+                self.assertFalse(set(TWIN) & set(asked), asked)
+                closing = self.closing(result)
+                bridge = "run" if change.startswith("firmware/") else "been skipped"
+                model = "been skipped" if change.startswith("firmware/") else "run"
+                self.assertIn(f"The twin bridge unit (twin:test:bridge) was NOT REACHED, so it neither passed nor "
+                              f"failed. Had {after} passed, it would have {bridge}, because", closing)
+                self.assertIn(f"The twin model unit (twin:test:model) was NOT REACHED, so it neither passed nor "
+                              f"failed. Had {after} passed, it would have {model}, because", closing)
+                self.repository.git("reset", "-q", "--hard", "origin/main")
+
+    def test_the_twin_options_are_given_together_or_not_at_all(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        result = subprocess.run(
+            [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", "task", "--host", "fw:build",
+             "--emulation", "fw:emulate", "--board", "hw:verify", "--board-reads", BOARD_READS, "--sweep", SWEEP,
+             "--twin-model", "twin:test:model"],
+            cwd=self.repository.root, capture_output=True, text=True, check=False, env=GIT_ENVIRONMENT,
+        )
+        self.assertEqual(2, result.returncode)
+        self.assertIn("--twin-model, --twin-viewer, --twin-bridge are given together or not at all", result.stderr)
+
+
+class TheTaskRunnerDeclaresTheTwinTier(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+            self.taskfile = handle.read()
+        (command,) = task_commands(self.taskfile, "check:round")
+        self.round = command.split()
+        self.verify = declared_gates(self.taskfile)
+
+    def description(self, name: str) -> str:
+        lines = self.taskfile.splitlines()
+        start = lines.index(f"  {name}:")
+        return next(line for line in lines[start + 1:] if line.strip().startswith("desc:"))
+
+    def test_the_round_hands_over_each_twin_unit_and_the_nightly_declares_them_unconditionally(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for unit, name in zip(round_gate.TWIN_UNITS, TWIN):
+            option = f"--twin-{unit.key}"
+            self.assertEqual([name], [self.round[i + 1] for i, word in enumerate(self.round) if word == option])
+        # The nightly declares the same three, in the round's order, after the board gates and before the sweep.
+        self.assertEqual(TWIN, [name for name in self.verify if name.startswith("twin:")])
+        self.assertEqual(self.verify.index(BOARD[-1]) + 1, self.verify.index(TWIN[0]))
+        self.assertEqual(self.verify.index(TWIN[-1]) + 1, self.verify.index(SWEEP))
+        # The build and the export are run on demand, by neither gate.
+        for name in ("twin:boards", "twin:build"):
+            self.assertNotIn(name, self.round + self.verify)
+
+    def test_every_twin_task_runs_its_own_command_and_names_its_tools_and_minimum_versions(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for name, command, needs in (
+            ("twin:boards", 'twin/model/export_boards.py --root . --kicad-cli "{{.KICAD_CLI}}"', ("KiCad 10.0 or newer",)),
+            ("twin:build", 'twin/model/build.py --blender "{{.BLENDER}}"', ("Blender 5.3 or newer",)),
+            ("twin:test:model", "run_tool_tests.py --tests twin/model/tests", ("Blender 5.3 or newer", "KiCad 10.0 or newer")),
+            ("twin:test:viewer", 'twin/web/test/run.py --node "{{.NODE}}"', ("Node.js 24 or newer",)),
+            ("twin:test:bridge", "run_tool_tests.py --tests twin/bridge", ("PlatformIO",)),
+        ):
+            with self.subTest(task=name):
+                (line,) = task_commands(self.taskfile, name)
+                self.assertIn(command, line)
+                description = self.description(name)
+                self.assertIn("Needs", description)
+                for words in needs:
+                    self.assertIn(words, description)
+        for name in ("twin:test:model", "twin:test:viewer", "twin:test:bridge", "twin:boards", "twin:build"):
+            self.assertIn("CANNOT RUN", self.description(name))
+        self.assertRegex(self.taskfile, r"(?m)^  BLENDER: '\{\{\.BLENDER \| default \"blender\"\}\}'$")
+        self.assertRegex(self.taskfile, r"(?m)^  NODE: '\{\{\.NODE \| default \"node\"\}\}'$")
+
+    def test_the_round_s_description_says_when_each_twin_unit_runs(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        description = self.description("check:round")
+        for words in ("twin tier", "twin:test:model", "twin:test:viewer", "twin:test:bridge",
+                      "needs no Blender, KiCad or Node.js", "stops the round naming the tool"):
+            self.assertIn(words, description)
+        self.assertIn("twin:test:model", self.description("fw:verify"))
+
+
+class TheDocumentsStateTheTwinTierAndItsTools(unittest.TestCase):
+    def read(self, path: str) -> str:
+        with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+            return " ".join(handle.read().split())
+
+    def test_the_project_instructions_name_the_twin_units_their_reads_and_the_nightly(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        text = self.read("CLAUDE.md")
+        gates = text[text.index("**Gates.**"): text.index("**Generated records pin their inputs.**")]
+        round_part, nightly_part = gates.split("**Nightly.**")
+        for words in ("`twin:test:model`", "`twin:test:viewer`", "`twin:test:bridge`", "`TWIN_MODEL_READS`",
+                      "`TWIN_VIEWER_READS`", "`TWIN_BRIDGE_READS`", "Blender 5.3", "Node 24", "KiCad 10.0"):
+            self.assertIn(words, round_part)
+        for name in ("`twin:test:model`", "`twin:test:viewer`", "`twin:test:bridge`"):
+            self.assertIn(name, nightly_part)
+
+    def test_the_hardware_notes_list_the_twin_s_tools_at_their_minimum_versions(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        text = self.read("hardware/README.md")
+        needs = text[text.index("## What you need"): text.index("## The commands")]
+        rows = [row for row in needs.split(" |---|---|---| ")[1].split(" | ") ]
+        for tool, minimum in (("Blender, for the machine twin", "Blender 5.3"), ("Node.js, for the machine twin", "Node.js 24")):
+            index = next(i for i, cell in enumerate(rows) if cell.startswith(f"| {tool}") or cell.startswith(tool))
+            self.assertEqual(minimum, rows[index + 1])
+        self.assertIn("`kicad-packages3d`", needs)
+
+
 class TheGateNotesAMarkerLineBehindAnEscapeSequence(unittest.TestCase):
     def run_noting_lines(self, lines):
         process = mock.Mock()
@@ -2299,7 +2677,8 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 name for name in self.verify
-                if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", CIRCUIT_PROOF, HISTORY) + tuple(BOARD)
+                if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", CIRCUIT_PROOF, HISTORY)
+                + tuple(BOARD) + tuple(TWIN)
             ],
             self.tasks_given("--host"),
         )
@@ -2319,7 +2698,8 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertNotIn("hw:prove", self.round_arguments() + self.verify)
         self.assertNotIn("hw:test", self.round_arguments() + self.verify)
         self.assertEqual(self.verify.index("fw:emulate") + 1, self.verify.index(BOARD[0]))
-        self.assertEqual(self.verify.index(SWEEP) - 1, self.verify.index(BOARD[-1]))
+        # The twin tier's units come between the board gates and the sweep, as in the round.
+        self.assertEqual(self.verify.index(SWEEP) - 1 - len(TWIN), self.verify.index(BOARD[-1]))
         self.assertNotIn(BOARD_READS, self.verify)
 
     def test_the_task_descriptions_say_when_the_board_tier_runs(self):
@@ -2375,7 +2755,8 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",
-                "fw:emulate", "hw:verify", "hw:test:round", "fw:sweep", "sim:circuit-proof", "hw:history:all",
+                "fw:emulate", "hw:verify", "hw:test:round", "twin:test:model", "twin:test:viewer",
+                "twin:test:bridge", "fw:sweep", "sim:circuit-proof", "hw:history:all",
             ],
             self.verify,
         )

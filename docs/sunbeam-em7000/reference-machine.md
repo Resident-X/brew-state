@@ -297,6 +297,59 @@ The mains and low-voltage wiring **do not cross**: all mains wiring connects at 
 
 Two working documents gave the cavity's size from statements, not measurement, and disagreed: `controller-design/system-design.md` gave 130 × 130 × 28 mm ("owner statement"), and `controller-design/open-items.md` and `controller-design/mains-inlet-protection.md` carried 25 mm and 28 mm of height. **Both are superseded.** The cavity is 133.5 × 130.5 mm with a floor-to-rim depth of 34.5 mm, of which the height usable above the original board's top face is 23.4 mm at the edge, and 28 mm elsewhere as an owner allowance resting on the AC/DC module's top (above). `controller-design/` holds the earlier bought-module design and its figures stand there only as quoted; the statements in it that restate a fact on this page have been corrected to it.
 
+## Outside form as found
+
+The machine's outside, as found, for anyone building a model of it (a three-dimensional model, a drawing, a mock-up for fitting checks). Nothing in this section constrains a board or a control strategy; it records what the machine looks like from outside, so that a model's facts are held here and not only in the scripts that draw it.
+
+**How the facts were taken.** Four photographs of the machine, taken by its owner on 2026-12-06: the right side from the front three-quarter, the left side from the front three-quarter, the top and fascia close up, and the back with the water tank drawer open. The owner holds them and they are not kept in this repository. Each entry marked *inspected* was read from them. Where an entry is an *owner statement*, it says so. Nothing here was measured.
+
+**Grades.** As in § Controller enclosure as found: *inspected* is read from a photograph, *owner statement* is what the owner said, *estimate* is a figure read off a photograph or a retailer's page without a measurement behind it. Directions are the operator's, standing at the front of the machine and facing it: the operator's left and right.
+
+### Overall form
+
+| Entry | Value | Grade | Source |
+|---|---|---|---|
+| Shape in side view | A C: a full-height column at the rear, a head overhanging at the top, and a low base, with the cup bay between head and base | inspected | Photographs of both sides |
+| Cup bay | Open from side to side: it can be seen through from either side | inspected | Photographs of both sides |
+| Frame material and finish | The side and back frame is a darker grey satin metal. The fascia and the top are bright brushed metal, visibly lighter than the frame | inspected | Photographs of both sides and of the top |
+| Front face of the head | Raked back: it leans away from the operator towards the top, and the fascia sits on it | inspected | Photographs of the top and of both sides |
+
+### Fascia, head and group
+
+| Entry | Value | Grade | Source |
+|---|---|---|---|
+| Gauge window | One window at the left of the fascia, holding two dials side by side. The left dial is captioned MILK TEMP and the right COFFEE PRESSURE, and a FILL TANK legend stands between them above the dials | inspected | Photograph of the top and fascia |
+| Keys | Five, in one surround at the right of the fascia, left to right: power, MANUAL, one cup, two cups, PROGRAM | inspected | Photograph of the top and fascia. The power key carries the usual power symbol and the cup keys one and two cup symbols; the other two are lettered |
+| Group housing | A polished housing hangs under the head. It carries an engraved legend, TWIN THERMOBLOCK SYSTEM, read in part from the photographs; the wording is the owner's | inspected, owner statement for the wording | Photographs of the top and of the left side. The engraving is faint and not fully legible in any one photograph |
+| Portafilter | When locked, its handle sits slightly to the operator's right of centre | owner statement, 2026-12-06 | Not shown in the photographs: the handle is not in them |
+
+### Side faces, bay and splash-back
+
+| Entry | Value | Grade | Source |
+|---|---|---|---|
+| Steam knob | On the operator's left side face of the head, a dark knob with a scale marked STEAM and OFF and the legend FLUSH STEAM AFTER USE | inspected | Photograph of the left side |
+| Steam wand | Hangs on the left of the group, a polished tube with a dark insulating sleeve over its lower bend | inspected | Photograph of the left side |
+| Hot water knob | On the operator's right side face of the head, a dark knob with a scale marked HOT WATER and OFF | inspected | Photograph of the right side |
+| Hot water spout | Hangs on the right of the group, a polished tube | inspected | Photograph of the right side |
+| Bay liner bands | A polished band frames the bay liner on each side, following the bay's edge on both sides | inspected | Photographs of both sides |
+| Water-level window | A vertical window in the splash-back on the operator's right, with marks for litres: the photograph of the left side shows 2.0 L and 1.0 L MIN | inspected | Photographs of both sides |
+
+### Top, back and base
+
+| Entry | Value | Grade | Source |
+|---|---|---|---|
+| Top | A recessed cup tray with ribs running front to back, the recess bordered by a flat rim. A lid strip across the rear of the top is marked PUSH BACK TO OPEN | inspected | Photograph of the top and fascia, and of the back |
+| Water tank | A clear drawer that slides out of the back of the machine at the bottom. On its machine-facing wall it carries a float housing and, below and beside it, a round outlet seal | inspected | Photograph of the back with the drawer open |
+| Back panel | The fixed back panel above the tank drawer carries the maker's name embossed | inspected | Photograph of the back |
+| Mains lead | Leaves low at the rear, on the operator's right | inspected | Photograph of the right side, which shows the lead leaving at the bottom of the back. Where it passes through the back is not shown |
+
+### What is not established
+
+- **No outside dimension has been measured on this machine.** Published retailer figures disagree: 283 x 360 x 347 mm from one and 330 x 380 x 350 mm from another, and neither is taken as measured. The record carries no width, depth or height for the outside.
+- **No photograph is square-on.** Every proportion read from them (the head's overhang, the bay's height, the base's thickness, the rake of the front face, the size of the keys and dials) is an estimate and carries perspective error that has not been removed.
+- **The underside and the feet were not photographed.** Their form, height and material are not known.
+- Colours are as the photographs show them under the owner's kitchen lighting and are not matched to any reference.
+
 ## Thermal and hydraulic characteristics
 
 **Partially established.** The two element ratings are now measured — see the heating-and-load section above for the readings and the figures they produced. Everything else here — thermal mass, loss coefficients, pump characteristics, outlet geometry — remains to be measured during commissioning per `JRN-COMMISSION-PLANT-001`, not adopted from datasheets, which is what `REQ-MACHINE-CONFIGURATION-001.C3` requires of all of them.

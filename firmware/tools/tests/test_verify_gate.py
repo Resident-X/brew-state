@@ -37,7 +37,8 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 #: What the Taskfile's declaration of the complete verification lists, in order.
 DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate", "hw:verify",
-    "hw:test:round", "fw:sweep", "sim:circuit-proof", "hw:history:all",
+    "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
+    "hw:history:all",
 ]
 
 
@@ -690,9 +691,63 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         installing = self.board_tools_step()
         for url in re.findall(r"https?://[^\s\"')]+", installing):
             with self.subTest(url=url):
-                self.assertRegex(url, r"^https://(keyserver\.ubuntu\.com|ppa\.launchpadcontent\.net|github\.com/(go-task/task|linebender/resvg)|sourceforge\.net/projects/ngspice)/")
+                self.assertRegex(url, r"^https://(keyserver\.ubuntu\.com|ppa\.launchpadcontent\.net|github\.com/(go-task/task|linebender/resvg)|sourceforge\.net/projects/ngspice|download\.blender\.org/release|nodejs\.org/dist)/")
         # No unpinned fetch piped into a shell.
         self.assertNotRegex(installing, r"\|\s*(sudo\s+)?(ba)?sh\b")
+
+    def twin_step(self, name: str) -> str:
+        """One of the gates job's steps that install the machine twin's tools, from its name line to the next step's."""
+        job = self.job_text("gates")
+        start = job.index(f"      - name: {name}")
+        return job[start: job.index("      - name:", start + 1)]
+
+    def test_the_twin_s_tools_are_installed_before_the_verification_and_handed_to_it(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        job = self.job_text("gates")
+        names = re.findall(r"(?m)^      - name: (.*)$", job)
+        verify = next(i for i, name in enumerate(names) if name.startswith("Run the complete verification"))
+        for step in ("Install KiCad's three-dimensional model library for the twin", "Install Blender", "Install Node.js"):
+            self.assertIn(step, names)
+            self.assertLess(names.index(step), verify, f"{step} comes after the verification runs")
+            for script in workflow_declarations.scripts(self.twin_step(step)):
+                self.assertEqual("set -euo pipefail", script[0].strip())
+        self.assertIn('echo "BLENDER=${blender}" >> "${GITHUB_ENV}"', self.twin_step("Install Blender"))
+        self.assertIn('echo "NODE=${node}" >> "${GITHUB_ENV}"', self.twin_step("Install Node.js"))
+        # The twin tasks read the program from the variable the step sets.
+        taskfile = read("Taskfile.yml")
+        self.assertIn('--blender "{{.BLENDER}}"', " ".join(task_commands(taskfile, "twin:build")))
+        self.assertIn('--node "{{.NODE}}"', " ".join(task_commands(taskfile, "twin:test:viewer")))
+
+    def test_blender_and_node_are_pinned_releases_checked_against_their_digests_and_read_back(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        for step, tool, minimum, archive, read_back in (
+            ("Install Blender", "BLENDER", (5, 3), "blender.tar.xz", '[ "${installed}" != "Blender ${BLENDER_VERSION}" ]'),
+            ("Install Node.js", "NODE", (24, 0), "node.tar.xz", '[ "${installed}" != "v${NODE_VERSION}" ]'),
+        ):
+            with self.subTest(tool=tool):
+                text = self.twin_step(step)
+                version = re.search(rf'(?m)^\s+{tool}_VERSION: "([^"]+)"', text).group(1)
+                found = re.match(r"(\d+)\.(\d+)\.\d+$", version)
+                self.assertIsNotNone(found, version)
+                self.assertGreaterEqual((int(found.group(1)), int(found.group(2))), minimum)
+                self.assertRegex(re.search(rf'(?m)^\s+{tool}_SHA256: "([^"]+)"', text).group(1), r"^[0-9a-f]{64}$")
+                check = f'echo "${{{tool}_SHA256}}  ${{RUNNER_TEMP}}/{archive}" | sha256sum -c -'
+                self.assertIn(check, text)
+                # The digest is checked after the download and before the archive is unpacked.
+                self.assertLess(text.index("curl -fsSL"), text.index(check))
+                self.assertLess(text.index(check), text.index("tar -xJf"))
+                self.assertIn(read_back, text)
+                self.assertIn("exit 1", text)
+
+    def test_the_twin_s_model_library_is_installed_at_the_kicad_pin_and_read_back(self):
+        # SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9: The model build and the viewer's tests run under the project's verification, on a runner that has the tools
+        text = self.twin_step("Install KiCad's three-dimensional model library for the twin")
+        self.assertEqual(self.pinned("KICAD_VERSION"), re.search(r'(?m)^\s+KICAD_VERSION: "([^"]+)"', text).group(1))
+        self.assertIn('"kicad-packages3d=${KICAD_VERSION}"', text)
+        self.assertIn("--no-install-recommends", text)
+        self.assertIn("dpkg-query -W -f='${Version}' kicad-packages3d", text)
+        self.assertIn('[ "${installed}" != "${KICAD_VERSION}" ]', text)
+        self.assertRegex(text, r"(?m)^        timeout-minutes: \d+\s*$")
 
     def test_the_nightly_is_scheduled_and_dispatchable_and_never_cancels_a_run(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C2: A scheduled workflow runs the daily verification against main on hosted runners
