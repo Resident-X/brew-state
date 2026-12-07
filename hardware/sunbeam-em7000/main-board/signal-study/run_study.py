@@ -3,7 +3,7 @@
 
     python3 run_study.py --out DIR [--ngspice PATH] [--cc CC] [--workers N]
 
-Reads the board file and project file named in manifest.yaml (relative to this folder), models them as the study describes
+Reads the board file and project file named in manifest.yaml (paths from the repository root), models them as the study describes
 (signal-study.md), and writes into DIR: figures.json (every figure, one number per dotted name), nets.json and results.md
 (the tables the prose quotes), decks/*.cir and decks/*.log (the ngspice decks and their trimmed logs).
 `task sim:signal-study` runs this in a scratch copy and holds figures.json to the committed one within conditions.yaml.
@@ -37,6 +37,21 @@ def load_manifest() -> dict:
         return yaml.safe_load(handle)
 
 
+def repository_root() -> str:
+    here = HERE
+    while not os.path.exists(os.path.join(here, ".git")) and os.path.dirname(here) != here:
+        here = os.path.dirname(here)
+    return here
+
+
+def pinned(manifest: dict, root: str, suffix: str) -> str:
+    """The one manifest-pinned board file ending `suffix`, as a path under `root`."""
+    found = [e["path"] for e in manifest["inputs"] if e["path"].endswith(suffix)]
+    if len(found) != 1:
+        raise SystemExit(f"manifest.yaml must pin exactly one {suffix} file, it pins {len(found)}")
+    return os.path.join(root, found[0])
+
+
 def read(path: str) -> str:
     with open(path, encoding="utf-8") as handle:
         return handle.read()
@@ -45,6 +60,7 @@ def read(path: str) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", required=True)
+    parser.add_argument("--root", default=repository_root(), help="the repository root the manifest's paths are relative to")
     parser.add_argument("--ngspice", default=os.environ.get("NGSPICE", "ngspice"))
     parser.add_argument("--cc", default=os.environ.get("CC", "cc"))
     parser.add_argument("--workers", type=int, default=4)
@@ -53,8 +69,7 @@ def main(argv=None) -> int:
         print(f"signal-study: cannot run: {args.ngspice} and {args.cc} must both be installed", file=sys.stderr)
         return 2
     manifest = load_manifest()
-    paths = {os.path.basename(e["path"]).rsplit(".", 1)[-1]: os.path.normpath(os.path.join(HERE, e["path"])) for e in manifest["inputs"]}
-    board = Board(read(paths["kicad_pcb"]), read(paths["kicad_pro"]))
+    board = Board(read(pinned(manifest, args.root, ".kicad_pcb")), read(pinned(manifest, args.root, ".kicad_pro")))
     planes = Planes(board)
     os.makedirs(os.path.join(args.out, "decks"), exist_ok=True)
     figures: dict = {}

@@ -50,7 +50,7 @@ class ManifestsAreCurrentTest(unittest.TestCase):
         self.assertTrue(found, "no tracked signal-study folder: the main board's study is missing")
         for folder in found:
             with self.subTest(folder=os.path.relpath(folder, REPOSITORY)):
-                self.assertEqual([], check.check_study(folder, True, []))
+                self.assertEqual([], check.check_study(folder, True, [], REPOSITORY))
 
     def test_the_manifest_names_a_commit_whose_board_files_are_the_ones_it_pins(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
@@ -61,7 +61,7 @@ class ManifestsAreCurrentTest(unittest.TestCase):
             if known.returncode != 0:
                 self.skipTest(f"commit {commit[:8]} is not in this clone (a shallow checkout); the hashes were held to it where it is")
             for entry in manifest["inputs"]:
-                relative = os.path.relpath(os.path.normpath(os.path.join(folder, entry["path"])), REPOSITORY)
+                relative = entry["path"]
                 shown = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=REPOSITORY, capture_output=True)
                 self.assertEqual(0, shown.returncode, f"{relative} does not exist at commit {commit[:8]}")
                 self.assertEqual(entry["sha256"], hashlib.sha256(shown.stdout).hexdigest(), f"{relative} at commit {commit[:8]} is not the file the manifest pins")

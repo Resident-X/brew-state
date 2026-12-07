@@ -42,6 +42,10 @@ if mode == "cannot":
 if mode == "crash":
     print("Traceback: boom", file=sys.stderr); sys.exit(1)
 board = open(os.path.join(here, "..", "board.kicad_pcb")).read()
+if mode == "needs_helper":
+    open(os.path.join(here, "..", "..", "tools", "helper.py")).read()
+if mode == "reads_unpinned":
+    open(os.path.join(here, "..", "unpinned.kicad_sch")).read()
 figures = {"net.a.length_mm": float(len(board)), "net.a.delay_ns": 0.2500, "sck.h0.10.ring_v": 0.1000}
 if mode == "drift":
     figures["net.a.delay_ns"] = 0.2600
@@ -52,6 +56,8 @@ if mode == "missing":
     del figures["net.a.delay_ns"]
 if mode == "text":
     figures["net.a.delay_ns"] = "slow"
+if mode == "empty":
+    figures = {}
 os.makedirs(out, exist_ok=True)
 json.dump(figures, open(os.path.join(out, "figures.json"), "w"))
 """
@@ -79,7 +85,7 @@ class Study:
         self.write(os.path.join(self.folder, "figures.json"), json.dumps(committed))
         self.write(os.path.join(self.folder, "conditions.yaml"), conditions)
         self.write(os.path.join(self.folder, "manifest.yaml"),
-                   manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n")
+                   manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n")
 
     def write(self, path, text):
         with open(path, "w", encoding="utf-8") as handle:
@@ -89,12 +95,12 @@ class Study:
         self.write(os.path.join(self.folder, "mode"), name)
 
     def problems(self, manifest_only=False):
-        return check.check_study(self.folder, manifest_only, [])
+        return check.check_study(self.folder, manifest_only, [], self.root)
 
     def run(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            status = check.main(["--folder", self.folder, *args])
+            status = check.main(["--root", self.root, "--folder", self.folder, *args])
         return status, out.getvalue(), err.getvalue()
 
     def close(self):
@@ -159,8 +165,8 @@ class SignalStudyCheckTest(unittest.TestCase):
     def test_every_pinned_file_is_held_and_each_failure_names_its_own_file(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
         second = "(setup)\n"
-        manifest = (f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n"
-                    f"  - path: ../board.kicad_pro\n    sha256: {sha(second)}\n")
+        manifest = (f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n"
+                    f"  - path: board/board.kicad_pro\n    sha256: {sha(second)}\n")
         study = self.study(manifest=manifest)
         study.write(os.path.join(study.root, "board", "board.kicad_pro"), "(setup changed)\n")
         problems = study.problems(manifest_only=True)
@@ -172,15 +178,15 @@ class SignalStudyCheckTest(unittest.TestCase):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
         bad = {
             "not a mapping": "- just\n- a list\n",
-            "no commit": f"inputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
-            "short commit": f"commit: abc123\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "no commit": f"inputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "short commit": f"commit: abc123\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
             "no inputs": f"commit: {COMMIT}\n",
             "empty inputs": f"commit: {COMMIT}\ninputs: []\n",
-            "no hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n",
-            "upper case hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD).upper()}\n",
-            "short hash": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: abcd\n",
-            "listed twice": f"commit: {COMMIT}\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
-            "unknown key": f"commit: {COMMIT}\nnote: x\ninputs:\n  - path: ../board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "no hash": f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n",
+            "upper case hash": f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD).upper()}\n",
+            "short hash": f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: abcd\n",
+            "listed twice": f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
+            "unknown key": f"commit: {COMMIT}\nnote: x\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n",
             "unparseable": "commit: [unclosed\n",
         }
         for name, text in bad.items():
@@ -252,6 +258,59 @@ class SignalStudyCheckTest(unittest.TestCase):
                 self.assertTrue(problems[0].startswith(name + ":"), problems)
         self.assertEqual(1, len(check.compare_figures({"x": True}, {"x": True}, {"tolerance": 1, "absolute": 1, "tolerances": []})))
         self.assertEqual(1, len(check.compare_figures({"x": float("nan")}, {"x": 1.0}, {"tolerance": 1, "absolute": 1, "tolerances": []})))
+
+    def test_a_script_that_opens_a_board_file_the_manifest_does_not_pin_fails_naming_it(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.write(os.path.join(study.root, "board", "unpinned.kicad_sch"), "(kicad_sch)\n")
+        study.mode("reads_unpinned")
+        problems = study.problems()
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("unpinned.kicad_sch", problems[0])
+        self.assertIn("manifest.yaml", problems[0])
+
+    def test_a_tool_file_the_conditions_list_is_available_to_the_rerun_and_one_they_do_not_list_is_not(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study(conditions=CONDITIONS + "tooling:\n  - tools/helper.py\n")
+        os.makedirs(os.path.join(study.root, "tools"))
+        study.write(os.path.join(study.root, "tools", "helper.py"), "X = 1\n")
+        study.mode("needs_helper")
+        self.assertEqual([], study.problems())
+        unlisted = self.study()
+        os.makedirs(os.path.join(unlisted.root, "tools"))
+        unlisted.write(os.path.join(unlisted.root, "tools", "helper.py"), "X = 1\n")
+        unlisted.mode("needs_helper")
+        problems = unlisted.problems()
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("helper.py", problems[0])
+
+    def test_two_manifest_entries_for_one_path_or_a_path_outside_the_repository_are_refused(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        for name, path in (("dotdot", "../board.kicad_pcb"), ("absolute", "/board/board.kicad_pcb"), ("unnormalised", "board/./board.kicad_pcb"), ("dotdot inside", "board/../board/board.kicad_pcb")):
+            with self.subTest(name):
+                study = self.study(manifest=f"commit: {COMMIT}\ninputs:\n  - path: {path}\n    sha256: {sha(BOARD)}\n")
+                problems = study.problems(manifest_only=True)
+                self.assertEqual(1, len(problems), problems)
+                self.assertIn(path, problems[0])
+
+    def test_an_empty_committed_figure_set_fails_even_when_the_rerun_is_empty_too(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        for mode in ("ok", "empty"):
+            with self.subTest(mode):
+                study = self.study(figures={})
+                study.mode(mode)
+                problems = study.problems()
+                self.assertTrue(any("committed output holds no figure" in p for p in problems), problems)
+        self.assertTrue(any("committed output holds no figure" in p for p in check.compare_figures({}, {}, {"tolerance": 1, "absolute": 1, "tolerances": []})))
+
+    def test_an_empty_rerun_figure_set_fails_even_when_the_committed_set_is_empty_too(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        study = self.study()
+        study.mode("empty")
+        problems = study.problems()
+        self.assertTrue(any("re-run holds no figure" in p for p in problems), problems)
+        both = check.compare_figures({}, {}, {"tolerance": 1, "absolute": 1, "tolerances": []})
+        self.assertEqual(2, len(both), both)
 
     def test_a_tolerance_entry_that_matches_no_figure_fails_so_a_stale_listing_cannot_hide(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.

@@ -6,14 +6,16 @@ and simulate, and write one number for each figure the study quotes. Nothing abo
 is the one it was computed for, or that the scripts still give it, so this command checks both, for every tracked folder
 holding a `conditions.yaml` beside a `manifest.yaml`:
 
-1. Inputs. `manifest.yaml` names the commit the study models and lists every board file the study reads with its sha256.
+1. Inputs. `manifest.yaml` names the commit the study models and lists every board file the study reads, by its path from the
+   repository root, with its sha256.
    A file that is missing, or whose bytes differ from the recorded hash, fails, naming the file: a change to the board's
    copper stays red until its leaf re-runs the study and records the new hashes. This part reads no tool and is what the
    build round's board tooling tests run (`--manifest-only`).
-2. Figures. The folder's own script (`run` in the conditions file, `run_study.py` by default) runs again into a scratch
-   directory and the `figures.json` it writes is held to the committed `figures.json`, figure by figure, to the relative
+2. Figures. The folder's own script (`run` in the conditions file, `run_study.py` by default) runs again, in a scratch tree
+   holding the study folder, the tool files its conditions list and only the board files the manifest pins (so a script that reads any other board file fails),
+   writing into a scratch directory, and the `figures.json` it writes is held to the committed `figures.json`, figure by figure, to the relative
    tolerance and absolute floor the conditions file states (a figure that is sensitive to the machine it runs on has an
-   entry of its own, with its reason). A figure one side lacks, a figure that is not a number, a run that exits non-zero
+   entry of its own, with its reason). A figure set that is empty on either side, a figure one side lacks, a figure that is not a number, a run that exits non-zero
    and a conditions entry no figure needs each fail, naming what is at fault. The decks and logs the run writes are
    regenerated and are not compared.
 
@@ -93,16 +95,19 @@ def load_manifest(folder: str) -> dict:
             raise Malformed(f"{path}: an inputs entry has no path")
         if not isinstance(entry["sha256"], str) or not SHA256.match(entry["sha256"]):
             raise Malformed(f"{path}: the sha256 of {entry['path']} is not 64 lowercase hexadecimal digits")
-        if entry["path"] in seen:
+        normal = os.path.normpath(entry["path"])
+        if os.path.isabs(normal) or normal == ".." or normal.startswith(".." + os.sep) or normal != entry["path"]:
+            raise Malformed(f"{path}: {entry['path']} must be a normalised path relative to the repository root, with no `..`")
+        if normal in seen:
             raise Malformed(f"{path}: {entry['path']} is listed twice")
-        seen.add(entry["path"])
+        seen.add(normal)
     return data
 
 
 def load_conditions(folder: str) -> dict:
     path = os.path.join(folder, CONDITIONS)
     data = load_yaml(path)
-    unknown = sorted(set(data) - {"run", "timeout_s", "tolerance", "absolute", "tolerances"})
+    unknown = sorted(set(data) - {"run", "timeout_s", "tolerance", "absolute", "tolerances", "tooling"})
     if unknown:
         raise Malformed(f"{path} has unknown key(s): {', '.join(unknown)}")
     data.setdefault("run", DEFAULT_SCRIPT)
@@ -110,11 +115,14 @@ def load_conditions(folder: str) -> dict:
     data.setdefault("tolerance", DEFAULT_TOLERANCE)
     data.setdefault("absolute", DEFAULT_ABSOLUTE)
     data.setdefault("tolerances", [])
+    data.setdefault("tooling", [])
     if not isinstance(data["run"], str) or os.path.basename(data["run"]) != data["run"]:
         raise Malformed(f"{path}: `run` must be the name of a script in the study's folder")
     for key in ("timeout_s", "tolerance", "absolute"):
         if isinstance(data[key], bool) or not isinstance(data[key], (int, float)) or data[key] < 0 or not math.isfinite(data[key]):
             raise Malformed(f"{path}: `{key}` must be a non-negative number")
+    if not isinstance(data["tooling"], list) or not all(isinstance(t, str) and t == os.path.normpath(t) and not os.path.isabs(t) and not t.startswith("..") for t in data["tooling"]):
+        raise Malformed(f"{path}: `tooling` must be a list of normalised repository paths of the tool files the study imports")
     if not isinstance(data["tolerances"], list):
         raise Malformed(f"{path}: `tolerances` must be a list")
     for entry in data["tolerances"]:
@@ -136,10 +144,10 @@ def sha256_of(path: str) -> str:
     return digest.hexdigest()
 
 
-def check_manifest(folder: str, manifest: dict) -> list:
+def check_manifest(root: str, manifest: dict) -> list:
     problems = []
     for entry in manifest["inputs"]:
-        target = os.path.normpath(os.path.join(folder, entry["path"]))
+        target = os.path.join(root, entry["path"])
         shown = os.path.relpath(target)
         if not os.path.isfile(target):
             problems.append(f"{shown}: the study reads this board file and it does not exist")
@@ -166,6 +174,9 @@ def is_number(value) -> bool:
 
 def compare_figures(committed: dict, rerun: dict, conditions: dict) -> list:
     problems = []
+    for side, figures in (("committed output", committed), ("re-run", rerun)):
+        if not figures:
+            problems.append(f"the {side} holds no figure at all, so there is nothing to hold the study to")
     for name in sorted(set(committed) | set(rerun)):
         if name not in rerun:
             problems.append(f"{name}: the committed output holds {committed[name]!r} and the re-run has no such figure")
@@ -199,36 +210,53 @@ def read_figures(path: str) -> dict:
     return data
 
 
-def rerun(folder: str, conditions: dict, extra: list, scratch: str) -> dict:
+def rerun(root: str, folder: str, manifest: dict, conditions: dict, extra: list, scratch: str) -> dict:
+    """Run the study's script in a scratch tree holding the study folder and only the board files the manifest pins.
+
+    The tree has the repository's own layout, so a script that opens any board file the manifest does not pin finds nothing
+    there and fails; the pinned files are all the study can read of the board.
+    """
     script = os.path.join(folder, conditions["run"])
     if not os.path.isfile(script):
         raise Malformed(f"{script} does not exist, so the study cannot be re-run")
+    tree = os.path.join(scratch, "tree")
+    where = os.path.relpath(folder, root)
+    shutil.copytree(folder, os.path.join(tree, where), ignore=shutil.ignore_patterns("__pycache__"))
+    for relative in [e["path"] for e in manifest["inputs"]] + conditions["tooling"]:
+        source = os.path.join(root, relative)
+        target = os.path.join(tree, relative)
+        if not os.path.isfile(source):
+            raise Malformed(f"{relative} does not exist, so the study cannot be re-run")
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if not os.path.exists(target):
+            shutil.copyfile(source, target)
     out = os.path.join(scratch, "out")
     os.makedirs(out)
+    command = [sys.executable, os.path.join(tree, where, conditions["run"]), "--out", out, "--root", tree, *extra]
     try:
-        done = subprocess.run([sys.executable, script, "--out", out, *extra], capture_output=True, text=True, timeout=float(conditions["timeout_s"]))
+        done = subprocess.run(command, capture_output=True, text=True, timeout=float(conditions["timeout_s"]), cwd=tree)
     except subprocess.TimeoutExpired:
         raise Malformed(f"{conditions['run']} did not finish within {conditions['timeout_s']:g} s")
     if done.returncode == 2:
         raise CannotRun(f"{conditions['run']} cannot run: {(done.stderr or done.stdout).strip()}")
     if done.returncode != 0:
         tail = "\n".join((done.stderr or done.stdout).strip().splitlines()[-8:])
-        raise Malformed(f"{conditions['run']} exited {done.returncode}: {tail}")
+        raise Malformed(f"{conditions['run']} exited {done.returncode} (it may read only the board files {MANIFEST} pins): {tail}")
     return read_figures(os.path.join(out, FIGURES))
 
 
-def check_study(folder: str, manifest_only: bool, extra: list) -> list:
+def check_study(folder: str, manifest_only: bool, extra: list, root: str) -> list:
     """The problems of one study folder; Malformed records are problems of the folder, tool absences raise CannotRun."""
     problems = []
     try:
         manifest = load_manifest(folder)
-        problems += check_manifest(folder, manifest)
+        problems += check_manifest(root, manifest)
         conditions = load_conditions(folder)
         if manifest_only:
             return problems
         committed = read_figures(os.path.join(folder, FIGURES))
         with tempfile.TemporaryDirectory() as scratch:
-            problems += compare_figures(committed, rerun(folder, conditions, extra, scratch), conditions)
+            problems += compare_figures(committed, rerun(root, folder, manifest, conditions, extra, scratch), conditions)
     except Malformed as error:
         problems.append(str(error))
     return problems
@@ -270,7 +298,7 @@ def main(argv=None) -> int:
             raise CannotRun(f"no tracked signal-study folder has a {CONDITIONS}")
         failed = False
         for folder in folders:
-            problems = check_study(folder, args.manifest_only, ["--ngspice", args.ngspice, "--cc", args.cc, "--workers", str(args.workers)])
+            problems = check_study(folder, args.manifest_only, ["--ngspice", args.ngspice, "--cc", args.cc, "--workers", str(args.workers)], os.path.abspath(args.root))
             report(folder, problems)
             failed = bool(problems) or failed
     except CannotRun as error:

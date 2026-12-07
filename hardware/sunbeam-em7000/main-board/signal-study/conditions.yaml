@@ -28,3 +28,7 @@ tolerances:
     tolerance: 0.12
     absolute: 0.0
     reason: the sweep has 40 points a decade, so the first point above a level is one grid step (about 5.9 percent) away from its neighbour when the impedance moves by a part in a thousand; the level crossing is read to the grid
+
+# the repository tool files the study imports; the re-run tree holds these, the study folder and the pinned board files only
+tooling:
+  - hardware/tools/sexpr.py
