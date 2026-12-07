@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C3
+type: criterion
+title: The main board's silk is widened and passes the silk rule
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The main board's silkscreen is widened to 0.15 mm by a scripted silk-only edit on the board closed in every editor, centrelines kept and no copper touched: every unfilled stroke and text printing under 0.15 mm, and every filled shape at 0.10 or 0.12 mm outline that the edit covers, as the owner's decision of 2026-12-08 lists. After the edit kicad-cli's layout rule check and the board's existing checks are run on the board and report no new violation, and a count of silk-to-pad gaps under 0.15 mm is no greater than the 81 recorded before. The main board passes the pre-order check's silk rule, its 117 designators at 0.8 mm text height passing by the one accepted workmanship exception under the owner's sign-off S-46 in its workmanship acceptance record. Out of scope: any copper change.
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH
+    type: criterion-of
