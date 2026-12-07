@@ -86,8 +86,8 @@ wanted.
 
 The steam side cannot be extended the same way, and the bound is not
 computational. While a wand is held open the feed holds the pressure and the
-heater holds the steam dry, so the block is held near its ready target rather
-than climbing with the draw; but a longer hold is a longer time for a corner of
+heater holds the steam dry, so the block's temperature follows the dryness the
+heater holds rather than climbing with the draw; but a longer hold is a longer time for a corner of
 the declared errors to carry the block somewhere the description does not answer
 for. Past the casting ceiling the saturation relation is read as the ceiling, so
 the pressure it reports understates what a real block would hold, and past the
@@ -293,8 +293,8 @@ BREW_TAIL_MULTIPLE = 15
 #:
 #: Two and not fifteen, and the figure is bounded rather than sized to the answer.
 #: While a wand is held open the feed holds the pressure and the heater holds the
-#: steam dry, so the block is held near its ready target and does not climb with
-#: the draw; but a longer hold is more time for a corner of the declared errors to
+#: steam dry, so the block's temperature follows the dryness the heater holds and
+#: does not climb with the draw; but a longer hold is more time for a corner of the declared errors to
 #: carry it somewhere the description does not answer for. Past the casting
 #: ceiling the saturation relation is read as the ceiling and understates the
 #: pressure a real block would hold, and past the temperature the steam grammar
@@ -1696,7 +1696,8 @@ def report_text(findings):
     write("")
     write("The steam side cannot be extended the same way, and the bound is not a matter of what "
           "it would cost to run. While a wand is held open the feed holds the pressure and the "
-          "heater holds the steam dry, so the block is held near its ready target rather than "
+          "heater holds the steam dry, so the block's temperature follows the dryness the heater "
+          "holds rather than "
           "climbing with the draw; but a longer hold is more time for a corner of the declared "
           "errors to carry the block somewhere the description does not answer for. Past the "
           "casting ceiling the saturation relation is read as the ceiling and understates the "

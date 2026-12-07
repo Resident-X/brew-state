@@ -20,7 +20,7 @@ REPOSITORY_DIR = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 # deficit was answered by a block that climbed, and a saturation slope local to
 # the boiling point that gave a fraction of the true pressure at the top.
 RETIRED = (
-    r"pressure deficit",
+    r"deficit",
     r"saturation slope",
     r"(a )?(quarter|fraction) of the true pressure",
     r"climbs? for as long as",
@@ -34,7 +34,8 @@ def _documents():
         "parameter-identifiability.md", "casting-peak.md")]
     generators = sorted(glob.glob(
         os.path.join(FIRMWARE_DIR, "emulation", "tools", "run_*.py")))
-    return records + generators
+    description = [os.path.join(FIRMWARE_DIR, "params", "thermoblock.md")]
+    return records + generators + description
 
 
 def _read(path):
@@ -48,6 +49,9 @@ class NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel(unittest.TestC
     # explanation a record or its generator states is reported against the
     # flash-generator relations, with none stating the retired affine slope or a
     # pressure deficit that climbs the block.
+    # SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C1: The description no longer
+    # states the affine pressure relation or the pressure-deficit state for this
+    # structure.
     def test_no_record_or_generator_states_the_retired_slope_or_a_climbing_deficit(self):
         for path in _documents():
             text = _read(path)
