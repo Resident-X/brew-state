@@ -1,0 +1,31 @@
+id: EVD-SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11-INSPECTION
+type: evidence
+title: The machine folder's procedure for adding a figure, each step run once and read against the generator (SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T04:25:39Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/tables/README.md
+text: |
+  Method: inspection of the procedure in tables/README.md against the generator (firmware/tools/generate_component_docs.py) and the task runner file (Taskfile.yml), with each step's command run once in a scratch copy of the tracked files, outside the working tree, using only the repository, the task runner and Python with PyYAML.
+
+  Steps run, in order, and what each printed:
+  1. Choose the table of its kind: the README names channels.yaml and channel-figures.yaml and the head each declares. No new table was needed.
+  2. Add the row with its provenance: a throwaway figure row (7 Ω, grade schematic with a basis) was added to channel-figures.yaml for a channel row. `task docs:check` failed with the refusal figure-orphan, naming the table, the row and the column, and the fix the README gives for it (write the marker in the named cell, correct the cell, or delete the row).
+  3. Substitute it where a document states it: the marker for the row was written in the named cell of the channel row.
+  4. Regenerate: `task docs:regenerate` rewrote the one document that states the cell and reported 1 of 4 regenerated, listing the line and the source cell each difference came from.
+  5. Run the check: `task docs:check` printed PASSED for all 4 documents, and `task docs:check -- --format json` returned an empty errors list. Before the edit the same check also passed on the unmodified copy, and `task docs:reads` listed the tables folder and both tables.
+
+  Reading of the README against the generator:
+  - Column kinds (text, count, figure, reference), the three kinds of provenance (shared evidence grade with basis, decision, pending), the rendered form of the pending mark, and the markers a text cell may hold (every marker of the template language except the quote-from-a-row marker) each exist in the generator's table loader and renderer as the README states them.
+  - The grade vocabulary is stated as owned by the shared evidence grades section of controller-board-design-constraints.md, which the folder reads and does not copy.
+  - Every refusal kind the generator can print is in the README's refusal table with a fix. The kinds were collected from the generator's syntax tree (the first argument of each Problem, malformed and fail call, and each kind= value) and compared with the README's refusal table: 32 kinds, all present, from the table kinds (table-head to table-pending, figure-orphan, words-range, words-column) through the source kinds (source-missing, source-empty, source-unreadable, source-malformed, tool-missing) and the anchor, coincidence, citation and heading kinds. The single other string found, decision, is a provenance key and not a refusal.
+  - The generator's top-of-file marker reference documents the row marker, the count marker, the words field and the quote-from-a-row marker, and its sentence about tables states that a machine folder's tables are read through the table form and not as prose.
+  - Taskfile.yml: the description of docs:regenerate names the tables of figures (one YAML file per kind of fact), the description of docs:check names the table, row and column of a refusal, and docs:reads lists the folder.
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11
+    type: satisfies
