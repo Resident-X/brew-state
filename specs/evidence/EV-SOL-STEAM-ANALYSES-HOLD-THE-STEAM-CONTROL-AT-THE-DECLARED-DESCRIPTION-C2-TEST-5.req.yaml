@@ -1,0 +1,16 @@
+id: EV-SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION-C2-TEST-5
+type: evidence
+title: test evidence for SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:25:31.527441Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_analysis_control_description.py::EachAnalysisBuildsItsControlFromTheDescriptionItsQuestionNeeds.test_the_drifted_reading_holds_both_sides_control
+  artifact_version: 713671de64d9eaf807cda959ca90e9137f37e853
+attested_by: crun-4e8991dcc17fa6a2
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2
+    type: satisfies

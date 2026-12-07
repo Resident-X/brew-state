@@ -1,0 +1,16 @@
+id: EV-SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION-C3-TEST-2
+type: evidence
+title: test evidence for SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:25:31.990927Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_analysis_control_description.py::EveryRecordStatesWhatItsRunsPrinted.test_the_identifiability_record_states_what_each_reading_printed
+  artifact_version: 713671de64d9eaf807cda959ca90e9137f37e853
+attested_by: crun-4e8991dcc17fa6a2
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C3
+    type: satisfies

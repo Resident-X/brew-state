@@ -1,0 +1,16 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T22:49:10.051865Z"
+artifact:
+  kind: external
+  reference: repository search of tracked files outside specs/ and the boiler structure for steam-side statements, each hit read against plant_structure.c and steam_control.c; false statements corrected; dated history documents and verbatim criterion trace comments left; the five records' printed sha256 values compared with their files
+  artifact_version: f59fcfcdd78bbb6215b858af44f54afbad1a5c84
+attested_by: crun-19ad118265f278b2
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+    type: satisfies
