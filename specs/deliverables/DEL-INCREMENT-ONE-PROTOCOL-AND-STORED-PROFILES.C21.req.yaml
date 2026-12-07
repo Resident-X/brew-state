@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES.C21
+type: criterion
+title: Each mains reading the protocol reports carries whether its stored calibration is applied
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  The calibration state the hardware seam gives each mains measurement channel (not applicable, uncalibrated or calibrated) is reported with the reading, so a consumer can tell a reading corrected by stored values from one the parts as drawn leave several percent uncertain. Out of scope: the calibration itself, which the bring-up task carries.
+links:
+  - target: DEL-INCREMENT-ONE-PROTOCOL-AND-STORED-PROFILES
+    type: criterion-of

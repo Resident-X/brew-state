@@ -195,6 +195,7 @@ class TheModelsUseTheSelectedPartsRegisters(unittest.TestCase):
         self.assertEqual(harness["ADC1_BASE"], register_map.peripheral_map(SVD, "ADC1")[0])
         self.assertEqual(harness["TIM1_BASE"], register_map.peripheral_map(SVD, "TIM1")[0])
         self.assertEqual(harness["GPIOD_BASE"], register_map.peripheral_map(SVD, "GPIOD")[0])
+        self.assertEqual(harness["SPI3_BASE"], register_map.peripheral_map(SVD, "SPI3")[0])
 
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C3: Each peripheral model uses the selected part's register offsets and widths, including the converter's 16-bit data, and the emulation tier's addressing check passes on the machine for every modelled access. A test makes the firmware touch a register the selected part does not have at the stand-in's offset and asserts the addressing check reports it. Out of scope: peripherals the firmware does not drive, and the timing of the target, which only the board can measure.
     def test_no_peripheral_of_the_machine_escapes_the_access_check(self):
@@ -736,6 +737,26 @@ class TheNewModelsUseTheSelectedPartsRegisters(unittest.TestCase):
         self.assertNotIn(crystal, register_map.declared_offsets(SVD, "RCC"))
         revision = register_map.model_constants("dbgmcu")["REVISION_SELECT"]
         self.assertNotIn(revision, runner.DEBUG_OFFSETS)
+
+    # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: Each of the two mains channels is a sensor channel of the hardware seam that every implementation answers, and its reading is the root-mean-square of the chip's samples over the 100 ms just elapsed, refreshed every control step, in millivolts and milliamps. A test fails if a reading is not refreshed every control step, if the simulated build does not return the value a test sets for each channel. An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel at both 50 Hz and 60 Hz, if that value differs from the one the host build's correction and root-mean-square compute from the same samples and record, if the channel does not report absent until a full 100 ms of samples exists after start, or if the channel is not reported failed when the chip does not answer. Out of scope: the channels' accuracy figures, which the board's error-budget record carries, and the plant model's electrical side, which the first increment builds.
+    def test_the_mains_chip_windows_shadow_no_register_the_port_declares(self):
+        spi3 = register_map.model_constants("spi3")
+        windows = [spi3[name] for name in ("CHIP_SAMPLE_0", "CHIP_SAMPLE_1", "CHIP_SAMPLE_READY",
+                                           "CHIP_SAMPLES_READ", "CHIP_FRAMES", "CHIP_FAULT",
+                                           "CHIP_REGISTER_SELECT", "CHIP_REGISTER_VALUE",
+                                           "CHIP_SELECT_PIN", "CHIP_RESET_PIN", "CHIP_LAST_COMMAND")]
+        self.assertEqual(sorted(windows), sorted(spi3["CHIP_WINDOWS"]))
+        declared = register_map.declared_offsets(SVD, "SPI3")
+        for offset in windows + list(spi3["HOST_WINDOWS"]) + [spi3["FAULT"], spi3["ENABLES"]]:
+            with self.subTest(window=hex(offset)):
+                for byte in range(offset, offset + 4):
+                    self.assertNotIn(byte, declared)
+        self.assertEqual(len(windows), len(set(windows)))
+        # The port's transmit and receive registers the transfers run through are
+        # the part's.
+        _, registers, _ = register_map.peripheral_map(SVD, "SPI3")
+        self.assertEqual(registers["TXDR"], spi3["TXDR"])
+        self.assertEqual(registers["RXDR"], spi3["RXDR"])
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C3: Every channel the firmware reads through its own converter is sampled with the settings the analysis requires
     def test_the_converter_harness_addresses_are_the_models_own_windows(self):

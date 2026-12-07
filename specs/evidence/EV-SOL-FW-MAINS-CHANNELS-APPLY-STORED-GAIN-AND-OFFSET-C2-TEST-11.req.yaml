@@ -1,0 +1,16 @@
+id: EV-SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET-C2-TEST-11
+type: evidence
+title: test evidence for SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T03:44:57.083123Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_a_change_to_the_main_board_pin_allocation_record_runs_the_emulation
+  artifact_version: c22739b252726ee79244cc67e214fa632146e1a8
+attested_by: crun-c91e3047564fecf8
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+    type: satisfies

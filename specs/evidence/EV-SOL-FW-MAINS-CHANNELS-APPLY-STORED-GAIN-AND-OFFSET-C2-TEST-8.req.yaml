@@ -1,0 +1,16 @@
+id: EV-SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET-C2-TEST-8
+type: evidence
+title: test evidence for SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T03:44:51.95543Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_mains_channels.py::test_the_chip_is_read_on_spi3_and_the_pins_the_records_gives_and_set_up_as_the_board_assumes
+  artifact_version: c22739b252726ee79244cc67e214fa632146e1a8
+attested_by: crun-c91e3047564fecf8
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+    type: satisfies

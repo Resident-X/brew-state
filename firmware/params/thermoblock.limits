@@ -84,6 +84,16 @@ flow = -1000 .. 20000 @estimated Estimated from the rate the brew pump is taken 
 # or not a reading could plausibly land outside them.
 steam-knob = 0 .. 1000 @estimated Read off the hardware seam's own spelling of a discrete reading rather than estimated from anything about this machine: the low end is the seam's cleared value and the high end its set value. The microswitch itself has not been on a bench, its part is not established, and where in the knob's travel it closes is not established either -- none of which this span depends on, since a contact reports one of two answers whatever the travel that produced it.
 
+# The supply voltage and the current the machine draws from it, in millivolts
+# and milliamps, as the root-mean-square the mains measurement chip's samples
+# give over the 100 ms just elapsed. A root-mean-square is never negative, and
+# no reading through the chip can exceed the full scale its input reaches at the
+# board's drawn scale, so the span runs from zero to that full scale. What it
+# refuses is a figure no reading off this machine could be; what a supply or a
+# load on it plausibly is, is not judged here.
+mains-voltage = 0 .. 1441200 @estimated Read off the voltage channel's front end rather than estimated from the supply: the chip's 1.2 V full-scale input at gain 1 through the board's 900 kilohm over 750 ohm divider is 1441.2 V. The board has not been on a bench, so the divider's real ratio is not a measurement.
+mains-current = 0 .. 37500 @estimated Read off the current channel's front end rather than estimated from the loads: the chip's 1.2 V full-scale input at gain 32 across the board's 1 milliohm shunt is 37.5 A. The board has not been on a bench, so the shunt's real value is not a measurement.
+
 # How long a reconstructed state may go with no usable observation among the
 # channels it depends on before the estimator stops answering for it.
 #

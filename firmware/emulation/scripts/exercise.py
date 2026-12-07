@@ -34,6 +34,9 @@ ADC1_BASE = 0x40022000
 ADC1_INJECT = ADC1_BASE + 0xF0
 ADC1_CONVERSIONS = ADC1_BASE + 0xE0
 
+# The serial port the mains measurement chip is on; the runner names the chip's
+# pins to the port's model through its windows.
+SPI3_BASE = 0x40003C00
 TIM1_BASE = 0x40010000
 TIM1_CCR1 = TIM1_BASE + 0x34
 TIM1_WRITES = TIM1_BASE + 0x100
@@ -48,7 +51,7 @@ GPIO_PINS = 16
 # written here -- and the suite outside asserts them against the enumerations in
 # hw_interface.h and machine_actuation.h, so a channel added to either without a
 # line here is a failure rather than a channel the run quietly skips.
-SENSOR_CHANNEL_COUNT = 6
+SENSOR_CHANNEL_COUNT = 8
 OUTPUT_CHANNEL_COUNT = 4
 CONVERTER_INPUTS = 4
 
@@ -79,6 +82,11 @@ FAILING_SENSOR_CHANNEL = 0
 
 # Long enough after one read of a channel that the seam samples it again.
 REPEAT_INTERVAL_PASSED_MS = 10
+
+# Long enough after the start that the mains measurement chip, given no samples
+# in this run, is past its start allowance: its two channels then read failed as
+# overdue, whatever time the start itself happened to take.
+MAINS_START_ALLOWANCE_PASSED_MS = 1000
 UNUSABLE_COUNTS = 65536
 
 # The largest figure the converter's 16-bit data can hold.
@@ -115,16 +123,30 @@ def call_at(address, name, args):
     return cpu.GetRegister(0).RawValue
 
 
+# What a reading's calibration word is set to before each read, so a read that
+# left it alone is not taken for one that reported "not applicable".
+CALIBRATION_UNWRITTEN = 0xA5A5A5A5
+
+
 def read_sensor(channel):
     """The status and figure the seam reports for one channel."""
+    status, value, _ = read_sensor_marked(channel)
+    return status, value
+
+
+def read_sensor_marked(channel):
+    """The status, figure and calibration state the seam reports for one channel."""
     bus.WriteDoubleWord(CALL_SCRATCH, 0)
     bus.WriteDoubleWord(CALL_SCRATCH + 4, 0)
+    bus.WriteDoubleWord(CALL_SCRATCH + 8, CALIBRATION_UNWRITTEN)
     call("hw_sensor_read", [CALL_SCRATCH, channel])
     status = bus.ReadDoubleWord(CALL_SCRATCH)
     value = bus.ReadDoubleWord(CALL_SCRATCH + 4)
     if value >= 0x80000000:
         value -= 0x100000000
-    return status, value
+    # The calibration state is a byte-wide enumeration on the target; the rest of
+    # its word is padding the copy may fill with anything.
+    return status, value, bus.ReadDoubleWord(CALL_SCRATCH + 8) & 0xFF
 
 
 def advance_tick(milliseconds):
@@ -189,9 +211,10 @@ report_outputs("after-init", 0, 1)
 
 # Every sensor channel the seam declares, including the ones this board wires no
 # converter input to, and one past the end of the set.
+advance_tick(MAINS_START_ALLOWANCE_PASSED_MS)
 for channel in range(SENSOR_CHANNEL_COUNT + 1):
-    status, value = read_sensor(channel)
-    print("EMU sensor %d %d %d" % (channel, status, value))
+    status, value, calibration = read_sensor_marked(channel)
+    print("EMU sensor %d %d %d %d" % (channel, status, value, calibration))
 
 for index in range(CONVERTER_INPUTS):
     print("EMU conversions %d %d" % (index, bus.ReadDoubleWord(ADC1_CONVERSIONS + 4 * index)))
@@ -204,8 +227,9 @@ for index in range(CONVERTER_INPUTS):
 # -- read once more, so that the failure is shown to have been this model's
 # doing rather than something broken about the channel.
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, UNUSABLE_COUNTS)
-status, value = read_sensor_later(FAILING_SENSOR_CHANNEL)
-print("EMU failed %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
+advance_tick(REPEAT_INTERVAL_PASSED_MS)
+status, value, calibration = read_sensor_marked(FAILING_SENSOR_CHANNEL)
+print("EMU failed %d %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value, calibration))
 bus.WriteDoubleWord(ADC1_INJECT + 4 * FAILING_SENSOR_CHANNEL, INJECTED[FAILING_SENSOR_CHANNEL])
 status, value = read_sensor_later(FAILING_SENSOR_CHANNEL)
 print("EMU restored %d %d %d" % (FAILING_SENSOR_CHANNEL, status, value))
@@ -246,6 +270,13 @@ taken = 0
 while call("HAL_GetTick", []) == tick_before and taken < TICK_STEP_BUDGET:
     cpu.Step(1)
     taken += 1
+    # An interrupt taken in that step is run to its return before the image is
+    # called again: a call made from inside a handler would leave the handler
+    # active for good, and with it every interrupt of its priority or below --
+    # the tick's own among them.
+    while cpu.PC.RawValue not in (CALL_TRAP, CALL_TRAP + 2) and taken < TICK_STEP_BUDGET:
+        cpu.Step(1)
+        taken += 1
 tick_after = call("HAL_GetTick", [])
 print("EMU tick %d %d %d" % (tick_before, tick_after, taken))
 

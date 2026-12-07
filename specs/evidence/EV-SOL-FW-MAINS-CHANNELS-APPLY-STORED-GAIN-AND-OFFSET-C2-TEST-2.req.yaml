@@ -1,0 +1,16 @@
+id: EV-SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET-C2-TEST-2
+type: evidence
+title: test evidence for SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T03:44:50.97032Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_mains_calibration/test_mains_calibration.c::test_the_reading_is_the_root_mean_square_of_a_100_ms_window_at_50_and_60_hz
+  artifact_version: c22739b252726ee79244cc67e214fa632146e1a8
+attested_by: crun-c91e3047564fecf8
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2
+    type: satisfies

@@ -98,6 +98,13 @@ static void report_from(const plant_model_t *model)
          * from a channel nobody stood up.
          */
         [HW_SENSOR_STEAM_KNOB] = PLANT_QUANTITY_COUNT,
+        /*
+         * The supply voltage and current measure no quantity of the plant
+         * model, which has no electrical side, so they are answered with the
+         * count for the same reason and stood up at zero, inside their spans.
+         */
+        [HW_SENSOR_MAINS_VOLTAGE] = PLANT_QUANTITY_COUNT,
+        [HW_SENSOR_MAINS_CURRENT] = PLANT_QUANTITY_COUNT,
     };
 
     for (unsigned channel = 0u; channel < (unsigned)HW_SENSOR_CHANNEL_COUNT; channel++) {
@@ -635,6 +642,8 @@ static void test_every_channel_reports_its_own_difference(void)
          * alone.
          */
         [HW_SENSOR_STEAM_KNOB] = 0,
+        [HW_SENSOR_MAINS_VOLTAGE] = 0,
+        [HW_SENSOR_MAINS_CURRENT] = 0,
     };
     static const plant_quantity_t QUANTITY_FOR_CHANNEL[HW_SENSOR_CHANNEL_COUNT] = {
         [HW_SENSOR_BREW_TEMPERATURE] = PLANT_QUANTITY_BREW_TEMPERATURE_C,
@@ -649,6 +658,13 @@ static void test_every_channel_reports_its_own_difference(void)
          * own cleared value instead of at a prediction that does not exist.
          */
         [HW_SENSOR_STEAM_KNOB] = PLANT_QUANTITY_COUNT,
+        /*
+         * The supply voltage and current measure no quantity of the plant
+         * model, which has no electrical side, so they are answered with the
+         * count for the same reason and stood up at zero, inside their spans.
+         */
+        [HW_SENSOR_MAINS_VOLTAGE] = PLANT_QUANTITY_COUNT,
+        [HW_SENSOR_MAINS_CURRENT] = PLANT_QUANTITY_COUNT,
     };
     /*
      * Whether each channel is one a residual can exist for at all. Every
@@ -665,6 +681,8 @@ static void test_every_channel_reports_its_own_difference(void)
         [HW_SENSOR_STEAM_PRESSURE] = true,
         [HW_SENSOR_FLOW] = false,
         [HW_SENSOR_STEAM_KNOB] = false,
+        [HW_SENSOR_MAINS_VOLTAGE] = false,
+        [HW_SENSOR_MAINS_CURRENT] = false,
     };
 
     estimator_t estimator;
@@ -905,6 +923,8 @@ static void test_each_declared_bound_is_believed_and_the_step_beyond_it_is_not(v
                                       "steam-pressure = -1000 .. 20000\n"
                                       "flow = -1000 .. 20000\n"
                                       "steam-knob = 0 .. 1000\n"
+                                      "mains-voltage = 0 .. 1441200\n"
+                                      "mains-current = 0 .. 37500\n"
                                       "loss-tolerance-window-ms = 500\n"
                                       "excursion-bound-milli-c = 15000\n";
     static const struct {
@@ -1023,6 +1043,8 @@ static void test_the_reconstruction_is_refused_past_its_declared_excursion_bound
                                       "steam-pressure = -1000 .. 20000\n"
                                       "flow = -1000 .. 20000\n"
                                       "steam-knob = 0 .. 1000\n"
+                                      "mains-voltage = 0 .. 1441200\n"
+                                      "mains-current = 0 .. 37500\n"
                                       "loss-tolerance-window-ms = 4000000\n"
                                       "excursion-bound-milli-c = 1000\n";
     const estimator_limits_t tight = limits_from(DECLARATION);
@@ -1107,6 +1129,8 @@ static void test_a_state_becomes_unusable_past_the_window_and_recovers_after_it(
                                       "steam-pressure = -1000 .. 20000\n"
                                       "flow = -1000 .. 20000\n"
                                       "steam-knob = 0 .. 1000\n"
+                                      "mains-voltage = 0 .. 1441200\n"
+                                      "mains-current = 0 .. 37500\n"
                                       "loss-tolerance-window-ms = 100\n"
                                       "excursion-bound-milli-c = 250000\n";
     const estimator_limits_t brief = limits_from(DECLARATION);
@@ -1217,6 +1241,8 @@ static void test_a_window_or_a_distance_outside_what_it_admits_is_refused(void)
                        "steam-pressure = -1000 .. 20000\n"
                        "flow = -1000 .. 20000\n"
                        "steam-knob = 0 .. 1000\n"
+                       "mains-voltage = 0 .. 1441200\n"
+                       "mains-current = 0 .. 37500\n"
                        "%s",
                        CASES[i].figures);
 
@@ -1307,6 +1333,15 @@ static void test_each_channel_corrects_the_state_its_own_reading_is_measured_aga
          * of a residual rather than the refusal of an implausible reading.
          */
         {HW_SENSOR_STEAM_KNOB, HW_READING_DISCRETE_SET, false, false},
+        /*
+         * The supply voltage and current are corrected against nothing: the
+         * plant model has no electrical state for either to land on. Each is
+         * driven at a figure inside its span, so what is asserted is the
+         * absence of a residual rather than the refusal of an implausible
+         * reading.
+         */
+        {HW_SENSOR_MAINS_VOLTAGE, 230000, false, false},
+        {HW_SENSOR_MAINS_CURRENT, 4800, false, false},
     };
 
     /* Every channel the machine has is driven, not merely the ones listed. A
