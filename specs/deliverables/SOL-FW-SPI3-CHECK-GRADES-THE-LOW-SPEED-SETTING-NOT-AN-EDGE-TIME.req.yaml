@@ -1,0 +1,32 @@
+id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME
+type: deliverable
+category: solution
+title: The firmware's SPI3 configuration check grades the Low speed setting and the clock, not an edge-time threshold
+status: deprecated
+version: 1
+text: |
+  Makes the firmware's check of its SPI3 configuration decide on the criterion that now holds that configuration, DEL-HW-MAIN-BOARD-DESIGNED.C30: SCK and MOSI at the controller's Low speed setting and a clock of 4 MHz or lower. It supersedes the earlier limit of an edge 5 ns or slower, which the redone signal study showed was graded on a 15 ohm driver: the controller maker's IBIS model gives the Low setting a 7 ohm driver, below the sweep's 15 ohm, so the 5 ns grading no longer bounds the converters' pins; the study grades the Low setting itself on the maker's fast corner (0.22 V against 0.3 V).
+
+  No firmware behaviour changes: the port already runs at speed Low and 2 MHz, and the check as built happens to fail every other speed setting, because each is published faster than 5 ns. What is wrong is the basis the verdict rests on and states: an edge-time threshold that is no longer a limit, in a check that would pass a different set of settings if that threshold or the published figures were edited.
+
+  Whether this leaf holds the board order is the owner's decision; it changes a check, not what is flashed.
+
+  Settled for the build:
+    - The verdict is decided on the speed setting itself. A published edge figure may stay in a failure message as context, never as the threshold.
+    - The high-speed-at-low-voltage option on, and a kernel clock left on the phase-locked loop, keep failing as they do today.
+    - The board tooling's signal-study test already grades the Low setting on the maker's driver corner and the clock, and reads no edge threshold; it needs no change here.
+
+  Locus: firmware/emulation/tools/serial_bus_settings.py and its emulation and host tests, firmware/tools/check_serial_bus_settings.py, the SPI3 paragraph of firmware/README.md.
+rationale: |
+  The firmware solution that built the check is finished, so it is corrected in the maintenance lane rather than edited. Leaving the check as it stands would keep a test whose stated pass condition is a limit the graph has retired.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: DEL-HW-MAIN-BOARD-DESIGNED.C30
+    type: derives-from
+  - target: REQ-HARDWARE-PROVEN-BEFORE-MADE-001.C1
+    type: targets
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by
+attributes:
+  deprecation_reason: 'Its work is done in SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED: the SPI3 check decides on the Low speed setting there'

@@ -38,7 +38,7 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate", "hw:verify",
     "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
-    "hw:history:all",
+    "sim:signal-study", "hw:history:all",
 ]
 
 

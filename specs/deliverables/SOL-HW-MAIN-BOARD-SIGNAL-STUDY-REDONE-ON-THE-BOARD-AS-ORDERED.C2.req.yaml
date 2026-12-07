@@ -2,11 +2,11 @@ id: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
 type: criterion
 title: Every limit that cites the signal study agrees with the redone figures
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
-text: |-
-  Each limit another node takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node stating it has been amended or superseded to agree, and the firmware or board follows any limit that changed.
+text: |
+  Each limit or figure a live graph node or repository file takes from the signal study, including the firmware's SPI3 limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order. Left as written, and outside this agreement: the nodes of finished solutions and their evidence, and dated records (review records, sign-off records and change lists), each of which states what stood when it was written.
 links:
   - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED
     type: criterion-of

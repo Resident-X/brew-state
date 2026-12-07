@@ -1,0 +1,16 @@
+id: EV-SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED-C2-INSPECTION-3
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T18:14:48.630776Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_citers.py::test_a_reintroduced_old_figure_in_a_live_file_fails_naming_file_line_and_figure
+  artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
+attested_by: crun-979083bf0329ceea
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+    type: satisfies

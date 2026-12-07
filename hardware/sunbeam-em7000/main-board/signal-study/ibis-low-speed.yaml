@@ -1,0 +1,62 @@
+# The controller's SPI3 driver at GPIO speed Low (OSPEEDR = 00), from the maker's IBIS model: where it came from, what was read
+# from it and how the study's driver corner (`driver_corner`, read by section2.py) follows. The maker's files are not committed.
+# To check these figures, download the archive, compare its hashes and read the named sections of the named model.
+source:
+  original_url: https://www.st.com/resource/en/ibis_model/stm32h7_ibis.zip
+  archive_url: https://web.archive.org/web/20250911224858id_/https://www.st.com/resource/en/ibis_model/stm32h7_ibis.zip
+  downloaded_sha256: d0ecb57c18b830779d3037b7f912d13fea4947ce6104bcfbcc650cbbd08bfe1e   # as the archive serves it, gzip-compressed
+  zip_sha256: d531e23ae46726171d0975e51aeb023f20559aefac0b01fe8e8a4050c1afdf15          # the maker's zip, after gunzip
+  package_version: V5.0, 06-March-2024 (ReadMe.txt of the zip)
+  ibs_file: stm32h742_743_750_753_lqfp100.ibs
+  ibs_sha256: 0fb7767c1ee034db0cd4d9c92334f4860ddb1980d3fba950c3109f0fc5bc1bc8
+  ibs_file_rev: "2.3"
+  ibs_date: 06-03-2024
+  ibis_version: "4.2"
+  makers_note: the file originated from ELDO simulations, is for modelling only and is not guaranteed
+
+model:
+  name: io8_ft_ls_3v3
+  pins: PC10 (pin 78, SPI3_SCK) and PC12 (pin 80, SPI3_MOSI), which the file gives to the model selector io8_hslv_ft
+  why_this_model: >-
+    In the LQFP100 file the selector io8_hslv_ft lists only the low-voltage variants at 1.2, 1.8 and 2.5 V and no 3.3 V model.
+    The same zip's LQFP176, UFBGA176 and TFBGA240 files of the same device list io8_ft_ls_3v3 in that selector for the same two
+    port pins, and the model's text there is the same as the LQFP100 file's. The board runs 3.3 V and the firmware turns the
+    low-voltage speed optimisation off (HAL_SYSCFG_DisableIOSpeedOptimize in firmware/src/hw/stm32/hw_stm32.c).
+  fast_corner: the max column (3.6 V supply, -40 degC), as the file's reference and temperature lines give it
+
+# [Ramp], R_load = 50 ohm: dV (V, the 20 to 80 percent part of the swing) over dt (ns)
+ramp:
+  rising:  {typ: [1.64178, 11.39701], min: [1.18848, 26.80583], max: [1.87242, 7.52238]}
+  falling: {typ: [1.66256, 9.84866], min: [1.16105, 24.30937], max: [1.88849, 6.70434]}
+
+# The four waveform tables, max column, 50 ohm fixture: worked from the table points by linear interpolation
+waveforms_max:
+  turn_on:   # the driving transistor taking the pad away from the fixture's voltage: what an edge into a settled line does
+    rising_fixture_0v:    {t20_80_ns: 7.568, t10_90_ns: 11.708, steepest_v_per_ns: 0.274}
+    falling_fixture_3v6:  {t20_80_ns: 6.739, t10_90_ns: 9.885, steepest_v_per_ns: 0.318}
+  turn_off:  # the opposing transistor letting go of a pad the fixture holds loaded; not used, see below
+    rising_fixture_3v6:   {t20_80_ns: 0.240, t10_90_ns: 0.359, steepest_v_per_ns: 9.138}
+    falling_fixture_0v:   {t20_80_ns: 0.595, t10_90_ns: 0.909, steepest_v_per_ns: 3.654}
+  why_turn_off_is_not_the_edge: >-
+    The turn-off tables are the pad moving because a transistor that was sinking or sourcing current into the load stops. A
+    bus line settled before the edge carries no current, so letting go moves nothing and the edge is the driving transistor's
+    turn-on.
+
+# [Pulldown] and [Pullup], max column: current (mA) at 0.1 V from the rail the transistor ties the pad to, and at mid supply
+output_resistance:
+  pulldown: {v: 0.1, ma: 14.206001, ohm: 7.039, ohm_at_1v65_chord: 9.455}
+  pullup:   {v: 0.1, ma: 13.971000, ohm: 7.158, ohm_at_1v65_chord: 10.554}
+
+# [Pin]: the package parasitics of the two pins (the file's [Package] section is all zeros); C_pin is femtofarads and is dropped
+package_pins:
+  sck:  {pin: 78, r_ohm: 0.133482, l_nh: 6.641, c_pin_ff: 9.3}
+  mosi: {pin: 80, r_ohm: 0.124282, l_nh: 6.092, c_pin_ff: 1.18}
+c_comp_pf_max: 3.3834   # inside the 5 pF the study already puts at the controller's pin
+
+driver_corner:
+  # 6.70434 ns (the faster ramp, falling, max) is 20 to 80 percent; a straight edge's 10 to 90 percent is 80/60 of that.
+  # The study uses an edge figure as the whole duration of its source ramp, so this ramp (3.3 V in 8.939 ns, 0.37 V/ns) is
+  # steeper than the model's steepest instant (0.318 V/ns at 3.6 V). It is used for both edges.
+  edge_ns: 8.939
+  # the smaller of the two near-rail resistances (pull-down): the least damping
+  rout_ohm: 7.039

@@ -1,0 +1,18 @@
+id: EV-SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T18:14:46.176019Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_signal_study_manifest_current.py::test_the_firmware_sets_the_low_speed_and_a_clock_the_redone_figures_allow
+  artifact_version: ebfa43ea12b7e09ad6cf0b28fc881a15ef3628e3
+attested_by: crun-979083bf0329ceea
+rationale: |
+  Stated check of the delivered citers against each clause of C2, at the verified version ebfa43ea. Live citers found by figure, not by name: signal-study/citers.md records the figure-keyed sweep of every v1 study figure over the repository, with each hit's disposition (amended, dated record left, coincidental) and the claim-audit tables; test_signal_study_citers fails if an amended old figure reappears in a live file. Limits agree with the redone figures: the SPI3 limit is DEL-HW-MAIN-BOARD-DESIGNED.C30 (Low setting, clock at most 4 MHz), graded on the maker's IBIS fast corner, 0.22 V at the MAX31865 pins against their published absolute maximum of DVDD + 0.3 V; the read-back margins restated in DEL-HW-BRING-UP.C21 are the redone 3 ns at 5 MHz and 28 ns at 4 MHz; the weight-channel pickup is 6.7 ppm against the 100 ppm reading limit; the +3V3 50 mV reading is stated as not graded by the model and is carried, with C21's other scope readings, by SOL-HW-BRING-UP-SIGNAL-AND-CRYSTAL-CAPACITOR-READINGS-TAKEN-WITH-THE-BUILDERS-OWN-MEANS; the circuit proof's crystal inputs, traceability.md, PLAN.md's routing rule, the 3V3 pour decision and the damping leaf agree. The changed limit (C27 superseded by C30) needs no firmware behaviour change, the port already running at Low and 2 MHz, and the firmware check now decides on the setting (C4). Left as written: finished solutions' nodes and evidence, and dated review, sign-off and change-list records, as C2 states.
+links:
+  - target: SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2
+    type: satisfies

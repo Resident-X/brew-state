@@ -1,0 +1,11 @@
+# The board files the signal study reads (paths from the repository root; the check re-runs the study with only these present), and the commit they are the files of. `task sim:signal-study` and the round's
+# board tooling tests (hardware/tools/tests/test_signal_study_manifest_current.py) hold every file listed here to its sha256;
+# a change to the main board's copper therefore fails until its leaf re-runs the study (run_study.py) and records the new hashes.
+commit: cdb3629e670305b9ae1ae444641d25d3cfdd0208
+# the commit the order is placed on: the independently reviewed commit of SOL-HW-CONTROLLER-BOARDS-ORDERED.C11
+model_of: the main board's layout and its project file (net classes and board rules) as they stand at that commit
+inputs:
+  - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pcb
+    sha256: 1d1efebf0522f7a535e3ecd55bf1c3a8a9c63f36a91b700e443abbd820e7e2ac
+  - path: hardware/sunbeam-em7000/main-board/main-board.kicad_pro
+    sha256: f91a78572a9a13e471722cf84fa1eedaf2b351c7b556dfacd75e15e78936c7e0

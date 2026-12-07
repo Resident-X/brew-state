@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hold what the serial port check judges with to what can be checked without the
-target's binary: the published edge figures it grades a speed setting by, each
+target's binary: the published edge figures it quotes for a speed setting, each
 citing its table, row and load; the crystal frequency it works the port's kernel
 clock out from, which is the one the target build declares; and the pins it reads
 the port and its chip selects on, which are the ones the main board's pin

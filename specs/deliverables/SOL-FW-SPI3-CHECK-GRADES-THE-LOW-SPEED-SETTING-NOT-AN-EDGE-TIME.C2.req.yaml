@@ -1,0 +1,12 @@
+id: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME.C2
+type: criterion
+title: No live statement of the SPI3 check gives an edge time as the limit
+status: deprecated
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The check's source and messages, its host-tier companion and the firmware notes state the SPI3 output limit as the Low speed setting, and none states an edge time in nanoseconds as the limit or a built-board reading as what establishes the edge's lower bound. Out of scope: the nodes, trace comments and records of the finished solution that built the check.
+links:
+  - target: SOL-FW-SPI3-CHECK-GRADES-THE-LOW-SPEED-SETTING-NOT-AN-EDGE-TIME
+    type: criterion-of
