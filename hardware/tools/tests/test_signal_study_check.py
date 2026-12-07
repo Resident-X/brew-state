@@ -74,6 +74,7 @@ json.dump(figures, open(os.path.join(out, "figures.json"), "w"))
 """
 
 BOARD = "(kicad_pcb (net 1))\n"
+PROJECT = "(setup)\n"
 CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\ninputs:\n  - mode\n"
 
 
@@ -91,13 +92,15 @@ class Study:
         os.makedirs(self.folder)
         self.board_path = os.path.join(self.root, "board", "board.kicad_pcb")
         self.write(self.board_path, board)
+        self.write(os.path.join(self.root, "board", "board.kicad_pro"), PROJECT)
         self.write(os.path.join(self.folder, "run_study.py"), STAND_IN)
         committed = figures if figures is not None else {"net.a.length_mm": float(len(BOARD)), "net.a.delay_ns": 0.25, "sck.h0.10.ring_v": 0.1}
         self.write(os.path.join(self.folder, "figures.json"), json.dumps(committed))
         self.write(os.path.join(self.folder, "mode"), "ok")
         self.write(os.path.join(self.folder, "conditions.yaml"), conditions)
         self.write(os.path.join(self.folder, "manifest.yaml"),
-                   manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n")
+                   manifest if manifest is not None else f"commit: {COMMIT}\ninputs:\n  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n"
+                   f"  - path: board/board.kicad_pro\n    sha256: {sha(PROJECT)}\n")
 
     def write(self, path, text):
         with open(path, "w", encoding="utf-8") as handle:
@@ -332,6 +335,39 @@ class SignalStudyCheckTest(unittest.TestCase):
         for bad in ("inputs: notes.txt\n", "inputs:\n  - 3\n"):
             with self.subTest(bad):
                 self.assertEqual(1, len(self.study(conditions="run: run_study.py\n" + bad).problems()))
+
+    def test_a_manifest_that_does_not_pin_the_boards_layout_or_project_is_refused_naming_the_missing_one(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.
+        layout = f"  - path: board/board.kicad_pcb\n    sha256: {sha(BOARD)}\n"
+        project = f"  - path: board/board.kicad_pro\n    sha256: {sha(PROJECT)}\n"
+        other = f"  - path: board/notes.txt\n    sha256: {sha('notes')}\n"
+        for name, inputs, missing, other_suffix in (("no project", layout, ".kicad_pro", ".kicad_pcb"),
+                                                    ("no layout", project, ".kicad_pcb", ".kicad_pro"),
+                                                    ("neither, only another file", other, ".kicad_pcb", None)):
+            with self.subTest(name):
+                study = self.study(manifest=f"commit: {COMMIT}\ninputs:\n{inputs}")
+                study.write(os.path.join(study.root, "board", "notes.txt"), "notes")
+                for manifest_only in (True, False):
+                    problems = study.problems(manifest_only=manifest_only)
+                    self.assertEqual(1, len(problems), problems)
+                    self.assertIn("manifest.yaml", problems[0])
+                    self.assertIn(f"exactly one {missing} file", problems[0])
+                    self.assertIn("it pins 0", problems[0])
+                    if other_suffix:
+                        self.assertNotIn(f"one {other_suffix} file", problems[0])
+                status, out, _ = study.run("--manifest-only")
+                self.assertEqual(1, status)
+                self.assertIn("FAIL", out)
+                self.assertIn(missing, out)
+        two_layouts = layout + f"  - path: board/second.kicad_pcb\n    sha256: {sha(BOARD)}\n" + project
+        study = self.study(manifest=f"commit: {COMMIT}\ninputs:\n{two_layouts}")
+        study.write(os.path.join(study.root, "board", "second.kicad_pcb"), BOARD)
+        problems = study.problems(manifest_only=True)
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("exactly one .kicad_pcb file", problems[0])
+        self.assertIn("it pins 2", problems[0])
+        self.assertEqual([], self.study().problems(manifest_only=True))
 
     def test_two_manifest_entries_for_one_path_or_a_path_outside_the_repository_are_refused(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C3: The signal study's check fails when a board design file the study's manifest pins differs from its recorded hash, and fails when a re-run figure differs from the committed output by more than the tolerance its committed conditions state; each failure names the file or figure at fault.

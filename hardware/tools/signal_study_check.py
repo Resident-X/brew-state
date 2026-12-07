@@ -66,6 +66,8 @@ DEFAULT_TIMEOUT_S = 3600.0
 MAX_LISTED = 40
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
+# The board files a study's run script reads and so the manifest must pin, one of each (run_study.py refuses any other count).
+REQUIRED_BOARD_FILES = ((".kicad_pcb", "layout"), (".kicad_pro", "project"))
 
 
 class CannotRun(Exception):
@@ -114,6 +116,10 @@ def load_manifest(folder: str) -> dict:
         if normal in seen:
             raise Malformed(f"{path}: {entry['path']} is listed twice")
         seen.add(normal)
+    for suffix, what in REQUIRED_BOARD_FILES:
+        count = sum(1 for p in seen if p.endswith(suffix))
+        if count != 1:
+            raise Malformed(f"{path} must pin exactly one {suffix} file, the board's {what}, which the study reads; it pins {count}")
     return data
 
 

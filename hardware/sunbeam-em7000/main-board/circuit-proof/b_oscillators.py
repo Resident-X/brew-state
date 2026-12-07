@@ -14,7 +14,7 @@ c0_hse_max = 7e-12         # datasheet: shunt capacitance C0 7 pF max (YXC X5032
 gm_max_hse = 1.5e-3
 # ST AN4938 Rev 7 s4.1.2: PCB + MCU pin capacitance "10 pF can be used as a rough estimate" (a lump added to the series capacitance, the AN's form)
 c_stray = 10e-12
-c1 = c2 = 30e-12           # C414, C415: FH 0603CG300J500NT, C0G, +/-5 %, C1658 (20 pF, Samsung CL10C200JB8NNNC, before the review: it loaded the crystal to 14.6 pF)
+c1 = c2 = 30e-12           # C414, C415: FH 0603CG300J500NT, C0G, +/-5 %, C1658 (20 pF, Samsung CL10C200JB8NNNC, before the review: it loaded the crystal to 14.9 pF)
 tol = 0.05
 
 def cl_eff(c1, c2, cs):
