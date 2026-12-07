@@ -174,8 +174,8 @@ Confidence = how well the method plus the assumptions bound the truth. "TP" = a 
 | USB_DP / USB_DM | full-speed eye | OK, 29 to 32 mm, skew 0.01 ns | medium | none; TP411/TP412 eye, or enumeration |
 | HSE (Y401) | start with margin, CL 20 pF | OK, margin 2.3x to 2.9x over the corners | high | none for the start-up margin; TP406 (HSE_IN), where the drive level is read (`bring-up-provision.md`) |
 | LSE (Y402) | start-up on LSEDRV 11 | marginal on paper (1.07x to 1.40x), inherited, not layout-driven | medium | C21: no TP, probe at the pads of C416 and C417; time to start, LSE on MCO |
-| NTC_COF / NTC_STM / NTC_WAND | +-2 degC thermoblock | OK, margin 10^3 or more on an assumed swing | medium | C5: TP501, TP502, TP503 with pumps and heaters switching |
-| STMP_AN, BREW_AN, SPARE_AN2, CURR1/2_AN | +-0.775 bar steam pressure | OK, 0.04 of a converter step or less | medium | C5: TP527, TP529, TP531, TP570, TP571 |
+| NTC_COF / NTC_STM / NTC_WAND | +-2 degC thermoblock | OK, margin 10^3 or more on an assumed swing | medium | C5 for each channel the graph claims an accuracy figure for (TP501, TP502, TP503 with pumps and heaters switching); a channel with no claimed figure has no bring-up reading |
+| STMP_AN, BREW_AN, SPARE_AN2, CURR1/2_AN | +-0.775 bar steam pressure | OK, 0.04 of a converter step or less | medium | C5 for each channel the graph claims an accuracy figure for (TP527, TP529, TP531, TP570, TP571); a channel with no claimed figure has no bring-up reading |
 | VREF+ | quiet reference | OK | medium | none; TP402 |
 | PT1/PT2_RTDINP | none declared (E3.1) | OK, 0.07 of a code worst case | medium | none (no accuracy declared); TP621, TP623 |
 | WT1/WT2 (HX711) | none (anticipated) | OK for any existing requirement; worst 6.7 ppm of full scale on WT2_INA_P | low (HX711 noise unknown) | C21: TP671, TP673 and TP670 (WT1_DATA); read with SPI3 and PT2_CS active; limit 100 ppm of full scale |
