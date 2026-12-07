@@ -301,25 +301,30 @@ def run_single(caller: str, callers: str, folder: str, out: str, model: str, env
     outcomes: List[proof.RunOutcome] = []
     for this_id, this_out in planned:
         which = "" if runs == 1 else f" ({this_id} of {runs})"
-        run = settled_run(caller, callers, folder, this_out, model, environ)
         try:
-            formed = single_plan(run, environ)
-        except ex.CannotRun as error:
-            raise board_check.CannotRun(str(error))
-        this_key = baseline_key(seeds, design, model, formed)
-        if key is None:
-            key = this_key
-            if os.path.exists(path):
-                try:
-                    if proof.load_baselines(path).recorded(key):
-                        raise Refused([f"the baselines file {path} already holds single runs under this key; a recorded baseline is "
-                                       "not run again"])
-                except proof.BaselineFileError as error:
-                    raise Refused([str(error)])
-        elif this_key != key:
-            raise Refused([f"the single form's run{which} would be recorded under the key {this_key}, not the key {key} of the runs "
-                           "before it; nothing was written"])
-        outcomes.append(single_outcome(run, formed, environ, seeds, seeded_commit, matches, this_id, extra_rows, which))
+            run = settled_run(caller, callers, folder, this_out, model, environ)
+            try:
+                formed = single_plan(run, environ)
+            except ex.CannotRun as error:
+                raise board_check.CannotRun(str(error))
+            this_key = baseline_key(seeds, design, model, formed)
+            if key is None:
+                key = this_key
+                if os.path.exists(path):
+                    try:
+                        if proof.load_baselines(path).recorded(key):
+                            raise Refused([f"the baselines file {path} already holds single runs under this key; a recorded baseline "
+                                           "is not run again"])
+                    except proof.BaselineFileError as error:
+                        raise Refused([str(error)])
+            elif this_key != key:
+                raise Refused([f"the single form's run{which} would be recorded under the key {this_key}, not the key {key} of the "
+                               "runs before it; nothing was written"])
+            outcomes.append(single_outcome(run, formed, environ, seeds, seeded_commit, matches, this_id, extra_rows, which))
+        except OSError as error:
+            made = len(outcomes)
+            raise Refused([f"the single form's run{which} could not read or write a file ({error}); nothing was written to {path}",
+                           f"the {made} single run{'s' if made != 1 else ''} made and paid for before it are kept in {out}"])
     assert key is not None
     try:
         write_baseline(path, source, seeds, key, outcomes)

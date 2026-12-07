@@ -484,7 +484,7 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
     args = parser.parse_args(argv)
     environ = dict(environ if environ is not None else os.environ)
     work = os.path.abspath(args.work)
-    result: Dict[str, Any] = {"result": command.REFUSED, "refusals": refusals(work), "detail": "nothing was run", "lines": []}
+    result: Dict[str, Any] = {"result": command.REFUSED, "refusals": [], "detail": "nothing was run", "lines": []}
 
     def finish(status: int) -> int:
         if args.json:
@@ -498,21 +498,26 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
             print(f"RESULT | {result['result']} | {board_check.clean(result['detail'])}", file=err if status == 2 else out)
         return status
 
-    if args.bound is not None and args.bound < 1:
-        result["refusals"].append(f"the bound {args.bound} is below one; give one or more sessions at once")
-    for flag, value in (("--design-model", args.design_model), ("--pre-order-model", args.pre_order_model)):
-        if not value.strip():
-            result["refusals"].append(f"{flag} is empty; give a full model id")
-    models = {"design-loop": args.design_model, "pre-order": args.pre_order_model}
-    if result["refusals"]:
-        return finish(1)
-    chosen = [(name, replicas) for name, replicas in ROUNDS if args.only in (None, name)]
     recording_failed = False
 
     def after_recording(what: str) -> str:
         """The outcome detail of a run that fails after its single runs were recorded, so the verdict never hides the recording."""
         return f"the single runs were recorded in {baselines}; then {what}" if "recorded_singles" in result else what
-    try:
+
+    def flow() -> int:
+        """The run after its arguments are read: its status, with the outcome set in the result. A file that cannot be read or
+        written anywhere on its path raises OSError, which the caller reports as a refusal."""
+        nonlocal recording_failed
+        result["refusals"] = refusals(work)
+        if args.bound is not None and args.bound < 1:
+            result["refusals"].append(f"the bound {args.bound} is below one; give one or more sessions at once")
+        for flag, value in (("--design-model", args.design_model), ("--pre-order-model", args.pre_order_model)):
+            if not value.strip():
+                result["refusals"].append(f"{flag} is empty; give a full model id")
+        models = {"design-loop": args.design_model, "pre-order": args.pre_order_model}
+        if result["refusals"]:
+            return 1
+        chosen = [(name, replicas) for name, replicas in ROUNDS if args.only in (None, name)]
         os.makedirs(work, exist_ok=True)
         seeded = seed_runner(work, args.kicad_cli, args.resvg)
         folder = write_folder(work, seeded, documents_repo)
@@ -532,7 +537,7 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
                 result["single_recording"] = recording
             result.update(result="PLANNED", refusals=[], lines=dry_lines(plans, found[1] if found else [], models, recording),
                           plans=plans, detail="no session was started and no model was called")
-            return finish(0)
+            return 0
         runs: Dict[str, List[Tuple[proof.RunOutcome, Dict[str, Any]]]] = {}
         os.makedirs(os.path.join(work, OUT_DIR), exist_ok=True)
         with harness.baseline_lock(baselines):
@@ -566,13 +571,34 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
         for name, replicas in chosen:
             once = fan_out_of(name, replicas)
             runs[name] = harness.fanned_runs(once, singles, COST_MULTIPLE) if name == "design-loop" else [once(1)]
-    except Refused as error:
-        result["refusals"] = error.causes
+        record = build(seeds, key, singles, runs, {"models": models, "baseline_model": key.model, "tool_commit": tool_commit(), "seeded_commit": seeded["commit"],
+                                                     "work": work, "bound": next(iter(runs.values()))[0][1]["command_report"]["bound"]})
+        store.atomic_write_json(os.path.join(work, RECORD), record)
+        lines = lines_of(record)
+        with open(os.path.join(work, TEXT), "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+        lines = result["lines"] + lines
+        held = record["verdict"] is None or record["verdict"]["accepted"]
+        refused_merge = [name for name, made in runs.items() if not all(extra["merged"] for _, extra in made)]
+        result.update(result="WRITTEN" if held else "FAILED", refusals=[], lines=lines, record=record,
+                      detail=os.path.join(work, RECORD) if held else
+                      after_recording(f"the criterion is {record['verdict']['status']}; the record is {os.path.join(work, RECORD)}"))
+        if refused_merge:
+            result["lines"].append(f"NOTE | the merge of {', '.join(refused_merge)} was refused, so no round was written; the seeds are "
+                                   "judged from the replicas' findings")
+        return 0 if held else 1
+
+    try:
+        status = flow()
+    except (Refused, OSError) as error:
+        failed = isinstance(error, OSError)
+        result["refusals"] = [f"a file on the run's path could not be read or written ({error})"] if failed else error.causes
         if recording_failed:
             result["detail"] = (f"the single runs were not recorded: nothing was written to {baselines} and no fanned-out run was "
                                 "started")
         elif "recorded_singles" in result:
-            result["detail"] = after_recording("the fanned-out run was refused")
+            result["detail"] = after_recording(f"a file could not be read or written ({error})" if failed else
+                                               "the fanned-out run was refused")
         return finish(1)
     except board_check.CannotRun as error:
         result.update(result=command.CANNOT_RUN, refusals=[], detail=str(error))
@@ -581,22 +607,7 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
         elif "recorded_singles" in result:
             result["detail"] = after_recording(f"the fanned-out run could not run: {error}")
         return finish(2)
-    record = build(seeds, key, singles, runs, {"models": models, "baseline_model": key.model, "tool_commit": tool_commit(), "seeded_commit": seeded["commit"],
-                                                 "work": work, "bound": next(iter(runs.values()))[0][1]["command_report"]["bound"]})
-    store.atomic_write_json(os.path.join(work, RECORD), record)
-    lines = lines_of(record)
-    with open(os.path.join(work, TEXT), "w", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
-    lines = result["lines"] + lines
-    held = record["verdict"] is None or record["verdict"]["accepted"]
-    refused_merge = [name for name, made in runs.items() if not all(extra["merged"] for _, extra in made)]
-    result.update(result="WRITTEN" if held else "FAILED", refusals=[], lines=lines, record=record,
-                  detail=os.path.join(work, RECORD) if held else
-                  after_recording(f"the criterion is {record['verdict']['status']}; the record is {os.path.join(work, RECORD)}"))
-    if refused_merge:
-        result["lines"].append(f"NOTE | the merge of {', '.join(refused_merge)} was refused, so no round was written; the seeds are "
-                               "judged from the replicas' findings")
-    return finish(0 if held else 1)
+    return finish(status)
 
 
 if __name__ == "__main__":
