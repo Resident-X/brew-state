@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1
 type: criterion
 title: One command runs the artefact the target build wrote, unmodified, with the plant coupled and no machine hardware
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  One command on a laptop with no machine hardware attached builds the target environment and runs that artefact file, with no simulation build flag, patch or alternative source, in the emulation tier's emulator, free-running until told to stop, with the emulation tier's existing coupling to the plant model and with the mains measurement chip's model raising data-ready at the firmware's sample rate with samples of a supply voltage and an idle current. A test fails when the image run differs from the one the build just wrote. The run ends cleanly with no emulator process left behind, and a build or emulator that cannot start is reported with a non-zero exit. Out of scope: the switch-on sequence, and load currents computed by the plant.
+  One command on a laptop with no machine hardware attached builds the target environment and runs that artefact file, with no simulation build flag, patch or alternative source, in the emulation tier's emulator, free-running until told to stop by the stop command or by the end of its command input, with the emulation tier's existing coupling to the plant model and with the mains measurement chip's model raising data-ready at the firmware's sample rate with samples of a supply voltage and an idle current. During the free run the plant's own time follows the emulator's simulated time: no plant step is refused, and the plant's time stays equal to the simulated time to within one plant step. A test fails when the image run differs from the one the build just wrote. The run ends cleanly with no emulator process left behind, and a build or emulator that cannot start is reported with a non-zero exit. Out of scope: the switch-on sequence, and load currents computed by the plant.
 links:
   - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL
     type: criterion-of
