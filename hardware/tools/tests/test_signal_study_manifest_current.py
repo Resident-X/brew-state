@@ -8,7 +8,10 @@ records the new hashes. The study's own figures are re-run nightly, not here.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -22,6 +25,22 @@ import signal_study_check as check  # noqa: E402
 
 def studies():
     return check.tracked_studies(REPOSITORY)
+
+
+MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
+C2 = ("Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the "
+      "bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its "
+      "criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.")
+
+
+def committed_figures():
+    with open(os.path.join(MAIN_BOARD, "signal-study", "figures.json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def text_of(*parts):
+    with open(os.path.join(REPOSITORY, *parts), encoding="utf-8") as handle:
+        return handle.read()
 
 
 class ManifestsAreCurrentTest(unittest.TestCase):
@@ -45,8 +64,64 @@ class ManifestsAreCurrentTest(unittest.TestCase):
                 relative = os.path.relpath(os.path.normpath(os.path.join(folder, entry["path"])), REPOSITORY)
                 shown = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=REPOSITORY, capture_output=True)
                 self.assertEqual(0, shown.returncode, f"{relative} does not exist at commit {commit[:8]}")
-                import hashlib
                 self.assertEqual(entry["sha256"], hashlib.sha256(shown.stdout).hexdigest(), f"{relative} at commit {commit[:8]} is not the file the manifest pins")
+
+
+class RestatedFiguresAgreeTest(unittest.TestCase):
+    """The repository files that take a limit or a figure from the study agree with the committed figures."""
+
+    def test_the_firmwares_edge_and_clock_limits_are_inside_what_the_redone_figures_allow(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        source = text_of("firmware", "emulation", "tools", "serial_bus_settings.py")
+        edge = float(re.search(r"^SLOWEST_EDGE_LIMIT_NS = ([0-9.]+)", source, re.M).group(1))
+        clock = float(re.search(r"^CLOCK_LIMIT_HZ = ([0-9_]+)", source, re.M).group(1)) / 1e6
+        figures = committed_figures()
+        ring = [v for k, v in figures.items()
+                if re.match(rf"^(sck|mosi)\.h[\d.]+\.tr{edge:g}\.r15\.clamp0\.U6(20|21)\.\d+\.(overshoot|undershoot)_v$", k)]
+        self.assertTrue(ring, f"the study holds no 15 ohm figure at the firmware's {edge:g} ns edge limit: the limit moved and the study was not re-run for it")
+        self.assertLessEqual(max(ring), 0.3, "the ring at the firmware's slowest-edge limit exceeds the 0.3 V the bring-up reading is held to")
+        margin = figures.get(f"budget.max31865.margin_ns.{clock:g}mhz")
+        self.assertIsNotNone(margin, f"the study holds no read-back margin at the firmware's {clock:g} MHz clock limit")
+        self.assertGreater(margin, 0.0, "the MAX31865 read-back has no margin left at the firmware's clock limit")
+        self.assertGreater(figures["budget.max31865.margin_ns.2mhz"], margin, "the margin should grow as the clock is slowed")
+
+    def test_the_circuit_proofs_crystal_script_takes_the_studys_board_strays_to_one_decimal(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
+        figures = committed_figures()
+        script = text_of("hardware", "sunbeam-em7000", "main-board", "circuit-proof", "b_oscillators.py")
+        def rounded(node, height):
+            return round(figures[f"crystal.{node}.h{height}.stray_pf"], 1)
+        def numbers(pattern):
+            found = re.search(pattern, script)
+            self.assertIsNotNone(found, f"b_oscillators.py has no line matching {pattern}")
+            return [float(x) for x in found.groups()]
+        for names, nominal, low, high in (
+            (("HSE_IN", "HSE_OUT"), r"s_in, s_out = CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12", r"lo = cl_nodes\(c1 \* \(1 - tol\), c2 \* \(1 - tol\), CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12\)",
+             r"hi = cl_nodes\(c1 \* \(1 \+ tol\), c2 \* \(1 \+ tol\), CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12\)"),
+            (("LSE_IN", "LSE_OUT"), r"sl_in, sl_out = CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12", r"c1l \* \.95, c2l \* \.95, CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12",
+             r"c1l \* 1\.05, c2l \* 1\.05, CIO \+ ([0-9.]+)e-12, CIO \+ ([0-9.]+)e-12"),
+        ):
+            with self.subTest(names[0]):
+                self.assertEqual([rounded(names[0], "0.10"), rounded(names[1], "0.10")], numbers(nominal))
+                self.assertEqual([rounded(names[0], "0.20"), rounded(names[1], "0.20")], numbers(low))
+                self.assertEqual([rounded(names[0], "0.07"), rounded(names[1], "0.07")], numbers(high))
+
+    def test_the_studys_text_names_its_commit_and_quotes_the_figures_the_nodes_restate(self):
+        # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C1: The main board's signal study names the board commit it models, which is the commit the order is placed on, redoes every section of the study on that commit, and has its models, simulation decks, scripts and their inputs committed so that running them again reproduces its figures within the tolerance its committed conditions state; and a check fails while any board design file the study reads differs from that commit's.
+        figures = committed_figures()
+        study = text_of("hardware", "sunbeam-em7000", "main-board", "signal-study.md")
+        manifest = check.load_manifest(os.path.join(MAIN_BOARD, "signal-study"))
+        self.assertIn(manifest["commit"], study, "the study does not name the commit its manifest pins")
+        for number in range(1, 9):
+            self.assertRegex(study, rf"(?m)^## {number}\. ", f"the study has no section {number}")
+        # the headline figures of its bottom line are the committed ones as the study rounds them
+        self.assertIn(f"about {round(figures['budget.max31865.margin_ns.5mhz'])} ns left of a 100 ns half period at 5 MHz", study)
+        self.assertIn(f"about {round(figures['budget.max31865.margin_ns.4mhz'])} ns at 4 MHz", study)
+        ring_5ns = max(v for k, v in figures.items() if re.match(r"^(sck|mosi)\.h[\d.]+\.tr5\.r15\.clamp0\.U620?\d*\.\d+\.(overshoot|undershoot)_v$", k))
+        self.assertIn(f"{ring_5ns:.2f} V", study)
+        self.assertIn(f"{figures['shunt.pickup_uv_rms_at_11a']:.1f} uV rms at 11 A", study)
+        for folder in ("decks", "fd", "manifest.yaml", "conditions.yaml", "figures.json", "run_study.py"):
+            self.assertTrue(os.path.exists(os.path.join(MAIN_BOARD, "signal-study", folder)), f"signal-study/{folder} is not committed")
 
 
 if __name__ == "__main__":

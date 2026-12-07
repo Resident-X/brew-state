@@ -115,6 +115,10 @@ def crystals(board: Board, planes: Planes, index: netstats.Neighbours, solver: s
 def sense_chains(board: Board, planes: Planes, solver: stackup.Solver, index: netstats.Neighbours) -> Tuple[Dict[str, float], dict]:
     fig: Dict[str, float] = {}
     tables = {h: {"plane": stackup.mutual_table(solver, 0.2, h), "noplane": stackup.mutual_table(solver, 0.2, stackup.H_NO_PLANE)} for h in stackup.H_OUTER_SWEEP}
+    for h, tab in tables.items():
+        for kind, rows_ in tab.items():
+            for gap, cm in rows_:
+                fig[f"mutual.h{h:.2f}.{kind}.gap{gap:g}_pf_per_mm"] = round(cm, 6)
     rows = []
     for entry in FILTER_NETS:
         short, group = entry[0], entry[1]
@@ -131,6 +135,8 @@ def sense_chains(board: Board, planes: Planes, solver: stackup.Solver, index: ne
             fig[f"sense.{short}.h{h:.2f}.step_uv"] = round(v * 1e6, 5) if v is not None else -1.0
         worst = scan["steps_v"][str(stackup.H_OUTER_SWEEP[-1])]
         fig[f"sense.{short}.worst_over_lsb"] = round(worst / STEP_V[group], 6) if worst is not None else -1.0
+        if group == "hx711" and worst is not None:
+            fig[f"sense.{short}.worst_ppm_of_full_scale"] = round(worst / 40e-3 * 1e6, 4)    # the +-20 mV span
         # a track's own capacitance moves the filter corner by its share of the filter
         c_track = solver.line("F.Cu", 0.2, stackup.H_NOMINAL)[2] * length
         fig[f"sense.{short}.corner_shift_pct"] = round(100 * c_track / c_pf, 4) if c_pf else -1.0
