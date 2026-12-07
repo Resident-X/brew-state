@@ -11,6 +11,7 @@ documents or the real graph; the comparison of those is its own task.
 
 from __future__ import annotations
 
+import ast
 import builtins
 import contextlib
 import io
@@ -3144,9 +3145,12 @@ class TheCountMarkerReadsTheCountColumn(Project):
 #: enumeration's channels that the table holds, so each stays prose until the computed figures substitute it.
 READ_COUNTS_OF_ROWS = [
     ("controller-io.md", "three channels"), ("controller-io.md", "Five rows"), ("controller-io.md", "three rows"),
-    ("controller-io.md", "Five channels"), ("controller-io.md", "Three channels"),
-    ("controller-io.md", "five rows"),
-    ("component-specification.md", "four channels"), ("component-specification.md", "7 channel"),
+    ("controller-io.md", "Five channels"), ("controller-io.md", "two channels"), ("controller-io.md", "Three channels"),
+    ("controller-io.md", "two heater rows"), ("controller-io.md", "two pump rows"), ("controller-io.md", "five rows"),
+    ("component-specification.md", "four channels"), ("component-specification.md", "four channels"),
+    ("component-specification.md", "two relay-switched valve channels"),
+    ("component-specification.md", "two heater channels"), ("component-specification.md", "two heater channels"),
+    ("component-specification.md", "7 channel"),
     ("component-specification.md", "two channels"), ("component-specification.md", "seven timer channels"),
     ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
     ("component-specification.md", "seven channels"), ("component-specification.md", "three of four channels"),
@@ -3443,6 +3447,19 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
         kinds |= set(re.findall(r'Problem\(\s*"([a-z]+(?:-[a-z]+)+)"', source))
         kinds |= set(re.findall(r'kind, said = "([a-z]+(?:-[a-z]+)+)"', source))
         kinds |= set(re.findall(r'"kind": "([a-z]+(?:-[a-z]+)+)"', source))
+        # And from every call that passes a kind literal: a refusal built by Problem(kind, ...), by malformed(said, kind)
+        # on any line it spans, or by any call's kind= keyword.
+        shaped = re.compile(r"[a-z]+(?:-[a-z]+)+")
+        for call in (node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call)):
+            name = getattr(call.func, "attr", None) or getattr(call.func, "id", "")
+            passed = [keyword.value for keyword in call.keywords if keyword.arg == "kind"]
+            if name == "malformed" and len(call.args) > 1:
+                passed.append(call.args[1])
+            if name == "Problem" and call.args:
+                passed.append(call.args[0])
+            kinds |= {value.value for value in passed
+                      if isinstance(value, ast.Constant) and isinstance(value.value, str) and shaped.fullmatch(value.value)}
+        self.assertIn("name-unresolved", kinds)
         self.assertGreater(len(kinds), 45)
         for kind in sorted(kinds):
             self.assertIn(f"| `{kind}` |", readme, kind)

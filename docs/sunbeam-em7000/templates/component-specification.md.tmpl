@@ -79,10 +79,10 @@ reach must hold under fault as well as in service, and under the water, steam an
 cycling the machine actually runs in rather than under bench conditions.
 
 For every one of the {{quote|machine|Already fitted|six|The machine carries six mains loads — the two elements of the heating section above, the two pumps, and the two valve coils — and the OEM design drives every one of them the same way: a small transistor stage off a `U3` output signal, switching the input side of a relay or an opto-triac driver, whose output side the circuit diagram draws as carrying the line to the load.}}, that means the device is commanded across an isolating barrier and never
-by a direct electrical connection to a controller pin. On the {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching+coffee-pump+steam-pump|words}} channels switched by an
+by a direct electrical connection to a controller pin. On the four channels switched by an
 opto-triac the optocoupler *is* that barrier and the requirement is a property of the part chosen,
-so the driver is named alongside the triac rather than treated as an accessory to it. On the {{count|two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}} relay-switched valve channels the relay's own coil-to-
-contact separation provides it. The {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching|words}} heater channels are the consequential ones: they carry the
+so the driver is named alongside the triac rather than treated as an accessory to it. On the two relay-switched valve channels the relay's own coil-to-
+contact separation provides it. The two heater channels are the consequential ones: they carry the
 largest current in the machine, they are the channels moving from a relay to a semiconductor, and
 their gate drive is where a lost barrier would put mains onto the controller's own ground.
 
@@ -93,7 +93,7 @@ replaces along with the voltage and the frequency.
 
 ### The regression this specification makes visible
 
-Meeting the half-cycle requirement on the {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching|words}} heater channels means replacing a mechanical relay with
+Meeting the half-cycle requirement on the two heater channels means replacing a mechanical relay with
 a semiconductor device, and that is a regression in failure mode, not only a change of part. A relay's
 dominant failure is an open contact — not its only one, since contacts switching this current do weld
 — whereas a shorted junction is a triac's ordinary way of dying rather than its unlucky one. On a heater channel the

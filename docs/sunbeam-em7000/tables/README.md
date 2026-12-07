@@ -127,5 +127,6 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `reason-unknown` | An authored marker's reason is none the generator knows: write one of the reasons its message lists. |
 | `rail-not-listed` | A figure declared a supply rail is not a listed rail spelling: write one of the spellings its message lists. |
 | `pin-differs` | A pinned figure no longer holds in its source: read the source again, correct what the document works out from it, and write the figure it now gives. |
+| `name-unresolved` | A name shaped like a declaration name or firmware symbol is none the generator knows: write it through its marker if it is the repository's, or with the external marker if it is not. |
 | `unmarked-citation` | A declaration name or symbol stands outside a marker: write it through its marker. |
 | `document-unwritable` | A generated document cannot be written: make the file or its folder writable. |

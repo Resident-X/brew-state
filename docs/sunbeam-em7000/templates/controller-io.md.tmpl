@@ -179,7 +179,7 @@ document carries. Both are read off the meter on the bench by
 
 **On the schematic tags.** `{{path|reference-machine.md}}`'s parts list places the three-way valve
 (`3T0618W`) near the hot water arm and the two-way valve (`2T0607W`) on the thermoblock, while the
-circuit schematic drives {{count|two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}} channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
+circuit schematic drives two channels labelled `COF VALVE` and `HOT VALVE`. The board terminals
 are now inspected: `COFVALVE` is the two-way valve and `HOTVALVE` the three-way
 (`{{path|connector-pinouts.md}}` § Mains terminals), which is the pairing both valve rows above use. Which
 of the two is the brew-and-vent valve the Protection section's fail-safe-vent hypothesis turns on,
@@ -319,5 +319,5 @@ re-reading.
 | Compute and operator-interface demand | `DEL-COMPONENT-SPECIFICATION.C4` (headroom on the interfaces chosen) |
 | Channels not enumerated | Any future decision that adds or fits a brew-side pressure channel, in-stream temperature probes, a weight channel, current sensing, or an RTC |
 | Every row's peripheral class, and the whole resource tally | [`{{path|component-specification.md}}`]({{path|component-specification.md}}), whose controller assessment counts capture channels, conversion inputs and interrupt lines straight off the peripheral-class column. A row changing its class moves that assessment, and a row added or removed moves the headroom argument with it |
-| The {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching|words}} heater rows, the {{count|coffee-pump+steam-pump|words}} pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These five rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
+| The two heater rows, the two pump rows and the mains zero-cross row | [`{{path|component-specification.md}}`]({{path|component-specification.md}}) § What each switched load needs of its device, which specifies a switching part against each of them. These five rows are the ones `DEC-MAINS-PHASED-ACTUATION-BELOW-SEAM` reached |
 | The derived views | [`{{path|controller-io-bom.csv}}`]({{path|controller-io-bom.csv}}) and [`{{path|control-board-electrical-requirements.csv}}`]({{path|control-board-electrical-requirements.csv}}) are cut from this enumeration and move with its rows; where they disagree with it, this enumeration governs |
