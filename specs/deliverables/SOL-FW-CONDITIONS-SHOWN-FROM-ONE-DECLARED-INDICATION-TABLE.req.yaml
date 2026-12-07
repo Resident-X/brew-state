@@ -27,6 +27,10 @@ links:
     type: justified-by
   - target: REQ-MACHINE-INTERFACE-001.C21
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer, run crun-a79c875cbbf958af
+  fingerprint: 1397a33c3d26701fad5939fec2fb3f6ee96ab3cff968f0185dc72898d80b0523
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
     class: new-condition
