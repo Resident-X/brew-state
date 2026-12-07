@@ -3,9 +3,9 @@
  * loader the target runs.
  *
  * Every test starts from the declaration the target carries, opened from the
- * path the build pins the host tier to. The first test is the build's own
- * check of that table: when the shipped table is refused it fails and prints
- * the refusal. The seeded faults are each one edit to the shipped text, so a
+ * path the build pins the host tier to. The first test fails, printing the
+ * refusal, when the shipped table is refused; the build that embeds the table
+ * stops on it first, through the same loader. The seeded faults are each one edit to the shipped text, so a
  * test fails if the loader stops refusing that edit, and keeps meaning
  * something when the table is legitimately changed elsewhere.
  */
@@ -182,6 +182,24 @@ static const decided_t DECIDED[INDICATION_CONDITION_COUNT] = {
      125u, "disconnect"},
 };
 
+/*
+ * The first condition whose entry in the loaded table names a different sound
+ * from the decision's, or INDICATION_CONDITION_COUNT when every entry's sound
+ * is the decision's. Sound names are compared, as the leaf settles.
+ */
+static size_t first_sound_differing_from_the_decision(void)
+{
+    for (size_t at = 0u; at < (size_t)INDICATION_CONDITION_COUNT; at++) {
+        const decided_t *decided = &DECIDED[at];
+        const indication_entry_t *entry = entry_of(decided->condition);
+        const char *sound = entry->sounds ? SOUND_WORD[entry->sound] : INDICATION_SOUND_NONE_WORD;
+        if (strcmp(decided->sound, sound) != 0) {
+            return (size_t)decided->condition;
+        }
+    }
+    return (size_t)INDICATION_CONDITION_COUNT;
+}
+
 /// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
 static void test_the_shipped_table_is_admitted_or_the_build_fails_printing_why(void)
 {
@@ -208,10 +226,13 @@ static void test_the_six_entries_are_the_decisions_field_by_field(void)
         if (decided->off_ms != 0u) {
             TEST_ASSERT_EQUAL_UINT32_MESSAGE(decided->on_ms, rhythm->on_ms, which);
         }
-        const char *sound = entry->sounds ? SOUND_WORD[entry->sound] : INDICATION_SOUND_NONE_WORD;
-        TEST_ASSERT_EQUAL_STRING_MESSAGE(decided->sound, sound, which);
         TEST_ASSERT_EQUAL_INT_MESSAGE((int)INDICATION_DIALS_REST, (int)entry->dials, which);
     }
+    const size_t differing = first_sound_differing_from_the_decision();
+    TEST_ASSERT_EQUAL_MESSAGE((size_t)INDICATION_CONDITION_COUNT, differing,
+                              differing < (size_t)INDICATION_CONDITION_COUNT
+                                  ? CONDITION_WORD[differing]
+                                  : "every sound is the decision's");
 }
 
 /// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
@@ -220,9 +241,21 @@ static void test_an_entry_whose_sound_differs_from_the_decision_is_noticed(void)
     edit("entry.load-draws-while-off.sound = fault\n",
          "entry.load-draws-while-off.sound = needs-you\n");
     TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
-    const indication_entry_t *entry = entry_of(INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
-    TEST_ASSERT_TRUE(entry->sounds);
-    TEST_ASSERT_NOT_EQUAL(0, strcmp(DECIDED[4].sound, SOUND_WORD[entry->sound]));
+    TEST_ASSERT_EQUAL((size_t)INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF,
+                      first_sound_differing_from_the_decision());
+
+    /* A sound taken away from an entry is noticed as well. */
+    setUp();
+    edit("entry.ready.sound = ready\n", "entry.ready.sound = none\n");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+    TEST_ASSERT_EQUAL((size_t)INDICATION_CONDITION_READY,
+                      first_sound_differing_from_the_decision());
+
+    /* And the shipped table is not. */
+    setUp();
+    load_shipped();
+    TEST_ASSERT_EQUAL((size_t)INDICATION_CONDITION_COUNT,
+                      first_sound_differing_from_the_decision());
 }
 
 /// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
@@ -360,6 +393,147 @@ static void test_two_sounds_with_equal_beep_timings_and_repeat_are_refused_namin
 }
 
 /// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_two_sounds_heard_alike_are_refused_whatever_their_fields(void)
+{
+    /* Beeps with no gap run together: two 250 ms beeps with nothing between
+       them, played once, are ready's one 500 ms tone. */
+    edit("sound.finished.off = 250 ms", "sound.finished.off = 0 ms");
+    expect_refused(INDICATION_DECLARATION_SOUNDS_ALIKE, "ready", "finished");
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "heard alike"), reason);
+
+    /* The same with a different total length is a different tone. */
+    setUp();
+    edit("sound.finished.off = 250 ms", "sound.finished.off = 0 ms");
+    edit("sound.finished.on = 250 ms", "sound.finished.on = 300 ms");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+
+    /* A repeating sound with one gap throughout is one beep over and over, so
+       three 125/125 beeps repeating are disconnect's one 125/125 beep
+       repeating. */
+    setUp();
+    edit("sound.needs-you.repeat = once\n", "sound.needs-you.repeat = repeating\n");
+    expect_refused(INDICATION_DECLARATION_SOUNDS_ALIKE, "needs-you", "disconnect");
+
+    /* Repeating with another gap is another sound. */
+    setUp();
+    edit("sound.needs-you.repeat = once\n", "sound.needs-you.repeat = repeating\n");
+    edit("sound.needs-you.off = 125 ms", "sound.needs-you.off = 250 ms");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+
+    /* Any two repeating sounds with no gap are one unbroken tone, whatever
+       their beeps and on times. */
+    setUp();
+    edit("sound.disconnect.off = 125 ms", "sound.disconnect.off = 0 ms");
+    edit("sound.fault.repeat = once\n", "sound.fault.repeat = repeating\n");
+    edit("sound.fault.off = 250 ms", "sound.fault.off = 0 ms");
+    expect_refused(INDICATION_DECLARATION_SOUNDS_ALIKE, "fault", "disconnect");
+
+    /* An unbroken repeating tone and a single tone played once are not alike. */
+    setUp();
+    edit("sound.disconnect.off = 125 ms", "sound.disconnect.off = 0 ms");
+    edit("sound.disconnect.on = 125 ms", "sound.disconnect.on = 500 ms");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_too_many_rhythms_are_refused_naming_the_first_over(void)
+{
+    append("rhythm.r4.on = 100 ms @estimated a fourth rhythm\n"
+           "rhythm.r4.off = 100 ms @estimated a fourth rhythm\n"
+           "rhythm.r5.on = 110 ms @estimated a fifth rhythm\n"
+           "rhythm.r6.on = 120 ms @estimated a sixth rhythm\n"
+           "rhythm.r7.on = 130 ms @estimated a seventh rhythm\n"
+           "rhythm.r8.on = 140 ms @estimated an eighth rhythm\n"
+           "rhythm.r9.on = 150 ms @estimated a ninth rhythm\n");
+    expect_refused(INDICATION_DECLARATION_TOO_MANY_RHYTHMS, "r9", NULL);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "too many rhythms"), reason);
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_a_name_longer_than_the_table_admits_is_refused_naming_its_line(void)
+{
+    /* 64 characters: one more than a name may hold beside its terminator. */
+    append("rhythm.abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl.on = "
+           "100 ms @estimated a rhythm with too long a name\n");
+    expect_refused(INDICATION_DECLARATION_NAME_TOO_LONG, "rhythm.abcdefghij", NULL);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "longer than"), reason);
+
+    setUp();
+    edit("entry.ready.rhythm = steady\n",
+         "entry.ready.rhythm = abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl\n");
+    expect_refused(INDICATION_DECLARATION_NAME_TOO_LONG, "entry.ready.rhythm", NULL);
+
+    setUp();
+    edit("entry.ready.sound = ready\n",
+         "entry.ready.sound = abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl\n");
+    expect_refused(INDICATION_DECLARATION_NAME_TOO_LONG, "entry.ready.sound", NULL);
+
+    /* 63 characters is a name the table holds: refused only as undefined. */
+    setUp();
+    edit("entry.ready.rhythm = steady\n",
+         "entry.ready.rhythm = abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijk\n");
+    expect_refused(INDICATION_DECLARATION_UNDEFINED_RHYTHM, "ready",
+                   "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijk");
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_a_rank_or_beep_count_outside_its_range_is_refused_naming_it(void)
+{
+    edit("entry.ready.rank = 2\n", "entry.ready.rank = 0\n");
+    expect_refused(INDICATION_DECLARATION_OUT_OF_RANGE, "entry.ready.rank", NULL);
+
+    setUp();
+    edit("entry.ready.rank = 2\n", "entry.ready.rank = 1001\n");
+    expect_refused(INDICATION_DECLARATION_OUT_OF_RANGE, "entry.ready.rank", NULL);
+
+    /* The bounds themselves are admitted. */
+    setUp();
+    edit("entry.contact-welded.rank = 6\n", "entry.contact-welded.rank = 1000\n");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+
+    setUp();
+    edit("sound.ready.beeps = 1 beeps", "sound.ready.beeps = 0 beeps");
+    expect_refused(INDICATION_DECLARATION_OUT_OF_RANGE, "sound.ready.beeps", NULL);
+
+    setUp();
+    edit("sound.ready.beeps = 1 beeps", "sound.ready.beeps = 17 beeps");
+    expect_refused(INDICATION_DECLARATION_OUT_OF_RANGE, "sound.ready.beeps", NULL);
+
+    setUp();
+    edit("sound.ready.beeps = 1 beeps", "sound.ready.beeps = 16 beeps");
+    TEST_ASSERT_TRUE_MESSAGE(load_variant(), reason);
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
+static void test_a_figure_without_an_account_or_a_whole_number_is_refused_naming_it(void)
+{
+    remove_lines("rhythm.slow.on");
+    append("rhythm.slow.on = 500 ms @document\n");
+    expect_refused(INDICATION_DECLARATION_ORIGIN, "rhythm.slow.on", NULL);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "origin"), reason);
+
+    setUp();
+    remove_lines("rhythm.slow.on");
+    append("rhythm.slow.on = 500 ms\n");
+    expect_refused(INDICATION_DECLARATION_ORIGIN, "rhythm.slow.on", NULL);
+
+    setUp();
+    edit("rhythm.slow.on = 500 ms @document", "rhythm.slow.on = 12.5 ms @document");
+    expect_refused(INDICATION_DECLARATION_NOT_WHOLE, "rhythm.slow.on", "12.5");
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "not a whole number"), reason);
+
+    setUp();
+    edit("rhythm.slow.on = 500 ms @document", "rhythm.slow.on = @document");
+    expect_refused(INDICATION_DECLARATION_NOT_WHOLE, "rhythm.slow.on", NULL);
+
+    /* A name with no value after its `=`. */
+    setUp();
+    edit("entry.ready.rank = 2\n", "entry.ready.rank =\n");
+    expect_refused(INDICATION_DECLARATION_MALFORMED, "entry.ready.rank", NULL);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, " at line "), reason);
+}
+
+/// SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
 static void test_a_malformed_figure_or_line_is_refused_naming_it(void)
 {
     append("entry.ready.rank\n");
@@ -379,7 +553,9 @@ static void test_a_malformed_figure_or_line_is_refused_naming_it(void)
 
     setUp();
     edit("entry.ready.rank = 2\n", "entry.ready.rank = second\n");
-    expect_refused(INDICATION_DECLARATION_UNIT_MISMATCH, "entry.ready.rank", NULL);
+    expect_refused(INDICATION_DECLARATION_NOT_WHOLE, "entry.ready.rank", "second");
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(reason, "not a whole number"), reason);
+    TEST_ASSERT_NULL_MESSAGE(strstr(reason, "unit"), reason);
 
     setUp();
     edit("entry.ready.dials = rest\n", "entry.ready.dials = sweep\n");
@@ -676,6 +852,11 @@ int main(void)
     RUN_TEST(test_an_unknown_key_or_class_is_refused_naming_it);
     RUN_TEST(test_two_entries_of_one_rank_are_refused_naming_both);
     RUN_TEST(test_two_sounds_with_equal_beep_timings_and_repeat_are_refused_naming_both);
+    RUN_TEST(test_two_sounds_heard_alike_are_refused_whatever_their_fields);
+    RUN_TEST(test_too_many_rhythms_are_refused_naming_the_first_over);
+    RUN_TEST(test_a_name_longer_than_the_table_admits_is_refused_naming_its_line);
+    RUN_TEST(test_a_rank_or_beep_count_outside_its_range_is_refused_naming_it);
+    RUN_TEST(test_a_figure_without_an_account_or_a_whole_number_is_refused_naming_it);
     RUN_TEST(test_a_malformed_figure_or_line_is_refused_naming_it);
     RUN_TEST(test_a_refused_table_leaves_the_record_it_was_given);
     RUN_TEST(test_a_condition_with_no_entry_fails_naming_it);

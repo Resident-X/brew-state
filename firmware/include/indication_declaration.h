@@ -164,10 +164,15 @@ typedef enum {
     INDICATION_DECLARATION_UNKNOWN_CLASS,
     /* A dial behaviour or a repeat is not one of its words. */
     INDICATION_DECLARATION_UNKNOWN_VALUE,
-    /* A figure is not in its unit, or a rank is not a whole number. */
+    /* A figure is not in its unit. */
     INDICATION_DECLARATION_UNIT_MISMATCH,
     /* A figure or rank is outside what this table admits. */
     INDICATION_DECLARATION_OUT_OF_RANGE,
+    /* A figure or rank is missing or is not a whole number. */
+    INDICATION_DECLARATION_NOT_WHOLE,
+    /* A rhythm's name, or the rhythm or sound an entry names, is longer than
+       INDICATION_NAME_MAX admits. */
+    INDICATION_DECLARATION_NAME_TOO_LONG,
     /* A figure carries no origin, or an origin with no account. */
     INDICATION_DECLARATION_ORIGIN,
     /* The table names more rhythms than it may. */
@@ -180,7 +185,13 @@ typedef enum {
     INDICATION_DECLARATION_CONDITION_WITH_TWO_ENTRIES,
     /* Two entries share a rank. Names the pair. */
     INDICATION_DECLARATION_RANK_SHARED,
-    /* Two sounds have equal beep timings and repeat. Names the pair. */
+    /*
+     * Two sounds are heard alike: the same tones, of the same length, the same
+     * gap apart, once or repeating alike, whatever beeps, on and off they were
+     * declared with. Beeps with no gap run together into one tone; the gap
+     * after a sound played once is not heard; a repeating sound with one gap
+     * throughout is one beep repeated whatever its count. Names the pair.
+     */
     INDICATION_DECLARATION_SOUNDS_ALIKE,
     /* Two entries light the same keys with the same timings. Names the pair. */
     INDICATION_DECLARATION_ENTRIES_ALIKE,

@@ -9,9 +9,11 @@
  * on the target, and the control logic is required to be byte-identical across
  * the two.
  *
- * This is the one parser of the table and it runs every check. The host test
- * loads the declaration the target carries through it, and the target loads
- * the same bytes through it before its control path starts; a second checker
+ * This is the one parser of the table and it runs every check. Every build that
+ * embeds the table compiles it for the host and runs it on the table before
+ * anything is compiled (tools/check_indication_table.py), the host test loads
+ * the declaration the target carries through it, and the target loads the same
+ * bytes through it before its control path starts; a second checker
  * would sooner or later accept a slightly different table than the one the
  * machine runs.
  *
@@ -257,7 +259,7 @@ static bool read_figure(const line_t *line, const char *unit, long low, long hig
     const char *figure_end = origin;
     trim(&figure_begin, &figure_end);
     if (figure_begin == figure_end) {
-        return report(error, INDICATION_DECLARATION_MALFORMED, line->line, line->name_begin,
+        return report(error, INDICATION_DECLARATION_NOT_WHOLE, line->line, line->name_begin,
                       name_length, NULL, 0u);
     }
 
@@ -276,8 +278,8 @@ static bool read_figure(const line_t *line, const char *unit, long low, long hig
 
     long figure = 0;
     if (!parse_whole(figure_begin, number_end, &figure)) {
-        return report(error, INDICATION_DECLARATION_MALFORMED, line->line, line->name_begin,
-                      name_length, NULL, 0u);
+        return report(error, INDICATION_DECLARATION_NOT_WHOLE, line->line, line->name_begin,
+                      name_length, figure_begin, (size_t)(number_end - figure_begin));
     }
     if (figure < low || figure > high) {
         return report(error, INDICATION_DECLARATION_OUT_OF_RANGE, line->line, line->name_begin,
@@ -299,7 +301,7 @@ static bool rhythm_slot(staging_t *staging, const line_t *line, size_t *slot,
         }
     }
     if (length >= INDICATION_NAME_MAX) {
-        return report(error, INDICATION_DECLARATION_MALFORMED, line->line, line->name_begin,
+        return report(error, INDICATION_DECLARATION_NAME_TOO_LONG, line->line, line->name_begin,
                       (size_t)(line->name_end - line->name_begin), NULL, 0u);
     }
     if (staging->table.rhythm_count == INDICATION_RHYTHM_MAX) {
@@ -453,7 +455,7 @@ static bool read_entry_line(staging_t *staging, const line_t *line,
     case ENTRY_RANK: {
         long rank = 0;
         if (!parse_whole(line->value_begin, line->value_end, &rank)) {
-            return report(error, INDICATION_DECLARATION_UNIT_MISMATCH, line->line,
+            return report(error, INDICATION_DECLARATION_NOT_WHOLE, line->line,
                           line->name_begin, name_length, line->value_begin, value_length);
         }
         if (rank < 1L || rank > RANK_HIGH) {
@@ -479,14 +481,22 @@ static bool read_entry_line(staging_t *staging, const line_t *line,
         }
         break;
     case ENTRY_RHYTHM:
-        if (value_length == 0u || value_length >= INDICATION_NAME_MAX) {
+        if (value_length >= INDICATION_NAME_MAX) {
+            return report(error, INDICATION_DECLARATION_NAME_TOO_LONG, line->line,
+                          line->name_begin, name_length, NULL, 0u);
+        }
+        if (value_length == 0u) {
             return report(error, INDICATION_DECLARATION_UNDEFINED_RHYTHM, line->line,
                           line->name_begin, name_length, line->value_begin, value_length);
         }
         copy_name(staging->entry_rhythm[condition], line->value_begin, value_length);
         break;
     case ENTRY_SOUND:
-        if (value_length == 0u || value_length >= INDICATION_NAME_MAX) {
+        if (value_length >= INDICATION_NAME_MAX) {
+            return report(error, INDICATION_DECLARATION_NAME_TOO_LONG, line->line,
+                          line->name_begin, name_length, NULL, 0u);
+        }
+        if (value_length == 0u) {
             return report(error, INDICATION_DECLARATION_UNDEFINED_SOUND, line->line,
                           line->name_begin, name_length, line->value_begin, value_length);
         }
@@ -566,18 +576,50 @@ static bool missing(indication_declaration_error_t *error, const char *group, co
 }
 
 /*
- * The timings a sound is heard with. A sound played once ends with its last
- * beep, so the pause after that beep is never heard and is not compared.
+ * A sound as the buzzer plays it: `tones` tones of `tone_ms`, `gap_ms` apart,
+ * once or repeating. Two sounds are alike when they are heard alike, whatever
+ * fields they were declared with.
  */
+typedef struct {
+    indication_repeat_t repeat;
+    uint32_t tones;
+    uint32_t tone_ms;
+    uint32_t gap_ms;
+} heard_t;
+
+/*
+ * What is heard of a sound. Beeps with no gap between them run together into
+ * one tone, and the gap after the last beep of a sound played once is never
+ * heard. A repeating sound starts again one gap after its last beep, so with
+ * every gap the same it is one beep and one gap over and over, whatever its
+ * count; with no gap it is one unbroken tone, whatever its beeps.
+ */
+static heard_t heard(const indication_sound_t *sound)
+{
+    heard_t is = {sound->repeat, sound->beeps, sound->on_ms, sound->off_ms};
+    if (sound->repeat == INDICATION_REPEAT_REPEATING) {
+        is.tones = 1u;
+        if (sound->off_ms == 0u) {
+            is.tone_ms = 0u;
+        }
+        return is;
+    }
+    if (sound->off_ms == 0u) {
+        is.tones = 1u;
+        is.tone_ms = sound->beeps * sound->on_ms;
+    }
+    if (is.tones == 1u) {
+        is.gap_ms = 0u;
+    }
+    return is;
+}
+
 static bool sounds_alike(const indication_sound_t *a, const indication_sound_t *b)
 {
-    if (a->repeat != b->repeat || a->beeps != b->beeps || a->on_ms != b->on_ms) {
-        return false;
-    }
-    if (a->repeat == INDICATION_REPEAT_ONCE && a->beeps == 1u) {
-        return true;
-    }
-    return a->off_ms == b->off_ms;
+    const heard_t first = heard(a);
+    const heard_t second = heard(b);
+    return first.repeat == second.repeat && first.tones == second.tones &&
+           first.tone_ms == second.tone_ms && first.gap_ms == second.gap_ms;
 }
 
 /*
@@ -790,13 +832,15 @@ static const char *const FAULT_WORDS[] = {
     "a value is not one of its words",
     "a figure is not in its unit",
     "a figure is out of range",
+    "a figure or rank is not a whole number",
+    "a name is longer than the table admits",
     "a figure carries no origin with an account",
     "the table names too many rhythms",
     "an entry names a condition the firmware cannot raise",
     "a condition the firmware can raise has no entry",
     "a condition has more than one entry",
     "two entries share a rank",
-    "two sounds have equal beep timings and repeat",
+    "two sounds are heard alike",
     "two entries light the same keys with the same timings",
     "an entry outside the disconnect class lights every key",
 };

@@ -23,6 +23,11 @@ partial declaration is refused here rather than built.
 Which files those are is read off the environment rather than named here, so a
 second board declaring its own is covered without this script being edited.
 
+A file whose content the build must refuse -- the indication table, which the
+target would otherwise refuse only at start-up -- carries the name of its check
+on its embedding, and this runs that check on it before rendering it, stopping
+the build with the check's reason when it refuses.
+
 Generating the bytes from a file is not on its own an argument that they are the
 right bytes, so the check that compares them against what the verification tier
 is pinned to runs here too, immediately after rendering and before anything is
@@ -143,6 +148,28 @@ for embedding, option, source in stated:
             f"pio_embed_description: no {embedding.description} at {source_path}\n"
         )
         env.Exit(2)  # noqa: F821
+
+    # A file whose content the build itself must refuse names the check that
+    # does it on its embedding, so every environment embedding it runs it and
+    # none has to say so. It runs before the file is rendered and before the
+    # byte comparison below, so a refused file stops the build for its own
+    # reason rather than for the comparison's, and nothing refused is rendered.
+    if embedding.content_check:
+        checked = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(project_dir, "tools", embedding.content_check),
+                "--file",
+                source_path,
+            ],
+            check=False,
+        )
+        if checked.returncode != 0:
+            sys.stderr.write(
+                f"pio_embed_description: '{environment_name}' embeds the {embedding.description} "
+                f"{source}, which {embedding.content_check} refuses, so the build stops\n"
+            )
+            env.Exit(checked.returncode)  # noqa: F821
 
     with open(source_path, "rb") as handle:
         rendered = embedded_description.render(source, handle.read(), embedding)

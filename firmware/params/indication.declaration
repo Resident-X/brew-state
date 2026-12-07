@@ -10,8 +10,9 @@
 #
 # The table is compiled into the target image and read at start-up by the same
 # loader the host tests read it through (src/panel/indication_declaration.c).
-# A table that loader refuses fails the host tests, which print the reason,
-# and stops the target before its control path starts.
+# A table that loader refuses stops every build that embeds it, printing the
+# reason, fails the host tests, and stops the target before its control path
+# starts.
 #
 # How the file is written
 # -----------------------
@@ -54,11 +55,15 @@
 # rhythm or sound field is given twice; when an entry names a rhythm or a sound
 # that is not defined, a key or class that is not one of those above, or a
 # condition the firmware cannot raise; when a condition has no entry or more
-# than one; when a figure has the wrong unit, is out of range or has no origin;
-# when two entries share a rank; when two sounds have equal beep timings and
-# repeat; when two entries light the same keys with the same on and off timings,
-# whatever their rhythms are called; and when an entry outside the disconnect
-# class lights every key. The entries are told apart by the keys alone, because
+# than one; when a figure or rank is not a whole number; when a figure has the
+# wrong unit, is out of range or has no origin; when a name is longer than 63
+# characters; when two entries share a rank; when two sounds are heard alike,
+# whatever their names and fields: beeps with no off time between them run
+# together into one tone, the off time after a sound played once is never
+# heard, and a repeating sound is one beep and one gap over and over whatever
+# its beep count; when two entries light the same keys with the same on and off
+# timings, whatever their rhythms are called; and when an entry outside the
+# disconnect class lights every key. The entries are told apart by the keys alone, because
 # a sound can be silenced or absent.
 
 # --- Rhythms ------------------------------------------------------------------
