@@ -9,6 +9,12 @@ A table is one YAML file in this folder, one file for each kind of fact: facts w
 | `channels.yaml` | each channel the controller must serve: the 24 enumerated, the 3 allocated a header and pins, and the 5 not enumerated | the four channel tables of `../controller-io.md`; the counts of `../controller-io-bom.csv` and `../control-board-electrical-requirements.csv` |
 | `channel-figures.yaml` | each figure, part name or count a channel's cell states that another document restates | the cell of the channel that states it, and every document that restates it |
 
+### The figures table
+
+`channel-figures.yaml` has one row for each figure, count or part designator that a channel's cell states and another document restates. Its `channel` column is a reference to the channel row (`channels:ROW`) and its `cell` column names the column of that row that states the figure (`signal`, `accuracy`, `standing` and so on). The figure itself is held in its `figure` column (a number with a unit), its `count` column (a whole number) or its `token` column (a part or designator such as `EM70025`, for a device increment to re-home later through a reference column), the other two written `none`.
+
+The channel row's named cell must substitute the figure: write `{{row|channel-figures|ROW|figure}}` (or `count`, or `token`) in that cell where it states the figure. A figure row whose channel cell does not do so, because it holds the figure typed, substitutes another row, or substitutes it in a different cell, is refused as `figure-orphan`, naming the table, the row and the column `cell`. Fix it by writing the marker in the named cell, correcting `cell`, or deleting the row.
+
 ## Adding a figure
 
 1. Choose the table of its kind, or add a new one: a file here with a `columns` head and a `rows` list.
@@ -58,7 +64,12 @@ A provenance is one of three:
 
 A text cell is rendered in the context of the document that substitutes it, so each figure it states outside a marker is judged there, as the document's own wording is. It may hold `{{param|...}}`, `{{fw|...}}`, `{{part|...}}`, `{{count|...}}`, `{{device|...}}`, `{{section|...}}`, `{{path|...}}`, `{{external|...}}`, `{{pin|...}}`, `{{authored|...}}`, `{{quote|machine|...}}`, `{{quote|file|...}}` and `{{row|...}}`. It may not hold `{{quote|row|...}}`: write the figure as a row and substitute it. The generator's top-of-file marker reference states each marker.
 
-In a template: `{{row|TABLE|ROW|COLUMN}}` substitutes one cell, `{{rows|TABLE|SELECT|COLUMNS}}` the selected rows as table lines, and `{{count|ROW+ROW}}` the sum of the channel table's `count` cells of the rows named by id (a term of digits only is an authored addend).
+In a template or a text cell:
+
+- `{{row|TABLE|ROW|COLUMN}}` substitutes one cell as written.
+- `{{row|TABLE|ROW|COLUMN|words}}` does the same for a `count` column and renders the whole number as its English number word (`three`), where the record writes the word. `Words` gives it a capital (`Three`). A count above `twenty` is refused as `words-range`, and the field on a column that is not a count as `words-column`, each naming the marker's template line. A fourth field other than `words` or `Words` is no marker.
+- `{{rows|TABLE|SELECT|COLUMNS}}` substitutes the selected rows as Markdown table lines. SELECT is `COLUMN=VALUE` pairs joined by `;`, with `,` between alternative values for one column. COLUMNS are column names joined by `;`, one table cell each, and a `+` inside one joins several columns into one cell, parted by a space and leaving out any that holds `none`.
+- `{{count|ROW+ROW}}` substitutes the sum of the channel table's `count` cells of the rows named by id (a term of digits only is an authored addend). `{{count|ROW+ROW|words}}` renders the sum as its number word, `|Words` with a capital.
 
 ## What the check refuses, and the fix
 
@@ -88,5 +99,8 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `column-missing` | The marker names a column the table does not declare: correct it. |
 | `count-from-prose` | A count was read from a prose cell or by a channel's name: write `{{count|ROW}}` with the row id the message names. |
 | `value-absent` | The count cell of the row holds no whole number: write one. |
+| `figure-orphan` | A row of the figures table names a channel cell that does not substitute it: write `{{row|channel-figures|ROW|COLUMN}}` where that cell states the figure, correct `cell` or `channel`, or delete the row. |
+| `words-range` | The `words` field names a count above `twenty`, which has no number word: write the marker without the field. |
+| `words-column` | The `words` field is on a column that is not a count: remove the field. |
 | `source-malformed` | The file is not YAML, holds no mapping, or a marker is malformed: correct what the message names. |
 | `figure-undeclared` | A figure a text cell states outside a marker stands undeclared in the document: bind it to a source or declare it, or hold it in a row. |

@@ -34,6 +34,9 @@ it on its own:
                                 authored addend, one no row counts. A channel
                                 named by its prefix is refused, naming the row id
                                 to write, and so is a quote of a Count cell
+    {{count|ROW+ROW|words}}     the same sum as its English number word, and with
+                                Words for a capital; a sum above twenty is
+                                refused (words-range)
     {{row|TABLE|ROW|COLUMN}}    a cell of a table of the machine's folder, as
                                 written, its spelling kept: a text cell has the
                                 markers it holds read in this document, a figure
@@ -43,6 +46,11 @@ it on its own:
                                 declared), and a pending cell the pending mark,
                                 pending (WORDS; `NODE-ID`), in bold where the cell
                                 has it, never a value
+    {{row|TABLE|ROW|COLUMN|words}}  a count cell as its English number word, and
+                                with Words for a capital; a count above twenty
+                                (words-range) or a column that is no count
+                                (words-column) is refused naming the template
+                                line
     {{rows|TABLE|SELECT|COLUMNS}}  the rows of a table that SELECT picks, each as a
                                 Markdown table line of the cells COLUMNS names:
                                 SELECT is COLUMN=VALUE pairs joined by ";" (a
@@ -219,7 +227,10 @@ an active decision node, or, on a cell that holds no value, a pending mark namin
 the work in words and by an active node. A cell may be a mapping of its value and
 a provenance of its own, which governs that cell; a row may list the graph
 criteria that rely on it, each active. Every refusal names the table, the row and
-the column. tables/README.md states the procedure for adding a figure.
+the column. A table with a reference column `channel` and a text column `cell`
+holds one row for each figure of a channel row's cell: it is refused, as
+figure-orphan, when the cell named does not substitute the row. tables/README.md
+states the procedure for adding a figure.
 
 The enumeration is rendered first, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
@@ -292,6 +303,8 @@ COUNT_COLUMN = "count"
 GRADES_FILE = "controller-board-design-constraints.md"
 GRADES_HEADING = "Evidence grades"
 #: What each column of a table's head may be, and the keys a row holds besides its columns.
+#: The two columns that make a table one row per figure of a channel's cell.
+FIGURE_CHANNEL, FIGURE_CELL = "channel", "cell"
 COLUMN_KINDS = ("text", "count", "figure", "reference")
 ROW_KEYS = ("id", "provenance", "criteria")
 #: What a cell written none renders as, unless its column's head declares another.
@@ -325,8 +338,8 @@ CHAINED_SECTION = re.compile(r"(?:\s*\([^()]*\))?\s*[,;]?\s*(?:and\s+)?§\s*")
 SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
-FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1,), "device": (1, 2), "section": (1,),
-          "path": (1, 2), "external": (1,), "row": (3,), "rows": (3,)}
+FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1, 2), "device": (1, 2), "section": (1,),
+          "path": (1, 2), "external": (1,), "row": (3, 4), "rows": (3,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: A quote's figure drawn from a firmware line takes this many fields more, after
 #: the "fw" written where a typed figure stands: the file, symbol, field and unit.
@@ -372,6 +385,8 @@ OPENS_BLOCK = re.compile(r"\s*(?:[-*+]|\d{1,2}[.)])\s")
 STANDS_ALONE = re.compile(r"\s*(?:\||#{1,6}\s)")
 PARAMETER_FOLDER = "firmware/params/"
 PARAMETER_FILES = (".declaration", ".params")
+#: The fourth field of a row marker that renders a count cell as its number word.
+WORDS_FIELD = "words"
 #: The counts that are the same figure in digits and in words.
 NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
@@ -783,6 +798,37 @@ class Tables:
             self.check_rows(table)
         for table, row, column, reference in self.references:
             self.check_reference(table, row, column, reference)
+        for table in self.found.values():
+            self.check_orphans(table)
+
+    def check_orphans(self, table: Table) -> None:
+        """A table that names, for each row, a channel row and the column of it that states
+        the row's figure holds a row only while that cell substitutes it."""
+        if table.columns.get(FIGURE_CHANNEL, {}).get("kind") != "reference" or \
+                table.columns.get(FIGURE_CELL, {}).get("kind") != "text":
+            return
+        for row in table.rows:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                continue
+            label, reference, named = row["id"], row.get(FIGURE_CHANNEL), row.get(FIGURE_CELL)
+            if not isinstance(reference, str) or not isinstance(named, str):
+                continue
+            target_name, _, target_id = reference.partition(":")
+            target = self.found.get(target_name)
+            held = target.by_id.get(target_id) if target else None
+            if held is None:
+                continue
+            if named not in target.columns:
+                self.fail(table, "figure-orphan", f"it names the column {named!r}, which the table "
+                          f"{target.path} does not declare for row {target_id!r}", row=label, column=FIGURE_CELL)
+                continue
+            cell = held.get(named)
+            cell = cell.get("value") if isinstance(cell, dict) else cell
+            fields = [m.group(1).split("|") for m in MARKER.finditer(cell)] if isinstance(cell, str) else []
+            if not any(f[0] == "row" and f[1:3] == [table.name, label] for f in fields):
+                self.fail(table, "figure-orphan", f"the {named!r} cell of row {target_id!r} of {target.path} "
+                          f"does not substitute it: write {{{{row|{table.name}|{label}|COLUMN}}}} where the "
+                          "cell states the figure, or delete the row", row=label, column=FIGURE_CELL)
 
     def fail(self, table: "Table | str", kind: str, said: str, row: str | None = None,
              column: str | None = None) -> None:
@@ -2211,7 +2257,7 @@ class Renderer:
                     names.append(row["id"])
         return names[0] if len(names) == 1 else None
 
-    def marker_count(self, rows: str):
+    def marker_count(self, rows: str, words: str | None = None):
         total = 0
         terms = rows.split("+")
         if not all(term.strip() for term in terms):
@@ -2250,6 +2296,21 @@ class Renderer:
                     table=table.name, row=term, column=COUNT_COLUMN,
                 )
             total += cell
+        if words is not None:
+            if words not in (WORDS_FIELD, WORDS_FIELD.capitalize()):
+                raise self.malformed(f"{{{{count|{rows}|{words}}}}} is no marker: its second field is {words!r}, and the only ones it takes "
+                                     f"are {WORDS_FIELD!r} and {WORDS_FIELD.capitalize()!r}")
+            if total >= len(NUMBER_WORDS):
+                raise Problem(
+                    "words-range", self.template,
+                    f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on the "
+                    f"count {total} of {rows!r}, and the number words stop at {NUMBER_WORDS[-1]}: write the "
+                    "marker without the field",
+                    table=table.name, row=rows, column=COUNT_COLUMN,
+                )
+            word = NUMBER_WORDS[total]
+            return (word if words == WORDS_FIELD else word.capitalize()), table.path, \
+                f'row "{rows}", column {COUNT_COLUMN}'
         return str(total), table.path, f'row "{rows}", column {COUNT_COLUMN}'
 
     def found_row(self, name: str, identifier: str) -> tuple[Table, dict]:
@@ -2297,7 +2358,17 @@ class Renderer:
             written = written.get("value")
         if written == NONE_WORD:
             return "none", table.columns[column]["none"]
-        return table.columns[column]["kind"], written
+        kind = table.columns[column]["kind"]
+        whole = isinstance(written, int) and not isinstance(written, bool) and written >= 0
+        if (kind == "count" and not whole) or (kind != "count" and not isinstance(written, str)):
+            raise Problem(
+                "table-cell", table.path,
+                f"the cell of row {row.get('id')!r}, column {column!r} of the table {table.path} holds "
+                f"{written!r}, which a {kind} cell may not: write it as " +
+                ("a whole number" if kind == "count" else "text"),
+                table=table.name, row=row.get("id"), column=column,
+            )
+        return kind, written
 
     def cell_text(self, table: Table, row: dict, column: str, position: int):
         """A cell as it stands in this document, and how it is drawn: the text of a text
@@ -2329,15 +2400,50 @@ class Renderer:
             return written, table.path, locator, "span"
         return str(written), table.path, locator, "region"
 
+    def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
+        """A count cell's whole number as its English number word, for the words field."""
+        column = arguments[2]
+        if table.columns[column]["kind"] != "count":
+            raise Problem(
+                "words-column", self.template,
+                f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on "
+                f"column {column!r} of the table {table.path}, which is no count column",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        if not text.isdecimal():
+            raise Problem(
+                "value-absent", table.path,
+                f"the {column} cell of row {row.get('id')!r} of the table {table.path} holds no whole number "
+                f"for the {WORDS_FIELD} field at line {self.line_at} of {self.template}",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        number = int(text)
+        if number >= len(NUMBER_WORDS):
+            raise Problem(
+                "words-range", self.template,
+                f"the template {self.template} writes the {WORDS_FIELD} field at line {self.line_at} on "
+                f"{number}, the count of row {row.get('id')!r} of the table {table.path}, and the number words "
+                f"stop at {NUMBER_WORDS[-1]}: write the marker without the field",
+                table=table.name, row=row.get("id"), column=column,
+            )
+        return NUMBER_WORDS[number].capitalize() if arguments[3] != WORDS_FIELD else NUMBER_WORDS[number]
+
     def table_marker(self, marker: str, position: int):
         """What a row marker or a rows marker stands for, with where it was drawn from
         and whether its text binds the figures it holds (a figure cell) or not."""
         kind, *arguments = marker.split("|")
-        if len(arguments) != 3 or not all(argument.strip() for argument in arguments):
+        if len(arguments) != (3, 4)[kind == "row" and len(arguments) == 4] or \
+                not all(argument.strip() for argument in arguments):
             raise self.malformed(f"{{{{{marker}}}}} is no marker")
+        if len(arguments) == 4 and arguments[3] not in (WORDS_FIELD, WORDS_FIELD.capitalize()):
+            raise self.malformed(f"{{{{{marker}}}}} is no marker: its fourth field is {arguments[3]!r}, and the "
+                                 f"only ones a row marker takes are {WORDS_FIELD!r} and "
+                                 f"{WORDS_FIELD.capitalize()!r}")
         if kind == "row":
             table, row = self.found_row(arguments[0], arguments[1])
             text, source, locator, how = self.cell_text(table, row, arguments[2], position)
+            if len(arguments) == 4:
+                text = self.in_words(table, row, arguments, marker, text)
             return text, source, locator, how
         table = self.sources.tables().found.get(arguments[0])
         if table is None:
