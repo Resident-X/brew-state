@@ -2911,6 +2911,7 @@ class TheRowMarkerSubstitutesACellAsWritten(Project):
             ("{{row|nowhere|f1|rating}}", "table-missing", f"{FOLDER}/tables/nowhere.yaml", "nowhere.yaml is missing"),
             ("{{row|facts|f9|rating}}", "row-missing", FACTS, "has no row 'f9'"),
             ("{{row|facts|f1|colour}}", "column-missing", FACTS, "declares no column 'colour'"),
+            ("{{rows|nowhere|rating=9 A|note}}", "table-missing", f"{FOLDER}/tables/nowhere.yaml", "nowhere.yaml is missing"),
             ("{{rows|facts|rating=9 A|note}}", "row-missing", FACTS, "has no row where rating=9 A"),
             ("{{rows|facts|colour=red|note}}", "source-malformed", template(SHEET), "selects by 'colour=red'"),
         ):
@@ -3066,6 +3067,15 @@ class TheCountMarkerReadsTheCountColumn(Project):
     def test_a_count_read_by_channel_name_is_refused_naming_the_row_id_to_use(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C8: The in-flight count-cell source is removed with its tests
         write(self.root, template(SHEET), "Ref,Qty\nE1,{{count|Tst pump}}\n")
+        error = self.assert_error("count-from-prose", template(SHEET), "{{count|tst-pump}}")
+        self.assertIn("line 2", error["message"])
+        self.assertEqual([2], error["lines"])
+        text = run(self.root, "check")
+        self.assertIn("ERROR [count-from-prose]", text.stdout)
+        self.assertIn("write {{count|tst-pump}}", text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn("count-from-prose", [e["kind"] for e in machine["errors"]])
+        write(self.root, template(SHEET), "Ref,Qty\nE1," + pin("2", "count", "Tst pump") + "\n")
         error = self.assert_error("count-from-prose", template(SHEET), "{{count|tst-pump}}")
         self.assertIn("line 2", error["message"])
         self.assertEqual([2], error["lines"])
