@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C25
+type: criterion
+title: Switch-on checks that cannot run hold load power off and say so
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  With no casting temperature established below its trip point, or with the mains current reading absent, load power is not commanded and the panel shows the checks-cannot-run entry; injected from outside the firmware.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
+    type: criterion-of

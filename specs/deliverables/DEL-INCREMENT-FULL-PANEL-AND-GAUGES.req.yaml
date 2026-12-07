@@ -9,7 +9,7 @@ version: 2
 text: |
   The panel thread. Each gauge reports the state of the side of the machine it belongs to for the activity in progress, serves one side at a time while both sides are active, and has an unambiguous meaning at every moment. A heat-up indication reaches its ready position only when that side is ready, does not move backward during warm-up and is not presented as a measured value. An indication whose state cannot be established shows nothing. After a drink the side just used stays at full readiness for the declared time before falling back to its idle hold. A machine held off from running says what it leaves available in terms of the drinks the operator can still make, and whether it is waiting, retrying or needs the operator. Power-on therefore ends with the machine ready or with the operator told it cannot become ready and why in terms of the drink, which completes REQ-STARTUP-STATE-001.C7 as the first increment advanced it.
 
-  The mapping of keys, indicators and gauges is the initial one and changes by amendment of the decision that records it (DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING), and the keys and announcements are reproduced as the wiring record defines them (DEC-OPERATOR-INTERFACE-REPRODUCED). The emulation gains the gauge driver from the boards' records. How each condition this increment adds is shown, with what the gauges do for it, is an entry in the indication table (DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE).
+  The mapping of keys, indicators and gauges is the initial one and changes by amendment of the decision that records it (DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING), and the keys and announcements are reproduced as the wiring record defines them (DEC-OPERATOR-INTERFACE-REPRODUCED). The emulation gains the gauge driver from the boards' records. How each condition this increment adds is shown, with what the gauges do for it, is an entry in the indication table (DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE). With the dials driven, this increment completes REQ-MACHINE-INTERFACE-001.C21 as the first increment advanced it.
 
   Readiness that has been reached and not used ends without the operator acting, how long it is held is an operator setting, and ending it reaches the same resting state as every other route to rest (REQ-UNATTENDED-READINESS-001.C1 to C3); the stay-hot time is C4. This increment completes all four.
 links:
@@ -46,4 +46,6 @@ links:
   - target: REQ-UNATTENDED-READINESS-001.C3
     type: targets
   - target: REQ-STARTUP-STATE-001.C7
+    type: targets
+  - target: REQ-MACHINE-INTERFACE-001.C21
     type: targets

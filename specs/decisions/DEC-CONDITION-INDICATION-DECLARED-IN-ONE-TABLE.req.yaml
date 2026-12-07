@@ -14,17 +14,18 @@ text: |
 
   Checks on the host. Every condition the firmware can raise has exactly one entry, and no entry names a condition it cannot raise. Every two entries are told apart by the indicators alone, comparing the lit keys and the actual timings, not names. Only the disconnect class lights all keys.
 
-  Defaults, in rank order with 5 the highest. The rates are those of DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING.
+  Defaults, in rank order with 6 the highest. The rates are those of DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING.
   1. Checking or retrying (wait): PWR slow, silent.
   2. Ready (ready): PWR steady, one short beep.
   3. Load power not confirmed (needs-you): PWR fast, two beeps once.
-  4. Load draws while commanded off (needs-you): PWR and PRG fast, three long beeps once.
-  5. Load-power contact welded (disconnect): all five keys fast, a rapid triple beep repeating.
-  The dials stay at rest for all five.
+  4. Switch-on checks cannot run (needs-you): PWR and MAN fast, two long beeps once. No heater can be pulsed because no casting temperature is established below its trip point, or the mains current reading is absent or in doubt. Load power is not commanded, which fails safe (REQ-SAFETY-CHAIN-001.C8).
+  5. Load draws while commanded off (needs-you): PWR and PRG fast, three long beeps once.
+  6. Load-power contact welded (disconnect): all five keys fast, a rapid triple beep repeating.
+  The dials stay at rest for all six.
 
   Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer.
 
-  Ownership. DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON builds the table mechanism, these five entries, the buzzer output and its emulation model. DEL-INCREMENT-FULL-PANEL-AND-GAUGES keeps dial drive and dial behaviour, messages in drink terms and the later entries, which go into this table.
+  Ownership. DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON builds the table mechanism, these six entries, the buzzer output and its emulation model. DEL-INCREMENT-FULL-PANEL-AND-GAUGES keeps dial drive and dial behaviour, messages in drink terms and the later entries, which go into this table.
 rationale: |
   Context: owner direction, 2026-12-07: how each condition is shown, by indicators, buzzer and dials, comes from a declared errors-and-warnings table and is not written into the code. The initial mapping is expected to change as the operator lives with it, and the switch-on checks already raise conditions with different urgency: a load drawing while commanded off shown only as a fast PWR flash would look the same as load power not confirmed.
 
