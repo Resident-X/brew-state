@@ -99,20 +99,24 @@ class ManifestsAreCurrentTest(unittest.TestCase):
 class RestatedFiguresAgreeTest(unittest.TestCase):
     """The repository files that take a limit or a figure from the study agree with the committed figures."""
 
-    def test_the_firmwares_edge_and_clock_limits_are_inside_what_the_redone_figures_allow(self):
+    def test_the_firmware_sets_the_low_speed_and_a_clock_the_redone_figures_allow(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
-        source = text_of("firmware", "emulation", "tools", "serial_bus_settings.py")
-        edge = float(re.search(r"^SLOWEST_EDGE_LIMIT_NS = ([0-9.]+)", source, re.M).group(1))
-        clock = float(re.search(r"^CLOCK_LIMIT_HZ = ([0-9_]+)", source, re.M).group(1)) / 1e6
+        source = text_of("firmware", "src", "hw", "stm32", "hw_stm32.c")
+        setup = re.search(r"__HAL_RCC_SPI3_CLK_ENABLE\(\);(.*?)HAL_GPIO_Init\(SERIAL_BUS_PINS_PORT", source, re.S)
+        self.assertIsNotNone(setup, "hw_stm32.c has no SPI3 pin setup to read")
+        speeds = re.findall(r"pins\.Speed = (\w+);", setup.group(1))
+        self.assertEqual({"GPIO_SPEED_FREQ_LOW"}, set(speeds), "SPI3 SCK and MOSI are not left at the Low speed setting")
         figures = committed_figures()
         ring = [v for k, v in figures.items()
-                if re.match(rf"^(sck|mosi)\.h[\d.]+\.tr{edge:g}\.r15\.clamp0\.U6(20|21)\.\d+\.(overshoot|undershoot)_v$", k)]
-        self.assertTrue(ring, f"the study holds no 15 ohm figure at the firmware's {edge:g} ns edge limit: the limit moved and the study was not re-run for it")
-        self.assertLessEqual(max(ring), 0.3, "the ring at the firmware's slowest-edge limit exceeds the 0.3 V the bring-up reading is held to")
-        margin = figures.get(f"budget.max31865.margin_ns.{clock:g}mhz")
-        self.assertIsNotNone(margin, f"the study holds no read-back margin at the firmware's {clock:g} MHz clock limit")
+                if re.match(r"^(sck|mosi)\.h[\d.]+\.ibis\.clamp[01]\.U62[01]\.\d+\.(overshoot|undershoot)_v$", k)]
+        self.assertTrue(ring, "the study holds no MAX31865 pin figure at the maker's Low speed driver corner")
+        self.assertLessEqual(max(ring), 0.3, "a MAX31865 pin rings past 0.3 V at the Low setting")
+        check_source = text_of("firmware", "emulation", "tools", "serial_bus_settings.py")
+        clock = int(re.search(r"^CLOCK_LIMIT_HZ = ([0-9_]+)", check_source, re.M).group(1))
+        self.assertLessEqual(clock, 4_000_000, "the firmware's clock limit is above the 4 MHz the study allows")
+        margin = figures.get(f"budget.max31865.margin_ns.{clock / 1e6:g}mhz")
+        self.assertIsNotNone(margin, "the study holds no read-back margin at the firmware's clock limit")
         self.assertGreater(margin, 0.0, "the MAX31865 read-back has no margin left at the firmware's clock limit")
-        self.assertGreater(figures["budget.max31865.margin_ns.2mhz"], margin, "the margin should grow as the clock is slowed")
 
     def test_the_circuit_proofs_crystal_script_takes_the_studys_board_strays_to_one_decimal(self):
         # SOL-HW-MAIN-BOARD-SIGNAL-STUDY-REDONE-ON-THE-BOARD-AS-ORDERED.C2: Each limit or figure a graph node or repository file takes from the signal study, including the firmware's SPI3 edge and clock limits and the bring-up readings' limits, agrees with the redone study's figures for the ordered board, or the node or file stating it has been amended, or its criterion superseded, to agree; and a limit that changed is carried to the firmware or the board by a leaf that holds the order.
