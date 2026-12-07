@@ -7,9 +7,15 @@ runs the seeding command with its opt-in flag that keeps the seeded copy's git w
 folder command from that work tree and its commit (the layout facts and the round file included, the method and the hardware
 notes taken from this repository as the seeding command takes them), then runs the layout caller through the review kit's
 command on the real agent command line, twice: with two replicas, the design loop's round, on the small-tier model, and with
-three, the pre-order round's, the first two on the mid-tier model and the third on the small tier. The recorded
-single-reviewer runs of the same seed list and design, which ran on the mid-tier model, are the baselines whatever model the
-fanned-out run uses, and the single reviewer is never run again.
+three, the pre-order round's, the first two on the mid-tier model and the third on the small tier. The single-reviewer runs
+recorded for the same seed list and design on the mid-tier model are the baselines whatever model the fanned-out run uses.
+
+When no single-reviewer runs are recorded for the seed list, the design and the mid-tier model, the command records them first:
+it runs the single reviewer five times, one after another, on the mid-tier model, each run in its own folder
+<work>/out/single/single-1 to single-5, and adds the five runs to the baselines file as one group under the list's key, before
+any fanned-out run starts. The recording costs five times the one-run prediction that --dry prints, in money and in wall time.
+A run that fails stops the recording, nothing is written and no fanned-out run starts; a lock held on the baselines file by
+another run of a proof command is refused. A seed list whose runs are recorded is not run again: its runs are read from the file.
 
     layout_review_proof.py --work <new folder outside the repository> [--kicad-cli ...] [--resvg ...]
                            [--design-model M] [--pre-order-model M] [--only design-loop|pre-order] [--bound N] [--dry] [--json]
@@ -31,7 +37,9 @@ folders above it; the seed list, the seeded copy and the kept work tree are unde
 The pre-order round's third replica runs on the layout caller's small-tier model with a root of its own for each root that serves a group with such a replica (one root more, when the groups' views fit one root);
 the cost model prices each model's sessions at that model's own prices.
 
---dry prints each selected run's model or models, plan (each group with the root its forks continue, each root with its groups, images, tokens and budget) and its predicted cost and time beside the bounds they would be held to (with a SECOND RUN line for the design loop, the cost and time up to twice, and a warning
+--dry prints, when no runs are recorded for the seed list, one SINGLE line saying so, that five single runs would be recorded and
+their predicted cost and wall time, and takes the design loop's bounds from the one-run prediction; it prints each selected run's
+model or models, plan (each group with the root its forks continue, each root with its groups, images, tokens and budget) and its predicted cost and time beside the bounds they would be held to (with a SECOND RUN line for the design loop, the cost and time up to twice, and a warning
 when the design loop's prediction is over a bound or within a tenth of it), and starts no
 session and calls no model; it still seeds the copy and writes the review folder. --only runs one of the two rounds.
 
@@ -41,7 +49,9 @@ the roots and a fork of a root for each group and replica, for each round.
 Each cause is reported on one line beginning REFUSED, a RESULT line comes last, and the exit status is 0 when the criterion
 holds (or, with --only pre-order, when the run completed and its figures are recorded), 1 when the command refuses, a run fails
 or the criterion does not hold, and 2 when a tool or the agent command line is missing. --json
-prints the same facts as one JSON document.
+prints the same facts as one JSON document: on a dry run with no runs recorded, a single_recording object holds the runs that
+would be recorded, the list's key and their predicted cost_usd and wall_s; a run that records holds a recorded_singles object,
+before the proof's own record, with the key, the count and each run's id, cost_usd and wall_s.
 """
 
 from __future__ import annotations
@@ -80,6 +90,14 @@ OUT_DIR = "out"
 RECORD = "proof-record.json"
 TEXT = "proof-record.txt"
 BASELINES = os.path.join(TOOLS_DIR, "tests", "fixtures", "review_baselines", "layout_single_runs.json")
+#: The folder, under the work folder, the recorded single runs are kept in, one folder inside it for each run.
+SINGLE_OUT = os.path.join(OUT_DIR, "single")
+#: The single-reviewer runs recorded for a seed list that has none, one after another.
+RECORDED_RUNS = 5
+#: The recorded source of a group of single runs this command adds to the baselines file.
+BASELINE_SOURCE = ("Single-reviewer runs of the layout review proof on its seeded copy, recorded one after another by "
+                   "layout_review_proof.py through the review kit's single form on the mid-tier model; wall time, cost and tokens "
+                   "are the kit's figures for the sessions of each run.")
 #: The mid-tier model of the recorded single-reviewer runs, which the baseline key holds and the pre-order round's first two
 #: replicas run on.
 BASELINE_MODEL = "claude-sonnet-5-5"
@@ -170,19 +188,44 @@ def baseline_runs(path: str, seeds: Sequence[Mapping[str, Any]], design: str, mo
     """The recorded single-reviewer runs whose key holds this seed list, design and model, with the key. The prompt hash is the
     one recorded. A file that holds none for them is refused, naming what differs, since runs of another seed list, design or
     model are not baselines for this one."""
-    try:
-        loaded = proof.load_baselines(path)
-    except proof.BaselineFileError as error:
-        raise Refused([str(error)])
-    keys = [key for key in loaded.keys.values() if key.form == proof.SINGLE]
+    found = recorded_runs(path, seeds, design, model, absent_ok=False)
+    if found is not None:
+        return found
+    keys = [key for key in proof.load_baselines(path).keys.values() if key.form == proof.SINGLE]
     wanted = {"seeds": proof.seed_list_hash(seeds), "design": design, "model": model}
-    for key in keys:
-        if all(getattr(key, name) == value for name, value in wanted.items()):
-            return key, loaded.recorded(key)
     differs = "; ".join(f"the recorded runs' {name} is {getattr(keys[0], name) if keys else 'absent'} and this run's is {value}"
                         for name, value in wanted.items() if not keys or getattr(keys[0], name) != value)
     raise Refused([f"{path} holds no single-reviewer runs of this seed list, design and model ({differs}); they are not baselines for "
                    "this run, so change the run to match them or record runs for it"])
+
+
+def recorded_runs(path: str, seeds: Sequence[Mapping[str, Any]], design: str, model: str, absent_ok: bool = True
+                  ) -> Optional[Tuple[proof.BaselineKey, List[proof.RunOutcome]]]:
+    """The key and the recorded single-reviewer runs whose key holds this seed list, design and model, whatever prompt hash it
+    records, or None when the file holds none for them (or, with `absent_ok`, is absent). A file the kit cannot load is refused,
+    and so is one that holds a group for them with no runs, which is neither recorded nor free to be added to."""
+    if absent_ok and not os.path.exists(path):
+        return None
+    try:
+        loaded = proof.load_baselines(path)
+        with open(path, encoding="utf-8") as handle:
+            groups = json.load(handle)["baselines"]
+        held = [proof.read_key(group["key"], path) for group in groups]
+    except (proof.BaselineFileError, OSError, ValueError, KeyError, TypeError) as error:
+        raise Refused([str(error)])
+    wanted = {"seeds": proof.seed_list_hash(seeds), "design": design, "model": model}
+
+    def fits(key: proof.BaselineKey) -> bool:
+        return key.form == proof.SINGLE and all(getattr(key, name) == value for name, value in wanted.items())
+
+    for key in loaded.keys.values():
+        if fits(key):
+            return key, loaded.recorded(key)
+    empty = [key for key in held if fits(key)]
+    if empty:
+        raise Refused([f"the baselines file {path} holds a group for this seed list, design and model ({empty[0]}) with no runs; a "
+                       "partly written baseline is neither recorded nor added to, so repair or move the file"])
+    return None
 
 
 # --- Matching seeds to findings -----------------------------------------------------------------
@@ -336,14 +379,41 @@ BOUND_BASIS = ("the layout caller's bound, the largest number of reviewers at on
                "(20 in the design loop, 30 in the pre-order round), and never more than the plan's forks")
 
 
-def dry_lines(plans: Mapping[str, Mapping[str, Any]], singles: Sequence[proof.RunOutcome], models: Mapping[str, str]) -> List[str]:
-    """The plan and predicted cost and time of each selected run, beside the bounds the design loop's run is held to."""
-    cost = COST_MULTIPLE * proof.mean([run.cost_usd for run in singles])
-    wall = proof.WALL_FRACTION * proof.mean([run.wall_s for run in singles])
-    found = ["DRY | no session is started and no model is called",
-             f"COST MULTIPLE | {COST_MULTIPLE:g} | design loop bounds: cost at most ${cost:.2f} ({COST_MULTIPLE:g} times the single "
-             f"mean ${proof.mean([run.cost_usd for run in singles]):.2f}), wall time at most {wall:.0f} s (half the single mean "
-             f"{proof.mean([run.wall_s for run in singles]):.0f} s)"]
+def single_recording(key: proof.BaselineKey, single_plan: Mapping[str, Any]) -> Dict[str, Any]:
+    """The single runs a run would record for a seed list that has none: their number, the list's key, and their predicted cost
+    and wall time, the one-run prediction times the number, since the runs are made one after another."""
+    predicted = single_plan["predicted"]
+    return {"runs": RECORDED_RUNS, "key": key.id, "model": key.model, "cost_usd": round(RECORDED_RUNS * predicted["cost_usd"], 6),
+            "wall_s": round(RECORDED_RUNS * predicted["wall_s"], 3),
+            "one_run": {"cost_usd": predicted["cost_usd"], "wall_s": predicted["wall_s"]}}
+
+
+def recording_line(recording: Mapping[str, Any]) -> str:
+    return (f"SINGLE | no single-reviewer runs are recorded for this seed list, design and model, so {recording['runs']} single runs "
+            f"would be recorded one after another on {recording['model']} under key {recording['key']} before the fanned-out runs | "
+            f"predicted ${recording['cost_usd']:.2f} | {recording['wall_s']:.0f} s | {recording['runs']} times the one-run "
+            f"prediction ${recording['one_run']['cost_usd']:.2f} and {recording['one_run']['wall_s']:.0f} s | the design loop's "
+            "bounds below are from the one-run prediction")
+
+
+def recorded_lines(recorded: Mapping[str, Any], path: str) -> List[str]:
+    """The lines of a recording that was made: the key and the count, then each run's figures."""
+    return ([f"RECORDED SINGLE | {recorded['count']} single runs recorded one after another in {path} under key {recorded['key']}"]
+            + [f"RECORDED SINGLE | {run['id']} | ${run['cost_usd']:.2f} | {run['wall_s']:.0f} s" for run in recorded["runs"]])
+
+
+def dry_lines(plans: Mapping[str, Mapping[str, Any]], singles: Sequence[proof.RunOutcome], models: Mapping[str, str],
+              recording: Optional[Mapping[str, Any]] = None) -> List[str]:
+    """The plan and predicted cost and time of each selected run, beside the bounds the design loop's run is held to. With no
+    recorded runs, `recording` gives the single runs that would be recorded, and the bounds are taken from the one-run prediction."""
+    if singles:
+        mean_cost, mean_wall = proof.mean([run.cost_usd for run in singles]), proof.mean([run.wall_s for run in singles])
+    else:
+        mean_cost, mean_wall = recording["one_run"]["cost_usd"], recording["one_run"]["wall_s"]
+    cost, wall = COST_MULTIPLE * mean_cost, proof.WALL_FRACTION * mean_wall
+    found = ["DRY | no session is started and no model is called"] + ([] if singles else [recording_line(recording)])
+    found.append(f"COST MULTIPLE | {COST_MULTIPLE:g} | design loop bounds: cost at most ${cost:.2f} ({COST_MULTIPLE:g} times the single "
+                 f"mean ${mean_cost:.2f}), wall time at most {wall:.0f} s (half the single mean {mean_wall:.0f} s)")
     for name, plan in plans.items():
         replicas = dict(ROUNDS)[name]
         predicted = plan["predicted"]
@@ -378,6 +448,10 @@ def dry_lines(plans: Mapping[str, Mapping[str, Any]], singles: Sequence[proof.Ru
 tool_commit = harness.tool_commit
 
 
+#: The paragraph of this text that says when the single runs are recorded, printed after the command's help.
+RECORDING_HELP = " ".join(next(part for part in __doc__.split("\n\n") if part.startswith("When no single-reviewer runs")).split())
+
+
 def refusals(work: str) -> List[str]:
     found = []
     if review_seed.inside(work, REPO):
@@ -392,7 +466,7 @@ def refusals(work: str) -> List[str]:
 def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_runner=run_seed,
          environ: Optional[Mapping[str, str]] = None, baselines: str = BASELINES, tree: Callable[[], str] = design_key,
          main_command: Callable[..., int] = command.main, documents_repo: Optional[str] = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=RECORDING_HELP)
     parser.add_argument("--work", required=True, help="a new folder outside the repository the run keeps everything in")
     parser.add_argument("--kicad-cli", default="kicad-cli", help="KiCad's command-line tool (default: kicad-cli on the search path)")
     parser.add_argument("--resvg", default="resvg", help="the resvg program the views are drawn with (default: resvg on the search path)")
@@ -429,21 +503,43 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
     if result["refusals"]:
         return finish(1)
     chosen = [(name, replicas) for name, replicas in ROUNDS if args.only in (None, name)]
+    recording_failed = False
     try:
         os.makedirs(work, exist_ok=True)
         seeded = seed_runner(work, args.kicad_cli, args.resvg)
         folder = write_folder(work, seeded, documents_repo)
         with open(os.path.join(work, SEEDS), encoding="utf-8") as handle:
             seeds = json.load(handle)["seeds"]
-        key, singles = baseline_runs(baselines, seeds, tree(), BASELINE_MODEL)
+        design = tree()
+        found = recorded_runs(baselines, seeds, design, BASELINE_MODEL)
         if args.dry:
             plans = {name: plan_of(folder, os.path.join(work, OUT_DIR, name), models[name], replicas, args.bound, environ)
                      for name, replicas in chosen}
-            result.update(result="PLANNED", refusals=[], lines=dry_lines(plans, singles, models), plans=plans,
-                          detail="no session was started and no model was called")
+            recording = None
+            if found is None:
+                single_out = os.path.join(work, SINGLE_OUT)
+                recording = single_recording(
+                    harness.single_key(CALLER, TOOLS_DIR, folder, single_out, BASELINE_MODEL, seeds, design, environ),
+                    harness.single_plan_of(CALLER, TOOLS_DIR, folder, single_out, BASELINE_MODEL, environ))
+                result["single_recording"] = recording
+            result.update(result="PLANNED", refusals=[], lines=dry_lines(plans, found[1] if found else [], models, recording),
+                          plans=plans, detail="no session was started and no model was called")
             return finish(0)
         runs: Dict[str, List[Tuple[proof.RunOutcome, Dict[str, Any]]]] = {}
         os.makedirs(os.path.join(work, OUT_DIR), exist_ok=True)
+        with harness.baseline_lock(baselines):
+            found = recorded_runs(baselines, seeds, design, BASELINE_MODEL)
+            if found is None:
+                recording_failed = True
+                key, singles = harness.run_single(CALLER, TOOLS_DIR, folder, os.path.join(work, SINGLE_OUT), BASELINE_MODEL, environ,
+                                                  seeds, seeded["commit"], design, matches, baselines, BASELINE_SOURCE,
+                                                  runs=RECORDED_RUNS)
+                recording_failed = False
+                result["recorded_singles"] = {"key": key.id, "count": len(singles), "path": baselines,
+                                              "runs": [{"id": run.id, "cost_usd": run.cost_usd, "wall_s": run.wall_s} for run in singles]}
+                result["lines"] = recorded_lines(result["recorded_singles"], baselines)
+            else:
+                key, singles = found
 
         def fan_out_of(name: str, replicas: int) -> Callable[[int], Tuple[proof.RunOutcome, Dict[str, Any]]]:
             def fan_out(index: int) -> Tuple[proof.RunOutcome, Dict[str, Any]]:
@@ -464,9 +560,14 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
             runs[name] = harness.fanned_runs(once, singles, COST_MULTIPLE) if name == "design-loop" else [once(1)]
     except Refused as error:
         result["refusals"] = error.causes
+        if recording_failed:
+            result["detail"] = (f"the single runs were not recorded: nothing was written to {baselines} and no fanned-out run was "
+                                "started")
         return finish(1)
     except board_check.CannotRun as error:
         result.update(result=command.CANNOT_RUN, refusals=[], detail=str(error))
+        if recording_failed:
+            result["detail"] += f"; the single runs were not recorded, nothing was written to {baselines}"
         return finish(2)
     record = build(seeds, key, singles, runs, {"models": models, "baseline_model": key.model, "tool_commit": tool_commit(), "seeded_commit": seeded["commit"],
                                                  "work": work, "bound": next(iter(runs.values()))[0][1]["command_report"]["bound"]})
@@ -474,6 +575,7 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout, err=sys.stderr, seed_
     lines = lines_of(record)
     with open(os.path.join(work, TEXT), "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
+    lines = result["lines"] + lines
     held = record["verdict"] is None or record["verdict"]["accepted"]
     refused_merge = [name for name, made in runs.items() if not all(extra["merged"] for _, extra in made)]
     result.update(result="WRITTEN" if held else "FAILED", refusals=[], lines=lines, record=record,
