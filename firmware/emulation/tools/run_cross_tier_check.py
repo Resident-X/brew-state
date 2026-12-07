@@ -181,15 +181,42 @@ CONTROL_PATH_REFUSAL = re.compile(
     re.MULTILINE)
 
 
+#: The line a host run writes when the machine itself cannot be built from the
+#: description it was handed, naming the parameter. The control path is not
+#: involved: it may be holding a different description, which it admits.
+MACHINE_REFUSAL = re.compile(
+    r"^[^:\n]+: the machine could not be initialised: (?P<reason>"
+    r"parameter \S+ is refused \(fault \d+\))$",
+    re.MULTILINE)
+
+
 def refusal_statement(line):
     """The reason a refusal line gives: the parameter refused, or that none is at
     fault."""
+    found = MACHINE_REFUSAL.search(line)
+    if found:
+        return found.group("reason")
     found = CONTROL_PATH_REFUSAL.search(line)
     return found.group("reason") or found.group("loader")
 
 
+def refused_by_the_machine(completed, line):
+    """Whether a refusal is the machine's own: the model could not be built from
+    it, or the loader refused the file the machine was to be built from (the
+    first argument of the run), rather than a description only the control path
+    was given."""
+    if MACHINE_REFUSAL.search(line):
+        return True
+    found = CONTROL_PATH_REFUSAL.search(line)
+    command = getattr(completed, "args", None) or []
+    return bool(found and found.group("loader") and len(command) > 1
+                and found.group("loader").startswith("parameter description %s refused: "
+                                                     % command[1]))
+
+
 def control_path_refusal(completed):
-    """The bring-up refusal line a finished host run stated, or None.
+    """The refusal line a finished host run stated, the control path's or the
+    machine's, or None.
 
     A refusal needs the run to have exited with a positive status and to have
     stated the line: a run killed by a signal, one that exited cleanly, and one
@@ -197,22 +224,26 @@ def control_path_refusal(completed):
     """
     if completed.returncode <= 0:
         return None
-    found = CONTROL_PATH_REFUSAL.search(completed.stderr)
+    found = (CONTROL_PATH_REFUSAL.search(completed.stderr)
+             or MACHINE_REFUSAL.search(completed.stderr))
     return found.group(0).strip() if found else None
 
 
 class ControlPathRefused(CrossTierError):
-    """The control path declined to come up against a description, and said why.
+    """A host run declined a description it was handed, and said why: the control
+    path would not come up against it, or, where `by_machine` is set, the machine
+    could not be built from it.
 
     `reason` is the part that names the parameter (or says none is at fault)
     and `line` the whole statement the run made. Anything else that stops a
     draw is not this: a crash and a missing executable name no reason.
     """
 
-    def __init__(self, message, reason, line=None):
+    def __init__(self, message, reason, line=None, by_machine=False):
         super().__init__(message)
         self.reason = reason
         self.line = line if line is not None else reason
+        self.by_machine = by_machine
 
 
 def refusal_of(completed, message):
@@ -221,7 +252,8 @@ def refusal_of(completed, message):
     line = control_path_refusal(completed)
     if line is None:
         return None
-    return ControlPathRefused(message, refusal_statement(line), line)
+    return ControlPathRefused(message, refusal_statement(line), line,
+                              refused_by_the_machine(completed, line))
 
 
 def not_finished(what, completed):
@@ -337,6 +369,24 @@ def write_course(course, path):
     return path
 
 
+#: The line each draw states which description its control path was built from.
+CONTROL_DESCRIPTION_LINE = re.compile(r'^HOST (?:brew|steam)-control-description path="([^"]*)"$')
+
+
+def stated_control_description(findings, completed, what):
+    """The description a finished draw says its control path was built from.
+
+    Taken from the run's own line rather than from the argument the caller
+    believes it passed; a draw that finished without stating it is not one
+    anything can report on.
+    """
+    if findings["control_description"] is None:
+        raise CrossTierError(
+            "%s finished without stating which description its control path was built from:\n%s"
+            % (what, completed.stdout[-4000:]))
+    return findings["control_description"]
+
+
 def parse_host(output):
     """Turn the host draw's `HOST ` lines into the record the suite reads."""
     findings = {
@@ -345,6 +395,7 @@ def parse_host(output):
         "pre_draw_steps": None,
         "plant_step_count": None,
         "draw_intervals": None,
+        "control_description": None,
         "completed": False,
     }
     for line in output.splitlines():
@@ -353,7 +404,10 @@ def parse_host(output):
             continue
         parts = line.split()[1:]
         kind = parts[0]
-        if kind == "trajectory-baseline":
+        stated = CONTROL_DESCRIPTION_LINE.match(line)
+        if stated:
+            findings["control_description"] = stated.group(1)
+        elif kind == "trajectory-baseline":
             findings["trajectory_baseline"] = closed_loop.quantities_of(
                 closed_loop.keyed(parts[1:]), "the host loop's baseline")
         elif kind == "trajectory":
@@ -452,8 +506,6 @@ def host_draw(executable, description, limits, target_c, course, scale, name="dr
     findings = parse_host(completed.stdout)
     findings["executable"] = executable
     findings["description"] = description
-    findings["control_description"] = (description if control_description is None
-                                       else control_description)
     findings["limits"] = limits
     findings["course_file"] = course_file
     findings["returncode"] = completed.returncode
@@ -462,6 +514,7 @@ def host_draw(executable, description, limits, target_c, course, scale, name="dr
     if not findings["completed"]:
         message = not_finished("the host draw", completed)
         raise refusal_of(completed, message) or CrossTierError(message)
+    stated_control_description(findings, completed, "the host draw")
     return findings
 
 

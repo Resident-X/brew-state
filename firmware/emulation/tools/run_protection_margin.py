@@ -11,7 +11,8 @@ description's own construction implies, asks the plant model what each corner
 costs the gap between a commanded target and the trip point, and takes the worst
 of them. And the brew side already has a closed loop that can be run on the host
 against a machine description named from outside it, with the control path held
-at a second description while the machine moves. What is added here is the
+at a second description while the machine moves. The steam side's loop takes a
+second description on the same terms. What is added here is the
 reading of the first and the sweep of the second.
 
 Nothing here recomputes the mapping. The corners, what each of them writes, what
@@ -22,8 +23,10 @@ standing beside the loop would eventually describe corners the loop was not
 taking its margin over, and the disagreement would be invisible: the record
 would go on reading plausibly.
 
-The delivery at each corner is run with the machine built from that corner's
-coefficients and the control path held at the description that shipped. That
+The delivery at each corner, on both sides, is run with the machine built from
+that corner's coefficients and the control path held at the description that
+shipped; the record states what each side's control was built from, read from the
+lines the runs print. That
 split is the whole of what makes it a robustness check rather than a
 commissioning one: a loop reconstructing from the very coefficients the machine
 was perturbed with has a perfect model at every corner, and every corner would
@@ -595,7 +598,7 @@ def _moved_by_one_unit(corner, nominal, description, workspace, direction):
 
 def _one_unit_sensitivity(verdicts, steam_verdicts, nominal, description, limits, declaration,
                           executable, course, scale, target_c, window, steam_course, steam_ready_c,
-                          steam_floor, steam_ceiling, workspace, rounding_unit):
+                          steam_floor, steam_ceiling, workspace, rounding_unit, sources):
     """How far moving a corner's coefficient by one unit in the last place moves
     the figure its verdict is taken from.
 
@@ -624,6 +627,7 @@ def _one_unit_sensitivity(verdicts, steam_verdicts, nominal, description, limits
             drawn = sweep.brew_draw(executable, written, limits, course, scale,
                                     "margin-one-unit-%d-%s" % (corner["which"], direction),
                                     control_description=description, target_c=target_c)
+            sources.saw(sweep.BREW_SIDE, drawn)
             now = worst_departure(drawn["delivered"], target_c, window)
             coffee["compared"] += 1
             apart = abs(now - verdict["worst_departure_c"])
@@ -646,8 +650,16 @@ def _one_unit_sensitivity(verdicts, steam_verdicts, nominal, description, limits
                 continue
             drawn = sweep.steam_draw(executable, written, limits, declaration, steam_ready_c,
                                      steam_course,
-                                     "steam-margin-one-unit-%d-%s" % (corner["which"], direction))
-            held, worst, _ = steam_verdict(drawn, steam_course, steam_floor, steam_ceiling)
+                                     "steam-margin-one-unit-%d-%s" % (corner["which"], direction),
+                                     control_description=description)
+            sources.saw(sweep.STEAM_SIDE, drawn)
+            try:
+                held, worst, _ = steam_verdict(drawn, steam_course, steam_floor, steam_ceiling)
+            except sweep.NeverFed:
+                # The corner itself was fed and judged, so a neighbour that never
+                # feeds is a verdict that moved.
+                steam["verdict_changes"].append((corner["which"], direction))
+                continue
             steam["compared"] += 1
             apart = abs(worst - verdict["worst_milli_bar"])
             if apart > steam["largest"]:
@@ -700,6 +712,7 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
                                        marker)
 
     target_c = shipped["target_c"]
+    sources = sweep.ControlSources(description)
     verdicts = []
     refused = []
     for corner in shipped["corners"]:
@@ -721,6 +734,7 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
                 "the %s side's corner %d (%s) did not finish and the control path did not "
                 "refuse it by name, so the corner is not recorded as refused: %s"
                 % (COFFEE_SIDE, corner["which"], ", ".join(corner["writes"]), failure)) from failure
+        sources.saw(sweep.BREW_SIDE, drawn)
         departure = worst_departure(drawn["delivered"], target_c, window)
         claimed = not the_end_the_description_does_not_claim(corner)
         verdicts.append({
@@ -733,10 +747,8 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
             "trajectory": drawn["trajectory"],
         })
 
-    # The steam side's own corners, run to the same standard. Its loop is built
-    # from its declaration and from no description of a casting at all, so there
-    # is no second description to hold it at while the machine moves: the split
-    # this analysis has to arrange on the coffee side is structural there.
+    # The steam side's own corners, run to the same standard: the machine moves
+    # to the corner and the control path is held at the shipped description.
     steam_floor, steam_ceiling = steam_band_milli_bar(declaration)
     steam_course = sweep.steam_course()
     steam_ready_c = shipped["steam_ready_c"]
@@ -752,9 +764,16 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
             written = corner_description(corner, nominal, description,
                                          os.path.join(workspace, "steam"))
             drawn = sweep.steam_draw(executable, written, limits, declaration, steam_ready_c,
-                                     steam_course, "steam-margin-corner-%d" % corner["which"])
+                                     steam_course, "steam-margin-corner-%d" % corner["which"],
+                                     control_description=description)
+            sources.saw(sweep.STEAM_SIDE, drawn)
             held, worst, steam_window = steam_verdict(drawn, steam_course, steam_floor,
                                                       steam_ceiling)
+        except sweep.NeverFed:
+            refused.append((STEAM_SIDE, corner, "never fed: the draw ran and the held control "
+                                                "never engaged the feed, so there is no delivered "
+                                                "pressure to judge; a control finding"))
+            continue
         except cross_tier.ControlPathRefused as refusal:
             refused.append((STEAM_SIDE, corner, str(refusal).splitlines()[0]))
             continue
@@ -775,9 +794,10 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
     sensitivity = _one_unit_sensitivity(
         verdicts, steam_verdicts, nominal, description, limits, declaration, executable, course,
         scale, target_c, window, steam_course, steam_ready_c, steam_floor, steam_ceiling,
-        workspace, scale[1] / scale[0] / 1000.0)
+        workspace, scale[1] / scale[0] / 1000.0, sources)
 
     return {
+        "control_sources": sources.sources(),
         "sensitivity": sensitivity,
         "description": description,
         "limits": limits,
@@ -889,11 +909,11 @@ def report_text(findings):
           "beside the loop would eventually describe corners the loop was not taking its margin "
           "over, and the record would go on reading plausibly while it did.")
     write("")
-    write("Each corner's delivery is run with the machine built from that corner's coefficients "
-          "and the control path held at the description that shipped. That split is what makes it "
-          "a robustness check: a loop reconstructing from the very coefficients the machine was "
-          "perturbed with has a perfect model at every corner, and every corner would land in "
-          "band whatever the margin was.")
+    write("Each corner's delivery is run with the machine built from that corner's coefficients. "
+          "What each side's control path was built from is stated below, from the runs. Keeping "
+          "it apart from the machine is what makes this a robustness check: a loop "
+          "reconstructing from the very coefficients the machine was perturbed with has a perfect "
+          "model at every corner, and every corner would land in band whatever the margin was.")
     write("")
     write("Nothing here is a measurement. The trip point is a figure read off a parts list, no "
           "fitted protective device on this machine has been measured, and the declared errors "
@@ -917,6 +937,9 @@ def report_text(findings):
           "and nothing about how the mapping is read or how a corner is delivered against "
           "changes with them.")
     write("")
+
+    lines.extend(sweep.control_source_section(
+        sweep.control_source_lines(findings["control_sources"], findings["description"])))
 
     write(STANDING_HEADING)
     write("")
@@ -1000,8 +1023,7 @@ def report_text(findings):
     write("")
     write("Each corner's machine is delivered against over the same course — the pump held at %d "
           "permille of full scale for %d control intervals — commanded at %s C, the highest "
-          "target the loop takes, with the control path held at the shipped description while "
-          "the machine moves to the corner. The verdict is taken over intervals %d to %d, the "
+          "target the loop takes, with the machine moved to the corner. The verdict is taken over intervals %d to %d, the "
           "trailing tenth of the draw, against the half-width of %s C the design declares." % (
               findings["draw_permille"], DRAW_STEPS, FIGURE_FORMAT % findings["target_c"],
               findings["window"][0], findings["window"][1], FIGURE_FORMAT % findings["band_c"]))
@@ -1067,10 +1089,8 @@ def report_text(findings):
     write(STEAM_VERDICT_HEADING)
     write("")
     write("Each corner's machine is drawn from over the steam side's own course, with the loop "
-          "brought up at the ready temperature its declaration names. There is no second "
-          "description to hold the loop at while the machine moves, and none is needed: that "
-          "loop is built from its declaration and from no description of a casting at all, so "
-          "the split the coffee side has to arrange is structural here.")
+          "brought up at the ready temperature its declaration names. What the loop was built "
+          "from is stated under **%s** above." % sweep.CONTROL_SOURCE_HEADING.lstrip("# "))
     write("")
     write("The verdict is the pressure the draw came to rest at, taken over %s, against the "
           "floor of %d and ceiling of %d milli-bar the declaration states." % (

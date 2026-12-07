@@ -796,8 +796,9 @@ static void load_what_the_runs_are_handed(void)
  * millilitre a second (or never opened, for a zero rate), from the declared ready
  * temperature. Its stdout and stderr are what the run wrote.
  */
-static int steam_draw_of(const plant_parameters_t *parameters, uint32_t intervals,
-                         uint32_t demand_milli)
+static int steam_draw_with_control(const plant_parameters_t *parameters,
+                                   const plant_parameters_t *control, uint32_t intervals,
+                                   uint32_t demand_milli)
 {
     static uint32_t cadence[COURSE_MAX];
     static uint32_t demand[COURSE_MAX];
@@ -811,10 +812,17 @@ static int steam_draw_of(const plant_parameters_t *parameters, uint32_t interval
 
     capture_t out = capture_begin(STDOUT_FILENO);
     capture_t err = capture_begin(STDERR_FILENO);
-    const int outcome = steam_draw_run(parameters, &run_budget, &run_limits, &run_declaration, &draw);
+    const int outcome = steam_draw_run(parameters, control != NULL ? control : parameters,
+                                       &run_budget, &run_limits, &run_declaration, &draw);
     capture_end(&err, run_error, sizeof(run_error));
     capture_end(&out, run_output, sizeof(run_output));
     return outcome;
+}
+
+static int steam_draw_of(const plant_parameters_t *parameters, uint32_t intervals,
+                         uint32_t demand_milli)
+{
+    return steam_draw_with_control(parameters, NULL, intervals, demand_milli);
 }
 
 /* The finding named `what`, in both forms, from a run's output; asserts both are present. */
@@ -1015,6 +1023,51 @@ static void test_a_steam_draw_run_whose_bound_cannot_be_stated_reports_the_refus
     TEST_ASSERT_EQUAL_STRING("", run_output);
     TEST_ASSERT_NOT_NULL(strstr(run_error, "the machine could not be initialised"));
     assert_the_refusal_names_the_parameter(&parameters);
+}
+
+/// SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C1: The
+/// host steam draw accepts one description for the simulated machine and one for
+/// the steam control path. When the same description is named for both, its
+/// output is identical to the same build's run with the control description
+/// omitted, so every existing caller and the cross-tier comparison keep holding.
+/// A control description the loader refuses is refused by the run, naming it,
+/// and no run proceeds on a partial or default control description.
+///
+/// The two records reach different things: the control path is brought up from
+/// the second and refused on it with the machine's own record sound, the machine
+/// is built from the first, a second record equal to the first changes nothing,
+/// and a second record that differs changes what the loop commands.
+static void test_the_steam_draw_builds_its_machine_and_its_control_path_from_separate_records(void)
+{
+    static char coupled[RUN_OUTPUT_MAX];
+    const plant_parameters_t machine = reference_parameters();
+    plant_parameters_t believed = machine;
+    size_t at = 0u;
+
+    load_what_the_runs_are_handed();
+    TEST_ASSERT_EQUAL_INT(0, steam_draw_of(&machine, 400u, 1000u));
+    (void)memcpy(coupled, run_output, sizeof(coupled));
+    TEST_ASSERT_EQUAL_INT(0, steam_draw_with_control(&machine, &believed, 400u, 1000u));
+    TEST_ASSERT_EQUAL_STRING(coupled, run_output);
+
+    TEST_ASSERT_TRUE(plant_parameter_position("steam.outlet_drop_k_s_per_ml", &at));
+    TEST_ASSERT_TRUE(plant_parameter_scale(&believed, at, 3.0f));
+    TEST_ASSERT_EQUAL_INT(0, steam_draw_with_control(&machine, &believed, 400u, 1000u));
+    TEST_ASSERT_TRUE_MESSAGE(strcmp(coupled, run_output) != 0,
+                             "a control path told something else about the machine commanded the same");
+
+    believed = machine;
+    TEST_ASSERT_TRUE(plant_parameter_position("steam.casting_ceiling_c", &at));
+    TEST_ASSERT_TRUE(plant_parameter_scale(&believed, at, 0.5f));
+    TEST_ASSERT_TRUE(steam_draw_with_control(&machine, &believed, 10u, 1000u) != 0);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(run_error, "the steam control path could not be brought up"),
+                                 run_error);
+    TEST_ASSERT_NULL(strstr(run_error, "the machine could not be initialised"));
+    TEST_ASSERT_NULL(strstr(run_output, "HOST steam-trajectory interval="));
+
+    TEST_ASSERT_TRUE(steam_draw_with_control(&believed, &machine, 10u, 1000u) != 0);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(run_error, "the machine could not be initialised"),
+                                 run_error);
 }
 
 /*
@@ -1310,6 +1363,7 @@ int main(void)
     RUN_TEST(test_a_steam_draw_run_that_never_opens_the_wand_claims_no_dryness);
     RUN_TEST(test_the_run_states_the_least_superheat_with_the_pressure_of_that_step);
     RUN_TEST(test_a_steam_draw_run_whose_bound_cannot_be_stated_reports_the_refusal);
+    RUN_TEST(test_the_steam_draw_builds_its_machine_and_its_control_path_from_separate_records);
     RUN_TEST(test_the_cross_tier_draw_run_states_the_bound_in_both_forms);
     RUN_TEST(test_a_cross_tier_draw_run_whose_bound_cannot_be_stated_reports_the_refusal);
     RUN_TEST(test_a_host_run_whose_law_refuses_the_budget_names_the_parameter);

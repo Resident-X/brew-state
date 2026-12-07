@@ -13,9 +13,10 @@
  * from outside it. The suite opens the description, the limits and the design's
  * steam figures from paths fixed when it was compiled, which is right for a
  * suite asserting about the machine this project is building and useless for a
- * run whose whole question is what a different machine would do. Here the three
- * arrive as arguments, so the same executable puts the same draw to as many
- * descriptions as a caller cares to write, without being rebuilt.
+ * run whose whole question is what a different machine would do. Here they
+ * arrive as arguments, the machine's description and the one the control path is
+ * built from each on its own, so the same executable puts the same draw to as
+ * many machines as a caller cares to write, without being rebuilt.
  *
  * No converter is modelled between the machine and the law, and the difference
  * from the brew draw beside it is deliberate rather than an oversight. That
@@ -251,8 +252,9 @@ static bool bring_the_machine_to_where_the_draw_begins(plant_model_t *machine,
     return true;
 }
 
-int steam_draw_run(const plant_parameters_t *parameters,
-                   const plant_parameter_budget_t *budget,
+int steam_draw_run(const plant_parameters_t *machine_parameters,
+                   const plant_parameters_t *control_parameters,
+                   const plant_parameter_budget_t *control_budget,
                    const estimator_limits_t *limits,
                    const steam_control_declaration_t *declaration,
                    const steam_draw_t *draw)
@@ -281,7 +283,7 @@ int steam_draw_run(const plant_parameters_t *parameters,
         return 1;
     }
 
-    if (!plant_model_init(&machine, parameters)) {
+    if (!plant_model_init(&machine, machine_parameters)) {
         /*
          * A description edited past the loader is refused where the run builds
          * its model, and the builder is told which parameter and why, as the
@@ -289,7 +291,7 @@ int steam_draw_run(const plant_parameters_t *parameters,
          */
         plant_parameter_error_t refusal;
 
-        if (!plant_parameters_admissible(parameters, &refusal)) {
+        if (!plant_parameters_admissible(machine_parameters, &refusal)) {
             (void)fprintf(stderr,
                           "steam draw: the machine could not be initialised: parameter %s is refused "
                           "(fault %d)\n",
@@ -306,7 +308,7 @@ int steam_draw_run(const plant_parameters_t *parameters,
      * steam ceiling states none; one that has one and cannot state it ends the
      * run, because a run that dropped its own bound is not one to read.
      */
-    if (casting_ceiling_report(stdout, parameters) == CASTING_CEILING_REFUSED) {
+    if (casting_ceiling_report(stdout, machine_parameters) == CASTING_CEILING_REFUSED) {
         (void)fprintf(stderr, "steam draw: the casting ceiling could not be stated\n");
         return 1;
     }
@@ -335,10 +337,11 @@ int steam_draw_run(const plant_parameters_t *parameters,
      */
     (void)printf("HOST steam-settling-steps 1\n");
 
-    if (!steam_control_init(&loop, limits, declaration, parameters, budget)) {
+    if (!steam_control_init(&loop, limits, declaration, control_parameters, control_budget)) {
         plant_parameter_error_t refusal;
 
-        if (!steam_control_description_established(declaration, parameters, budget, &refusal) &&
+        if (!steam_control_description_established(declaration, control_parameters, control_budget,
+                                                   &refusal) &&
             refusal.fault != PLANT_PARAMETER_OK) {
             host_report_refusal(stderr, "steam draw", "the steam control path could not be brought up", &refusal);
         } else {

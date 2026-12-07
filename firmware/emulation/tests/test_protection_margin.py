@@ -604,7 +604,7 @@ class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(unittest.TestCase):
                     cross_tier.converter_scale(), FINDINGS["target_c"],
                     margin.judged_window(course), sweep.steam_course(),
                     FINDINGS["shipped"]["steam_ready_c"], floor, ceiling, scratch,
-                    _converter_count())
+                    _converter_count(), sweep.ControlSources(FINDINGS["description"]))
         finally:
             sweep.float32_neighbour = original
 

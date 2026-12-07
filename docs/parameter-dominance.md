@@ -21,6 +21,13 @@ The supply this was run against is the declared 216–253 V span about the 230 V
 
 A replacement model is swept by naming it: `--description`, `--limits`, `--steam-declaration` and `--tolerance` each point the same sweep at another file. Nothing about how the sweep runs or how the ranking is computed changes with them. `--workspace` gives that run its own scratch directory, which a second model needs: every run writes a perturbed description per coefficient per corner under the same names, so two models sharing a directory leave the second run's descriptions standing where the first's were.
 
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **coffee side control**: built from each corner's own machine description.
+- **steam side control**: built from each corner's own machine description.
+
 ## How each side is judged
 
 | Side | Judged on | Declared half-width | Scenario | Judged over |

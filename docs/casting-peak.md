@@ -4,13 +4,20 @@
 
 > **Diagnostic, not a board input.** These peaks are those of the control as it shipped. This record is not an input to any board until the regeneration criterion of DEL-CASTING-MARGIN-HELD-IN-EVERY-PHASE has run and the record has been regenerated from the corrected control. The steam peak is bounded by the course's draw length: it is the peak of a draw of that length, and the draw-length table below shows how it moves with a longer one.
 
-The proof-of-life removal interval is 100 ms, chosen. The ceiling it must sit under, derived later from this record's peak, starts from the temperature a heater's casting has when the controller stops, and the commanded figure does not bound it: the coffee loop controls the water leaving the block and the steam loop controls pressure during a draw, and in both the casting runs hotter than the commanded figure by an amount no declared figure fixes. This record is the hottest the plant model's casting reaches while the shipped control path is holding the heater, taken over every operating phase the controller commands and every corner of the declared error whose machine the control path accepts; the corners it refuses are listed under the corners below.
+The proof-of-life removal interval is 100 ms, chosen. The ceiling it must sit under, derived later from this record's peak, starts from the temperature a heater's casting has when the controller stops, and the commanded figure does not bound it: the coffee loop controls the water leaving the block and the steam loop controls pressure during a draw, and in both the casting runs hotter than the commanded figure by an amount no declared figure fixes. This record is the hottest the plant model's casting reaches while the shipped control path is holding the heater, taken over every operating phase the controller commands and every corner of the declared error whose machine can be built; any that cannot are listed under the corners below.
 
-Each heater is run on its own, since the two heated masses are independent, with the machine built from one corner's coefficients and the control path held at the description that shipped. The corners are the control path's own enumeration, read back through the same reading the protection-margin record uses: each end of each coefficient carrying a declared error, on its own, plus each stated joint corner. The corners combine by the worst single corner and never by summing or in quadrature. The machine at the declared coefficients is run as well and reported beside them.
+Each heater is run on its own, since the two heated masses are independent, with the machine built from one corner's coefficients; what each side's control was built from is stated below. The corners are the control path's own enumeration, read back through the same reading the protection-margin record uses: each end of each coefficient carrying a declared error, on its own, plus each stated joint corner. The corners combine by the worst single corner and never by summing or in quadrature. The machine at the declared coefficients is run as well and reported beside them.
 
 Each loop's declared sensing error is added to the hottest casting temperature the runs report, as a simultaneous degradation. The controller is run on the plant's true values, so a sensor reading low, which holds the casting hotter than the control path believes, is not otherwise in the peak.
 
 Nothing here is a measurement. The casting is the model's, graded **inferred**, and measuring it on the machine is not what this record does.
+
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **coffee side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+- **steam side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
 
 ## What was run
 
@@ -31,7 +38,7 @@ Targets, each the highest the control path admits and read rather than chosen:
 |---|---|---|
 | coffee | 100.0 | the highest target the protection-margin reading narrows the loop's admission to (bound: over-saturation) |
 | hot water | 96.0 | the number just under the 96.0 C drinking-temperature ceiling `firmware/params/tolerance.declaration` declares, which the control path refuses a drinking-point target at or above |
-| steam | 186.1 | the highest ready temperature the steam loop comes up at, as the protection-margin reading reports it (the declared ready temperature is 137.0 C); at a corner whose own machine admits less, that lower one, because the steam draw builds the loop from the description of the machine it is run against |
+| steam | 186.1 | the highest ready temperature the steam loop comes up at on the declared description, as the protection-margin reading reports it (the declared ready temperature is 137.0 C); every corner is commanded at it |
 
 Each coffee-thermoblock course warms the machine from cold and holds it with no draw (40000 control intervals of 10 ms, lengthened if the casting has not come to rest), then for each of two pump levels, 300 permille of full pump scale (the level the sweep draws a shot at) and 1000 permille (full pump scale), runs a delivery of 6000 intervals, a recovery of 40000, a delivery followed on the next interval by a second of 6000, and a recovery of 40000. Each steam course does the same with the wand opened at 1.0 millilitres a second for 2000 intervals and recoveries of 40000. A recovery that has not passed its maximum and settled back to within 0.25 C of the holding value for 1000 intervals by its end is lengthened and run again, up to 4 times its length, and refused beyond that.
 
@@ -68,14 +75,9 @@ For each phase, the hottest casting any run reached in it, and the run that reac
 
 ## What each corner reached
 
-Every corner run, with the hottest casting it reached in any phase. A corner at the end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: the description stands behind no machine there, and the peak is included all the same because it can only raise a safety figure. Every corner the enumeration covers is run, except a steam corner whose machine the control path itself refuses to come up against, which is listed below with the reason and left out of the worst; the tool refuses to write this record when a corner produces no machine at all.
+Every corner run, with the hottest casting it reached in any phase. A corner at the end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: the description stands behind no machine there, and the peak is included all the same because it can only raise a safety figure. Every corner the enumeration covers is run, except a steam corner the machine itself refuses, which is listed below with the reason and left out of the worst; the tool refuses to write this record when a corner produces no machine at all.
 
-**2 of the 51 steam corners were not run, because the control path refuses the machine they build.** The control path fails closed on a believed description from which it cannot establish its protection margin at every declared corner, and each of these corners, once the description's own declared error is applied at every declared corner on top of it, leaves such a description. No peak is reported for them, so the steam figure above is the worst over the other 49 steam corners and the machine at the declared coefficients, and is not a bound for a machine built at an excluded corner:
-
-| Corner | Coefficient | End | Written at | Reason the control path gave |
-|---|---|---|---|---|
-| 44 | steam.liquid_capacity_ml | low | 0.4 | parameter steam.initial_inventory_ml is refused (fault 8) |
-| 47 | steam.initial_inventory_ml | high | 1.6 | parameter steam.initial_inventory_ml is refused (fault 8) |
+None of the 51 steam corners was excluded: a machine was built at every one of them.
 
 | Thermoblock | Served | Target (C) | Corner | Coefficient | End | Written at | Claimed | Hold (C) | Peak (C) | Phase |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -184,7 +186,7 @@ Every corner run, with the hottest casting it reached in any phase. A corner at 
 | Coffee | coffee | 100.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 100.0 | 126.8 | warm-up |
 | Coffee | hot water | 96.0 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 96.0 | 122.6 | warm-up |
 | Steam | steam | 186.1 | nominal | — | — | — | claimed | 186.1 | 186.9 | warm-up |
-| Steam | steam | 185.9 | 0 | ambient_temperature_c | low | 0.75 | claimed | 185.9 | 186.6 | warm-up |
+| Steam | steam | 186.1 | 0 | ambient_temperature_c | low | 0.75 | claimed | 186.1 | 186.8 | warm-up |
 | Steam | steam | 186.1 | 1 | ambient_temperature_c | high | 1.25 | claimed | 186.1 | 187.0 | warm-up |
 | Steam | steam | 186.1 | 2 | brew.thermal_mass_j_per_k | low | 0.6 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 3 | brew.thermal_mass_j_per_k | high | 1.4 | claimed | 186.1 | 186.9 | warm-up |
@@ -196,12 +198,12 @@ Every corner run, with the hottest casting it reached in any phase. A corner at 
 | Steam | steam | 186.1 | 9 | brew.outlet_held_volume_ml | high | 1.6 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 10 | brew.outlet_conduction_time_constant_s | low | 0.2 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 11 | brew.outlet_conduction_time_constant_s | high | 1.8 | claimed | 186.1 | 186.9 | warm-up |
-| Steam | steam | 181.9 | 12 | steam.thermal_mass_j_per_k | low | 0.6 | claimed | 181.9 | 182.0 | hold |
+| Steam | steam | 186.1 | 12 | steam.thermal_mass_j_per_k | low | 0.6 | claimed | 186.1 | 186.1 | recovery |
 | Steam | steam | 186.1 | 13 | steam.thermal_mass_j_per_k | high | 1.4 | claimed | 186.1 | 187.6 | warm-up |
 | Steam | steam | 186.1 | 14 | steam.heater_power_w | low | 0.79 | claimed | 186.1 | 186.4 | recovery |
 | Steam | steam | 186.1 | 15 | steam.heater_power_w | high | 1.21 | claimed | 186.1 | 187.4 | warm-up |
 | Steam | steam | 186.1 | 16 | steam.loss_w_per_k | low | 0.4 | claimed | 186.1 | 189.8 | warm-up |
-| Steam | steam | 182.5 | 17 | steam.loss_w_per_k | high | 1.6 | claimed | 182.4 | 182.6 | recovery |
+| Steam | steam | 186.1 | 17 | steam.loss_w_per_k | high | 1.6 | claimed | 186.0 | 186.2 | recovery |
 | Steam | steam | 186.1 | 18 | pump.pressure_bar | low | 0.6 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 19 | pump.pressure_bar | high | 1.4 | not-claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 20 | pump.flow_ml_per_s | low | 0.4 | claimed | 186.1 | 186.9 | warm-up |
@@ -228,8 +230,10 @@ Every corner run, with the hottest casting it reached in any phase. A corner at 
 | Steam | steam | 186.1 | 41 | steam.restriction_bar_s2_per_ml2 | high | 1.7 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 42 | steam.outlet_drop_k_s_per_ml | low | 0.2 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 43 | steam.outlet_drop_k_s_per_ml | high | 1.8 | claimed | 186.1 | 186.9 | warm-up |
+| Steam | steam | 186.1 | 44 | steam.liquid_capacity_ml | low | 0.4 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 45 | steam.liquid_capacity_ml | high | 1.6 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 46 | steam.initial_inventory_ml | low | 0.4 | claimed | 186.1 | 186.9 | warm-up |
+| Steam | steam | 186.1 | 47 | steam.initial_inventory_ml | high | 1.6 | claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 48 | steam.feed_flow_ml_per_s | low | 0.3 | claimed | 186.1 | 194.3 | delivery |
 | Steam | steam | 186.1 | 49 | steam.feed_flow_ml_per_s | high | 1.7 | not-claimed | 186.1 | 186.9 | warm-up |
 | Steam | steam | 186.1 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | claimed | 186.1 | 186.4 | recovery |

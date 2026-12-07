@@ -111,6 +111,14 @@ typedef struct {
 /*
  * Run the draw and print what the plant model reported, one line per interval.
  *
+ * The machine and the steam control path are described separately, on the terms
+ * cross_tier_draw_run states for the brew draw: a caller wanting the two to
+ * agree hands the same record to both, and neither is defaulted from the other.
+ * The control path reads its description to size its widened protection margin,
+ * to admit its ready target and to estimate the outlet superheat, so a run
+ * holding it apart from the machine is a different experiment from one whose
+ * loop knows the machine it is driving.
+ *
  * Returns zero when the draw ran to its end, and non-zero when the course
  * states no interval, the loop could not be brought up, the machine could not
  * be put into the state the draw begins from, or a step was refused -- a
@@ -120,8 +128,9 @@ typedef struct {
  * does not have is refused rather than run against whatever state that
  * structure happened to come up in.
  */
-int steam_draw_run(const plant_parameters_t *parameters,
-                   const plant_parameter_budget_t *budget,
+int steam_draw_run(const plant_parameters_t *machine_parameters,
+                   const plant_parameters_t *control_parameters,
+                   const plant_parameter_budget_t *control_budget,
                    const estimator_limits_t *limits,
                    const steam_control_declaration_t *declaration,
                    const steam_draw_t *draw);

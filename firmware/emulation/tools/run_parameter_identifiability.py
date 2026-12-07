@@ -85,16 +85,16 @@ The same determination is taken twice, over two sweeps that differ in one thing
 and nothing else, and both are reported.
 
 In the first, each corner run hands one perturbed description to the whole
-build, and the build gives it to both the plant and the control path -- so the
-machine is different and the control path's own estimator already knows it. The
+build, and the build gives it to the plant and to both sides' control paths -- so
+the machine is different and the control already knows it. The
 question that answers is precise: if this machine were built to a coefficient
 that far from the description and everything about it were consistent, would the
 channels look different from a machine built to a different coefficient instead?
 That is a commissioning question, and it is the one the sweep was originally
 built to ask.
 
-In the second, the perturbed description goes to the machine alone and the
-control path is held at the unperturbed one throughout. That is what fouling and
+In the second, the perturbed description goes to the machine alone and both
+sides' control paths are held at the unperturbed one throughout. That is what fouling and
 ageing do: the casting moves away from figures its controller still believes.
 The reconstruction is then biased rather than merely different -- the loop holds
 its own estimate at the target instead of the delivery -- and what the channels
@@ -118,12 +118,9 @@ under the first and not the second is the case worth naming, and the record
 names it, because it is the one where a machine that passes every commissioning
 check can still drift with nothing to report it.
 
-Only the coffee side can be asked the second question, and the reason is
-structural rather than a limitation here: the steam law is built from its own
-declaration and from no description of a casting at all, so there is nothing on
-that side for a perturbation to be kept out of and its figures stand where they
-were under either reading. The record says so from the runs rather than
-asserting it.
+Which description each side's control was built from in each reading is stated in
+the record from the lines the runs print, and which sides' figures the two
+readings differ on is computed from the runs rather than asserted.
 
 WHAT IS IN SCOPE
 
@@ -638,13 +635,10 @@ def drifted_sweep(findings):
 def sides_the_readings_differ_on(findings, drifted_findings):
     """Which sides' recorded signatures the two readings do not agree about.
 
-    Computed rather than stated, though what it will presently return is
-    predictable from the structure: the steam law is built from its own
-    declaration and from no description of a casting, so holding a control
-    description still cannot change anything that side does. Reporting that from
-    the runs is what keeps the record right on the day some steam-side law does
-    reconstruct something -- a statement written here instead would go on
-    claiming the two readings coincide there after they had stopped.
+    Computed rather than stated: holding a control description still can change
+    what a side records only where that side's control reads, from it, something
+    a corner moved far enough to change a command. A statement written here
+    instead would go on claiming an answer after the laws had changed.
     """
     by_name = dict((entry["coefficient"], entry) for entry in drifted_findings["swept"])
     differing = []
@@ -1689,33 +1683,34 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write("")
     write("The two sweeps differ in one thing and nothing else.")
     write("")
-    write("**%s.** Each corner hands the perturbed description to the machine and to the coffee "
-          "side's control path alike, so the machine is different and its own loop already knows "
-          "it. What is compared is two machines each built consistently to its own coefficients, "
-          "and what it answers is whether the channels could tell them apart."
-          % BUILT_DIFFERENTLY.capitalize())
+    write("**%s.** The machine is perturbed and the control is built as stated below. What is "
+          "compared is two machines each built consistently to its own coefficients, and what it "
+          "answers is whether the channels could tell them apart." % BUILT_DIFFERENTLY.capitalize())
     write("")
-    write("**%s.** The perturbed description goes to the machine alone. The control path is built "
-          "from `%s` for every run, whatever the machine was perturbed to, so the loop is driving "
-          "a reconstruction that is wrong about the machine rather than a different machine it is "
-          "right about. It holds its own estimate at the target instead of the delivery, and what "
-          "the channels carry is what a machine nothing is correcting for shows rather than "
-          "what a "
-          "machine built to those figures shows."
-          % (DRIFTED.capitalize(), _relative(drifted_findings["control_description"])))
+    write("**%s.** The perturbed description goes to the machine alone, so the loop is driving a "
+          "machine its own figures no longer describe rather than a different machine it is right "
+          "about. What the channels carry is what a machine nothing is correcting for shows rather "
+          "than what a machine built to those figures shows." % DRIFTED.capitalize())
     write("")
+    lines.extend(sweep.control_source_section(
+        sweep.control_source_lines(findings["control_sources"], findings["description"],
+                                   BUILT_DIFFERENTLY + ", ")
+        + sweep.control_source_lines(drifted_findings["control_sources"],
+                                     drifted_findings["control_description"], DRIFTED + ", ")))
+    unfed = [(reading, name, corner)
+             for reading, found in ((BUILT_DIFFERENTLY, findings), (DRIFTED, drifted_findings))
+             for name, corner in sweep.never_fed_corners(found)]
+    if unfed:
+        write("**Control finding:** these steam corners drew and never fed the block: %s."
+              % _listed("`%s` at its %s corner, %s" % (name, corner, reading)
+                        for reading, name, corner in unfed))
+        write("")
     moved = sides_the_readings_differ_on(findings, drifted_findings)
     stood_still = [side for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE) if side not in moved]
     if moved and stood_still:
         write("Holding the control path still changed what the %s draw recorded and left the %s "
-              "draw's figures exactly where they were. That is not a partial run: the steam law "
-              "is built from its own declaration and from no description of a casting at all, so "
-              "there is nothing on that side for a perturbation to be kept out of, and the two "
-              "readings can only come apart where a control path holds a model. The record "
-              "establishes this from the runs rather than assuming it, so a steam-side law that "
-              "did start reconstructing something would move this sentence rather than be missed "
-              "by it."
-              % (_listed(moved), _listed(stood_still)))
+              "draw's figures exactly where they were. The record establishes this from the runs "
+              "rather than assuming it." % (_listed(moved), _listed(stood_still)))
     elif moved:
         write("Holding the control path still changed what both draws recorded, so both sides "
               "carry a control path driving from a model of the machine.")
@@ -1904,9 +1899,9 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write(DRIFT_DETERMINATION_HEADING)
     write("")
     write("The same determination taken again over %s. Every column means what it means above; "
-          "what has changed is which machine the signatures came off. The control path was built "
-          "from the unperturbed description throughout, so its reconstruction is biased rather "
-          "than merely different, and what each coefficient's own error leaves on the channels is "
+          "what has changed is which machine the signatures came off and what the control was told "
+          "of it, as stated above. A control not told of the perturbation is biased about the "
+          "machine rather than merely driving a different one, and what each coefficient's own error leaves on the channels is "
           "what it leaves on a machine nothing is correcting for it."
           % READING_CLAUSE[DRIFTED])
     write("")

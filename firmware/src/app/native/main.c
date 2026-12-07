@@ -97,6 +97,7 @@
 #include "plant_model.h"
 #include "pump_trim_declaration.h"
 #include "steam_control_declaration.h"
+#include "host_report.h"
 #include "protection_margin_record.h"
 #include "steam_draw.h"
 
@@ -120,22 +121,22 @@
 #define MARGIN_RECORD_ARGUMENTS 1
 
 /*
- * What names the description the brew draw's control path is built from, and
- * how many arguments follow it.
+ * What names the description a draw's control path is built from, and how many
+ * arguments follow it. The brew draw and the steam draw both take it.
  *
  * It is written after the draw's own arguments rather than beside the
  * description at the front, and the position says what it is: the description
  * at the front is the machine's, which every mode needs, and this one is a
- * statement about one draw's control path that only that draw can act on. A
- * second description at the front would have to mean something to the exercise
- * and to the steam draw as well, and it means nothing to either -- the exercise
- * walks the control logic's paths against the machine it was given, and the
- * steam law is built from its own declaration and no description at all.
+ * statement about a draw's control path that only a draw can act on. A second
+ * description at the front would have to mean something to the exercise as
+ * well, and it means nothing there -- the exercise walks the control logic's
+ * paths against the machine it was given.
  *
  * Leaving it off is not an omission and is the ordinary case: a draw handed one
  * description gives it to the machine and the control path alike, which is what
  * a comparison of two tiers running the same machine needs and what every
- * caller before this option existed was asking for.
+ * caller before this option existed was asking for. Every draw states, on a
+ * line of its own, which description its control path was built from.
  */
 #define CONTROL_DESCRIPTION_OPTION "--control-description"
 #define CONTROL_DESCRIPTION_ARGUMENTS 1
@@ -443,6 +444,25 @@ static bool read_the_course(const char *path, unsigned long ceiling, const char 
 }
 
 /*
+ * State which description a draw's control path was built from, in the form the
+ * host's other findings are stated in, so that what reads a run takes it from
+ * the run rather than from the argument it believes it passed.
+ */
+static bool state_the_control_description(const char *what, const char *path)
+{
+    const host_report_field_t field = host_report_text("path", path);
+
+    if (!host_report_emit(stdout, what, &field, 1u)) {
+        (void)fprintf(stderr,
+                      "host exercise: the control description %s cannot be stated, so the run "
+                      "would not say what its control path was built from\n",
+                      path);
+        return false;
+    }
+    return true;
+}
+
+/*
  * Run the draw the command line asked for, and nothing else.
  *
  * Every figure is taken from the arguments rather than compiled in. The target
@@ -455,7 +475,8 @@ static bool read_the_course(const char *path, unsigned long ceiling, const char 
  * loop that knows the machine it is driving; where it named one they differ,
  * and the loop is driving a machine its own figures no longer describe.
  */
-static int run_the_draw(char **arguments, const plant_parameters_t *machine_parameters,
+static int run_the_draw(char **arguments, const char *control_path,
+                        const plant_parameters_t *machine_parameters,
                         const plant_parameters_t *control_parameters,
                         const plant_parameter_budget_t *control_budget,
                         const estimator_limits_t *limits,
@@ -531,6 +552,12 @@ static int run_the_draw(char **arguments, const plant_parameters_t *machine_para
     draw.pump_permille = levels;
     draw.interval_count = intervals;
 
+    if (!state_the_control_description("brew-control-description", control_path)) {
+        free(cadence);
+        free(levels);
+        return 1;
+    }
+
     const int outcome =
         cross_tier_draw_run(machine_parameters, control_parameters, control_budget, limits,
                             tolerance, pump_trim, &draw);
@@ -552,8 +579,10 @@ static int run_the_draw(char **arguments, const plant_parameters_t *machine_para
  * machine stands when somebody turns the wand, and that figure is declared
  * rather than being this file's to remember.
  */
-static int run_the_steam_draw(char **arguments, const plant_parameters_t *parameters,
-                              const plant_parameter_budget_t *budget,
+static int run_the_steam_draw(char **arguments, const char *control_path,
+                              const plant_parameters_t *machine_parameters,
+                              const plant_parameters_t *control_parameters,
+                              const plant_parameter_budget_t *control_budget,
                               const estimator_limits_t *limits)
 {
     steam_draw_t draw = {0.0f, NULL, NULL, 0u};
@@ -606,7 +635,14 @@ static int run_the_steam_draw(char **arguments, const plant_parameters_t *parame
     draw.demand_milli_ml_per_s = demand;
     draw.interval_count = intervals;
 
-    const int outcome = steam_draw_run(parameters, budget, limits, &declaration, &draw);
+    if (!state_the_control_description("steam-control-description", control_path)) {
+        free(cadence);
+        free(demand);
+        return 1;
+    }
+
+    const int outcome = steam_draw_run(machine_parameters, control_parameters, control_budget,
+                                       limits, &declaration, &draw);
     free(cadence);
     free(demand);
     return outcome;
@@ -816,7 +852,7 @@ int main(int argc, char **argv)
      * declaration is an unrecognised ask and is refused with the whole usage
      * rather than being run as the mode it most resembles.
      *
-     * The brew draw is the one mode that admits a further option after its own
+     * The two draws are the modes that admit a further option after their own
      * arguments, and it is admitted only in that one position and only under
      * its own name. A trailing argument accepted on its position alone would
      * make a mistyped option a control-path description, which is a run that
@@ -829,9 +865,12 @@ int main(int argc, char **argv)
         strcmp(argv[4 + DRAW_ARGUMENTS], CONTROL_DESCRIPTION_OPTION) == 0;
     const bool draw_requested = draw_named && (argc == 4 + DRAW_ARGUMENTS ||
                                                drifted_draw_requested);
-    const bool steam_draw_requested = something_requested &&
-                                      strcmp(argv[3], STEAM_DRAW_OPTION) == 0 &&
-                                      argc == 4 + STEAM_DRAW_ARGUMENTS;
+    const bool steam_named = something_requested && strcmp(argv[3], STEAM_DRAW_OPTION) == 0;
+    const bool drifted_steam_requested =
+        steam_named && argc == 4 + STEAM_DRAW_ARGUMENTS + 1 + CONTROL_DESCRIPTION_ARGUMENTS &&
+        strcmp(argv[4 + STEAM_DRAW_ARGUMENTS], CONTROL_DESCRIPTION_OPTION) == 0;
+    const bool steam_draw_requested = steam_named && (argc == 4 + STEAM_DRAW_ARGUMENTS ||
+                                                      drifted_steam_requested);
     const bool margin_record_requested = something_requested &&
                                          strcmp(argv[3], MARGIN_RECORD_OPTION) == 0 &&
                                          argc == 4 + MARGIN_RECORD_ARGUMENTS;
@@ -846,7 +885,8 @@ int main(int argc, char **argv)
                       "[" CONTROL_DESCRIPTION_OPTION " <parameter-description>]\n"
                       "       %s <parameter-description> <limits-declaration> "
                       STEAM_DRAW_OPTION " <steam-control-declaration> <initial-steam-c> "
-                      "<course-file>\n"
+                      "<course-file> "
+                      "[" CONTROL_DESCRIPTION_OPTION " <parameter-description>]\n"
                       "       %s <parameter-description> <limits-declaration> "
                       MARGIN_RECORD_OPTION " <steam-control-declaration>\n",
                       argc > 0 ? argv[0] : "program", argc > 0 ? argv[0] : "program",
@@ -861,16 +901,24 @@ int main(int argc, char **argv)
     }
 
     /*
-     * The record the brew draw's control path drives its reconstruction from.
+     * The record a draw's control path is built from.
      * It is the machine's own unless a second description was named, and where
      * one was it is loaded and admitted on exactly the terms the machine's was
      * -- a controller believing a description no structure would accept as a
      * machine is not a drifted machine, it is a broken run.
      */
+    const char *control_path = argv[1];
+    if (drifted_draw_requested) {
+        control_path = argv[4 + DRAW_ARGUMENTS + 1];
+    }
+    if (drifted_steam_requested) {
+        control_path = argv[4 + STEAM_DRAW_ARGUMENTS + 1];
+    }
+    const bool drifted = drifted_draw_requested || drifted_steam_requested;
+
     plant_parameters_t control_parameters;
     plant_parameter_budget_t control_budget;
-    if (drifted_draw_requested &&
-        !load_a_description(argv[4 + DRAW_ARGUMENTS + 1], &control_parameters, &control_budget)) {
+    if (drifted && !load_a_description(control_path, &control_parameters, &control_budget)) {
         return 1;
     }
 
@@ -946,13 +994,15 @@ int main(int argc, char **argv)
     }
 
     if (draw_requested) {
-        return run_the_draw(&argv[4], &parameters,
-                            drifted_draw_requested ? &control_parameters : &parameters,
-                            drifted_draw_requested ? &control_budget : &budget, &limits,
+        return run_the_draw(&argv[4], control_path, &parameters,
+                            drifted ? &control_parameters : &parameters,
+                            drifted ? &control_budget : &budget, &limits,
                             &tolerance, &pump_trim);
     }
     if (steam_draw_requested) {
-        return run_the_steam_draw(&argv[4], &parameters, &budget, &limits);
+        return run_the_steam_draw(&argv[4], control_path, &parameters,
+                                  drifted ? &control_parameters : &parameters,
+                                  drifted ? &control_budget : &budget, &limits);
     }
     if (margin_record_requested) {
         /*

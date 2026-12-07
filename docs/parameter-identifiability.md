@@ -31,11 +31,20 @@ A replacement model is analysed by naming it: `--description`, `--limits`, `--st
 
 The two sweeps differ in one thing and nothing else.
 
-**Built differently.** Each corner hands the perturbed description to the machine and to the coffee side's control path alike, so the machine is different and its own loop already knows it. What is compared is two machines each built consistently to its own coefficients, and what it answers is whether the channels could tell them apart.
+**Built differently.** The machine is perturbed and the control is built as stated below. What is compared is two machines each built consistently to its own coefficients, and what it answers is whether the channels could tell them apart.
 
-**Drifted.** The perturbed description goes to the machine alone. The control path is built from `firmware/params/thermoblock.params` for every run, whatever the machine was perturbed to, so the loop is driving a reconstruction that is wrong about the machine rather than a different machine it is right about. It holds its own estimate at the target instead of the delivery, and what the channels carry is what a machine nothing is correcting for shows rather than what a machine built to those figures shows.
+**Drifted.** The perturbed description goes to the machine alone, so the loop is driving a machine its own figures no longer describe rather than a different machine it is right about. What the channels carry is what a machine nothing is correcting for shows rather than what a machine built to those figures shows.
 
-Holding the control path still changed what the brew draw recorded and left the steam draw's figures exactly where they were. That is not a partial run: the steam law is built from its own declaration and from no description of a casting at all, so there is nothing on that side for a perturbation to be kept out of, and the two readings can only come apart where a control path holds a model. The record establishes this from the runs rather than assuming it, so a steam-side law that did start reconstructing something would move this sentence rather than be missed by it.
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **built differently, coffee side control**: built from each corner's own machine description.
+- **built differently, steam side control**: built from each corner's own machine description.
+- **drifted, coffee side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+- **drifted, steam side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+
+Holding the control path still changed what both draws recorded, so both sides carry a control path driving from a model of the machine.
 
 ## What each channel could resolve
 
@@ -209,7 +218,7 @@ The largest the coefficient's own declared error moved each channel, in that cha
 | `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
 | `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
 | `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
-| `steam.feed_flow_ml_per_s` | 0 | 5.96 | 0 | 1.17 | 0 |
+| `steam.feed_flow_ml_per_s` | 0 | 6.08 | 0 | 1.17 | 0 |
 | `steam.loss_w_per_k` | 0 | 2.46 | 0 | 0.232 | 0 |
 | `steam.heater_power_w` | 0 | 2.17 | 0 | 0.173 | 0 |
 | `pump.pressure_bar` | 0 | 0 | 0 | 0 | 0 |
@@ -260,7 +269,7 @@ A figure there for a coefficient the tables above show moving that channel by no
 
 ## What a drifting machine would reveal
 
-The same determination taken again over a machine that has moved away from the description its controller still holds. Every column means what it means above; what has changed is which machine the signatures came off. The control path was built from the unperturbed description throughout, so its reconstruction is biased rather than merely different, and what each coefficient's own error leaves on the channels is what it leaves on a machine nothing is correcting for it.
+The same determination taken again over a machine that has moved away from the description its controller still holds. Every column means what it means above; what has changed is which machine the signatures came off and what the control was told of it, as stated above. A control not told of the perturbation is biased about the machine rather than merely driving a different one, and what each coefficient's own error leaves on the channels is what it leaves on a machine nothing is correcting for it.
 
 This is the reading a machine in service is under, and it is the one to design a drift check against.
 
