@@ -1,0 +1,57 @@
+id: EVD-SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3-INSPECTION
+type: evidence
+title: Every line the channel table changed in the four generated documents, with its reason (SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3)
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T04:01:59Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: docs/sunbeam-em7000/controller-io.md, docs/sunbeam-em7000/controller-io-bom.csv, docs/sunbeam-em7000/control-board-electrical-requirements.csv, docs/sunbeam-em7000/component-specification.md
+text: |-
+  Method: inspection of the four generated documents against their committed state before this increment (origin/main), by a line diff and a word-level diff of each, with the removed and added words counted and checked against the list below (controller-io-bom.csv 34 words removed and 57 added, control-board-electrical-requirements.csv 25 and 89, controller-io.md 1 and 2 plus the whitespace line below, component-specification.md none).
+
+  The move: the 32 channel rows were moved into tables/channels.yaml and the four channel tables of controller-io.md re-rendered from it before any figure was substituted; regeneration then differed from the committed documents in one line only, the Flow meter row of controller-io.md (line 156). Its Count cell was typed `|  1 |` with a second space; a count column holds a whole number and renders it parted by one space, so it is now `| 1 |`. That line is a whitespace change of the count cell and the substitutions that followed do not restore it, so it is listed here with the other changed lines.
+
+  Every other change is a unit spelling the figure column fixes, a range dash, or a pending cell's one form. No number word is among them: no word changed to a digit and no digit to a word in any document. component-specification.md is byte-identical to its earlier state.
+
+  Reasons: unit spelling = unit spelling: the figure column holds one spelling of each figure and renders the unit from the generator's unit list (k/kohm to kΩ, R/ohm to Ω, degC to °C, and a space before W, V and %). Range = range of two figures sharing one unit: rendered with the en dash the figure column writes. Pending = the pending mark takes its one form, pending (WORDS; `NODE-ID`), naming the graph node of the work that settles it. Whitespace = a count cell holds a whole number and renders it without the stray padding the typed cell carried.
+
+  Totals: 28 changed places over 3 documents: unit spelling 22, range dash 2, pending form 3, whitespace of a count cell 1, number word 0.
+
+  Document control-board-electrical-requirements.csv:
+  - line 2: `kohm kohm kohm kohm ohm` to `kΩ kΩ kΩ kΩ Ω` (unit spelling)
+  - line 2: `ohm ohm (pending); 2k 100k` to `Ω Ω (pending (not yet read; it is read when the board carrying the device is designed, and does not block the division of the circuitry into boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)); 2 kΩ 100 kΩ` (pending form)
+  - line 5: `1k 10k 100R,` to `1 kΩ 10 kΩ 100 Ω,` (unit spelling)
+  - line 5: `analogue,"100k 1%). degC, 10k` to `analogue,"100 kΩ 1 %). °C, 10 kΩ` (unit spelling)
+  - line 5: `degC degC` to `°C °C` (unit spelling)
+  - line 5: `(0.4-2.5` to `(0.4–2.5` (range dash)
+  - line 5: `2k` to `2 kΩ` (unit spelling)
+  - line 11: `ohm` to `Ω Ω` (unit spelling)
+  - line 14: `120k 1W;` to `120 kΩ 1 W;` (unit spelling)
+  - line 18: `(pending).` to `(pending (not yet read; it is read when the board carrying the device is designed, and does not block the division of the circuitry into boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)).` (pending form)
+  Document controller-io-bom.csv:
+  - line 2: `100k 100k 10k 1% degC, 10k` to `100 kΩ 100 kΩ 10 kΩ 1 % °C, 10 kΩ` (unit spelling)
+  - line 6: `degC degC` to `°C °C` (unit spelling)
+  - line 11: `1k 47R` to `1 kΩ 47 Ω` (unit spelling)
+  - line 11: `1k 47R` to `1 kΩ 47 Ω` (unit spelling)
+  - line 11: `1k 47R` to `1 kΩ 47 Ω` (unit spelling)
+  - line 11: `2k` to `2 kΩ` (unit spelling)
+  - line 11: `120k` to `120 kΩ` (unit spelling)
+  - line 11: `120k 1W),GPIO` to `120 kΩ 1 W),GPIO` (unit spelling)
+  - line 11: `120k 1W),GPIO` to `120 kΩ 1 W),GPIO` (unit spelling)
+  - line 11: `12V ohm` to `12 V Ω` (unit spelling)
+  - line 11: `ohm` to `Ω` (unit spelling)
+  - line 22: `9-13.5` to `9–13.5` (range dash)
+  - line 27: `ohm ohm` to `Ω Ω` (unit spelling)
+  - line 27: `2k 100k` to `2 kΩ 100 kΩ` (unit spelling)
+  - line 27: `1k 10k 100R,` to `1 kΩ 10 kΩ 100 Ω,` (unit spelling)
+  - line 27: `ohm ohm ohm` to `Ω Ω Ω` (unit spelling)
+  Document controller-io.md:
+  - line 156: Flow meter row, Count cell `|  1 |` to `| 1 |` (whitespace of a count cell)
+  - line 197: `boards)` to `boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)` (pending form)
+links:
+  - target: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3
+    type: satisfies

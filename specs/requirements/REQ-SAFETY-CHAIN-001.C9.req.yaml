@@ -1,0 +1,16 @@
+id: REQ-SAFETY-CHAIN-001.C9
+type: criterion
+title: A heater power removal that has stopped removing is found before heater power is next made available
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The part that removes heater power can fail so that power stays available, and while everything else works nothing shows it. Each time the machine is switched on, and before heater power is made available, it checks with heater power commanded removed that power is not available, using an observation independent of the part checked. Where whether the part is open can be observed only while a load draws, the check is made by briefly commanding a load with power commanded removed. A load that cannot draw does not count as showing that power is removed.
+
+  Where power is found still available, no load runs, power is not commanded available, and the user is told that power cannot be removed and to disconnect the machine from its supply. Where the check cannot be made or its reading is in doubt, heater power is not kept available and no heater is run beyond the brief commands of the check. The finding is made again at every switch-on while the fault remains. This check is a detection in the sense of the single-fault criterion.
+
+  Out of scope: a failure that appears after the check has passed, which an independent element of the chain bounds until the next switch-on.
+links:
+  - target: REQ-SAFETY-CHAIN-001
+    type: criterion-of

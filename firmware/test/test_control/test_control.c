@@ -286,6 +286,8 @@ static void test_drive_level_stays_within_full_scale_at_extremes(void)
                                           "steam-pressure = -2147483647 .. 2147483647\n"
                                           "flow = -2147483647 .. 2147483647\n"
                                           "steam-knob = 0 .. 1000\n"
+                                          "mains-voltage = 0 .. 1441200\n"
+                                          "mains-current = 0 .. 37500\n"
                                           "loss-tolerance-window-ms = 4000000000\n"
                                           "excursion-bound-milli-c = 2147483647\n";
     const int32_t readings[] = { INT32_MIN, -1000000, 0, BREW_TARGET_MILLI_C, INT32_MAX };

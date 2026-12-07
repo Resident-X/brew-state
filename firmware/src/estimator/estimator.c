@@ -88,6 +88,16 @@ static bool quantity_measured_by(hw_sensor_channel_t channel, plant_quantity_t *
      */
     case HW_SENSOR_STEAM_KNOB:
         return false;
+    /*
+     * The supply voltage and the current drawn from it are measured at this
+     * seam and are offered to no correction: the plant model has no electrical
+     * state for either to be measured against. What they are for is a consumer
+     * asking whether load power is present and what it carries, which reads the
+     * channels directly.
+     */
+    case HW_SENSOR_MAINS_VOLTAGE:
+    case HW_SENSOR_MAINS_CURRENT:
+        return false;
     /* Not a channel, and so a measurement of nothing. */
     case HW_SENSOR_CHANNEL_COUNT:
         return false;

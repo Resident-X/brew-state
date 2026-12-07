@@ -96,6 +96,50 @@ def render(template_path, destination, substitutions):
     return destination
 
 
+#: The main board's pin allocation record, which names the mains measurement
+#: chip's select, data-ready and reset pins, and the record's names for them.
+PIN_RECORD = os.path.abspath(os.path.join(
+    FIRMWARE_DIR, "..", "hardware", "sunbeam-em7000", "main-board", "pin-allocation.yaml"))
+MAINS_CHIP_PINS = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
+
+
+def mains_chip_pins(record=PIN_RECORD):
+    """{"select" | "data_ready" | "reset": (port letter, pin number)} for the mains
+    measurement chip, as the board's pin allocation record gives them."""
+    import yaml
+
+    with open(record, encoding="utf-8") as handle:
+        channels = yaml.safe_load(handle).get("channels") or []
+    by_name = dict((entry.get("channel"), entry.get("controller_pin")) for entry in channels)
+    pins = {}
+    for role, name in MAINS_CHIP_PINS.items():
+        pin = by_name.get(name)
+        matched = re.match(r"^P([A-K])([0-9]{1,2})$", str(pin or ""))
+        if matched is None:
+            raise EmulationError("%s gives no controller pin for %s" % (record, name))
+        pins[role] = (matched.group(1), int(matched.group(2)))
+    return pins
+
+
+def pin_number(pin):
+    """A pin as the port models number it: port number times 16 plus the pin."""
+    return (ord(pin[0]) - ord("A")) * 16 + pin[1]
+
+
+def mains_chip_commands(pins=None):
+    """The emulator commands telling the serial port's model which pins the mains
+    measurement chip's select and reset lines are on."""
+    pins = pins or mains_chip_pins()
+    model = register_map.model_constants("spi3")
+    base = register_map.source_constants(EXERCISE)["SPI3_BASE"]
+    return "\n".join([
+        "sysbus WriteDoubleWord 0x%X %d" % (base + model["CHIP_SELECT_PIN"],
+                                            pin_number(pins["select"])),
+        "sysbus WriteDoubleWord 0x%X %d" % (base + model["CHIP_RESET_PIN"],
+                                            pin_number(pins["reset"])),
+    ])
+
+
 def channel_map_commands(source=seam_channels.CONVERTER_TABLE_SOURCE):
     """The emulator commands telling the converter model which converter channel
     each of its inputs is wired to, taken from the table the seam itself
@@ -114,6 +158,13 @@ def channel_map_commands(source=seam_channels.CONVERTER_TABLE_SOURCE):
     return "\n".join(commands)
 
 
+def machine_setup_commands(source=seam_channels.CONVERTER_TABLE_SOURCE):
+    """Every command that wires the machine's models to the board before the
+    artefact runs: the converter channel each converter input is, and the pins
+    the mains measurement chip is on."""
+    return "\n".join([channel_map_commands(source), mains_chip_commands()])
+
+
 #: The peripherals of the machine whose every access by the artefact is held to
 #: the offsets the part declares, as the platform description names them and as
 #: the part's register description does.
@@ -124,6 +175,7 @@ CHECKED_PERIPHERALS = {
     "spi3": "SPI3",
     "rcc": "RCC",
     "syscfg": "SYSCFG",
+    "exti": "EXTI",
     "gpioPortA": "GPIOA",
     "gpioPortC": "GPIOC",
     "gpioPortD": "GPIOD",
@@ -355,7 +407,8 @@ def parse_findings(output, lines=None):
             findings["init"] = int(parts[1])
         elif kind in ("sensor", "failed", "restored", "full_scale"):
             findings[kind][int(parts[1])] = {
-                "status": int(parts[2]), "value_milli": int(parts[3])}
+                "status": int(parts[2]), "value_milli": int(parts[3]),
+                "calibration": int(parts[4]) if len(parts) > 4 else None}
         elif kind == "stray":
             findings["stray"].append(int(parts[1]))
         elif kind == "conversions":
@@ -408,7 +461,7 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
         SCRIPT_TEMPLATE, os.path.join(BUILD_DIR, "emulation_check%s.resc" % suffix),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": channel_map_commands(), "ACCESS_LOG": access_log_commands(),
+         "CHANNEL_MAP": machine_setup_commands(), "ACCESS_LOG": access_log_commands(),
          "AFTERWARDS": "include @%s" % STRAY_STORES if stray_stores else ""})
 
     completed = subprocess.run(

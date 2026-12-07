@@ -1,0 +1,16 @@
+id: EV-SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET-C1-TEST-11
+type: evidence
+title: test evidence for SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T03:44:49.895468Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_mains_channels.py::test_the_first_reading_after_the_images_own_verified_write_is_corrected_and_calibrated
+  artifact_version: c22739b252726ee79244cc67e214fa632146e1a8
+attested_by: crun-c91e3047564fecf8
+links:
+  - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1
+    type: satisfies

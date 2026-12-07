@@ -5,13 +5,13 @@ title: A sensor that has stopped responding, a reading its state contradicts and
 status: active
 priority: should
 level: task
-version: 1
+version: 2
 text: |-
   The sensing thread. A reading that fails to change when the plant model requires it to is a fault, judged against commanded activity rather than elapsed time alone, and a stuck sensor and an unresponsive load are reported as indistinguishable where they are. Each reading is checked against what the machine's state and related readings make possible, so a heated mass that does not warm while driven, or a pressure a linked reading rules out, is a detected sensing fault that takes the machine to the safe state for what the faulty reading guards. A persistent overrun of the control period is treated as a fault, and state shared between concurrent activities is never observed part-updated.
 
   A sensing channel that is fitted but not enabled has no effect on the machine's behaviour until it is enabled, and enabling it brings it under the plausibility and liveness checks built here, which completes REQ-EXTENSIBILITY-001.C6 as the first increment advanced it.
 
-  The plant gains the related readings these checks compare, and the failure-injection path gains a stuck sensor. Missed deadlines and supply-timing faults are already targeted by other nodes (DEL-SIM-ESTIMATOR and the mains-phased actuation task) and are not targeted again.
+  The mains measurement chip is read from its data-ready interrupt (SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET), which holds SPI3 for one exchange on every sample, about a fifth of the processor. Enabling a channel on the temperature converters, which share SPI3, arbitrates the bus with that interrupt, and the overrun of the control period is judged with the interrupt's share of the processor counted. The plant gains the related readings these checks compare, and the failure-injection path gains a stuck sensor. Missed deadlines and supply-timing faults are already targeted by other nodes (DEL-SIM-ESTIMATOR and the mains-phased actuation task) and are not targeted again.
 links:
   - target: DEL-FIRMWARE-PROTECTION-AND-INTERFACE-DELIVERED-IN-VERTICAL-INCREMENTS.C6
     type: derives-from

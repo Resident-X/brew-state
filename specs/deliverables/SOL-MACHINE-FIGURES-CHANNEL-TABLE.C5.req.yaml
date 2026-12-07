@@ -1,7 +1,7 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C5
 type: criterion
 title: A figure a row or computed figure holds is refused when a template or note restates or anchors it, and record documents stay closed-world
-status: active
+status: deprecated
 version: 3
 measurement_type: binary
 verification: test

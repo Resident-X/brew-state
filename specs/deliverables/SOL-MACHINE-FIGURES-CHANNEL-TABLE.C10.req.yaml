@@ -1,7 +1,7 @@
 id: SOL-MACHINE-FIGURES-CHANNEL-TABLE.C10
 type: criterion
 title: A report lists the figures each note template and dated record leaves outside a marker
-status: active
+status: deprecated
 version: 1
 measurement_type: binary
 verification: test

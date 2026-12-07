@@ -1,13 +1,13 @@
 id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C2
 type: criterion
-title: The simulated machine runs in real time
+title: Simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  Its pace matches the real machine's, within a stated tolerance.
+text: |
+  The run covers the thread and at least 60 s beyond it. A hosted runner records the ratio and reports the assertion skipped, with the reason.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

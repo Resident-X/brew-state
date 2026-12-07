@@ -1,12 +1,12 @@
 id: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1
 type: criterion
-title: The firmware's mains reading path applies a stored gain and offset and marks an uncalibrated start
+title: The mains reading path applies a stored gain and offset per sample, takes a write into use only once it verifies, and marks an uncalibrated start
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |-
-  A test of the firmware's reading path for the isolated converter's two mains measurement channels fails a reading that ignores a stored gain or a stored offset, fails a restart that loses the stored values, and fails a start with no stored values that does not mark its mains readings as uncalibrated. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
+  A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
 links:
   - target: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET
     type: criterion-of

@@ -4,9 +4,9 @@ category: functional
 title: Protection acts on the machine without passing through the controller
 status: active
 priority: must
-version: 2
+version: 3
 text: |
-  The protective chain is the part of the machine that has to work when everything else has failed. Its whole value comes from owing nothing to the controller, the firmware, or any state either of them holds.
+  The protective chain is the part of the machine that has to work when everything else has failed. Its whole value comes from acting while owing nothing to the controller, the firmware, or any state either of them holds. The controller may still look for a latent fault in a part of the chain, on the conditions the single-fault criterion states; no element of the chain waits on that look in order to act.
 
   This is the requirement-level statement of the safety obligation for the parts of the chain that are built rather than assumed. Scope covers the control system and the electrical install.
 rationale: |

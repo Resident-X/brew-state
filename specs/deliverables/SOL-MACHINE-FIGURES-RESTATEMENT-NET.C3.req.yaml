@@ -1,0 +1,12 @@
+id: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C3
+type: criterion
+title: A dated reading renders as written, is never a live substitution, and is listed against its row
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Over a synthetic tempdir machine folder, a test shows a passage marked as a dated reading, with its date and the row it was read against, renders as written, passes the restatement rule, does not change when the row changes and the documents are regenerated, and is listed against its row; and that a dated-reading marker with no date or naming an absent row is refused, in text and in JSON. Out of scope: which real passages are dated, which the inspection criterion reads.
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET
+    type: criterion-of

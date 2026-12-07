@@ -1,5 +1,10 @@
 #include "hw_sim.h"
 
+#include <string.h>
+
+#include "mains_calibration.h"
+#include "nv_store.h"
+
 typedef struct {
     hw_reading_status_t status;
     int32_t value_milli;
@@ -11,6 +16,17 @@ static uint32_t sim_output_writes[ACTUATION_CHANNEL_COUNT];
 static uint32_t sim_millis;
 static bool sim_output_refused;
 static bool sim_output_channel_refused[ACTUATION_CHANNEL_COUNT];
+
+/*
+ * The backing store, and whether it has been brought to its erased state yet:
+ * a zero-filled array is not an erased store, so it is erased on first use
+ * rather than read as a record of zeros.
+ */
+static uint8_t sim_store[HW_SIM_STORE_BYTES];
+static bool sim_store_formatted;
+static bool sim_store_read_failing;
+static int32_t sim_store_programs_left = -1;
+static void (*sim_store_program_hook)(void);
 
 /*
  * The enumerations have no negative enumerator, so a compiler is free to give
@@ -28,7 +44,90 @@ static bool output_channel_in_range(hw_output_channel_t channel)
     return (unsigned)channel < (unsigned)ACTUATION_CHANNEL_COUNT;
 }
 
-void hw_sim_reset(void)
+static void store_ready(void)
+{
+    if (!sim_store_formatted) {
+        memset(sim_store, 0xFF, sizeof sim_store);
+        sim_store_formatted = true;
+    }
+}
+
+uint8_t *hw_sim_store(void)
+{
+    store_ready();
+    return sim_store;
+}
+
+void hw_sim_store_erase_all(void)
+{
+    store_ready();
+    memset(sim_store, 0xFF, sizeof sim_store);
+}
+
+void hw_sim_store_inject_read_error(bool failing)
+{
+    sim_store_read_failing = failing;
+}
+
+void hw_sim_store_cut_after(int32_t programs)
+{
+    sim_store_programs_left = programs < 0 ? -1 : programs;
+}
+
+void hw_sim_store_on_program(void (*hook)(void))
+{
+    sim_store_program_hook = hook;
+}
+
+static bool store_range(uint32_t offset, size_t length)
+{
+    return (size_t)offset <= sizeof sim_store && length <= sizeof sim_store - (size_t)offset;
+}
+
+bool nv_store_erase(void)
+{
+    store_ready();
+    if (sim_store_programs_left == 0) {
+        return false;
+    }
+    memset(sim_store, 0xFF, sizeof sim_store);
+    return true;
+}
+
+bool nv_store_program(uint32_t offset, const uint8_t *data, size_t length)
+{
+    store_ready();
+    if (!store_range(offset, length) || offset % NV_STORE_WORD_BYTES != 0u ||
+        length % NV_STORE_WORD_BYTES != 0u) {
+        return false;
+    }
+    if (sim_store_programs_left == 0) {
+        return false;
+    }
+    if (sim_store_programs_left > 0) {
+        sim_store_programs_left--;
+    }
+    /* Programming clears bits and never sets them, as flash does. */
+    for (size_t i = 0u; i < length; i++) {
+        sim_store[(size_t)offset + i] &= data[i];
+    }
+    if (sim_store_program_hook != NULL) {
+        sim_store_program_hook();
+    }
+    return true;
+}
+
+bool nv_store_read(uint32_t offset, uint8_t *data, size_t length)
+{
+    store_ready();
+    if (!store_range(offset, length) || sim_store_read_failing) {
+        return false;
+    }
+    memcpy(data, &sim_store[offset], length);
+    return true;
+}
+
+static void restart(void)
 {
     /*
      * Every channel comes up with nothing fitted to it rather than with a
@@ -48,6 +147,20 @@ void hw_sim_reset(void)
     }
     sim_millis = 0u;
     sim_output_refused = false;
+    mains_calibration_start();
+}
+
+void hw_sim_reset(void)
+{
+    sim_store_read_failing = false;
+    sim_store_programs_left = -1;
+    sim_store_program_hook = NULL;
+    restart();
+}
+
+void hw_sim_restart(void)
+{
+    restart();
 }
 
 void hw_sim_set_sensor(hw_sensor_channel_t channel, hw_reading_status_t status,
@@ -94,12 +207,23 @@ void hw_sim_set_output_channel_refused(hw_output_channel_t channel, bool refused
     sim_output_channel_refused[channel] = refused;
 }
 
+hw_store_state_t hw_calibration_store_state(void)
+{
+    return mains_calibration_store_state();
+}
+
 hw_reading_t hw_sensor_read(hw_sensor_channel_t channel)
 {
-    hw_reading_t reading = { HW_READING_ABSENT, 0 };
+    hw_reading_t reading = { HW_READING_ABSENT, 0, HW_CALIBRATION_NOT_APPLICABLE };
 
     if (!sensor_channel_in_range(channel)) {
         return reading;
+    }
+
+    /* The mains channels carry the store's calibration state whatever their
+     * status; every other channel takes no stored calibration. */
+    if (channel == HW_SENSOR_MAINS_VOLTAGE || channel == HW_SENSOR_MAINS_CURRENT) {
+        reading.calibration = mains_calibration_now().state;
     }
 
     /*

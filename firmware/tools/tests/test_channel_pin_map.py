@@ -119,7 +119,10 @@ class TheRecordNamesTheFirmwaresChannels(unittest.TestCase):
     def test_the_flow_input_and_the_steam_knob_carry_no_key_and_stay_unwired(self):
         # SOL-FW-CHANNELS-MAPPED-TO-THE-MAIN-BOARD-PINS-AND-COMPARED.C1: The flow input and the steam knob are not converter inputs, stay without a key at the firmware's no-input constant, and an entry the firmware has no channel for carries none of the keys.
         unwired = [channel for channel in sensor_channels() if channel not in wired_sensor_channels()]
-        self.assertEqual(["HW_SENSOR_FLOW", "HW_SENSOR_STEAM_KNOB"], unwired)
+        # The mains channels are not converter inputs either: they are read from
+        # the mains measurement chip on the serial port.
+        self.assertEqual(["HW_SENSOR_FLOW", "HW_SENSOR_STEAM_KNOB", "HW_SENSOR_MAINS_VOLTAGE",
+                          "HW_SENSOR_MAINS_CURRENT"], unwired)
         keyed = {"heat_c_drv", "heat_s_drv", "pump_c_gate", "pump_s_gate", "ntc_cof", "ntc_stm", "brew_an", "stmp_an"}
         for entry in record_entries():
             firmware_keys = sorted(key for key in entry if key.startswith("firmware_"))

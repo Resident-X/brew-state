@@ -383,7 +383,8 @@ problem or could not look. Its exit status is the verdict.
 The round also runs the component document check (`task docs:check`), a unit of
 the host group that is not a host-tier task, when the branch changes a path the
 document generator lists as read (`task docs:reads`, which holds every path the
-documents cite as well as every file they are drawn from) or the round gate's
+documents cite as well as every file they are drawn from, the tables of the machine's
+folder under `tables/` among them) or the round gate's
 selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
 
 The complete verification, `fw:verify`, runs nightly against `main`: the
@@ -635,6 +636,23 @@ assignment, so a record entry naming a pin for it fails. It uses the output pin
 check's strict reader, exit statuses (0 matches, 1 mismatch, 2 could not
 inspect) and PyYAML requirement, and its tests use synthetic firmware, maps and
 records only.
+
+`check_store_sector.py` holds the linked target image to where its
+non-volatile store is:
+
+```
+python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
+```
+
+The hardware seam keeps its records, the mains channels' calibration first, in
+one 128 Kbyte flash sector the linker script `boards/stm32h743vit6_image_in_bank1.ld`
+holds back from the image, in the bank no part of the image is in, so erasing it
+never stalls the code the control step runs from. The check reads the store's
+bounds from the image's own symbols, fails when any allocated section or any
+loadable segment, by run or by load address, lies in that bank, and fails when
+the image does not carry the calibration write function the builder calls over
+the debug probe. Exit status is 0 when the image passes, 1 when it does not, 2
+when the file is not an ELF image it can read; its tests use synthetic images.
 
 The plant model's invariants are additionally exercised across the range each
 coefficient declares admissible, rather than at the one nominal value. The

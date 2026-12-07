@@ -1,0 +1,12 @@
+id: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C4
+type: criterion
+title: The highest-ranked active condition alone sets what is shown, taken from the table
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  For every set of active conditions the lookup returns the keys, rhythm, sound and dial behaviour of the highest-ranked one alone, unblended, and nothing lit or sounding for an empty set. No source file holds lights, sound or dial behaviour for any condition: a test changes an entry in the declaration only and the lookup returns the changed showing with no code edit. Out of scope: timing the pattern onto pins, silencing, and latching a welded contact.
+links:
+  - target: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE
+    type: criterion-of

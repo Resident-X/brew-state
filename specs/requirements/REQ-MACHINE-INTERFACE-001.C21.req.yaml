@@ -1,0 +1,14 @@
+id: REQ-MACHINE-INTERFACE-001.C21
+type: criterion
+title: How each condition is shown is changed without changing the behaviour that raises it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The operator learns the machine's condition from how it is shown, and how it should be shown changes as the operator lives with the machine. Where the showing is bound into the behaviour that raises the condition, every change to what is seen or heard is a change to that behaviour, which includes the behaviour that protects the machine.
+
+  Changing what is seen, heard or pointed to for a condition leaves when the condition is raised, when it clears and what the machine does about it unchanged.
+links:
+  - target: REQ-MACHINE-INTERFACE-001
+    type: criterion-of
