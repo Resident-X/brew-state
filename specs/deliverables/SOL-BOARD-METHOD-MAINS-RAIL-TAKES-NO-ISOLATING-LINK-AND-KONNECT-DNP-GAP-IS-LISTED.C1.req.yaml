@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: inspection
-text: |-
-  The board design method's step that gives every rail an isolating link states that a mains-referenced rail takes none on the board, and states what stands in its place; the rail is isolated at the supply cord and first power runs through a current-limiting means in the cord, and the board's bring-up record names the rail's remaining probe points and the parts that separate its loads. The step's failing condition and the method's definition of a rail are amended to agree, and no other rail's requirement changes. A reader of the amended method alone can tell which rails take a link and which do not. Out of scope, the board records that already state the exception.
+text: |
+  The board design method's step that gives every rail an isolating link states that the rail a mains supply input produces, from the input pin through its series protection and sourced from the supply cord, takes none on the board, and states what stands in its place; the rail is isolated at the supply cord and first power runs through a current-limiting means in the cord, and the board's bring-up record names the rail's remaining probe points and the parts that separate its loads. The rail keeps its test points. A mains-referenced rail derived from it on the board keeps its link and the link's rating for the rail's voltage when open. The method's steps 3 and 4 admit a means in the supply cord, upstream of the input pin, only for a mains supply input, recorded with a dash in the link column and the reason "a means in the supply cord", and the first-power cross-check admits it. The step's failing condition and the method's definition of a rail are amended to agree, and no other rail's requirement changes. A reader of the amended method alone can tell which rails take a link and which do not. Out of scope, the board records that already state the exception.
 links:
   - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
     type: criterion-of

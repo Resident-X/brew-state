@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  Single-reviewer runs are recorded for the twenty-two-seed list, on the mid-tier model through the layout proof's own command, as the baselines the proof loads, and the proof is run once on that list and finds every seed the recorded runs find, the WORK-11 seed included, by the kit's pooled criterion, so that a blind review still reports every seeded workmanship defect as SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 requires. The test that pins the recorded baselines to the seed list passes on the new list, and the evidence states the cost of the recorded runs and of the proof run. Out of scope, the catalogue's items and any file of the proof design.
+  Five single-reviewer runs are recorded for the twenty-two-seed list, on the mid-tier model through the layout proof's own command, as the baselines the proof loads, and the proof is run once on that list and finds every seed the recorded runs find, the WORK-11 seed included, by the kit's pooled criterion, so that a blind review still reports every seeded workmanship defect as SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 requires. The test that pins the recorded baselines to the seed list passes on the new list, and the evidence states the cost of the recorded runs and of the proof run. Out of scope, the catalogue's items and any file of the proof design.
 links:
   - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP
     type: criterion-of

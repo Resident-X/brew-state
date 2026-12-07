@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The layout method's catalogue holds the zone-outline-step item WORK-11 that the heater wall board's round 7 proposed, with its review-proof seed
 status: active
-version: 1
+version: 2
 text: |
   Why this exists. The heater wall board's layout review, round 7 (hardware/sunbeam-em7000/heater-wall-board/layout-review.md), finding 7.2: the right edge of a front zone stepped 0.3 mm inward by a 0.424 mm 45-degree run, the same kind of offset WORK-5 forbids in tracks, here in a zone outline. A measurement could not state it, and the round proposed a judgement item, WORK-11, for the method's catalogue (docs/board-design-method.md), so the next board is held to it without anyone remembering.
 
@@ -14,6 +14,9 @@ text: |
   - It is not a measured rule and says so: WORK-5's 1 mm is a track figure with no published source, and applied to outlines it would flag the accepted short neck chamfers; a published guide on the edge steps of a copper pour, giving a figure, would turn it into a rule. The item adds no check line.
   - The seed, S22, is a +3V3 copper area added on B.Cu of the layout review proof design's copy, its right edge from (40.5, 16) stepping to (39.7, 16.8) and down to (39.7, 20), so the copy still passes the pre-order check; the test's count of workmanship items becomes eleven.
   - Single-reviewer runs are recorded for the twenty-two-seed list, through the path SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST adds to the layout proof, which this leaf depends on, and the proof is run once on the new list; its cost is stated in the evidence.
+  - Placement: WORK-11 is added after WORK-10 in docs/board-design-method.md, reusing the item text written in commit d6fa6f8b. stepped_zone() is added in hardware/tools/review_seed.py next to the helpers for jogs and narrowed tracks, and S22 after S21: outline (37, 13), (40.5, 13), (40.5, 16), (39.7, 16.8), (39.7, 20), (37, 20), net /+3V3 on B.Cu, located at (40.1, 16.4), enclosing the existing +3V3 B.Cu track from (38.5, 14) to (38.5, 19) so the area is connected and not an island. test_review_seed's count of workmanship items changes from ten to eleven. The seed is added through the existing seed list and layout edit, not through a new zone-writing helper or a measured rule.
+  - The baselines for the twenty-two-seed list are recorded through the dependency's command, never written into the baselines file by hand, five runs as SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9 names.
+  - If the blind proof misses S22, the miss is closed by sharpening the item or the views and repeating the review, as SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 requires. The prompt hash is recorded and not matched, so sharpening the item does not invalidate recorded runs.
   - Out of scope: any change to a board's design files, the pre-order check, and the catalogue's other items.
 rationale: |-
   Restores the behaviour REQ-BOARD-LAYOUT-PRACTICE-001.C1 asks of the practice: an item that a review found missing and recorded as proposed is not an item until the catalogue holds it. Split from the MFG-12 leaf because WORK-11's seed changes the seed list that the layout review proof's recorded baselines are keyed to.
