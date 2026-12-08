@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4
+type: criterion
+title: The main board's full pre-order check runs once for the clamp and side tests
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The clamp and side test module runs the main board's full pre-order check once and both tests that read its result use that one run; the tests' assertions are unchanged and each still fails when its checked property is absent from the result. Out of scope: the module's other tests.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of

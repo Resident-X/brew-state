@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C6
+type: criterion
+title: The complete verification declares the frozen-pass check and the round takes it from that declaration
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The complete verification's declaration lists hw:frozen-passes beside the other board gates, so the nightly runs it, and the round gate's test of the board tasks it is handed shows them equal to the declaration's board gates less the history command's, the frozen-pass check included and handed first. Out of scope: the nightly's other gates.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

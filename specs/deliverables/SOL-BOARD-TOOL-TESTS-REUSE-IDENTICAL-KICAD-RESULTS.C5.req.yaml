@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C5
+type: criterion
+title: A hand-started nightly runs every declared gate within the gates job's existing budget
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A nightly run started by hand on the branch runs every gate the complete verification declares to its verdict within the gates job's existing time budget, is not cancelled, and its record states each gate's wall time, the board tooling's tests' set against the 2 h 40 min to 2 h 52 min before this change. A gate failing on a defect owned by another maintenance solution is reported, not hidden. Out of scope: the sweep's result.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of
