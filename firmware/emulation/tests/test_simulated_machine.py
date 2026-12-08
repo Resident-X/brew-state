@@ -648,20 +648,25 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
                          ["started", "stopped", "error"])
 
 
+def plant_environment(test):
+    """The plant library built and named to the bridge for one test: the
+    bridge's module."""
+    import build_plant_library
+    import plant_bridge
+    import run_closed_loop_check as closed_loop
+    library = build_plant_library.build(closed_loop.PLANT_LIBRARY_BUILD_DIR)
+    held = dict(os.environ)
+    os.environ.update({plant_bridge.LIBRARY_ENV: library,
+                       plant_bridge.PARAMETERS_ENV: closed_loop.PLANT_PARAMETERS})
+    test.addCleanup(lambda: (os.environ.clear(), os.environ.update(held)))
+    return plant_bridge
+
+
 class ThePlantFollowsSimulatedTime(unittest.TestCase):
     """The free-running bridge, over the plant model itself."""
 
     def setUp(self):
-        import build_plant_library
-        import plant_bridge
-        import run_closed_loop_check as closed_loop
-        self.module = plant_bridge
-        library = build_plant_library.build(closed_loop.PLANT_LIBRARY_BUILD_DIR)
-        self.environment = {plant_bridge.LIBRARY_ENV: library,
-                            plant_bridge.PARAMETERS_ENV: closed_loop.PLANT_PARAMETERS}
-        held = dict(os.environ)
-        os.environ.update(self.environment)
-        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(held)))
+        self.module = plant_environment(self)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: During the free run the plant's own time follows the emulator's simulated time: no plant step is refused
     def test_the_plant_advances_by_elapsed_time_under_the_levels_then_in_force(self):
@@ -687,6 +692,51 @@ class ThePlantFollowsSimulatedTime(unittest.TestCase):
             bridge.quantity(self.module.PLANT_QUANTITY_BREW_TEMPERATURE_C), cold + 1.0)
         self.assertEqual(bridge.refused_steps, 0)
         self.assertEqual(bridge.step_count, 4000)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model
+    def test_every_actuation_channels_level_reaches_the_free_running_plant(self):
+        module = self.module
+        # (channel, the compare register that drives it or None for a plain
+        # output, a level of its own)
+        table = (
+            (module.ACTUATION_CHANNEL_BREW_HEATER, None, 110),
+            (module.ACTUATION_CHANNEL_STEAM_HEATER, None, 220),
+            (module.ACTUATION_CHANNEL_PUMP, 1, 330),
+            (module.ACTUATION_CHANNEL_STEAM_PUMP, 0, 440),
+        )
+        self.assertEqual(sorted(row[0] for row in table),
+                         list(range(module.ACTUATION_CHANNEL_COUNT)))
+        self.assertEqual({compare: channel for channel, compare, _ in table
+                          if compare is not None}, module.ACTUATION_CHANNEL_BY_COMPARE)
+        self.assertEqual(tuple(channel for channel, compare, _ in table if compare is None),
+                         module.PLAIN_OUTPUT_CHANNELS)
+
+        bridge = module.PlantBridge()
+        handed = []
+        step = bridge._lib.plant_model_step_reporting
+
+        def watched(model, actuation, *rest):
+            handed.append(list(actuation._obj.level_permille))
+            return step(model, actuation, *rest)
+
+        bridge._lib.plant_model_step_reporting = watched
+        clock = [0]
+        commanded = [0] * module.ACTUATION_CHANNEL_COUNT
+        for channel, compare, level in table:
+            if compare is None:
+                commanded[channel] = level
+        bridge.attach_commanded_levels(lambda: list(commanded))
+        bridge.run_free(lambda: clock[0])
+        for _, compare, level in table:
+            if compare is not None:
+                bridge.on_compare_write(compare, level)
+        clock[0] = 10000
+        bridge.catch_up()
+
+        self.assertEqual(len(handed), 1)
+        for channel, _, level in table:
+            with self.subTest(channel=channel):
+                self.assertEqual(handed[0][channel], level)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
     def test_a_step_the_plant_refuses_is_counted(self):
@@ -1344,6 +1394,68 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
         self.assertEqual(before["PANEL"]["keys"]["PWR"], ("E", 2))
         self.assertEqual(after["PANEL"]["keys"]["PWR"], ("E", 9))
         self.assertTrue(any("key1" in f for f in channels.wiring_faults(moved)))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model
+    def test_every_converter_channel_reads_its_own_plant_quantity(self):
+        module = plant_environment(self)
+        # (record channel, converter input, converter channel, plant quantity)
+        table = (
+            ("ntc_cof", 0, 10, module.PLANT_QUANTITY_BREW_TEMPERATURE_C),
+            ("ntc_stm", 1, 11, module.PLANT_QUANTITY_STEAM_TEMPERATURE_C),
+            ("brew_an", 2, 3, module.PLANT_QUANTITY_BREW_PRESSURE_BAR),
+            ("stmp_an", 3, 8, module.PLANT_QUANTITY_STEAM_PRESSURE_BAR),
+        )
+        svd = provision.ensure(quiet=True)["svd"]
+        wiring = channels.wiring()
+        self.assertEqual(sorted(e["channel"] for e in wiring if e["role"] == "sensor"),
+                         sorted(row[0] for row in table))
+        model = register_map.model_constants("adc1")
+        converter = register_map.peripheral_map(svd, "ADC1")[0]
+        window = converter + model["CHANNEL_BASE"]
+        writes = [(address, value) for address, value in runner.settings(wiring, svd)["WRITES"]
+                  if window <= address < window + 4 * model["PORT_INPUTS"]]
+        self.assertEqual(sorted(writes),
+                         [(window + 4 * index, number) for _, index, number, _ in table])
+
+        # The converter's model on the host, wired by those writes.
+        names = {"self": mock.MagicMock()}
+        with open(os.path.join(base.PERIPHERALS, "adc1.py"), encoding="utf-8") as handle:
+            code = compile(handle.read(), "adc1.py", "exec")
+
+        def access(offset=None, value=0, read=False):
+            names["request"] = type("Request", (), {
+                "IsInit": offset is None, "IsWrite": offset is not None and not read,
+                "IsRead": read, "Offset": offset, "Value": value})()
+            exec(code, names)
+            return names["request"].Value
+
+        access()
+        for address, number in writes:
+            access(address - converter, number)
+
+        bridge = module.PlantBridge()
+        quantities = dict((quantity, 1.0) for _, _, _, quantity in table)
+        bridge.quantity = quantities.__getitem__
+
+        def readings():
+            bridge._refresh_injected_counts()
+            read = {}
+            for channel, _, number, _ in table:
+                access(model["SQR1"], number << model["SQR1_SQ1_SHIFT"])
+                read[channel] = access(model["DR"], read=True)
+            return read
+
+        os.environ["BREW_STATE_EMULATION_PERIPHERALS_DIR"] = base.PERIPHERALS
+        with mock.patch.object(module, "_bridge", bridge), mock.patch.object(sys, "path",
+                                                                            list(sys.path)):
+            for channel, _, _, quantity in table:
+                with self.subTest(channel=channel):
+                    before = readings()
+                    quantities[quantity] += 10.0
+                    after = readings()
+                    self.assertGreater(after[channel], before[channel])
+                    self.assertEqual({k: v for k, v in after.items() if k != channel},
+                                     {k: v for k, v in before.items() if k != channel})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give
     def test_an_unnamed_channel_or_another_pin_converter_channel_or_drive_is_a_fault(self):
