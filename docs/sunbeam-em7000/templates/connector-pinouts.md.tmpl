@@ -129,12 +129,12 @@ Each contact that carries a channel carries the channel `controller-io.md` names
 |---|---|---|---|
 | 1 | Buzzer terminal on the drive side | direct — the drive transistor `Q8` is on the main board | measured |
 | 2 | Buzzer terminal on the return side | direct, to the main board's `R59` ({{row|channel-figures|panel-buzzer-signal-100-ohm|figure}} to ground) | measured |
-| 3 | `PWR` group: two switches in parallel, and one indicator cathode | switches via `R41` ({{row|channel-figures|operator-panel-keys-signal-1-kohm|figure}}); indicator via `R31`; reaches the main board at `R69` | measured; the panel-side components traced earlier (*Traced*) |
-| 4 | `MAN` group: two switches in parallel, and two indicator cathodes | switches via `R42`; indicators via `R30` and `R32`; main board `R68` | measured; as above |
-| 5 | `ONE` group: two switches in parallel, and one indicator cathode | switches via `R43`; indicator via `R33`; main board `R67` | measured; as above |
-| 6 | `TWO` group: two switches in parallel, and two indicator cathodes | switches via `R44`; indicators via `R62` and `R34`; main board `R66` | measured; as above |
+| 3 | `PWR` group: two switches in parallel, and {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}} indicator cathode | switches via `R41` ({{row|channel-figures|operator-panel-keys-signal-1-kohm|figure}}); indicator via `R31`; reaches the main board at `R69` | measured; the panel-side components traced earlier (*Traced*) |
+| 4 | `MAN` group: two switches in parallel, and {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}} indicator cathodes | switches via `R42`; indicators via `R30` and `R32`; main board `R68` | measured; as above |
+| 5 | `ONE` group: two switches in parallel, and {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}} indicator cathode | switches via `R43`; indicator via `R33`; main board `R67` | measured; as above |
+| 6 | `TWO` group: two switches in parallel, and {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}} indicator cathodes | switches via `R44`; indicators via `R62` and `R34`; main board `R66` | measured; as above |
 | 7 | Indicator common `+V` — the anode rail for every group | gated on the main board by `Q7` (`VCC5` through `Q7`) | measured; `Q7` read from sheet 3-3 |
-| 8 | `PRG` group: two switches in parallel, and two indicator cathodes | switches via `R45`; indicators via `R63` and `R35`; main board `R65` | measured; as above |
+| 8 | `PRG` group: two switches in parallel, and {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}} indicator cathodes | switches via `R45`; indicators via `R63` and `R35`; main board `R65` | measured; as above |
 | 9 | Switch common — the grounded leg of all ten switches, `GND` | direct | measured |
 
 **This is the earlier map counted from the other end.** An earlier version of this file gave pin 1 as the switch common and pin 9 as a buzzer terminal, and said which pin was number 1 was not established. The signals and their order are unchanged; the numbering is reversed, now that pin 1 is defined. **The buzzer's terminal order, previously unestablished, is now read:** pin 1 is on the transistor side and pin 2 on the ground-return side.
@@ -150,19 +150,19 @@ half was pressed.
 
 | Key | Switches | Indicator elements |
 |---|---|---|
-| `PWR` | `S1`, `S6` | 1 |
-| `MAN` | `S2`, `S7` | 2 |
-| `ONE` | `S3`, `S8` | 1 |
-| `TWO` | `S4`, `S9` | 2 |
-| `PRG` | `S5`, `S10` | 2 |
+| `PWR` | `S1`, `S6` | {{row|channel-figures|operator-panel-led-indicators-count-1|count}} |
+| `MAN` | `S2`, `S7` | {{row|channel-figures|operator-panel-led-indicators-count-2|count}} |
+| `ONE` | `S3`, `S8` | {{row|channel-figures|operator-panel-led-indicators-count-1|count}} |
+| `TWO` | `S4`, `S9` | {{row|channel-figures|operator-panel-led-indicators-count-2|count}} |
+| `PRG` | `S5`, `S10` | {{row|channel-figures|operator-panel-led-indicators-count-2|count}} |
 
 *(Provenance: physical spare-part board, traced. {{count|operator-panel-keys|Words}} keys, ten switches, {{count|operator-panel-led-indicators|words}} indicator elements.)*
 
 **This is why the circuit diagram numbers only `S1`–`S8`.** That range is the **main board's** list of
-ground-switched inputs, not the panel's list of switches: five arrive from this panel as parallel
-pairs, and three — the sheet's `WAT`, `HOT` and `STM` — arrive from the tank level sensor and the two
+ground-switched inputs, not the panel's list of switches: {{count|operator-panel-keys|words}} arrive from this panel as parallel
+pairs, and {{count|water-level-sensor+control-knob-microswitches|words}} — the sheet's `WAT`, `HOT` and `STM` — arrive from the tank level sensor and the {{count|control-knob-microswitches|words}}
 knob microswitches, which are elsewhere in the machine and not on this board. The sheet draws those
-three with plain switch symbols rather than pushbutton symbols, which is correct and was the clue.
+{{count|water-level-sensor+control-knob-microswitches|words}} with plain switch symbols rather than pushbutton symbols, which is correct and was the clue.
 There is no `S9`/`S10` on the sheet because the main board cannot see them.
 
 ### Each line does double duty, and the rail gate is what makes that work
@@ -189,11 +189,11 @@ Two consequences follow, and both bear on a replacement:
 | Resource | Count | For |
 |---|---|---|
 | Bidirectional line — sinks indicator current, reads as an input with a pull-up | {{count|operator-panel-keys}} | One per key group |
-| Timer output | 1 | Anode rail gate, for both blanking and brightness |
-| Digital output | 1 | Buzzer drive stage |
+| Timer output | {{count|indicator-anode-rail-gate}} | Anode rail gate, for both blanking and brightness |
+| Digital output | {{count|panel-buzzer}} | Buzzer drive stage |
 
-**Seven pins for the whole panel**, plus a ground. Not the fourteen a separately-driven reading of
-the enumeration gives. The three ground-switched inputs the machine has elsewhere — tank level, hot
+**{{count|operator-panel-keys+indicator-anode-rail-gate+panel-buzzer|Words}} pins for the whole panel**, plus a ground. Not the fourteen a separately-driven reading of
+the enumeration gives. The {{count|water-level-sensor+control-knob-microswitches|words}} ground-switched inputs the machine has elsewhere — tank level, hot
 water knob, steam knob — are additional and reach the board on their own wires.
 
 ## Gauge and water-indicator board — 9-way harness
@@ -226,7 +226,7 @@ whether both capacitors exist, is not established — and the `U8`/`U9` swap is 
 since transposing two designators between two parts is a different error from an off-by-one on a
 single one. Nothing here depends on which.
 
-**The wire count only closes this way, and it closes exactly.** Two bipolar motors driven from the
+**The wire count only closes this way, and it closes exactly.** {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|Words}} bipolar motors driven from the
 main board would need eight phase conductors. Add the water indicator's cathode and the anode rail
 that lights it and that is ten, before any supply or ground conductor is counted. Driving the
 `VID66-08` locally needs seven conductors — supply, ground, `RST`, and a direction and a step line
@@ -397,11 +397,11 @@ indicator ramp and the low-water lamp could be dropped without anything noticing
 | Resource | Count | For |
 |---|---|---|
 | Timer output | {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge}} | `FA` and `FB` — step clocks, one per gauge, needing an even rate |
-| Digital output | 2 | `DIRA` and `DIRB` |
-| Digital output | 1 | `RST` |
-| Digital output | 1 | `WATER` indicator cathode |
+| Digital output | {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge}} | `DIRA` and `DIRB` |
+| Digital output | {{count|gauge-driver-reset}} | `RST` |
+| Digital output | {{count|low-water-indicator}} | `WATER` indicator cathode |
 
-**Six pins — but not six equivalent pins**, since {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|words}} must be timer channels and all five driver
+**Six pins — but not six equivalent pins**, since {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|words}} must be timer channels and all {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} driver
 lines must clear a {{row|channel-figures|espresso-resistance-to-pour-gauge-peripheral-class-3-15-v|figure}} input threshold that a {{coincidence|3.3 V|channel-figures:steam-path-pressure-transducer-signal-3-3-v}} part is not guaranteed to reach. The gated anode rail reaches this assembly too, on contact 7, but it
 is the same timer output already counted for the button panel — a second connector pin, not a second
 controller pin. And — if the board is retained — **no stepper driver in the parts list**. That is not
@@ -479,7 +479,7 @@ Header `CZ1` on the main board: unmarked, white, **three ways, pitch 2.54 mm, 0.
 
 ### Temperature sensors
 
-Three headers on the main board take the three two-wire leads. Each is unmarked white, **two ways, pitch 2.54 mm, 0.63 mm pins**, of the same type as the flow meter's; the coffee sensor's is silkscreened `RT1` (inspection items `B12.fam` to `B14.map`; measured, inspected; the headers are shown close up in the photograph supporting `B12.map`, `photos/ntc-two-pin-headers.jpg`). **Pin 1 is the square solder pad.** The steam-wand sensor's connector is fitted rotated 180° from the other two, so its pin 1 is at the opposite end; the coffee connector's silkscreen `RT1` is the only designator the inspection read, and which of `RT2` and `RT3` the steam-block and steam-wand headers carry was not recorded.
+Three headers on the main board take the {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}} two-wire leads. Each is unmarked white, **two ways, pitch 2.54 mm, 0.63 mm pins**, of the same type as the flow meter's; the coffee sensor's is silkscreened `RT1` (inspection items `B12.fam` to `B14.map`; measured, inspected; the headers are shown close up in the photograph supporting `B12.map`, `photos/ntc-two-pin-headers.jpg`). **Pin 1 is the square solder pad.** The steam-wand sensor's connector is fitted rotated 180° from the other two, so its pin 1 is at the opposite end; the coffee connector's silkscreen `RT1` is the only designator the inspection read, and which of `RT2` and `RT3` the steam-block and steam-wand headers carry was not recorded.
 
 | Connector | Pin | Lead | Goes to |
 |---|---|---|---|
@@ -602,7 +602,7 @@ The three are consistent with {{row|channel-figures|coffee-thermoblock-temperatu
 
 ### Gauge driver: input thresholds
 
-The driver is the `VID66-08`, two channels, on the retained gauge assembly. **The constraint is the datasheet's figure: `VIH` at least {{row|channel-figures|espresso-resistance-to-pour-gauge-peripheral-class-3-15-v|figure}} and `VIL` at most 1.35 V**, absolute across a `VDD` of {{coincidence|4.5|channel-figures:brew-path-pressure-sensor-signal-kind-4-5-v}}–5.5 V, on all five control lines (`RST`, `FA`, `DIRA`, `FB`, `DIRB`) (published unverified, read at source: *VID6608* datasheet, Hong Kong VID Company, revision 1, 2022, as § The gauge driver's control lines above sets out in full). **The revision of the fitted part is unread:** the gauge assembly is a preassembled sandwich that could not be taken apart, so the marking on the chip beyond the part number was not read, and the figures are the datasheet's for the part number the service documents name (item `D10.ic`; the part number itself is confirmed on the gauge board). A replacing design meets the datasheet figure with margin. Nothing is held pending for the thresholds.
+The driver is the `VID66-08`, two channels, on the retained gauge assembly. **The constraint is the datasheet's figure: `VIH` at least {{row|channel-figures|espresso-resistance-to-pour-gauge-peripheral-class-3-15-v|figure}} and `VIL` at most 1.35 V**, absolute across a `VDD` of {{coincidence|4.5|channel-figures:brew-path-pressure-sensor-signal-kind-4-5-v}}–5.5 V, on all {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} control lines (`RST`, `FA`, `DIRA`, `FB`, `DIRB`) (published unverified, read at source: *VID6608* datasheet, Hong Kong VID Company, revision 1, 2022, as § The gauge driver's control lines above sets out in full). **The revision of the fitted part is unread:** the gauge assembly is a preassembled sandwich that could not be taken apart, so the marking on the chip beyond the part number was not read, and the figures are the datasheet's for the part number the service documents name (item `D10.ic`; the part number itself is confirmed on the gauge board). A replacing design meets the datasheet figure with margin. Nothing is held pending for the thresholds.
 
 ### Panel indicator elements and the low-water indicator
 

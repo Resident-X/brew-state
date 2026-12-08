@@ -3610,6 +3610,18 @@ class ARowFigureHasOneOwner(Net):
         self.assertEqual("qty", self.net("restated-figure", NOTES, 4, "amps")["column"])
         self.net("restated-figure", NOTES, 5, "span")
 
+    def test_a_grouped_whole_number_is_the_count_a_row_holds(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, FACTS, facts_text(*NET_ROWS, net_row("many", "9 mm", 1200)))
+        for written in ("1200", "1,200", "1 200", "1\u2009200"):
+            for document, said in ((NOTES, written), (NOTE_TEMPLATE, written)):
+                with self.subTest(written=written, document=document):
+                    write(self.root, document, f"# N\n\nThere are {said} of them.\n")
+                    self.assertEqual("qty", self.net("restated-figure", document, 3, "many")["column"])
+                    os.remove(os.path.join(self.root, document))
+        write(self.root, NOTES, "# N\n\nThere are 1,201 of them, 1,2 of those and 0,120 more.\n")
+        self.passing()
+
     def test_what_is_not_the_figure_a_row_holds_passes(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
         write(self.root, NOTES, "# N\n\nIt is 4.8 A, 4.80 V, 12 pins, 123 W, 1234 turns, 123.0 mm,\n"
@@ -4036,6 +4048,7 @@ class TheRegisterOfDatedRecords(Net):
             ({**good, "record": "trail.md"}, "names no dated record the register holds"),
             ({key: value for key, value in good.items() if key != "section"}, "names no section"),
             ({key: value for key, value in good.items() if key != "date"}, "no reading or amendment date"),
+            ({**good, "page": "1"}, "has no key 'page'"),
             ("dated-records:trail", "names no section"),
         ):
             with self.subTest(given=given):
@@ -4155,6 +4168,17 @@ class TheRealRecordAgreesWithTheNet(unittest.TestCase):
                 if renderer.anchored_keys(start, end, standing) & set(held):
                     self.assertTrue(start in renderer.excused or start in renderer.dated,
                                     (renderer.template, renderer.output[start:end]))
+
+    def test_the_tables_readme_documents_the_dated_record_input_and_the_fix_for_each_of_its_refusals(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8: tables/README.md gives each net refusal's message with the fix it names
+        (row,) = [line for line in real_text(f"{MACHINE}/tables/README.md").splitlines()
+                  if line.startswith("| `table-inputs` |")]
+        self.assertIn('{record: dated-records:ROW, section: ..., date: "YYYY-MM-DD"}', row)
+        for words in ("names no dated record the register holds", "names no section of the record",
+                      "names no reading or amendment date", "has no key"):
+            self.assertIn(f"`{words}`", row)
+            self.assertIn(words, " ".join(real_text("firmware/tools/generate_component_docs.py").replace(
+                '"\n                      "', "").split()))
 
     def test_the_reads_listing_and_the_descriptions_name_the_register_and_the_note_templates(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: the reads listing names the register and every note template, and the descriptions name them

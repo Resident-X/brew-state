@@ -698,7 +698,8 @@ def _read(text: str, records: bool) -> tuple[str, list[int]]:
 
 def figures(text: str, records: bool = False, integers: bool = False) -> list[Figure]:
     """The figures of class F of a text, in order, and, with `integers`, the bare
-    integers of three or more digits too, which carry no unit (None)."""
+    integers of three or more digits too, thousands parted or not, which carry no
+    unit (None)."""
     read, places = _read(text, records)
     dates = [match.span() for match in _DATE.finditer(read)] if integers else []
 
@@ -740,11 +741,12 @@ def figures(text: str, records: bool = False, integers: bool = False) -> list[Fi
         following = joined and next((f for at, f in found if at == joined.end() and f.unit), None)
         if following:
             found.append((match.start(), figure(match, match.group("number"), following.unit, "number")))
+        elif integers and re.fullmatch(r"\d{3,}", _normal(match.group("number"))):
+            # A whole number, its thousands parted or not, is a bare integer.
+            if not any(low <= match.start() < high for low, high in dates):
+                found.append((match.start(), figure(match, match.group("number"), None, "number")))
         elif re.search(r"[.,]", match.group("number")):
             found.append((match.start(), figure(match, match.group("number"), "", "number")))
-        elif integers and re.fullmatch(r"\d{3,}", _normal(match.group("number"))) and not any(
-                low <= match.start() < high for low, high in dates):
-            found.append((match.start(), figure(match, match.group("number"), None, "number")))
     return [f for _, f in sorted(found, key=lambda entry: entry[0])]
 
 

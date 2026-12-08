@@ -134,7 +134,7 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `table-provenance` | Give the row exactly one provenance of the three above, and a pending mark only on a cell. |
 | `table-grade` | Use a grade the shared evidence grades section holds. |
 | `table-basis` | Say where the figure was read, measured or worked from. |
-| `table-inputs` | Name the rows an `inferred` grade was worked from, as `table:row`, other than the row itself, and give inputs to no other grade. |
+| `table-inputs` | Name the rows an `inferred` grade was worked from, as `table:row`, other than the row itself, or a dated record as `{record: dated-records:ROW, section: ..., date: "YYYY-MM-DD"}`, and give inputs to no other grade. For a dated record: `names no dated record the register holds`, name a row of `dated-records.yaml` of the kind `dated record` (add it, or correct `record`); `names no section of the record`, add `section`; `names no reading or amendment date`, add `date` as `"YYYY-MM-DD"`; `has no key`, remove that key, as only `record`, `section` and `date` are read. |
 | `table-pending` | Name the work in words and by an active node, and write no value in a pending cell. |
 | `table-missing` | A marker names a table with no file here: write the file or correct the name. |
 | `row-missing` | A marker, or a count term, names a row the table does not have, or a selection that picks none: correct the id. |
