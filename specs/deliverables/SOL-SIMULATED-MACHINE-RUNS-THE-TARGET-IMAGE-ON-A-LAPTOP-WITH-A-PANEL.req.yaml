@@ -28,8 +28,8 @@ links:
   - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     type: justified-by
 brief_confirmation:
-  confirmer: claude-sonnet-5-5 independent brief reviewer
-  fingerprint: cdd8be73d86a10490daa97cbc9a85c08f04bc99b809c2da6deab25f8ded400b5
+  confirmer: independent brief reviewer (claude-sonnet-5-5)
+  fingerprint: 625cd91bbd602d5f3bfc7188c2d45ae4e50c82b9ac0a60913de5e7096e372b2c
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2
