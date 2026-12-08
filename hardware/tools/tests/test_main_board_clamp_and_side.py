@@ -876,6 +876,18 @@ def empty_user_configuration():
             yield home
 
 
+#: The one full check of the committed main board this module runs, once it has run.
+_COMMITTED_CHECK = []
+
+
+def committed_full_check():
+    """full_check_lines() of the committed board in an empty user configuration, run once and copied to each reader."""
+    if not _COMMITTED_CHECK:
+        with empty_user_configuration():
+            _COMMITTED_CHECK.append(full_check_lines())
+    return tuple(list(part) for part in _COMMITTED_CHECK[0])
+
+
 # --- Fixtures ----------------------------------------------------------------------------------
 
 
@@ -1246,8 +1258,7 @@ class FullCheck(Committed):
     def test_the_full_pre_order_check_of_the_committed_main_board_has_no_violation_line_beyond_its_accepted_ones(self):
         # SOL-MAIN-BOARD-EXCEPTIONS-COVER-EVERY-REPORTED-SHORTFALL-PAIR.C1: A run of the pre-order check on the finished main board lists no mains-to-mains shortfall pair that no draft entry of the separation basis record covers, and each pair added to the record has a draft entry stating its ground and the element bounding the fault. Out of scope is signing any entry.
         # SOL-BOARD-TOOLING-TESTS-DO-NOT-ASSUME-THE-OWNERS-MAC.C2: The test that runs the full pre-order check on the committed main board reports no line saying the design does not include a footprint or symbol library, and no violation line beyond the board's accepted ones, on a host whose layout editor user configuration holds no library tables, and after the run, whether the check passed or raised, the check's KiCad environment is as it was before. Out of scope are the board's accepted lines and any other check.
-        with empty_user_configuration():
-            lines, accepted, warned = full_check_lines()
+        lines, accepted, warned = committed_full_check()
         self.assertEqual(unsigned_violation_lines(lines), [])
         self.assertTrue(all(line.startswith("ACCEPTED") for line in accepted))
         # The tiers ran: accepted lines of a class the workmanship record signs, warning lines of a class the severity policy marks, and no side_fiducials line.
@@ -1306,8 +1317,7 @@ class FullCheck(Committed):
         self.assertTrue(test_point_pair_problems(apart, sign_off))
         self.assertRaises(AssertionError, test_point_pair_problems, centres, sign_off.replace("- S-80.", "- S-79."))
         # The same full-check run as the test above: no hole_to_hole violation, and each pair of plated pads at 2.0 mm of each of the five headers accepted by exactly one line.
-        with empty_user_configuration():
-            lines, _, _ = full_check_lines()
+        lines, _, _ = committed_full_check()
         # Each pair of test points the check reports against each other's courtyard is a pair S-80 signs, and the check reports at least one.
         reported = courtyard_pair_lines(lines)
         self.assertTrue(reported)
@@ -1340,6 +1350,37 @@ class FullCheck(Committed):
             found = unlocked_thermistor(board_items(unlock_one(text, net)))
             self.assertEqual(len(found), 1, net)
             self.assertTrue(found[0].endswith(f"on /{net}"), found)
+
+
+class OneFullCheck(unittest.TestCase):
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4: The clamp and side test module runs the main board's full pre-order check once, inside the empty user configuration its callers use now, and both tests that read its result use that one run; the tests' assertions are unchanged and each still fails when its checked property is absent from the result. Out of scope: the module's other tests.
+    def test_both_readers_of_the_full_check_share_one_run_in_an_empty_user_configuration_and_each_fails_on_a_result_lacking_its_property(self):
+        ran = []
+
+        def lacking():
+            home = os.environ.get("KICAD_CONFIG_HOME")
+            ran.append((home, os.listdir(home)))
+            return [], [], []
+
+        readers = ("test_the_full_pre_order_check_of_the_committed_main_board_has_no_violation_line_beyond_its_accepted_ones",
+                   "test_the_74_test_points_use_the_small_footprint_that_clears_the_courtyard_rule_and_each_same_connector_header_pair_is_accepted_once")
+        module = sys.modules[__name__]
+        with mock.patch.object(module, "_COMMITTED_CHECK", []), mock.patch.object(module, "full_check_lines", lacking):
+            result = unittest.TestResult()
+            unittest.TestSuite(FullCheck(name) for name in readers).run(result)
+        self.assertEqual(result.errors, [])
+        self.assertEqual(sorted(test._testMethodName for test, _ in result.failures), sorted(readers))
+        self.assertEqual(len(ran), 1)
+        self.assertEqual(ran[0][1], [], "the run's user configuration was not empty")
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4: The clamp and side test module runs the main board's full pre-order check once, inside the empty user configuration its callers use now, and both tests that read its result use that one run; the tests' assertions are unchanged and each still fails when its checked property is absent from the result. Out of scope: the module's other tests.
+    def test_a_reader_that_changes_its_copy_of_the_result_leaves_the_next_readers_whole(self):
+        module = sys.modules[__name__]
+        with mock.patch.object(module, "_COMMITTED_CHECK", []), \
+                mock.patch.object(module, "full_check_lines", lambda: (["a"], ["b"], ["c"])):
+            for part in committed_full_check():
+                part.clear()
+            self.assertEqual(committed_full_check(), (["a"], ["b"], ["c"]))
 
 
 class ClampCopper(Committed):

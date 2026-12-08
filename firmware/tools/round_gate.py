@@ -15,8 +15,8 @@ changes only documents, the requirement graph or a board design runs neither.
 The board tier runs the pre-order board check and the tests of the board tooling
 without the tests that run the seeded-fault proof, which stays on demand. It
 runs only when the branch changes a board design, anything a board design
-reads, the board tooling, the round gate's own code or the task runner's
-definition file, and a branch that changes none of those does not need KiCad,
+reads, the board tooling, the shared tool test runner its tests run through,
+the round gate's own code or the task runner's definition file, and a branch that changes none of those does not need KiCad,
 the rasteriser or the font the tooling tests draw with. It is judged on the
 changed paths alone: it runs when those cannot be told, or when the files the
 designs read cannot be listed, and not on unknown changed lines, which only
@@ -220,11 +220,12 @@ HOST_READS = (
 
 #: Every path the board tier reads that is not a KiCad file wherever it sits: the
 #: hardware tree, which holds the designs and the tooling that checks them, the
-#: round gate's own code, and the task runner's definition file, taken whole as
+#: shared test runner the tooling's tests run through, the round gate's own code, and the task runner's definition file, taken whole as
 #: the emulation tier takes it. The board tooling's own files are under the
 #: hardware tree, so they need no entry of their own.
 BOARD_READS = (
     "hardware/",
+    "firmware/tools/run_tool_tests.py",
     "firmware/tools/round_gate.py",
     "firmware/tools/task_gate.py",
     "Taskfile.yml",
@@ -295,6 +296,7 @@ TWIN_MODEL_READS = (
     "hardware/sunbeam-em7000/",
     "hardware/tools/board_check.py",
     "hardware/tools/board_geometry.py",
+    "hardware/tools/kicad_cache.py",
     "hardware/tools/sexpr.py",
     "hardware/tools/tests/board_fixtures.py",
     "hardware/proof/gate-proof/gate-proof.kicad_pro",

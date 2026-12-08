@@ -33,6 +33,11 @@ such line once to its own error output, at the start of a line, however many
 modules report it, so whoever reads the run can tell a missing tool from a
 finding.
 
+With `--kicad-cache` the run makes one folder for KiCad results, names it to
+every module's process in BOARD_CHECK_KICAD_CACHE and removes it when the run
+ends, however it ends; the board check reuses results kept there for identical
+inputs.
+
 Exit status is 0 only when at least one module was found, every module passed
 and at least one test ran.
 """
@@ -44,8 +49,10 @@ import concurrent.futures
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 TESTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests")
@@ -53,6 +60,10 @@ TESTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests")
 #: The most modules run at once unless asked otherwise. The modules are as much
 #: waiting as working, so more than this only slows each of them.
 DEFAULT_WORKER_CAP = 6
+
+
+#: The variable naming the folder the board check keeps KiCad results in.
+KICAD_CACHE = "BOARD_CHECK_KICAD_CACHE"
 
 
 #: The start of the line a module writes when a tool it needs is missing.
@@ -95,7 +106,7 @@ def discover(directory: str) -> list[str]:
     return [os.path.basename(path)[: -len(".py")] for path in paths]
 
 
-def run_module(module: str, directory: str, cwd: str | None = None) -> dict:
+def run_module(module: str, directory: str, cwd: str | None = None, extra: dict | None = None) -> dict:
     started = time.monotonic()
     if cwd is None:
         command, where = [sys.executable, "-m", "unittest", module], directory
@@ -104,7 +115,7 @@ def run_module(module: str, directory: str, cwd: str | None = None) -> dict:
         where = cwd
     try:
         done = subprocess.run(command, cwd=where, capture_output=True, text=True, check=False,
-                              env=unsigned_environment(os.environ))
+                              env=unsigned_environment({**os.environ, **(extra or {})}))
         status, output = done.returncode, done.stdout + done.stderr
     except OSError as error:
         status, output = 1, f"could not start: {error}\n"
@@ -138,6 +149,10 @@ def main(argv: list[str]) -> int:
         "--cwd", default=None,
         help="run each module by discovery from this directory, as a serial run from it does",
     )
+    parser.add_argument(
+        "--kicad-cache", action="store_true",
+        help="make a folder for KiCad results for this run, name it to the modules and remove it at the end",
+    )
     args = parser.parse_args(argv)
     if args.workers is None:
         args.workers = default_workers(os.cpu_count(), max(args.worker_cap, 1))
@@ -156,17 +171,23 @@ def main(argv: list[str]) -> int:
     started = time.monotonic()
     results = []
     reported = set()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(run_module, module, directory, cwd) for module in modules]
-        for future in concurrent.futures.as_completed(futures):
-            result = future.result()
-            results.append(result)
-            for line in missing_tool_lines(result["output"]):
-                if line not in reported:
-                    reported.add(line)
-                    print(line, file=sys.stderr, flush=True)
-            verdict = "ok" if passed(result) else "FAILED"
-            print(f"{verdict:6} {result['module']}: {result['tests']} tests in {result['seconds']:.1f}s", flush=True)
+    cache = tempfile.mkdtemp(prefix="kicad-cache-") if args.kicad_cache else None
+    extra = {KICAD_CACHE: cache} if cache else None
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(run_module, module, directory, cwd, extra) for module in modules]
+            for future in concurrent.futures.as_completed(futures):
+                result = future.result()
+                results.append(result)
+                for line in missing_tool_lines(result["output"]):
+                    if line not in reported:
+                        reported.add(line)
+                        print(line, file=sys.stderr, flush=True)
+                verdict = "ok" if passed(result) else "FAILED"
+                print(f"{verdict:6} {result['module']}: {result['tests']} tests in {result['seconds']:.1f}s", flush=True)
+    finally:
+        if cache:
+            shutil.rmtree(cache, ignore_errors=True)
 
     failed = [result for result in results if not passed(result)]
     for result in sorted(failed, key=lambda result: result["module"]):

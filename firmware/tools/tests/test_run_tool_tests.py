@@ -8,6 +8,7 @@ as a command, reading the exit status and what it prints.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -426,6 +427,193 @@ class TheRunnerRunsFilesFromTheSerialRunsDirectoryAndForwardsAMissingTool(unitte
         refused = self.run_runner("--worker-cap", "0")
         self.assertEqual(2, refused.returncode)
         self.assertIn("--worker-cap must be at least 1", refused.stderr)
+
+
+#: A module recording the cache folder it was named, and whether that is a folder while it runs.
+RECORDS_THE_CACHE = """
+import os, unittest
+class Records(unittest.TestCase):
+    def test_records(self):
+        named = os.environ.get("BOARD_CHECK_KICAD_CACHE")
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), __name__ + ".saw"), "w") as handle:
+            handle.write("%s\\n%s" % (named, named is not None and os.path.isdir(named)))
+"""
+
+#: A module that leaves a file in the cache folder and fails.
+FILLS_THE_CACHE_AND_FAILS = RECORDS_THE_CACHE + """
+        with open(os.path.join(named, "entry"), "w") as handle:
+            handle.write("held")
+        self.fail("a failing worker")
+"""
+
+
+class TheRunnersCacheOptionMakesOneFolderForTheRun(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.environment = {name: value for name, value in os.environ.items() if name != "BOARD_CHECK_KICAD_CACHE"}
+
+    def module(self, name, source):
+        with open(os.path.join(self.directory.name, name + ".py"), "w", encoding="utf-8") as handle:
+            handle.write(source)
+
+    def run_runner(self, *extra, **environment):
+        return subprocess.run(
+            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", self.directory.name, *extra],
+            capture_output=True, text=True, check=False, env={**self.environment, **environment},
+        )
+
+    def saw(self, name):
+        with open(os.path.join(self.directory.name, name + ".saw"), encoding="utf-8") as handle:
+            named, folder = handle.read().split("\n")
+        return named, folder == "True"
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_every_worker_is_named_one_folder_which_is_gone_when_the_run_ends(self):
+        for name in ("test_a", "test_b"):
+            self.module(name, RECORDS_THE_CACHE)
+        result = self.run_runner("--kicad-cache")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        first, second = self.saw("test_a"), self.saw("test_b")
+        self.assertEqual(first, second)
+        self.assertTrue(first[1], "the folder did not exist while the module ran")
+        self.assertFalse(os.path.exists(first[0]))
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_each_run_makes_a_folder_of_its_own_whatever_folder_it_inherited(self):
+        self.module("test_a", RECORDS_THE_CACHE)
+        inherited = tempfile.mkdtemp(dir=self.directory.name)
+        self.run_runner("--kicad-cache", BOARD_CHECK_KICAD_CACHE=inherited)
+        first = self.saw("test_a")[0]
+        self.run_runner("--kicad-cache")
+        second = self.saw("test_a")[0]
+        self.assertNotEqual(first, second)
+        self.assertNotIn(inherited, (first, second))
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_the_folder_is_removed_with_what_it_holds_when_a_worker_fails(self):
+        self.module("test_a", FILLS_THE_CACHE_AND_FAILS)
+        result = self.run_runner("--kicad-cache")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("a failing worker", result.stdout)
+        named, existed = self.saw("test_a")
+        self.assertTrue(existed)
+        self.assertFalse(os.path.exists(named))
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_the_folder_is_removed_when_the_run_itself_is_broken_off(self):
+        self.module("test_a", RECORDS_THE_CACHE)
+        named = []
+
+        def broken(module, directory, cwd, extra):
+            named.append(extra["BOARD_CHECK_KICAD_CACHE"])
+            raise KeyboardInterrupt
+
+        with mock.patch.object(run_tool_tests, "run_module", broken):
+            with self.assertRaises(KeyboardInterrupt):
+                run_tool_tests.main(["--tests", self.directory.name, "--kicad-cache"])
+        self.assertEqual(1, len(named))
+        self.assertFalse(os.path.exists(named[0]))
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_without_the_option_no_folder_is_named(self):
+        self.module("test_a", RECORDS_THE_CACHE)
+        result = self.run_runner()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(("None", False), self.saw("test_a"))
+
+
+#: The option, or any shortening of it the runner's command line would take for it, or the variable the board check reads.
+NAMES_THE_CACHE = re.compile(r"BOARD_CHECK_KICAD_CACHE|--kicad-cache")
+SHORTENED = re.compile(r"--k(i(c(a(d(-(c(a(c(h(e)?)?)?)?)?)?)?)?)?)?(?![\w-])")
+
+
+def names_the_cache(line):
+    return bool(NAMES_THE_CACHE.search(line) or ("run_tool_tests.py" in line and SHORTENED.search(line)))
+
+
+def declarations(path, section):
+    """(the task or job, the line) of every line of a declaration file, comments aside; section is "tasks" or "jobs"."""
+    with open(path, encoding="utf-8") as handle:
+        lines = handle.read().splitlines()
+    inside, owner = None, None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            inside, owner = line.split(":")[0], None
+        elif inside == section and re.match(r"  \S", line):
+            owner = line.strip().split(": ")[0].rstrip(":")
+        yield owner or "(top level)", line
+
+
+def included(path):
+    """Every task file `path` includes, and those they include."""
+    found = []
+    inside = False
+    with open(path, encoding="utf-8") as handle:
+        lines = handle.read().splitlines()
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line.startswith(" "):
+            inside = line.startswith("includes:")
+            if inside and line.strip() != "includes:":
+                raise AssertionError(f"{path} writes its includes in a form this test does not read: {line}")
+            continue
+        if not inside:
+            continue
+        named = re.match(r"  [^ :][^:]*:\s*(\S+)?\s*$", line) or re.match(r"    taskfile:\s*(\S+)\s*$", line)
+        if named and named.group(1):
+            target = os.path.normpath(os.path.join(os.path.dirname(path), named.group(1).strip("\"'")))
+            if os.path.isdir(target):
+                target = os.path.join(target, "Taskfile.yml")
+            found += [target] + included(target)
+        elif named is None and not re.match(r"    (dir|optional|internal|flatten|aliases|vars|excludes|checksum)\b|      ", line):
+            raise AssertionError(f"{path} writes an include in a form this test does not read: {line}")
+    return found
+
+
+def cache_users(taskfile, workflows):
+    """Every (file name, task or job) naming the cache in the task file, those it includes and the workflows."""
+    files = [(path, "tasks") for path in [taskfile] + included(taskfile)] + [(path, "jobs") for path in workflows]
+    return sorted({(os.path.basename(path), owner) for path, section in files
+                   for owner, line in declarations(path, section) if names_the_cache(line)})
+
+
+class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_exactly_the_two_board_test_tasks_pass_the_option_and_nothing_else_names_a_folder(self):
+        folder = os.path.join(REPOSITORY, ".github", "workflows")
+        workflows = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
+        self.assertIn(os.path.join(folder, "nightly-verify.yml"), workflows)
+        taskfile = os.path.join(REPOSITORY, "Taskfile.yml")
+        self.assertEqual([("Taskfile.yml", "hw:test"), ("Taskfile.yml", "hw:test:round")], cache_users(taskfile, workflows))
+        for task in ("hw:test", "hw:test:round"):
+            lines = [line for owner, line in declarations(taskfile, "tasks") if owner == task and names_the_cache(line)]
+            self.assertEqual(1, len(lines), lines)
+            self.assertRegex(lines[0], r"^      - python3 \S+/tools/run_tool_tests\.py --tests \{\{\.HW_DIR\}\}/tools/tests .*\{\{\.CLI_ARGS\}\} --kicad-cache$")
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2: Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+    def test_a_folder_named_anywhere_else_is_found(self):
+        with tempfile.TemporaryDirectory() as top:
+            def write(name, text):
+                os.makedirs(os.path.dirname(os.path.join(top, name)), exist_ok=True)
+                with open(os.path.join(top, name), "w", encoding="utf-8") as handle:
+                    handle.write(text)
+                return os.path.join(top, name)
+
+            taskfile = write("Taskfile.yml", "version: '3'\nincludes:\n  a: more/a.yml\n  b:\n    taskfile: ./b\n"
+                             "env:\n  BOARD_CHECK_KICAD_CACHE: /tmp/x\ntasks:\n  quiet:\n    cmds:\n"
+                             "      # --kicad-cache in a comment\n      - python3 tool.py --kicad-cli x\n"
+                             "  hw:verify:\n    cmds:\n      - python3 t/run_tool_tests.py --kicad-c\n")
+            write("more/a.yml", "tasks:\n  hidden:\n    env:\n      BOARD_CHECK_KICAD_CACHE: x\n")
+            write("b/Taskfile.yml", "includes:\n  c: c.yml\ntasks: {}\n")
+            write("b/c.yml", "tasks:\n  deep:\n    cmds:\n      - run --kicad-cache\n")
+            workflow = write("night.yml", "name: n\njobs:\n  gates:\n    env:\n      BOARD_CHECK_KICAD_CACHE: y\n"
+                             "    steps:\n      - run: task fw:verify\n  other:\n    steps:\n      - run: task hw:verify\n")
+            self.assertEqual([("Taskfile.yml", "(top level)"), ("Taskfile.yml", "hw:verify"), ("a.yml", "hidden"),
+                              ("c.yml", "deep"), ("night.yml", "gates")], cache_users(taskfile, [workflow]))
 
 
 if __name__ == "__main__":
