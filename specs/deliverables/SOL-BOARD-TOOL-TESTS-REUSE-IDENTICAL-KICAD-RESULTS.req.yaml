@@ -31,3 +31,7 @@ links:
     type: targets
   - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
     type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor for crun-3952f3f2a1e4b857)
+  fingerprint: f4c2cd72a5ed5170d83421ed42490f10233f93e41eb80e809b3ac0a9981c3ec4
+  gating_profile: ""
