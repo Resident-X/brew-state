@@ -102,7 +102,10 @@ above. The boards judged are those of every layout-plan.md the last commit holds
 routed pass. A routed pass missing from the working tree fails, and so does a
 board with one whose board file, plan or placement heading is gone; a board
 removed whole, its board file and plan both gone, is retired and does not fail. A
-pass with no one router commit, a new pass among them, does not fail. A board
+pass with no router copper after it, a new pass among them, does not fail; one
+whose router cannot be told, its router copper first on more than one line of
+history or in a merge commit, is held as routed to its text before every such
+commit, and stays held after any later router. A board
 file deleted and added again, or replaced by a board of another name, is a new
 board whose predecessor's passes are not held to it. The working tree's plan is read in the folder git detects the board
 renamed to, if any. A shallow clone, a repository with no commit, no board to
