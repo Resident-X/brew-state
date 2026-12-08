@@ -56,6 +56,7 @@ from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_geometry  # noqa: E402
+import kicad_cache  # noqa: E402
 import sexpr  # noqa: E402
 
 MIN_PYTHON = (3, 9)
@@ -274,7 +275,7 @@ def isolate_kicad(kicad_cli: str, version: str, home: str) -> Dict[str, str]:
             handle.write(f'({kind}_lib_table\n\t(version 7)\n\t(lib (name "KiCad")(type "Table")'
                          f'(uri "${{KICAD{major}_TEMPLATE_DIR}}/{kind}-lib-table")(options "")'
                          '(descr "The libraries KiCad installs with itself"))\n)\n')
-    return environment
+    return kicad_cache.Environment(environment, home, version)
 
 
 # --- Finding the designs -------------------------------------------------------
@@ -7490,9 +7491,10 @@ def run_kicad(command: List[str], cwd: str, output: str = "report.json") -> Tupl
     output = os.path.join(cwd, output)
     if os.path.exists(output):
         os.remove(output)
+    command = command + ["-o", output]
     try:
-        result = subprocess.run(command + ["-o", output], cwd=cwd, capture_output=True, text=True,
-                                timeout=KICAD_TIMEOUT_S, env=KICAD_ENVIRONMENT)
+        result = kicad_cache.execute(command, cwd, output, KICAD_ENVIRONMENT, lambda: subprocess.run(
+            command, cwd=cwd, capture_output=True, text=True, timeout=KICAD_TIMEOUT_S, env=KICAD_ENVIRONMENT))
     except subprocess.TimeoutExpired:
         return None, f"KiCad did not finish within {KICAD_TIMEOUT_S} s"
     said = " ".join((result.stdout + " " + result.stderr).split())
@@ -10252,7 +10254,8 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
     nonce = secrets.token_hex(8)
     files, unreachable = design_files(design, repository)
     found += unreachable
-    with tempfile.TemporaryDirectory(prefix="board-check-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="board-check-") as scratch, kicad_cache.design_check(
+            scratch, os.path.join(scratch, "repository"), nonce, DESIGN_RECORD_NAMES, KICAD_LIBRARY_VARIABLE):
         # Only what git tracks is copied, so KiCad checks the design as the
         # repository holds it and nothing left lying beside it on this machine.
         # Each file keeps its place in the repository, so a sheet or a library
@@ -10606,6 +10609,12 @@ def run(root: str, kicad_cli: str, git: str = "git", out=sys.stdout,
 WHOLE_REPOSITORY = "./"
 
 
+#: Every record the check reads itself to judge a design.
+DESIGN_RECORD_NAMES = (RECORD_NAME, PIN_RECORD_NAME, CONTROLLER_RECORD_NAME, PARTS_RECORD_NAME, CATALOGUE_NAME, DERATING_NAME,
+                       WORKMANSHIP_ACCEPTANCE_NAME, SEVERITY_POLICY_NAME, PIN_LIMITS_NAME, BOARD_RULES_NAME,
+                       MANUFACTURER_LIMITS_NAME)
+
+
 def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     """Every file, and every folder read whole, that a board design the repository tracks reads.
 
@@ -10622,9 +10631,7 @@ def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     for design in designs:
         reads.add(design.directory + "/" if design.directory else WHOLE_REPOSITORY)
         reads.update(design_files(design, repository)[0])
-        for name in (RECORD_NAME, PIN_RECORD_NAME, CONTROLLER_RECORD_NAME, PARTS_RECORD_NAME, CATALOGUE_NAME, DERATING_NAME,
-                     WORKMANSHIP_ACCEPTANCE_NAME, SEVERITY_POLICY_NAME, PIN_LIMITS_NAME, BOARD_RULES_NAME,
-                     MANUFACTURER_LIMITS_NAME):
+        for name in DESIGN_RECORD_NAMES:
             record = find_record(top, design.directory, repository.tracked, name)
             if record:
                 reads.add(record)
