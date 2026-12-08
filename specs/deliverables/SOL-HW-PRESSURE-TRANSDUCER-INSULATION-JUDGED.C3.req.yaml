@@ -1,0 +1,12 @@
+id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C3
+type: criterion
+title: Every figure the constraints record holds pending against the assembly is recorded with its source and its pending mark ended
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Every row of the constraints record whose settling work is the design task of the board or assembly carrying the steam-path or brew-path transducer is ended: the rating of the part fitted for the pressure sensors' insulation barrier, the steam-path transducer actually fitted with its proof, burst, full scale and insulation rating, and the transducer's price and stock, each with its figure and source and the pending mark removed. A mark ends only on a sourced figure, and a row naming another owner is left to that owner. Out of scope: the machine inspection's check of the over-pressure valve's opening pressure and position, and rows held against the boards' own design tasks.
+links:
+  - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C1
+type: criterion
+title: The condensate leg is designed and the temperature it delivers to the transducer is recorded with its source against the media temperature the basis states
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  The steam-path assembly record names the leg's geometry: where it tees into the existing steam path, its length, orientation and fall, its tube material and fittings, and the condensate it holds in front of the transducer port. It records the temperature the leg delivers at the transducer port with its source (a calculation with its arithmetic and the inputs' sources, or a maker's figure), and compares it with the media temperature figure the constraints record's section Steam-path transducer pressure states; a delivered temperature above that figure, or with no source, fails. The leg inserts instrumentation into a path that already exists and re-routes no water path. It reuses the existing basis section and the function-forms record's steam-path transducer section and builds no parallel record. Out of scope: fitting the leg on the machine, the brew tap's siting, and stating the basis media temperature figure itself, which the maintenance item that adds it owns.
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED
+    type: criterion-of
