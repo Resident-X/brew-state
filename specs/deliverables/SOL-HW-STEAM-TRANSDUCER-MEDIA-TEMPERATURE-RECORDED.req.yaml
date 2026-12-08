@@ -25,3 +25,7 @@ links:
     type: justified-by
   - target: DEC-MACHINE-RECORD-FOLDER-PER-MACHINE
     type: justified-by
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: 7bf4d1b496e0107722d4aaa7ed5123c4de2cb7909aaece4daee260b0c0703b8f
+  gating_profile: ""
