@@ -1542,7 +1542,7 @@ class TheGeneratorListsWhatItReads(Project):
         # Cited paths: the first is asked after at the root and found beside the documents.
         "evidence.md", EVIDENCE, "reference-machine.md",
         # The machine's folder, whose every Markdown file a declared figure is held against.
-        f"{FOLDER}/", GRADES, CHANNELS, f"{FOLDER}/tables/",
+        f"{FOLDER}/", GRADES, CHANNELS, f"{FOLDER}/tables/", f"{FOLDER}/tables/dated-records.yaml",
         *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
         generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
@@ -3197,7 +3197,7 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         self.assertEqual("pass", json.loads(result.stdout)["verdict"])
         text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
                               capture_output=True, text=True, check=False)
-        self.assertIn("PASSED: 4 document(s) match regenerated output.", text.stdout)
+        self.assertIn("PASSED: 8 document(s) match regenerated output.", text.stdout)
 
     def test_the_reads_listing_names_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
@@ -3307,6 +3307,8 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
             text = real_text(f"{MACHINE}/templates/{name}.tmpl")
             for match in generator.MARKER.finditer(text):
                 fields = generator._fields(match.group(1))
+                if fields[:2] == ["quote", "coincidence"]:
+                    fields = ["quote", *fields[3:]]
                 if fields[:2] == ["quote", "file"] and fields[2].startswith("controller-design/"):
                     kept += 1
                     for found in generator.figures(fields[4]):
@@ -3389,13 +3391,15 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
                     shutil.copy(source, os.path.join(root, path))
             self.assertEqual("pass", generator.run(root, write=False)["verdict"])
             figures = f"{REAL_TABLES}/channel-figures.yaml"
-            row = "coffee-thermoblock-temperature-sensor-signal-100-kohm"
+            # A row no anchor quotes and no coincidence names: a change to one that is would
+            # be refused until those are read again.
+            row = "operator-panel-keys-signal-47-ohm"
             before = {d: real_text(d) for d in REAL_DOCUMENTS}
             with open(os.path.join(root, figures), encoding="utf-8") as handle:
                 data = yaml.safe_load(handle)
             (changed,) = [r for r in data["rows"] if r["id"] == row]
-            self.assertEqual("100 kΩ", changed["figure"])
-            changed["figure"] = "120 kΩ"
+            self.assertEqual("47 Ω", changed["figure"])
+            changed["figure"] = "68 Ω"
             with open(os.path.join(root, figures), "w", encoding="utf-8") as handle:
                 yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
             report = generator.run(root, write=False)
@@ -3412,8 +3416,8 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
             for document in (REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
                 with open(os.path.join(root, document), encoding="utf-8") as handle:
                     regenerated = handle.read()
-                self.assertIn("120 kΩ", regenerated, document)
-                self.assertLess(regenerated.count("100 kΩ"), before[document].count("100 kΩ"), document)
+                self.assertIn("68 Ω", regenerated, document)
+                self.assertLess(regenerated.count("47 Ω"), before[document].count("47 Ω"), document)
             self.assertEqual("pass", generator.run(root, write=False)["verdict"])
 
 
@@ -3506,6 +3510,547 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
             self.assertGreater(len(fix.strip()), 10, kind)
         # The grade vocabulary is read from the shared section: a grade it holds is not copied into the readme's rule.
         self.assertNotIn("published unverified", readme)
+
+
+REGISTER = f"{FOLDER}/tables/dated-records.yaml"
+NOTES = f"{FOLDER}/notes-of-it.md"
+NOTE_TEMPLATE = f"{FOLDER}/templates/notes-of-it.md.tmpl"
+OTHER = f"{FOLDER}/other.md"
+OTHER_TEMPLATE = f"{FOLDER}/templates/other.md.tmpl"
+GRADES_TEMPLATE = f"{FOLDER}/templates/{os.path.basename(GRADES)}.tmpl"
+NET_COLUMNS = {"note": "text", "rating": "figure", "qty": "count"}
+
+
+def net_row(identifier: str, rating: str, qty="none", provenance=None) -> dict:
+    return {"id": identifier, "note": "a note", "rating": rating, "qty": qty,
+            "provenance": provenance or dict(READING)}
+
+
+NET_ROWS = (net_row("amps", "4.80 A", 123), net_row("span", "0.4–2.5 V"), net_row("rail", "3.3 V"))
+
+
+def registered(identifier: str, file: str, kind: str, date="none", trail="none", tool="none") -> dict:
+    return {"id": identifier, "file": file, "kind": kind, "date": date, "trail": trail, "tool": tool,
+            "provenance": {"decision": "DEC-TEST-001"}}
+
+
+def register_text(*rows: dict) -> str:
+    return yaml.safe_dump({"columns": dict.fromkeys(("file", "kind", "date", "trail", "tool"), "text"),
+                           "rows": list(rows)}, sort_keys=False, allow_unicode=True)
+
+
+def facts_text(*rows: dict) -> str:
+    return yaml.safe_dump({"columns": NET_COLUMNS, "rows": list(rows)}, sort_keys=False, allow_unicode=True)
+
+
+class Net(Project):
+    """A synthetic project whose facts table holds figures the net must keep to one owner."""
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, FACTS, facts_text(*NET_ROWS))
+
+    def sheet(self, text: str) -> None:
+        write(self.root, template(SHEET), f"Ref,Serves\nE1,{text}\n")
+
+    def net(self, kind: str, document: str, line: int, row: str) -> dict:
+        """The one failure of a kind in a file, in the report, naming its line and row, and in text."""
+        report = self.check()
+        self.assertEqual("fail", report["verdict"], report)
+        found = [e for e in report["errors"] if e["kind"] == kind and e["document"] == document]
+        self.assertEqual(1, len([e for e in found if e["lines"] == [line] and e["row"] == row]), report["errors"])
+        error = next(e for e in found if e["lines"] == [line] and e["row"] == row)
+        self.assertIn(f"{document} line {line}:", error["message"])
+        self.assertIn(row, error["message"])
+        self.assertEqual("facts", error["table"])
+        result = run(self.root, "check")
+        self.assertEqual(1, result.returncode)
+        self.assertIn(f"ERROR [{kind}] {document}", result.stdout)
+        self.assertIn(error["message"], result.stdout)
+        machine = run(self.root, "check", "--format", "json")
+        self.assertEqual(1, machine.returncode)
+        self.assertIn(error, json.loads(machine.stdout)["errors"])
+        return error
+
+    def passing(self) -> None:
+        self.assert_passes_once_regenerated()
+
+
+class ARowFigureHasOneOwner(Net):
+    def test_a_note_stating_a_row_figure_or_a_three_digit_count_fails_naming_file_line_and_row(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, NOTES, "# N\n\nIt draws 4,80 amps.\nThere are 123 of them.\nOutput 2.5 V.\n")
+        error = self.net("restated-figure", NOTES, 3, "amps")
+        self.assertIn("{{row|facts|amps|rating}}", error["message"])
+        self.assertIn(NOTE_TEMPLATE, error["message"])
+        self.assertEqual("qty", self.net("restated-figure", NOTES, 4, "amps")["column"])
+        self.net("restated-figure", NOTES, 5, "span")
+
+    def test_what_is_not_the_figure_a_row_holds_passes(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, NOTES, "# N\n\nIt is 4.8 A, 4.80 V, 12 pins, 123 W, 1234 turns, 123.0 mm,\n"
+                                "dated 2026-01-23, part AB123, ~~4.80 A~~ and <!-- 4.80 A -->.\n")
+        write(self.root, f"{FOLDER}/controller-design/history.md", "# H\n\nIt drew 4.80 A, 123 of them.\n")
+        self.passing()
+
+    def test_a_note_below_a_subfolder_is_told_it_has_no_template(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, f"{FOLDER}/photos/README.md", "Shows 4.80 A.\n")
+        self.assertIn("has no template", self.net("restated-figure", f"{FOLDER}/photos/README.md", 1, "amps")["message"])
+
+    def test_a_record_template_that_types_the_figure_fails_and_substituting_it_passes(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        self.sheet("4.80 A")
+        self.net("restated-figure", template(SHEET), 2, "amps")
+        self.sheet(marker("row", "facts", "amps", "rating"))
+        self.passing()
+
+    def test_a_declared_authored_row_figure_fails_unless_it_names_a_row_that_holds_it(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it, and record documents stay closed-world
+        self.sheet(marker("authored", "4.80 A", "derived"))
+        error = self.net("restated-figure", template(SHEET), 2, "amps")
+        self.assertIn("{{authored|4.80 A|REASON|row|facts:amps}}", error["message"])
+        self.sheet(marker("authored", "4.80 A", "derived", "row", "facts:amps"))
+        self.passing()
+        self.sheet(marker("authored", "4.80 A", "derived", "row", "facts:span"))
+        self.net("coincidence-row", template(SHEET), 2, "span")
+        self.net("restated-figure", template(SHEET), 2, "amps")
+
+    def test_a_record_documents_figure_still_needs_its_authored_reason_beside_a_coincidence(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: record documents stay closed-world
+        self.sheet(marker("coincidence", "4.80 A", "facts:amps"))
+        self.assert_error("figure-undeclared", template(SHEET), "4.80 A")
+        self.sheet(marker("coincidence", "7 mm", "facts:amps"))
+        self.assert_error("figure-undeclared", template(SHEET), "7 mm")
+
+    def test_an_anchor_on_a_row_figure_fails_wherever_it_points_unless_declared(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, FACTS, facts_text(*NET_ROWS, net_row("coil", "6.6 W")))
+        held = marker("row", "facts", "amps", "rating")
+        write(self.root, f"{FOLDER}/templates/reference-machine.md.tmpl",
+              PROJECT[REFERENCE] + f"\n## Draw\n\nThe pump draws {held}.\n")
+        write(self.root, f"{FOLDER}/templates/evidence.md.tmpl", f"# Seen\n\nThe coil drew {held}.\n")
+        write(self.root, template(ENUMERATION), ENUMERATION_TEMPLATE
+              + "| Tst coil | " + marker("row", "facts", "coil", "rating") + " coil. | 1 |\n")
+        anchors = (
+            # Into the declared configuration, with its unit written after the marker.
+            ("amps", marker("quote", "machine", "Draw", "4.80", "The pump draws 4.80 A.") + " A"),
+            # Into another file of the folder.
+            ("amps", marker("quote", "file", "evidence.md", "Seen", "4.80 A", "The coil drew 4.80 A.")),
+            # Into a cell of the enumeration.
+            ("coil", cell("Tst coil", "6.6", "6.6 W coil.") + " W"),
+        )
+        for row, quote in anchors:
+            with self.subTest(quote=quote):
+                self.sheet(quote)
+                error = self.net("anchored-figure", template(SHEET), 2, row)
+                self.assertIn("{{quote|coincidence|facts:" + row + "|", error["message"])
+                fields = quote[len("{{quote|"):]
+                self.sheet("{{quote|coincidence|facts:" + row + "|" + fields)
+                self.passing()
+                self.sheet("{{quote|dated|2026-01-31|facts:" + row + "|" + fields)
+                self.passing()
+                self.sheet("{{quote|coincidence|facts:span|" + fields)
+                self.net("coincidence-row", template(SHEET), 2, "span")
+
+    def test_an_anchor_on_a_figure_no_row_holds_stands_an_enumeration_cell_among_them(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        self.sheet(rated() + " W and " + cell("Tst heater", "470", "470 W element.") + " W")
+        self.passing()
+
+    def test_a_note_template_that_declares_a_row_figure_authored_still_fails(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: the authored marker does not pass a restatement in a note template
+        write(self.root, NOTE_TEMPLATE, "# N\n\nIt draws " + marker("authored", "4.80 A", "datasheet") + ".\n")
+        error = self.net("restated-figure", NOTE_TEMPLATE, 3, "amps")
+        self.assertIn("{{coincidence|4.80 A|facts:amps}}", error["message"])
+        for fixed in (marker("row", "facts", "amps", "rating"), marker("coincidence", "4.80 A", "facts:amps"),
+                      marker("authored", "4.80 A", "datasheet", "row", "facts:amps")):
+            write(self.root, NOTE_TEMPLATE, f"# N\n\nIt draws {fixed}, over 7 mm at 8 V.\n")
+            self.passing()
+        write(self.root, NOTE_TEMPLATE, "# N\n\n" + marker("coincidence", "4.80 A", "facts:rail") + "\n")
+        self.net("coincidence-row", NOTE_TEMPLATE, 3, "rail")
+
+    def test_a_rail_passes_in_a_record_document_and_fails_in_a_note_and_a_note_template(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: the supply-rail reason passes in a record document and a rail a row holds fails in a note
+        self.sheet(marker("authored", "3.3 V", "rail"))
+        self.passing()
+        write(self.root, NOTES, "# N\n\nOn the 3.3 V rail.\n")
+        self.net("restated-figure", NOTES, 3, "rail")
+        write(self.root, NOTE_TEMPLATE, "# N\n\nOn the " + marker("authored", "3.3 V", "rail") + " rail.\n")
+        self.net("restated-figure", NOTE_TEMPLATE, 3, "rail")
+        write(self.root, NOTE_TEMPLATE, "# N\n\nOn the " + marker("coincidence", "3.3 V", "facts:rail") + " rail.\n")
+        self.passing()
+
+    def test_a_note_with_a_template_is_read_through_it_and_still_a_source_for_the_authored_guard(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: a note with a template is read through its template, and a rendered note stays a source
+        write(self.root, NOTE_TEMPLATE, "# N\n\nIt weighs 8.5 g.\n")
+        self.passing()
+        write(self.root, NOTES, "# N\n\nTyped by hand: 4.80 A, 8.5 g.\n")
+        report = self.check()
+        self.assertEqual([], report["errors"])
+        self.assertIn("differs", [e["status"] for e in report["documents"] if e["document"] == NOTES])
+        self.sheet(marker("authored", "8.5 g", "derived"))
+        self.assert_error("figure-stated-by-source", NOTES, "8.5 g")
+
+
+class ANoteTemplateRendersFirst(Net):
+    SENTENCE = "The coil drew 4.80 A."
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, NOTE_TEMPLATE, "# Seen\n\nThe coil drew " + marker("row", "facts", "amps", "rating")
+              + ". It weighs 8.5 g.\n")
+        self.sheet(marker("quote", "file", "notes-of-it.md", "Seen", "8.5 g", "It weighs 8.5 g."))
+
+    def test_it_renders_to_the_notes_name_before_the_record_documents_which_anchor_into_it(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: A note template renders before the record documents, and an anchor may read a rendered note template
+        # No rendered note yet: the anchor resolves against what the template renders.
+        self.sheet(marker("quote", "dated", "2026-01-31", "facts:amps", "file", "notes-of-it.md", "Seen", "4.80 A",
+                          self.SENTENCE))
+        report = generate(self.root, True)
+        self.assertEqual("pass", report["verdict"], report["errors"])
+        self.assertEqual(NOTES, report["documents"][0]["document"])
+        self.assertEqual(f"# Seen\n\n{self.SENTENCE} It weighs 8.5 g.\n", read(self.root, NOTES))
+        self.assertEqual("Ref,Serves\nE1,4.80 A\n", read(self.root, SHEET))
+
+    def test_an_anchor_into_it_fails_when_the_sentence_is_absent_or_stands_twice(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: an anchor naming a rendered note template fails when the anchored sentence is absent or occurs more than once
+        self.passing()
+        write(self.root, NOTE_TEMPLATE, "# Seen\n\nNothing here.\n")
+        self.assert_error("anchor-absent", NOTES, "It weighs 8.5 g.")
+        write(self.root, NOTE_TEMPLATE, "# Seen\n\nIt weighs 8.5 g. It weighs 8.5 g.\n")
+        self.assert_error("anchor-ambiguous", NOTES, "occurs 2 times")
+        result = run(self.root, "check")
+        self.assertIn("ERROR [anchor-ambiguous]", result.stdout)
+        self.assertIn("anchor-ambiguous", [e["kind"] for e in
+                                           json.loads(run(self.root, "check", "--format", "json").stdout)["errors"]])
+
+    def test_an_anchor_into_a_record_document_is_refused_naming_the_template_line_and_the_file(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: an anchor naming a record document is refused with the refusal naming the template line and the file
+        self.sheet(marker("quote", "file", "component-specification.md", "Specification", "470", "x 470."))
+        error = self.assert_error("source-malformed", template(SHEET),
+                                  "a quote at line 2 names component-specification.md")
+        self.assertIn(template(SHEET), error["message"])
+        self.assertIn(error["message"], run(self.root, "check").stdout)
+        self.assertIn(error["message"], [e["message"] for e in
+                                         json.loads(run(self.root, "check", "--format", "json").stdout)["errors"]])
+        write(self.root, NOTE_TEMPLATE, "# Seen\n\n" + cell("Tst heater", "470", "470 W element.") + " W\n")
+        self.assert_error("source-malformed", NOTE_TEMPLATE, "a record document")
+
+    def refused_as_a_document(self, status: str, said: str) -> None:
+        report = self.check()
+        self.assertEqual("fail", report["verdict"], report)
+        (entry,) = [e for e in report["documents"] if e["document"] == NOTES]
+        self.assertEqual((status, NOTE_TEMPLATE, COMMAND), (entry["status"], entry["template"], entry["command"]))
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        self.assertIn(f"{NOTES} {said}", text.stdout)
+        self.assertIn(f"template: {NOTE_TEMPLATE}", text.stdout)
+        self.assertIn(f"regenerate with: {COMMAND}", text.stdout)
+        machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+        self.assertIn(entry, machine["documents"])
+
+    def test_a_note_with_a_template_and_no_rendered_file_is_refused_until_regenerated(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: a note with a template and no rendered file is refused
+        self.passing()
+        os.remove(os.path.join(self.root, NOTES))
+        self.refused_as_a_document("missing", "is MISSING")
+        self.passing()
+
+    def test_a_rendered_note_that_differs_fails_naming_note_template_and_command_and_is_rewritten(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: a committed rendered note that differs from what its template renders fails the check, and regeneration rewrites it
+        self.passing()
+        rendered = read(self.root, NOTES)
+        write(self.root, NOTES, rendered.replace("drew", "took"))
+        self.refused_as_a_document("differs", "DIFFERS from regenerated output")
+        self.passing()
+        self.assertEqual(rendered, read(self.root, NOTES))
+
+    def test_the_grades_are_read_from_the_templates_section_and_a_marker_there_is_refused(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: a marker inside the evidence grades section is refused naming the line, the grades read from the template
+        fresh = GRADES_TEXT.replace("| **measured** |", "| **freshly graded** | New. |\n| **measured** |")
+        write(self.root, GRADES_TEMPLATE, fresh)
+        write(self.root, FACTS, facts_text(*NET_ROWS, net_row(
+            "new", "9.9 A", provenance={"grade": "freshly graded", "basis": "the synthetic reading"})))
+        report = self.check()
+        # The rendered record still lacks the grade: only the template is read for it.
+        self.assertEqual([], report["errors"])
+        self.passing()
+        marked = GRADES_TEXT.replace("Each value carries", marker("row", "facts", "amps", "rating") + " Each value carries")
+        write(self.root, GRADES_TEMPLATE, marked)
+        line = marked[:marked.index("{{")].count("\n") + 1
+        error = self.assert_error("grades-marker", GRADES_TEMPLATE, f"at line {line}")
+        self.assertIn(f"ERROR [grades-marker] {GRADES_TEMPLATE}", run(self.root, "check").stdout)
+        self.assertIn(error, json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+        outside = fresh.replace("Nothing here.", "Draws " + marker("row", "facts", "amps", "rating") + ".")
+        write(self.root, GRADES_TEMPLATE, outside)
+        self.passing()
+
+
+class ADatedReadingKeepsItsWords(Net):
+    PASSAGE = "Read then: 4.80 A | 123 of them | 2.5 V."
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, NOTE_TEMPLATE, "# N\n\n{{dated|2026-01-31|facts:amps+facts:span|" + self.PASSAGE + "}}\n")
+
+    def test_it_renders_as_written_passes_and_does_not_follow_the_row(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C3: A dated reading renders as written, is never a live substitution
+        self.passing()
+        rendered = read(self.root, NOTES)
+        self.assertEqual(f"# N\n\n{self.PASSAGE}\n", rendered)
+        write(self.root, FACTS, facts_text(net_row("amps", "7.70 A", 321), *NET_ROWS[1:]))
+        self.passing()
+        self.assertEqual(rendered, read(self.root, NOTES))
+
+    def test_it_is_listed_against_its_rows_in_text_and_json(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C3: A dated reading is listed against its row
+        self.passing()
+        (listed,) = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)["dated_readings"]
+        self.assertEqual((NOTE_TEMPLATE, 3, "2026-01-31", ["facts:amps", "facts:span"], self.PASSAGE),
+                         (listed["file"], listed["line"], listed["date"], listed["rows"], listed["passage"]))
+        text = run(self.root, "check", "--report").stdout
+        self.assertIn(f"dated reading of 2026-01-31 at {NOTE_TEMPLATE} line 3, against facts:amps, facts:span", text)
+
+    def test_one_with_no_date_or_an_absent_row_is_refused_in_text_and_json(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C3: a dated-reading marker with no date or naming an absent row is refused
+        for written, kind in (("{{dated|facts:amps|Read.}}", "dated-date"),
+                              ("{{dated||facts:amps|Read.}}", "dated-date"),
+                              ("{{dated|2026-02-30|facts:amps|Read.}}", "dated-date"),
+                              ("{{dated|2026-01-31|facts:gone|Read.}}", "dated-row"),
+                              ("{{dated|2026-01-31|nowhere:amps|Read.}}", "dated-row"),
+                              ("{{quote|dated|later|facts:amps|machine|Heating and load|470|Element rated 470 W.}}",
+                               "dated-date")):
+            with self.subTest(written=written):
+                write(self.root, NOTE_TEMPLATE, f"# N\n\n{written}\n")
+                error = self.assert_error(kind, NOTE_TEMPLATE, "line 3")
+                self.assertIn(f"ERROR [{kind}]", run(self.root, "check").stdout)
+                self.assertIn(kind, [e["kind"] for e in
+                                     json.loads(run(self.root, "check", "--format", "json").stdout)["errors"]])
+
+
+class TheRegisterOfDatedRecords(Net):
+    RECORD = f"{FOLDER}/trail.md"
+    GENERATED = f"{FOLDER}/made.md"
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, self.RECORD, "# Trail\n\nThen it drew 4.80 A.\n")
+        write(self.root, self.GENERATED, "# Made\n\nIt works at 3.3 V.\n")
+
+    def register(self, *rows: dict) -> None:
+        write(self.root, REGISTER, register_text(*rows))
+
+    def rows(self) -> tuple[dict, dict]:
+        return (registered("trail", "trail.md", "dated record", trail="its amendments"),
+                registered("made", "made.md", "generated", tool="tools/make.py"))
+
+    def test_registered_notes_are_exempt_and_listed_with_their_matches_and_tool(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C4: The register declares which notes are exempt from the restatement rule as files and how each is listed
+        self.net("restated-figure", self.RECORD, 3, "amps")
+        self.register(*self.rows())
+        self.passing()
+        report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)
+        found = {entry["file"]: entry for entry in report["files"]}
+        self.assertEqual(("dated record", [{"line": 3, "figure": "4.80 A", "rows": ["facts:amps"]}]),
+                         (found[self.RECORD]["kind"], found[self.RECORD]["figures"]))
+        self.assertEqual(("generated note", "tools/make.py"),
+                         (found[self.GENERATED]["kind"], found[self.GENERATED]["tool"]))
+        text = run(self.root, "check", "--report").stdout
+        self.assertIn(f"{self.GENERATED} (generated note, written by tools/make.py)", text)
+        self.assertIn("line 3: 4.80 A  held by facts:amps", text)
+        self.register(registered("trail", "trail.md", "dated record", date="2026-01-31"), self.rows()[1])
+        self.passing()
+
+    def refused(self, kind: str, row: str, column: str) -> None:
+        report = self.check()
+        found = [e for e in report["errors"] if e["kind"] == kind]
+        self.assertEqual([("dated-records", row, column)], [(e["table"], e["row"], e["column"]) for e in found],
+                         report["errors"])
+        self.assertIn(f"row {row!r}", found[0]["message"])
+        text = run(self.root, "check")
+        self.assertEqual(1, text.returncode)
+        self.assertIn(found[0]["message"], text.stdout)
+        self.assertIn(found[0], json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+
+    def test_each_bad_row_is_refused_naming_the_register_row(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C4: an undated dated record, a toolless generated note, a missing file and a row of neither kind are refused
+        trail, made = self.rows()
+        for kind, column, row in (
+            ("register-undated", "date", registered("trail", "trail.md", "dated record")),
+            ("register-undated", "date", registered("trail", "trail.md", "dated record", date="last week")),
+            ("register-tool", "tool", registered("trail", "trail.md", "generated")),
+            ("register-file", "file", registered("trail", "gone.md", "dated record", date="2026-01-31")),
+            ("register-file", "file", registered("trail", "../../escape.md", "dated record", date="2026-01-31")),
+            ("register-kind", "kind", registered("trail", "trail.md", "notes", date="2026-01-31")),
+        ):
+            with self.subTest(kind=kind, row=row):
+                self.register(row, made)
+                self.refused(kind, "trail", column)
+
+    def test_a_row_without_a_unique_id_or_one_provenance_is_refused_as_in_any_table(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C4: tables/dated-records.yaml is read as a table
+        trail, made = self.rows()
+        self.register(trail, {**made, "id": "trail"})
+        self.refused("table-row-id", "trail", "id")
+        bare = {key: value for key, value in trail.items() if key != "provenance"}
+        self.register(bare, made)
+        self.refused("table-provenance", "trail", "provenance")
+
+    def inferred(self, given) -> None:
+        write(self.root, FACTS, facts_text(*NET_ROWS, net_row(
+            "worked", "9.9 A", provenance={"grade": "inferred", "basis": "worked", "inputs": [given]})))
+
+    def test_an_inferred_input_names_a_dated_record_with_its_section_and_date(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C4: an inferred provenance names a dated record of the register with its section and date
+        self.register(*self.rows())
+        good = {"record": "dated-records:trail", "section": "Trail", "date": "2026-01-31"}
+        self.inferred(good)
+        self.passing()
+        for given, words in (
+            ({**good, "record": "dated-records:gone"}, "names no dated record the register holds"),
+            ({**good, "record": "dated-records:made"}, "names no dated record the register holds"),
+            ({**good, "record": "trail.md"}, "names no dated record the register holds"),
+            ({key: value for key, value in good.items() if key != "section"}, "names no section"),
+            ({key: value for key, value in good.items() if key != "date"}, "no reading or amendment date"),
+            ("dated-records:trail", "names no section"),
+        ):
+            with self.subTest(given=given):
+                self.inferred(given)
+                report = self.check()
+                found = [e for e in report["errors"] if e["kind"] == "table-inputs" and words in e["message"]]
+                self.assertEqual([("facts", "worked")], [(e["table"], e["row"]) for e in found], report["errors"])
+                self.assertIn(found[0]["message"], run(self.root, "check").stdout)
+                self.assertIn(found[0], json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+
+
+class TheReport(Net):
+    def test_it_lists_each_kind_as_such_and_never_fails_for_what_it_finds(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: A report lists the figures each note template, dated record and generated note leaves outside a marker
+        write(self.root, NOTE_TEMPLATE, "# N\n\nGap 7 mm.\nDraws " + marker("row", "facts", "amps", "rating")
+              + ".\n{{dated|2026-01-31|facts:amps|Then 4.80 A.}}\n")
+        write(self.root, f"{FOLDER}/trail.md", "# T\n\nIt drew 4.80 A.\n")
+        write(self.root, f"{FOLDER}/made.md", "# M\n\nWeighs 8 g.\n")
+        write(self.root, REGISTER, register_text(
+            registered("trail", "trail.md", "dated record", date="2026-01-31"),
+            registered("made", "made.md", "generated", tool="tools/make.py")))
+        # A plain note restating a row fails the check, and the report still does not fail.
+        write(self.root, NOTES.replace("notes-of-it", "plain"), "4.80 A\n")
+        result = run(self.root, "check", "--report", "--format", "json")
+        self.assertEqual(0, result.returncode, result.stdout)
+        report = json.loads(result.stdout)
+        self.assertEqual("pass", report["verdict"])
+        found = {entry["file"]: entry for entry in report["files"]}
+        self.assertEqual({NOTE_TEMPLATE, f"{FOLDER}/trail.md", f"{FOLDER}/made.md"}, set(found))
+        self.assertEqual([{"line": 3, "figure": "7 mm", "rows": []}], found[NOTE_TEMPLATE]["figures"])
+        self.assertEqual([{"line": 4, "figure": "4.80 A", "rows": ["facts:amps"]}], found[NOTE_TEMPLATE]["substituted"])
+        self.assertEqual([{"line": 3, "figure": "4.80 A", "rows": ["facts:amps"]}], found[f"{FOLDER}/trail.md"]["figures"])
+        self.assertEqual("tools/make.py", found[f"{FOLDER}/made.md"]["tool"])
+        self.assertEqual([{"line": 3, "figure": "8 g", "rows": []}], found[f"{FOLDER}/made.md"]["figures"])
+        self.assertEqual([5], [reading["line"] for reading in report["dated_readings"]])
+        text = run(self.root, "check", "--report")
+        self.assertEqual(0, text.returncode)
+        for words in (f"{NOTE_TEMPLATE} (note template): 1 figure(s) outside a marker", "line 3: 7 mm",
+                      "line 4: 4.80 A substituted from facts:amps", f"{FOLDER}/trail.md (dated record)",
+                      "written by tools/make.py", "dated reading of 2026-01-31"):
+            self.assertIn(words, text.stdout)
+        # Regenerate takes the argument too and writes nothing.
+        self.assertFalse(os.path.exists(os.path.join(self.root, NOTES)))
+        self.assertEqual(text.stdout, run(self.root, "regenerate", "--report").stdout)
+        self.assertFalse(os.path.exists(os.path.join(self.root, NOTES)))
+
+    def test_a_folder_with_nothing_to_list_is_reported_as_empty(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: a folder with no note template, dated record or generated note is reported as empty
+        report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)
+        self.assertEqual(("pass", [], []), (report["verdict"], report["files"], report["dated_readings"]))
+        result = run(self.root, "check", "--report")
+        self.assertEqual(0, result.returncode)
+        self.assertIn("No note template, dated record, generated note or dated reading.", result.stdout)
+
+    def test_it_is_an_argument_of_the_existing_tasks_and_no_task_of_its_own(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: An argument of the existing component-document tasks selects a report and adds no task to the task runner
+        taskfile = real_text("Taskfile.yml")
+        self.assertEqual(["docs:regenerate", "docs:check", "docs:reads"], re.findall(r"(?m)^  (docs:[a-z-]+):$", taskfile))
+        for name in ("docs:regenerate", "docs:check"):
+            (command,) = task_commands(taskfile, name)
+            self.assertIn("{{.CLI_ARGS}}", command)
+        self.assertEqual(2, run(self.root, "reads", "--report").returncode)
+
+
+class TheRoundSelectsTheCheckForTheNetsFiles(RoundProject):
+    def setUp(self):
+        super().setUp()
+        self.repository.git("checkout", "-q", "main")
+        write(self.repository.root, FACTS, facts_text(*NET_ROWS))
+        write(self.repository.root, NOTE_TEMPLATE, "# N\n\nIt draws " + marker("row", "facts", "amps", "rating") + ".\n")
+        write(self.repository.root, REGISTER, register_text(
+            registered("trail", "evidence.md", "dated record", date="2026-01-31")))
+        self.assertEqual("pass", generate(self.repository.root, True)["verdict"])
+        self.repository.commit("the net's files")
+        self.repository.track("main")
+        self.repository.git("checkout", "-q", "-B", "feature")
+
+    def test_a_change_to_the_register_or_a_note_template_selects_the_check_and_an_unlisted_one_skips_it(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: a change to the register or a note template selects the component document check while a change to no listed file skips it
+        for path, old, new in ((REGISTER, "2026-01-31", "2026-02-01"), (NOTE_TEMPLATE, "# N", "# N\n\n")):
+            with self.subTest(path=path):
+                write(self.repository.root, path, read(self.repository.root, path).replace(old, new))
+                if path == NOTE_TEMPLATE:
+                    generate(self.repository.root, True)
+                self.assert_ran(path)
+                self.repository.git("checkout", "-q", "--", ".")
+        write(self.repository.root, "docs/other-machine/tables/dated-records.yaml", "columns: {a: text}\nrows: []\n")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn(DOCS_CHECK, asked)
+
+
+class TheRealRecordAgreesWithTheNet(unittest.TestCase):
+    def test_the_register_declares_the_two_dated_records_and_the_generated_note(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: The real machine record regenerates in agreement with the net
+        rows = {row["file"]: row for row in real_table("dated-records")["rows"]}
+        self.assertEqual("dated record", rows["controller-board-division.md"]["kind"])
+        self.assertEqual("dated record", rows["controller-board-cost-estimate.md"]["kind"])
+        made = rows["converter-resolution-and-settling.md"]
+        self.assertEqual(("generated", "firmware/tools/converter_resolution.py"), (made["kind"], made["tool"]))
+        self.assertEqual(3, len(rows))
+
+    def test_every_note_stating_a_channel_figure_is_a_template_and_no_undeclared_anchor_remains(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: every note the restatement rule found stating a channel row's figure is a template and no anchor whose figure a channel row holds remains
+        report = generator.run(REPOSITORY, write=False)
+        self.assertEqual(("pass", []), (report["verdict"], report["errors"]))
+        notes = {f"{MACHINE}/{name}.md" for name in (
+            "reference-machine", "connector-pinouts", "controller-board-design-constraints",
+            "controller-board-function-forms")}
+        self.assertLessEqual(notes, {e["document"] for e in report["documents"]})
+        sources = generator.Sources(REPOSITORY, generator.Machine())
+        held = sources.held()
+        for renderer in generator.render_all(sources):
+            standing = generator.figures(renderer.output, renderer.document.endswith(".csv"), integers=True)
+            for start in renderer.anchors:
+                (end,) = {e for s, e, _, _ in renderer.spans if s == start}
+                if renderer.anchored_keys(start, end, standing) & set(held):
+                    self.assertTrue(start in renderer.excused or start in renderer.dated,
+                                    (renderer.template, renderer.output[start:end]))
+
+    def test_the_reads_listing_and_the_descriptions_name_the_register_and_the_note_templates(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: the reads listing names the register and every note template, and the descriptions name them
+        listed, report = generator.reads(REPOSITORY)
+        self.assertEqual([], report["errors"])
+        self.assertIn(f"{MACHINE}/tables/dated-records.yaml", listed)
+        templates = os.listdir(os.path.join(REPOSITORY, MACHINE, "templates"))
+        note_templates = [name for name in templates if name.endswith(".md.tmpl")
+                          and f"{MACHINE}/{name[:-5]}" not in REAL_DOCUMENTS]
+        self.assertEqual(4, len(note_templates))
+        for name in note_templates:
+            self.assertIn(f"{MACHINE}/templates/{name}", listed)
+        instructions = " ".join(real_text("CLAUDE.md").split())
+        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        notes = " ".join(real_text("firmware/README.md").split())
+        readme = notes[notes.index("The round also runs the component document check"):]
+        for words in (gates, readme[:readme.index("The complete verification")]):
+            self.assertIn("the register of dated records (`tables/dated-records.yaml`)", words)
+            self.assertIn("the note templates", words)
 
 
 if __name__ == "__main__":
