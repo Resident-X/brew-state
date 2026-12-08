@@ -93,14 +93,18 @@ pass whose router has run is changed or removed, committed or not. What is froze
 is read from the plan's history: each pass any commit of it holds is taken with
 the router commit found from the pass as the commit that first recorded it gave
 it, a record whose Board judged names no commit holding the board giving nothing
-to find one from, and, when there is a router commit, the pass in the working tree
+to find one from, a router counting only when it comes after the commit that
+recorded that value and the values recorded next being tried otherwise, and, when
+there is a router commit, the pass in the working tree
 is held to the pass in the commit before it, the board's folder name excused as
 above. The boards judged are those of every layout-plan.md the last commit holds a
 `## Placement` heading in, and every other board whose plan's history holds a
 routed pass. A routed pass missing from the working tree fails, and so does a
-board with one whose board file, plan or placement heading is gone, a board
-removed whole included; a pass with no one router commit, a new pass among them,
-does not. The working tree's plan is read in the folder git detects the board
+board with one whose board file, plan or placement heading is gone; a board
+removed whole, its board file and plan both gone, is retired and does not fail. A
+pass with no one router commit, a new pass among them, does not fail. A board
+file deleted and added again, or replaced by a board of another name, is a new
+board whose predecessor's passes are not held to it. The working tree's plan is read in the folder git detects the board
 renamed to, if any. A shallow clone, a repository with no commit, no board to
 judge, and a plan with a placement heading beside no board or two are refused. A
 board or working plan that cannot be read, or whose lines of history give it two
@@ -1216,7 +1220,9 @@ def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[
     """Every critical routing pass any commit of the plan's history holds, by number, with its router commits: none
     when no router has run after it. The history read is that of the commits holding the board. A pass's router is
     found from its Board judged field as the commit that first recorded it gave it, on each line of history, a record
-    whose field names no commit holding this board giving nothing to find it from; so no later edit moves it."""
+    whose field names no commit holding this board giving nothing to find it from. A router counts only when it comes
+    after the commit that recorded the field's value; when none of the first values has such a router, the values
+    recorded next are tried; so no edit after the router moves it."""
     commits = [commit for commit in history.order if commit in history.paths]
     blobs = history.blobs(commits, plan)
     versions: Dict[str, List[Tuple[int, List[str]]]] = {}
@@ -1244,14 +1250,22 @@ def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[
     after: Dict[str, List[str]] = {}
     found = {}
     for number in sorted(numbers):
-        firsts = first_holding(history, history.order, lambda commit: number in records.get(commit, {}))
-        routers = []
-        for judged in sorted({judged for commit in firsts for judged in records[commit][number]}):
-            if judged not in after:
-                after[judged] = router_commits(history, board, judged)
-            run = after[judged]
-            if len(run) == 1 and len(history.parents[run[0]]) == 1 and run[0] not in routers:
-                routers.append(run[0])
+        routers: List[str] = []
+        tried: set = set()
+        while not routers:
+            untried = {commit: held[number] - tried for commit, held in records.items() if number in held}
+            firsts = first_holding(history, history.order, lambda commit: bool(untried.get(commit)))
+            if not firsts:
+                break
+            for commit in firsts:
+                for judged in sorted(untried[commit]):
+                    tried.add(judged)
+                    if judged not in after:
+                        after[judged] = router_commits(history, board, judged)
+                    run = after[judged]
+                    if (len(run) == 1 and len(history.parents[run[0]]) == 1 and run[0] != commit
+                            and history.is_ancestor(commit, run[0]) and run[0] not in routers):
+                        routers.append(run[0])
         found[number] = routers
     return found
 
@@ -1259,7 +1273,8 @@ def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[
 def judge_frozen(history: History, board: str, plan: str, report: Report) -> bool:
     """Every critical routing pass the plan's history or the working tree holds: one whose router has run is held, as
     the working tree has it, to the pass in the commit before the router's. A board with such a pass also keeps its
-    board file, its plan and the plan's placement heading. Whether the history holds such a pass."""
+    board file, its plan and the plan's placement heading, unless its board file and plan are both gone, when it is
+    retired and nothing of it is held. Whether the history holds such a pass."""
     now_board = history.moved_to(board)
     now_plan = os.path.join(os.path.dirname(now_board), os.path.basename(plan))
     held = recorded_routers(history, board, plan)
@@ -1268,7 +1283,11 @@ def judge_frozen(history: History, board: str, plan: str, report: Report) -> boo
     routed = [number for number, routers in held.items() if routers]
     if routed:
         gone = []
-        if not os.path.isfile(os.path.join(history.root, now_board)):
+        there = os.path.isfile(os.path.join(history.root, now_board))
+        if not there and working is None:
+            report.add("retired", [], f"{now_board} and {now_plan} are both gone, so the board is retired")
+            return True
+        if not there:
             gone.append(f"the board file {now_board} is gone")
         if working is None:
             gone.append(f"{now_plan} is gone")
