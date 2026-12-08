@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Regenerate the machine's component documents from the sources they draw on, and check them.
 
-Four committed documents of a machine's record are built from templates kept in
-the machine's own folder, under templates/: the component specification, the
+Four committed documents of a machine's record, the record documents, and its
+prose notes that state a figure a row holds, are built from templates kept in
+the machine's own folder, under templates/. The four are the component specification, the
 controller I/O enumeration, and the two views cut from the enumeration, the
 purchase list and the control-board electrical requirements sheet. A template
 holds the authored wording. A marker in it binds what it renders to a source.
@@ -63,7 +64,9 @@ and pinned where the document's own arithmetic or argument uses it:
 
     {{pin|FIGURE|KIND|...}}     FIGURE is written as it stands, and the marker
                                 fails when the source named by the rest, one of
-                                the four markers above, gives a different value
+                                the four markers above, gives a different value,
+                                and when a table row holds FIGURE: that is
+                                substituted, never pinned
 
 A figure held in prose is anchored to the exact sentence it is taken from. The
 FIGURE is written as it stands, and the marker fails unless SENTENCE occurs
@@ -109,7 +112,9 @@ A section is the text under the one heading of that name, down to the next
 heading of its level or above. The declared configuration, the enumeration and
 any other quoted file are read, for every marker that draws on them, without
 their struck-through text, HTML comments and fenced code: a heading, bullet,
-section, row or sentence that stands only there is absent.
+section, row or sentence that stands only there is absent. A "<!--" inside an
+inline code span opens no comment. The restatement rule sets none of the three
+aside: it reads a note and a template whole.
 
 Every figure of a template's own wording is declared. A figure, for the check,
 is of class F: a number written with a unit, a decimal number, or a currency
@@ -212,6 +217,49 @@ What else a document cites resolves too:
                                 of the repository or a known declaration name or
                                 symbol, or one that holds a figure of class F
 
+A figure a row of a table holds has one owner. The restatement rule holds every
+template's text outside its markers, every figure an anchor writes and every
+authored figure, and every Markdown note of the machine's folder that has no
+template, is not in the register and is not under controller-design/, to this:
+a figure of class F, or a bare integer of three or more digits, that a row's
+figure cell (or count cell of three or more digits) holds verbatim, the same
+number as written and the same unit once spelling and separators are set aside,
+is refused. A supply rail declared authored with the reason rail stays allowed
+in a record document, and only there. What excuses a match, ROWS being rows
+written TABLE:ROW and joined with "+":
+
+    {{coincidence|FIGURE|ROWS}}  FIGURE is written as it stands and is about another
+                                matter than the rows, which must each hold one of
+                                its numbers (coincidence-row). It declares no
+                                reason, so a record document's figure still needs
+                                the authored marker below
+    {{authored|FIGURE|REASON|row|ROWS|FILE|SENTENCE...}}
+                                the same on an authored figure: a "row" pair names
+                                the rows beside the FILE and SENTENCE pairs, which
+                                are judged as before
+    {{dated|DATE|ROWS|PASSAGE}}   PASSAGE, the last field, is written as it stands:
+                                a reading taken at DATE (YYYY-MM-DD) against ROWS,
+                                never a substitution, outside the restatement rule
+                                and listed against its row by the report; a marker
+                                inside it is refused (dated-marker)
+    {{quote|coincidence|ROWS|...}} and {{quote|dated|DATE|ROWS|...}}
+                                the same on an anchor: the rest is a quote's fields
+                                as above
+
+A note of the machine's folder made a template, templates/NAME.md.tmpl, renders to
+NAME.md in the folder, and is held to the restatement rule only: it declares no
+other figure and names, paths and node ids in it are not checked. Note templates
+render before the record documents. An anchor may read such a rendered note, as
+`{{quote|file|NAME.md|HEADING|FIGURE|SENTENCE}}` or as a machine quote of the
+declared configuration, and resolves against what the template renders; an anchor
+naming a record document or a template is refused, and a note template anchors
+into no enumeration cell. The evidence grades the tables use are read from that
+section of the design constraints record's template, which may hold no marker.
+tables/dated-records.yaml is the register of the notes read as files by no rule:
+columns file, kind ("dated record" or "generated"), date, trail and tool. An
+inferred provenance may name a dated record of it as
+`{record: dated-records:ROW, section: NAME, date: "YYYY-MM-DD"}`.
+
 A table is a YAML file under tables/ in the machine's folder, one file for each
 kind of fact. Its head, `columns`, gives each column a kind (or a mapping of a
 kind and `none`, the text a none renders as): text, which may hold any marker of
@@ -232,7 +280,7 @@ holds one row for each figure of a channel row's cell: it is refused, as
 figure-orphan, when the cell named does not substitute the row. tables/README.md
 states the procedure for adding a figure.
 
-The enumeration is rendered first, and the counts and row anchors of the other
+Note templates render first, then the enumeration, and the counts and row anchors of the other
 documents read the rendered enumeration. Every node id a document names, a bare
 `.Cn` after one included, must resolve to a node file under specs/ whose status
 is active; an id with letters, digits, hyphens or underscores joined to it is read
@@ -265,6 +313,11 @@ itself and a cited folder as the folder, ending in a slash. The search of specs/
 for a node by its name and a name written as external that is no path are not
 listed; a change there that alters the verdict makes the listing fail instead.
 
+With --report, regenerate and check write and compare nothing and print the
+figures each note template, dated record and generated note leaves outside a
+marker, marked with the rows that hold them, what each note template
+substitutes, and every dated reading.
+
 Nothing is cached and no hash of an input is recorded: the check renders every
 document again and compares the bytes. The requirement engine is not called, so
 a reader holding only the repository, the task runner, Python and PyYAML can run
@@ -272,12 +325,14 @@ this.
 
 Usage: generate_component_docs.py {regenerate,check,reads,authored} [--root DIR]
                                   [--machine FOLDER] [--format {text,json}]
+                                  [--report]
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime
 import difflib
 import json
 import os
@@ -302,6 +357,13 @@ COUNT_COLUMN = "count"
 #: The shared vocabulary of evidence grades: its section of the board design constraints record.
 GRADES_FILE = "controller-board-design-constraints.md"
 GRADES_HEADING = "Evidence grades"
+#: The register of the notes declared outside the restatement rule as files, a table.
+REGISTER = "dated-records"
+DATED_RECORD, GENERATED_NOTE = "dated record", "generated"
+#: The folder of the machine's record that keeps history: no file under it is a note.
+KEPT_HISTORY = "controller-design/"
+#: A date, which a bare integer is never read out of.
+_DATE = re.compile(r"(?<![\d\-])\d{4}-\d{2}-\d{2}(?![\d\-])")
 #: What each column of a table's head may be, and the keys a row holds besides its columns.
 #: The two columns that make a table one row per figure of a channel's cell.
 FIGURE_CHANNEL, FIGURE_CELL = "channel", "cell"
@@ -314,7 +376,10 @@ NONE_WORD = "none"
 #: board tools write it.
 MISSING_TOOL = "CANNOT RUN |"
 
-MARKER = re.compile(r"\{\{(.*?)\}\}(?!\})", re.DOTALL)
+#: A marker, to its own closing braces: a complete marker written inside it is
+#: taken whole, so that its braces do not end the one holding it and the holder
+#: is judged on everything written in it.
+MARKER = re.compile(r"\{\{((?:\{\{(?:(?!\{\{|\}\}).)*\}\}|.)*?)\}\}(?!\})", re.DOTALL)
 #: Where a node id starts: its type's prefix and hyphen, then the id's body or the
 #: end of a line; or the prefix at a line's end with the hyphen on the next.
 ID_START = re.compile(
@@ -338,7 +403,7 @@ CHAINED_SECTION = re.compile(r"(?:\s*\([^()]*\))?\s*[,;]?\s*(?:and\s+)?§\s*")
 SECTION = "section "
 #: How many fields each marker takes after its kind. A quote's sentence may
 #: itself hold the field separator, so a quote's count has no upper end.
-FIELDS = {"param": (3,), "fw": (3,), "part": (1,), "count": (1, 2), "device": (1, 2), "section": (1,),
+FIELDS = {"coincidence": (2,), "param": (3,), "fw": (3,), "part": (1,), "count": (1, 2), "device": (1, 2), "section": (1,),
           "path": (1, 2), "external": (1,), "row": (3, 4), "rows": (3,)}
 QUOTED = {"machine": 3, "row": 4, "file": 4}
 #: A quote's figure drawn from a firmware line takes this many fields more, after
@@ -592,6 +657,8 @@ class Figure:
         self.held = held
         #: The number's digits as written, its separators set aside.
         self.number = _normal(number)
+        #: Whether it is written with separators, thousands parted among them.
+        self.grouped = not number.isdigit()
 
     @property
     def key(self) -> tuple[str, str]:
@@ -636,9 +703,12 @@ def _read(text: str, records: bool) -> tuple[str, list[int]]:
     return _REFERENCES.sub(_blank, "".join(pieces)), places
 
 
-def figures(text: str, records: bool = False) -> list[Figure]:
-    """The figures of class F of a text, in order."""
+def figures(text: str, records: bool = False, integers: bool = False) -> list[Figure]:
+    """The figures of class F of a text, in order, and, with `integers`, the bare
+    integers of three or more digits too, thousands parted or not, which carry no
+    unit (None)."""
     read, places = _read(text, records)
+    dates = [match.span() for match in _DATE.finditer(read)] if integers else []
 
     def figure(match: re.Match, number: str, unit: str, held: str) -> Figure:
         low, high = match.span(held)
@@ -678,6 +748,10 @@ def figures(text: str, records: bool = False) -> list[Figure]:
         following = joined and next((f for at, f in found if at == joined.end() and f.unit), None)
         if following:
             found.append((match.start(), figure(match, match.group("number"), following.unit, "number")))
+        elif integers and re.fullmatch(r"\d{3,}", _normal(match.group("number"))):
+            # A whole number, its thousands parted or not, is a bare integer.
+            if not any(low <= match.start() < high for low, high in dates):
+                found.append((match.start(), figure(match, match.group("number"), None, "number")))
         elif re.search(r"[.,]", match.group("number")):
             found.append((match.start(), figure(match, match.group("number"), "", "number")))
     return [f for _, f in sorted(found, key=lambda entry: entry[0])]
@@ -763,6 +837,8 @@ class Machine:
         self.command = REGENERATE
         if self.folder != DEFAULT_MACHINE:
             self.command += f" -- --machine {self.folder}"
+        self.register = f"{self.tables}{REGISTER}.yaml"
+        self.history = f"{self.folder}/{KEPT_HISTORY}"
 
     def template(self, document: str) -> str:
         return self.templates + posixpath.basename(document) + ".tmpl"
@@ -799,6 +875,13 @@ class Tables:
         self._grades: set[str] | Problem | None = None
         self._checked: dict[str, Problem | None] = {}
         self.references: list[tuple[Table, str, str, str]] = []
+        #: The inputs of inferred figures that name a dated record, to be held to the register.
+        self.records: list[tuple[Table, str, str, dict]] = []
+        if self.machine.grades in sources.note_templates():
+            known = self.grades()
+            if isinstance(known, Problem):
+                self._checked[self.machine.grades] = known
+                self.problems.append(known)
         names = sources.listing(self.machine.tables, "the folder of the machine's tables")
         for name in names:
             path = self.machine.tables + name
@@ -808,6 +891,10 @@ class Tables:
             self.check_rows(table)
         for table, row, column, reference in self.references:
             self.check_reference(table, row, column, reference)
+        if REGISTER in self.found:
+            self.check_register(self.found[REGISTER])
+        for table, row, column, given in self.records:
+            self.check_record(table, row, column, given)
         for table in self.found.values():
             self.check_orphans(table)
 
@@ -882,8 +969,13 @@ class Tables:
     def grades(self) -> "set[str] | Problem":
         """The grade names of the shared evidence-grade vocabulary, or why they cannot be read."""
         if self._grades is None:
+            template = self.sources.note_templates().get(self.machine.grades)
+            origin = template or self.machine.grades
             try:
-                section = self.sources.section(GRADES_HEADING, self.machine.grades)
+                if origin == template:
+                    section = self.template_grades(template)
+                else:
+                    section = self.sources.section(GRADES_HEADING, self.machine.grades)
             except Problem as problem:
                 self._grades = problem
             else:
@@ -894,9 +986,84 @@ class Tables:
                         if first and first != "Grade" and not set(first) <= set("-: "):
                             names.add(first)
                 self._grades = names or Problem(
-                    "source-malformed", self.machine.grades,
-                    f'the evidence grades section of {self.machine.grades} holds no grade')
+                    "source-malformed", origin,
+                    f'the evidence grades section of {origin} holds no grade')
         return self._grades
+
+    def template_grades(self, template: str) -> str:
+        """The evidence grades section as the note's template holds it, so that the
+        table check never depends on its own rendering: no marker may stand there."""
+        written = self.sources.text(template, "the template")
+        text = _live(written, keep_lines=True)
+        start, section = _section(text.split("\n"), GRADES_HEADING, template, "the template")
+        # The renderer expands a marker wherever it stands, so the lines are searched as written.
+        for offset, line in enumerate(written.split("\n")[start:start + len(section)]):
+            if "{{" in line or "}}" in line:
+                raise Problem(
+                    "grades-marker", template,
+                    f"the template {template} holds a marker at line {start + offset + 1}, inside its "
+                    f"{GRADES_HEADING} section, which the table check reads as written: write the "
+                    "words and figures of that section as they stand",
+                )
+        return "\n".join(section)
+
+    def check_register(self, table: Table) -> None:
+        """Each row of the register declares one note outside the restatement rule: a
+        dated record with its date or amendment trail, or a note another tool generates."""
+        for number, row in enumerate(table.rows, 1):
+            if not isinstance(row, dict):
+                continue
+            label = row["id"] if isinstance(row.get("id"), str) else f"#{number}"
+            given = {key: row.get(key) for key in ("file", "kind", "date", "trail", "tool")}
+            given = {key: value.get("value") if isinstance(value, dict) else value for key, value in given.items()}
+            given = {key: value if isinstance(value, str) and value != NONE_WORD and value.strip() else None
+                     for key, value in given.items()}
+            written = given["file"]
+            path = posixpath.normpath(posixpath.join(self.machine.folder, written)) if written else ""
+            if not written or not path.startswith(self.machine.folder + "/") \
+                    or not self.sources.cited(path) or not os.path.isfile(self.sources.full(path)):
+                self.fail(table, "register-file", f"it names {written or 'no file'!s}, which is no file of the "
+                          "machine's folder: write the note's path from that folder, or delete the row",
+                          row=label, column="file")
+            kind = given["kind"]
+            if kind == DATED_RECORD:
+                if given["date"] is None and given["trail"] is None:
+                    self.fail(table, "register-undated", "a dated record carries neither a date nor an amendment "
+                              "trail: write its date as YYYY-MM-DD, or say where its amendment trail is",
+                              row=label, column="date")
+                elif given["date"] is not None and not _is_date(given["date"]):
+                    self.fail(table, "register-undated", f"its date {given['date']!r} is no date: write it as "
+                              "YYYY-MM-DD", row=label, column="date")
+            elif kind == GENERATED_NOTE:
+                if given["tool"] is None:
+                    self.fail(table, "register-tool", "a generated note names no tool: name the program that "
+                              "writes it", row=label, column="tool")
+            else:
+                self.fail(table, "register-kind", f"its kind {kind!r} is neither {DATED_RECORD!r} nor "
+                          f"{GENERATED_NOTE!r}", row=label, column="kind")
+
+    def check_record(self, table: Table, label: str, column: str, given: dict) -> None:
+        """An inferred input that is a dated record names a record of the register, with
+        the section and the reading or amendment date it was taken at."""
+        record = given.get("record")
+        name, _, identifier = str(record).partition(":")
+        register = self.found.get(REGISTER)
+        held = register.by_id.get(identifier) if register and name == REGISTER else None
+        kind = held.get("kind") if held else None
+        if (kind.get("value") if isinstance(kind, dict) else kind) != DATED_RECORD:
+            self.fail(table, "table-inputs", f"the input {record!r} names no dated record the register holds: "
+                      f"write it as {REGISTER}:ROW, a row of {self.machine.register} of the kind "
+                      f"{DATED_RECORD!r}", row=label, column=column)
+        section = given.get("section")
+        if not isinstance(section, str) or not section.strip():
+            self.fail(table, "table-inputs", f"the input {record!r} names no section of the record: add "
+                      "section", row=label, column=column)
+        if not _is_date(given.get("date")):
+            self.fail(table, "table-inputs", f"the input {record!r} names no reading or amendment date: add "
+                      'date as "YYYY-MM-DD"', row=label, column=column)
+        for key in sorted(set(given) - {"record", "section", "date"}, key=str):
+            self.fail(table, "table-inputs", f"an input naming a dated record has no key {key!r}",
+                      row=label, column=column)
 
     def check_rows(self, table: Table) -> None:
         seen: set[str] = set()
@@ -1021,12 +1188,18 @@ class Tables:
                       "or worked from", row=label, column=column)
         inputs = given.get("inputs")
         if grade == "inferred":
-            if not isinstance(inputs, list) or not inputs or not all(isinstance(item, str) for item in inputs):
+            if not isinstance(inputs, list) or not inputs or not all(
+                    isinstance(item, (str, dict)) for item in inputs):
                 self.fail(table, "table-inputs", "an inferred grade names no inputs: list the rows it was worked "
-                          "from, each as table:row", row=label, column=column)
+                          "from, each as table:row, or a dated record with its section and date",
+                          row=label, column=column)
             else:
                 for item in inputs:
-                    if item == f"{table.name}:{label}":
+                    if isinstance(item, dict):
+                        self.records.append((table, label, column, item))
+                    elif item.startswith(REGISTER + ":"):
+                        self.records.append((table, label, column, {"record": item}))
+                    elif item == f"{table.name}:{label}":
                         self.fail(table, "table-inputs", "an inferred grade names its own row as an input: list "
                                   "the other rows it was worked from", row=label, column=column)
                     else:
@@ -1071,7 +1244,7 @@ class Tables:
             self.references.append((table, label, column, written))
         elif kind == "text":
             for match in MARKER.finditer(written):
-                fields = match.group(1).split("|")
+                fields = _unprefixed(match.group(1))
                 if fields[0] == "quote" and fields[1:2] == ["row"]:
                     self.fail(table, "table-text", "a text cell holds a quote-from-a-row marker, which a text "
                               "cell may not: write the figure as a row substitution", row=label, column=column)
@@ -1101,6 +1274,11 @@ class Sources:
         self._known: set[str] | None = None
         self._stated: dict[tuple[str, str], list[str]] | None = None
         self._tables: Tables | None = None
+        self._note_templates: dict[str, str] | None = None
+        #: Each note template as rendered, and the notes being rendered, innermost last.
+        self.notes: dict[str, "Renderer"] = {}
+        self._rendering: list[str] = []
+        self._held: dict[tuple[str, str | None], list[tuple[str, str, str]]] | None = None
 
     def tables(self) -> "Tables":
         """Every table of the machine's record, read and held to the table form."""
@@ -1150,8 +1328,95 @@ class Sources:
         self.consult(path)
         return True
 
+    def note_templates(self) -> dict[str, str]:
+        """Each note of the machine's folder that has a template, with the template: a
+        Markdown template that is no record document's renders to its own file name."""
+        if self._note_templates is None:
+            documents = {posixpath.basename(d) for d in self.machine.documents}
+            self._note_templates = {
+                f"{self.machine.folder}/{name[:-len('.tmpl')]}": self.machine.templates + name
+                for name in self.listing(self.machine.templates, "the folder of the templates")
+                if name.endswith(".md.tmpl") and name[:-len(".tmpl")] not in documents
+            }
+        return self._note_templates
+
+    def note(self, path: str) -> "Renderer":
+        """A note template rendered, once, whoever asks first."""
+        if path not in self.notes:
+            if path in self._rendering:
+                template = self.note_templates()[path]
+                raise Problem("source-malformed", template,
+                              f"the template {template} is malformed: its anchors lead back to its own note")
+            self._rendering.append(path)
+            try:
+                self.notes[path] = Renderer(self, path, None, note=True).render()
+            finally:
+                self._rendering.pop()
+        return self.notes[path]
+
+    def said(self, path: str) -> str:
+        """What a file of the record says: a note with a template as it renders."""
+        if path in self.note_templates():
+            output = self.note(path).output
+            if output is not None:
+                return output
+        return self.content(path).decode("utf-8")
+
+    def register(self) -> dict[str, tuple[str, str | None]]:
+        """Each note the register declares, with its kind and, for a generated one, its tool."""
+        table = self.tables().found.get(REGISTER)
+        found: dict[str, tuple[str, str | None]] = {}
+        for row in table.rows if table else ():
+            if not isinstance(row, dict):
+                continue
+            values = {key: row.get(key) for key in ("file", "kind", "tool")}
+            values = {key: value.get("value") if isinstance(value, dict) else value for key, value in values.items()}
+            if isinstance(values["file"], str) and values["kind"] in (DATED_RECORD, GENERATED_NOTE):
+                path = posixpath.normpath(posixpath.join(self.machine.folder, values["file"]))
+                found[path] = (values["kind"], values["tool"])
+        return found
+
+    def notes_on_file(self) -> list[str]:
+        """Every Markdown note of the machine's folder, templated ones and any beside the
+        templates included: no record document and nothing under the kept-history folder."""
+        return [path for path in self.prose_files(self.machine.folder, copies=True)
+                if path not in self.machine.documents and not path.startswith(self.machine.history)]
+
+    def held(self) -> dict[tuple[str, str | None], list[tuple[str, str, str]]]:
+        """Every figure a row of a table holds, with each table, row and column that holds
+        it: the figures of figure cells, and the counts of three or more digits."""
+        if self._held is None:
+            found: dict[tuple[str, str | None], list[tuple[str, str, str]]] = {}
+            for name, table in sorted(self.tables().found.items()):
+                for row in table.rows:
+                    if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                        continue
+                    for column, spec in table.columns.items():
+                        cell = row.get(column)
+                        cell = cell.get("value") if isinstance(cell, dict) else cell
+                        keys = []
+                        if spec["kind"] == "figure" and isinstance(cell, str) and cell != NONE_WORD:
+                            keys = [figure.key for figure in figures(cell)]
+                        elif spec["kind"] == "count" and type(cell) is int and cell >= 100:
+                            keys = [(str(cell), None)]
+                        for key in dict.fromkeys(keys):
+                            found.setdefault(key, []).append((name, row["id"], column))
+            self._held = found
+        return self._held
+
+    def row_keys(self, reference: str) -> set[tuple[str, str | None]]:
+        """The figures one row, written table:row, holds."""
+        name, _, identifier = reference.partition(":")
+        return {key for key, places in self.held().items() if any(p[:2] == (name, identifier) for p in places)}
+
     def text(self, path: str, what: str) -> str:
-        """The text of a source, which must be there, readable, text and not empty."""
+        """The text of a source, which must be there, readable, text and not empty. A note
+        with a template is what the template renders."""
+        if path.startswith(self.machine.folder + "/") and path.endswith(".md") and path in self.note_templates():
+            output = self.note(path).output
+            self.consult(path)
+            if output is not None:
+                return output
         if path not in self._texts:
             with _parsing(path, what):
                 try:
@@ -1256,7 +1521,7 @@ class Sources:
                         texts.append(cell)
         for template in texts:
             for match in MARKER.finditer(template):
-                fields = match.group(1).split("|")
+                fields = _unprefixed(match.group(1))
                 if fields[0] == "pin":
                     fields = fields[2:]
                 elif fields[0] == "quote" and fields[1:2] and fields[1] in QUOTED:
@@ -1277,19 +1542,20 @@ class Sources:
             return False
         return True
 
-    def prose_files(self, folder: str) -> list[str]:
+    def prose_files(self, folder: str, copies: bool = False) -> list[str]:
         """The Markdown files under a folder of the machine's record that are
         sources: none of a generated document's name, wherever it sits, which is
-        the document or an earlier copy of it, and no template."""
+        the document or an earlier copy of it, and nothing in the templates folder.
+        With `copies`, every Markdown file is listed, those too."""
         machine = self.machine
         documents = {posixpath.basename(d) for d in machine.documents}
         found = []
         for name in self.listing(folder + "/", "the folder of the machine's record"):
             path = f"{folder}/{name}"
             if os.path.isdir(self.full(path)):
-                if path + "/" != machine.templates:
-                    found.extend(self.prose_files(path))
-            elif name.endswith(".md") and name not in documents:
+                if copies or path + "/" != machine.templates:
+                    found.extend(self.prose_files(path, copies))
+            elif name.endswith(".md") and (copies or name not in documents):
                 found.append(path)
         return found
 
@@ -1315,7 +1581,7 @@ class Sources:
             for path in paths:
                 with _parsing(path, "the source"):
                     try:
-                        text = self.content(path).decode("utf-8")
+                        text = self.said(path)
                     except FileNotFoundError:
                         continue
                     if path.endswith(".md"):
@@ -1443,22 +1709,7 @@ class Sources:
         else:
             what = "the prose source"
             lines = self.prose(path).split("\n")
-        found: list[list[str]] = []
-        level = 0
-        for line in lines:
-            heading = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
-            if heading and level and len(heading.group(1)) <= level:
-                level = 0
-            if heading and heading.group(2) == name:
-                level = len(heading.group(1))
-                found.append([])
-            elif level:
-                found[-1].append(line)
-        if len(found) != 1:
-            raise Problem(
-                "heading-missing", path, f'{what} {path} has {len(found)} headings "{name}", not one',
-            )
-        return "\n".join(found[0])
+        return "\n".join(_section(lines, name, path, what)[1])
 
     def headings(self) -> list[str]:
         text = self.configuration()
@@ -1518,6 +1769,36 @@ class Sources:
             if not isinstance(value, str):
                 raise malformed()
         return {"part": record["part"], "lcsc": record["lcsc"], "pins": str(len(pins))}
+
+
+def _section(lines: list[str], name: str, path: str, what: str) -> tuple[int, list[str]]:
+    """The lines under the one heading of a name, with the number of lines before them."""
+    found: list[tuple[int, list[str]]] = []
+    level = 0
+    for number, line in enumerate(lines):
+        heading = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
+        if heading and level and len(heading.group(1)) <= level:
+            level = 0
+        if heading and heading.group(2) == name:
+            level = len(heading.group(1))
+            found.append((number + 1, []))
+        elif level:
+            found[-1][1].append(line)
+    if len(found) != 1:
+        raise Problem(
+            "heading-missing", path, f'{what} {path} has {len(found)} headings "{name}", not one',
+        )
+    return found[0]
+
+
+def _is_date(written) -> bool:
+    if not isinstance(written, str) or not _DATE.fullmatch(written):
+        return False
+    try:
+        datetime.date.fromisoformat(written)
+    except ValueError:
+        return False
+    return True
 
 
 def _distinct(name: str, punctuation: str) -> bool:
@@ -1763,6 +2044,16 @@ CLOSING = r"[*_~`\"')\]]*"
 ABBREVIATION = r"(?<![A-Za-z])(?:approx|e\.g|i\.e|vs|cf|ca|fig|incl|resp|viz)"
 
 
+#: An inline code span, within its line, or an HTML comment, whichever opens
+#: first: a "<!--" a code span holds opens no comment. A backslash-escaped
+#: backtick neither opens nor closes a span; it and an escaped backslash are
+#: kept as they stand.
+_CODE_OR_COMMENT = re.compile(
+    r"(?P<code>\\[\\`]|(?:(?<!`)|(?<=\\`))(?P<run>`+)(?!`)(?:\\.|[^\\\n])*?(?<!`)(?P=run)(?!`))"
+    r"|<!--[\s\S]*?(?:-->|\Z)"
+)
+
+
 def _live(text: str, keep_lines: bool = False) -> str:
     """A piece of Markdown without what it no longer says or never said as prose:
     fenced code, HTML comments and struck-through text, across paragraphs too.
@@ -1771,7 +2062,8 @@ def _live(text: str, keep_lines: bool = False) -> str:
         return lambda match: "\n" * match.group(0).count("\n") if keep_lines else replaced
 
     text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", gone("\n"), text)
-    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", gone(""), text)
+    comment = gone("")
+    text = _CODE_OR_COMMENT.sub(lambda match: match.group(0) if match.group("code") else comment(match), text)
     return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", gone(""), text)
 
 
@@ -1841,11 +2133,28 @@ def _backticked(text: str, records: bool):
             yield runs[opening][1], runs[opening + 1][0]
 
 
+def _unprefixed(marker: str) -> list[str]:
+    """The fields of a marker as split, a quote's declaration of a coincidence or dated
+    reading left out."""
+    fields = marker.split("|")
+    if fields[0] == "quote" and fields[1:2] in (["coincidence"], ["dated"]):
+        fields = ["quote", *fields[3 if fields[1] == "coincidence" else 4:]]
+    return fields
+
+
 def _fields(marker: str) -> list[str]:
     """The fields of a marker, its kind first. A quote's sentence is its last
     field and keeps every "|" it holds. A coincidence's sentence is followed by
     further pairs, so a "|" it holds, as a table row's does, is written "\\|"."""
     parts = marker.split("|")
+    if parts[0] == "dated":
+        # The passage is the last field and keeps every "|" it holds.
+        return marker.split("|", 3)
+    if parts[0] == "quote" and parts[1:2] in (["coincidence"], ["dated"]):
+        taken = 3 if parts[1] == "coincidence" else 4
+        if len(parts) <= taken:
+            return parts
+        return parts[:taken] + _fields("|".join(["quote", *parts[taken:]]))[1:]
     if parts[0] == "quote":
         wanted = QUOTED.get(parts[1]) if len(parts) > 1 else None
         if wanted is not None and len(parts) > wanted + DRAWN + 1 and parts[wanted] == "fw":
@@ -1868,7 +2177,17 @@ class Renderer:
     text.
     """
 
-    def __init__(self, sources: Sources, document: str, enumeration: str | None):
+    def __init__(self, sources: Sources, document: str, enumeration: str | None, note: bool = False):
+        #: A prose note made a template is held to the restatement rule only.
+        self.note = note
+        #: Where each stretch of the output came from in the template: its start and end in
+        #: the output, where it starts in the template and whether it is the template's own text.
+        self.places: list[tuple[int, int, int, bool]] = []
+        #: The rows each declared coincidence names, and the dated readings, by where each starts in the output.
+        self.excused: dict[int, list[str]] = {}
+        self.dated: dict[int, dict] = {}
+        #: The failures of the restatement rule, as the report holds them.
+        self.net: list[dict] = []
         self.sources = sources
         self.machine = sources.machine
         self.document = document
@@ -1880,6 +2199,8 @@ class Renderer:
         self.regions: list[tuple[int, int, str, str]] = []
         #: The text cells this document substitutes, each by its table, row and column.
         self.cells: dict[tuple[str, str, str], str] = {}
+        #: Where each cell that binds no figure landed, with the cell it is.
+        self.cell_places: list[tuple[int, int, dict]] = []
         #: The cells being expanded, innermost last, so that a cell naming itself is refused.
         self.stack: list[tuple[str, str, str]] = []
         #: The line of the template the marker being rendered stands on.
@@ -1889,6 +2210,8 @@ class Renderer:
         #: The sentence each figure anchored in prose is taken from, by where it
         #: starts in the output.
         self.anchors: dict[int, str] = {}
+        #: Where each pinned figure starts in the output: it stands as typed.
+        self.pinned: set[int] = set()
         #: The coincidences each declared figure names, by where it starts in the output.
         self.coincidences: dict[int, list[tuple[str, str]]] = {}
 
@@ -1906,8 +2229,16 @@ class Renderer:
         except Problem as problem:
             self.problems.append((problem, None))
             return self
+        self.template_text = template
         self.output = self.expand(template, 0, top=True)
         self.braces(template, self.malformed)
+        try:
+            self.verify_restatement()
+        except Problem as problem:
+            self.problems.append((problem, None))
+        if self.note:
+            self.verify_anchored_units()
+            return self
         try:
             self.verify_wording(template)
         except Problem as problem:
@@ -1941,6 +2272,8 @@ class Renderer:
         for match in MARKER.finditer(template):
             before = template[end:match.start()]
             pieces.append(before)
+            if top:
+                self.places.append((length, length + len(before), end, True))
             length += len(before)
             end = match.end()
             if top:
@@ -1954,6 +2287,9 @@ class Renderer:
                     value, source, locator = self.substitute(marker)
                 if marker.startswith("quote|"):
                     self.anchors[length] = " ".join(_fields(marker)[-1].split())
+                self.declare(marker, length, len(value))
+                if marker.startswith("pin|"):
+                    self.pinned.add(length)
             except Problem as problem:
                 self.problems.append((problem, length))
                 value = match.group(0) if problem.written is None else problem.written
@@ -1965,15 +2301,55 @@ class Renderer:
                 named = _fields(marker)[3:]
                 self.coincidences[length] = [
                     (file, " ".join(sentence.split())) for file, sentence in zip(named[::2], named[1::2])
+                    if file != "row"
                 ]
             if how == "span":
                 self.spans.append((length, length + len(value), source, locator))
             elif how == "region":
                 self.regions.append((length, length + len(value), source, locator))
+            if top:
+                self.places.append((length, length + len(value), match.start(), False))
             pieces.append(value)
             length += len(value)
         pieces.append(template[end:])
+        if top:
+            self.places.append((length, length + len(template) - end, end, True))
         return "".join(pieces)
+
+    def declare(self, marker: str, start: int, length: int) -> None:
+        """What a marker declares of the restatement rule: a coincidence with the rows it
+        names, or a dated reading with its date and rows."""
+        fields = _fields(marker)
+        within = {"cell": self.cell(*self.stack[-1])} if self.stack else {}
+        if fields[0] == "coincidence":
+            self.excused[start] = fields[2].split("+")
+        elif fields[0] == "authored":
+            rows = [row for key, row in zip(fields[3::2], fields[4::2]) if key == "row"]
+            if rows:
+                self.excused[start] = [one for named in rows for one in named.split("+")]
+        elif fields[0] == "quote" and fields[1] == "coincidence":
+            self.excused[start] = fields[2].split("+")
+        elif fields[0] == "quote" and fields[1] == "dated":
+            self.dated[start] = {"line": self.line_at, "date": fields[2], "rows": fields[3].split("+"),
+                                 "passage": fields[-1], "end": start + length, **within}
+        elif fields[0] == "dated":
+            self.dated[start] = {"line": self.line_at, "date": fields[1], "rows": fields[2].split("+"),
+                                 "passage": fields[3], "end": start + length, **within}
+
+    def cell(self, table: str, row: str, column: str) -> dict:
+        return {"file": f"{self.machine.tables}{table}.yaml", "row": row, "column": column}
+
+    def cell_at(self, position: int) -> dict | None:
+        """The innermost table cell whose wording stands at a place in the output."""
+        holding = [(end - start, cell) for start, end, cell in self.cell_places if start <= position < end]
+        return min(holding, key=lambda entry: entry[0])[1] if holding else None
+
+    def template_line(self, position: int) -> int:
+        """The line of the template that what stands at a place in the output came from."""
+        for start, end, origin, own in self.places:
+            if start <= position < end:
+                return self.template_text.count("\n", 0, origin + (position - start if own else 0)) + 1
+        return self.template_text.count("\n") + 1
 
     def verify_wording(self, template: str, source: str | None = None, what: str | None = None) -> None:
         """Nothing in the template's own wording, or in the wording of a table cell it
@@ -2055,6 +2431,20 @@ class Renderer:
         """The value a marker stands for, the source it came from and where in it."""
         kind, *arguments = _fields(marker)
         unknown = self.malformed(f"{{{{{marker}}}}} is no marker")
+        if kind == "dated":
+            return self.marker_dated(marker, *arguments)
+        if kind == "quote" and arguments[:1] in (["coincidence"], ["dated"]):
+            # What declares the anchor stands first; the anchor itself follows.
+            taken = 2 if arguments[0] == "coincidence" else 3
+            if arguments[0] == "dated":
+                try:
+                    self.reading(marker, arguments[1:3])
+                except Problem as problem:
+                    problem.written = arguments[-2] if len(arguments) > taken + 1 else None
+                    raise
+            elif len(arguments) < taken or not arguments[1].strip():
+                raise unknown
+            return self.substitute("|".join(["quote", *marker.split("|")[1 + taken:]]))
         if kind == "quote":
             wanted = QUOTED.get(arguments[0]) if arguments else None
             if wanted is not None and len(arguments) > wanted and arguments[wanted - 1] == "fw":
@@ -2079,6 +2469,49 @@ class Renderer:
             raise unknown
         return getattr(self, f"marker_{kind}")(*arguments)
 
+    def reading(self, marker: str, declared: list[str]) -> None:
+        """Hold a dated reading to its date and the rows it was read against."""
+        date = declared[0] if declared else ""
+        if not _is_date(date):
+            raise Problem(
+                "dated-date", self.template,
+                f"the dated reading at line {self.line_at} of {self.template} has no date: write it as "
+                "{{dated|YYYY-MM-DD|TABLE:ROW|PASSAGE}}",
+            )
+        for reference in (declared[1] if len(declared) > 1 else "").split("+"):
+            name, _, identifier = reference.partition(":")
+            table = self.sources.tables().found.get(name)
+            if table is None or identifier not in table.by_id:
+                raise Problem(
+                    "dated-row", self.template,
+                    f"the dated reading at line {self.line_at} of {self.template} names {reference!r}, which is "
+                    "no row of a table: write the row it was read against as TABLE:ROW",
+                    table=name or None, row=identifier or None,
+                )
+
+    def marker_dated(self, marker: str, *arguments: str):
+        """A passage kept as written: never a substitution, and outside the restatement rule."""
+        passage = arguments[-1] if arguments else ""
+        try:
+            self.reading(marker, list(arguments[:2]))
+        except Problem as problem:
+            problem.written = passage
+            raise
+        if "{{" in passage:
+            inner = re.search(r"\{\{(?:(?!\{\{|\}\}).)*(?:\}\})?", passage, re.DOTALL).group(0)
+            raise Problem(
+                "dated-marker", self.template,
+                f"the dated reading at line {self.line_at} of {self.template} holds the marker {inner}: a "
+                "passage is written as it stands, so type what was read or close the reading before the marker",
+                written=passage,
+            )
+        if len(arguments) != 3 or not passage.strip():
+            raise self.malformed(f"{{{{{marker}}}}} is no marker")
+        return passage, self.template, "dated reading"
+
+    def marker_coincidence(self, figure: str, rows: str):
+        return figure, self.template, "coincidence"
+
     def marker_pin(self, figure: str, kind: str, *arguments: str):
         try:
             value, source, locator = getattr(self, f"marker_{kind}")(*arguments)
@@ -2094,14 +2527,16 @@ class Renderer:
             )
         return figure, source, locator
 
-    def quoted_file(self, written: str) -> str:
-        """The path of the prose file a quote names, relative to the machine's folder."""
+    def quoted_file(self, written: str, line: int | None = None) -> str:
+        """The path of the prose file a quote names, relative to the machine's folder. A
+        note with a template is such a file; a record document is not."""
         path = posixpath.normpath(posixpath.join(self.machine.folder, written))
+        where = f" at line {line}" if line else ""
         if written.startswith("/") or not path.startswith(self.machine.folder + "/"):
-            raise self.malformed(f"a quote names {written}, which is no file of the machine's folder")
+            raise self.malformed(f"a quote{where} names {written}, which is no file of the machine's folder")
         if path in self.machine.documents or path.startswith(self.machine.templates):
             raise self.malformed(
-                f"a quote names {written}, a generated document or a template, which is no source"
+                f"a quote{where} names {written}, a generated document or a template, which is no source"
             )
         return path
 
@@ -2117,6 +2552,11 @@ class Renderer:
             where = f"the {column} cell of row {channel!r} of {source}"
             if self.document == source:
                 raise self.malformed("the enumeration cannot draw from its own rows")
+            if self.note:
+                raise self.malformed(
+                    f"a quote at line {self.line_at} names {source}, a record document, which is no source "
+                    "of a note: notes render before it"
+                )
             if column == "Count":
                 table = self.sources.tables().found.get(CHANNEL_TABLE)
                 named = self.channel_named(table, channel) if table else None
@@ -2131,7 +2571,7 @@ class Renderer:
         else:
             if kind == "file":
                 written, heading, figure, sentence = arguments
-                source = self.quoted_file(written)
+                source = self.quoted_file(written, self.line_at)
             else:
                 heading, figure, sentence = arguments
                 source = self.machine.reference
@@ -2389,6 +2829,7 @@ class Renderer:
         cell is expanded here, its markers read in the context of this document."""
         kind, written = self.cell_of(table, row, column)
         locator = f'row "{row.get("id")}", column {column}'
+        here = self.cell(table.name, row.get("id"), column)
         if kind == "text":
             key = (table.name, row.get("id"), column)
             if key in self.stack:
@@ -2407,11 +2848,13 @@ class Renderer:
                 text = self.expand(written, position)
             finally:
                 self.stack.pop()
+            self.cell_places.append((position, position + len(text), here))
             return text, table.path, locator, "region"
         if kind == "count":
             return str(written), table.path, locator, "span"
         if kind == "figure":
             return written, table.path, locator, "span"
+        self.cell_places.append((position, position + len(str(written)), here))
         return str(written), table.path, locator, "region"
 
     def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
@@ -2718,6 +3161,8 @@ class Renderer:
         written other than by its leading name does not."""
         bound = []
         for start, end, _, locator in self.spans:
+            if locator == "coincidence":
+                continue  # A record document's figure is declared authored, with a reason.
             if locator.startswith("device|"):
                 fields = locator.split("|")[1:]
                 if fields[0] != fields[-1]:
@@ -2734,6 +3179,115 @@ class Renderer:
                 f"{self.document}: bind it to a source or declare it with the authored marker in "
                 f"{self.template}",
             ), found.start))
+
+    def restated(self, position: int, kind: str, said: str, places: list, written: str) -> None:
+        """One failure of the restatement rule, in the table cell it was typed in or
+        at the template line it came from."""
+        cell = self.cell_at(position)
+        if cell:
+            document, lines = cell["file"], []
+            where = f"the cell of {cell['file']}, row {cell['row']!r}, column {cell['column']!r}"
+        else:
+            document, lines = self.template, [self.template_line(position)]
+            where = f"{self.template} line {lines[0]}"
+        table, row, column = places[0] if places else (None, None, None)
+        self.net.append({
+            "kind": kind, "document": document, "source": self.machine.tables + f"{table}.yaml",
+            "message": f"{where}: {said}", "lines": lines, "command": self.machine.command,
+            "table": table, "row": row, "column": column, "figure": written,
+            **({"cell": cell} if cell else {}),
+        })
+
+    def verify_restatement(self) -> None:
+        """No figure a row holds stands outside a marker that substitutes it, and none is
+        pinned, anchored or declared authored, unless it is a declared coincidence or a dated reading."""
+        held = self.sources.held()
+        records = self.document.endswith(".csv")
+        standing = figures(self.output, records, integers=True)
+        for start, rows in self.excused.items():
+            end = next((e for s, e, _, _ in self.spans if s == start), start)
+            keys = {figure.key for figure in standing if start <= figure.held[0] and figure.held[1] <= end}
+            keys |= {figure.key for figure in figures(self.output[start:end], integers=True)}
+            if start in self.anchors:
+                keys |= self.anchored_keys(start, end, standing)
+            for reference in rows:
+                if not self.sources.row_keys(reference) & keys:
+                    name, _, identifier = reference.partition(":")
+                    self.restated(
+                        start, "coincidence-row",
+                        f'the coincidence declared on "{self.output[start:end]}" names {reference}, which holds '
+                        "no such figure: name a row that holds the number, or remove the declaration",
+                        [(name, identifier, None)], self.output[start:end])
+        if not held:
+            return
+        dated = [(start, entry["end"]) for start, entry in self.dated.items()]
+        spans = []
+        for start, end, source, locator in self.spans:
+            if locator.startswith("device|"):
+                fields = locator.split("|")[1:]
+                if fields[0] != fields[-1]:
+                    continue
+            spans.append((start, end, locator))
+
+        def excused(start: int, key) -> bool:
+            return any(key in self.sources.row_keys(reference) for reference in self.excused.get(start, ()))
+
+        for start in self.anchors:
+            end = next((e for s, e, _ in spans if s == start), None)
+            if end is None or start in self.dated:
+                continue
+            for key in sorted(self.anchored_keys(start, end, standing), key=str):
+                if key in held and not excused(start, key):
+                    self.refuse(start, "anchored-figure", self.output[start:end], held[key])
+        for figure in standing:
+            places = held.get(figure.key)
+            if not places:
+                continue
+            low, high = figure.held
+            if any(start <= low and high <= end for start, end in dated):
+                continue
+            covering = [(start, locator) for start, end, locator in spans if start <= low and high <= end]
+            if any(start in self.anchors for start, _ in covering):
+                continue  # Judged above, as the anchor it is.
+            if any(excused(start, figure.key) for start, _ in covering):
+                continue
+            declared = [locator for _, locator in covering if locator.startswith("authored ")]
+            if declared:
+                if declared[0] == "authored rail" and not self.note:
+                    continue
+            elif any(locator != "coincidence" and start not in self.pinned for start, locator in covering):
+                continue  # Substituted or a name; a pin only holds a typed figure to its source.
+            written = " ".join(self.output[figure.start:figure.end].split())
+            self.refuse(low, "restated-figure", written, places)
+
+    def anchored_keys(self, start: int, end: int, standing: list[Figure]) -> set:
+        """The figures an anchor writes, each with the unit it has where it stands, or,
+        where it stands bare, the unit its sentence gives that number."""
+        keys = {figure.key for figure in standing
+                if start <= figure.held[0] and figure.held[1] <= end and figure.unit is not None}
+        if not keys:
+            written = _normal(self.output[start:end].strip())
+            keys = {figure.key for figure in figures(self.anchors[start]) if figure.number == written}
+            keys |= {figure.key for figure in figures(self.output[start:end], integers=True)}
+        return keys
+
+    def refuse(self, position: int, kind: str, written: str, places: list) -> None:
+        rows = ", ".join(f"{table}:{row} ({column})" for table, row, column in places)
+        table, row, column = places[0]
+        substitution = f"{{{{row|{table}|{row}|{column}}}}}"
+        reference = f"{table}:{row}"
+        if kind == "anchored-figure":
+            fix = (f"substitute the row, {substitution}, in place of the anchor, or declare the anchor a "
+                   f"coincidence, {{{{quote|coincidence|{reference}|...}}}}, or a dated reading, "
+                   f"{{{{quote|dated|YYYY-MM-DD|{reference}|...}}}}")
+            said = f'the anchored figure "{written}" is one {rows} holds'
+        else:
+            coincidence = (f"{{{{authored|{written}|REASON|row|{reference}}}}}" if not self.note
+                           else f"{{{{coincidence|{written}|{reference}}}}}")
+            fix = (f"substitute the row, {substitution}, or declare it a coincidence, {coincidence}, or a dated "
+                   f"reading, {{{{dated|YYYY-MM-DD|{reference}|PASSAGE}}}}")
+            said = f'"{written}" restates a figure {rows} holds'
+        self.restated(position, kind, f"{said}: {fix}", places, written)
 
     def marker_external(self, name: str):
         if figures(name):
@@ -2825,14 +3379,22 @@ class Renderer:
 
 
 def render_all(sources: Sources) -> list[Renderer]:
+    """The note templates, which render first and which the record documents may anchor
+    into, then the record documents."""
     enumeration = None
-    rendered = []
+    rendered = [sources.note(path) for path in sorted(sources.note_templates())]
     for document in sources.machine.documents:
         renderer = Renderer(sources, document, enumeration).render()
         if document == sources.machine.enumeration:
             enumeration = renderer.output
         rendered.append(renderer)
     return rendered
+
+
+def _add_once(errors: list[dict], found: list[dict]) -> None:
+    for error in found:
+        if error not in errors:
+            errors.append(error)
 
 
 def differences(committed: str, renderer: Renderer) -> list[dict]:
@@ -2882,6 +3444,51 @@ def differences(committed: str, renderer: Renderer) -> list[dict]:
     return found
 
 
+def note_errors(sources: Sources) -> list[dict]:
+    """The restatement rule over every note that has no template and that the register
+    does not declare, which is read as a file."""
+    machine = sources.machine
+    errors: list[dict] = []
+    try:
+        held = sources.held()
+        exempt = sources.register()
+        templated = sources.note_templates()
+        paths = [path for path in sources.notes_on_file() if path not in exempt and path not in templated]
+    except Problem:
+        return errors  # What cannot be read is reported where it is read.
+    for path in paths:
+        try:
+            text = sources.content(path).decode("utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            errors.append({
+                "kind": "source-unreadable", "document": path, "source": path,
+                "message": f"the note {path} cannot be read ({type(error).__name__})",
+                "lines": [], "command": machine.command,
+            })
+            continue
+        for figure in figures(text, integers=True):
+            places = held.get(figure.key)
+            if not places:
+                continue
+            line = text.count("\n", 0, figure.start) + 1
+            written = " ".join(text[figure.start:figure.end].split())
+            table, row, column = places[0]
+            rows = ", ".join(f"{t}:{r} ({c})" for t, r, c in places)
+            fix = (f"make the note a template, {machine.template(path)}, and substitute the row, "
+                   f"{{{{row|{table}|{row}|{column}}}}}, or declare it a coincidence or a dated reading there, "
+                   f"or declare the note in {machine.register}")
+            if posixpath.dirname(path) != machine.folder:
+                fix = (f"remove the figure or write one no row holds (a note below the machine's folder has no "
+                       f"template), or declare the note in {machine.register}")
+            errors.append({
+                "kind": "restated-figure", "document": path, "source": machine.tables + table + ".yaml",
+                "message": f'{path} line {line}: "{written}" restates a figure {rows} holds: {fix}',
+                "lines": [line], "command": machine.command,
+                "table": table, "row": row, "column": column, "figure": written,
+            })
+    return errors
+
+
 def run(root: str, write: bool, folder: str = DEFAULT_MACHINE) -> dict:
     """Render every document and compare it with the committed one, writing it when asked.
 
@@ -2895,16 +3502,18 @@ def _compare(sources: Sources, write: bool) -> dict:
     """The report of `run` over sources that remember what it consulted."""
     machine = sources.machine
     rendered = render_all(sources)
-    failed = any(renderer.problems for renderer in rendered)
-    report = {"verdict": "pass", "command": machine.command, "documents": [], "errors": table_errors(sources)}
+    failed = any(renderer.problems or renderer.net for renderer in rendered)
+    report = {"verdict": "pass", "command": machine.command, "documents": [],
+              "errors": table_errors(sources) + note_errors(sources)}
     failed = failed or bool(report["errors"])
     pending = []
     for renderer in rendered:
-        entry = {"document": renderer.document, "status": "current", "differences": [],
-                 "command": machine.command}
+        entry = {"document": renderer.document, "template": renderer.template, "status": "current",
+                 "differences": [], "command": machine.command}
         report["documents"].append(entry)
         report["errors"].extend(renderer.failures())
-        if renderer.problems:
+        _add_once(report["errors"], renderer.net)
+        if renderer.problems or renderer.net:
             entry["status"] = "error"
             continue
         committed = None
@@ -2978,7 +3587,13 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     sources = Sources(root, Machine(folder))
     report = {"verdict": "pass", "command": Machine(folder).command, "documents": [],
               "errors": table_errors(sources)}
-    for renderer in render_all(sources):
+    rendered = render_all(sources)
+    report["errors"] += note_errors(sources)
+    for renderer in rendered:
+        if renderer.note:
+            report["errors"].extend(renderer.failures())
+            _add_once(report["errors"], renderer.net)
+            continue
         listed = [
             {"line": renderer.line(start), "figure": renderer.output[start:end],
              "reason": locator.removeprefix("authored "),
@@ -2988,6 +3603,7 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
         ] if renderer.output is not None else []
         report["documents"].append({"document": renderer.document, "authored": listed})
         report["errors"].extend(renderer.failures())
+        _add_once(report["errors"], renderer.net)
     if report["errors"]:
         report["verdict"] = "fail"
     return report
@@ -3001,6 +3617,110 @@ def authored_text(report: dict) -> str:
             lines.append(f"    line {item['line']}: {item['figure']} ({item['reason']})")
             lines += [f"        coincides with {named['file']}: \"{named['sentence']}\""
                       for named in item["coincidences"]]
+    if report["errors"]:
+        lines.append(as_text("check", {**report, "documents": []}))
+    return "\n".join(lines)
+
+
+def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
+    """For a reviewer: the figures each note template, dated record and generated note
+    leaves outside a marker, with the rows that hold them verbatim, and every dated reading.
+    Nothing here is a failure of the check; only a source that cannot be read is."""
+    sources = Sources(root, Machine(folder))
+    machine = sources.machine
+    report = {"verdict": "pass", "command": machine.command, "files": [], "dated_readings": [],
+              "errors": table_errors(sources)}
+    try:
+        rendered = render_all(sources)
+        held = sources.held()
+        exempt = sources.register()
+    except Problem as problem:
+        report["errors"].append({"kind": problem.kind, "document": problem.source, "source": problem.source,
+                                 "message": problem.message, "lines": [], "command": machine.command})
+        report["verdict"] = "fail"
+        return report
+
+    def entry(figure: Figure, text: str, line: int) -> dict:
+        return {"line": line, "figure": " ".join(text[figure.start:figure.end].split()),
+                "rows": [f"{table}:{row}" for table, row, _ in held.get(figure.key, ())]}
+
+    def outside(figure: Figure) -> bool:
+        # A parted whole number reads as a figure whether or not a row holds it.
+        return figure.unit is not None or figure.grouped or figure.key in held
+
+    for renderer in rendered:
+        report["errors"].extend(renderer.failures())
+        if renderer.output is None:
+            continue
+        report["dated_readings"] += [
+            {"file": renderer.template, "line": reading["line"], "date": reading["date"],
+             "rows": reading["rows"], "passage": reading["passage"],
+             **({"cell": reading["cell"]} if "cell" in reading else {})}
+            for _, reading in sorted(renderer.dated.items())
+        ]
+        if not renderer.note:
+            continue
+        text = renderer.output
+        marked = [(start, end) for start, end, _, _ in renderer.spans]
+        marked += [(start, reading["end"]) for start, reading in renderer.dated.items()]
+        listed, substituted = [], []
+        for figure in figures(text, integers=True):
+            low, high = figure.held
+            if not any(start <= low and high <= end for start, end in marked):
+                if outside(figure):
+                    cell = renderer.cell_at(low)
+                    listed.append({**entry(figure, text, renderer.template_line(figure.start)),
+                                   **({"cell": cell} if cell else {})})
+                continue
+            for start, end, source, locator in renderer.spans:
+                if start <= low and high <= end and source.startswith(machine.tables) and start not in renderer.anchors:
+                    named = re.match(r'row "(.*)", column', locator)
+                    table = posixpath.basename(source).removesuffix(".yaml")
+                    substituted.append({"line": renderer.template_line(figure.start),
+                                        "figure": " ".join(text[figure.start:figure.end].split()),
+                                        "rows": [f"{table}:{named.group(1)}"] if named else [table]})
+        report["files"].append({"file": renderer.template, "note": renderer.document, "kind": "note template",
+                                "figures": listed, "substituted": substituted})
+    for path, (kind, tool) in sorted(exempt.items()):
+        try:
+            text = sources.said(path)
+        except (OSError, UnicodeDecodeError) as error:
+            report["errors"].append({
+                "kind": "source-unreadable", "document": path, "source": path,
+                "message": f"the note {path} cannot be read ({type(error).__name__})",
+                "lines": [], "command": machine.command})
+            continue
+        found = {"file": path, "kind": "dated record" if kind == DATED_RECORD else "generated note"}
+        if kind == GENERATED_NOTE:
+            found["tool"] = tool
+        found["figures"] = [entry(figure, text, text.count("\n", 0, figure.start) + 1)
+                            for figure in figures(text, integers=True) if outside(figure)]
+        report["files"].append(found)
+    if report["errors"]:
+        report["verdict"] = "fail"
+    return report
+
+
+def _in_cell(item: dict) -> str:
+    cell = item.get("cell")
+    return f"  in the cell of {cell['file']}, row {cell['row']!r}, column {cell['column']!r}" if cell else ""
+
+
+def figure_report_text(report: dict) -> str:
+    lines = []
+    for found in report["files"]:
+        tool = f", written by {found['tool']}" if "tool" in found else ""
+        lines.append(f"{found['file']} ({found['kind']}{tool}): {len(found['figures'])} figure(s) outside a marker")
+        for item in found["figures"]:
+            held = f"  held by {', '.join(item['rows'])}" if item["rows"] else ""
+            lines.append(f"    line {item['line']}: {item['figure']}{held}{_in_cell(item)}")
+        for item in found.get("substituted", ()):
+            lines.append(f"    line {item['line']}: {item['figure']} substituted from {', '.join(item['rows'])}")
+    for reading in report["dated_readings"]:
+        lines.append(f"dated reading of {reading['date']} at {reading['file']} line {reading['line']}, against "
+                     f"{', '.join(reading['rows'])}: {' '.join(reading['passage'].split())!r}{_in_cell(reading)}")
+    if not report["files"] and not report["dated_readings"]:
+        lines.append("No note template, dated record, generated note or dated reading.")
     if report["errors"]:
         lines.append(as_text("check", {**report, "documents": []}))
     return "\n".join(lines)
@@ -3021,11 +3741,11 @@ def reads(root: str, folder: str = DEFAULT_MACHINE) -> tuple[list[str], dict]:
     report = {"verdict": "fail" if compared["errors"] else "pass", "command": compared["command"],
               "documents": [], "errors": compared["errors"]}
     machine = sources.machine
-    listed = sources.consulted | set(machine.documents) | {
+    listed = sources.consulted | set(machine.documents) | set(sources.note_templates().values()) | {
         # The program and its tests, and what selects the check though no marker
-        # may draw on it: a new template, the configuration and the part record.
+        # may draw on it: a new template, the configuration, the register and the part record.
         machine.templates, GENERATOR, TESTS, machine.reference, machine.part_record,
-        PARAMETER_FOLDER,
+        PARAMETER_FOLDER, machine.register,
     }
     return sorted(listed), report
 
@@ -3045,6 +3765,7 @@ def as_text(action: str, report: dict) -> str:
         said = {"differs": "DIFFERS from regenerated output", "missing": "is MISSING",
                 "written": "was REGENERATED"}[entry["status"]]
         lines.append(f"{entry['document']} {said}")
+        lines.append(f"    template: {entry['template']}")
         for difference in entry["differences"]:
             lines.append(f"    line {difference['line']}: from {difference['source']} ({difference['locator']})")
             if entry["status"] != "missing":
@@ -3082,8 +3803,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--machine", default=DEFAULT_MACHINE,
                         help="the machine record's folder, from the repository root (default: %(default)s)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--report", action="store_true",
+                        help="with regenerate or check: print the figures the note templates, dated records and "
+                             "generated notes leave outside a marker, and every dated reading; writes nothing")
     arguments = parser.parse_args(argv)
-    if arguments.action == "reads":
+    if arguments.report and arguments.action not in ("regenerate", "check"):
+        parser.error("--report goes with regenerate or check")
+    if arguments.report:
+        report = figure_report(arguments.root, arguments.machine)
+        print(json.dumps(report, indent=2) if arguments.format == "json" else figure_report_text(report))
+    elif arguments.action == "reads":
         listed, report = reads(arguments.root, arguments.machine)
         # A listing that cannot be whole is not printed: a part of it must not be
         # read as the whole.

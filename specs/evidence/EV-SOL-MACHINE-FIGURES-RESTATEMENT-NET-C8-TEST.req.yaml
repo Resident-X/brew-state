@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-RESTATEMENT-NET-C8-TEST
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T21:07:27.79463Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_the_tables_readme_documents_the_dated_record_input_and_the_fix_for_each_of_its_refusals
+  artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
+attested_by: crun-4a6600ce9537f9c7
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8
+    type: satisfies

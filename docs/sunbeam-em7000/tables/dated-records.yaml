@@ -1,0 +1,31 @@
+# The notes of this machine's record that the restatement rule does not read as files.
+# A dated record is a note whose whole content is a reading taken at a date or a trail of
+# amendments; a generated note is written by the named tool, which owns its content.
+columns:
+  file: text
+  kind: text
+  date: text
+  trail: text
+  tool: text
+rows:
+  - id: controller-board-division
+    file: controller-board-division.md
+    kind: dated record
+    date: none
+    trail: its Amended notes, under Owner intent carried in and beside the passages they amend
+    tool: none
+    provenance: {decision: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE}
+  - id: controller-board-cost-estimate
+    file: controller-board-cost-estimate.md
+    kind: dated record
+    date: none
+    trail: its Amendment sections and its dated amendment notes
+    tool: none
+    provenance: {decision: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE}
+  - id: converter-resolution-and-settling
+    file: converter-resolution-and-settling.md
+    kind: generated
+    date: none
+    trail: none
+    tool: firmware/tools/converter_resolution.py
+    provenance: {decision: DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE}

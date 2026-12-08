@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-RESTATEMENT-NET-C1-TEST-7
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T21:07:23.926394Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_an_anchor_on_a_row_figure_fails_wherever_it_points_unless_declared
+  artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
+attested_by: crun-4a6600ce9537f9c7
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1
+    type: satisfies
