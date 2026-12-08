@@ -3874,7 +3874,8 @@ class SilkscreenPrintsAtTheFabricatorsLegendMinimums(unittest.TestCase):
         def zone(fill: str, layer: str = '(layer "F.SilkS")') -> str:
             return (f'(zone (net 0) (net_name "") {layer} (hatch edge 0.5) {fill} '
                     '(polygon (pts (xy 3 4) (xy 5 4) (xy 5 6))))')
-        for layer in ('(layer "F.SilkS")', '(layers "F.SilkS" "B.SilkS")', '(layers "F.Cu" "B.SilkS")'):
+        for layer in ('(layer "F.SilkS")', '(layers "F.SilkS" "B.SilkS")', '(layers "F.Cu" "B.SilkS")', '(layers "*.SilkS")',
+                      '(layers "F.Cu" "*.SilkS")', '(layers "F&B.SilkS")'):
             with self.subTest(layer=layer):
                 thin = self.found(zone('(fill yes (mode hatch) (hatch_thickness 0.05) (hatch_gap 0.5))', layer))
                 self.assertEqual([v.rule for v in thin], ["silk_line_width"])

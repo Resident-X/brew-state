@@ -8308,7 +8308,10 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
         if layer is not None and len(layer) > 1:
             return str(layer[1])
         layers = sexpr.child(item, "layers")
-        named = [str(name) for name in layers[1:]] if layers is not None else []
+        named = []
+        for name in (str(name) for name in layers[1:]) if layers is not None else []:
+            # KiCad writes an item on both silkscreen layers as "*.SilkS", and may write "F&B.SilkS".
+            named += sorted(SILK_LAYERS) if name in ("*.SilkS", "F&B.SilkS") else [name]
         return next((name for name in named if name in SILK_LAYERS), named[0] if named else default)
 
     def zone(item: list, location: str) -> None:
