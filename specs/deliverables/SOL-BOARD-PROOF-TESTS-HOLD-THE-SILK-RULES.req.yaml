@@ -25,3 +25,7 @@ links:
     type: targets
   - target: OBL-VERIFICATION-DISCIPLINE-001.C2
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 (independent brief reviewer, crun-8936aec18a09885b)
+  fingerprint: a98003eb395b1a1c361cb49a1524a271eb3caa10dd0b63a144e4e7cf3b1cff43
+  gating_profile: ""
