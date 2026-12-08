@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP-C2-TEST-4
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:31.357792Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_review_seed.py::test_the_step_measure_tells_a_kink_from_a_straight_or_chamfered_edge
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-beee0c713467bbe1
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+    type: satisfies
