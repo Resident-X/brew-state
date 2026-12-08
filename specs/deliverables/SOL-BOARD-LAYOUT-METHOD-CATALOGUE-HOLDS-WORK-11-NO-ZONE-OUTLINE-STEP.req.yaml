@@ -29,6 +29,6 @@ links:
   - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST
     type: depends-on
 brief_confirmation:
-  confirmer: claude (claude-opus-5-5), independent brief reviewer
-  fingerprint: 762503744e27e46320424f67a721ad1e3e8833f3682a4d28816d9bee7cd30658
+  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-6088ea15d18af755)
+  fingerprint: cd1610c74d0dde134a394a2f165bddf52f7fdfb8961801c953b41395332b4a9a
   gating_profile: ""
