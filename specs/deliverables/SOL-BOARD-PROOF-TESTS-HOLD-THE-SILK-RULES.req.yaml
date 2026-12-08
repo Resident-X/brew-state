@@ -1,0 +1,27 @@
+id: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES
+type: deliverable
+category: solution
+title: 'The board tooling''s proof tests hold the silk rules: a seed for silk_unmeasured and three stale expectations corrected'
+status: active
+version: 1
+text: |
+  PR #311 (merged 2026-12-08) added the pre-order check's silkscreen rules and left four of the board tooling's tests failing on main. Three of them run the seeded-fault proof, which the build round leaves out, and the fourth checks the recorded list of those tests, so none was seen before merge; the nightly sees all four once it runs the board tooling's tests to the end.
+    1. The rule silk_unmeasured, which fails a silkscreen item the check cannot measure, is reported under its own name but has no seeded fault, so the procedure test that holds every rule the check reports of its own to a seed fails. That is a gap in the behaviour SOL-HW-BOARD-RULE-CHECK-GATE.C5 requires (every failure condition is a seeded fault, "so a guard added to those criteria brings its seeded fault with it") and OBL-VERIFICATION-DISCIPLINE-001.C9 asks for.
+    2 and 3. The spacing-exception and net-pair-exception tests that hold every tracked design passing require that a proof design prints no ACCEPTED line at all. #311 gave review-proof and method-proof one workmanship acceptance per silk figure they fall short of, as SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C4 requires, so those designs now print workmanship ACCEPTED lines. The tests judge spacing and net-pair exceptions, not workmanship; their expectation is stale.
+    4. The recorded list of the board check's KiCad tests (hardware/tools/tests/fixtures/board_check_kicad_test_ids.txt) lacks the silk legend minimums test #311 added, so the division check of those tests fails.
+
+  Settled for the build:
+    - A seed for silk_unmeasured is added to the seeded-fault proof (hardware/tools/board_prove.py, beside the existing silk seeds): it adds to the throwaway copy of the proof design a silkscreen line that states no stroke width, and its entry expects the check to fail under silk_unmeasured naming the item, its layer and its position in the form the check prints. Only the copy is changed; the proof design's files, its layout review record and baselines are not.
+    - The two tracked-design tests assert that no ACCEPTED line is of the kind they judge (spacing_exception, under which net-pair acceptances also print) rather than that there is none, and keep their direct assertions that the proof designs' records hold no spacing or net-pair exception.
+    - The recorded KiCad test list gains the silk legend minimums test, marked as needing the proof.
+
+  Out of scope: the silk rules themselves, any proof design file, and other tests.
+rationale: |
+  Defects in already-sealed work found while making the nightly finish: the silk rule's guard arrived without the seeded fault the rule-check gate requires of every guard, and three tests pinned expectations the silk work legitimately changed. The seed restores behaviour a requirement criterion needs; the test updates keep each test judging what it exists to judge. They are one maintenance item because one merge caused them, one test run shows them, and none touches a design file.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C9
+    type: targets
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C2
+    type: targets
