@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C1
+type: criterion
+title: The six switch-on outcomes show their declared lights and sounds on the emulated pins
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  For each of checking or retrying, ready, load power not confirmed, switch-on checks cannot run, load draws while commanded off and contact welded, the lit key indicators, their on and off timings and the buzzer's beep timings and repeat observed on the indicator and buzzer pins equal that outcome's entry in the indication table, and the dials stay at rest. Out of scope: the dial drive and conditions beyond these six, which the full-panel increment owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE
+    type: criterion-of

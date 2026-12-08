@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1
+type: criterion
+title: Load power is commanded only while every load is commanded off and, once confirmed, is kept
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  On the first attempt and on every retry, proof-of-life edges begin only while every load output (both heaters, the pump and the valve) is commanded off. Once load power is confirmed it is kept available while the machine is switched on: over at least 5 minutes of simulated time in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use. Out of scope: running loads in service, which later increments deliver, and removal of load power by a fault or the power key, which the sibling leaves verify.
+links:
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+    type: criterion-of

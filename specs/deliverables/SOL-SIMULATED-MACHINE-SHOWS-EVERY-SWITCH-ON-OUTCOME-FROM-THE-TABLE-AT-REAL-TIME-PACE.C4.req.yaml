@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C4
+type: criterion
+title: The image every switch-on test runs is the target build's artefact, unmodified
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every simulated-machine test of the switch-on thread runs the firmware artefact the target build wrote, byte for byte, with no simulation-only build, define or patch; the test checks the artefact's hash against the build output. Out of scope: the connected interface over the controller's protocol, which the protocol increment adds.
+links:
+  - target: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE
+    type: criterion-of

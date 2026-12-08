@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2
+type: criterion
+title: Each cause of checks that cannot run is injected from outside the firmware and shown on the simulated panel
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry (power and manual indicators fast, needs-you sound) on the pins: coffee and steam casting temperatures both not established; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+links:
+  - target: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN
+    type: criterion-of

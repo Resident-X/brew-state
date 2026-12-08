@@ -1,0 +1,54 @@
+id: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+type: deliverable
+category: solution
+title: Load power the simulated machine cannot confirm is released, retried about every 30 s and reported after about 10 minutes
+status: active
+version: 1
+text: |-
+  Where no heater draws on confirmation the firmware releases load power, shows waiting, reruns the whole switch-on sequence about every 30 s with the contact released between attempts, and after about 10 minutes shows and reports load power not confirmed; load power is only ever commanded with every load off and, once confirmed, is kept; an injected load power that will not make is caught this way on the simulated panel.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C9
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C10
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C12
+    type: derives-from
+  - target: REQ-ACTUATION-CONFIRMATION-001.C7
+    type: targets
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: consumer-intent
+interfaces:
+  - the switch-on sequence and plant contact model SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS creates
+  - firmware/params/indication.declaration (indication table)
+  - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+locus:
+  - marking: created
+    ref: firmware switch-on sequence under firmware/src/control/
+  - marking: created
+    ref: host tests of the switch-on sequence under firmware/test/
+  - marking: existing
+    ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+  - marking: existing
+    ref: firmware/emulation/tests/test_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

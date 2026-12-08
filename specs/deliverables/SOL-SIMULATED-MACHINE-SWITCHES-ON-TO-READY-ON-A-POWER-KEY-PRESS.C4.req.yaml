@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4
+type: criterion
+title: The plant and emulation gain only the channels the thread reads, each taken from the boards' records
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The plant gains the supply voltage and zero crossing, the load-power contact following the proof-of-life output, the current of each of the two heater elements while it is driven and the contact is closed, and the aggregate neutral current, which reaches the firmware through the existing mains measurement chip model and reading path. The emulation gains the proof-of-life output, the two heater drive pins, the zero-crossing input and the buzzer output, and every one of these channels is the one the boards' pin records name. The runner accepts the inject and clear text commands for the failures this leaf needs (coffee heater open, steam heater open, coffee casting temperature not established, steam casting temperature not established), and every state line carries the indicators and buzzer as decoded from the pins, simulated and wall time, and the simulator's truth of contact and current labelled apart from what the firmware sees. Injection is never reachable over the controller's protocol. Out of scope: pump and valve currents and the other named injections, which the sibling leaves add, and fitted sensing not yet committed.
+links:
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
+    type: criterion-of

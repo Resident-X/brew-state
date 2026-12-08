@@ -1,0 +1,71 @@
+id: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
+type: deliverable
+category: solution
+title: A press of the simulated panel's power key runs the switch-on checks on the aggregate mains current and ends in ready
+status: active
+version: 1
+text: |-
+  The first end-to-end thread: the real firmware image, in the simulated machine, stays in standby until the power key is pressed, then pulses each heater with the load-power contact open, makes load power with every load off by producing proof-of-life edges from completed control steps, takes the contact-open and post-close all-off readings, confirms load power by a five-cycle heater pulse read on the aggregate mains current and shows ready from the indication table; the plant and emulation gain the supply, zero crossing, contact, heater currents, aggregate current, proof-of-life and heater-drive pins, the key, indicator and buzzer pins, and the inject and clear commands.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C8
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C13
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C16
+    type: derives-from
+  - target: REQ-STARTUP-STATE-001.C6
+    type: targets
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: DEC-EMULATION-TIER-RENODE
+    type: justified-by
+  - target: DEC-PROOF-OF-LIFE-INTERVAL-BOUNDED-BY-FIRST-PROTECTIVE-TRIP
+    type: justified-by
+design_question_answers:
+  - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: consumer-intent
+interfaces:
+  - firmware/include/hw_interface.h (hardware seam)
+  - firmware/src/panel/indication_declaration.c and firmware/params/indication.declaration (indication table)
+  - firmware/emulation/peripherals/spi3.py (mains measurement chip model)
+  - firmware/emulation/tools/simulated_channels.py (pin records and key table)
+  - hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+  - hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+  - hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml
+  - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+locus:
+  - marking: created
+    ref: firmware switch-on sequence under firmware/src/control/
+  - marking: created
+    ref: host tests of the switch-on sequence under firmware/test/
+  - marking: existing
+    ref: firmware/include/hw_interface.h
+  - marking: existing
+    ref: firmware/src/app/stm32/main.c
+  - marking: existing
+    ref: firmware/emulation/peripherals/spi3.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/plant_bridge.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/panel.py
+  - marking: existing
+    ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+  - marking: existing
+    ref: firmware/emulation/tests/test_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
