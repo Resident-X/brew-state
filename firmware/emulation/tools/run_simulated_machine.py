@@ -23,6 +23,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -58,6 +59,9 @@ GLOBAL_QUANTUM_S = "0.001"
 
 #: How long the emulator may take to load the machine and connect.
 START_TIMEOUT_S = 120.0
+#: How long it may take to say it is ready, or to answer a command, before the
+#: run is failed as wedged.
+REPLY_TIMEOUT_S = 120.0
 
 TRUTH_LABEL = "the simulator's own figures, which the firmware does not see"
 
@@ -427,6 +431,7 @@ def converse(machine, events, loop, emit, image_sha256):
     ended = False
     started = False
     busy = True
+    awaited, deadline = "readiness", time.monotonic() + REPLY_TIMEOUT_S
     while True:
         try:
             event = events.get(timeout=0.2)
@@ -435,6 +440,9 @@ def converse(machine, events, loop, emit, image_sha256):
         errors = machine.new_errors()
         if errors:
             raise SimulationFailed("the emulator reported:\n%s" % "\n".join(errors[:10]))
+        if busy and events.empty() and time.monotonic() > deadline:
+            raise SimulationFailed("the emulator did not answer %s within %g s:\n%s"
+                                   % (awaited, REPLY_TIMEOUT_S, machine.diagnostics()))
         if event is None:
             if machine.process.poll() is not None and events.empty():
                 raise SimulationFailed("the emulator exited:\n%s" % machine.diagnostics())
@@ -470,6 +478,7 @@ def converse(machine, events, loop, emit, image_sha256):
             try:
                 machine.send(loop.handle(line))
                 busy = True
+                awaited, deadline = repr(line), time.monotonic() + REPLY_TIMEOUT_S
             except Refused as refusal:
                 emit({"type": "refusal", "command": line, "reason": str(refusal)})
 

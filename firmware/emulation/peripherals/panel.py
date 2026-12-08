@@ -46,6 +46,9 @@ PINS = 16
 # pins in alternate function and every other pin analogue, E all analogue.
 MODER_RESET = {"B": 0xFFFFFEBF, "E": 0xFFFFFFFF}
 
+# The ports these lines are modelled on.
+PORTS = tuple(sorted(MODER_RESET))
+
 MODE_OUTPUT = 1
 MODE_ANALOGUE = 3
 

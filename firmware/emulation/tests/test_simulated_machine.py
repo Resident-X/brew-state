@@ -99,6 +99,22 @@ class Lines(object):
                 raise AssertionError("the run failed: %s" % record["message"])
 
 
+def wait_for_sim(send, output, sim_s, timeout=600):
+    """Ask for reports until one shows simulated time past `sim_s`, so that a
+    slow or loaded host takes longer and does not fail; returns that report."""
+    deadline = time.monotonic() + timeout
+    while True:
+        send("report")
+        record = output.next_of("state")
+        while record["reason"] != "report":
+            record = output.next_of("state")
+        if record["sim_s"] > sim_s:
+            return record
+        if time.monotonic() > deadline:
+            raise AssertionError("simulated time reached only %.3f s" % record["sim_s"])
+        time.sleep(0.5)
+
+
 class Session(object):
     """The runner, run in this process, with its commands on a pipe."""
 
@@ -153,6 +169,7 @@ from Antmicro.Renode.Time import ClockEntry
 PROBE_MACHINE = monitor.Machine
 PROBE_BUS = PROBE_MACHINE.SystemBus
 PROBE_WINDOW = PROBE_BUS.GetSymbolAddress("mains_window")
+PROBE_COMMANDED = PROBE_BUS.GetSymbolAddress("output_commanded_permille")
 PROBE_DONE = [0]
 
 
@@ -165,6 +182,10 @@ def probe():
         words = cue.split()
         if words[0] == "write":
             PROBE_BUS.WriteDoubleWord(int(words[1]), int(words[2]))
+        elif words[0] == "halt":
+            PROBE_MACHINE["sysbus.cpu"].IsHalted = words[1] == "1"
+        elif words[0] == "command":
+            PROBE_BUS.WriteWord(PROBE_COMMANDED + 2 * int(words[1]), int(words[2]))
         else:
             values = [PROBE_BUS.ReadDoubleWord(PROBE_WINDOW + 4 * i) for i in range(int(words[1]))]
             with open(r"%(dump)s", "w") as handle:
@@ -259,9 +280,12 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         started = output.next_of("started", timeout=240)
         self.assertEqual(started["artefact"], base.TARGET_ARTEFACT)
         self.assertEqual(started["sha256"], base.digest_of(base.TARGET_ARTEFACT))
-        time.sleep(6)
-        process.stdin.write(b"stop\n")
-        process.stdin.flush()
+        def send(command):
+            process.stdin.write(command.encode("utf-8") + b"\n")
+            process.stdin.flush()
+
+        wait_for_sim(send, output, 2.0)
+        send("stop")
         stopped = output.next_of("stopped")
         self.assertEqual(process.wait(timeout=90), 0, process.stderr.read())
         self.assertGreater(stopped["sim_s"], 2.0)
@@ -378,25 +402,90 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         self.assertEqual(emulators_running(), [])
 
 
+class TheLiveRunIsCoupledToThePlant(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model; the plant's time stays equal to the simulated time to within one plant step
+    def test_a_commanded_heater_warms_the_plant_and_what_the_firmware_converts(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        watched = os.path.join(directory, "peripherals")
+        shutil.copytree(base.PERIPHERALS, watched,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        counts = os.path.join(directory, "counts")
+        path = os.path.join(watched, "adc1.py")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        marker = "            request.Value = bridge.injected_counts.get(index, 0)\n"
+        self.assertIn(marker, text)
+        # Each new figure the firmware is handed from the data register.
+        record = ("            if globals().get('handed%%d' %% index) != request.Value:\n"
+                  "                globals()['handed%%d' %% index] = request.Value\n"
+                  "                with open(r'%s', 'a') as handed:\n"
+                  "                    handed.write('%%d %%d\\n' %% (index, request.Value))\n"
+                  % counts)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace(marker, marker + record))
+
+        def brew_counts():
+            if not os.path.exists(counts):
+                return []
+            with open(counts, encoding="utf-8") as handle:
+                return [int(line.split()[1]) for line in handle.read().split("\n")[:-1]
+                        if line.split()[0] == "0"]
+
+        probe = Probe(self)
+        session = Session(self, factory=lambda a, e: runner.SimulatedMachine(
+            a, e, peripherals=watched, controller=probe.script))
+        session.output.next_of("started")
+        deadline = time.monotonic() + 600
+        while not brew_counts() and time.monotonic() < deadline:
+            time.sleep(0.5)
+        self.assertTrue(brew_counts(), "the firmware converted nothing")
+        cold_count = brew_counts()[-1]
+        # The core is held so that the level written stays the one commanded:
+        # the firmware would otherwise command its own at the next interval.
+        probe.tell("halt 1", "command 0 1000")
+        cold = wait_for_sim(session.send, session.output, 0.0)
+        warm = wait_for_sim(session.send, session.output, cold["sim_s"] + 5.0)
+        self.assertGreater(warm["simulator_truth"]["brew_temperature_c"],
+                           cold["simulator_truth"]["brew_temperature_c"] + 0.1)
+        probe.tell("halt 0")
+        while brew_counts()[-1] <= cold_count and time.monotonic() < deadline:
+            time.sleep(0.5)
+        self.assertGreater(brew_counts()[-1], cold_count)
+        probe.tell("halt 1")
+        session.send("stop")
+        stopped = session.output.next_of("stopped")
+        self.assertEqual(session.finish(), 0)
+        # Nothing has converted since the core was held, and the plant is still
+        # at the simulated time.
+        self.assertLessEqual(abs(stopped["sim_s"] - stopped["plant_s"]), 0.010 + 0.001)
+
+
 class FakeMachine(object):
     """The runner's side of an emulator that says what a test scripts."""
 
-    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False):
+    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False, wedged=None):
         self.artefact = artefact
         self.events = events
         self.sent = []
         self.ready = ready
         self.refused = refused
         self.rewrites = rewrites
+        self.wedged = wedged
         self.process = type("Process", (), {"poll": staticmethod(lambda: None)})()
         self.closed = False
 
     def start(self):
+        if self.wedged == "ready":
+            return "abc"
         self.events.put(("message", "ready image_sha256=%s" % self.ready))
         return "abc"
 
     def send(self, line):
         self.sent.append(line)
+        if self.wedged and line.split()[0] == self.wedged:
+            return
         if line == "stop":
             if self.rewrites:
                 with open(self.artefact["path"], "ab") as handle:
@@ -527,6 +616,29 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
             path = synthetic_elf(self, [(flash, b"\x01"), (address, b"\x02" * size)])
             with self.assertRaisesRegex(base.EmulationError, "past the 256 bytes of flash"):
                 base.image_span(path, flash, 0x100)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
+    def test_an_emulator_that_never_answers_fails_the_run_in_bounded_time(self):
+        for wedged, commands, said in (
+                ("ready", b"", "readiness"), ("press", b"press PWR\n", "'press PWR'"),
+                ("stop", b"stop\n", "'stop'"), ("stop", b"", "'stop'")):
+            with self.subTest(wedged=wedged, commands=commands):
+                done = []
+
+                def go():
+                    done.append(converse_with(commands, wedged=wedged))
+
+                with mock.patch.object(runner, "REPLY_TIMEOUT_S", 0.5):
+                    thread = threading.Thread(target=go, daemon=True)
+                    thread.start()
+                    thread.join(30)
+                self.assertTrue(done, "the runner is still waiting")
+                status, lines, machine = done[0]
+                self.assertEqual(status, 1)
+                last = json.loads(lines[-1])
+                self.assertEqual(last["type"], "error")
+                self.assertIn("did not answer %s" % said, last["message"])
+                self.assertTrue(machine.closed)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
     def test_a_refused_plant_step_fails_the_run(self):
@@ -682,7 +794,7 @@ class TheMainsChipSamplesTheSupply(unittest.TestCase):
         probe = Probe(self)
         session = Session(self, factory=probe.factory)
         session.output.next_of("started")
-        time.sleep(3)
+        wait_for_sim(session.send, session.output, 1.0)
         probe.tell("dump 780")
         with open(probe.dump, encoding="utf-8") as handle:
             words = [int(v) for v in handle.read().split()]
@@ -1250,6 +1362,43 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
                 self.assertEqual(len(faults), 1, faults)
                 self.assertIn(said, faults[0])
 
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive
+    def test_a_line_recorded_where_no_model_answers_for_it_is_refused(self):
+        path = os.path.join(self.directory, "main.yaml")
+        for channel, pin, said in (
+                ("key1", "PD3", "no panel model serves port D"),
+                ("anode_gate", "PA2", "no panel model serves port A"),
+                ("buzzer", "PC9", "no panel model serves port C"),
+                ("lowwater_k", "PD4", "no panel model serves port D"),
+                ("amc_drdy", "PC7", "wires to no interrupt"),
+                ("amc_drdy", "PE6", "wires to no interrupt")):
+            with self.subTest(channel=channel, pin=pin):
+                with open(channels.PIN_RECORD, encoding="utf-8") as handle:
+                    record = yaml.safe_load(handle)
+                for entry in record["channels"]:
+                    if entry["channel"] == channel:
+                        entry["controller_pin"] = pin
+                with open(path, "w", encoding="utf-8") as handle:
+                    yaml.safe_dump(record, handle)
+                with self.assertRaisesRegex(channels.RecordError,
+                                            "%s is on %s, .*%s" % (channel, pin, said)):
+                    channels.checked_wiring(channels.Records(pin_record=path))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive
+    def test_the_ports_the_check_allows_are_the_ones_the_machine_gives_the_panel(self):
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            text = handle.read()
+        given = []
+        for port in "ABCDE":
+            block = text[text.index("\ngpioPort%s:" % port) + 1:].split("\n\n")[0]
+            if '/gpio%s.py"' % port.lower() in block:
+                with open(os.path.join(base.PERIPHERALS, "gpio%s.py" % port.lower()),
+                          encoding="utf-8") as handle:
+                    if "import panel" in handle.read():
+                        given.append(port)
+        self.assertEqual(tuple(given), panel.PORTS)
+        self.assertEqual(channels.interrupt_pins(), {("C", 6)})
+
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: A channel the records do not name is absent from the models
     def test_a_record_that_drops_a_channel_leaves_nothing_to_model_it_by(self):
         for dropped in ("buzzer", "key3", "amc_drdy", "ntc_stm", "heat_s_drv"):
@@ -1324,18 +1473,19 @@ class NoClockSurvivesAPowerCycle(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C5: stopping the simulated machine and starting it again begins its time from zero
     def test_a_second_start_begins_from_zero(self):
-        def run_for(wait):
+        def run_for(sim_s):
             session = Session(self)
             session.output.next_of("started")
             session.send("report")
             first = session.output.next_of("state")
-            time.sleep(wait)
+            if sim_s:
+                wait_for_sim(session.send, session.output, sim_s)
             session.send("stop")
             last = session.output.next_of("stopped")
             self.assertEqual(session.finish(), 0)
             return first, last
 
-        _, ran = run_for(5)
+        _, ran = run_for(2.0)
         again, _ = run_for(0)
         self.assertGreater(ran["sim_s"], 2.0)
         self.assertLess(again["sim_s"], 1.0)

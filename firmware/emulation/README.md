@@ -77,11 +77,11 @@ task fw:emulate:provision    # once per checkout
 task sim:run                 # add -- --format text to read it as text
 ```
 
-One command builds the target environment and runs the artefact that build wrote, as it stands, in the emulator: no simulation build flag, patch or alternative source, and the image the emulator holds is compared with the file before its first instruction. The core runs free at real-time pace, the plant model is coupled through the converter and timer models and is advanced by simulated time, and the mains measurement chip's model raises data-ready every 256 µs with samples of a 230 V 50 Hz supply and an idle current of 0.05 A. The calibration store starts erased, as a new part's does, and nothing is retained between runs: each start begins at simulated time zero and no clock or date is given to the firmware.
+One command builds the target environment and runs the artefact that build wrote, as it stands, in the emulator: no simulation build flag, patch or alternative source, and the image the emulator holds is compared with the file before its first instruction. The core runs free at real-time pace, the plant model is coupled through the converter and timer models and is advanced by simulated time (brought up to date at every `report` and at the stop too), and the mains measurement chip's model raises data-ready every 256 µs with samples of a 230 V 50 Hz supply and an idle current of 0.05 A. The calibration store starts erased, as a new part's does, and nothing is retained between runs: each start begins at simulated time zero and no clock or date is given to the firmware.
 
 The emulated core executes 32 million instructions per second of simulated time (the part runs at 64 MHz) so that a laptop keeps pace; this tier says nothing about timing on the target. The pace test holds simulated time to within 2 % of the wall clock on the builder's laptop; on a hosted runner, or on a laptop whose one-minute load average at the stop exceeds its processor count, it records the ratio and the load and reports the run not judged, since such a run measures the other work, not the emulator.
 
-The run exits zero after `stop` or the end of the commands, and non-zero, with an `error` line, when the build fails, a board record differs from what is modelled, the emulator cannot start or ends early, a peripheral model fails, or the plant refuses a step. The emulator's own log is `firmware/.pio/build/stm32/emulation/simulated_machine.log` and its console `simulated_machine.console`.
+The run exits zero after `stop` or the end of the commands, and non-zero, with an `error` line, when the build fails, a board record differs from what is modelled, the emulator cannot start or ends early, a peripheral model fails, the emulator does not answer a command within 120 s, or the plant refuses a step. The emulator's own log is `firmware/.pio/build/stm32/emulation/simulated_machine.log` and its console `simulated_machine.console`.
 
 ### Commands
 
@@ -118,7 +118,7 @@ Each line of standard output is one JSON object with a `type`. With `--format te
 
 ### Where its channels come from
 
-Every pin and converter channel modelled is read from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record (`tools/simulated_channels.py`), and the run is refused when a modelled channel is not one the records name or is wired otherwise. The key names are held in one table there, checked against the panel pin map in `docs/sunbeam-em7000/connector-pinouts.md`.
+Every pin and converter channel modelled is read from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record (`tools/simulated_channels.py`), and the run is refused when a modelled channel is not one the records name, is wired otherwise, or sits where no model answers for it: the panel's lines on ports other than B and E, or data-ready on a pin the machine wires to no interrupt. The key names are held in one table there, checked against the panel pin map in `docs/sunbeam-em7000/connector-pinouts.md`.
 
 ## What is here
 

@@ -19,8 +19,9 @@
 #
 # A run in which the core runs free (the simulated machine) asks for free running
 # instead: the plant is then advanced by the simulated time that has passed, at
-# every converter read and timer compare write, under the actuation that was in
-# force over that time, so its own time is the emulator's and never the host's.
+# every converter read and timer compare write, and whenever the driving script
+# asks it to catch up, under the actuation that was in force over that time, so
+# its own time is the emulator's and never the host's.
 # Nothing about a run that does not ask for it changes.
 #
 # It calls the plant model through firmware/src/plant/common/plant_step.c and
@@ -209,10 +210,15 @@ class PlantBridge(object):
             for plain in PLAIN_OUTPUT_CHANNELS:
                 self.actuation_levels[plain] = commanded[plain]
 
-    def on_converter_read(self):
-        """A conversion result is about to be read."""
+    def catch_up(self):
+        """Bring a free-running model up to the simulated time now, whether or
+        not the firmware has converted or written a compare register since."""
         if self._simulated_micros is not None:
             self._advance()
+
+    def on_converter_read(self):
+        """A conversion result is about to be read."""
+        self.catch_up()
 
     def _step(self, interval_millis):
         actuation = PlantActuation()

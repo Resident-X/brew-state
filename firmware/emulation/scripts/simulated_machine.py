@@ -151,8 +151,10 @@ try:
         elif words[0] == "release":
             board.release(words[1])
         elif words[0] == "report":
+            bridge.catch_up()
             state("report", now, board.decoded())
         elif words[0] == "stop":
+            bridge.catch_up()
             finished["sim_us"] = now
             finished["wall_us"] = wall_us()
             stopped.Set()

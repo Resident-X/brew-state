@@ -22,6 +22,7 @@ FIRMWARE_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
 REPOSITORY = os.path.abspath(os.path.join(FIRMWARE_DIR, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "peripherals"))
 
+import panel  # noqa: E402
 import plant_bridge  # noqa: E402
 
 MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
@@ -30,6 +31,7 @@ INPUT_MAP = os.path.join(MAIN_BOARD, "controller-input-map.yaml")
 WALL_RECORD = os.path.join(
     REPOSITORY, "hardware", "sunbeam-em7000", "heater-wall-board", "pin-allocation.yaml")
 CONNECTOR_PINOUTS = os.path.join(REPOSITORY, "docs", "sunbeam-em7000", "connector-pinouts.md")
+PLATFORM = os.path.join(HERE, "..", "platform", "brew_state_stm32h743.repl.in")
 
 #: The panel's keys: the indication declaration's word for each, and the main
 #: board record's channel it is.
@@ -52,6 +54,10 @@ MODELLED_PORTS = ("A", "B", "C", "D", "E")
 #: outputs stand on.
 MAINS_CHIP = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
 PANEL = {"anode": "anode_gate", "buzzer": "buzzer", "low_water": "lowwater_k"}
+
+#: The roles only the panel's port models answer: on another port the machine's
+#: description models, the line would never move and would never be decoded.
+PANEL_ROLES = ("key",) + tuple("panel_" + role for role in sorted(PANEL))
 
 
 class RecordError(RuntimeError):
@@ -170,9 +176,26 @@ def wiring(records=None):
     return modelled
 
 
+def interrupt_pins(platform=PLATFORM):
+    """The pins the machine's description wires to the external interrupt
+    controller, the only ones a data-ready edge can reach the core from."""
+    pins = set()
+    port = None
+    with open(platform, encoding="utf-8") as handle:
+        for line in handle:
+            declared = re.match(r"^(\S+?):", line)
+            if declared:
+                port = re.match(r"^gpioPort([A-K])$", declared.group(1))
+            routed = re.match(r"^\s+\[([0-9]+)\]\s*->\s*exti@", line)
+            if routed and port:
+                pins.add((port.group(1), int(routed.group(1))))
+    return pins
+
+
 def wiring_faults(modelled, records=None):
     """What is wrong with a set of modelled channels, as text, one per fault: a
-    channel the records do not name, or one wired otherwise than they give."""
+    channel the records do not name, one wired otherwise than they give, or one
+    on a pin where no model answers for its role."""
     records = records or Records()
     faults = []
     for entry in modelled:
@@ -185,6 +208,12 @@ def wiring_faults(modelled, records=None):
             if pin[0] not in MODELLED_PORTS:
                 faults.append("%s is on port %s, which the machine does not model"
                               % (channel, pin[0]))
+            elif entry["role"] in PANEL_ROLES and pin[0] not in panel.PORTS:
+                faults.append("%s is on P%s%d, and no panel model serves port %s"
+                              % ((channel,) + pin + (pin[0],)))
+            elif entry["role"] == "mains_data_ready" and pin not in interrupt_pins():
+                faults.append("%s is on P%s%d, which the machine wires to no interrupt"
+                              % ((channel,) + pin))
             if "converter_channel" in entry:
                 number = records.converter_channel(channel)
                 if entry["converter_channel"] != number:
