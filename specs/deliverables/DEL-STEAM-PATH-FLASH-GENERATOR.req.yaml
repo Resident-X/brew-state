@@ -3,6 +3,8 @@ type: deliverable
 category: task
 title: The steam path is a flash generator in the plant model and the control, with feed setting pressure and heater power setting dryness
 status: active
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 2
 text: |

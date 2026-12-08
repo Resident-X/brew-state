@@ -1,0 +1,17 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-31
+type: evidence
+title: test evidence for SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T06:39:27Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_casting_peak.py::ThePeakIsFoundAcrossEveryPhaseAndEveryCorner.test_a_corner_machine_the_loader_admits_is_recorded_as_excluding_none
+  artifact_version: 5c1a4c3c802645792b78096edb7197e6f9ad94c5
+text: |-
+  Successor to EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-25, renamed by SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION: a steam corner every loop accepts is run and the record states that no corner was excluded. Run alone at 5c1a4c3c802645792b78096edb7197e6f9ad94c5 and passed.
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+    type: satisfies

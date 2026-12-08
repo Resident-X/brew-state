@@ -1,0 +1,17 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-30
+type: evidence
+title: test evidence for SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T06:39:27Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_casting_peak.py::ThePeakIsFoundAcrossEveryPhaseAndEveryCorner.test_a_corner_the_machine_refuses_is_recorded_with_its_reason_and_the_run_continues
+  artifact_version: 5c1a4c3c802645792b78096edb7197e6f9ad94c5
+text: |-
+  Successor to EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-24 for the half of its test that survives the replacement: a corner whose machine the loader refuses is recorded with its reason and the run continues, so the margin is reported over every corner a model can be built for. Run alone at 5c1a4c3c802645792b78096edb7197e6f9ad94c5 and passed.
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+    type: satisfies
