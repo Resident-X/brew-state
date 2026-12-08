@@ -46,6 +46,9 @@ SCRIPT_TEMPLATE = os.path.join(EMULATION_DIR, "scripts", "emulation_check.resc.i
 EXERCISE = os.path.join(EMULATION_DIR, "scripts", "exercise.py")
 STRAY_STORES = os.path.join(EMULATION_DIR, "scripts", "stray_stores.py")
 PERIPHERALS = os.path.join(EMULATION_DIR, "peripherals")
+# Where the panel ports' models import their shared module from, in any run of
+# the emulator started from this tier's tooling.
+os.environ.setdefault("BREW_STATE_PANEL_MODEL_DIR", PERIPHERALS)
 
 DEFAULT_PIO = os.path.expanduser(os.environ.get("PIO", "~/.platformio/penv/bin/pio"))
 
@@ -177,11 +180,18 @@ CHECKED_PERIPHERALS = {
     "syscfg": "SYSCFG",
     "exti": "EXTI",
     "gpioPortA": "GPIOA",
+    "gpioPortB": "GPIOB",
     "gpioPortC": "GPIOC",
     "gpioPortD": "GPIOD",
+    "gpioPortE": "GPIOE",
     "flashController": "Flash",
     "fmcBank1Control": "FMC",
 }
+
+#: The checked peripherals the artefact does not yet touch: the panel's two ports,
+#: which are on the machine for the simulated panel to press keys at and read
+#: indicators from. An access to one is held to the part's offsets like any other.
+UNDRIVEN_PERIPHERALS = ("gpioPortB", "gpioPortE")
 
 #: The debug block is not in the part's register description, so the one
 #: register modelled of it is declared here: the identity register, from the

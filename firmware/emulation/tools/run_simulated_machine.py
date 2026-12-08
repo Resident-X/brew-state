@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Run the machine simulated: the target build's own artefact, free-running in the
+emulator at the host's pace with the plant coupled, and a panel driven by text
+commands on standard input.
+
+Builds the target environment, hands the emulator the artefact that build wrote,
+and runs it until the `stop` command or the end of the commands. State is written
+to standard output, one JSON object to a line, or as text with --format text. The
+commands and the line fields are described in firmware/emulation/README.md.
+
+Exits zero after a stop, and non-zero when the build, the records, the emulator or
+a peripheral model fails.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import queue
+import signal
+import socket
+import subprocess
+import sys
+import threading
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import build_plant_library  # noqa: E402
+import provision  # noqa: E402
+import register_map  # noqa: E402
+import run_closed_loop_check as closed_loop  # noqa: E402
+import run_emulation_check as base  # noqa: E402
+import run_mains_check as mains  # noqa: E402
+import simulated_channels  # noqa: E402
+
+SCRIPT_TEMPLATE = os.path.join(base.EMULATION_DIR, "scripts", "simulated_machine.resc.in")
+CONTROLLER = os.path.join(base.EMULATION_DIR, "scripts", "simulated_machine.py")
+LOG_FILE = os.path.join(base.BUILD_DIR, "simulated_machine.log")
+
+#: The supply fed to the mains measurement chip's model, and the current drawn
+#: with nothing commanded.
+SUPPLY_VOLTS_RMS = 230.0
+IDLE_AMPS_RMS = 0.05
+SUPPLY_HZ = 50.0
+
+#: The instructions the emulated core executes in a second of simulated time, in
+#: millions. The part's core runs at 64 MHz here; the figure is set below that so
+#: a laptop keeps pace while the serial port's model answers in Python, and far
+#: enough above what the firmware needs that it takes every mains sample. The
+#: emulation tier says nothing about the target's timing either way.
+PERFORMANCE_MIPS = 32
+#: How often the emulator synchronises its time sources, in seconds of simulated
+#: time. One machine has nothing to be kept in step with.
+GLOBAL_QUANTUM_S = "0.001"
+
+FLASH_BASE = 0x08000000
+FLASH_BANK_BYTES = 0x100000
+
+#: How long the emulator may take to load the machine and connect.
+START_TIMEOUT_S = 120.0
+
+TRUTH_LABEL = "the simulator's own figures, which the firmware does not see"
+
+
+class Refused(Exception):
+    """A command that is answered with a refusal and changes nothing."""
+
+
+class SimulationFailed(RuntimeError):
+    """The simulated machine could not be started, or failed while running."""
+
+
+class CommandLoop(object):
+    """The panel's commands. A handler takes the words after the command's name
+    and returns the line to put to the emulator, or raises Refused. A further
+    command is registered here rather than read anywhere else."""
+
+    def __init__(self, key_names):
+        self.key_names = tuple(key_names)
+        self.commands = {}
+        self.register("press", lambda words: self._key("press", words))
+        self.register("release", lambda words: self._key("release", words))
+        self.register("report", lambda words: self._bare("report", words))
+        self.register("stop", lambda words: self._bare("stop", words))
+        for name in ("inject", "clear"):
+            self.register(name, self._unmodelled(name))
+
+    def register(self, name, handler):
+        self.commands[name] = handler
+
+    def _key(self, command, words):
+        if len(words) != 1:
+            raise Refused("%s takes one key name, one of %s"
+                          % (command, " ".join(self.key_names)))
+        if words[0] not in self.key_names:
+            raise Refused("unknown key name %s; the keys are %s"
+                          % (words[0], " ".join(self.key_names)))
+        return "%s %s" % (command, words[0])
+
+    def _bare(self, command, words):
+        if words:
+            raise Refused("%s takes nothing after it" % command)
+        return command
+
+    def _unmodelled(self, name):
+        def refuse(words):
+            raise Refused("%s is refused: no failure is modelled yet" % name)
+        return refuse
+
+    def handle(self, line):
+        words = line.split()
+        if not words:
+            raise Refused("empty command")
+        if words[0] not in self.commands:
+            raise Refused("unknown command %s" % words[0])
+        return self.commands[words[0]](words[1:])
+
+
+def parse_message(line):
+    """(kind, {name: value}) of one of the emulator's lines. A fail message is the
+    one whose value holds spaces, and it is the whole of the rest of the line."""
+    kind, _, rest = line.partition(" ")
+    if kind == "fail":
+        return kind, {"message": rest.partition("=")[2]}
+    return kind, dict(part.split("=", 1) for part in rest.split())
+
+
+def seconds(micros):
+    return int(micros) / 1000000.0
+
+
+def state_record(fields):
+    """A state line's object, from the emulator's fields."""
+    shows = dict((name, value == "1") for name, value in
+                 (part.split(":") for part in fields["shows"].split(",")))
+    buzzer = shows.pop("BUZZER")
+    return {
+        "type": "state",
+        "reason": fields["reason"],
+        "sim_s": seconds(fields["sim_us"]),
+        "wall_s": seconds(fields["wall_us"]),
+        "keys_held": [name for name in fields["keys"].split(",") if name],
+        "indicators": shows,
+        "buzzer": buzzer,
+        "simulator_truth": {
+            "label": TRUTH_LABEL,
+            "brew_temperature_c": round(float(fields["brew_c"]), 3),
+            "steam_temperature_c": round(float(fields["steam_c"]), 3),
+            "brew_pressure_bar": round(float(fields["brew_bar"]), 3),
+            "steam_pressure_bar": round(float(fields["steam_bar"]), 3),
+            "supply_voltage_v_rms": SUPPLY_VOLTS_RMS,
+            "current_a_rms": IDLE_AMPS_RMS,
+        },
+    }
+
+
+def stopped_record(fields, load_average):
+    sim_s = seconds(fields["sim_us"])
+    wall_s = seconds(fields["wall_us"])
+    return {
+        "type": "stopped",
+        "sim_s": sim_s,
+        "wall_s": wall_s,
+        "pace": round(sim_s / wall_s, 5) if wall_s else None,
+        "load_average": [round(value, 2) for value in load_average],
+        "plant_s": int(fields["plant_ms"]) / 1000.0,
+        "plant_steps_refused": int(fields["plant_refused"]),
+        "mains_samples_raised": int(fields["samples_raised"]),
+        "mains_samples_read": int(fields["samples_read"]),
+    }
+
+
+def as_text(record):
+    """One record as a line a person reads, carrying what the JSON line does."""
+    kind = record["type"]
+    if kind == "started":
+        return "started: %s sha256 %s" % (record["artefact"], record["sha256"])
+    if kind == "refusal":
+        return "refused %r: %s" % (record["command"], record["reason"])
+    if kind == "error":
+        return "error: %s" % record["message"]
+    if kind == "state":
+        truth = record["simulator_truth"]
+        lit = [name for name, shown in sorted(record["indicators"].items()) if shown]
+        return (
+            "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s | %s: brew %.3f C "
+            "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, current %.3f A"
+            % (record["reason"], record["sim_s"], record["wall_s"],
+               " ".join(record["keys_held"]) or "none", " ".join(lit) or "none",
+               "on" if record["buzzer"] else "off", truth["label"],
+               truth["brew_temperature_c"], truth["brew_pressure_bar"],
+               truth["steam_temperature_c"], truth["steam_pressure_bar"],
+               truth["supply_voltage_v_rms"], truth["current_a_rms"]))
+    return (
+        "stopped at %.3f s simulated, %.3f s wall (pace %s, load %s); plant at %.3f s, %d steps "
+        "refused; mains samples raised %d, read %d"
+        % (record["sim_s"], record["wall_s"], record["pace"],
+           " ".join("%.2f" % value for value in record["load_average"]), record["plant_s"],
+           record["plant_steps_refused"], record["mains_samples_raised"],
+           record["mains_samples_read"]))
+
+
+def image_span(elf_path):
+    """How many bytes from the start of flash the artefact's segments occupy."""
+    whole = base.image_of(elf_path, FLASH_BASE, FLASH_BANK_BYTES)
+    return len(whole.rstrip(b"\0"))
+
+
+def peak_code(rms, chip_channel):
+    return int(round(rms * 1000.0 * math.sqrt(2.0) / mains.MILLI_PER_CODE[chip_channel]))
+
+
+def settings(wiring, svd):
+    """What the emulator's side needs: the register writes that wire the models
+    to the board, the panel's wiring and the windows it reads back."""
+    spi = register_map.model_constants("spi3")
+    spi_base = register_map.peripheral_map(svd, "SPI3")[0]
+    converter = register_map.model_constants("adc1")
+    converter_base = register_map.peripheral_map(svd, "ADC1")[0]
+    by_role = dict((entry["role"], entry["pin"]) for entry in wiring
+                   if entry["role"] not in ("sensor", "output", "key"))
+    writes = [
+        (converter_base + converter["CHANNEL_BASE"] + 4 * entry["converter_input"],
+         entry["converter_channel"])
+        for entry in wiring if entry["role"] == "sensor"]
+    writes += [
+        (spi_base + spi["CHIP_SELECT_PIN"], base.pin_number(by_role["mains_select"])),
+        (spi_base + spi["CHIP_RESET_PIN"], base.pin_number(by_role["mains_reset"])),
+        (spi_base + spi["SOURCE_DRDY_PIN"], base.pin_number(by_role["mains_data_ready"])),
+        (spi_base + spi["SOURCE_CURRENT_PEAK"], peak_code(IDLE_AMPS_RMS, mains.CHIP_CURRENT)),
+        (spi_base + spi["SOURCE_VOLTAGE_PEAK"], peak_code(SUPPLY_VOLTS_RMS, mains.CHIP_VOLTAGE)),
+        (spi_base + spi["SOURCE_MILLIHERTZ"], int(round(SUPPLY_HZ * 1000))),
+        # Last: it starts the source.
+        (spi_base + spi["SOURCE_PERIOD_US"], int(round(1000000.0 / mains.SAMPLE_RATE_HZ))),
+    ]
+    return {
+        "WRITES": writes,
+        "PANEL": {
+            "keys": dict((e["name"], tuple(e["pin"])) for e in wiring if e["role"] == "key"),
+            "anode": tuple(by_role["panel_anode"]),
+            "buzzer": tuple(by_role["panel_buzzer"]),
+            "low_water": tuple(by_role["panel_low_water"]),
+        },
+        "SOURCE_RAISED": spi_base + spi["SOURCE_RAISED"],
+        "SAMPLES_READ": spi_base + spi["CHIP_SAMPLES_READ"],
+        "CONVERTER_LOG": converter_base + converter["LOG_COUNT"],
+        "PERFORMANCE_MIPS": PERFORMANCE_MIPS,
+        "GLOBAL_QUANTUM_S": GLOBAL_QUANTUM_S,
+    }
+
+
+class SimulatedMachine(object):
+    """One run of the artefact. `events` receives ("message", line) for each line
+    from the emulator and ("closed",) when it closes the connection."""
+
+    def __init__(self, artefact, events, peripherals=base.PERIPHERALS, controller=CONTROLLER,
+                 emulator=None):
+        self.artefact = artefact
+        self.events = events
+        self.peripherals = peripherals
+        self.controller = controller
+        self.emulator = emulator
+        self.process = None
+        self.connection = None
+        self.log_file = LOG_FILE
+        self.console_file = os.path.join(base.BUILD_DIR, "simulated_machine.console")
+        self._log_read = 0
+        self._closed = False
+
+    def start(self):
+        tooling = provision.ensure(quiet=True)
+        wiring = simulated_channels.checked_wiring()
+        library = build_plant_library.build(closed_loop.PLANT_LIBRARY_BUILD_DIR)
+        platform_file = base.render(
+            base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.repl"),
+            {"PERIPHERALS": self.peripherals})
+        length = image_span(self.artefact["path"])
+
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(0.2)
+
+        values = settings(wiring, tooling["svd"])
+        values.update({"PORT": listener.getsockname()[1], "PERIPHERALS": self.peripherals,
+                       "STORE_SYMBOL": "__calibration_store_start",
+                       "IMAGE_BASE": FLASH_BASE, "IMAGE_LENGTH": length})
+        settings_file = os.path.join(base.BUILD_DIR, "simulated_machine_settings.py")
+        with open(settings_file, "w", encoding="utf-8") as handle:
+            handle.write("".join("%s = %r\n" % item for item in sorted(values.items())))
+        if os.path.exists(self.log_file):
+            os.unlink(self.log_file)
+        script_file = base.render(
+            SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.resc"),
+            {"PLATFORM": platform_file, "ELF": self.artefact["path"], "LOG": self.log_file,
+             "SVD": tooling["svd"], "SETTINGS": settings_file, "CONTROLLER": self.controller})
+
+        environment = dict(os.environ)
+        environment.update({
+            "BREW_STATE_PLANT_LIBRARY": library,
+            "BREW_STATE_PLANT_PARAMETERS": closed_loop.PLANT_PARAMETERS,
+            "BREW_STATE_EMULATION_PERIPHERALS_DIR": self.peripherals,
+        })
+        try:
+            with open(self.console_file, "w", encoding="utf-8") as console:
+                self.process = subprocess.Popen(
+                    [self.emulator or tooling["emulator"], "--disable-xwt", "--console",
+                     "--hide-log", "--plain", script_file],
+                    cwd=base.EMULATION_DIR, env=environment, stdin=subprocess.DEVNULL,
+                    stdout=console, stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as error:
+            listener.close()
+            raise SimulationFailed("the emulator cannot be started: %s" % error)
+
+        try:
+            waited = 0.0
+            while self.connection is None:
+                try:
+                    self.connection = listener.accept()[0]
+                except socket.timeout:
+                    waited += 0.2
+                    if self.process.poll() is not None or waited > START_TIMEOUT_S:
+                        raise SimulationFailed(
+                            "the emulator did not bring the machine up:\n%s" % self.diagnostics())
+        finally:
+            listener.close()
+        self.connection.settimeout(None)
+        threading.Thread(target=self._receive, daemon=True).start()
+        return hashlib.sha256(
+            base.image_of(self.artefact["path"], FLASH_BASE, length)).hexdigest()
+
+    def _receive(self):
+        try:
+            with self.connection.makefile("r", encoding="utf-8", errors="replace") as stream:
+                for line in stream:
+                    self.events.put(("message", line.rstrip("\r\n")))
+        except (OSError, ValueError):
+            pass
+        self.events.put(("closed",))
+
+    def send(self, line):
+        try:
+            self.connection.sendall((line + "\n").encode("utf-8"))
+        except OSError as error:
+            raise SimulationFailed("the emulator is gone: %s" % error)
+
+    def new_errors(self):
+        """Error lines the emulator has logged since last asked."""
+        if not os.path.exists(self.log_file):
+            return []
+        with open(self.log_file, "rb") as handle:
+            handle.seek(self._log_read)
+            text = handle.read()
+        whole = text.rfind(b"\n") + 1
+        self._log_read += whole
+        return [line for line in text[:whole].decode("utf-8", "replace").splitlines()
+                if "[ERROR]" in line]
+
+    def diagnostics(self):
+        text = []
+        for path in (self.console_file, self.log_file):
+            if os.path.exists(path):
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    text.append(handle.read()[-3000:])
+        return "\n".join(text)
+
+    def close(self):
+        """End the emulator and everything it started."""
+        if self._closed:
+            return
+        self._closed = True
+        if self.connection is not None:
+            self.connection.close()
+        if self.process is None:
+            return
+        try:
+            self.process.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(self.process.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        self.process.wait()
+
+
+def _lines(stream):
+    """The stream's lines as they arrive. A stream with a descriptor is read from
+    it directly, so that a reader still waiting holds no lock of the stream's when
+    the process ends."""
+    try:
+        descriptor = stream.fileno()
+    except (AttributeError, OSError, ValueError):
+        yield from iter(stream.readline, b"")
+        return
+    held = b""
+    while True:
+        chunk = os.read(descriptor, 4096)
+        if not chunk:
+            break
+        held += chunk
+        *whole, held = held.split(b"\n")
+        yield from whole
+    if held:
+        yield held
+
+
+def _read_commands(stream, events):
+    try:
+        for line in _lines(stream):
+            events.put(("command", line.decode("utf-8", "replace").rstrip("\r\n")))
+    except (OSError, ValueError):
+        pass
+    events.put(("end",))
+
+
+def converse(machine, events, loop, emit, image_sha256):
+    """Pass commands to the emulator one at a time, each after the one before has
+    taken effect, and write what comes back, until the run has stopped."""
+    waiting = []
+    ended = False
+    started = False
+    busy = True
+    while True:
+        try:
+            event = events.get(timeout=0.2)
+        except queue.Empty:
+            event = None
+        errors = machine.new_errors()
+        if errors:
+            raise SimulationFailed("the emulator reported:\n%s" % "\n".join(errors[:10]))
+        if event is None:
+            if machine.process.poll() is not None and events.empty():
+                raise SimulationFailed("the emulator exited:\n%s" % machine.diagnostics())
+        elif event[0] == "command":
+            waiting.append(event[1])
+        elif event[0] == "end":
+            ended = True
+        elif event[0] == "closed":
+            raise SimulationFailed("the emulator ended the run:\n%s" % machine.diagnostics())
+        else:
+            kind, fields = parse_message(event[1])
+            if kind == "ready":
+                if fields["image_sha256"] != image_sha256:
+                    raise SimulationFailed(
+                        "the image the emulator holds is not the one the build wrote")
+                machine.send("start")
+                emit({"type": "started", "artefact": machine.artefact["path"],
+                      "sha256": machine.artefact["sha256"]})
+                started = True
+                busy = False
+            elif kind == "ok":
+                busy = False
+            elif kind == "state":
+                emit(state_record(fields))
+            elif kind == "stopped":
+                return stopped_record(fields, os.getloadavg())
+            else:
+                raise SimulationFailed("the emulator's side failed: %s"
+                                       % fields.get("message", event[1]))
+        while started and not busy and (waiting or ended):
+            line = waiting.pop(0) if waiting else "stop"
+            try:
+                machine.send(loop.handle(line))
+                busy = True
+            except Refused as refusal:
+                emit({"type": "refusal", "command": line, "reason": str(refusal)})
+
+
+def run(commands, output, text=False, pio=base.DEFAULT_PIO, build=base.build_target,
+        machine_factory=SimulatedMachine):
+    """Build, run and converse until stopped. `commands` is a binary stream of
+    command lines; each record is written to `output`. Returns the exit status."""
+
+    def emit(record):
+        output.write((as_text(record) if text else json.dumps(record)) + "\n")
+        output.flush()
+
+    events = queue.Queue()
+    machine = None
+    try:
+        artefact = build(pio)
+        machine = machine_factory(artefact, events)
+        image_sha256 = machine.start()
+        threading.Thread(target=_read_commands, args=(commands, events), daemon=True).start()
+        loop = CommandLoop(name for name, _ in simulated_channels.KEY_NAMES)
+        record = converse(machine, events, loop, emit, image_sha256)
+        machine.close()
+        errors = machine.new_errors()
+        if errors:
+            raise SimulationFailed("the emulator reported:\n%s" % "\n".join(errors[:10]))
+        if base.digest_of(artefact["path"]) != artefact["sha256"]:
+            raise SimulationFailed("the artefact changed while it was being run")
+        emit(record)
+        if record["plant_steps_refused"]:
+            raise SimulationFailed("the plant model refused %d steps"
+                                   % record["plant_steps_refused"])
+        return 0
+    except (SimulationFailed, base.EmulationError, simulated_channels.RecordError,
+            provision.RegisterDescriptionRefused, OSError, SystemExit) as error:
+        emit({"type": "error", "message": str(error)})
+        return 1
+    finally:
+        if machine is not None:
+            machine.close()
+
+
+def _terminated(signum, frame):
+    raise KeyboardInterrupt
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--format", choices=("json", "text"), default="json",
+                        help="how state is written (default: JSON lines)")
+    parser.add_argument("--pio", default=base.DEFAULT_PIO,
+                        help="the PlatformIO executable that builds the target environment")
+    arguments = parser.parse_args(argv)
+    signal.signal(signal.SIGTERM, _terminated)
+    try:
+        return run(sys.stdin.buffer, sys.stdout, text=arguments.format == "text",
+                   pio=arguments.pio)
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

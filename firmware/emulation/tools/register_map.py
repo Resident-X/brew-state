@@ -68,6 +68,19 @@ def model_constants(model_name):
     return source_constants(os.path.join(PERIPHERALS, "%s.py" % model_name))
 
 
+def _module_level(body):
+    """A module's top-level statements, with those of an `if request.IsInit:`
+    block among them: a peripheral model that is run on every access sets its
+    constants up there, once.
+    """
+    for node in body:
+        if (isinstance(node, ast.If) and isinstance(node.test, ast.Attribute)
+                and node.test.attr == "IsInit"):
+            yield from node.body
+        else:
+            yield node
+
+
 def source_constants(path):
     """Module-level integer constants of a source file, without running it.
 
@@ -79,7 +92,7 @@ def source_constants(path):
     with open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read(), filename=path)
     constants = {}
-    for node in tree.body:
+    for node in _module_level(tree.body):
         if not isinstance(node, ast.Assign) or len(node.targets) != 1:
             continue
         target = node.targets[0]

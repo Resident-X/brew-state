@@ -431,6 +431,14 @@ tasks:
       # leaves that a matter of the order two lines happen to be in.
       - python3 -m unittest discover -s emulation/tests {{.CLI_ARGS}}
 
+  sim:run:
+    desc: Run the machine simulated on this computer, with none of its hardware — build the target environment and run the artefact that build wrote, unmodified, in the emulation tier's emulator, free-running at real-time pace with the plant model coupled and the mains measurement chip's model sampling, and drive its panel by text commands on standard input (press KEY, release KEY, report, stop; the end of the input stops it). State is written to standard output as JSON lines, or as text with task sim:run -- --format text. The commands and line fields are described in firmware/emulation/README.md. Exits non-zero when the build, the board records, the emulator or a peripheral model fails. Needs the emulator and register description of fw:emulate:provision, PlatformIO, a C compiler, and Python 3.9 or newer with PyYAML
+    dir: "{{.FW_DIR}}"
+    interactive: true
+    silent: true
+    cmds:
+      - python3 emulation/tools/run_simulated_machine.py {{.CLI_ARGS}}
+
   fw:mutate:
     desc: Break each guarded property on purpose and require its check to notice — on demand, part of neither the build round's gate nor the nightly complete verification
     dir: "{{.FW_DIR}}"

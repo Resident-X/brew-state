@@ -29,6 +29,11 @@
 # marks the sample new, then drives the chip's data-ready pin low, and the next
 # frame the firmware reads carries that sample with both new-sample bits set.
 #
+# A run in which the core runs free asks the chip for a periodic sample source
+# instead: every sample period of simulated time it takes a new sample of a
+# supply voltage and a current, both sinusoids at the supply frequency, marks it
+# ready and pulses its data-ready pin low, as the part does at its output rate.
+#
 # It keeps the part's rules that decide whether the port comes up as set: the two
 # configuration registers do not take a write while the port is enabled, and
 # enabling a master whose select is managed by software with its internal select
@@ -71,219 +76,262 @@
 #   0x3A0   the chip's select pin, as port number times 16 plus pin (PA15 is 15).
 #   0x3A4   the chip's reset pin, the same way.
 #   0x3A8   the last command the chip received.
+#
+# and, for its periodic sample source:
+#
+#   0x3B0   the chip's data-ready pin, as port number times 16 plus pin.
+#   0x3B4   the current channel's peak code.
+#   0x3B8   the voltage channel's peak code.
+#   0x3BC   the supply frequency, in thousandths of a hertz.
+#   0x3C0   the sample period in microseconds. Writing it non-zero starts the
+#           source; the other four are written first.
+#   0x3C4   how many samples the source has raised data-ready for.
 
-CR1 = 0x00
-CFG1 = 0x08
-CFG2 = 0x0C
-SR = 0x14
-IFCR = 0x18
-CRCPOLY = 0x40
-
-CR1_SPE = 1 << 0
-CR1_SSI = 1 << 12
-CFG2_MASTER = 1 << 22
-CFG2_SSM = 1 << 26
-SR_MODF = 1 << 9
-IFCR_MODFC = 1 << 9
-
-# The part's reset values of the registers that do not reset to zero.
-RESET = {CFG1: 0x00070007, SR: 0x00001002, CRCPOLY: 0x00000107}
-
-GPIOA_MODER = 0x58020000
-GPIOA_ODR = 0x58020014
-GPIOD_MODER = 0x58020C00
-GPIOD_ODR = 0x58020C14
-
-AT_ENABLE_A_MODER = 0x3E0
-AT_ENABLE_A_ODR = 0x3E4
-AT_ENABLE_D_MODER = 0x3E8
-AT_ENABLE_D_ODR = 0x3EC
-FAULT = 0x3F0
-ENABLES = 0x3F4
-
-FAULT_MODE_FAULT = 1
-FAULT_CONFIGURATION_NOT_HELD = 2
-
-HOST_WINDOWS = (AT_ENABLE_A_MODER, AT_ENABLE_A_ODR, AT_ENABLE_D_MODER, AT_ENABLE_D_ODR)
-
-TXDR = 0x20
-RXDR = 0x30
-CR1_CSTART = 1 << 9
-SR_RXP = 1 << 0
-
-CHIP_SAMPLE_0 = 0x380
-CHIP_SAMPLE_1 = 0x384
-CHIP_SAMPLE_READY = 0x388
-CHIP_SAMPLES_READ = 0x38C
-CHIP_FRAMES = 0x390
-CHIP_FAULT = 0x394
-CHIP_REGISTER_SELECT = 0x398
-CHIP_REGISTER_VALUE = 0x39C
-CHIP_SELECT_PIN = 0x3A0
-CHIP_RESET_PIN = 0x3A4
-CHIP_LAST_COMMAND = 0x3A8
-
-CHIP_FAULT_SILENT = 1
-
-CHIP_WINDOWS = (CHIP_SAMPLE_0, CHIP_SAMPLE_1, CHIP_SAMPLE_READY, CHIP_SAMPLES_READ, CHIP_FRAMES,
-                CHIP_FAULT, CHIP_REGISTER_SELECT, CHIP_REGISTER_VALUE, CHIP_SELECT_PIN,
-                CHIP_RESET_PIN, CHIP_LAST_COMMAND)
-
-GPIO_BASE = 0x58020000
-GPIO_STRIDE = 0x400
-GPIO_MODER = 0x00
-GPIO_ODR = 0x14
-
-# The chip's registers at reset (SBASA56, Table 8-13), and the ones its host may write.
-CHIP_ID = 0x00
-CHIP_STATUS = 0x01
-CHIP_MODE = 0x02
-CHIP_CLOCK = 0x03
-CHIP_GAIN = 0x04
-CHIP_DCDC_CTRL = 0x31
-CHIP_RESET_REGISTERS = {CHIP_ID: 0x2240, CHIP_MODE: 0x0510, CHIP_CLOCK: 0x030E, CHIP_GAIN: 0x0000,
-                        CHIP_DCDC_CTRL: 0x0000}
-CHIP_WRITABLE = (CHIP_MODE, CHIP_CLOCK, CHIP_GAIN, CHIP_DCDC_CTRL)
-
-STATUS_RESET = 1 << 10
-STATUS_WLENGTH_24 = 1 << 8
-STATUS_SEC_FAIL = 1 << 6
-STATUS_DRDY_BOTH = 0x3
-MODE_RESET = 1 << 10
-DCDC_EN = 1 << 0
-
-FRAME_BYTES = 12
-
-
-def _word(address):
-    return self.GetMachine().SystemBus.ReadDoubleWord(address)
-
-
-def _pin_level(pin, register):
-    if pin < 0:
-        return None
-    return (_word(GPIO_BASE + GPIO_STRIDE * (pin // 16) + register) >> (pin % 16)) & 1
-
-
-def _pin_mode(pin):
-    if pin < 0:
-        return None
-    return (_word(GPIO_BASE + GPIO_STRIDE * (pin // 16) + GPIO_MODER) >> (2 * (pin % 16))) & 3
-
-
-def _chip_selected():
-    return _pin_level(chip["select_pin"], GPIO_ODR) == 0
-
-
-def _chip_running():
-    return (_pin_mode(chip["reset_pin"]) == 1 and _pin_level(chip["reset_pin"], GPIO_ODR) == 1
-            and not chip["fault"] & CHIP_FAULT_SILENT)
-
-
-def _crc(data):
-    crc = 0xFFFF
-    for byte in data:
-        crc ^= byte << 8
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x1021) if crc & 0x8000 else (crc << 1)
-            crc &= 0xFFFF
-    return crc
-
-
-def _status():
-    value = STATUS_WLENGTH_24
-    if chip["registers"][CHIP_MODE] & MODE_RESET:
-        value |= STATUS_RESET
-    if chip["supply_fault_latched"]:
-        value |= STATUS_SEC_FAIL
-    if chip["ready"]:
-        value |= STATUS_DRDY_BOTH
-    # Reading the status clears the latched supply fault once the supply is up.
-    chip["supply_fault_latched"] = not chip["registers"][CHIP_DCDC_CTRL] & DCDC_EN
-    return value
-
-
-def _sample_word(code):
-    return code & 0xFFFFFF
-
-
-def _begin_frame():
-    # A response that is the status word is the status as the frame goes out.
-    response = _status() if chip["response"] is None else chip["response"]
-    words = [response << 8, _sample_word(chip["samples"][0]),
-             _sample_word(chip["samples"][1])]
-    data = []
-    for word in words:
-        data += [(word >> 16) & 0xFF, (word >> 8) & 0xFF, word & 0xFF]
-    crc = _crc(data)
-    data += [(crc >> 8) & 0xFF, crc & 0xFF, 0]
-    chip["out"] = data
-    chip["carries_sample"] = chip["ready"]
-    chip["in"] = []
-
-
-def _end_frame():
-    received = chip["in"]
-    command = (received[0] << 8) | received[1]
-    data = (received[3] << 8) | received[4]
-    chip["last_command"] = command
-    chip["frames"] += 1
-    if chip["carries_sample"]:
-        chip["ready"] = False
-        chip["samples_read"] += 1
-    address = (command >> 7) & 0x3F
-    if command & 0xE000 == 0xA000 and command & 0x7F == 0 and address == CHIP_STATUS:
-        chip["response"] = _status()
-    elif command & 0xE000 == 0xA000 and command & 0x7F == 0:
-        chip["response"] = chip["registers"].get(address, 0)
-    elif command & 0xE000 == 0x6000 and command & 0x7F == 0:
-        if address in CHIP_WRITABLE:
-            chip["registers"][address] = data
-        chip["response"] = 0x4000 | (address << 7)
-    else:
-        chip["response"] = None
-
-
-def _exchange(byte):
-    if not _chip_selected() or not _chip_running():
-        chip["position"] = 0
-        return 0xFF
-    if chip["position"] == 0:
-        _begin_frame()
-    out = chip["out"][chip["position"]]
-    chip["in"].append(byte & 0xFF)
-    chip["position"] += 1
-    if chip["position"] == FRAME_BYTES:
-        _end_frame()
-        chip["position"] = 0
-    return out
-
-
-def _signed(value):
-    value &= 0xFFFFFF
-    return value - 0x1000000 if value & 0x800000 else value
-
-
-def _mode_fault(control):
-    if state["fault"] & FAULT_MODE_FAULT:
-        return True
-    configuration = registers.get(CFG2, 0)
-    return bool(configuration & CFG2_MASTER and configuration & CFG2_SSM
-                and not control & CR1_SSI)
-
-
-def _enable(control):
-    if _mode_fault(control):
-        registers[SR] = registers.get(SR, 0) | SR_MODF
-        registers[CFG2] = registers.get(CFG2, 0) & ~CFG2_MASTER
-        return control & ~CR1_SPE
-    state["enables"] = state["enables"] + 1
-    for window, address in zip(HOST_WINDOWS, (GPIOA_MODER, GPIOA_ODR, GPIOD_MODER, GPIOD_ODR)):
-        at_enable[window] = _word(address)
-    return control
-
-
+# Everything outside the block below runs on every access to the port, and the
+# firmware makes tens of thousands of them for the mains samples of one second,
+# so the constants and functions are set up once, when the model is initialised,
+# and not again on each access: the interpreter keeps the model's names from one
+# access to the next.
 if request.IsInit:
+    CR1 = 0x00
+    CFG1 = 0x08
+    CFG2 = 0x0C
+    SR = 0x14
+    IFCR = 0x18
+    CRCPOLY = 0x40
+
+    CR1_SPE = 1 << 0
+    CR1_SSI = 1 << 12
+    CFG2_MASTER = 1 << 22
+    CFG2_SSM = 1 << 26
+    SR_MODF = 1 << 9
+    IFCR_MODFC = 1 << 9
+
+    # The part's reset values of the registers that do not reset to zero.
+    RESET = {CFG1: 0x00070007, SR: 0x00001002, CRCPOLY: 0x00000107}
+
+    GPIOA_MODER = 0x58020000
+    GPIOA_ODR = 0x58020014
+    GPIOD_MODER = 0x58020C00
+    GPIOD_ODR = 0x58020C14
+
+    AT_ENABLE_A_MODER = 0x3E0
+    AT_ENABLE_A_ODR = 0x3E4
+    AT_ENABLE_D_MODER = 0x3E8
+    AT_ENABLE_D_ODR = 0x3EC
+    FAULT = 0x3F0
+    ENABLES = 0x3F4
+
+    FAULT_MODE_FAULT = 1
+    FAULT_CONFIGURATION_NOT_HELD = 2
+
+    HOST_WINDOWS = (AT_ENABLE_A_MODER, AT_ENABLE_A_ODR, AT_ENABLE_D_MODER, AT_ENABLE_D_ODR)
+
+    TXDR = 0x20
+    RXDR = 0x30
+    CR1_CSTART = 1 << 9
+    SR_RXP = 1 << 0
+
+    CHIP_SAMPLE_0 = 0x380
+    CHIP_SAMPLE_1 = 0x384
+    CHIP_SAMPLE_READY = 0x388
+    CHIP_SAMPLES_READ = 0x38C
+    CHIP_FRAMES = 0x390
+    CHIP_FAULT = 0x394
+    CHIP_REGISTER_SELECT = 0x398
+    CHIP_REGISTER_VALUE = 0x39C
+    CHIP_SELECT_PIN = 0x3A0
+    CHIP_RESET_PIN = 0x3A4
+    CHIP_LAST_COMMAND = 0x3A8
+
+    SOURCE_DRDY_PIN = 0x3B0
+    SOURCE_CURRENT_PEAK = 0x3B4
+    SOURCE_VOLTAGE_PEAK = 0x3B8
+    SOURCE_MILLIHERTZ = 0x3BC
+    SOURCE_PERIOD_US = 0x3C0
+    SOURCE_RAISED = 0x3C4
+
+    SOURCE_WINDOWS = (SOURCE_DRDY_PIN, SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK,
+                      SOURCE_MILLIHERTZ, SOURCE_PERIOD_US, SOURCE_RAISED)
+
+    # Where the two sinusoids stand at the first sample, in radians: apart, so that a
+    # reading taken through the wrong channel is not the other's by coincidence.
+    SOURCE_PHASES = (0.4, 1.3)
+
+    CHIP_FAULT_SILENT = 1
+
+    CHIP_WINDOWS = (CHIP_SAMPLE_0, CHIP_SAMPLE_1, CHIP_SAMPLE_READY, CHIP_SAMPLES_READ, CHIP_FRAMES,
+                    CHIP_FAULT, CHIP_REGISTER_SELECT, CHIP_REGISTER_VALUE, CHIP_SELECT_PIN,
+                    CHIP_RESET_PIN, CHIP_LAST_COMMAND)
+
+    GPIO_BASE = 0x58020000
+    GPIO_STRIDE = 0x400
+    GPIO_MODER = 0x00
+    GPIO_ODR = 0x14
+
+    # The chip's registers at reset (SBASA56, Table 8-13), and the ones its host may write.
+    CHIP_ID = 0x00
+    CHIP_STATUS = 0x01
+    CHIP_MODE = 0x02
+    CHIP_CLOCK = 0x03
+    CHIP_GAIN = 0x04
+    CHIP_DCDC_CTRL = 0x31
+    CHIP_RESET_REGISTERS = {CHIP_ID: 0x2240, CHIP_MODE: 0x0510, CHIP_CLOCK: 0x030E, CHIP_GAIN: 0x0000,
+                            CHIP_DCDC_CTRL: 0x0000}
+    CHIP_WRITABLE = (CHIP_MODE, CHIP_CLOCK, CHIP_GAIN, CHIP_DCDC_CTRL)
+
+    STATUS_RESET = 1 << 10
+    STATUS_WLENGTH_24 = 1 << 8
+    STATUS_SEC_FAIL = 1 << 6
+    STATUS_DRDY_BOTH = 0x3
+    MODE_RESET = 1 << 10
+    DCDC_EN = 1 << 0
+
+    FRAME_BYTES = 12
+
+    def _word(address):
+        return self.GetMachine().SystemBus.ReadDoubleWord(address)
+
+    def _pin_level(pin, register):
+        if pin < 0:
+            return None
+        return (_word(GPIO_BASE + GPIO_STRIDE * (pin // 16) + register) >> (pin % 16)) & 1
+
+    def _pin_mode(pin):
+        if pin < 0:
+            return None
+        return (_word(GPIO_BASE + GPIO_STRIDE * (pin // 16) + GPIO_MODER) >> (2 * (pin % 16))) & 3
+
+    def _chip_selected():
+        return _pin_level(chip["select_pin"], GPIO_ODR) == 0
+
+    def _chip_running():
+        return (_pin_mode(chip["reset_pin"]) == 1 and _pin_level(chip["reset_pin"], GPIO_ODR) == 1
+                and not chip["fault"] & CHIP_FAULT_SILENT)
+
+    def _crc(data):
+        crc = 0xFFFF
+        for byte in data:
+            crc ^= byte << 8
+            for _ in range(8):
+                crc = ((crc << 1) ^ 0x1021) if crc & 0x8000 else (crc << 1)
+                crc &= 0xFFFF
+        return crc
+
+    def _status():
+        value = STATUS_WLENGTH_24
+        if chip["registers"][CHIP_MODE] & MODE_RESET:
+            value |= STATUS_RESET
+        if chip["supply_fault_latched"]:
+            value |= STATUS_SEC_FAIL
+        if chip["ready"]:
+            value |= STATUS_DRDY_BOTH
+        # Reading the status clears the latched supply fault once the supply is up.
+        chip["supply_fault_latched"] = not chip["registers"][CHIP_DCDC_CTRL] & DCDC_EN
+        return value
+
+    def _sample_word(code):
+        return code & 0xFFFFFF
+
+    def _begin_frame():
+        # A response that is the status word is the status as the frame goes out.
+        response = _status() if chip["response"] is None else chip["response"]
+        words = [response << 8, _sample_word(chip["samples"][0]),
+                 _sample_word(chip["samples"][1])]
+        data = []
+        for word in words:
+            data += [(word >> 16) & 0xFF, (word >> 8) & 0xFF, word & 0xFF]
+        crc = _crc(data)
+        data += [(crc >> 8) & 0xFF, crc & 0xFF, 0]
+        chip["out"] = data
+        chip["carries_sample"] = chip["ready"]
+        chip["in"] = []
+
+    def _end_frame():
+        received = chip["in"]
+        command = (received[0] << 8) | received[1]
+        data = (received[3] << 8) | received[4]
+        chip["last_command"] = command
+        chip["frames"] += 1
+        if chip["carries_sample"]:
+            chip["ready"] = False
+            chip["samples_read"] += 1
+        address = (command >> 7) & 0x3F
+        if command & 0xE000 == 0xA000 and command & 0x7F == 0 and address == CHIP_STATUS:
+            chip["response"] = _status()
+        elif command & 0xE000 == 0xA000 and command & 0x7F == 0:
+            chip["response"] = chip["registers"].get(address, 0)
+        elif command & 0xE000 == 0x6000 and command & 0x7F == 0:
+            if address in CHIP_WRITABLE:
+                chip["registers"][address] = data
+            chip["response"] = 0x4000 | (address << 7)
+        else:
+            chip["response"] = None
+
+    def _exchange(byte):
+        # With the periodic source running the core runs free, and reading the
+        # pins on every byte would cost more than the sample period allows: the
+        # select and reset lines are read as a frame begins, and a select raised
+        # part-way is still seen at the status register.
+        within = source["period"] and chip["position"]
+        if not within and (not _chip_selected() or not _chip_running()):
+            chip["position"] = 0
+            return 0xFF
+        if chip["position"] == 0:
+            _begin_frame()
+        out = chip["out"][chip["position"]]
+        chip["in"].append(byte & 0xFF)
+        chip["position"] += 1
+        if chip["position"] == FRAME_BYTES:
+            _end_frame()
+            chip["position"] = 0
+        return out
+
+    def _start_source():
+        import math
+        from Antmicro.Renode.Time import ClockEntry
+
+        machine = self.GetMachine()
+        port = machine["sysbus.gpioPort%s" % "ABCDEFGHIJK"[source["pin"] // 16]]
+        pin = source["pin"] % 16
+        period = source["period"]
+        radians = 2.0 * math.pi * source["millihertz"] / 1000.0 * period / 1000000.0
+
+        def sample():
+            for channel in (0, 1):
+                chip["samples"][channel] = int(round(
+                    source["peaks"][channel]
+                    * math.sin(radians * source["raised"] + SOURCE_PHASES[channel])))
+            chip["ready"] = True
+            source["raised"] += 1
+            port.OnGPIO(pin, False)
+            port.OnGPIO(pin, True)
+
+        port.OnGPIO(pin, True)
+        machine.ClockSource.AddClockEntry(
+            ClockEntry(period, 1000000, sample, self, "mains-samples"))
+
+    def _signed(value):
+        value &= 0xFFFFFF
+        return value - 0x1000000 if value & 0x800000 else value
+
+    def _mode_fault(control):
+        if state["fault"] & FAULT_MODE_FAULT:
+            return True
+        configuration = registers.get(CFG2, 0)
+        return bool(configuration & CFG2_MASTER and configuration & CFG2_SSM
+                    and not control & CR1_SSI)
+
+    def _enable(control):
+        if _mode_fault(control):
+            registers[SR] = registers.get(SR, 0) | SR_MODF
+            registers[CFG2] = registers.get(CFG2, 0) & ~CFG2_MASTER
+            return control & ~CR1_SPE
+        state["enables"] = state["enables"] + 1
+        for window, address in zip(HOST_WINDOWS, (GPIOA_MODER, GPIOA_ODR, GPIOD_MODER, GPIOD_ODR)):
+            at_enable[window] = _word(address)
+        return control
+
     registers = dict(RESET)
     at_enable = dict((window, 0) for window in HOST_WINDOWS)
     state = {"fault": 0, "enables": 0}
@@ -292,11 +340,16 @@ if request.IsInit:
             "in": [], "samples": [0, 0], "ready": False, "carries_sample": False,
             "samples_read": 0, "frames": 0, "fault": 0, "select": 0, "select_pin": -1,
             "reset_pin": -1, "supply_fault_latched": True, "last_command": 0}
+    source = {"pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0}
 
 elif request.IsWrite:
     offset = request.Offset
     value = request.Value
-    if offset == FAULT:
+    if offset == TXDR:
+        control = registers.get(CR1, 0)
+        if control & CR1_SPE and control & CR1_CSTART and registers.get(CFG2, 0) & CFG2_MASTER:
+            received.append(_exchange(value))
+    elif offset == FAULT:
         state["fault"] = value
         if value & FAULT_CONFIGURATION_NOT_HELD:
             registers[CFG1] = RESET[CFG1]
@@ -323,10 +376,18 @@ elif request.IsWrite:
         chip["select_pin"] = value
     elif offset == CHIP_RESET_PIN:
         chip["reset_pin"] = value
-    elif offset == TXDR:
-        control = registers.get(CR1, 0)
-        if control & CR1_SPE and control & CR1_CSTART and registers.get(CFG2, 0) & CFG2_MASTER:
-            received.append(_exchange(value))
+    elif offset == SOURCE_DRDY_PIN:
+        source["pin"] = value
+    elif offset in (SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK):
+        source["peaks"][(offset - SOURCE_CURRENT_PEAK) // 4] = value
+    elif offset == SOURCE_MILLIHERTZ:
+        source["millihertz"] = value
+    elif offset == SOURCE_PERIOD_US:
+        source["period"] = value
+        if value:
+            _start_source()
+    elif offset == SOURCE_RAISED:
+        source["raised"] = value
     elif offset == CR1:
         if value & CR1_SPE and not registers.get(CR1, 0) & CR1_SPE:
             value = _enable(value)
@@ -341,8 +402,20 @@ elif request.IsWrite:
         registers[offset] = value
 
 elif request.IsRead:
+    # The registers the firmware's exchange touches on every byte come first.
     offset = request.Offset
-    if offset == FAULT:
+    if offset == SR:
+        # The select seen high ends any frame in progress, as the chip's own
+        # framing does.
+        if (chip["position"] and not (source["period"] and received)
+                and not _chip_selected()):
+            chip["position"] = 0
+        request.Value = registers.get(SR, 0) | (SR_RXP if received else 0)
+    elif offset == RXDR:
+        request.Value = received.pop(0) if received else 0
+    elif offset == CR1:
+        request.Value = registers.get(CR1, 0)
+    elif offset == FAULT:
         request.Value = state["fault"]
     elif offset == ENABLES:
         request.Value = state["enables"]
@@ -372,13 +445,15 @@ elif request.IsRead:
         request.Value = chip["reset_pin"] & 0xFFFFFFFF
     elif offset == CHIP_LAST_COMMAND:
         request.Value = chip["last_command"]
-    elif offset == RXDR:
-        request.Value = received.pop(0) if received else 0
-    elif offset == SR:
-        # The select seen high ends any frame in progress, as the chip's own
-        # framing does.
-        if chip["position"] and not _chip_selected():
-            chip["position"] = 0
-        request.Value = registers.get(SR, 0) | (SR_RXP if received else 0)
+    elif offset == SOURCE_DRDY_PIN:
+        request.Value = source["pin"]
+    elif offset in (SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK):
+        request.Value = source["peaks"][(offset - SOURCE_CURRENT_PEAK) // 4]
+    elif offset == SOURCE_MILLIHERTZ:
+        request.Value = source["millihertz"]
+    elif offset == SOURCE_PERIOD_US:
+        request.Value = source["period"]
+    elif offset == SOURCE_RAISED:
+        request.Value = source["raised"]
     else:
         request.Value = registers.get(offset, 0)

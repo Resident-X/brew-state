@@ -1,0 +1,1247 @@
+"""The simulated machine: the target artefact running free with the plant coupled
+and a panel driven by text commands.
+
+The runs that need the emulator go through the runner the `sim:run` task starts,
+or through the task itself. The command reading, the record checks and the
+panel's decoding are also held without an emulator, where every case of them can
+be put.
+"""
+
+import io
+import json
+import math
+import os
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+sys.path.insert(0, os.path.join(HERE, "..", "peripherals"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+
+import yaml  # noqa: E402
+
+import panel  # noqa: E402
+import provision  # noqa: E402
+import register_map  # noqa: E402
+import round_gate  # noqa: E402
+import run_emulation_check as base  # noqa: E402
+import run_mains_check as mains  # noqa: E402
+import run_simulated_machine as runner  # noqa: E402
+import simulated_channels as channels  # noqa: E402
+
+REPOSITORY = channels.REPOSITORY
+SAMPLE_PERIOD_S = 256e-6
+KEYS = ("PWR", "MAN", "ONE", "TWO", "PRG")
+GPIOB = 0x58020400
+GPIOE = 0x58021000
+ARTEFACT = {}
+
+
+def setUpModule():
+    provision.ensure(quiet=True)
+    ARTEFACT.update(base.build_target())
+
+
+def record_pins():
+    """{channel: (port, pin)} read straight from the main board's record."""
+    with open(channels.PIN_RECORD, encoding="utf-8") as handle:
+        entries = yaml.safe_load(handle)["channels"]
+    return {e["channel"]: (e["controller_pin"][1], int(e["controller_pin"][2:]))
+            for e in entries if "controller_pin" in e}
+
+
+def emulators_running():
+    script = os.path.join(base.BUILD_DIR, "simulated_machine.resc")
+    listed = subprocess.run(["pgrep", "-f", script],
+                            capture_output=True, text=True)
+    return listed.stdout.split()
+
+
+class Lines(object):
+    """An output stream whose lines a test waits for."""
+
+    def __init__(self):
+        self.queue = queue.Queue()
+        self.all = []
+        self._held = ""
+
+    def write(self, text):
+        self._held += text
+        *whole, self._held = self._held.split("\n")
+        for line in whole:
+            self.all.append(line)
+            self.queue.put(line)
+
+    def flush(self):
+        pass
+
+    def next_of(self, kind, timeout=90):
+        """The next JSON record of `kind`; an error record fails the test."""
+        deadline = time.monotonic() + timeout
+        while True:
+            line = self.queue.get(timeout=max(0.1, deadline - time.monotonic()))
+            record = json.loads(line)
+            if record["type"] == kind:
+                return record
+            if record["type"] == "error":
+                raise AssertionError("the run failed: %s" % record["message"])
+
+
+class Session(object):
+    """The runner, run in this process, with its commands on a pipe."""
+
+    def __init__(self, test, text=False, factory=runner.SimulatedMachine):
+        read, write = os.pipe()
+        self.input = os.fdopen(write, "wb", 0)
+        self.commands = os.fdopen(read, "rb", 0)
+        self.output = Lines()
+        self.status = None
+        self.machines = []
+
+        def make(artefact, events):
+            self.machines.append(factory(artefact, events))
+            return self.machines[-1]
+
+        def go():
+            self.status = runner.run(self.commands, self.output, text=text,
+                                     build=lambda pio: dict(ARTEFACT), machine_factory=make)
+
+        self.thread = threading.Thread(target=go, daemon=True)
+        self.thread.start()
+        test.addCleanup(self.close)
+
+    def send(self, *commands):
+        for command in commands:
+            self.input.write((command + "\n").encode("utf-8"))
+
+    def finish(self, timeout=90):
+        if not self.input.closed:
+            self.input.close()
+        self.thread.join(timeout)
+        if self.thread.is_alive():
+            raise AssertionError("the runner did not end")
+        return self.status
+
+    def close(self):
+        if not self.input.closed:
+            self.input.close()
+        self.thread.join(90)
+        for machine in self.machines:
+            machine.close()
+        self.commands.close()
+
+
+#: A stand-in for the emulator's side that also lets a test reach the machine the
+#: shipped side is running: it takes register writes and memory reads from a cue
+#: file, keeps the panel keys' port input register in another, and then runs the
+#: shipped script unchanged.
+PROBE = '''
+from Antmicro.Renode.Time import ClockEntry
+
+PROBE_MACHINE = monitor.Machine
+PROBE_BUS = PROBE_MACHINE.SystemBus
+PROBE_WINDOW = PROBE_BUS.GetSymbolAddress("mains_window")
+PROBE_DONE = [0]
+
+
+def probe():
+    try:
+        cues = open(r"%(cue)s").read().split("\\n")[:-1]
+    except IOError:
+        cues = []
+    for cue in cues[PROBE_DONE[0]:]:
+        words = cue.split()
+        if words[0] == "write":
+            PROBE_BUS.WriteDoubleWord(int(words[1]), int(words[2]))
+        else:
+            values = [PROBE_BUS.ReadDoubleWord(PROBE_WINDOW + 4 * i) for i in range(int(words[1]))]
+            with open(r"%(dump)s", "w") as handle:
+                handle.write(" ".join(str(int(v)) for v in values) + "\\n")
+    PROBE_DONE[0] = len(cues)
+    with open(r"%(inputs)s", "a") as handle:
+        handle.write("%%d %%d\\n" %% (len(cues), PROBE_BUS.ReadDoubleWord(%(idr)d)))
+
+
+PROBE_MACHINE.ClockSource.AddClockEntry(
+    ClockEntry(50000, 1000000, probe, PROBE_MACHINE["sysbus.cpu"], "probe"))
+monitor.Parse(r"include @%(controller)s")
+'''
+
+
+class Probe(object):
+    def __init__(self, test):
+        directory = tempfile.mkdtemp()
+        test.addCleanup(shutil.rmtree, directory, True)
+        self.cue = os.path.join(directory, "cue")
+        self.dump = os.path.join(directory, "dump")
+        self.inputs = os.path.join(directory, "inputs")
+        self.script = os.path.join(directory, "probe.py")
+        self.cues = 0
+        with open(self.script, "w", encoding="utf-8") as handle:
+            handle.write(PROBE % {"cue": self.cue, "dump": self.dump, "inputs": self.inputs,
+                                  "idr": GPIOE + 0x10, "controller": runner.CONTROLLER})
+
+    def factory(self, artefact, events):
+        return runner.SimulatedMachine(artefact, events, controller=self.script)
+
+    def tell(self, *cues):
+        with open(self.cue, "a", encoding="utf-8") as handle:
+            for cue in cues:
+                handle.write(cue + "\n")
+        self.cues += len(cues)
+        self.input_register()
+
+    def write(self, address, value):
+        self.tell("write %d %d" % (address, value))
+
+    def input_register(self):
+        """The keys' port input register, read after every cue so far."""
+        deadline = time.monotonic() + 30
+        seen = self._readings()
+        while time.monotonic() < deadline:
+            time.sleep(0.15)
+            now = self._readings()
+            if len(now) > len(seen) and now[-1][0] >= self.cues:
+                return now[-1][1]
+        raise AssertionError("the probe is not answering")
+
+    def _readings(self):
+        if not os.path.exists(self.inputs):
+            return []
+        with open(self.inputs, encoding="utf-8") as handle:
+            return [tuple(int(w) for w in line.split())
+                    for line in handle.read().split("\n")[:-1]]
+
+
+# --- C1: one command, the build's own artefact, the plant coupled ---------------
+
+class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
+
+    def _task(self, *arguments, stdin=subprocess.PIPE):
+        task = shutil.which("task")
+        self.assertIsNotNone(task, "the sim:run task needs the task runner")
+        process = subprocess.Popen([task, "sim:run"] + list(arguments), cwd=REPOSITORY,
+                                   stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(self._end, process)
+        return process
+
+    @staticmethod
+    def _end(process):
+        if process.poll() is None:
+            process.send_signal(signal.SIGTERM)
+        process.wait(timeout=60)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: One command runs the artefact the target build wrote, unmodified, with the plant coupled and no machine hardware; the plant's time stays equal to the simulated time to within one plant step, no step is refused, data-ready is raised at the sample rate, and no emulator process is left behind
+    def test_the_task_runs_the_artefact_with_the_plant_in_step_and_leaves_nothing_behind(self):
+        process = self._task()
+        output = Lines()
+
+        def drain():
+            for line in process.stdout:
+                output.write(line.decode("utf-8"))
+
+        threading.Thread(target=drain, daemon=True).start()
+        started = output.next_of("started", timeout=240)
+        self.assertEqual(started["artefact"], base.TARGET_ARTEFACT)
+        self.assertEqual(started["sha256"], base.digest_of(base.TARGET_ARTEFACT))
+        time.sleep(6)
+        process.stdin.write(b"stop\n")
+        process.stdin.flush()
+        stopped = output.next_of("stopped")
+        self.assertEqual(process.wait(timeout=90), 0, process.stderr.read())
+        self.assertGreater(stopped["sim_s"], 2.0)
+        self.assertEqual(stopped["plant_steps_refused"], 0)
+        # One plant step is the control interval, ten milliseconds.
+        self.assertLessEqual(abs(stopped["sim_s"] - stopped["plant_s"]), 0.010 + 0.001)
+        expected = stopped["sim_s"] / SAMPLE_PERIOD_S
+        self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
+        # The firmware takes them: all but those raised before it listens.
+        self.assertGreater(stopped["mains_samples_read"],
+                           stopped["mains_samples_raised"] * 0.98)
+        self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: free-running until told to stop by the stop command or by the end of its command input
+    def test_the_end_of_the_commands_stops_the_run_cleanly(self):
+        process = self._task(stdin=subprocess.DEVNULL)
+        stdout, stderr = process.communicate(timeout=240)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual([json.loads(line)["type"] for line in stdout.splitlines()],
+                         ["started", "stopped"])
+        self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: a build that cannot start is reported with a non-zero exit
+    def test_a_build_that_fails_or_cannot_start_is_reported_and_exits_non_zero(self):
+        for pio in (shutil.which("false"), "/nonexistent/pio"):
+            with self.subTest(pio=pio):
+                process = self._task("--", "--pio", pio, stdin=subprocess.DEVNULL)
+                stdout, _ = process.communicate(timeout=120)
+                self.assertNotEqual(process.returncode, 0)
+                records = [json.loads(line) for line in stdout.splitlines()]
+                self.assertEqual([r["type"] for r in records], ["error"])
+                self.assertTrue(records[0]["message"])
+        self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
+    def test_the_task_writes_text_when_asked(self):
+        process = self._task("--", "--format", "text", "--pio", "/nonexistent/pio",
+                             stdin=subprocess.DEVNULL)
+        stdout, _ = process.communicate(timeout=120)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertTrue(stdout.startswith(b"error: "), stdout)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that cannot start is reported with a non-zero exit
+    def test_an_emulator_that_cannot_start_is_reported_and_exits_non_zero(self):
+        for emulator, said in (("/nonexistent/renode", "cannot be started"),
+                               (shutil.which("false"), "did not bring the machine up")):
+            with self.subTest(emulator=emulator):
+                output = io.StringIO()
+                status = runner.run(
+                    io.BytesIO(b""), output, build=lambda pio: dict(ARTEFACT),
+                    machine_factory=lambda a, e: runner.SimulatedMachine(a, e, emulator=emulator))
+                self.assertEqual(status, 1)
+                self.assertIn(said, json.loads(output.getvalue())["message"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
+    def test_an_emulator_that_dies_during_the_run_is_reported_and_exits_non_zero(self):
+        session = Session(self)
+        session.output.next_of("started")
+        os.killpg(session.machines[0].process.pid, signal.SIGKILL)
+        self.assertEqual(session.finish(), 1)
+        self.assertEqual(json.loads(session.output.all[-1])["type"], "error")
+        self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: a peripheral model that fails during the run is reported with a non-zero exit
+    def test_a_peripheral_model_that_fails_during_the_run_is_reported_and_exits_non_zero(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        broken = os.path.join(directory, "peripherals")
+        shutil.copytree(base.PERIPHERALS, broken,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        path = os.path.join(broken, "adc1.py")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        marker = "    elif offset == DR:\n"
+        self.assertIn(marker, text)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace(marker, marker + "        raise Exception('seeded')\n"))
+
+        session = Session(self, factory=lambda a, e: runner.SimulatedMachine(
+            a, e, peripherals=broken))
+        session.thread.join(120)
+        self.assertEqual(session.finish(), 1)
+        self.assertEqual(json.loads(session.output.all[-1])["type"], "error")
+        self.assertEqual(emulators_running(), [])
+
+
+class FakeMachine(object):
+    """The runner's side of an emulator that says what a test scripts."""
+
+    def __init__(self, artefact, events, ready="abc", refused=0):
+        self.artefact = artefact
+        self.events = events
+        self.sent = []
+        self.ready = ready
+        self.refused = refused
+        self.process = type("Process", (), {"poll": staticmethod(lambda: None)})()
+        self.closed = False
+
+    def start(self):
+        self.events.put(("message", "ready image_sha256=%s" % self.ready))
+        return "abc"
+
+    def send(self, line):
+        self.sent.append(line)
+        if line == "stop":
+            self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 "
+                             "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
+        elif line != "start":
+            if line == "report":
+                self.events.put(("message", "state reason=report sim_us=1500000 wall_us=1600000 "
+                                 "keys=MAN,PWR shows=BUZZER:1,LOW_WATER:0,MAN:0,ONE:1,PRG:0,"
+                                 "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0"))
+            self.events.put(("message", "ok"))
+
+    def new_errors(self):
+        return []
+
+    def diagnostics(self):
+        return ""
+
+    def close(self):
+        self.closed = True
+
+
+def converse_with(commands, text=False, changed_artefact=False, **machine):
+    """(exit status, output lines, the fake machine) for one scripted run."""
+    made = []
+    with tempfile.NamedTemporaryFile(suffix=".elf") as artefact:
+        artefact.write(b"the artefact")
+        artefact.flush()
+        built = {"path": artefact.name, "sha256": base.digest_of(artefact.name)}
+        if changed_artefact:
+            built["sha256"] = "0" * 64
+
+        def factory(a, e):
+            made.append(FakeMachine(a, e, **machine))
+            return made[0]
+
+        output = io.StringIO()
+        status = runner.run(io.BytesIO(commands), output, text=text,
+                            build=lambda pio: built, machine_factory=factory)
+    return status, output.getvalue().splitlines(), made[0]
+
+
+class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_an_image_that_differs_from_the_artefact_is_never_started(self):
+        status, lines, machine = converse_with(b"report\n", ready="def")
+        self.assertEqual(status, 1)
+        self.assertNotIn("start", machine.sent)
+        self.assertEqual([json.loads(line)["type"] for line in lines], ["error"])
+        self.assertTrue(machine.closed)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_an_artefact_changed_under_the_run_fails_it(self):
+        status, lines, _ = converse_with(b"", changed_artefact=True)
+        self.assertEqual(status, 1)
+        self.assertIn("artefact changed", json.loads(lines[-1])["message"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
+    def test_a_refused_plant_step_fails_the_run(self):
+        status, lines, _ = converse_with(b"stop\n", refused=3)
+        self.assertEqual(status, 1)
+        self.assertEqual([json.loads(line)["type"] for line in lines],
+                         ["started", "stopped", "error"])
+
+
+class ThePlantFollowsSimulatedTime(unittest.TestCase):
+    """The free-running bridge, over the plant model itself."""
+
+    def setUp(self):
+        import build_plant_library
+        import plant_bridge
+        import run_closed_loop_check as closed_loop
+        self.module = plant_bridge
+        library = build_plant_library.build(closed_loop.PLANT_LIBRARY_BUILD_DIR)
+        self.environment = {plant_bridge.LIBRARY_ENV: library,
+                            plant_bridge.PARAMETERS_ENV: closed_loop.PLANT_PARAMETERS}
+        held = dict(os.environ)
+        os.environ.update(self.environment)
+        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(held)))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: During the free run the plant's own time follows the emulator's simulated time: no plant step is refused
+    def test_the_plant_advances_by_elapsed_time_under_the_levels_then_in_force(self):
+        bridge = self.module.PlantBridge()
+        clock = [0]
+        heaters = [0, 0, 0, 0]
+        bridge.attach_commanded_levels(lambda: list(heaters))
+        bridge.run_free(lambda: clock[0])
+        cold = bridge.quantity(self.module.PLANT_QUANTITY_BREW_TEMPERATURE_C)
+
+        heaters[0] = 1000
+        clock[0] = 20000000
+        bridge.on_converter_read()
+        # The 20 s up to here passed with the heater off.
+        self.assertEqual(bridge.plant_millis, 20000)
+        self.assertAlmostEqual(
+            bridge.quantity(self.module.PLANT_QUANTITY_BREW_TEMPERATURE_C), cold, places=3)
+
+        clock[0] = 40000999
+        bridge.on_compare_write(1, 0)
+        self.assertEqual(bridge.plant_millis, 40000)
+        self.assertGreater(
+            bridge.quantity(self.module.PLANT_QUANTITY_BREW_TEMPERATURE_C), cold + 1.0)
+        self.assertEqual(bridge.refused_steps, 0)
+        self.assertEqual(bridge.step_count, 4000)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
+    def test_a_step_the_plant_refuses_is_counted(self):
+        bridge = self.module.PlantBridge()
+        clock = [0]
+        bridge.run_free(lambda: clock[0])
+        bridge.actuation_levels[self.module.ACTUATION_CHANNEL_PUMP] = 1001
+        clock[0] = 30000
+        bridge.on_converter_read()
+        self.assertEqual(bridge.refused_steps, 3)
+        self.assertEqual(bridge.plant_millis, 30)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model
+    def test_a_bridge_not_asked_to_run_free_steps_on_the_pump_write_alone(self):
+        bridge = self.module.PlantBridge()
+        bridge.attach_commanded_levels(lambda: [0, 0, 0, 0])
+        bridge.on_converter_read()
+        self.assertEqual(bridge.step_count, 0)
+        bridge.on_compare_write(1, 0)
+        self.assertEqual(bridge.step_count, 1)
+
+
+class TheMainsChipSamplesTheSupply(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling and the mains measurement chip's model raising data-ready at the firmware's sample rate
+    def test_the_sources_windows_shadow_no_register_and_its_period_is_the_boards(self):
+        svd = provision.ensure(quiet=True)["svd"]
+        spi = register_map.model_constants("spi3")
+        occupied = register_map.declared_offsets(svd, "SPI3")
+        self.assertEqual(len(spi["SOURCE_WINDOWS"]), 6)
+        for offset in spi["SOURCE_WINDOWS"]:
+            self.assertFalse(set(range(offset, offset + 4)) & set(occupied), hex(offset))
+        self.assertFalse(set(spi["SOURCE_WINDOWS"]) & set(spi["CHIP_WINDOWS"]))
+        writes = runner.settings(channels.wiring(), svd)["WRITES"]
+        base_address = register_map.peripheral_map(svd, "SPI3")[0]
+        self.assertEqual(writes[-1], (base_address + spi["SOURCE_PERIOD_US"], 256))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: the mains measurement chip's model raising data-ready at the firmware's sample rate with samples of a supply voltage and an idle current
+    def test_the_window_the_firmware_holds_is_the_supply_and_the_idle_current(self):
+        probe = Probe(self)
+        session = Session(self, factory=probe.factory)
+        session.output.next_of("started")
+        time.sleep(3)
+        probe.tell("dump 780")
+        with open(probe.dump, encoding="utf-8") as handle:
+            words = [int(v) for v in handle.read().split()]
+        self.assertEqual(session.finish(), 0)
+        signed = [v - (1 << 32) if v >= 1 << 31 else v for v in words]
+        for chip_channel, expected in ((mains.CHIP_VOLTAGE, 230.0), (mains.CHIP_CURRENT, 0.05)):
+            with self.subTest(channel=chip_channel):
+                samples = signed[390 * chip_channel:390 * (chip_channel + 1)]
+                rms = math.sqrt(sum(s * s for s in samples) / 390.0)
+                value = rms * mains.MILLI_PER_CODE[chip_channel] / 1000.0
+                self.assertAlmostEqual(value, expected, delta=expected * 0.03)
+                # 390 samples of 256 us hold five cycles of 50 Hz, ten
+                # crossings; the ring's seam may add or lose one.
+                crossings = sum(1 for a, b in zip(samples, samples[1:]) if (a < 0) != (b < 0))
+                self.assertTrue(9 <= crossings <= 11, crossings)
+
+
+# --- C2: keys at their pins, indicators and buzzer from the pins -----------------
+
+def panel_wiring():
+    pins = record_pins()
+    return dict(keys={name: pins["key%d" % (i + 1)] for i, name in enumerate(KEYS)},
+                low_water=pins["lowwater_k"], anode=pins["anode_gate"], buzzer=pins["buzzer"])
+
+
+class Board(object):
+    """A panel on its own, with the register writes a controller makes."""
+
+    def __init__(self):
+        self.wiring = panel_wiring()
+        self.panel = panel.Panel()
+        self.panel.configure(**self.wiring)
+        self.changes = []
+        self.panel.listener = lambda at, shown: self.changes.append(
+            (at, {name for name, on in shown.items() if on}))
+        self.now = 0
+
+    def pin(self, name):
+        if name in self.wiring["keys"]:
+            return self.wiring["keys"][name]
+        return self.wiring[name]
+
+    def mode(self, name, mode):
+        port, pin = self.pin(name)
+        held = self.panel.read(port, panel.MODER)
+        self.panel.write(port, panel.MODER, (held & ~(3 << 2 * pin)) | (mode << 2 * pin), self.now)
+
+    def drive(self, name, level):
+        port, pin = self.pin(name)
+        self.panel.write(port, panel.BSRR, 1 << (pin if level else pin + 16), self.now)
+
+    def output(self, name, level):
+        self.drive(name, level)
+        self.mode(name, 1)
+
+    def open_drain(self, name):
+        port, pin = self.pin(name)
+        self.panel.write(port, panel.OTYPER, 1 << pin, self.now)
+
+    def level(self, name):
+        port, pin = self.pin(name)
+        return (self.panel.read(port, panel.IDR) >> pin) & 1
+
+    def at(self, milliseconds):
+        self.now = int(milliseconds * 1000)
+        self.panel.poll(self.now)
+
+    def lit(self):
+        return {name for name, on in self.panel.decoded().items() if on}
+
+
+class TheKeyLinesReadAsTheBoardsDo(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: a key line is pulled up, so a released key reads high from start
+    def test_every_released_key_reads_high_from_reset(self):
+        board = Board()
+        for key in KEYS:
+            self.assertEqual(board.level(key), 1, key)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: A key stays pressed until released, any number may be pressed at once
+    def test_each_key_pulls_only_its_own_line_and_any_number_at_once(self):
+        board = Board()
+        for key in KEYS:
+            board.panel.press(key)
+            for other in KEYS:
+                self.assertEqual(board.level(other), 0 if other == key else 1, (key, other))
+            board.panel.release(key)
+        for key in KEYS:
+            board.panel.press(key)
+        board.panel.press("PWR")
+        self.assertEqual([board.level(k) for k in KEYS], [0] * 5)
+        board.panel.release("ONE")
+        board.panel.release("ONE")
+        self.assertEqual([board.level(k) for k in KEYS], [0, 0, 1, 0, 0])
+        with self.assertRaises(KeyError):
+            board.panel.press("FOUR")
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: a pressed key reads low only while the shared anode rail is off, and while the rail is on a pressed key reads high
+    def test_a_pressed_key_reads_high_while_the_rail_is_on(self):
+        board = Board()
+        board.panel.press("MAN")
+        board.output("anode", 1)
+        self.assertEqual(board.level("MAN"), 1)
+        board.drive("anode", 0)
+        self.assertEqual(board.level("MAN"), 0)
+
+
+class IndicatorsAndBuzzerAreDecodedFromThePins(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: a key's indicator is lit by the controller driving that key line low as an output; the low-water indicator is lit by driving its line high; every indicator counts as lit only while the shared anode rail is on
+    def test_each_indicator_needs_its_own_drive_and_the_rail(self):
+        for name, shown, level in [(k, k, 0) for k in KEYS] + [("low_water", "LOW_WATER", 1)]:
+            with self.subTest(indicator=shown):
+                board = Board()
+                board.output(name, level)
+                self.assertEqual(board.lit(), set(), "lit with the rail off")
+                board.output("anode", 1)
+                self.assertEqual(board.lit(), {shown})
+                board.at(100)
+                self.assertEqual(board.lit(), {shown}, "held steady")
+                board.drive(name, 1 - level)
+                board.at(120)
+                self.assertEqual(board.lit(), set())
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: only while the firmware drives its line as an output at its lit level, so a pressed key is never reported as a lit indicator
+    def test_a_pressed_key_or_a_line_not_driven_as_an_output_lights_nothing(self):
+        board = Board()
+        board.output("anode", 1)
+        for key in KEYS:
+            board.panel.press(key)
+        board.panel.poll(0)
+        self.assertEqual(board.lit(), set())
+        # Output data low, but the pin an input, then a timer's.
+        board.drive("PWR", 0)
+        for mode in (0, 2, 3):
+            board.mode("PWR", mode)
+            self.assertEqual(board.lit(), set(), mode)
+        # An open-drain output drives low but never high.
+        board.open_drain("low_water")
+        board.output("low_water", 1)
+        self.assertEqual(board.lit(), set())
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: the shared anode rail is on while the anode gate line is driven high as a plain output
+    def test_a_timer_driven_gate_is_not_a_rail(self):
+        board = Board()
+        board.output("PWR", 0)
+        board.drive("anode", 1)
+        board.mode("anode", 2)
+        self.assertEqual(board.lit(), set())
+        board.mode("anode", 1)
+        self.assertEqual(board.lit(), {"PWR"})
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: at the same moment as the shared anode rail is on, at some point within a decode window of at most 10 ms
+    def test_a_line_and_a_rail_that_never_coincide_light_nothing(self):
+        board = Board()
+        board.mode("PWR", 1)
+        board.mode("anode", 1)
+        for step in range(50):
+            board.now = step * 2000
+            board.drive("PWR", 1)
+            board.drive("anode", 1)
+            board.drive("anode", 0)
+            board.drive("PWR", 0)
+        self.assertEqual(board.changes, [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: decoded within a window of at most 10 ms, short enough that the fastest declared flash is never read as steady; a driven waveform reads as one period, not one change per edge
+    def test_a_multiplexed_rail_and_a_driven_buzzer_each_read_as_one_period(self):
+        self.assertLessEqual(panel.WINDOW_US, 10000)
+        board = Board()
+        board.output("PWR", 0)
+        board.mode("anode", 1)
+        board.mode("buzzer", 1)
+        # 50 us of rail and a tone toggling every 250 us, for 100 ms.
+        for step in range(400):
+            board.at(step * 0.25)
+            board.drive("buzzer", step % 2 == 0)
+            if step % 32 == 0:
+                board.drive("anode", 1)
+                board.now += 50
+                board.drive("anode", 0)
+        board.at(200)
+        for name in ("PWR", "BUZZER"):
+            on = [name in shown for _, shown in board.changes]
+            edges = sum(1 for a, b in zip([False] + on, on) if a != b)
+            self.assertEqual(edges, 2, name)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: short enough that the fastest declared flash is never read as steady
+    def test_the_fastest_declared_flash_is_read_as_a_flash_with_its_times(self):
+        with open(os.path.join(REPOSITORY, "firmware", "params", "indication.declaration"),
+                  encoding="utf-8") as handle:
+            figures = dict(line.split("=", 1) for line in handle
+                           if line.startswith("rhythm.") and "=" in line)
+        times = [int(v.split()[0]) for k, v in figures.items() if int(v.split()[0])]
+        half = min(times)
+        self.assertGreater(half * 1000, panel.WINDOW_US)
+        board = Board()
+        board.output("anode", 1)
+        board.output("ONE", 1)
+        for beat in range(8):
+            board.at(beat * half)
+            board.drive("ONE", beat % 2)
+        board.at(8 * half)
+        self.assertEqual([shown for _, shown in board.changes], [{"ONE"}, set()] * 4)
+        self.assertEqual([at for at, _ in board.changes],
+                         [t * 1000 for beat in range(4)
+                          for t in (2 * beat * half, (2 * beat + 1) * half + 10)])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: the buzzer sounds while its line is high
+    def test_the_buzzer_needs_no_rail(self):
+        board = Board()
+        board.output("buzzer", 1)
+        self.assertEqual(board.lit(), {"BUZZER"})
+
+
+class ThePanelPortsAreThePartsPorts(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every indicator the records name, and the buzzer, are decoded from the emulated pins alone
+    def test_the_ports_answer_in_a_run_that_is_not_the_simulated_machines(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        platform_file = base.render(
+            base.PLATFORM_TEMPLATE, os.path.join(directory, "machine.repl"),
+            {"PERIPHERALS": base.PERIPHERALS})
+        script = os.path.join(directory, "ports.resc")
+        with open(script, "w", encoding="utf-8") as handle:
+            handle.write(
+                'mach create "ports"\n'
+                "machine LoadPlatformDescription @%s\n"
+                "sysbus WriteDoubleWord 0x%X 0x1\n"
+                "sysbus WriteDoubleWord 0x%X 0x20\n"
+                "sysbus ReadDoubleWord 0x%X\n"
+                "sysbus ReadDoubleWord 0x%X\n"
+                "quit\n" % (platform_file, GPIOE + panel.MODER, GPIOB + panel.BSRR,
+                             GPIOB + panel.ODR, GPIOE + panel.MODER))
+        environment = {k: v for k, v in os.environ.items()
+                       if k != "BREW_STATE_EMULATION_PERIPHERALS_DIR"}
+        completed = subprocess.run(
+            [provision.ensure(quiet=True)["emulator"], "--disable-xwt", "--console",
+             "--hide-log", "--plain", script], env=environment, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=120)
+        values = [line.strip() for line in completed.stdout.splitlines()
+                  if line.strip().startswith("0x")]
+        self.assertEqual(values, ["0x00000020", "0x00000001"], completed.stdout)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every indicator the records name, and the buzzer, are decoded from the emulated pins alone
+    def test_the_models_offsets_and_reset_values_are_the_parts(self):
+        svd = provision.ensure(quiet=True)["svd"]
+        for port, base_address in (("B", GPIOB), ("E", GPIOE)):
+            found, registers, _ = register_map.peripheral_map(svd, "GPIO" + port)
+            self.assertEqual(found, base_address)
+            for name in ("MODER", "OTYPER", "IDR", "ODR", "BSRR"):
+                self.assertEqual(getattr(panel, name), registers[name], name)
+
+
+class TheCommandsReachTheEmulatedPins(unittest.TestCase):
+    """The shipped runner and emulator side, with the pins read and driven from
+    beside them."""
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive; commands take effect in the order received
+    def test_a_press_command_pulls_the_recorded_pin_low_until_released(self):
+        probe = Probe(self)
+        session = Session(self, factory=probe.factory)
+        session.output.next_of("started")
+        pins = panel_wiring()["keys"]
+
+        def low_after(*commands):
+            session.send(*(commands + ("report",)))
+            held = session.output.next_of("state")["keys_held"]
+            value = probe.input_register()
+            return held, {name for name, (_, pin) in pins.items() if not value >> pin & 1}
+
+        self.assertEqual(low_after(), ([], set()))
+        for key in KEYS:
+            self.assertEqual(low_after("press " + key), ([key], {key}))
+            self.assertEqual(low_after("release " + key), ([], set()))
+        self.assertEqual(low_after("press PWR", "press PRG", "press TWO"),
+                         (["PRG", "PWR", "TWO"], {"PWR", "PRG", "TWO"}))
+        self.assertEqual(low_after("release PRG", "press PRG", "release PWR"),
+                         (["PRG", "TWO"], {"PRG", "TWO"}))
+        self.assertEqual(session.finish(), 0)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A state line is emitted on every change of a decoded indicator or the buzzer, stamped with the simulated time of the change
+    def test_driving_the_ports_emits_a_state_line_for_each_change(self):
+        probe = Probe(self)
+        session = Session(self, factory=probe.factory)
+        session.output.next_of("started")
+        wiring = panel_wiring()
+        session.send("press MAN")
+
+        def moder(reset, *pins):
+            for pin in pins:
+                reset = (reset & ~(3 << 2 * pin)) | (1 << 2 * pin)
+            return reset
+
+        def changed(shown):
+            record = session.output.next_of("state", timeout=30)
+            self.assertEqual(record["reason"], "change")
+            self.assertEqual(record["keys_held"], ["MAN"])
+            lit = {n for n, on in record["indicators"].items() if on}
+            self.assertEqual(lit | ({"BUZZER"} if record["buzzer"] else set()), shown)
+            return record
+
+        anode, buzzer = wiring["anode"][1], wiring["buzzer"][1]
+        pwr, water = wiring["keys"]["PWR"][1], wiring["low_water"][1]
+        # The rail, then PWR's line low and the low-water line high.
+        probe.write(GPIOB + panel.BSRR, 1 << anode)
+        probe.write(GPIOB + panel.MODER, moder(panel.MODER_RESET["B"], anode, buzzer))
+        probe.write(GPIOE + panel.MODER, moder(panel.MODER_RESET["E"], pwr))
+        on = changed({"PWR"})
+        probe.write(GPIOE + panel.BSRR, 1 << water)
+        probe.write(GPIOE + panel.MODER, moder(panel.MODER_RESET["E"], pwr, water))
+        changed({"PWR", "LOW_WATER"})
+        probe.write(GPIOB + panel.BSRR, 1 << buzzer)
+        changed({"PWR", "LOW_WATER", "BUZZER"})
+        probe.write(GPIOB + panel.BSRR, 1 << (anode + 16))
+        off = changed({"BUZZER"})
+        self.assertGreater(off["sim_s"], on["sim_s"])
+        probe.write(GPIOB + panel.BSRR, 1 << (buzzer + 16))
+        changed(set())
+        self.assertEqual(session.finish(), 0)
+
+
+# --- C3: the lines and the commands ----------------------------------------------
+
+class StateIsOneJsonObjectToALine(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: Each state line is one JSON object carrying simulated time, wall-clock time, the keys held, the indicators and buzzer as decoded from the pins, and the simulator's own truth under a separate, labelled member
+    def test_a_report_carries_its_members_with_the_truth_apart(self):
+        status, lines, _ = converse_with(b"report\n")
+        self.assertEqual(status, 0)
+        state = json.loads(lines[1])
+        self.assertEqual(state, {
+            "type": "state", "reason": "report", "sim_s": 1.5, "wall_s": 1.6,
+            "keys_held": ["MAN", "PWR"],
+            "indicators": {"LOW_WATER": False, "MAN": False, "ONE": True, "PRG": False,
+                           "PWR": False, "TWO": False},
+            "buzzer": True,
+            "simulator_truth": {
+                "label": runner.TRUTH_LABEL, "brew_temperature_c": 20.5,
+                "steam_temperature_c": 21.0, "brew_pressure_bar": 0.25,
+                "steam_pressure_bar": 0.0, "supply_voltage_v_rms": 230.0,
+                "current_a_rms": 0.05}})
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
+    def test_the_text_form_says_what_the_json_line_does(self):
+        status, lines, _ = converse_with(b"report\nbogus\n", text=True)
+        self.assertEqual(status, 0)
+        self.assertTrue(lines[0].startswith("started: "))
+        for said in ("report at 1.500 s", "wall 1.600 s", "keys held MAN PWR", "lit ONE",
+                     "buzzer on", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
+                     "steam 21.000 C 0.000 bar", "supply 230.0 V", "current 0.050 A"):
+            self.assertIn(said, lines[1])
+        self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")
+        self.assertIn("stopped at 2.000 s simulated", lines[3])
+        with self.assertRaises(ValueError):
+            json.loads(lines[1])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A malformed, empty or unknown command, or an unknown key name, is answered with a refusal naming it and changes nothing
+    def test_every_bad_command_is_refused_by_name_and_sends_nothing(self):
+        bad = {
+            "": "empty command", "   ": "empty command", "pres PWR": "pres",
+            "PRESS PWR": "PRESS", "press": "press", "press PWR MAN": "press",
+            "press pwr": "pwr", "release FOUR": "FOUR", "release": "release",
+            "report now": "report", "stop now": "stop", "inject welded": "inject",
+            "clear welded": "clear", "inject": "inject", "�\x00": "�",
+        }
+        commands = "".join(c + "\n" for c in bad).encode("utf-8") + b"\xff\xfe\n"
+        status, lines, machine = converse_with(commands)
+        self.assertEqual(status, 0)
+        self.assertEqual(machine.sent, ["start", "stop"])
+        refusals = [json.loads(line) for line in lines[1:-1]]
+        self.assertEqual([r["type"] for r in refusals], ["refusal"] * (len(bad) + 1))
+        for refusal, (command, said) in zip(refusals, bad.items()):
+            self.assertEqual(refusal["command"], command)
+            self.assertIn(said, refusal["reason"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: commands take effect in the order received
+    def test_commands_are_passed_on_in_order_and_nothing_after_stop(self):
+        status, lines, machine = converse_with(
+            b"press PWR\r\nwhat\nrelease PWR\n  press   MAN  \nstop\npress ONE")
+        self.assertEqual(status, 0)
+        self.assertEqual(machine.sent,
+                         ["start", "press PWR", "release PWR", "press MAN", "stop"])
+        self.assertEqual([json.loads(line)["type"] for line in lines],
+                         ["started", "refusal", "stopped"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: the inject and clear commands, which are refused until a leaf models a named failure
+    def test_a_further_command_is_registered_into_the_same_loop(self):
+        loop = runner.CommandLoop(KEYS)
+        with self.assertRaises(runner.Refused):
+            loop.handle("inject welded")
+        loop.register("inject", lambda words: "inject " + words[0])
+        self.assertEqual(loop.handle("inject welded"), "inject welded")
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: The commands and the line fields are described where the command that runs the machine is documented
+    def test_every_command_and_line_field_is_documented(self):
+        with open(os.path.join(base.EMULATION_DIR, "README.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        section = text[text.index("## The simulated machine"):text.index("## What is here")]
+        self.assertIn("task sim:run", section)
+        self.assertIn("--format text", section)
+        for command in runner.CommandLoop(KEYS).commands:
+            self.assertIn("`%s" % command, section, command)
+        status, lines, _ = converse_with(b"report\nbogus\n")
+        records = [json.loads(line) for line in lines]
+        records.append({"type": "error", "message": ""})
+        for record in records:
+            fields = dict(record)
+            fields.update(fields.pop("simulator_truth", {}))
+            fields.update(fields.pop("indicators", {}))
+            for name in list(fields) + [record["type"]]:
+                self.assertIn("`%s`" % name, section, name)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: No command is reachable over the controller's own protocol
+    def test_the_machine_models_no_port_a_protocol_could_carry_a_command_over(self):
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            declared = [line for line in handle.read().splitlines()
+                        if "@ sysbus" in line and not line.startswith("//")]
+        for line in declared:
+            self.assertNotRegex(line.lower(), r"uart|usart|usb|ethernet|\bcan")
+
+
+# --- C4: the channels come from the records --------------------------------------
+
+def synthetic_records(directory, edit=None):
+    """Records of a made-up board, as Records and a pinout file; `edit` may alter
+    the three record dictionaries and the pinout text first."""
+    main = {"channels": [
+        {"channel": "tst_sensor", "controller_pin": "PC0", "firmware_sensor": "S"},
+        {"channel": "tst_key", "controller_pin": "PE2", "connector": "J821",
+         "connector_pin": "3"},
+        {"channel": "tst_pump", "controller_pin": "PA9", "firmware_drive": "TIM1_CH2"},
+    ]}
+    inputs = {"inputs": [{"converter_input": "ADC_CHANNEL_10", "controller_pin": "PC0"}]}
+    wall = {"channels": [{"channel": "tst_heat", "far_channel": "tst_heat"}]}
+    pinouts = ["| 3 | `PWR` group: two switches |\n"]
+    if edit:
+        edit(main, inputs, wall, pinouts)
+    paths = []
+    for name, data in (("main.yaml", main), ("inputs.yaml", inputs), ("wall.yaml", wall)):
+        paths.append(os.path.join(directory, name))
+        with open(paths[-1], "w", encoding="utf-8") as handle:
+            yaml.safe_dump(data, handle)
+    paths.append(os.path.join(directory, "pinouts.md"))
+    with open(paths[-1], "w", encoding="utf-8") as handle:
+        handle.write("".join(pinouts))
+    return paths
+
+
+MODELLED = [
+    {"channel": "tst_sensor", "role": "sensor", "pin": ("C", 0), "converter_input": 0,
+     "converter_channel": 10},
+    {"channel": "tst_key", "role": "key", "pin": ("E", 2), "name": "PWR"},
+    {"channel": "tst_pump", "role": "output", "pin": ("A", 9), "drive": "TIM1_CH2"},
+]
+
+
+class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
+
+    def setUp(self):
+        self.directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.directory, True)
+
+    def records(self, edit=None):
+        paths = synthetic_records(self.directory, edit)
+        return channels.Records(*paths[:3]), paths[3]
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: Every pin and converter channel the simulated machine models is resolved from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record
+    def test_the_modelled_set_is_the_records_channels_on_the_records_pins(self):
+        wiring = channels.wiring()
+        pins = record_pins()
+        self.assertEqual(
+            {entry["channel"] for entry in wiring},
+            {"ntc_cof", "ntc_stm", "brew_an", "stmp_an", "pump_c_gate", "pump_s_gate",
+             "heat_c_drv", "heat_s_drv", "amc_cs", "amc_drdy", "amc_reset", "anode_gate",
+             "buzzer", "lowwater_k", "key1", "key2", "key3", "key4", "key5"})
+        for entry in wiring:
+            self.assertEqual(tuple(entry["pin"]), pins[entry["channel"]], entry["channel"])
+        self.assertEqual(
+            {e["channel"]: e["converter_channel"] for e in wiring if e["role"] == "sensor"},
+            {"ntc_cof": 10, "ntc_stm": 11, "brew_an": 3, "stmp_an": 8})
+        self.assertEqual(channels.wiring_faults(wiring), [])
+        self.assertEqual(channels.key_name_faults(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: Every pin and converter channel the simulated machine models is resolved from the records
+    def test_the_channels_the_models_stand_for_are_numbered_as_the_firmware_numbers_them(self):
+        def members(header, prefix):
+            with open(os.path.join(REPOSITORY, "firmware", "include", header),
+                      encoding="utf-8") as handle:
+                return re.findall(r"^\s*(%s[A-Z_]+)\s*(?:=\s*0)?,?\s*(?:/\*.*)?$" % prefix,
+                                  handle.read(), re.M)
+
+        sensors = members("hw_interface.h", "HW_SENSOR_")
+        self.assertEqual(tuple(sensors[:4]), channels.CONVERTER_SENSORS)
+        outputs = [m for m in members("machine_actuation.h", "ACTUATION_CHANNEL_")
+                   if not m.endswith("_COUNT")]
+        self.assertEqual(tuple(outputs), channels.ACTUATION_CHANNELS)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: Every pin and converter channel the simulated machine models is resolved from the records
+    def test_the_models_are_wired_from_that_set(self):
+        svd = provision.ensure(quiet=True)["svd"]
+        wiring = channels.wiring()
+        moved = [dict(e) for e in wiring]
+        for entry in moved:
+            if entry["role"] == "mains_data_ready":
+                entry["pin"] = ("D", 7)
+            if entry["channel"] == "key1":
+                entry["pin"] = ("E", 9)
+            if entry["channel"] == "ntc_cof":
+                entry["converter_channel"] = 17
+        before = runner.settings(wiring, svd)
+        after = runner.settings(moved, svd)
+        spi = register_map.peripheral_map(svd, "SPI3")[0]
+        converter = register_map.peripheral_map(svd, "ADC1")[0]
+        model = register_map.model_constants("adc1")
+        self.assertIn((spi + 0x3B0, 2 * 16 + 6), before["WRITES"])
+        self.assertIn((spi + 0x3B0, 3 * 16 + 7), after["WRITES"])
+        self.assertIn((converter + model["CHANNEL_BASE"], 17), after["WRITES"])
+        self.assertEqual(before["PANEL"]["keys"]["PWR"], ("E", 2))
+        self.assertEqual(after["PANEL"]["keys"]["PWR"], ("E", 9))
+        self.assertTrue(any("key1" in f for f in channels.wiring_faults(moved)))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give
+    def test_an_unnamed_channel_or_another_pin_converter_channel_or_drive_is_a_fault(self):
+        records, _ = self.records()
+        self.assertEqual(channels.wiring_faults(MODELLED, records), [])
+        for index, change, said in (
+                (0, {"channel": "tst_other"}, "names no channel tst_other"),
+                (0, {"pin": ("C", 1)}, "tst_sensor is modelled on PC1"),
+                (0, {"converter_channel": 11}, "converter channel 11"),
+                (1, {"pin": ("E", 3)}, "tst_key is modelled on PE3"),
+                (2, {"drive": "TIM1_CH1"}, "driven by TIM1_CH1")):
+            with self.subTest(change=change):
+                modelled = [dict(e) for e in MODELLED]
+                modelled[index].update(change)
+                faults = channels.wiring_faults(modelled, records)
+                self.assertEqual(len(faults), 1, faults)
+                self.assertIn(said, faults[0])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: A channel the records do not name is absent from the models
+    def test_a_record_that_drops_a_channel_leaves_nothing_to_model_it_by(self):
+        for dropped in ("buzzer", "key3", "amc_drdy", "ntc_stm", "heat_s_drv"):
+            with self.subTest(dropped=dropped):
+                with open(channels.PIN_RECORD, encoding="utf-8") as handle:
+                    record = yaml.safe_load(handle)
+                record["channels"] = [e for e in record["channels"] if e["channel"] != dropped]
+                path = os.path.join(self.directory, "main.yaml")
+                with open(path, "w", encoding="utf-8") as handle:
+                    yaml.safe_dump(record, handle)
+                with self.assertRaises(channels.RecordError):
+                    channels.wiring(channels.Records(pin_record=path))
+        path = os.path.join(self.directory, "wall.yaml")
+        with open(path, "w", encoding="utf-8") as handle:
+            yaml.safe_dump({"channels": [{"channel": "heat_c_drv", "far_channel": "heat_c_drv"}]},
+                           handle)
+        with self.assertRaises(channels.RecordError):
+            channels.wiring(channels.Records(wall_record=path))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check fails for a record that cannot be read
+    def test_an_empty_or_malformed_record_is_refused_by_name(self):
+        for content in ("", "channels: [", "- a list\n", "channels: nothing\n", "other: 1\n"):
+            with self.subTest(content=content):
+                path = os.path.join(self.directory, "bad.yaml")
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(content)
+                with self.assertRaisesRegex(channels.RecordError, "bad.yaml"):
+                    channels.Records(pin_record=path)
+        with self.assertRaises(channels.RecordError):
+            channels.panel_pin_words(os.path.join(self.directory, "absent.md"))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: The panel's key names are the words the indication declaration uses, held in one name table that pins each name to the record's key channel
+    def test_the_names_are_the_declarations_words(self):
+        header = os.path.join(REPOSITORY, "firmware", "include", "indication_declaration.h")
+        with open(header, encoding="utf-8") as handle:
+            text = handle.read()
+        words = text[text.index("#define INDICATION_KEY_WORDS"):]
+        words = words[:words.index("}")].split('"')[1::2]
+        self.assertEqual([name for name, _ in channels.KEY_NAMES], words)
+        with open(channels.PIN_RECORD, encoding="utf-8") as handle:
+            for entry in yaml.safe_load(handle)["channels"]:
+                self.assertNotIn("name", entry)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check fails when a name is pinned to a channel other than the one the panel connector pin gives it
+    def test_a_name_pinned_to_another_channel_is_a_fault(self):
+        swapped = (("PWR", "key2"), ("MAN", "key1")) + channels.KEY_NAMES[2:]
+        faults = channels.key_name_faults(swapped)
+        self.assertEqual(len(faults), 2, faults)
+        self.assertTrue(channels.key_name_faults(channels.KEY_NAMES[:-1]))
+        records, pinouts = self.records()
+        self.assertEqual(channels.key_name_faults((("PWR", "tst_key"),), records, pinouts), [])
+
+        def moved(main, inputs, wall, text):
+            text[0] = "| 4 | `PWR` group: two switches |\n"
+
+        records, pinouts = self.records(moved)
+        self.assertTrue(channels.key_name_faults((("PWR", "tst_key"),), records, pinouts))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: The round gate's emulation read list names every record the runner or its checks read, so a change to one selects the emulation tier
+    def test_every_record_read_selects_the_emulation_tier(self):
+        read = (channels.PIN_RECORD, channels.INPUT_MAP, channels.WALL_RECORD,
+                channels.CONNECTOR_PINOUTS)
+        for path in read:
+            relative = os.path.relpath(path, REPOSITORY)
+            with self.subTest(record=relative):
+                self.assertIn(relative, round_gate.EMULATION_READS)
+
+
+# --- C5: no clock is kept --------------------------------------------------------
+
+class NoClockSurvivesAPowerCycle(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C5: stopping the simulated machine and starting it again begins its time from zero
+    def test_a_second_start_begins_from_zero(self):
+        def run_for(wait):
+            session = Session(self)
+            session.output.next_of("started")
+            session.send("report")
+            first = session.output.next_of("state")
+            time.sleep(wait)
+            session.send("stop")
+            last = session.output.next_of("stopped")
+            self.assertEqual(session.finish(), 0)
+            return first, last
+
+        _, ran = run_for(5)
+        again, _ = run_for(0)
+        self.assertGreater(ran["sim_s"], 2.0)
+        self.assertLess(again["sim_s"], 1.0)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C5: The emulated machine models no battery-backed or retained clock, and no start passes the firmware the host's date or the earlier run's time
+    def test_the_machine_has_no_clock_and_is_given_no_date(self):
+        svd = provision.ensure(quiet=True)["svd"]
+        rtc = register_map.peripheral_map(svd, "RTC")[0]
+        spans = []
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for index, line in enumerate(lines):
+            if line.startswith("//") or "@ sysbus" not in line:
+                continue
+            address = line.split("@ sysbus", 1)[1].strip().lstrip("<").split(",")[0]
+            if address:
+                size = 0x400
+                if index + 1 < len(lines) and lines[index + 1].strip().startswith("size:"):
+                    size = int(lines[index + 1].split(":")[1], 16)
+                spans.append((int(address, 16), size))
+        self.assertGreater(len(spans), 10)
+        for clock in (rtc, 0x38800000):   # the clock and the battery-backed SRAM
+            self.assertFalse([s for s in spans if s[0] <= clock < s[0] + s[1]], hex(clock))
+        given = [runner.SCRIPT_TEMPLATE, runner.CONTROLLER]
+        for path in given:
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            for word in ("DateTime", "RealTimeClock", "time.time", "SetClock", "rtc"):
+                self.assertNotIn(word, text, path)
+        values = runner.settings(channels.wiring(), svd)
+        self.assertLess(max(v for _, v in values["WRITES"]), 10 ** 8)
+
+
+# --- C6: real-time pace ----------------------------------------------------------
+
+#: The marker a hosted runner sets in its environment.
+HOSTED_MARKER = "GITHUB_ACTIONS"
+
+
+def judge_pace(case, stopped, environment, record=sys.stderr):
+    """Hold a run's pace to within 2 % on the builder's computer; on a hosted
+    runner record it and skip the assertion, saying why."""
+    ratio = stopped["sim_s"] / stopped["wall_s"]
+    figures = "simulated %.3f s in %.3f s of wall clock, ratio %.5f, load average %s" % (
+        stopped["sim_s"], stopped["wall_s"], ratio, stopped["load_average"])
+    record.write("\npace: %s\n" % figures)
+    if environment.get(HOSTED_MARKER) == "true":
+        case.skipTest("a hosted runner's speed is not the builder's laptop's, so the pace is "
+                      "recorded and not asserted: %s" % figures)
+    case.assertAlmostEqual(ratio, 1.0, delta=0.02, msg=figures)
+
+
+class ThePaceIsHeld(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C6: A free-running run of at least 60 s with the plant coupled, the mains chip sampled at the firmware's rate and the panel reporting asserts that simulated time stays within 2 % of wall-clock time
+    def test_a_minute_of_free_running_keeps_within_two_percent_of_the_wall_clock(self):
+        probe = Probe(self)
+        session = Session(self, factory=probe.factory)
+        session.output.next_of("started")
+        # The panel reporting, change lines included: a flashing indicator.
+        wiring = panel_wiring()
+        anode, pwr = wiring["anode"][1], wiring["keys"]["PWR"][1]
+        probe.write(GPIOB + panel.BSRR, 1 << anode)
+        probe.write(GPIOB + panel.MODER,
+                    (panel.MODER_RESET["B"] & ~(3 << 2 * anode)) | (1 << 2 * anode))
+        began = time.monotonic()
+        mode = panel.MODER_RESET["E"]
+        lit = False
+        while time.monotonic() - began < 62:
+            lit = not lit
+            probe.write(GPIOE + panel.MODER,
+                        (mode & ~(3 << 2 * pwr)) | ((1 if lit else 0) << 2 * pwr))
+            session.send("report")
+            time.sleep(1.0)
+        session.send("stop")
+        stopped = session.output.next_of("stopped")
+        self.assertEqual(session.finish(), 0)
+        records = [json.loads(line) for line in session.output.all]
+        reasons = [r.get("reason") for r in records]
+        self.assertGreater(reasons.count("change"), 20)
+        self.assertGreater(reasons.count("report"), 20)
+        self.assertGreaterEqual(stopped["wall_s"], 60.0)
+        self.assertEqual(stopped["plant_steps_refused"], 0)
+        self.assertGreater(stopped["mains_samples_raised"], 60 / SAMPLE_PERIOD_S * 0.97)
+        self.assertEqual(len(stopped["load_average"]), 3)
+        judge_pace(self, stopped, os.environ)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C6: On a hosted runner, known by the runner's own continuous-integration marker, it records the ratio and reports the assertion skipped with the reason; on the laptop a miss fails and the figure is not relaxed
+    def test_a_miss_fails_on_the_laptop_and_is_skipped_with_its_ratio_on_a_hosted_runner(self):
+        def stopped(sim):
+            return {"sim_s": sim, "wall_s": 100.0, "load_average": [1.0, 2.0, 3.0]}
+
+        said = io.StringIO()
+        for sim in (98.0001, 100.0, 101.9999):
+            judge_pace(self, stopped(sim), {}, said)
+        for sim in (97.9, 102.1, 50.0):
+            with self.subTest(sim=sim):
+                with self.assertRaises(AssertionError):
+                    judge_pace(self, stopped(sim), {}, said)
+        with self.assertRaisesRegex(unittest.SkipTest, "ratio 0.50000.*load average"):
+            judge_pace(self, stopped(50.0), {HOSTED_MARKER: "true"}, said)
+        self.assertIn("ratio 0.50000", said.getvalue())
+        # Wall clock and simulated time are both measured to the stop command.
+        self.assertEqual(
+            runner.stopped_record(dict(sim_us="3000000", wall_us="6000000", plant_ms="2999",
+                                       plant_refused="0", samples_raised="1",
+                                       samples_read="1"), (1, 2, 3))["pace"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

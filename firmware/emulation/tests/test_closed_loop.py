@@ -433,7 +433,8 @@ class TheDrawsAccessesAreHeldToTheSelectedPart(unittest.TestCase):
         self.assertEqual(FINDINGS["unanswered_reads"], [self.SECOND_CONVERTER_CONTROL])
         self.assertEqual(
             set(FINDINGS["accesses"]),
-            set(runner.base.CHECKED_PERIPHERALS) | {runner.base.DEBUG_PERIPHERAL},
+            (set(runner.base.CHECKED_PERIPHERALS) - set(runner.base.UNDRIVEN_PERIPHERALS))
+            | {runner.base.DEBUG_PERIPHERAL},
             "a peripheral the check covers was never seen being accessed during the draw, "
             "so the checks above say nothing about it")
 

@@ -645,7 +645,8 @@ class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
         self.assertEqual(FINDINGS["undeclared_accesses"], [])
         self.assertEqual(
             set(FINDINGS["accesses"]),
-            set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL},
+            (set(runner.CHECKED_PERIPHERALS) - set(runner.UNDRIVEN_PERIPHERALS))
+            | {runner.DEBUG_PERIPHERAL},
             "a peripheral the check covers was never seen being accessed, so the check "
             "above says nothing about it")
 

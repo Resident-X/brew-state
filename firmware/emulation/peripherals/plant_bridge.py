@@ -17,6 +17,12 @@
 # reads when it steps. The plant is therefore handed the level the host seam
 # hands its own plant, which passes the commanded level straight through.
 #
+# A run in which the core runs free (the simulated machine) asks for free running
+# instead: the plant is then advanced by the simulated time that has passed, at
+# every converter read and timer compare write, under the actuation that was in
+# force over that time, so its own time is the emulator's and never the host's.
+# Nothing about a run that does not ask for it changes.
+#
 # It calls the plant model through firmware/src/plant/common/plant_step.c and
 # the thermoblock structure's own plant_structure.c, compiled to a host-native
 # shared library by tools/build_plant_library.py -- not a re-expression of the
@@ -60,6 +66,10 @@ PLANT_QUANTITY_BREW_TEMPERATURE_C = 0
 PLANT_QUANTITY_STEAM_TEMPERATURE_C = 1
 PLANT_QUANTITY_BREW_PRESSURE_BAR = 2
 PLANT_QUANTITY_STEAM_PRESSURE_BAR = 3
+
+# The longest the model is advanced in one step when free running, in
+# milliseconds: one control interval.
+FREE_STEP_MILLIS = 10
 
 # The target seam's own converter scaling (hw/stm32/converter_scaling.h): a
 # converter count is a quantity of SENSOR_FULL_SCALE_MILLI milli-units at
@@ -173,6 +183,51 @@ class PlantBridge(object):
         self.last_step_ok = True
         self._refresh_injected_counts()
 
+        # Free running: the simulated time, in microseconds, as a function; how
+        # far the model has been advanced; and the steps it refused.
+        self._simulated_micros = None
+        self.plant_millis = 0
+        self.refused_steps = 0
+
+    def run_free(self, simulated_micros):
+        """Advance the model by simulated time from now on, read from
+        `simulated_micros`, at each converter read and timer compare write."""
+        self._simulated_micros = simulated_micros
+
+    def _advance(self):
+        """Bring the model's time up to the simulated time, in whole
+        milliseconds, under the actuation in force; then take the heaters'
+        commanded levels as what is in force from here."""
+        now_millis = int(self._simulated_micros() // 1000)
+        while self.plant_millis < now_millis:
+            interval = min(FREE_STEP_MILLIS, now_millis - self.plant_millis)
+            if not self._step(interval):
+                self.refused_steps += 1
+            self.plant_millis += interval
+        if self._commanded_levels is not None:
+            commanded = self._commanded_levels()
+            for plain in PLAIN_OUTPUT_CHANNELS:
+                self.actuation_levels[plain] = commanded[plain]
+
+    def on_converter_read(self):
+        """A conversion result is about to be read."""
+        if self._simulated_micros is not None:
+            self._advance()
+
+    def _step(self, interval_millis):
+        actuation = PlantActuation()
+        for index in range(ACTUATION_CHANNEL_COUNT):
+            actuation.level_permille[index] = self.actuation_levels[index]
+        error = ctypes.create_string_buffer(64)
+        ok = self._lib.plant_model_step_reporting(
+            self._model, ctypes.byref(actuation), ctypes.c_float(0.0),
+            ctypes.c_uint32(interval_millis), error)
+        self.last_step_ok = bool(ok)
+        if ok:
+            self.step_count += 1
+            self._refresh_injected_counts()
+        return bool(ok)
+
     def restart(self):
         """Return the model to the state it came up in, and report what it lost.
 
@@ -254,6 +309,11 @@ class PlantBridge(object):
         channel = ACTUATION_CHANNEL_BY_COMPARE.get(compare_index)
         if channel is None:
             return
+        if self._simulated_micros is not None:
+            # The time up to this write passed under the earlier levels.
+            self._advance()
+            self.actuation_levels[channel] = level_permille
+            return
         self.actuation_levels[channel] = level_permille
 
         if channel != ACTUATION_CHANNEL_PUMP:
@@ -266,21 +326,10 @@ class PlantBridge(object):
         for plain in PLAIN_OUTPUT_CHANNELS:
             self.actuation_levels[plain] = commanded[plain]
 
-        actuation = PlantActuation()
-        for index in range(ACTUATION_CHANNEL_COUNT):
-            actuation.level_permille[index] = self.actuation_levels[index]
-
         # CONTROL_STEP_INTERVAL_MS: a write only ever reaches the pump channel
         # once control.c's own cadence gate has accepted the step, so the
         # interval this write represents is always exactly one control tick.
-        error = ctypes.create_string_buffer(64)
-        ok = self._lib.plant_model_step_reporting(
-            self._model, ctypes.byref(actuation), ctypes.c_float(0.0),
-            ctypes.c_uint32(10), error)
-        self.last_step_ok = bool(ok)
-        if ok:
-            self.step_count += 1
-            self._refresh_injected_counts()
+        self._step(10)
 
 
 _bridge = None
