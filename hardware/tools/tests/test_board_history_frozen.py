@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""The history command's frozen-pass mode, run on throwaway git repositories with their trees left uncommitted.
+
+The command is run as the round runs it, from inside the repository, so each case also shows what a reader of its
+output is told.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, TOOLS)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import board_history  # noqa: E402
+from board_history_fixtures import Base, CRITICAL_ROWS, HAND, LOCKED, PLAN, ROUTED, board, critical, critical_pass, track  # noqa: E402,F401
+
+EDITED = ["| WORK-1 | judgement | quality | pass | net-A, whole board, looked at again | |", CRITICAL_ROWS[1]]
+ADVICE = "a re-route is recorded by appending the next pass, never by editing a routed one"
+RELOCKED = track((5, 9), (20, 9), "A", True)
+REROUTED = track((5, 11), (20, 11), "GND", False)
+
+
+class Frozen(Base):
+    def routed_once(self, folder=None):
+        """A placed board with pass 1 recorded and the router run; the Board judged commit."""
+        if folder:
+            self.repo.folder = folder
+            os.makedirs(os.path.join(self.repo.path, folder))
+        self.repo.placed()
+        judged = self.repo.routed()
+        self.repo.commit(message="b: critical routing pass 1",
+                         critical=critical([critical_pass(1, judged, folder=folder)]))
+        self.repo.commit(board(copper=[LOCKED, ROUTED]), "b: router")
+        return judged
+
+    def routed_twice(self):
+        judged = self.routed_once()
+        self.repo.commit(board(copper=[LOCKED]), "b: remove the router's copper")
+        second = self.repo.commit(board(copper=[RELOCKED]), "b: re-route A, locked")
+        self.repo.commit(message="b: pass 2", critical=critical([critical_pass(1, judged), critical_pass(2, second)]))
+        self.repo.commit(board(copper=[RELOCKED, REROUTED]), "b: router again")
+        return judged, second
+
+    def edit(self, *passes):
+        """The plan rewritten with these passes and left uncommitted."""
+        self.repo.plan(critical=critical(passes))
+
+    def frozen(self, cwd=None):
+        """The exit status, the report's lines and the JSON document of the mode run from inside `cwd`."""
+        command = [sys.executable, os.path.join(TOOLS, "board_history.py"), "--frozen"]
+        text = subprocess.run(command, cwd=cwd or self.repo.path, capture_output=True, text=True)
+        data = subprocess.run(command + ["--json"], cwd=cwd or self.repo.path, capture_output=True, text=True)
+        self.assertEqual(data.returncode, text.returncode, text.stderr + data.stderr)
+        return text.returncode, text.stdout.splitlines(), json.loads(data.stdout)
+
+    def assertAllowed(self):
+        status, lines, document = self.frozen()
+        self.assertEqual(status, 0, "\n".join(lines))
+        self.assertEqual(document["result"], "PASS")
+        self.assertTrue(lines[-1].startswith("RESULT | PASS |"), lines[-1])
+        return document
+
+    def assertRefusedChange(self, *words, board="b/b.kicad_pcb", number=1):
+        status, lines, document = self.frozen()
+        self.assertEqual(status, 1, "\n".join(lines))
+        self.assertEqual(document["result"], "FAIL")
+        (run,) = document["runs"]
+        failed = [check for check in run["checks"] if check["verdict"] == "FAIL"]
+        self.assertEqual({check["check"] for check in failed}, {f"pass {number} frozen"}, failed)
+        printed = [line for line in lines if line.startswith(f"CHECK | pass {number} frozen | FAIL | ")]
+        for word in (board, f"pass {number}", ADVICE) + words:
+            self.assertTrue(any(word in check["detail"] for check in failed), f"{word}: {failed}")
+            self.assertTrue(any(word in line for line in printed), f"{word}: {lines}")
+
+
+class ARoutedPassIsFrozen(Frozen):
+    def test_an_unchanged_pass_passes_with_the_tree_differing_from_the_last_commit(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.repo.write("b/b.kicad_pcb", board((22, 10), copper=[LOCKED, ROUTED]))
+        self.repo.write("untracked.txt", "new\n")
+        self.repo.plan(placement="## Placement\n\nan edit outside the passes\n")
+        document = self.assertAllowed()
+        (run,) = document["runs"]
+        self.assertEqual((run["board"], run["mode"]), ("b/b.kicad_pcb", "frozen"))
+        self.assertEqual([check["check"] for check in run["checks"]], ["pass 1 frozen"])
+        self.assertIn("as it stood before the router's commit", run["checks"][0]["detail"])
+
+    def test_an_edited_row_fails_naming_the_board_the_pass_and_the_first_differing_line(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.edit(critical_pass(1, judged, EDITED))
+        self.assertRefusedChange(f"first at '{board_history.clean(EDITED[0])}'")
+
+    def test_an_edit_the_branch_has_already_committed_fails(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.repo.commit(message="b: a figure edited", critical=critical([critical_pass(1, judged, EDITED)]))
+        self.assertRefusedChange("looked at again")
+
+    def test_a_line_added_after_the_last_routed_pass_is_a_change_to_it(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.edit(critical_pass(1, judged) + "\nA note added later.\n")
+        self.assertRefusedChange("first at 'A note added later.'")
+
+    def test_a_routed_pass_removed_from_the_section_fails(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged, second = self.routed_twice()
+        self.edit(critical_pass(1, judged))
+        self.assertRefusedChange("is missing from the working tree's b/layout-plan.md", "first at '### Pass 2'",
+                                 number=2)
+
+    def test_a_routed_pass_goes_missing_with_the_section_the_plan_or_the_placement_heading(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.routed_once()
+        plan = os.path.join(self.repo.path, "b", "layout-plan.md")
+        for how, change in (("the section removed", lambda: self.repo.write("b/layout-plan.md", PLAN)),
+                            ("the plan deleted", lambda: os.remove(plan)),
+                            ("the plan's removal staged", lambda: self.repo.git("rm", "-q", "b/layout-plan.md")),
+                            ("the pass's heading retitled", lambda: self.repo.write(
+                                "b/layout-plan.md", Path(plan).read_text(encoding="utf-8").replace("### Pass 1", "### Pass 1 (old)")))):
+            with self.subTest(how=how):
+                self.repo.git("reset", "-q", "--hard")
+                change()
+                self.assertRefusedChange("is missing from the working tree's")
+
+    def test_an_edit_to_the_pass_hidden_behind_an_unedited_copy_of_it_fails(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.edit(critical_pass(1, judged, EDITED), critical_pass(1, judged))
+        self.assertRefusedChange("looked at again")
+
+    def test_editing_the_passs_own_fields_does_not_move_what_it_is_compared_with(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        head = self.repo.git("rev-parse", "HEAD")
+        for cited in (head, "0123456789abcdef0123456789abcdef01234567", "none yet"):
+            with self.subTest(cited=cited):
+                self.edit(critical_pass(1, cited))
+                self.assertRefusedChange("Board judged")
+
+    def test_an_earlier_pass_is_frozen_after_a_later_one_was_appended(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged, second = self.routed_twice()
+        self.assertAllowed()
+        self.edit(critical_pass(1, judged, EDITED), critical_pass(2, second))
+        self.assertRefusedChange("looked at again")
+        self.edit(critical_pass(1, judged), critical_pass(2, second, EDITED))
+        self.assertRefusedChange("looked at again", number=2)
+
+
+class WhatIsNotFrozen(Frozen):
+    def test_a_pass_with_no_router_commit_may_change(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.repo.placed()
+        judged = self.repo.routed()
+        self.repo.commit(message="b: pass 1", critical=critical([critical_pass(1, judged)]))
+        self.edit(critical_pass(1, judged, EDITED))
+        (run,) = self.assertAllowed()["runs"]
+        self.assertIn("is not frozen", run["checks"][0]["detail"])
+        self.repo.plan(critical="")
+        self.assertAllowed()
+
+    def test_a_new_pass_appended_after_the_last_is_allowed_uncommitted_and_committed_before_its_router(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.repo.commit(board(copper=[LOCKED]), "b: remove the router's copper")
+        second = self.repo.commit(board(copper=[RELOCKED]), "b: re-route A, locked")
+        self.edit(critical_pass(1, judged), critical_pass(2, second))
+        (run,) = self.assertAllowed()["runs"]
+        self.assertEqual([check["check"] for check in run["checks"]], ["pass 1 frozen", "pass 2 frozen"])
+        self.repo.git("add", "-A")
+        self.repo.git("commit", "-q", "-m", "b: pass 2")
+        self.edit(critical_pass(1, judged), critical_pass(2, second, EDITED))
+        self.assertAllowed()
+
+    def test_router_copper_first_appearing_in_a_merge_leaves_the_pass_to_the_history_command(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.repo.placed()
+        judged = self.repo.routed()
+        self.repo.commit(message="b: pass 1", critical=critical([critical_pass(1, judged)]))
+        self.repo.git("checkout", "-q", "-b", "side")
+        self.repo.git("commit", "-q", "--allow-empty", "-m", "side")
+        self.repo.git("checkout", "-q", "main")
+        self.repo.merge("side", board(copper=[LOCKED, ROUTED]), "b: router in a merge")
+        self.edit(critical_pass(1, judged, EDITED))
+        self.assertAllowed()
+
+
+class ARenamedBoardFolder(Frozen):
+    def test_a_committed_rename_with_the_pass_naming_the_new_folder_passes_and_any_other_edit_fails(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once(folder="alpha")
+        self.repo.rename("beta")
+        self.assertRefusedChange("alpha/b.kicad_pcb", board="beta/b.kicad_pcb")
+        self.edit(critical_pass(1, judged, folder="beta"))
+        self.assertAllowed()
+        self.edit(critical_pass(1, judged, EDITED, folder="beta"))
+        self.assertRefusedChange("looked at again", board="beta/b.kicad_pcb")
+
+    def test_a_rename_not_yet_committed_is_followed(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once(folder="alpha")
+        self.repo.git("mv", "alpha", "beta")
+        self.repo.folder = "beta"
+        self.edit(critical_pass(1, judged, folder="beta"))
+        (run,) = self.assertAllowed()["runs"]
+        self.assertEqual([check["check"] for check in run["checks"]], ["pass 1 frozen"])
+        self.assertIn("as it stood before", run["checks"][0]["detail"])
+        self.edit(critical_pass(1, judged, EDITED, folder="beta"))
+        self.assertRefusedChange("looked at again", board="beta/b.kicad_pcb")
+
+
+class WhatCannotBeJudged(Frozen):
+    def assertRefused(self, words, cwd=None):
+        status, lines, document = self.frozen(cwd)
+        self.assertEqual(status, 2, "\n".join(lines))
+        self.assertEqual(document["result"], "REFUSED")
+        self.assertEqual([check for run in document["runs"] for check in run["checks"]], [])
+        self.assertTrue(any(words in line for line in lines if line.startswith("REFUSED |")), "\n".join(lines))
+        self.assertTrue(any(words in refusal["why"] for run in document["runs"] for refusal in run["refusals"]),
+                        document)
+
+    def test_a_shallow_clone_is_refused(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.routed_once()
+        shallow = os.path.join(self.repo.root, "shallow")
+        subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{self.repo.path}", shallow], check=True,
+                       capture_output=True)
+        self.assertRefused("the repository is a shallow clone", cwd=shallow)
+
+    def test_a_repository_with_no_commit_is_refused(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.repo.plan(placement="## Placement\n")
+        self.repo.git("add", "-A")
+        self.assertRefused("the repository has no commit")
+
+    def test_a_repository_with_no_placement_plan_or_a_plan_beside_no_board_is_refused(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.repo.commit(board(), "b: a board with a plan and no placement")
+        self.assertRefused("holds a `## Placement` heading")
+        os.remove(os.path.join(self.repo.path, "b", "b.kicad_pcb"))
+        self.repo.commit(message="b: a placement and no board", placement="## Placement\n")
+        self.assertRefused("the folder tracks 0 .kicad_pcb files")
+
+    def test_a_working_plan_that_cannot_be_read_fails(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.routed_once()
+        with open(os.path.join(self.repo.path, "b", "layout-plan.md"), "wb") as handle:
+            handle.write(b"\xff\xfe not text")
+        status, lines, _ = self.frozen()
+        self.assertEqual(status, 1, "\n".join(lines))
+        self.assertTrue(any("the working tree's b/layout-plan.md cannot be read" in line for line in lines), lines)
+
+    def test_a_board_version_in_the_history_that_cannot_be_read_fails_rather_than_reading_as_not_routed(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        judged = self.routed_once()
+        self.repo.commit("(not_a_board)\n", "b: broken")
+        self.repo.commit(board(copper=[LOCKED, ROUTED]), "b: mended")
+        self.edit(critical_pass(1, judged, EDITED))
+        status, lines, _ = self.frozen()
+        self.assertEqual(status, 1, "\n".join(lines))
+        self.assertTrue(any(line.startswith("CHECK | history | FAIL | b/b.kicad_pcb: ") for line in lines), lines)
+
+    def test_the_mode_is_given_alone(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. A pass's router commit is found from the pass as the last commit holds it, so editing the pass's own fields in the working tree cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks.
+        self.routed_once()
+        for extra in (["--all"], ["--routed"], ["--board", self.repo.board]):
+            with self.subTest(extra=extra):
+                ran = subprocess.run([sys.executable, os.path.join(TOOLS, "board_history.py"), "--frozen", *extra],
+                                     cwd=self.repo.path, capture_output=True, text=True)
+                self.assertEqual(ran.returncode, 2)
+                self.assertIn("or --frozen alone", ran.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
