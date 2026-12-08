@@ -36,6 +36,6 @@ links:
   - target: DEC-MAIN-BOARD-SILK-TEXT-IS-1-0-MM-OR-0-8-MM-WHERE-1-0-DOES-NOT-FIT
     type: justified-by
 brief_confirmation:
-  confirmer: claude-opus-5-5 (independent brief reviewer, run crun-7710e6ffbb59f150)
-  fingerprint: 4b7cc13befd5a1c180de2c279770a748fc2f73d7ad5a9922c34ddd0d2a6ae67d
+  confirmer: claude (claude-opus-5-5), independent brief reviewer
+  fingerprint: 81cd6cf1e958eb4fd7eb519ad199a9be106b6de57f8cc9d244de76408b087319
   gating_profile: ""
