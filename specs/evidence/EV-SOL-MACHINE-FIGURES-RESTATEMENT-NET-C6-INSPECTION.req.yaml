@@ -1,0 +1,358 @@
+id: EV-SOL-MACHINE-FIGURES-RESTATEMENT-NET-C6-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MACHINE-FIGURES-RESTATEMENT-NET.C6
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T21:07:27.002027Z"
+artifact:
+  kind: external
+  reference: |-
+    Reading of the real machine folder (docs/sunbeam-em7000) at the committed head; lines are template lines. Rows are channel-figures rows unless said.
+    COINCIDENCES, every declaration, enumerated with the generator's own marker parser over every template and table of the folder (coincidence markers, quote|coincidence anchors, authored row pairs; none is in a table cell). Total 223: component-specification.md 8, connector-pinouts.md 25, control-board-electrical-requirements.csv 5, controller-board-design-constraints.md 117, controller-board-function-forms.md 51, controller-io-bom.csv 2, controller-io.md 1, reference-machine.md 14. Each read against its row; none is the row's own figure, so none was substituted. Format: template line: figure [row] reason.
+    component-specification.md (8):
+      67: 12 [coffee-thermoblock-element-switching-signal-12-v] 12 V coil of the steam element's own relay (SMHET); the row records the coffee element relay's coil
+      71: 12 [two-way-solenoid-valve-signal-12-v] 12 V coil of the HOT VALVE relay, which drives the three-way valve (inspected 2026-10-19); the row is the two-way valve's relay
+      121: 1 [coffee-element-mains-presence-confirm-signal-1-w] 1 W rating of resistor R5 in the zero-cross front end; the row is the resistor of the coffee element's mains-presence confirm
+      159: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] an 85 degC ambient rating of an electronic part; the row is the temperature at which the NTC divider's sensitivity peaks
+      165: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] an 85 degC ambient rating of an electronic part; the row is the temperature at which the NTC divider's sensitivity peaks
+      183: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      183: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      187: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+    connector-pinouts.md (25):
+      336: 4.5 [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      348: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      352: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the 3.3 V logic level or rail of the controller or a part on the gauge control lines; the row is the steam pressure transducer's supply
+      354: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      354: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the 3.3 V logic level or rail of the controller or a part on the gauge control lines; the row is the steam pressure transducer's supply
+      361: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the 3.3 V logic level or rail of the controller or a part on the gauge control lines; the row is the steam pressure transducer's supply
+      366: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      405: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the 3.3 V logic level or rail of the controller or a part on the gauge control lines; the row is the steam pressure transducer's supply
+      506: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      506: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      507: 10 A [steam-thermoblock-element-switching-signal-10-a] the rating or marking of the machine's own mains plug, an inspected item; the row is the outlet rating the supply budget is spent against, which the plug does not take from the row
+      522: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      522: 10 A [steam-thermoblock-element-switching-signal-10-a] the rating or marking of the machine's own mains plug, an inspected item; the row is the outlet rating the supply budget is spent against, which the plug does not take from the row
+      522: 10 A [steam-thermoblock-element-switching-signal-10-a] the rating or marking of the machine's own mains plug, an inspected item; the row is the outlet rating the supply budget is spent against, which the plug does not take from the row
+      522: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      528: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      540: 50 Hz [mains-zero-cross-detection-update-rate-50-hz] 50 Hz marked on the solenoid coil or pump part; the row is the supply frequency the zero-cross update rate is stated on
+      554: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V nameplate rated voltage of the coffee pump (Ulka EP5), an inspected marking under Pumps: running current; the row is the nominal supply voltage the element current is worked at
+      560: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V nameplate rated voltage of the coffee pump (Ulka EP5), an inspected marking under Pumps: running current; the row is the nominal supply voltage the element current is worked at
+      605: 4.5 [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      627: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] value of gauge-line pull-ups R52 and R53; the row is the NTC divider resistor
+      654: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the 3.3 V logic level or rail of the controller or a part on the gauge control lines; the row is the steam pressure transducer's supply
+      663: 1 kΩ [operator-panel-keys-signal-1-kohm] lower leg of the OEM regulator feedback divider on sheet 3-1; the row is the key line's series resistor
+      663: 12 V [coffee-thermoblock-element-switching-signal-12-v] VCC12 rail voltage read from the net's name; the row is the coffee element relay's coil
+      669: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] value of gauge-line pull-ups R52 and R53; the row is the NTC divider resistor
+    control-board-electrical-requirements.csv (5):
+      4: 4.5 [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      4: 4.5 [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+      4: 0.4 [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      6: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the new board's NTC divider resistor R501 and its tolerance, anchored to the converter resolution record; the rows are the OEM divider the channel records
+      6: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] the new board's NTC divider resistor R501 and its tolerance, anchored to the converter resolution record; the rows are the OEM divider the channel records
+    controller-board-design-constraints.md (117):
+      65: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      70: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      77: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      84: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      85: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      86: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      88: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      88: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      88: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      90: 0 Ω [low-water-indicator-signal-0-ohm] a continuity reading between LINE and LINE1 on the main board's mains copper; the row is the low-water cathode line to pad R36
+      90: 10 A [steam-thermoblock-element-switching-signal-10-a] the rating or marking of the machine's own mains plug, an inspected item; the row is the outlet rating the supply budget is spent against, which the plug does not take from the row
+      97: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      97: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      101: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      103: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      108: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC as the temperature of the interlock relay contact's VDE rating
+      110: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      114: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      114: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      118: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      120: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      122: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      125: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      127: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      132: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      140: 10 A [steam-thermoblock-element-switching-signal-10-a] 10 A as the surge current at which a varistor's clamping voltage is printed
+      166: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      177: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      177: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      177: 10 A [steam-thermoblock-element-switching-signal-10-a] the 10 A rating of the plug that the same sentence names as what sets the row beside it (the row itself is substituted there)
+      177: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      178: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      178: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      179: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] 1 % tolerance of a design resistor (LED or bleed resistor); the row is the NTC divider resistor's tolerance
+      187: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] 0.75 derating of a 6.0 V TVS stand-off; the row is the brew transducer's output
+      188: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      189: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      190: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      191: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      192: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      193: 10 kohm [coffee-thermoblock-temperature-sensor-signal-10-kohm] the series protection resistor on a controller pin; the row is the NTC divider resistor
+      204: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      267: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      269: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      276: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      278: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      281: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] 1 % tolerance of a design resistor (LED or bleed resistor); the row is the NTC divider resistor's tolerance
+      282: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      283: 12 V [coffee-thermoblock-element-switching-signal-12-v] 12 V of a zener, a logic input level, or a datasheet test or inhibit voltage; the row is the coffee element relay's coil
+      284: 100 kΩ [coffee-thermoblock-temperature-sensor-signal-100-kohm] pull-down resistors of the drive circuit; the row is the NTC element
+      290: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] 1 % tolerance of a design resistor (LED or bleed resistor); the row is the NTC divider resistor's tolerance
+      290: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      292: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      299: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] 1 % tolerance of a design resistor (LED or bleed resistor); the row is the NTC divider resistor's tolerance
+      299: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      311: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      337: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      337: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      337: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      353: 125 degC [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      357: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      357: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      357: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      359: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      365: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      381: 150 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc] the saturation or casting-ceiling temperature of the steam block; the row is the earlier probe rating floor
+      381: 150 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc] the saturation or casting-ceiling temperature of the steam block; the row is the earlier probe rating floor
+      387: 15 bar [brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar] a pressure transducer candidate's burst or proof pressure; the row is the earlier probe's pressure rating floor
+      387: 15 bar [brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar] a pressure transducer candidate's burst or proof pressure; the row is the earlier probe's pressure rating floor
+      388: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      388: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      407: 150 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc] the saturation or casting-ceiling temperature of the steam block; the row is the earlier probe rating floor
+      460: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      465: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      465: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      465: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      465: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      465: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      465: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      473: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      523: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      531: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      531: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      531: 3.3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      533: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] a module's BOOT0 pull-down; the row is the NTC divider resistor
+      543: 5 A [steam-thermoblock-element-switching-signal-5-a] the heater element's own current draw; the row is the control supply fuse
+      571: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      571: 12 V [coffee-thermoblock-element-switching-signal-12-v] 12 V of a zener, a logic input level, or a datasheet test or inhibit voltage; the row is the coffee element relay's coil
+      583: 0.5 V [brew-path-pressure-sensor-signal-kind-0-5-v] a relay drop-out voltage, FET gate threshold or diode drop in the drive circuit; the row is the brew transducer's output
+      584: 10 A [steam-thermoblock-element-switching-signal-10-a] the relay module's contact rating; the row is the outlet rating
+      584: 10 A [steam-thermoblock-element-switching-signal-10-a] the relay module's contact rating; the row is the outlet rating
+      584: 10 A [steam-thermoblock-element-switching-signal-10-a] the relay module's contact rating; the row is the outlet rating
+      586: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      610: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      610: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      610: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      625: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      627: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      637: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      639: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      644: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      648: 50 Hz [mains-zero-cross-detection-update-rate-50-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      650: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      650: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      693: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] a catalogue resistor value counted or read for the replacement board's parts, its value being design work; the row is the OEM NTC divider resistor
+      817: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] a catalogue resistor value counted or read for the replacement board's parts, its value being design work; the row is the OEM NTC divider resistor
+      832: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      832: 10 kΩ [coffee-thermoblock-temperature-sensor-signal-10-kohm] a catalogue resistor value counted or read for the replacement board's parts, its value being design work; the row is the OEM NTC divider resistor
+      833: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      845: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      911: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      922: 10 A [steam-thermoblock-element-switching-signal-10-a] a wire-to-board header's current rating; the row is the outlet rating
+    controller-board-function-forms.md (51):
+      50: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] an 85 degC ambient rating of an electronic part; the row is the temperature at which the NTC divider's sensitivity peaks
+      57: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      57: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      57: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      80: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      80: 0.4 V [steam-path-pressure-transducer-signal-0-4-2-5-v] 0.4 V logic output drop or low level of a controller or part pin (VOH = VDD - 0.4 V, VOL); the row is the transducer's analogue output span
+      95: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      139: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      139: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      140: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      140: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      142: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      152: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      152: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      152: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      164: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      212: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      215: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 V test condition or input point of the low-voltage supply module (input current, inrush, hold-up); the row is the element's nominal voltage
+      247: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      249: 10 A [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+      287: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      288: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      288: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      289: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      291: 50 Hz [mains-zero-cross-detection-update-rate-50-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      291: 60 Hz [mains-zero-cross-detection-update-rate-60-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      291: 60 Hz [mains-zero-cross-detection-update-rate-60-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      291: 12 V [coffee-thermoblock-element-switching-signal-12-v] 12 V of a zener, a logic input level, or a datasheet test or inhibit voltage; the row is the coffee element relay's coil
+      306: 12 V [coffee-thermoblock-element-switching-signal-12-v] 12 V of a zener, a logic input level, or a datasheet test or inhibit voltage; the row is the coffee element relay's coil
+      308: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+      335: 60 Hz [mains-zero-cross-detection-update-rate-60-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      336: 60 Hz [mains-zero-cross-detection-update-rate-60-hz] 50 Hz or 60 Hz as the test condition of a part's leakage, surge or isolation rating; the row is the supply frequency of the zero-cross update rate
+      368: 0.5 [brew-path-pressure-sensor-signal-kind-0-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      368: 4.5 Vdc [brew-path-pressure-sensor-signal-kind-4-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      368: 0.5 Vdc [brew-path-pressure-sensor-signal-kind-0-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      370: 0.5 [brew-path-pressure-sensor-signal-kind-0-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      370: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      370: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      370: 3V3 [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      377: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      379: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] a candidate transducer's media or ambient temperature limit; the row is the earlier probe rating floor
+      379: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] a candidate transducer's media or ambient temperature limit; the row is the earlier probe rating floor
+      383: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] a candidate transducer's media or ambient temperature limit; the row is the earlier probe rating floor
+      383: 0.5 [brew-path-pressure-sensor-signal-kind-0-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      383: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      385: 1 % [coffee-thermoblock-temperature-sensor-signal-1-percent] a pressure transducer's accuracy as a fraction of full scale; the row is the NTC divider resistor's tolerance
+      385: 0.5 [brew-path-pressure-sensor-signal-kind-0-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      385: 4.5 V [brew-path-pressure-sensor-signal-kind-4-5-v] a candidate transducer's published output or supply tolerance (steam-path or fallback candidates); the row is the brew-path sensor's output
+      385: 15 bar [brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar] a pressure transducer candidate's burst or proof pressure; the row is the earlier probe's pressure rating floor
+      393: 85 °C [coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc] 85 degC upper limit of a part's ambient, operating, compensated or media temperature range, or of a test condition; the row is the NTC divider's sensitivity peak
+      479: 125 °C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] 125 degC maximum junction temperature of a triac or semiconductor part, or a figure judged against it; the row is the earlier probe rating floor
+    controller-io-bom.csv (2):
+      15: 1 [coffee-element-mains-presence-confirm-signal-1-w] 1 W rating of resistor R5 in the zero-cross front end; the row is the resistor of the coffee element's mains-presence confirm
+      24: 4.5 [brew-path-pressure-sensor-signal-kind-4-5-v] 4.5 V lower end of the gauge driver's VDD supply range; the row is the top of the brew pressure transducer's output
+    controller-io.md (1):
+      215: 10 [steam-thermoblock-element-switching-signal-10-a] the entry fuse's own rating, or its holder's or maker's table rating, printed for fuse parts; the row is the outlet rating of the supply budget
+    reference-machine.md (14):
+      25: 230 [coffee-thermoblock-element-switching-signal-230-v] 230 to 240 V of the manual's installation instruction, or 230 V marked on the pump or transformer T1; the row is the element's nominal voltage
+      26: 230V [coffee-thermoblock-element-switching-signal-230-v] 230 to 240 V of the manual's installation instruction, or 230 V marked on the pump or transformer T1; the row is the element's nominal voltage
+      26: 50HZ [mains-zero-cross-detection-update-rate-50-hz] 50 Hz marked on the solenoid coil or pump part; the row is the supply frequency the zero-cross update rate is stated on
+      60: 230 VAC [coffee-thermoblock-element-switching-signal-230-v] 230 to 240 V of the manual's installation instruction, or 230 V marked on the pump or transformer T1; the row is the element's nominal voltage
+      100: 15 bar [brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar] the espresso pump's rated pressure (nameplate); the row is the earlier probe's pressure rating floor
+      123: 125 C [brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc] the saturation or casting-ceiling temperature of the steam block; the row is the earlier probe rating floor
+      123: 150 C [brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc] the saturation or casting-ceiling temperature of the steam block; the row is the earlier probe rating floor
+      139: 3.3 V [steam-path-pressure-transducer-signal-3-3-v] the controller's or a chip's 3.3 V logic level, supply or rail (regulator, header pin, pull-up, buffer); the row is the steam pressure transducer's own supply
+      142: 1 W [coffee-element-mains-presence-confirm-signal-1-w] 1 W rating of resistor R5 in the zero-cross front end; the row is the resistor of the coffee element's mains-presence confirm
+      166: 50 Hz [mains-zero-cross-detection-update-rate-50-hz] 50 Hz marked on the solenoid coil or pump part; the row is the supply frequency the zero-cross update rate is stated on
+      177: 12 V [coffee-thermoblock-element-switching-signal-12-v] 12 V coil of the steam element's own relay (SMHET); the row records the coffee element relay's coil
+      181: 12 V [two-way-solenoid-valve-signal-12-v] 12 V coil of the HOT VALVE relay, which drives the three-way valve (inspected 2026-10-19); the row is the two-way valve's relay
+      193: 15 bar [brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar] the espresso pump's rated pressure (nameplate); the row is the earlier probe's pressure rating floor
+      241: 230 V [coffee-thermoblock-element-switching-signal-230-v] 230 to 240 V of the manual's installation instruction, or 230 V marked on the pump or transformer T1; the row is the element's nominal voltage
+    Dated readings (why not live). A marker encloses only catalogue cells, the catalogue search sentence or a quoted item name or sheet reading, never role, quantity or design prose. Check: git blame of the rendered note on origin/main over the passage's lines, and the first origin/main revision holding the enclosed text; neither may post-date the stated date by more than 2 days for the enclosed text. (template line | stated date | blame range of the line | verdict)
+    - connector-pinouts 183 | 2026-08-31 | 2026-08-31..2026-08-31 | text first seen 2026-08-31 | pass
+    - design-constraints 386 | 2026-10-13 | 2026-10-23..2026-10-23 | text first seen 2026-10-13 | pass: line rewritten later, the enclosed text is on origin/main by the date
+    - design-constraints 604 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 609 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 610 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 611 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 613 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 779 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 779 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 781 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 790 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 791 | 2026-10-13 | 2026-10-23..2026-10-23 | text first seen 2026-10-13 | pass: line rewritten later, the enclosed text is on origin/main by the date
+    - design-constraints 801 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 812 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 821 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 822 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 822 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 823 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 832 | 2026-10-13 | 2026-10-23..2026-10-23 | text first seen 2026-10-13 | pass: line rewritten later, the enclosed text is on origin/main by the date
+    - design-constraints 834 | 2026-10-13 | 2026-10-23..2026-10-23 | text first seen 2026-10-13 | pass: line rewritten later, the enclosed text is on origin/main by the date
+    - design-constraints 843 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 865 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 886 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - design-constraints 911 | 2026-10-13 | 2026-10-13..2026-10-13 | text first seen 2026-10-13 | pass
+    - function-forms 151 | 2026-10-23 | 2026-10-23..2026-10-23 | text first seen 2026-10-23 | pass
+    - function-forms 152 | 2026-10-23 | 2026-10-23..2026-10-23 | text first seen 2026-10-23 | pass
+    RESOLVED: function-forms 151 and 152 were dated 2026-10-12 and written 2026-10-23, re-dated 2026-10-23. Line 791 is dated 2026-10-13 over the part, package and class only; its 2026-10-23 stock and price stand outside. Lines 833 (part cells), 911 (part cells), 843 (search results) and 922 hold no row figure in their catalogue cells and carry no marker there. SUBSTITUTED: the OEM's 120 kOhm 1 W mains-sense resistor (812, 859, 865) and the divider resistor's 1 % baseline (821). DECLARED COINCIDENCES: 693 and 817 '10 kOhm' (coffee-thermoblock-temperature-sensor-signal-10-kohm): the value of the catalogue resistor read for the new boards, not the OEM divider's; 845 '3V3' (steam-path-pressure-transducer-signal-3-3-v): a connector pin on the board's logic rail; 832, 833 and 911 '3.3 V' (same row): the board's logic rail, not the transducer's supply; 832 '10 kOhm' (coffee-thermoblock-temperature-sensor-signal-10-kohm): the flow line pull-up, not the thermistor divider; 922 '10 A' (steam-thermoblock-element-switching-signal-10-a): the header's rating, not the socket outlet's. The amendments of 2026-11-18 (756) and 2026-11-19 (948) and the 2026-11-13 row (772) hold no figure a row holds and are held live.
+    REGISTER entries read against their notes: controller-board-division.md is the division record with dated Amended notes beside the passages they amend; the boards it divided are now owned by the design records under hardware/ (dated record). controller-board-cost-estimate.md is a block-level price reading with Amendment sections (dated record). converter-resolution-and-settling.md opens 'Generated by firmware/tools/converter_resolution.py. Do not edit by hand' (generated).
+    CHANNEL COUNTS in the four notes made templates, each now a count marker (52): reference-machine:61 'the two measured elements'; reference-machine:63 'the two elements are *not*'; reference-machine:135 'the five keys'; reference-machine:138 'the two knob microswitches'; reference-machine:139 'three analogue inputs'; reference-machine:139 'the three thermistors'; reference-machine:140 'Two microswitches'; reference-machine:141 'Five keys'; reference-machine:141 'five signals'; reference-machine:141 'the two knob microswitches'; reference-machine:161 'the three sensors'; reference-machine:161 'all three are NTC'; reference-machine:161 'the two block channels'; reference-machine:165 'Two pumps'; reference-machine:166 'Two solenoid valves'; reference-machine:167 'Two stepper-driven'; reference-machine:168 'Eight indicator elements'; reference-machine:172 'the two elements of'; reference-machine:172 'the two pumps'; reference-machine:172 'the two valve coils'; reference-machine:183 'The two valve rows'; reference-machine:183 'the two pumps are'; reference-machine:183 'the two elements are'; reference-machine:185 'five parallel pairs'; reference-machine:185 'eight indicator elements'; reference-machine:290 'Three temperature sensing'; reference-machine:355 'The two element ratings'; reference-machine:359 'the two element ratings'; reference-machine:380 'the two measured elements'; connector-pinouts:112 'eight indicator'; connector-pinouts:159 'Five keys'; connector-pinouts:159 'eight indicator elements'; connector-pinouts:191 '| 5 | One per key group'; connector-pinouts:309 'The two channels are independent'; connector-pinouts:310 'two timer channels'; connector-pinouts:399 '| Timer output | 2 |'; connector-pinouts:404 'two must be timer channels'; connector-pinouts:416 'the two heater mains-presence'; connector-pinouts:528 'the two elements and the two valves'; connector-pinouts:528 'two valves and an opto'; connector-pinouts:581 'the two knob microswitches'; connector-pinouts:611 'Eight panel indicator'; function-forms:67 'the two heaters only'; function-forms:199 'the five key lines'; function-forms:277 'the two heaters' switching'; function-forms:277 'the two switches directly'; function-forms:279 'the two element leads'; function-forms:411 'two confirm'; design-constraints:217 'the two heaters sets'; design-constraints:329 'Two solenoid valve coils'; design-constraints:359 'two heater loads'; design-constraints:365 'The two heater switching'
+    SYSTEMATIC RE-READ (round 4) of the four note templates: 998 number-word occurrences (zero to twenty, dozen, single, pair, both, twin, double, triple, couple) outside markers, 897 bare integers under three digits (after setting aside by pattern those that are pin, section or row references or carry a unit) and the 11 dated markers. 62 readings stated a count a row holds or a sum of rows and are now substituted (rendered text unchanged by them):
+    - reference-machine:131 'the reading the two sibling sensors' states 'two' -> {{count|steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - reference-machine:133 'of the three this is' states 'three' -> {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - reference-machine:138 'and all three are held up' states 'three' -> {{count|water-level-sensor+control-knob-microswitches|words}}
+    - reference-machine:161 'against any of the three lines, though' states 'three' -> {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - reference-machine:161 'The three leads' resistance' states 'three' -> {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - reference-machine:161 'against any of the three lines — a parts' states 'three' -> {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - reference-machine:165 '— one coffee,' states 'one' -> {{count|coffee-pump|words}}
+    - reference-machine:165 'coffee, one steam' states 'one' -> {{count|steam-pump|words}}
+    - reference-machine:166 '— one on the coffee block' states 'one' -> {{count|two-way-solenoid-valve|words}}
+    - reference-machine:166 'block, one three-way' states 'one' -> {{count|three-way-diverter-solenoid-valve|words}}
+    - reference-machine:167 'wired to the two motors' states 'two' -> {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|words}}
+    - reference-machine:168 'grouped into five functions' states 'five' -> {{row|channel-figures|operator-panel-led-indicators-count-5|count|words}}
+    - reference-machine:168 '`PWR` (one element)' states 'one' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}}
+    - reference-machine:168 '`MAN` (two)' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - reference-machine:168 '`ONE` (one)' states 'one' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}}
+    - reference-machine:168 '`TWO` (two)' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - reference-machine:168 '`PRG` (two)' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - reference-machine:172 'carries six mains loads' states 'six' -> {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching+coffee-pump+steam-pump+two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}}
+    - reference-machine:270 'a neutral and six loads' states 'six' -> {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching+coffee-pump+steam-pump+two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}}
+    - reference-machine:321 'holding two dials' states 'two' -> {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|words}}
+    - reference-machine:322 '| Five, in one surround' states 'Five' -> {{count|operator-panel-keys|Words}}
+    - connector-pinouts:132 'parallel, and one indicator cathode' states 'one' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}}
+    - connector-pinouts:133 'parallel, and two indicator cathodes' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - connector-pinouts:134 'parallel, and one indicator cathode' states 'one' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count|words}}
+    - connector-pinouts:135 'parallel, and two indicator cathodes' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - connector-pinouts:137 'parallel, and two indicator cathodes' states 'two' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count|words}}
+    - connector-pinouts:153 '`S6` | 1 |' states '1' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count}}
+    - connector-pinouts:154 '`S7` | 2 |' states '2' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count}}
+    - connector-pinouts:155 '`S8` | 1 |' states '1' -> {{row|channel-figures|operator-panel-led-indicators-count-1|count}}
+    - connector-pinouts:156 '`S9` | 2 |' states '2' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count}}
+    - connector-pinouts:157 '`S10` | 2 |' states '2' -> {{row|channel-figures|operator-panel-led-indicators-count-2|count}}
+    - connector-pinouts:162 'five arrive from this panel' states 'five' -> {{count|operator-panel-keys|words}}
+    - connector-pinouts:163 'pairs, and three — the sheet' states 'three' -> {{count|water-level-sensor+control-knob-microswitches|words}}
+    - connector-pinouts:163 'sensor and the two' states 'two' -> {{count|control-knob-microswitches|words}}
+    - connector-pinouts:165 'three with plain switch symbols' states 'three' -> {{count|water-level-sensor+control-knob-microswitches|words}}
+    - connector-pinouts:192 '| Timer output | 1 |' states '1' -> {{count|indicator-anode-rail-gate}}
+    - connector-pinouts:193 '| Digital output | 1 |' states '1' -> {{count|panel-buzzer}}
+    - connector-pinouts:195 '**Seven pins for the whole panel' states 'Seven' -> {{count|operator-panel-keys+indicator-anode-rail-gate+panel-buzzer|Words}}
+    - connector-pinouts:196 'The three ground-switched inputs' states 'three' -> {{count|water-level-sensor+control-knob-microswitches|words}}
+    - connector-pinouts:229 'Two bipolar motors' states 'Two' -> {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge|Words}}
+    - connector-pinouts:400 '| Digital output | 2 |' states '2' -> {{count|espresso-resistance-to-pour-gauge+milk-temperature-gauge}}
+    - connector-pinouts:401 '| Digital output | 1 |' states '1' -> {{count|gauge-driver-reset}}
+    - connector-pinouts:402 '| Digital output | 1 |' states '1' -> {{count|low-water-indicator}}
+    - connector-pinouts:404 'and all five driver' states 'five' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}}
+    - connector-pinouts:482 'take the three two-wire leads' states 'three' -> {{count|coffee-thermoblock-temperature-sensor+steam-thermoblock-temperature-sensor+steam-wand-temperature-sensor|words}}
+    - connector-pinouts:605 'on all five control lines' states 'five' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}}
+    - design-constraints:441 'The six mains loads' states' states 'six' -> {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching+coffee-pump+steam-pump+two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}}
+    - design-constraints:504 'that file's six load rows' states 'six' -> {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching+coffee-pump+steam-pump+two-way-solenoid-valve+three-way-diverter-solenoid-valve|words}}
+    - design-constraints:604 'Two XDB401 transducers' states 'Two' -> {{count|steam-path-pressure-sensor+brew-path-pressure-sensor|Words}}
+    - function-forms:163 'and the five lines to the retained' states 'five' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}}
+    - function-forms:164 '| Five lines must clear' states 'Five' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|Words}}
+    - function-forms:180 'None: two plain digital inputs' states 'two' -> {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}}
+    - function-forms:199 'serves the panel's seven lines' states 'seven' -> {{count|operator-panel-keys+indicator-anode-rail-gate+panel-buzzer|words}}
+    - function-forms:200 'The row's seven lines' states 'seven' -> {{count|operator-panel-keys+indicator-anode-rail-gate+panel-buzzer|words}}
+    - function-forms:152 'put its two pressure sensors' states 'two' -> {{count|steam-path-pressure-sensor+brew-path-pressure-sensor|words}}
+    - function-forms:152 'GND, two signal lines)' states 'two' -> {{row|channel-figures|steam-path-pressure-transducer-count-two|count|words}}
+    - function-forms:152 'whose two signal lines' states 'two' -> {{row|channel-figures|steam-path-pressure-transducer-count-two|count|words}}
+    - function-forms:267 'XDB401, the two pressure sensors' states 'two' -> {{count|steam-path-pressure-sensor+brew-path-pressure-sensor|words}}
+    - design-constraints:849 'five lines it takes' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} (dated passage split round it)
+    - design-constraints:855 'serving five lines' -> {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} (split)
+    - design-constraints:879 'the seven lines that row states' -> count operator-panel-keys+indicator-anode-rail-gate+panel-buzzer (split)
+    - design-constraints:886 'each of the five key lines' -> count operator-panel-keys (split; ruled site)
+    READ AND KEPT (line: what it states; why):
+    - 'both', 'pair(s)', 'single', 'double', 'twin', everywhere: quantifiers and adjectives with no marker form, not a typed count.
+    - 'one' everywhere other than the substituted sites: pronoun, article, ratio (one per heater, valve, key, knob, gauge, channel, branch) or 'one machine/node/day'; 'zero': zero-cross and current zero.
+    - 'ten switches' (reference-machine 141, 185; connector-pinouts 112, 138, 159, 580), 'two switches/tact switches per key' (reference-machine 141; pinouts 132-137, 142): switch parts per key, no row counts switches.
+    - 'eight' and 'three' in reference-machine 141 ('previously recorded as eight', 'counted those three twice', 'removes three inputs') and 294 ('places all three there'): history of a superseded reading.
+    - 'two thermoblocks/castings/front assemblies/microcontrollers/mounts/walls', 'three thermostats', 'two WATER elements' (pinouts 274, 279, 612), 'four holes/walls/mounting points', 'nine' harness conductors, ways and mains tabs, 'seven' conductors and 'eight/ten' phase conductors (pinouts 230-233), 'six' interface pins (pinouts 404, 433-439), 'five functions' of datasheets or level shifters (pinouts 363, function-forms 164 'five level shifters'): machine parts, conductors, pins or parts, no row counts them.
+    - 'two step clocks and two direction lines' (pinouts 299), 'two channels' of the VID66-08 and 'two supply pins': the driver chip's own pinout.
+    - part and order quantities: 'two' triacs, solid-state relays, dimmer, snubber and meter modules, buses, headers (design-constraints 357, 452, 537, 562, 590, 633, 948; function-forms 61, 68, 103, 274, 399, 423), 'three two-way headers' and 'x2/x1/x3' headers (466, 916; pinouts 482, 490 'Three headers'), 'three analogue headers' (337), 'three transistors and five resistors' (function-forms 200), 'count N' price rows (function-forms 406-426): parts bought, not channels.
+    - bare integers otherwise: pin, contact, terminal, tab, point and intrusion numbers (reference-machine 169, 221-285; pinouts 126-140, 258-274, 457-528), percentages, ratings, tolerances and arithmetic terms, pollution degrees, document revisions, catalogue stock, price breaks and the sourcing table's part Count column: no count of channel rows.
+    - design-constraints 693: now live text; the 3, 1, 5 and their sum 9 are count markers; 'build 18' is the doubled quantity, which no row counts.
+    DATED MARKERS (round 4): every standing one is in the Dated readings table above.
+    - design-constraints 595 (2026-10-19): REPLACED, a current working on rows held today; now substitutes the 9-13.5 VA and 230 V rows. Its '(13.5 VA)' and '(9 VA)', which no marker renders alone, are reworded '(the marking's upper and lower ends)', one of two changes to a rendered note, the other being connector-pinouts.md's '10 kOhm 1%' becoming '1 %'.
+    RE-RUN with the net reading fenced code, HTML comments and struck-through text as ordinary text, and a same-named note below a subfolder as a note: task docs:check passes on the real folder, so no new match and no new substitution, coincidence or dated reading.
+    KEYED SWEEP (round 5; governs over any earlier reading of the same line). N = 1,2,3,4,5,6,7,8,9: channel-row counts 1,2,5,8, sums a note substitutes 3,6,7, channel-figures count cells 1,2,3,4,5, and 9 for the one summed digit count. Typed word, capitalised word and digits of each in the four note templates, outside every marker (marker extents brace-matched, so text inside a dated reading is excluded): 1260 occurrences (1: 404, 2: 327, 3: 109, 4: 82, 5: 146, 6: 63, 7: 32, 8: 37, 9: 60). 13 substituted, 1247 kept.
+    SUBSTITUTED: connector-pinouts 179 one (rail timer output, indicator-anode-rail-gate), 363 five (level shifters, one per control line, gauge-driver-reset-peripheral-class-five), 593 three (the temperature sensors); function-forms 144 one (capture channel, flow-meter), 164 five (level shifters, same row), 407 2 and 408 2 (one per pump), 409 2 (one relay per valve), 411 3 and one (zero-cross front end plus the confirm channels), 412 2, 413 2 and 423 2 (one per heater switch); reference-machine 294 three (reed element and both mains-presence opto-isolators).
+    KEPT, by what is counted: pins, contacts, terminals, tabs, wires, conductors, connector ways and headers; parts no row counts (switches per key, low-water elements, thermostats, triacs, modules, fuses, clips, transistors, resistors, passives, buses, harnesses, thermoblocks, coils in a heading); a driver chip's own channels and pins; per-item phrases (one per key, per channel); names (two-way, three-way, ONE, TWO); historical corrections (eight, those three); derived arithmetic (138 USD for two, build quantity 4, count times 2); count 1 of the logic supply (no row); document, table, section, revision and version numbers; electrical, mechanical, price and stock figures; ordinary prose.
+  artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
+attested_by: crun-4a6600ce9537f9c7
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C6
+    type: satisfies

@@ -384,7 +384,8 @@ The round also runs the component document check (`task docs:check`), a unit of
 the host group that is not a host-tier task, when the branch changes a path the
 document generator lists as read (`task docs:reads`, which holds every path the
 documents cite as well as every file they are drawn from, the tables of the machine's
-folder under `tables/` among them) or the round gate's
+folder under `tables/` among them, the register of dated records
+(`tables/dated-records.yaml`), and the note templates under `templates/`) or the round gate's
 selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
 
 The complete verification, `fw:verify`, runs nightly against `main`: the

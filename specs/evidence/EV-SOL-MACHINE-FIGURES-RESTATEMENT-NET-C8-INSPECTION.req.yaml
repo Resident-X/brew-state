@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-RESTATEMENT-NET-C8-INSPECTION
+type: evidence
+title: inspection evidence for SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T21:07:27.668716Z"
+artifact:
+  kind: external
+  reference: 'Read tables/README.md and the generator''s top-of-file reference against generate_component_docs.py and Taskfile.yml, then ran each step in a scratch copy of the reads listing with task 3.49.1: `task docs:check` passed (8 documents); a plain note restating ''10 A'' failed naming file, line and row; moved to templates/ with a coincidence marker, `task docs:regenerate` wrote it and `task docs:check` passed (9); replaced by a dated marker, regenerate then check passed; an unregistered second note failed, passed once added to dated-records.yaml as a dated record; a generated row with a tool passed; `task docs:check -- --report` and `-- --report --format json` exited 0 listing the dated readings; `task docs:check -- --format json` and `task docs:reads` ran. The README states the declaration of a coincidence (note, record template beside the FILE|SENTENCE pairs, anchor), the dated reading, both register kinds, turning a note into a template, the report, and a fix row for each net refusal (an existing test requires a row for every refusal kind the generator emits). The marker reference documents {{dated}}, {{coincidence}}, the authored ''row'' pair, the quote prefixes and the anchor into a note template.'
+  artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
+attested_by: crun-4a6600ce9537f9c7
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8
+    type: satisfies
