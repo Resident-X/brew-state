@@ -36,3 +36,7 @@ links:
     type: justified-by
   - target: OBL-VERIFICATION-DISCIPLINE-001.C9
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 independent brief reviewer
+  fingerprint: ef4915c9140fb136ced07d67a3fe05c69417481b150f91a96728813eee9e6833
+  gating_profile: ""
