@@ -90,7 +90,7 @@ A declaration naming a row that does not hold the number is refused.
 
 ### Mark a dated reading
 
-A reading taken at a date, or one a later amendment supersedes, is kept as written and never substituted: `{{dated|2026-01-31|channel-figures:some-row|The passage as written.}}`, or `{{quote|dated|2026-01-31|channel-figures:some-row|...}}` on an anchor. The passage is the last field and may hold `|`; it may not hold a marker. It needs the date it was read and the row it was read against (several, joined with `+`). Nothing in it changes when the row does, and the report lists it against its row.
+A reading taken at a date, or one a later amendment supersedes, is kept as written and never substituted: `{{dated|2026-01-31|channel-figures:some-row|The passage as written.}}`, or `{{quote|dated|2026-01-31|channel-figures:some-row|...}}` on an anchor. The passage is the last field and may hold `|`; it may not hold a marker: any `{{` in it is refused, so close the reading before a substitution. It needs the date it was read and the row it was read against (several, joined with `+`). Nothing in it changes when the row does, and the report lists it against its row.
 
 ### Turn a note into a template
 
@@ -177,6 +177,7 @@ Each refusal prints the table, the row and the column, in text and in JSON (`tas
 | `coincidence-row` | A declared coincidence names a row that does not hold the number: name one that does, or remove the declaration. |
 | `dated-date` | A dated reading has no date: write `YYYY-MM-DD` as its second field. |
 | `dated-row` | A dated reading names no row that exists: write the row it was read against as `TABLE:ROW`. |
+| `dated-marker` | A dated reading's passage holds a marker, which would be written out unexpanded: type what was read, or close the reading before the marker. |
 | `grades-marker` | A marker stands in the Evidence grades section of the template the grades are read from: write that section as it stands. |
 | `register-file` | A register row names a file the machine's folder does not have: correct `file` or delete the row. |
 | `register-kind` | A register row is of neither kind: write `dated record` or `generated`. |

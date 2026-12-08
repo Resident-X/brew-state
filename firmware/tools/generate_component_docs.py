@@ -240,8 +240,8 @@ written TABLE:ROW and joined with "+":
     {{dated|DATE|ROWS|PASSAGE}}   PASSAGE, the last field, is written as it stands:
                                 a reading taken at DATE (YYYY-MM-DD) against ROWS,
                                 never a substitution, outside the restatement rule
-                                and listed against its row by the report; it holds
-                                no marker
+                                and listed against its row by the report; a marker
+                                inside it is refused (dated-marker)
     {{quote|coincidence|ROWS|...}} and {{quote|dated|DATE|ROWS|...}}
                                 the same on an anchor: the rest is a quote's fields
                                 as above
@@ -376,7 +376,10 @@ NONE_WORD = "none"
 #: board tools write it.
 MISSING_TOOL = "CANNOT RUN |"
 
-MARKER = re.compile(r"\{\{(.*?)\}\}(?!\})", re.DOTALL)
+#: A marker, to its own closing braces: a complete marker written inside it is
+#: taken whole, so that its braces do not end the one holding it and the holder
+#: is judged on everything written in it.
+MARKER = re.compile(r"\{\{((?:\{\{(?:(?!\{\{|\}\}).)*\}\}|.)*?)\}\}(?!\})", re.DOTALL)
 #: Where a node id starts: its type's prefix and hyphen, then the id's body or the
 #: end of a line; or the prefix at a line's end with the hyphen on the next.
 ID_START = re.compile(
@@ -2494,6 +2497,14 @@ class Renderer:
         except Problem as problem:
             problem.written = passage
             raise
+        if "{{" in passage:
+            inner = re.search(r"\{\{(?:(?!\{\{|\}\}).)*(?:\}\})?", passage, re.DOTALL).group(0)
+            raise Problem(
+                "dated-marker", self.template,
+                f"the dated reading at line {self.line_at} of {self.template} holds the marker {inner}: a "
+                "passage is written as it stands, so type what was read or close the reading before the marker",
+                written=passage,
+            )
         if len(arguments) != 3 or not passage.strip():
             raise self.malformed(f"{{{{{marker}}}}} is no marker")
         return passage, self.template, "dated reading"

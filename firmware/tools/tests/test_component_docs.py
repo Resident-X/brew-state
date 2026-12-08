@@ -3979,6 +3979,28 @@ class ADatedReadingKeepsItsWords(Net):
                 self.assertIn(kind, [e["kind"] for e in
                                      json.loads(run(self.root, "check", "--format", "json").stdout)["errors"]])
 
+    def test_a_marker_inside_a_dated_passage_is_refused_wherever_it_stands(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8: the generator's top-of-file marker reference documents the dated-reading marker (a passage holds no marker)
+        inner = "{{row|facts|amps|rating}}"
+        nested = "{{dated|2026-01-30|facts:amps|Older.}}"
+        for passage, held in ((f"It is {inner}", inner), (f"It is {inner} still.", inner),
+                              (f"It was {nested}", nested), (f"{nested} and since.", nested)):
+            with self.subTest(passage=passage):
+                write(self.root, NOTE_TEMPLATE, "# N\n\n{{dated|2026-01-31|facts:amps|" + passage + "}}\n")
+                error = self.assert_error("dated-marker", NOTE_TEMPLATE, f"holds the marker {held}")
+                self.assertIn(f"line 3 of {NOTE_TEMPLATE}", error["message"])
+                self.assertEqual(["dated-marker"], [e["kind"] for e in self.errors()])
+                text = run(self.root, "check")
+                self.assertEqual(1, text.returncode)
+                self.assertIn("ERROR [dated-marker]", text.stdout)
+                self.assertIn(error["message"], text.stdout)
+                machine = run(self.root, "check", "--format", "json")
+                self.assertEqual(1, machine.returncode)
+                self.assertIn(error, json.loads(machine.stdout)["errors"])
+                self.assertEqual("fail", generate(self.root, True)["verdict"])
+                self.assertFalse(os.path.exists(os.path.join(self.root, NOTES))
+                                 and "{{" in read(self.root, NOTES))
+
 
 class TheRegisterOfDatedRecords(Net):
     RECORD = f"{FOLDER}/trail.md"
