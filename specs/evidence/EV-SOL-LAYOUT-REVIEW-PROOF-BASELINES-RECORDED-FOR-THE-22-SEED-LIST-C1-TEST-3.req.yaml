@@ -1,0 +1,16 @@
+id: EV-SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST-C1-TEST-3
+type: evidence
+title: test evidence for SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:39:34.509255Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_layout_review_proof.py::test_recording_a_group_leaves_the_twenty_one_seed_group_and_the_files_head_byte_for_byte
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-6493b69611ea894e
+links:
+  - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1
+    type: satisfies
