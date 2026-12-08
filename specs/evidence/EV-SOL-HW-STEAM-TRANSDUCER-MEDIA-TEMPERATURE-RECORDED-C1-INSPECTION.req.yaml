@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T21:51:05.304863Z"
+artifact:
+  kind: external
+  reference: 'Clause-by-clause reading of the delivered records. docs/sunbeam-em7000/controller-board-design-constraints.md:384 states 158.8 degC, graded inferred, with arithmetic: 5 bar gauge + 1.013 = about 6 bar absolute, saturation 158.8 degC (IAPWS-IF97); casting ceiling plus sensing error 150 + 2.0 = 152 degC < 158.8 so it does not govern; premise (casting ceiling holds) named, its grade set by the owner statement of 2026-10-11. Premise stated by: premises table row at docs/sunbeam-em7000/controller-board-design-constraints.md:410 (control limit fixed by DEC-STEAM-BLOCK-IS-A-FLASH-GENERATOR, not yet held). What ends it: docs/sunbeam-em7000/controller-board-design-constraints.md:400. Beside and outside the figure, docs/sunbeam-em7000/controller-board-design-constraints.md:397: 194.3 + 2.0 = 196.3 degC (checked against docs/casting-peak.md) and thermostat 200 + 5 = 205 degC (checked against reference-machine.md Protection). ''Absent'' sentence corrected at docs/sunbeam-em7000/controller-board-function-forms.md:384, and the same stale statement at docs/sunbeam-em7000/controller-board-function-forms.md:297. Media temperature listed, cited not restated, at docs/sunbeam-em7000/controller-board-function-forms.md:367 (what the part must carry), docs/sunbeam-em7000/controller-board-function-forms.md:478, and docs/sunbeam-em7000/controller-board-design-constraints.md:465 (pending mark), 482 (carried-forward paragraph), 615 (XDB401 constraint row). Section heading unchanged; pressure figures, ratings and range bounds unchanged in the diff. Chase-through also reaches the component specification''s steam-path pressure sensing row (template and regenerated document).'
+  artifact_version: fa5186023cd72ec37fe2279b5708b964a214e0f5
+attested_by: crun-515c324757bd9674
+links:
+  - target: SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED.C1
+    type: satisfies
