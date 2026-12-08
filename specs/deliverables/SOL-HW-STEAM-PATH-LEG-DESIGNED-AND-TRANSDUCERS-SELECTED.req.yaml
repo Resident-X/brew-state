@@ -43,6 +43,10 @@ links:
     type: justified-by
   - target: DEC-IN-STREAM-PROBES-ANTICIPATED
     type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-5 independent brief reviewer
+  fingerprint: e2469c15522e3a0d0e79351c8539c4822f6c908f89c66b64b9a3ccdc1b8012a3
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
     class: served-statement
