@@ -13,6 +13,7 @@ text: |
   - A missing maker figure: where the figure is a safety barrier's rating, such as a circuit-to-body withstand, it is recorded absent and never carried to bring-up (DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP). Where no candidate meets every figure a criterion requires, the record says which figure fails for each candidate judged and the criterion is not met; no part is selected on a figure it does not meet.
   - Nothing on the board, in the firmware or under firmware/params changes. The firmware's steam pressure input is outside this leaf.
   - The leg's fittings include the adaptor chain from the leg's tube to each transducer's process thread, and each transducer's thread is recorded from its maker's document, so a substitute part can be fitted to the same leg.
+  - Consumers: the owner reads the record to buy, assemble and fit the leg and both transducers, and the insulation judgement leaf, SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED, reads each selected part's withstand from it. The selection serves the operator of PER-OPERATOR-001 through the measured brew and steam pressures JRN-PULL-SHOT-001 relies on.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C1
     type: derives-from
