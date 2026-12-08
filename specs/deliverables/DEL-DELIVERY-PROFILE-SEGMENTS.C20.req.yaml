@@ -1,0 +1,13 @@
+id: DEL-DELIVERY-PROFILE-SEGMENTS.C20
+type: criterion
+title: Brew pressure is measured to a declared accuracy that a pressure segment is held to, and the fitted transducer is checked against it
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+closes_by: cascade
+text: |
+  A pressure segment is held to a declared accuracy of brew pressure measurement, derived from what a pressure segment must hold at the group (its commanded value, the limit it holds pressure to and the departure the delivery's account reports), with its derivation and its inputs' sources, so that a commanded pressure and a measured one can be told apart from the sensor's own error. The brew-path pressure transducer fitted is checked against that declared accuracy, its published accuracy with any thermal error at the tap's media temperature and the resolution its header and conversion give together, as recorded where the part was selected; a part whose figures do not hold within the declared accuracy is replaced before a pressure segment is delivered. The figure is a requirement figure, not the fitted part's datasheet figure.
+links:
+  - target: DEL-DELIVERY-PROFILE-SEGMENTS
+    type: criterion-of
