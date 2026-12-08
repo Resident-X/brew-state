@@ -36,7 +36,8 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 
 #: What the Taskfile's declaration of the complete verification lists, in order.
 DECLARED = [
-    "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate", "hw:verify",
+    "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate",
+    "hw:frozen-passes", "hw:verify",
     "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
     "sim:signal-study", "hw:history:all",
 ]
@@ -407,9 +408,10 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
     def test_the_nightly_leaves_out_no_board_gate_so_the_declaration_runs_them_on_main(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C2: The nightly full verification runs the board check against main
         gates = declared_gates(read("Taskfile.yml"))
-        self.assertEqual(["hw:verify", "hw:test:round", "hw:history:all"],
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:history:all"],
                          [name for name in gates if name.startswith("hw:")])
-        self.assertEqual(["hw:verify", "hw:test:round"], [name for name in gates if name.startswith("hw:") and name != "hw:history:all"])
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round"],
+                         [name for name in gates if name.startswith("hw:") and name != "hw:history:all"])
         self.assertNotIn("hw:prove", gates)
         self.assertNotIn("hw:test", gates)
         (script,) = [
