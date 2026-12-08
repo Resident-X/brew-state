@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  Tests of the final report job's verdict show it failing the run for a failed, a cancelled, a skipped and a missing gate leg, and for a listing that is empty or cannot be read, and passing only when every expected leg succeeded; and show the job keeping the key gates and the name the night-carry reader recognises as a full pass. Out of scope: the sweep's verdict.
+  Tests of the final report job's verdict show it failing the run for a failed, a cancelled, a skipped and a missing gate leg, and for a listing that is empty or cannot be read, and passing only when every expected leg succeeded; its per-gate list names each shard leg of the board tooling's tests separately. The job keeps the key gates and the name the night-carry reader recognises as a full pass, and is the only job granted actions: read for this, with its reason stated. Out of scope: the sweep's verdict.
 links:
   - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
     type: criterion-of

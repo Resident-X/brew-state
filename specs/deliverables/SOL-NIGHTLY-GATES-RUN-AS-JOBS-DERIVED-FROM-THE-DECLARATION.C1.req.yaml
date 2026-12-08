@@ -1,12 +1,12 @@
 id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C1
 type: criterion
-title: The nightly's gate jobs are derived at run time from the complete verification's single declaration
+title: The nightly's gate legs are derived at run time from the complete verification's single declaration
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |
-  The nightly workflow runs one job per gate the fw:verify declaration lists, apart from the sweep it leaves out by name, and names no other gate. A test fails when a gate is declared but not listed for the night, when the listing names a gate the declaration does not hold, or when the workflow names a gate. Out of scope: the order gates run in within the round.
+  The nightly workflow runs one matrix leg per gate the fw:verify declaration lists, apart from the sweep it leaves out by name, with the matrix's fail-fast off, and names no other gate. A test fails when a gate is declared but not listed for the night, when the listing names a gate the declaration does not hold, when the workflow names a gate, or when fail-fast is not off. Out of scope: the order gates run in within the round.
 links:
   - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
     type: criterion-of

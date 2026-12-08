@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C7
+type: criterion
+title: The gate driver runs exactly one selected declared gate or shard and refuses any other selection
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The gate driver's tests show that the selection after the declaration runs exactly the named declared gate and no other, that it refuses a name the declaration does not hold, a shard option on a gate declared without shards, a shard K of N with K or N out of range or malformed, and a shard count declared for a gate the declaration does not hold, each with a message naming what was refused; and that the listing expands a sharded gate into one entry per shard and honours --leave-out. Out of scope: the round gate's selection.
+links:
+  - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
+    type: criterion-of
