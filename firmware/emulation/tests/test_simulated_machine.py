@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -313,6 +314,36 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 self.assertEqual(status, 1)
                 self.assertIn(said, json.loads(output.getvalue())["message"])
 
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give
+    def test_the_runner_refuses_to_start_on_wiring_the_records_do_not_bear_out(self):
+        swapped = (("PWR", "key2"), ("MAN", "key1")) + channels.KEY_NAMES[2:]
+        output = io.StringIO()
+        with mock.patch.object(channels, "KEY_NAMES", swapped):
+            status = runner.run(
+                io.BytesIO(b""), output, build=lambda pio: dict(ARTEFACT),
+                machine_factory=lambda a, e: runner.SimulatedMachine(
+                    a, e, emulator="/nonexistent/renode"))
+        self.assertEqual(status, 1)
+        self.assertIn("differ from the records", json.loads(output.getvalue())["message"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no emulator process is left behind
+    def test_an_interrupted_run_ends_promptly_and_leaves_nothing_behind(self):
+        for sent in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=sent.name):
+                process = subprocess.Popen(
+                    [sys.executable, runner.__file__], stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                self.addCleanup(self._end, process)
+                watchdog = threading.Timer(240, process.kill)
+                watchdog.start()
+                self.addCleanup(watchdog.cancel)
+                self.assertEqual(json.loads(process.stdout.readline())["type"], "started")
+                began = time.monotonic()
+                process.send_signal(sent)
+                self.assertEqual(process.wait(timeout=60), 130, process.stderr.read())
+                self.assertLess(time.monotonic() - began, 10.0)
+                self.assertEqual(emulators_running(), [])
+
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
     def test_an_emulator_that_dies_during_the_run_is_reported_and_exits_non_zero(self):
         session = Session(self)
@@ -348,12 +379,13 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
 class FakeMachine(object):
     """The runner's side of an emulator that says what a test scripts."""
 
-    def __init__(self, artefact, events, ready="abc", refused=0):
+    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False):
         self.artefact = artefact
         self.events = events
         self.sent = []
         self.ready = ready
         self.refused = refused
+        self.rewrites = rewrites
         self.process = type("Process", (), {"poll": staticmethod(lambda: None)})()
         self.closed = False
 
@@ -364,6 +396,9 @@ class FakeMachine(object):
     def send(self, line):
         self.sent.append(line)
         if line == "stop":
+            if self.rewrites:
+                with open(self.artefact["path"], "ab") as handle:
+                    handle.write(b" rebuilt")
             self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 "
                              "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
         elif line != "start":
@@ -403,6 +438,26 @@ def converse_with(commands, text=False, changed_artefact=False, **machine):
     return status, output.getvalue().splitlines(), made[0]
 
 
+def synthetic_elf(test, segments):
+    """A little-endian 32-bit ELF file with these (address, bytes) loadable segments."""
+    header = bytearray(52)
+    header[:6] = b"\x7fELF\x01\x01"
+    header[0x1C:0x20] = (52).to_bytes(4, "little")
+    header[0x2A:0x2C] = (32).to_bytes(2, "little")
+    header[0x2C:0x2E] = len(segments).to_bytes(2, "little")
+    offset = 52 + 32 * len(segments)
+    table, body = b"", b""
+    for address, contents in segments:
+        words = (1, offset + len(body), address, address, len(contents), len(contents), 0, 1)
+        table += b"".join(word.to_bytes(4, "little") for word in words)
+        body += contents
+    handle, path = tempfile.mkstemp(suffix=".elf")
+    test.addCleanup(os.unlink, path)
+    with os.fdopen(handle, "wb") as out:
+        out.write(bytes(header) + table + body)
+    return path
+
+
 class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
@@ -415,9 +470,55 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
     def test_an_artefact_changed_under_the_run_fails_it(self):
-        status, lines, _ = converse_with(b"", changed_artefact=True)
+        status, lines, machine = converse_with(b"stop\n", rewrites=True)
         self.assertEqual(status, 1)
-        self.assertIn("artefact changed", json.loads(lines[-1])["message"])
+        self.assertIn("start", machine.sent)
+        self.assertIn("has changed", json.loads(lines[-1])["message"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_an_artefact_changed_before_the_start_is_never_started(self):
+        status, lines, machine = converse_with(b"report\n", changed_artefact=True)
+        self.assertEqual(status, 1)
+        self.assertNotIn("start", machine.sent)
+        self.assertEqual([json.loads(line)["type"] for line in lines], ["error"])
+        self.assertIn("has changed", json.loads(lines[0])["message"])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_memory_that_differs_from_the_artefact_is_refused_by_the_emulators_own_hash(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        script = os.path.join(directory, "altered.py")
+        last = 0x08000000 + base.image_span(ARTEFACT["path"], 0x08000000, 0x100000) - 1
+        with open(script, "w", encoding="utf-8") as handle:
+            handle.write("BUS = monitor.Machine.SystemBus\n"
+                         "BUS.WriteByte(%d, BUS.ReadByte(%d) ^ 1)\n"
+                         "monitor.Parse(r'include @%s')\n" % (last, last, runner.CONTROLLER))
+        session = Session(self, factory=lambda a, e: runner.SimulatedMachine(
+            a, e, controller=script))
+        self.assertEqual(session.finish(), 1)
+        records = [json.loads(line) for line in session.output.all]
+        self.assertEqual([r["type"] for r in records], ["error"])
+        self.assertIn("not the one the build wrote", records[0]["message"])
+        self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: runs that artefact file
+    def test_the_span_compared_reaches_the_end_of_every_flash_segment(self):
+        flash = 0x08000000
+        path = synthetic_elf(self, [(flash, b"\x01\x02\x03\x04"),
+                                    (flash + 8, b"\x05\x00\x00\x00\x00\x00"),
+                                    (0x20000000, b"\x09")])
+        self.assertEqual(base.image_span(path, flash, 0x100), 14)
+        self.assertEqual(base.image_of(path, flash, 14),
+                         b"\x01\x02\x03\x04\0\0\0\0\x05\0\0\0\0\0")
+        # A window ending part-way through a segment holds the part inside it.
+        self.assertEqual(base.image_of(path, flash, 9), b"\x01\x02\x03\x04\0\0\0\0\x05")
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_an_artefact_with_nothing_in_flash_is_refused_not_matched_on_no_bytes(self):
+        for segments in ([], [(0x20000000, b"\x09")]):
+            path = synthetic_elf(self, segments)
+            with self.assertRaisesRegex(base.EmulationError, "loads nothing"):
+                base.image_span(path, 0x08000000, 0x100)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
     def test_a_refused_plant_step_fails_the_run(self):
@@ -488,7 +589,72 @@ class ThePlantFollowsSimulatedTime(unittest.TestCase):
         self.assertEqual(bridge.step_count, 1)
 
 
+def sample_source(test):
+    """The serial port's model run on the host with its periodic source started:
+    (a call that lets one period pass, the data-ready levels driven, the chip's
+    GPIO registers, the model's names)."""
+    spi = register_map.model_constants("spi3")
+    registers, driven, entries = {}, [], []
+    names = {}
+    port = type("Port", (), {"OnGPIO": lambda self, pin, level: driven.append(level)})()
+
+    class Machine(object):
+        SystemBus = type("Bus", (), {"ReadDoubleWord":
+                                     lambda self, address: registers.get(address, 0)})()
+        ClockSource = type("Clock", (), {"AddClockEntry":
+                                         lambda self, entry: entries.append(entry)})()
+
+        def __getitem__(self, name):
+            return port
+
+    time_module = type(sys)("Antmicro.Renode.Time")
+    time_module.ClockEntry = lambda period, frequency, call, owner, name: call
+    modules = {"Antmicro": type(sys)("Antmicro"), "Antmicro.Renode": type(sys)("Antmicro.Renode"),
+               "Antmicro.Renode.Time": time_module}
+    patched = mock.patch.dict(sys.modules, modules)
+    patched.start()
+    test.addCleanup(patched.stop)
+    with open(os.path.join(base.PERIPHERALS, "spi3.py"), encoding="utf-8") as handle:
+        code = compile(handle.read(), "spi3.py", "exec")
+
+    def access(offset=None, value=0):
+        names["request"] = type("Request", (), {
+            "IsInit": offset is None, "IsWrite": offset is not None, "IsRead": False,
+            "Offset": offset, "Value": value})()
+        exec(code, names)
+
+    names["self"] = type("Self", (), {"GetMachine": lambda self: Machine()})()
+    access()
+    access(spi["CHIP_RESET_PIN"], 3)          # PA3
+    access(spi["SOURCE_DRDY_PIN"], 4)
+    access(spi["SOURCE_PERIOD_US"], 256)
+    del driven[:]
+    return entries[0], driven, registers, access, names
+
+
 class TheMainsChipSamplesTheSupply(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: the mains measurement chip's model raising data-ready at the firmware's sample rate
+    def test_data_ready_is_not_raised_by_a_chip_in_reset_or_silent(self):
+        tick, driven, registers, access, names = sample_source(self)
+        spi = register_map.model_constants("spi3")
+
+        def raises():
+            del driven[:]
+            before = names["source"]["raised"]
+            tick()
+            return names["source"]["raised"] - before, driven
+
+        mode, output = 0x58020000, 0x58020014
+        self.assertEqual(raises(), (0, []), "reset line not yet an output")
+        registers[mode] = 1 << 6
+        self.assertEqual(raises(), (0, []), "held in reset")
+        registers[output] = 1 << 3
+        self.assertEqual(raises(), (1, [False, True]))
+        access(spi["CHIP_FAULT"], spi["CHIP_FAULT_SILENT"])
+        self.assertEqual(raises(), (0, []), "silent")
+        access(spi["CHIP_FAULT"], 0)
+        self.assertEqual(raises(), (1, [False, True]))
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling and the mains measurement chip's model raising data-ready at the firmware's sample rate
     def test_the_sources_windows_shadow_no_register_and_its_period_is_the_boards(self):
@@ -545,6 +711,9 @@ class Board(object):
         self.panel.listener = lambda at, shown: self.changes.append(
             (at, {name for name, on in shown.items() if on}))
         self.now = 0
+        # As a controller reading them would: each key line an input.
+        for key in self.wiring["keys"]:
+            self.mode(key, 0)
 
     def pin(self, name):
         if name in self.wiring["keys"]:
@@ -587,6 +756,18 @@ class TheKeyLinesReadAsTheBoardsDo(unittest.TestCase):
         board = Board()
         for key in KEYS:
             self.assertEqual(board.level(key), 1, key)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive
+    def test_a_key_pin_the_controller_has_not_configured_reads_low(self):
+        board = Board()
+        for key in KEYS:
+            port, pin = board.pin(key)
+            untouched = panel.Panel()
+            untouched.configure(**board.wiring)
+            self.assertEqual(untouched.read(port, panel.IDR) >> pin & 1, 0, key)
+            for mode, level in ((3, 0), (2, 0), (0, 1)):
+                board.mode(key, mode)
+                self.assertEqual(board.level(key), level, (key, mode))
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: A key stays pressed until released, any number may be pressed at once
     def test_each_key_pulls_only_its_own_line_and_any_number_at_once(self):
@@ -773,6 +954,10 @@ class TheCommandsReachTheEmulatedPins(unittest.TestCase):
         session = Session(self, factory=probe.factory)
         session.output.next_of("started")
         pins = panel_wiring()["keys"]
+        inputs = panel.MODER_RESET["E"]
+        for _, pin in pins.values():
+            inputs &= ~(3 << 2 * pin)
+        probe.write(GPIOE + panel.MODER, inputs)
 
         def low_after(*commands):
             session.send(*(commands + ("report",)))
@@ -1218,6 +1403,9 @@ class ThePaceIsHeld(unittest.TestCase):
         self.assertGreaterEqual(stopped["wall_s"], 60.0)
         self.assertEqual(stopped["plant_steps_refused"], 0)
         self.assertGreater(stopped["mains_samples_raised"], 60 / SAMPLE_PERIOD_S * 0.97)
+        # And the firmware takes them, so the pace is that of a machine doing its work.
+        self.assertGreater(stopped["mains_samples_read"],
+                           stopped["mains_samples_raised"] * 0.98)
         self.assertEqual(len(stopped["load_average"]), 3)
         judge_pace(self, stopped, os.environ)
 

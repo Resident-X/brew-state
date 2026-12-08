@@ -202,12 +202,6 @@ def as_text(record):
            record["mains_samples_read"]))
 
 
-def image_span(elf_path):
-    """How many bytes from the start of flash the artefact's segments occupy."""
-    whole = base.image_of(elf_path, FLASH_BASE, FLASH_BANK_BYTES)
-    return len(whole.rstrip(b"\0"))
-
-
 def peak_code(rms, chip_channel):
     return int(round(rms * 1000.0 * math.sqrt(2.0) / mains.MILLI_PER_CODE[chip_channel]))
 
@@ -276,7 +270,7 @@ class SimulatedMachine(object):
         platform_file = base.render(
             base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.repl"),
             {"PERIPHERALS": self.peripherals})
-        length = image_span(self.artefact["path"])
+        length = base.image_span(self.artefact["path"], FLASH_BASE, FLASH_BANK_BYTES)
 
         listener = socket.socket()
         listener.bind(("127.0.0.1", 0))
@@ -372,6 +366,12 @@ class SimulatedMachine(object):
             return
         self._closed = True
         if self.connection is not None:
+            # The reading thread's file object keeps the descriptor open through
+            # close(); shutting down is what tells the emulator to stop.
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
             self.connection.close()
         if self.process is None:
             return
@@ -416,6 +416,12 @@ def _read_commands(stream, events):
     events.put(("end",))
 
 
+def check_artefact(artefact):
+    """Fail unless the artefact's file is still the one the build wrote."""
+    if base.digest_of(artefact["path"]) != artefact["sha256"]:
+        raise SimulationFailed("the artefact is not the file the build wrote: it has changed since")
+
+
 def converse(machine, events, loop, emit, image_sha256):
     """Pass commands to the emulator one at a time, each after the one before has
     taken effect, and write what comes back, until the run has stopped."""
@@ -446,6 +452,7 @@ def converse(machine, events, loop, emit, image_sha256):
                 if fields["image_sha256"] != image_sha256:
                     raise SimulationFailed(
                         "the image the emulator holds is not the one the build wrote")
+                check_artefact(machine.artefact)
                 machine.send("start")
                 emit({"type": "started", "artefact": machine.artefact["path"],
                       "sha256": machine.artefact["sha256"]})
@@ -491,8 +498,7 @@ def run(commands, output, text=False, pio=base.DEFAULT_PIO, build=base.build_tar
         errors = machine.new_errors()
         if errors:
             raise SimulationFailed("the emulator reported:\n%s" % "\n".join(errors[:10]))
-        if base.digest_of(artefact["path"]) != artefact["sha256"]:
-            raise SimulationFailed("the artefact changed while it was being run")
+        check_artefact(artefact)
         emit(record)
         if record["plant_steps_refused"]:
             raise SimulationFailed("the plant model refused %d steps"

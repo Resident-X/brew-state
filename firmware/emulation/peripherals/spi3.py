@@ -85,7 +85,8 @@
 #   0x3BC   the supply frequency, in thousandths of a hertz.
 #   0x3C0   the sample period in microseconds. Writing it non-zero starts the
 #           source; the other four are written first.
-#   0x3C4   how many samples the source has raised data-ready for.
+#   0x3C4   how many samples the source has raised data-ready for. It raises none
+#           while the chip is held in reset or has the silent fault.
 
 # Everything outside the block below runs on every access to the port, and the
 # firmware makes tens of thousands of them for the mains samples of one second,
@@ -298,6 +299,9 @@ if request.IsInit:
         radians = 2.0 * math.pi * source["millihertz"] / 1000.0 * period / 1000000.0
 
         def sample():
+            # A chip held in reset or silent converts nothing and pulses nothing.
+            if not _chip_running():
+                return
             for channel in (0, 1):
                 chip["samples"][channel] = int(round(
                     source["peaks"][channel]

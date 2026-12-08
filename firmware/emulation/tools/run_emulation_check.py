@@ -215,6 +215,32 @@ def image_of(elf_path, base, length):
     both sides are derived from the same file, by different routes.
     """
     image = bytearray(length)
+    for physical, contents in load_segments(elf_path):
+        start = physical - base
+        # A segment reaching past the window gives it the part that lies inside.
+        first, last = max(start, 0), min(start + len(contents), length)
+        if first < last:
+            image[first:last] = contents[first - start:last - start]
+    return bytes(image)
+
+
+def image_span(elf_path, base, length):
+    """How many bytes from `base` the artefact's segments occupy, within `length`.
+
+    Taken from where the segments end, not from what they hold: a segment ending
+    in zero bytes is loaded to its end like any other.
+    """
+    span = 0
+    for physical, contents in load_segments(elf_path):
+        if base <= physical < base + length:
+            span = max(span, min(physical - base + len(contents), length))
+    if not span:
+        raise EmulationError("%s loads nothing at 0x%08X" % (elf_path, base))
+    return span
+
+
+def load_segments(elf_path):
+    """(physical address, bytes) of each loadable segment the artefact holds."""
     with open(elf_path, "rb") as handle:
         data = handle.read()
     if data[:4] != b"\x7fELF":
@@ -237,11 +263,7 @@ def image_of(elf_path, base, length):
         file_size = word(entry + 0x10, 4)
         if file_size == 0:
             continue
-        start = physical - base
-        if start < 0 or start + file_size > length:
-            continue
-        image[start:start + file_size] = data[file_offset:file_offset + file_size]
-    return bytes(image)
+        yield physical, data[file_offset:file_offset + file_size]
 
 
 def fnv1a64(data):
