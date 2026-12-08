@@ -378,6 +378,10 @@ tasks:
       # the image is in, and the calibration write function the builder calls
       # over the debug probe still in it.
       - python3 tools/check_store_sector.py --elf .pio/build/stm32/firmware.elf
+      # The seam implementation's output and sensor pin tables against the main
+      # board's own records, so the firmware follows the board that is built.
+      - python3 tools/check_pin_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+      - python3 tools/check_sensor_assignment.py --firmware src/hw/stm32/hw_stm32.c --include-dir include --record ../hardware/sunbeam-em7000/main-board/pin-allocation.yaml --map ../hardware/sunbeam-em7000/main-board/controller-input-map.yaml
 
   fw:run:
     desc: Run every host executable the build declares through its control-logic and plant-model entry paths under the sanitizers
