@@ -210,6 +210,7 @@ class TheProofDesignAndItsFaults(unittest.TestCase):
             self.assertIs(board_check.require_yaml().safe_load(handle)["synthetic"], True)
 
     def test_every_rule_the_check_reports_of_its_own_has_a_seeded_fault(self):
+        # SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C1: The seeded-fault proof holds a seed for silk_unmeasured that adds to a throwaway copy of the proof design a silkscreen line stating no stroke width, and the check run on that copy fails under silk_unmeasured naming the item, its layer and its position; the procedure test that holds every rule the check reports of its own to a seed passes. Out of scope: the proof design's own files.
         with open(os.path.join(TOOLS, "board_check.py"), encoding="utf-8") as handle:
             source = handle.read()
         own = set(re.findall(r'Violation\(\s*(?:[\w.]+|"[^"]*"),\s*"([a-z_]+)"', source))
