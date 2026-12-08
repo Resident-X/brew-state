@@ -307,9 +307,9 @@ print("EMU trajectory-baseline %s" % baseline_quantities)
 
 # The image as the emulator holds it, before a single instruction has run --
 # the same check exercise.py opens with, so a run of this script is also
-# evidence the artefact it loaded is the one on disk.
+# evidence the artefact it loaded is the one on disk. IMAGE_LENGTH is defined by
+# the emulator script.
 IMAGE_BASE = 0x08000000
-IMAGE_LENGTH = 0x20000
 
 
 def fnv1a64(data):

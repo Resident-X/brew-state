@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3
 type: criterion
 title: State is emitted as JSON lines that separate what the pins show from the simulator's own truth
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  Each state line is one JSON object carrying simulated time, wall-clock time, the keys held, the indicators and buzzer as decoded from the pins, and the simulator's own truth under a separate, labelled member that is never mixed with what the firmware sees. A text form of the same report is readable by the builder. A malformed, empty or unknown command, or an unknown key name, is answered with a refusal naming it and changes nothing. The commands and the line fields are described where the command that runs the machine is documented, so a reader needs no source. No command is reachable over the controller's own protocol. Out of scope: the three-dimensional twin and the controller's protocol.
+text: |
+  Each state line is one JSON object carrying simulated time, wall-clock time, the keys held, the indicators and buzzer as decoded from the pins, and the simulator's own truth under a separate, labelled member that is never mixed with what the firmware sees. At this leaf the truth member holds the plant's temperatures and pressures and the supply voltage and current fed to the mains chip. A state line is emitted in answer to the report command and also on every change of a decoded indicator or the buzzer, stamped with the simulated time of the change, so a flash rhythm or a beep between reports is never lost; the pace run of C6 runs with this reporting on. A text form of the same report is readable by the builder. A malformed, empty or unknown command, or an unknown key name, is answered with a refusal naming it and changes nothing. The commands and the line fields are described where the command that runs the machine is documented, so a reader needs no source. No command is reachable over the controller's own protocol. Out of scope: the three-dimensional twin and the controller's protocol.
 links:
   - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL
     type: criterion-of

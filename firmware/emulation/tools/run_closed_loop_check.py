@@ -198,7 +198,9 @@ def run(pio=base.DEFAULT_PIO, build=True):
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "closed_loop.resc"),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": base.machine_setup_commands(), "ACCESS_LOG": base.access_log_commands()})
+         "CHANNEL_MAP": base.machine_setup_commands(), "ACCESS_LOG": base.access_log_commands(),
+         "PERIPHERALS": PERIPHERALS,
+         "IMAGE_LENGTH": str(base.image_span(artefact["path"]))})
 
     env = dict(os.environ)
     env["BREW_STATE_PLANT_LIBRARY"] = plant_library
@@ -235,9 +237,8 @@ def run(pio=base.DEFAULT_PIO, build=True):
             "the closed-loop run did not finish. Emulator output follows:\n%s\n%s"
             % (completed.stdout[-8000:], completed.stderr[-4000:]))
 
-    expected = findings["image"]
-    findings["expected_image_fnv1a64"] = base.fnv1a64(
-        base.image_of(artefact["path"], expected["base"], expected["length"]))
+    findings["expected_image_fnv1a64"] = base.expected_image_digest(
+        artefact["path"], findings["image"])
     return findings
 
 

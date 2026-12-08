@@ -22,6 +22,11 @@ sysbus ApplySVD @{{SVD}}
 # that made it, so that each can be held to the offsets the part declares.
 {{ACCESS_LOG}}
 
+# What the run's script and the models need to be told, so that this file runs
+# by hand as it stands.
+python "import sys; sys.path.insert(0, r'{{PERIPHERALS}}')"
+python "IMAGE_LENGTH = {{IMAGE_LENGTH}}"
+
 include @{{EXERCISE}}
 
 quit

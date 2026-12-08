@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL-C4-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T09:55:19.659657Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_simulated_machine.py::test_the_models_are_wired_from_that_set
+  artifact_version: fe0c4932e1cc938465c722598637bc00da7f86a0
+attested_by: crun-59e1d04ab1e0a6c0
+links:
+  - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4
+    type: satisfies

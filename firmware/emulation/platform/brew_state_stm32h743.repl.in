@@ -124,6 +124,20 @@ gpioPortC: GPIOPort.STM32_GPIOPort @ sysbus <0x58020800, +0x400>
     numberOfAFs: 16
     [6] -> exti@[6]
 
+// PB2 drives the buzzer and PB5 the gate of the panel's shared anode rail; PE2 to
+// PE6 are the five key lines, each also its indicator's sink, and PE12 the
+// low-water indicator's drive. What one port reads depends on what the other
+// drives, so both are this project's models over one shared state.
+gpioPortB: Python.PythonPeripheral @ sysbus <0x58020400, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/gpiob.py"
+
+gpioPortE: Python.PythonPeripheral @ sysbus <0x58021000, +0x400>
+    size: 0x400
+    initable: true
+    filename: "{{PERIPHERALS}}/gpioe.py"
+
 // The external interrupt controller, the emulator's own model of this part's,
 // with only the line the firmware takes an interrupt on wired through: line 6,
 // which shares the core's interrupt 23 with lines 5 to 9.
