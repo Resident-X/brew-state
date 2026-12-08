@@ -79,8 +79,9 @@ class Carried(NamedTuple):
 
 #: Everything the artefact is asked about, in the order it is reported on.
 #:
-#: The tolerance declaration and the pump trim declaration are both searched
-#: against the whole of the shared `.declaration` suffix, and the files they
+#: The tolerance declaration, the pump trim declaration and the indication
+#: table are each searched against the whole of the shared `.declaration`
+#: suffix, and the files they
 #: share it with are the reason rather than an obstacle. The tree holds
 #: exactly one statement of what a delivery is held to and exactly one
 #: statement of how hard the trim corrects a rate gap, so a second file under
@@ -105,6 +106,7 @@ CARRIED = (
     Carried("limits declaration", build_environments.pinned_limits, LIMITS_SUFFIX),
     Carried("tolerance declaration", build_environments.pinned_tolerance, DECLARATION_SUFFIX),
     Carried("pump trim declaration", build_environments.pinned_pump_trim, DECLARATION_SUFFIX),
+    Carried("indication table", build_environments.pinned_indication, DECLARATION_SUFFIX),
 )
 
 

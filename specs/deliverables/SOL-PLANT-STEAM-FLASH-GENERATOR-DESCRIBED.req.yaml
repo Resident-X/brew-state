@@ -3,11 +3,13 @@ type: deliverable
 category: solution
 title: The plant description states the flash-generator relations and their limits, and the analysis records are regenerated against them
 status: active
-version: 1
+version: 2
 text: |
-  Rewrite the thermoblock description's relations, declared error and omissions for the orifice law, held liquid inventory, saturation relation, casting ceiling and modelled outlet superheat, stating what the ceiling bounds and that containment is not claimed; regenerate the margin, dominance, stability and identifiability records against the final steam model.
+  Complete the thermoblock description's account of the flash generator and bring every committed analysis record into line with it. The relations themselves (orifice law, held liquid inventory, saturation relation, casting ceiling with its origin, modelled outlet superheat and its heat balance) and each coefficient's declared error are already stated in the description; this work checks each against the criteria and adds what is missing, chiefly the omissions the flash-generator relations leave open. On main, the parameter stability tool still justifies its steam horizon, and states in the record it emits, the retired behaviour in which a standing pressure deficit climbs the block; that justification and prose are rewritten against the flash-generator control law and the stability record is regenerated with its tool. The protection margin, parameter dominance, parameter identifiability and casting peak records are confirmed current against the final model, and any whose generator or pinned inputs this change alters is regenerated with its own tool.
 
-  Retires, at close-out, by deprecating SOL-PLANT-STEAM-DRAW-DESCRIBED.C1 (the pressure state's divergence-and-reversion behaviour in the description) and .C3 (the omissions list line for line), restated by C1 and C2 of this solution; its C2 stands.
+  Finished delivery nodes that described the earlier steam model are left as they stand; this solution's criteria are the current statement.
+
+  The surfaces that explain the steam model, each read for its claims against the code: the thermoblock description and the rationale text of the thermoblock parameters and the steam control declaration; the plant and steam control headers and source comments; the host harness the analyses drive (the steam draw, the cross-tier draw and the native entry point); the five record generators (protection margin, parameter sweep, parameter stability, parameter identifiability, casting peak) and the records they emit; and the tests that check those records; the firmware readme; and the machine-record and board-design documents that restate the steam side's behaviour. These are the members known when the leaf was written; the set is every tracked file that states how the steam side behaves, found by search. What the analyses' steam control is built from is stated as the harness prints it, once the steam analyses hold the control at the declared description, which this solution depends on.
 links:
   - target: DEL-STEAM-PATH-FLASH-GENERATOR.C6
     type: derives-from
@@ -23,6 +25,12 @@ links:
     type: justified-by
   - target: SOL-PLANT-STEAM-FLASH-GENERATOR
     type: depends-on
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
+    type: depends-on
+brief_confirmation:
+  confirmer: claude-claude-sonnet-5-5 (independent brief reviewer)
+  fingerprint: f694d93c2df4acff18eed1cbaa75c4f44ca4f2e037d4fe9620ae37488a32a428
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
     class: whole-set

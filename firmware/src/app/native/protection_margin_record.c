@@ -55,9 +55,9 @@
  * The same narrowing on the steam side, in the thousandths that loop's own
  * declaration is written in, and how finely it stops.
  *
- * A ceiling of its own, because the steam block is held an order hotter than
- * the coffee one and a span borrowed from that side would sit entirely inside
- * the answer. It stops at a tenth of a degree rather than after a count of
+ * A ceiling of its own, because the steam block is held hotter than the
+ * coffee one: its ready target already lies above where the coffee side's span
+ * stops. It stops at a tenth of a degree rather than after a count of
  * halvings, because what is narrowed here is a whole number of thousandths the
  * declaration is rewritten with and there is nothing finer for it to reach.
  */

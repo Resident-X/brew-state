@@ -16,9 +16,9 @@ This is not a fit and it is not a purchase order. Nothing here recovers a coeffi
 
 | What | File | sha256 |
 |---|---|---|
-| The machine's coefficients | `firmware/params/thermoblock.params` | `a05cf3fa70a704725f37d36ce7575874f03921cb89da29773cda0c5ca9a7e062` |
+| The machine's coefficients | `firmware/params/thermoblock.params` | `948d63e004b9af60bfa9a9649cbc06fe7aeb24c624edd88d3d7a3348cc83c2e0` |
 | What a reading off it may be | `firmware/params/thermoblock.limits` | `177db8187d2244d839bf623a9bca238c1cac83b4b80795d6334b30a723062575` |
-| The steam side's design figures | `firmware/params/steam_control.declaration` | `5734f7095f6b438c4587b7e03f68168602cc18bd90ad5510e1fe92d77e4cf3b9` |
+| The steam side's design figures | `firmware/params/steam_control.declaration` | `b9f0ee222cd1fd804a46e38726a774ea54b05d2a0b7adbc2e19660cc196468df` |
 | The bands a delivery is held to | `firmware/params/tolerance.declaration` | `c5bb5a51a4a9ad71496ac8405dee688736a6635e0f2df06433168055aefdec17` |
 
 The supply this was run against is the declared 216–253 V span about the 230 V nominal, as the description's accounts state it. How each element rating's declared error was derived from that supply is set out in the description's account beside the rating; this record does not check that derivation.
@@ -31,11 +31,20 @@ A replacement model is analysed by naming it: `--description`, `--limits`, `--st
 
 The two sweeps differ in one thing and nothing else.
 
-**Built differently.** Each corner hands the perturbed description to the machine and to the coffee side's control path alike, so the machine is different and its own loop already knows it. What is compared is two machines each built consistently to its own coefficients, and what it answers is whether the channels could tell them apart.
+**Built differently.** The machine is perturbed and the control is built as stated below. What is compared is two machines each built consistently to its own coefficients, and what it answers is whether the channels could tell them apart.
 
-**Drifted.** The perturbed description goes to the machine alone. The control path is built from `firmware/params/thermoblock.params` for every run, whatever the machine was perturbed to, so the loop is driving a reconstruction that is wrong about the machine rather than a different machine it is right about. It holds its own estimate at the target instead of the delivery, and what the channels carry is what a machine nothing is correcting for shows rather than what a machine built to those figures shows.
+**Drifted.** The machine is perturbed and the control is built as stated below. The question is what the channels carry of a machine that has moved while nothing has been re-measured, which is what fouling and ageing leave behind.
 
-Holding the control path still changed what the brew draw recorded and left the steam draw's figures exactly where they were. That is not a partial run: the steam law is built from its own declaration and from no description of a casting at all, so there is nothing on that side for a perturbation to be kept out of, and the two readings can only come apart where a control path holds a model. The record establishes this from the runs rather than assuming it, so a steam-side law that did start reconstructing something would move this sentence rather than be missed by it.
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **built differently, coffee side control**: built from each corner's own machine description.
+- **built differently, steam side control**: built from each corner's own machine description.
+- **drifted, coffee side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+- **drifted, steam side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+
+Holding the control path still changed what both draws recorded, so both sides carry a control path driving from a model of the machine.
 
 ## What each channel could resolve
 
@@ -43,7 +52,7 @@ A difference on a channel has to clear the wider of two floors to be a differenc
 
 The first is what a reading off this machine could carry: the hardware seam's implementation declares a converter full scale and a count at that scale, and every reading the control path acts on is that division — so a difference below one count is one the machine reports as no difference. On the seam as it presently stands that is **0.00305** in each channel's own unit, the same on every channel because the seam declares one full scale for all of them.
 
-That single full scale is a fact about a board nobody has yet chosen instruments for, and it is not a per-channel instrument declaration. It is generous where a channel's own range is small: it is a two-hundred-unit scale standing against a steam pressure that reaches a bar and a half and a drawn rate that reaches three millilitres a second. Every verdict below is taken against it, so a verdict resting on a figure only just above 1 is one that a per-channel scale — or a converter with any noise on it — would move. Treat those verdicts as weak ones rather than as firm findings.
+That single full scale is a fact about a board nobody has yet chosen instruments for, and it is not a per-channel instrument declaration. It is generous where a channel's own range is small: it is a two-hundred-unit scale standing against a steam pressure that reaches 3.2 bar and a coffee flow that reaches 3.36 mL/s over these runs. Every verdict below is taken against it, so a verdict resting on a figure only just above 1 is one that a per-channel scale — or a converter with any noise on it — would move. Treat those verdicts as weak ones rather than as firm findings.
 
 The second is what the model's own arithmetic could express. Every quantity it carries is IEEE-754 binary32, so two runs' figures for a channel cannot sit closer than one unit in the last place at the magnitude that channel reached — and the magnitude taken is the largest reached anywhere in the sweep, perturbed runs included, because a run that carried a channel higher carried the last place up with it.
 
@@ -70,7 +79,7 @@ The coefficients the control path's reconstructed state rests on. The estimator 
 
 The figure read is the true state and not the reconstruction of it, which is a different number: the estimator holds a plant model of its own and corrects it against the sensors. The true value stands in because the reconstruction is those same relations over those same coefficients, so a coefficient the true outlet temperature does not depend on is one no reconstruction of it can depend on either. What the substitution could miss is a coefficient whose effect on the true outlet the closed loop cancels while the reconstruction still rests on it.
 
-A coefficient out of scope is still laid out against every channel in the tables below, and still counts in the wider comparison, because a coefficient no reconstruction rests on still moves channels and so still confounds a fit against them. It is given no verdict of its own. Two of them are the coefficients the dominance ranking could not weigh — they reach a modelled quantity the design declares no band for — and they are here for exactly that reason: excluded, they would leave this record claiming a separability the machine does not have.
+A coefficient out of scope is still laid out against every channel in the tables below, and still counts in the wider comparison, because a coefficient no reconstruction rests on still moves channels and so still confounds a fit against them. It is given no verdict of its own. Of them, `brew.pressure_time_constant_s`, `pump.pressure_bar`, `steam.casting_ceiling_c`, `steam.initial_inventory_ml`, `steam.liquid_capacity_ml` and `steam.outlet_drop_k_s_per_ml` are ones the dominance ranking could not weigh, since they reach no quantity the design declares a band for, and they are here for exactly that reason: excluded, a coefficient that reached no band but did move a channel would leave this record claiming a separability the machine does not have.
 
 | Coefficient | In scope | Why |
 |---|---|---|
@@ -209,7 +218,7 @@ The largest the coefficient's own declared error moved each channel, in that cha
 | `brew.outlet_held_volume_ml` | 0 | 0 | 0 | 0 | 0 |
 | `brew.outlet_conduction_time_constant_s` | 0 | 0 | 0 | 0 | 0 |
 | `water.heat_capacity_j_per_ml_k` | 0 | 0.0292 | 0 | 0.00232 | 0 |
-| `steam.feed_flow_ml_per_s` | 0 | 5.96 | 0 | 1.17 | 0 |
+| `steam.feed_flow_ml_per_s` | 0 | 6.08 | 0 | 1.17 | 0 |
 | `steam.loss_w_per_k` | 0 | 2.46 | 0 | 0.232 | 0 |
 | `steam.heater_power_w` | 0 | 2.17 | 0 | 0.173 | 0 |
 | `pump.pressure_bar` | 0 | 0 | 0 | 0 | 0 |
@@ -260,7 +269,7 @@ A figure there for a coefficient the tables above show moving that channel by no
 
 ## What a drifting machine would reveal
 
-The same determination taken again over a machine that has moved away from the description its controller still holds. Every column means what it means above; what has changed is which machine the signatures came off. The control path was built from the unperturbed description throughout, so its reconstruction is biased rather than merely different, and what each coefficient's own error leaves on the channels is what it leaves on a machine nothing is correcting for it.
+The same determination taken again over a machine that has moved away from the description its controller still holds. Every column means what it means above; what has changed is which machine the signatures came off and what the control was told of it, as stated above. A control not told of the perturbation is biased about the machine rather than merely driving a different one, and what each coefficient's own error leaves on the channels is what it leaves on a machine nothing is correcting for it.
 
 This is the reading a machine in service is under, and it is the one to design a drift check against.
 

@@ -1,0 +1,16 @@
+id: EV-SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE-C3-TEST-5
+type: evidence
+title: test evidence for SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:33:53.566599Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_indication/test_indication.c::test_every_two_shipped_entries_differ_on_the_keys
+  artifact_version: 762439279321fbf96757027618138a3724b1686a
+attested_by: crun-847646a3f6821608
+links:
+  - target: SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C3
+    type: satisfies

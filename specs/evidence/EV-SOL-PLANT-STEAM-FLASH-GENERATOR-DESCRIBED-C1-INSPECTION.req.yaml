@@ -1,0 +1,16 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED-C1-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C1
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T22:49:09.674704Z"
+artifact:
+  kind: external
+  reference: 'inspection of firmware/params/thermoblock.md sections ''Steam pressure with the wand shut'', ''The liquid the block holds'', ''Steam pressure with the wand open'', ''Superheat at the modelled outlet'' and ''How wrong each value is assumed to be'' against firmware/src/plant/thermoblock/plant_structure.c, clause by clause: orifice law, held inventory, saturation relation valid to the ceiling, ceiling and its origin, outlet superheat and its heat balance, coefficients and errors; no affine relation or pressure-deficit state'
+  artifact_version: f59fcfcdd78bbb6215b858af44f54afbad1a5c84
+attested_by: crun-19ad118265f278b2
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C1
+    type: satisfies

@@ -6,7 +6,7 @@ A trip point is not something the software drives to and not something it can ne
 
 Every figure below is read back out of the control path that enforces the margin, through its own reads. Nothing here recomputes it: a second enumeration standing beside the loop would eventually describe corners the loop was not taking its margin over, and the record would go on reading plausibly while it did.
 
-Each corner's delivery is run with the machine built from that corner's coefficients and the control path held at the description that shipped. That split is what makes it a robustness check: a loop reconstructing from the very coefficients the machine was perturbed with has a perfect model at every corner, and every corner would land in band whatever the margin was.
+Each corner's delivery is run with the machine built from that corner's coefficients. What each side's control path was built from is stated below, from the runs. Keeping it apart from the machine is what makes this a robustness check: a loop reconstructing from the very coefficients the machine was perturbed with has a perfect model at every corner, and every corner would land in band whatever the margin was.
 
 Nothing here is a measurement. The trip point is a figure read off a parts list, no fitted protective device on this machine has been measured, and the declared errors the margin is sized from are judgements rather than readings.
 
@@ -14,14 +14,21 @@ Nothing here is a measurement. The trip point is a figure read off a parts list,
 
 | What | File | sha256 |
 |---|---|---|
-| The machine's coefficients | `firmware/params/thermoblock.params` | `a05cf3fa70a704725f37d36ce7575874f03921cb89da29773cda0c5ca9a7e062` |
+| The machine's coefficients | `firmware/params/thermoblock.params` | `948d63e004b9af60bfa9a9649cbc06fe7aeb24c624edd88d3d7a3348cc83c2e0` |
 | What a reading off it may be | `firmware/params/thermoblock.limits` | `177db8187d2244d839bf623a9bca238c1cac83b4b80795d6334b30a723062575` |
 | The bands a delivery is held to | `firmware/params/tolerance.declaration` | `c5bb5a51a4a9ad71496ac8405dee688736a6635e0f2df06433168055aefdec17` |
-| The steam side's design figures | `firmware/params/steam_control.declaration` | `5734f7095f6b438c4587b7e03f68168602cc18bd90ad5510e1fe92d77e4cf3b9` |
+| The steam side's design figures | `firmware/params/steam_control.declaration` | `b9f0ee222cd1fd804a46e38726a774ea54b05d2a0b7adbc2e19660cc196468df` |
 
 The supply this was run against is the declared 216–253 V span about the 230 V nominal, as the description's accounts state it. How each element rating's declared error was derived from that supply is set out in the description's account beside the rating; this record does not check that derivation.
 
 A replacement model is read by naming it: `--description`, `--limits`, `--tolerance` and `--steam-declaration` each point the same method at another file, and nothing about how the mapping is read or how a corner is delivered against changes with them.
+
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **coffee side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
+- **steam side control**: held at `firmware/params/thermoblock.params` at every corner while only the machine moves.
 
 ## Where a commanded target actually stops
 
@@ -99,7 +106,7 @@ The margin is 6.02 C: the un-widened gap of 1 C plus the worst single corner's 3
 
 ## What each corner's delivery did
 
-Each corner's machine is delivered against over the same course — the pump held at 143 permille of full scale for 60000 control intervals — commanded at 100 C, the highest target the loop takes, with the control path held at the shipped description while the machine moves to the corner. The verdict is taken over intervals 54000 to 59999, the trailing tenth of the draw, against the half-width of 1 C the design declares.
+Each corner's machine is delivered against over the same course — the pump held at 143 permille of full scale for 60000 control intervals — commanded at 100 C, the highest target the loop takes, with the machine moved to the corner. The verdict is taken over intervals 54000 to 59999, the trailing tenth of the draw, against the half-width of 1 C the design declares.
 
 Both ends of every coefficient are run, including the ends `params/thermoblock.md` calls one-sided (`pump.flow_ml_per_s`, `pump.pressure_bar`, `steam.feed_flow_ml_per_s`). The description's grammar carries no statement of sidedness — the line beside a value carries a symmetric fraction and nothing that could say otherwise — so the margin above weighs both, which can only widen it and is the safe direction for a protection bound. A delivery verdict is a different kind of claim: at the end the description does not claim it would be a verdict about a machine nobody says exists, so those rows carry their figure and report `not-claimed` rather than a pass or a failure.
 
@@ -221,7 +228,7 @@ The steam margin is 6.9 C: the un-widened gap of 0 C plus the worst single corne
 
 ## What each corner's steam draw did
 
-Each corner's machine is drawn from over the steam side's own course, with the loop brought up at the ready temperature its declaration names. There is no second description to hold the loop at while the machine moves, and none is needed: that loop is built from its declaration and from no description of a casting at all, so the split the coffee side has to arrange is structural here.
+Each corner's machine is drawn from over the steam side's own course, with the loop brought up at the ready temperature its declaration names. What the loop was built from is stated under **What each side's control was built from** above.
 
 The verdict is the pressure the draw came to rest at, taken over intervals 4333 to 4999, the trailing third of the stretch steam was actually being delivered over, against the floor of 250 and ceiling of 1800 milli-bar the declaration states.
 
@@ -271,18 +278,17 @@ The verdict is the pressure the draw came to rest at, taken over intervals 4333 
 | 41 | steam.restriction_bar_s2_per_ml2 | high | 1.7 | 995 | within-band |
 | 42 | steam.outlet_drop_k_s_per_ml | low | 0.2 | 1010 | within-band |
 | 43 | steam.outlet_drop_k_s_per_ml | high | 1.8 | 1010 | within-band |
+| 44 | steam.liquid_capacity_ml | low | 0.4 | 1010 | within-band |
 | 45 | steam.liquid_capacity_ml | high | 1.6 | 1010 | within-band |
 | 46 | steam.initial_inventory_ml | low | 0.4 | 1010 | within-band |
+| 47 | steam.initial_inventory_ml | high | 1.6 | 1010 | within-band |
 | 48 | steam.feed_flow_ml_per_s | low | 0.3 | 306 | within-band |
 | 49 | steam.feed_flow_ml_per_s | high | 1.7 | 474 | not-claimed |
 | 50 | brew.heater_power_w + steam.heater_power_w (joint mains droop) | low | 0.79 | 1010 | within-band |
 
 ## What could not be delivered against
 
-| Loop | Corner | Coefficient | End | Why |
-|---|---|---|---|---|
-| steam | 44 | steam.liquid_capacity_ml | low | the steam draw was refused: steam draw: the steam control path could not be brought up: parameter steam.initial_inventory_ml is refused (fault 8) |
-| steam | 47 | steam.initial_inventory_ml | high | the steam draw was refused: steam draw: the steam control path could not be brought up: parameter steam.initial_inventory_ml is refused (fault 8) |
+Nothing. Every corner the enumeration covers produced a machine and a delivery.
 
 ## How far one unit in the last place moves these figures
 
@@ -290,7 +296,7 @@ Every single-coefficient corner above was delivered against twice more, with its
 
 - **Coffee side**: 100 comparisons. The most any worst departure moved was 0.000794 C, corner 1 going from 0.0095066 to 0.0087126 with its coefficient moved one unit above. That is 0.079% of the 1 C band.
   The first whole-number quantity to differ was the converter's reading of brew-c at control tick 384 (36655 against 36658); over the 384 ticks before it the sensed quantities never departed by more than 3.9e-06, which is below the 0.00305 one count of the converter is worth.
-- **Steam side**: 96 comparisons, and no figure moved at all.
+- **Steam side**: 100 comparisons, and no figure moved at all.
 
 **No verdict changed with one unit in the last place.** The arithmetic behind these figures is pinned to be the same on every supported host, and the record-staleness check fails if regenerating this record changes a byte; it runs on macOS arm64 in the build round and on Linux x86-64 in the nightly verification of main. The figures move by the amounts above when a coefficient moves by one unit. What is measured is a coefficient moved to its neighbouring single-precision number, which is not the same as moving a library result inside a step of the loop; the arithmetic is now identical across hosts, so the latter no longer arises. What is claimed is that this is as far as one unit moved any of them at these corners, that it is a small part of the band each is judged against, and that no verdict turned on it. It is measured at one unit and at these corners and is not a proof for every perturbation.
 

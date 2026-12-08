@@ -143,7 +143,7 @@ const plant_parameter_spec_t *plant_structure_parameter_specs(size_t *count)
  * the square of the voltage across it, so a supply that sags makes both of
  * them low at once and never one of them alone. Nothing else this structure
  * carries is driven that way: a thermal mass, a loss coefficient and a
- * saturation slope are properties of a casting and of water, and no supply
+ * saturation constant are properties of a casting and of water, and no supply
  * moves them.
  */
 static const char *const SUPPLY_DRIVEN[] = {
@@ -294,11 +294,12 @@ static float saturation_temperature_c(const plant_parameters_t *parameters, floa
  * casting-to-outlet relation gives for the rate steam is made at, less
  * saturation at the pressure the path carries, and nothing below that.
  *
- * Superheat appears only once the steam is dry, and the steam is dry only once
- * the casting it passes is hotter than the water boils at: a block whose heater
+ * The relation gives a superheat only where the modelled outlet is hotter than
+ * water boils at that pressure, and says nothing of droplets: a block whose heater
  * cannot pay for the sensible and latent heat of what it is fed falls towards
- * and below saturation, and its outlet carries none. Nothing is made, nothing
- * leaves and there is no outlet to speak of, so no steam has no superheat.
+ * and below saturation, and its outlet carries none, though steam is still
+ * made at the lower of the demand and the feed. Where nothing is made, nothing leaves and there is no outlet to
+ * speak of, so no steam has no superheat.
  *
  * The energy the superheat itself carries away is not charged to the casting: at
  * the rates and the few kelvin this block works at it is under a hundredth of
@@ -355,8 +356,8 @@ static float relaxation_factor(float x)
 }
 
 /*
- * The rate steam is actually leaving the machine, from the rate the step was
- * handed.
+ * The rate the wand asks for, from the rate the step was handed, guarded. The
+ * steam made can be less: it is the lower of this and the feed.
  *
  * A demand below zero is steam arriving rather than leaving, which is not a case
  * this machine has and not one these relations carry a term for. It is read as

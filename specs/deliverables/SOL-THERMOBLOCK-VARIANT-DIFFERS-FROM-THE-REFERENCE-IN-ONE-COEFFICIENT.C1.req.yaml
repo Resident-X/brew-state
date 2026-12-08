@@ -1,0 +1,12 @@
+id: SOL-THERMOBLOCK-VARIANT-DIFFERS-FROM-THE-REFERENCE-IN-ONE-COEFFICIENT.C1
+type: criterion
+title: The variant differs from the reference description in exactly one coefficient, and the check refuses a pair that differs in more
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The thermoblock variant description carries the reference description's value for every coefficient except the one it exists to change, and its header names that coefficient and the reference value it departs from. The parameters-are-data check refuses, naming each differing coefficient, a pair of descriptions that does not differ in exactly one coefficient value, or that differs in its set of names, so a later change to the reference that the variant does not follow fails the check instead of leaving its attribution unsupported. The check applies to both structures' pairs. Out of scope: editing the boiler descriptions.
+links:
+  - target: SOL-THERMOBLOCK-VARIANT-DIFFERS-FROM-THE-REFERENCE-IN-ONE-COEFFICIENT
+    type: criterion-of

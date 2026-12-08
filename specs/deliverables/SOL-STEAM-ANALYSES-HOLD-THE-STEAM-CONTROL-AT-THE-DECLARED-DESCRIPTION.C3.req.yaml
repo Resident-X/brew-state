@@ -1,0 +1,12 @@
+id: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C3
+type: criterion
+title: Each run states which description each side's control was built from, and every record takes its statement from that
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The steam draw and the brew draw each print, as a host line, which description their control loop was built from. Each analysis generator states, for each side, what its corners' control was built from by reading those lines rather than writing the claim in prose of its own, and a test fails when a committed record's statement for either side differs from what its runs printed. The statement appears in each committed record and in the findings each generator returns.
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION
+    type: criterion-of

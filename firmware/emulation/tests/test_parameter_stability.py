@@ -45,6 +45,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
@@ -462,7 +463,8 @@ class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase
         course = stability.brew_course(short)
         window = stability.settling_window(stability.brew_hold_ends_at(short), short)
         runs = [sweep.brew_draw(FINDINGS["executable"], description, FINDINGS["limits"], course,
-                                FINDINGS["converter_scale"], "stability-short-%s" % label)
+                                FINDINGS["converter_scale"], "stability-short-%s" % label,
+                                control_description=FINDINGS["description"])
                 for label, description in (("nominal", FINDINGS["description"]),
                                            ("corner", settled["description"]))]
         hurried = stability.settle_of(runs[0]["delivered"], runs[1]["delivered"], window,
@@ -625,12 +627,11 @@ class EveryDeclaredErrorIsRunToItsCornersAndCheckedForSettling(unittest.TestCase
         self.assertIn("not declared anywhere", str(unclassified.exception))
 
     # SOL-SIM-ROBUSTNESS-STABILITY-ACROSS-DECLARED-ERROR.C1: run to a horizon --
-    # one this description answers for. The steam block climbs for as long as a
-    # wand is held open, and past the temperature the machine's own protection
-    # takes over at this description's saturation relation is a quarter of the
-    # truth. A run that went there has to stop the analysis rather than produce a
-    # verdict, and the bound has to be the one the grammar declares rather than a
-    # number written into the tool.
+    # one this description answers for. Past the temperature the machine's own
+    # protection takes over at, the protective devices are not modelled. A run
+    # that went there has to stop the analysis rather than produce a verdict, and
+    # the bound has to be the one the grammar declares rather than a number
+    # written into the tool.
     def test_a_horizon_carrying_the_steam_block_past_what_the_description_answers_for_stops_it(
             self):
         ceiling = stability.steam_block_ceiling_c()
@@ -718,7 +719,8 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
             source=FINDINGS["description"])
         run = sweep.brew_draw(FINDINGS["executable"], beyond, FINDINGS["limits"],
                               FINDINGS["courses"][sweep.BREW_SIDE], FINDINGS["converter_scale"],
-                              "stability-excluded-upper-corner")
+                              "stability-excluded-upper-corner",
+                              control_description=FINDINGS["description"])
         first, last = FINDINGS["windows"][sweep.BREW_SIDE]
         settle = stability.settle_of(
             FINDINGS["reference"][sweep.BREW_SIDE]["delivered"], run["delivered"],
@@ -833,59 +835,43 @@ class ACornerThatFailsToSettleIsNamedAsAnInstabilityFinding(unittest.TestCase):
     # this architecture, and a record of what the declared error implies that
     # stopped there would report nothing at all about the corners that did run.
     #
-    # Put to the whole method, on the refusals the shipped description really
-    # produces: a corner machine is built by taking one coefficient to the end of
-    # its declared error, and that machine, handed to the loops as the believed
-    # description, has the same declared error taken from it again -- so a
-    # coefficient that sits close to a bound another declared parameter keeps it
-    # inside reaches a description the control path will not come up against. Every
-    # part of the path has to hold -- the draw refused, the refusal recorded
-    # against that side with the reason it gave, the corner's verdict taken from
-    # it, and the record naming it -- and none of it is exercised by a synthetic
-    # verdict at all.
+    # Put to the whole method, on a machine the loader really refuses: with the
+    # control held at the declared description no corner of the shipped one is
+    # refused, so one coefficient is taken far enough down that no machine can be
+    # built there. Every part of the path has to hold -- the draw refused, the
+    # refusal recorded against that side with the reason it gave, the corner's
+    # verdict taken from it, and the record naming it -- and none of it is
+    # exercised by a synthetic verdict at all.
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses is recorded as such rather than stopping the analysis.
     def test_a_corner_the_structure_refuses_is_recorded_and_reported_rather_than_stopping_the_run(
             self):
-        refused = [record for record in FINDINGS["corners"] if record["refused"]]
-        self.assertTrue(
-            refused, "no corner of the shipped description was refused as a machine, so this "
-                     "run is not about the refusal path")
-        for record in refused:
-            with self.subTest(coefficient=record["coefficient"], corner=record["corner"]):
-                self.assertEqual(
-                    sorted(record["refused"]), sorted([sweep.BREW_SIDE, sweep.STEAM_SIDE]),
-                    "a side of a machine the control path refuses came back with a run, so what "
-                    "was judged is not the description that was written")
-                self.assertEqual(record["sides"], {})
-                self.assertEqual(record["verdict"], stability.CORNER_REFUSED)
-                for side, why in record["refused"].items():
-                    self.assertIn(" was refused: ", why, "the %s side records no refusal" % side)
-                    statement = why.split(" was refused: ", 1)[1]
-                    self.assertIsNotNone(
-                        cross_tier.control_path_refusal(
-                            subprocess.CompletedProcess([], 1, "", statement)),
-                        "the %s side's recorded refusal is not one the control path stated by "
-                        "name, so the record cannot say what the declared error reached" % side)
+        name = "steam.liquid_capacity_ml"
+        nominal = [value for covered, value, _ in _covered() if covered == name][0]
+        workspace = os.path.join(FINDINGS["workspace"], "machine-refused")
+        with mock.patch.object(sweep, "swept_coefficients",
+                               return_value=([(name, nominal, 0.9)], [])):
+            found = stability.run(limits=FINDINGS["limits"], executable=FINDINGS["executable"],
+                                  workspace=workspace)
 
-                # The corner beside it, at the other end of the same declared error,
-                # is still a machine and still ran: a run that refused everything
-                # would pass every assertion above.
-                other = "high" if record["corner"] == "low" else "low"
-                beside = [found for found in FINDINGS["corners"]
-                          if found["coefficient"] == record["coefficient"]
-                          and found["corner"] == other]
-                self.assertTrue(beside and any(not found["refused"] for found in beside),
-                                "the other end of %s was refused as well" % record["coefficient"])
-
-                # And it is reported, in both places a reader would look for it.
-                named = stability.unsettled(FINDINGS)
-                self.assertEqual(
-                    sorted(side for entry, side, _ in named if entry is record),
-                    sorted([sweep.BREW_SIDE, sweep.STEAM_SIDE]))
-                written = stability.report_text(FINDINGS)
-                self.assertIn(stability.CORNER_REFUSED, written)
-                for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE):
-                    self.assertIn("`%s`, %s corner, %s side" % (
-                        record["coefficient"], record["corner"], side), written)
+        refused = [record for record in found["corners"] if record["refused"]]
+        self.assertEqual([(name, "low")], [(r["coefficient"], r["corner"]) for r in refused])
+        record = refused[0]
+        self.assertEqual(sorted(record["refused"]), sorted([sweep.BREW_SIDE, sweep.STEAM_SIDE]))
+        self.assertEqual(record["sides"], {})
+        self.assertEqual(record["verdict"], stability.CORNER_REFUSED)
+        for side, why in record["refused"].items():
+            self.assertIn(" was refused: ", why, "the %s side records no refusal" % side)
+            self.assertIn("parameter description", why)
+        # The corner at the other end is still a machine and still ran.
+        self.assertTrue(any(r["corner"] == "high" and r["sides"] for r in found["corners"]))
+        # And it is reported, in both places a reader would look for it.
+        self.assertEqual(
+            sorted(side for entry, side, _ in stability.unsettled(found) if entry is record),
+            sorted([sweep.BREW_SIDE, sweep.STEAM_SIDE]))
+        written = stability.report_text(found)
+        self.assertIn(stability.CORNER_REFUSED, written)
+        for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE):
+            self.assertIn("`%s`, low corner, %s side" % (name, side), written)
 
     # SOL-PLANT-STEAM-FLASH-GENERATOR.C2: The steam law's initialisation, and the brew law's for the corners the relations make unbuildable, likewise refuse a believed description or error budget from which the model cannot be built at every declared corner
     def test_a_declared_error_that_leaves_the_reference_machine_itself_refused_stops_the_run(self):
@@ -1448,12 +1434,14 @@ class TheOneDependenceTheDescriptionStatesIsRunAsAJointCorner(unittest.TestCase)
                 if side == sweep.BREW_SIDE:
                     run = sweep.brew_draw(FINDINGS["executable"], written, FINDINGS["limits"],
                                           FINDINGS["courses"][side], FINDINGS["converter_scale"],
-                                          "stability-joint-cross-check-brew")
+                                          "stability-joint-cross-check-brew",
+                                          control_description=FINDINGS["description"])
                 else:
                     run = sweep.steam_draw(FINDINGS["executable"], written, FINDINGS["limits"],
                                            FINDINGS["declaration"], FINDINGS["steam_ready_c"],
                                            FINDINGS["courses"][side],
-                                           "stability-joint-cross-check-steam")
+                                           "stability-joint-cross-check-steam",
+                                           control_description=FINDINGS["description"])
                 first, last = FINDINGS["windows"][side]
                 settle = stability.settle_of(
                     FINDINGS["reference"][side]["delivered"], run["delivered"],
@@ -1688,7 +1676,8 @@ class OneUnitInTheLastPlaceIsMeasuredAgainstEveryFigure(unittest.TestCase):
                     [record], FINDINGS["executable"], FINDINGS["description"], FINDINGS["limits"],
                     FINDINGS["declaration"], FINDINGS["steam_ready_c"], FINDINGS["converter_scale"],
                     FINDINGS["courses"], FINDINGS["reference"], windows, tails, FINDINGS["bands"],
-                    FINDINGS["floors"], scratch, FINDINGS["reading"])
+                    FINDINGS["floors"], scratch, FINDINGS["reading"],
+                    FINDINGS["steam_block_ceiling_c"])
         finally:
             sweep.float32_neighbour = original
 

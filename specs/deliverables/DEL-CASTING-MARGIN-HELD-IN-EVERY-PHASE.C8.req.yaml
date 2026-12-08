@@ -1,0 +1,13 @@
+id: DEL-CASTING-MARGIN-HELD-IN-EVERY-PHASE.C8
+type: criterion
+title: The steam casting stays at or below the declared casting ceiling in every phase, the control reading the ceiling as data
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+closes_by: cascade
+text: |
+  The steam block's casting, plus the declared sensing error, stays at or below the declared casting ceiling in every phase the machine passes through (heating from cold, holding ready, a steam draw of any length and recovery after it) at the lowest thermal mass the machine can be in and across the declared model error. The control reads the ceiling from the description as data, and a ready target whose hold or draw would carry the casting past the ceiling is refused at admission; where the superheat floor cannot be held with the casting under the ceiling, the feed yields rather than the heater raising the casting past it. The peak casting and the room left under the ceiling are reported per run.
+links:
+  - target: DEL-CASTING-MARGIN-HELD-IN-EVERY-PHASE
+    type: criterion-of

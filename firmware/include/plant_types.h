@@ -85,11 +85,11 @@ typedef enum {
      * all. The wand is opened by hand, so the rate arrives at the step from
      * outside and nothing the control law writes sets it.
      *
-     * What it reports is the rate the step was told steam is leaving at, as the
-     * structure's own admissibility guard leaves it: the rate that structure's
-     * relations acted on over the step just taken. A rate below zero, and any
-     * rate that is not finite, is reported as no draw, which is what those
-     * relations spent. It is not a measurement of
+     * What it reports is the rate the wand asked the step for, as the
+     * structure's own admissibility guard leaves it, over the step just taken. A
+     * rate below zero, and any rate that is not finite, is reported as no draw.
+     * A structure's relations may act on less than this figure, where its own
+     * feed bounds the steam made. It is not a measurement of
      * what a wand passed, and no structure claims the two agree.
      */
     PLANT_QUANTITY_STEAM_DRAW_ML_PER_S,
@@ -98,8 +98,9 @@ typedef enum {
      * temperature of the steam at the structure's modelled outlet less
      * saturation at the steam pressure the structure reports. It is what a claim
      * that the steam is dry rests on, and it is a modelled figure that no sensor
-     * on the machine confirms. It is nothing while no steam is made, and nothing
-     * while the outlet sits at or below saturation, which is wet steam.
+     * on the machine confirms, and it excludes no droplet carry-over. It is nothing
+     * while no steam is made, and nothing where the outlet is at or below
+     * saturation, where the steam may be wet.
      *
      * It is the one quantity a structure may answer as not observed rather than
      * as a value: a structure with no flash-generator steam side -- a boiler, and
