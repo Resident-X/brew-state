@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED-C6-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C6
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T04:49:13.282276Z"
+artifact:
+  kind: external
+  reference: docs/board-design-method.md
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-db1a369c4ce99833
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C6
+    type: satisfies

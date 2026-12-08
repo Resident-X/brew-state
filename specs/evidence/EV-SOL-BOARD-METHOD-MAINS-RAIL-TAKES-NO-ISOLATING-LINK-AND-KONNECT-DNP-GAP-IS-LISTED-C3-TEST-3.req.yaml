@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED-C3-TEST-3
+type: evidence
+title: test evidence for SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:12.628621Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_method_names_tracked_tools.py::TheMethodAndTheNotesNameTheTrackedTools.test_no_reference_to_a_working_file_or_a_place_outside_the_repository_remains
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-db1a369c4ce99833
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C3
+    type: satisfies
