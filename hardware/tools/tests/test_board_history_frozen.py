@@ -7,9 +7,9 @@ output is told.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
-import shutil
 import subprocess
 import sys
 import unittest
@@ -218,6 +218,40 @@ class ARenamedBoardFolder(Frozen):
         self.assertIn("as it stood before", run["checks"][0]["detail"])
         self.edit(critical_pass(1, judged, EDITED, folder="beta"))
         self.assertRefusedChange("looked at again", board="beta/b.kicad_pcb")
+
+
+class TheRoundsDeclaredReadsCoverTheCommand(unittest.TestCase):
+    def test_every_module_the_command_and_its_tests_import_from_the_tooling_is_declared_as_read(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        firmware = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "firmware", "tools")
+        sys.path.insert(0, firmware)
+        import round_gate
+
+        tests = os.path.dirname(os.path.abspath(__file__))
+        names = sorted(name for name in os.listdir(tests)
+                       if name.startswith("test_board_history_") and name.endswith(".py"))
+        self.assertGreaterEqual(len(names), 4)
+        waiting = [os.path.join(TOOLS, "board_history.py")] + [os.path.join(tests, name) for name in names]
+        seen = set()
+        while waiting:
+            path = waiting.pop()
+            if path in seen:
+                continue
+            seen.add(path)
+            # Only what a module imports as it is loaded: an import inside a function is another command's.
+            for node in ast.parse(Path(path).read_text(encoding="utf-8")).body:
+                modules = ([alias.name for alias in node.names] if isinstance(node, ast.Import)
+                           else [node.module] if isinstance(node, ast.ImportFrom) else [])
+                for module in modules:
+                    for folder in (TOOLS, tests):
+                        found = os.path.join(folder, f"{module}.py")
+                        if os.path.isfile(found):
+                            waiting.append(found)
+        repository = os.path.dirname(os.path.dirname(TOOLS))
+        for path in sorted(seen):
+            relative = os.path.relpath(path, repository).replace(os.sep, "/")
+            with self.subTest(path=relative):
+                self.assertTrue(round_gate.reads_frozen(relative, []), relative)
 
 
 class WhatCannotBeJudged(Frozen):

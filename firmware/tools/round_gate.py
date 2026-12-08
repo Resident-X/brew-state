@@ -27,6 +27,14 @@ cannot see. A missing or too-old tool stops the round naming the tool, rather
 than skipping the tier. The tier runs after the host and emulation tiers and
 before the sweep.
 
+First in the board tier runs the frozen-pass check, a unit of its own with its
+own reads (FROZEN_READS, the history command's tests and every tracked layout
+plan): it refuses a change to a critical routing pass its router has run after,
+needs git and Python and no KiCad, so a missing KiCad cannot hide its verdict,
+and is judged on the changed paths alone, running when they cannot be told. The
+task runner hands it over among the board tasks, and the gate knows it by name
+(FROZEN_PASS_TASK).
+
 The twin tier runs after the board tier and before the sweep, as three units
 each selected on the changed paths alone by what it reads: the tests of the
 machine twin's model build (TWIN_MODEL_READS, with every KiCad file and every
@@ -222,6 +230,39 @@ BOARD_READS = (
     "Taskfile.yml",
 )
 
+#: The board task that is the frozen-pass check: it is selected by its own reads,
+#: not the board tier's, and runs before the other board tasks.
+FROZEN_PASS_TASK = "hw:frozen-passes"
+
+#: How the round names that check.
+FROZEN_UNIT = "frozen-pass check"
+
+#: Every path the frozen-pass check reads on its name, beside every tracked
+#: layout plan and the history command's test files (FROZEN_TESTS): the history
+#: command, the tooling modules it imports, directly or through one it imports,
+#: its tests' fixtures, the round gate's selection code and the task runner's
+#: definition file.
+FROZEN_READS = (
+    "hardware/tools/board_history.py",
+    "hardware/tools/board_check.py",
+    "hardware/tools/board_geometry.py",
+    "hardware/tools/board_placement.py",
+    "hardware/tools/board_views.py",
+    "hardware/tools/locked_copper.py",
+    "hardware/tools/sexpr.py",
+    "hardware/tools/tests/board_history_fixtures.py",
+    "hardware/tools/tests/board_fixtures.py",
+    "firmware/tools/round_gate.py",
+    "firmware/tools/task_gate.py",
+    "Taskfile.yml",
+)
+
+#: The history command's test files.
+FROZEN_TESTS = re.compile(r"hardware/tools/tests/test_board_history_[^/]*\.py")
+
+#: The name of a board's layout plan, wherever it sits.
+LAYOUT_PLAN = "layout-plan.md"
+
 #: The files every twin unit's selection reads beside its own: the round gate's
 #: selection code and the task runner's definition file, which names and runs the
 #: unit, as the board tier takes them.
@@ -346,6 +387,16 @@ def reads_board(path: str) -> bool:
         reads(path, BOARD_READS)
         or KICAD_FILE.search(name) is not None
         or name in BOARD_FILE_NAMES
+    )
+
+
+def reads_frozen(path: str, untracked: list[str]) -> bool:
+    """Whether the frozen-pass check reads the path, a repository-relative one. A layout plan git does not track holds
+    no pass the check could judge."""
+    return (
+        reads(path, FROZEN_READS)
+        or FROZEN_TESTS.fullmatch(path) is not None
+        or (path.rsplit("/", 1)[-1] == LAYOUT_PLAN and path not in untracked)
     )
 
 
@@ -800,6 +851,49 @@ def board_scope(
 
 
 @dataclass
+class FrozenScope:
+    """Whether the frozen-pass check runs, and the statement of why."""
+
+    run: bool
+    reason: str
+    judged: list[str] = field(default_factory=list)
+
+    @property
+    def would(self) -> str:
+        """What the check would have done had the round reached it, as a verb phrase."""
+        return "run" if self.run else "been skipped"
+
+
+def frozen_scope(change: Change, base_ref: str = BASE_REF) -> FrozenScope:
+    """Whether the frozen-pass check runs for the change, and why: judged on the changed paths alone, and run when
+    they cannot be told."""
+    at = f"HEAD {change.head}" if change.head else "HEAD"
+    if change.paths is None:
+        return FrozenScope(
+            True,
+            f"could not tell what changed at {at}: {change.problem}. "
+            f"Running the {FROZEN_UNIT} rather than skipping it.",
+        )
+    against = (
+        f"measured from merge-base {change.base} with {base_ref} "
+        f"to {at} and the working tree"
+    )
+    read = [path for path in change.paths if reads_frozen(path, change.untracked)]
+    if read:
+        return FrozenScope(
+            True, f"the branch changes {len(read)} path(s) the {FROZEN_UNIT} reads, {against}:", read
+        )
+    if not change.paths:
+        return FrozenScope(False, f"the branch changes nothing, {against}.")
+    return FrozenScope(
+        False,
+        f"none of the {len(change.paths)} changed path(s) is one the {FROZEN_UNIT} reads, "
+        f"{against}. Changed paths judged:",
+        list(change.paths),
+    )
+
+
+@dataclass
 class DocsScope:
     """Whether the component document check runs, and the statement of why."""
 
@@ -1220,6 +1314,33 @@ def gate(
         return listed[0]
 
     chosen_board = board_scope(change, board_listing)
+    frozen = FROZEN_PASS_TASK if FROZEN_PASS_TASK in board else None
+    kicad = [name for name in board if name != FROZEN_PASS_TASK]
+    chosen_frozen = frozen_scope(change) if frozen else None
+    frozen_runs = chosen_frozen is not None and chosen_frozen.run
+    # What the board tier runs when all of it passes.
+    ran_board = ([frozen] if frozen_runs else []) + (kicad if chosen_board.run else [])
+    board_skipped = (
+        "The board tier's other units were correctly SKIPPED, because" if frozen_runs
+        else "The board tier was correctly SKIPPED, because"
+    )
+
+    def frozen_not_reached(after: str) -> None:
+        """The frozen-pass check, stated as not reached and what it would have done had `after` passed."""
+        if chosen_frozen is not None:
+            _statement(
+                f"The {FROZEN_UNIT} ({frozen}) was NOT REACHED, so it neither passed nor failed. Had "
+                f"{after} passed, it would have {chosen_frozen.would}, because",
+                chosen_frozen,
+            )
+
+    def frozen_passed() -> None:
+        """The closing statement of a check the round got past: it ran and passed, or was skipped."""
+        if frozen_runs:
+            _statement(f"The {FROZEN_UNIT} ran and passed ({frozen}), because", chosen_frozen)
+        elif chosen_frozen is not None:
+            _statement(f"The {FROZEN_UNIT} was correctly SKIPPED, because", chosen_frozen)
+
     chosen_twin = [
         (unit, twin[unit.key], twin_scope(change, unit, board_listing)) for unit in TWIN_UNITS
     ] if twin else []
@@ -1261,6 +1382,12 @@ def gate(
         else "round gate: board tier WILL BE SKIPPED, because",
         chosen_board,
     )
+    if chosen_frozen is not None:
+        _statement(
+            f"round gate: {FROZEN_UNIT} ({frozen}), first in the board tier and needing no KiCad, "
+            + ("WILL RUN, because" if chosen_frozen.run else "WILL BE SKIPPED, because"),
+            chosen_frozen,
+        )
     if chosen_twin:
         _say(
             "round gate: after the board tier, the twin tier's three units, the tests of the model "
@@ -1308,6 +1435,7 @@ def gate(
                 f"tier passed, it would have {chosen_board.would}, because",
                 chosen_board,
             )
+            frozen_not_reached("the host tier")
             if chosen_docs is not None:
                 _statement(
                     f"The {DOCS_UNIT} was NOT REACHED, so it neither passed nor failed. Had the "
@@ -1356,6 +1484,7 @@ def gate(
                 f"check passed, it would have {chosen_board.would}, because",
                 chosen_board,
             )
+            frozen_not_reached("the check")
             twin_not_reached("the check")
             _say(NOT_REACHED)
             return 1
@@ -1377,10 +1506,52 @@ def gate(
                     f"emulation tier passed, it would have {chosen_board.would}, because",
                     chosen_board,
                 )
+                frozen_not_reached("the emulation tier")
                 twin_not_reached("the emulation tier")
                 _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
                 return 1
+
+    if frozen_runs:
+        status, missing = task_gate.run_noting(
+            task, frozen, repo, LABEL, "board tier", MISSING_TOOL
+        )
+        if status != 0:
+            _say()
+            if missing:
+                _say(
+                    f"ROUND GATE FAILED: the board tier COULD NOT RUN at {frozen} (exit status "
+                    f"{status}), because a tool it needs is missing or too old. The round does "
+                    "not skip the tier for that, and the tier neither passed nor found a "
+                    "problem. The tool, as the task named it:"
+                )
+                for line in missing:
+                    _say(f"    {line}")
+                _say("Install the tool named above, then run the round again.")
+            else:
+                _say(
+                    f"ROUND GATE FAILED: the board tier failed at {frozen} (exit status {status}). "
+                    "The task's output above names each routed pass changed, or why the passes "
+                    "could not be judged."
+                )
+            if chosen_host.run or chosen.run_emulation:
+                before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, False)
+                _say(before[0].upper() + before[1:] + ".")
+            if not chosen_host.run:
+                _statement("The host tier was correctly SKIPPED, because", chosen_host)
+            if not chosen.run_emulation:
+                _statement("The emulation tier was correctly SKIPPED, because", chosen)
+            _statement(f"The {FROZEN_UNIT} ran because", chosen_frozen)
+            _statement(
+                f"The board tier's other units ({', '.join(kicad)}) were NOT REACHED, so they "
+                f"neither passed nor failed. Had the {FROZEN_UNIT} passed, they would have "
+                f"{chosen_board.would}, because",
+                chosen_board,
+            )
+            twin_not_reached("the board tier")
+            _docs_passed(chosen_docs, docs)
+            _say(NOT_REACHED)
+            return 1
 
     if chosen_board.untracked:
         before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, False)
@@ -1400,13 +1571,14 @@ def gate(
             _statement("The host tier was correctly SKIPPED, because", chosen_host)
         if not chosen.run_emulation:
             _statement("The emulation tier was correctly SKIPPED, because", chosen)
+        frozen_passed()
         twin_not_reached("the board tier")
         _docs_passed(chosen_docs, docs)
         _say(NOT_REACHED)
         return 1
 
     if chosen_board.run:
-        for name in board:
+        for name in kicad:
             status, missing = task_gate.run_noting(
                 task, name, repo, LABEL, "board tier", MISSING_TOOL
             )
@@ -1435,6 +1607,7 @@ def gate(
                 if not chosen.run_emulation:
                     _statement("The emulation tier was correctly SKIPPED, because", chosen)
                 _statement("The board tier ran because", chosen_board)
+                frozen_passed()
                 twin_not_reached("the board tier")
                 _docs_passed(chosen_docs, docs)
                 _say(NOT_REACHED)
@@ -1448,8 +1621,8 @@ def gate(
             task, name, repo, LABEL, "twin tier", MISSING_TOOL
         )
         if status != 0:
-            before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board,
-                            chosen_board.run, ran_twin)
+            before = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, ran_board,
+                            bool(ran_board), ran_twin)
             _say()
             if missing:
                 _say(
@@ -1473,7 +1646,8 @@ def gate(
             if not chosen.run_emulation:
                 _statement("The emulation tier was correctly SKIPPED, because", chosen)
             if not chosen_board.run:
-                _statement("The board tier was correctly SKIPPED, because", chosen_board)
+                _statement(board_skipped, chosen_board)
+            frozen_passed()
             for earlier_unit, _, earlier in chosen_twin[:index]:
                 if not earlier.run:
                     _statement(f"The {earlier_unit.title} was correctly SKIPPED, because", earlier)
@@ -1492,7 +1666,7 @@ def gate(
     outcome = sweep_step(task, sweep, repo, change)
 
     _say()
-    tiers = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, board, chosen_board.run,
+    tiers = _tiers(host, chosen_host.run, emulation, chosen.run_emulation, ran_board, bool(ran_board),
                    ran_twin)
     if outcome.failed:
         _say(f"ROUND GATE FAILED: {outcome.verdict}.")
@@ -1510,7 +1684,8 @@ def gate(
     if chosen_board.run:
         _statement("The board tier ran because", chosen_board)
     else:
-        _statement("The board tier was correctly SKIPPED, because", chosen_board)
+        _statement(board_skipped, chosen_board)
+    frozen_passed()
     for unit, name, chosen_unit in chosen_twin:
         if chosen_unit.run:
             _statement(f"The {unit.title} ran and passed ({name}), because", chosen_unit)
@@ -1528,7 +1703,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--emulation", action="append", required=True, help="an emulation-tier task, in order")
     parser.add_argument(
         "--board", action="append", required=True,
-        help="a board-tier task, in order: the board check, then the tests of the board tooling",
+        help="a board-tier task, in order: the frozen-pass check, the board check, then the tests of the board tooling",
     )
     parser.add_argument(
         "--board-reads", required=True,
