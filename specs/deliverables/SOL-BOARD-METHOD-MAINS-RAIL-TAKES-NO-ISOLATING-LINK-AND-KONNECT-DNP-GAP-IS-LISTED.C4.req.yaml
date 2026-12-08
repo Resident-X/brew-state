@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  The exempt rail's row writes a dash in the Isolating link column and gives, in What it is for, the producing input, the series protective part, the probe points on the source side and the load side, the parts that separate its loads, and the reason no link stands there. Step 2's source and load side paragraph, step 4's column rule for Isolating link and the cross-checks on rail rows, links and source sides are defined for a rail with no link: its source side is the input pin through its series protection, its load side the net after that protection, and the checks on a link's two pins and on the parts on a source side apply where a link is fitted. Out of scope, the board records that already state the exception.
+  The exempt rail's row writes a dash in the Isolating link column and gives, in What it is for, the producing input, the series protective part, the probe points on the source side and the load side, the parts that separate its loads, and the reason no link stands there. Step 2's source and load side paragraph, step 4's column rule for Isolating link and the cross-checks on rail rows, links and source sides are defined for a rail with no link: its source side is the input pin through its series protection, its load side the net after that protection, with no link in it, and the row also covers its continuations through a switch contact or a sensing element, named in the row, and the checks on a link's two pins and on the parts on a source side apply where a link is fitted. Out of scope, the board records that already state the exception.
 links:
   - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
     type: criterion-of
