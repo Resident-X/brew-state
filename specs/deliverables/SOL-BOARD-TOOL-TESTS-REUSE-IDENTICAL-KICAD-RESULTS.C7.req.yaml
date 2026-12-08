@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C7
+type: criterion
+title: A change to the test runner or the cache module selects the round units that run them
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The round gate's selection tests show the board tier's tests selected for a branch changing only the shared tool test runner or only the new cache module, and the twin model unit selected for a branch changing only the cache module. Out of scope: the other units' selection.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of
