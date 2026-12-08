@@ -1027,10 +1027,10 @@ def router_commits(history: History, board: str, judged: str) -> List[str]:
 
 
 def before_router(history: History, plan: str, number: int, text: List[str], router: str,
-                  folder: Optional[str]) -> List[str]:
+                  folder: Optional[str], stood: Optional[str] = None) -> List[str]:
     """How pass `number`, now reading `text` for a board in the folder named `folder`, differs from the pass in the
-    commit before its router commit."""
-    name, stood = f"pass {number}", history.parents[router][0]
+    commit before its router commit, or in `stood` when that is given."""
+    name, stood = f"pass {number}", stood or history.parents[router][0]
     then = dict(subsections(section(history.text(stood, plan), CRITICAL) or [""], PASS)[1])
     if number not in then:
         return [f"{name} is not in {plan} in the commit before the router's, {short(router)}^, so it was not recorded "
@@ -1216,13 +1216,16 @@ def working_text(root: str, path: str) -> Optional[str]:
         raise Unreadable(f"the working tree's {path} cannot be read ({error})") from error
 
 
-def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[str]]:
+def recorded_routers(history: History, board: str, plan: str) -> Tuple[Dict[int, List[str]], Dict[int, List[str]]]:
     """Every critical routing pass any commit of the plan's history holds, by number, with its router commits: none
     when no router has run after it. The history read is that of the commits holding the board. A pass's router is
     found from its Board judged field as the commit that first recorded it gave it, on each line of history, a record
     whose field names no commit holding this board giving nothing to find it from. A router counts only when it comes
     after the commit that recorded the field's value; when none of the first values has such a router, the values
-    recorded next are tried; so no edit after the router moves it."""
+    recorded next are tried; so no edit after the router moves it. Beside them, by number, the commits where a router
+    may have run that the history command cannot take for one router commit: copper first appearing on more than one
+    line of history after the record, or in a merge commit. Such a pass has no router it can be compared before, and
+    is held as routed."""
     commits = [commit for commit in history.order if commit in history.paths]
     blobs = history.blobs(commits, plan)
     versions: Dict[str, List[Tuple[int, List[str]]]] = {}
@@ -1249,6 +1252,7 @@ def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[
                 records.setdefault(commit, {}).setdefault(number, set()).add(judged_by[value])
     after: Dict[str, List[str]] = {}
     found = {}
+    undecided: Dict[int, List[str]] = {}
     for number in sorted(numbers):
         routers: List[str] = []
         tried: set = set()
@@ -1262,12 +1266,16 @@ def recorded_routers(history: History, board: str, plan: str) -> Dict[int, List[
                     tried.add(judged)
                     if judged not in after:
                         after[judged] = router_commits(history, board, judged)
-                    run = after[judged]
-                    if (len(run) == 1 and len(history.parents[run[0]]) == 1 and run[0] != commit
-                            and history.is_ancestor(commit, run[0]) and run[0] not in routers):
-                        routers.append(run[0])
+                    run = [router for router in after[judged]
+                           if router != commit and history.is_ancestor(commit, router)]
+                    if len(run) == 1 and len(history.parents[run[0]]) == 1:
+                        if run[0] not in routers:
+                            routers.append(run[0])
+                    elif run:
+                        undecided.setdefault(number, []).extend(
+                            router for router in run if router not in undecided.get(number, []))
         found[number] = routers
-    return found
+    return found, {number: commits for number, commits in undecided.items() if not found[number]}
 
 
 def judge_frozen(history: History, board: str, plan: str, report: Report) -> bool:
@@ -1277,10 +1285,10 @@ def judge_frozen(history: History, board: str, plan: str, report: Report) -> boo
     retired and nothing of it is held. Whether the history holds such a pass."""
     now_board = history.moved_to(board)
     now_plan = os.path.join(os.path.dirname(now_board), os.path.basename(plan))
-    held = recorded_routers(history, board, plan)
+    held, undecided = recorded_routers(history, board, plan)
     working = working_text(history.root, now_plan)
     now = passes_of(working)
-    routed = [number for number, routers in held.items() if routers]
+    routed = [number for number, routers in held.items() if routers or number in undecided]
     if routed:
         gone = []
         there = os.path.isfile(os.path.join(history.root, now_board))
@@ -1303,6 +1311,31 @@ def judge_frozen(history: History, board: str, plan: str, report: Report) -> boo
     for number in numbers:
         name = f"pass {number}"
         routers = held.get(number, [])
+        if not routers and number in undecided:
+            copies = [text for found, text in now if found == number]
+            missing = "" if copies else f"{name} is missing from the working tree's {now_plan}: "
+            candidates = undecided[number]
+            why = (f"the router's copper first appears on {len(candidates)} separate lines of history, at "
+                   f"{', '.join(short(c) for c in candidates)}" if len(candidates) > 1 else
+                   f"the router's copper first appears in the merge commit {short(candidates[0])}")
+            faults, compared = [], False
+            for candidate in candidates:
+                for parent in history.parents[candidate]:
+                    if number not in dict(passes_of(history.text(parent, plan))):
+                        continue
+                    compared = True
+                    for text in copies or [[]]:
+                        faults += before_router(history, plan, number, text, candidate,
+                                                os.path.basename(os.path.dirname(now_board)), parent)
+            if not compared:
+                faults.append(f"{name} is in no commit before those where its router may have run")
+            faults = list(dict.fromkeys(faults))
+            report.add(f"{name} frozen", [
+                f"{now_board}: {missing}{fault}; the router of {name} cannot be told from history ({why}), so the "
+                f"pass is held as routed; {APPEND}" for fault in faults],
+                f"the pass is as it stood before each commit where its router may have run, "
+                f"{', '.join(short(c) for c in candidates)}")
+            continue
         if not routers:
             report.add(f"{name} frozen", [], f"no one router commit follows {name} as it was first recorded, so it is "
                                              "not frozen")
