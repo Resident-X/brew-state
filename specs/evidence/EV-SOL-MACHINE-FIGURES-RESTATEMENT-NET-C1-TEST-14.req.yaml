@@ -1,0 +1,16 @@
+id: EV-SOL-MACHINE-FIGURES-RESTATEMENT-NET-C1-TEST-14
+type: evidence
+title: test evidence for SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T21:07:24.766443Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_note_of_a_record_documents_name_in_a_subfolder_is_under_the_rule
+  artifact_version: 6a47efaade11cca62efa7e1f7a42ff04a3580c30
+attested_by: crun-4a6600ce9537f9c7
+links:
+  - target: SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1
+    type: satisfies
