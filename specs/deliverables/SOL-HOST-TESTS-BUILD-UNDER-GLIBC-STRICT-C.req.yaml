@@ -3,14 +3,14 @@ type: deliverable
 category: solution
 title: The host firmware tests build under glibc at the project's strict C standard
 status: active
-version: 1
+version: 2
 text: |
   The nightly full verification of main (run 47812234838, 2026-12-07) fails fw:test and fw:host-closure on its hosted Linux runner because firmware/test/test_mains_calibration/test_mains_calibration.c uses M_PI, which glibc's math.h does not declare when the build asks for strict ISO C (the native builds compile with -std=c11). macOS's math.h declares it regardless, so the test compiled on the author's machine and in every build round.
 
   Settled for the build:
-    - The test defines the constant it needs from ISO C alone (for example as a named file-scope constant equal to 4·atan(1), or a literal of at least double precision with its value stated), and uses it at both places it now uses M_PI. No feature-test macro is added to the build flags: widening every native environment's library surface to fix one test would let further non-ISO names in unnoticed on either host.
-    - Every other use in firmware/src, firmware/include and firmware/test of a name the C standard library declares only outside strict ISO C is corrected the same way; at the time of writing there is none, which the build confirms by searching.
-    - The test's assertions, tolerances and the signals it synthesises are unchanged: the waveform each sample is computed from stays the same to within one unit in the last place.
+    - The test defines the constant it needs from ISO C alone as a named file-scope constant holding the literal 3.14159265358979323846, the same digits glibc and macOS give M_PI, so every synthesised sample is bit-identical to what it was, and uses it at both places it now uses M_PI. No feature-test macro is added to the build flags: widening every native environment's library surface to fix one test would let further non-ISO names in unnoticed on either host.
+    - Every other use in firmware/src, firmware/include and firmware/test of a name the C standard library declares only outside strict ISO C must either be replaced by an ISO C equivalent or have the feature level it needs stated in its own file. At the time of writing the only other such use is test_host_report.c's fileno and dup2, which already states its POSIX level in its own file and stays as it is; the build confirms there is no other by searching.
+    - The test's assertions, tolerances and the signals it synthesises are unchanged.
 
   Out of scope: other host-dependence in the nightly, and any change to how the round selects host units.
 rationale: |
