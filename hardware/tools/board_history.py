@@ -1225,7 +1225,7 @@ def recorded_routers(history: History, board: str, plan: str) -> Tuple[Dict[int,
     recorded next are tried; so no edit after the router moves it. Beside them, by number, the commits where a router
     may have run that the history command cannot take for one router commit: copper first appearing on more than one
     line of history after the record, or in a merge commit. Such a pass has no router it can be compared before, and
-    is held as routed."""
+    is held as routed, and stays so: no later value or router moves it."""
     commits = [commit for commit in history.order if commit in history.paths]
     blobs = history.blobs(commits, plan)
     versions: Dict[str, List[Tuple[int, List[str]]]] = {}
@@ -1256,7 +1256,7 @@ def recorded_routers(history: History, board: str, plan: str) -> Tuple[Dict[int,
     for number in sorted(numbers):
         routers: List[str] = []
         tried: set = set()
-        while not routers:
+        while not routers and number not in undecided:
             untried = {commit: held[number] - tried for commit, held in records.items() if number in held}
             firsts = first_holding(history, history.order, lambda commit: bool(untried.get(commit)))
             if not firsts:
@@ -1275,7 +1275,7 @@ def recorded_routers(history: History, board: str, plan: str) -> Tuple[Dict[int,
                         undecided.setdefault(number, []).extend(
                             router for router in run if router not in undecided.get(number, []))
         found[number] = routers
-    return found, {number: commits for number, commits in undecided.items() if not found[number]}
+    return found, undecided
 
 
 def judge_frozen(history: History, board: str, plan: str, report: Report) -> bool:
@@ -1311,7 +1311,7 @@ def judge_frozen(history: History, board: str, plan: str, report: Report) -> boo
     for number in numbers:
         name = f"pass {number}"
         routers = held.get(number, [])
-        if not routers and number in undecided:
+        if number in undecided:
             copies = [text for found, text in now if found == number]
             missing = "" if copies else f"{name} is missing from the working tree's {now_plan}: "
             candidates = undecided[number]

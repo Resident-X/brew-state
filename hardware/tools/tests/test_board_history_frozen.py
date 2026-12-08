@@ -390,6 +390,29 @@ class WhatIsNotFrozen(Frozen):
         self.assertIn("may have run", document["runs"][0]["checks"][0]["detail"])
 
 
+    def test_a_pass_rewritten_after_an_undecided_router_stays_held_after_a_later_router(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
+        self.merged_router()
+        judged = self.repo.commit(board(copper=[LOCKED]), "b: remove the router's copper")
+        self.repo.commit(message="b: pass 1 rewritten", critical=critical([critical_pass(1, judged, EDITED)]))
+        self.assertRefusedChange("cannot be told from history")
+        self.repo.commit(board(copper=[LOCKED, ROUTED]), "b: router again")
+        self.assertRefusedChange("cannot be told from history")
+
+    def test_an_unchanged_pass_fails_when_a_side_line_holds_a_different_text_of_it(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
+        self.repo.placed()
+        judged = self.repo.routed()
+        self.repo.commit(message="b: pass 1", critical=critical([critical_pass(1, judged)]))
+        self.repo.git("checkout", "-q", "-b", "side")
+        self.repo.commit(board(copper=[LOCKED, REROUTED]), "side: its own unlocked track")
+        self.repo.git("checkout", "-q", "main")
+        self.repo.commit(message="b: pass 1 corrected", critical=critical([critical_pass(1, judged, EDITED)]))
+        self.repo.commit(board(copper=[LOCKED, ROUTED]), "b: router")
+        self.repo.merge("side", board(copper=[LOCKED, ROUTED, REROUTED]), "b: merge the side line")
+        self.assertRefusedChange("cannot be told from history", "separate lines of history")
+
+
 class ARenamedBoardFolder(Frozen):
     def test_a_committed_rename_with_the_pass_naming_the_new_folder_passes_and_any_other_edit_fails(self):
         # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
