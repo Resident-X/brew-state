@@ -364,7 +364,7 @@ The pressure-sensor barrier is judged against the earth-referenced water path, n
 | Proof pressure | At least 7.5 bar gauge | *Proof pressure the part must carry*, project assumption, to replace |
 | Burst pressure | At least 10 bar gauge | *Burst pressure the part must carry*, project assumption, to replace |
 | Full scale | At least 2.0 bar gauge and at most 25 bar | *Lower bound on the part's range*, *Upper bound on the part's full scale* |
-| Media temperature it must survive | The figure in the basis row | *Media temperature the transducer must survive*, inferred |
+| Media temperature it must survive | The figure in the basis row, met by the part directly, or behind a condensate leg as the basis's *The check* states | *Media temperature the transducer must survive*, inferred |
 
 **Proof of the form**, checked against it: the Ashcroft S1 (S11), 316L fittings, range code 100 (0–100 psi, 6.895 bar), ratiometric 0.5–4.5 Vdc on a 5 Vdc ± 0.5 Vdc supply. It proves the form on the analogue fallback path.
 
