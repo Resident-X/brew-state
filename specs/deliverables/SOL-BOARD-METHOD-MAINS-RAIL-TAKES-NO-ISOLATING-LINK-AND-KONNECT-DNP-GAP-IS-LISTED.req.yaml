@@ -39,5 +39,5 @@ links:
     type: justified-by
 brief_confirmation:
   confirmer: claude (claude-opus-5-5), independent brief reviewer
-  fingerprint: 003a9cdae6cfe4f2c3a1365fc50e3fa20740e3bce5e20baddfb4b81b05667229
+  fingerprint: 208a8d4af5be2dd19d2c84ff9b160ce21f81dfddf5e945b1cd187f4806a5ee8c
   gating_profile: ""
