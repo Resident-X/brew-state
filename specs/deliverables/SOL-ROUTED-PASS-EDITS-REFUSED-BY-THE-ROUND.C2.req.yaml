@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2
+type: criterion
+title: The round refuses a change to a critical routing pass its router has run after
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  On synthetic repositories, the frozen-pass check fails a working-tree plan whose routed pass differs from its text at its router's parent, naming the board, the pass and the first differing line, and passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, and a newly appended pass, all with uncommitted changes in the tree. Out of scope: placement section checks.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C4
+type: criterion
+title: A hand-started nightly runs every declared gate to completion and reports each gate's verdict
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A nightly run started by hand on the branch runs every declared gate and every board-test shard within its job's budget, no job is cancelled, and its final job lists each gate with its verdict and fails the run when any gate failed or did not run. A gate failing on a defect owned by another maintenance solution is reported, not hidden. Out of scope: the sweep's result.
+links:
+  - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C2
+type: criterion
+title: The board tooling's tests run in shards that together run every test module exactly once
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The tool test runner's shard selection K of N runs every N-th module of the sorted module list starting at the K-th, refuses K or N out of range, and the shards of one directory together run each module once with none omitted or repeated. The shard count is declared once beside the board tooling's gate. Out of scope: balancing shards by measured duration.
+links:
+  - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
+    type: criterion-of

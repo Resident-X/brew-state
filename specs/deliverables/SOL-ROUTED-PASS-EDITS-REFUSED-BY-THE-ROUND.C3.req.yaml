@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3
+type: criterion
+title: The round selects the frozen-pass check whenever a layout plan or the history command changes
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The round gate's selection test shows the frozen-pass unit selected for a branch changing a tracked layout plan, the history command or its tests, and not selected for a branch changing none of its declared reads. Out of scope: selection of the other board units.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

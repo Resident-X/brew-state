@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C3
+type: criterion
+title: Every nightly gate job's budget exceeds the board check's one-run limit by at least an hour
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The existing budget-floor test reads every gate job's time budget from the nightly workflow, not only one job's, and fails when any is below the one-run KiCad limit plus sixty minutes. Out of scope: the sweep workflow's budgets.
+links:
+  - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
+    type: criterion-of

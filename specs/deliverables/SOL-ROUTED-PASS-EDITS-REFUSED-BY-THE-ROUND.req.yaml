@@ -1,0 +1,22 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+type: deliverable
+category: solution
+title: The main board's first routing pass is restored and the round refuses an edit to a pass its router has run after
+status: active
+version: 1
+text: |
+  The nightly's placement and critical routing history (task hw:history:all) fails on the main board in both modes, first seen in run 47257802644 (2026-12-04): its first critical routing pass in hardware/sunbeam-em7000/main-board/layout-plan.md was edited after its router ran (router commit 74272393dff1). Commit 8b22814f changed a figure in the pass's DECOUPLE-1 judgement row ("C791 5.6" to "C791 1.9") and commit 8443d4c2 reworded its BOARD-16 row. The method holds that a pass the router has run after is never changed; a re-route is recorded by appending the next pass. This is the second time: SOL-BOARD-HISTORY-CHECK-PASSES-ON-THE-MAIN-BOARD-AFTER-ITS-FOLDER-RENAME restored the BOARD-22 row of the same pass for the same reason. Both edits passed their rounds because the round never runs the history command, which refuses a working tree that differs from the last commit, and the nightly that does run it was cancelled before reaching it.
+
+  Settled for the build:
+    - Restore. A new commit restores pass 1's DECOUPLE-1 and BOARD-16 rows to their text at the router's parent commit, the board's folder written as its present name, as the earlier restore did for BOARD-22. That records only that the pass equals what was written when the router ran; the board's present facts (C791's distance to its pin, JP101's removal) stay in the schematic, the board and the final layout review record, and the build confirms each is stated there, adding it to that record where it is not.
+    - Guard. The round refuses a change to a critical routing pass its router has run after. The comparison the history command makes for "pass 1 before router", generalised to every pass whose router commit is found, is exposed as a check that reads the plan from the working tree and the pass's earlier text from the repository's history, so it runs on a round's tree. It reuses the history command's rules for finding a board's history, its router commits and the folder-name substitution, holding no second copy of them, and reports the board, the pass and the first differing line. A pass with no router commit yet, and a new pass appended after the last, are not refused.
+    - It runs as a unit of the round's board tier, selected when a tracked layout plan, the history command or its tests change, with its reads declared as every other unit declares them; it needs no KiCad.
+
+  Out of scope: the history command's other checks, judging whether a recorded verdict is right, and the placement section's ordering rules.
+rationale: |
+  Defect in already-sealed work, recurring: the behaviour SOL-BOARD-LAYOUT-PLACEMENT-CHECKPOINTS.C6 requires, the order of the placement and critical routing records judged against the repository's history, fails on the main board because its frozen first pass was edited, and the round cannot see that class because the only check of it refuses a round's working tree. The spec was right; the behaviour needs correcting, and since restoring the text alone has already been done once and recurred, the check is moved to where the edit is made.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-BOARD-LAYOUT-PRACTICE-001.C5
+    type: targets
