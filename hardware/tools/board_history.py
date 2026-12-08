@@ -1314,7 +1314,7 @@ def judge_frozen(history: History, board: str, plan: str, report: Report) -> boo
         if number in undecided:
             copies = [text for found, text in now if found == number]
             missing = "" if copies else f"{name} is missing from the working tree's {now_plan}: "
-            candidates = undecided[number]
+            candidates = undecided[number] + [r for r in routers if r not in undecided[number]]
             why = (f"the router's copper first appears on {len(candidates)} separate lines of history, at "
                    f"{', '.join(short(c) for c in candidates)}" if len(candidates) > 1 else
                    f"the router's copper first appears in the merge commit {short(candidates[0])}")

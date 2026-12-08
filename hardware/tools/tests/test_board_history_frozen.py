@@ -413,6 +413,27 @@ class WhatIsNotFrozen(Frozen):
         self.assertRefusedChange("cannot be told from history", "separate lines of history")
 
 
+    def test_an_undecided_pass_is_held_to_a_single_router_on_another_line_too(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
+        self.repo.placed()
+        self.repo.routed()
+        self.repo.git("checkout", "-q", "-b", "a")
+        judged_a = self.repo.commit(board((22, 10), copper=[LOCKED]), "a: judged")
+        self.repo.commit(message="a: pass 1", critical=critical([critical_pass(1, judged_a)]))
+        self.repo.git("checkout", "-q", "-b", "x")
+        self.repo.git("commit", "-q", "--allow-empty", "-m", "x")
+        self.repo.git("checkout", "-q", "a")
+        self.repo.merge("x", board((22, 10), copper=[LOCKED, ROUTED]), "a: router in a merge")
+        self.repo.git("checkout", "-q", "main")
+        judged_b = self.repo.commit(board(copper=[LOCKED]), "b: judged")
+        self.repo.commit(message="b: pass 1", critical=critical([critical_pass(1, judged_b, EDITED)]))
+        self.repo.commit(board(copper=[LOCKED, ROUTED]), "b: router")
+        self.repo.merge("a", board(copper=[LOCKED, ROUTED]), "b: merge line a")
+        self.assertRefusedChange("cannot be told from history", "2 separate lines of history")
+        self.edit(critical_pass(1, judged_a))
+        self.assertRefusedChange("cannot be told from history", "2 separate lines of history")
+
+
 class ARenamedBoardFolder(Frozen):
     def test_a_committed_rename_with_the_pass_naming_the_new_folder_passes_and_any_other_edit_fails(self):
         # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2: On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
