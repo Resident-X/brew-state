@@ -20,7 +20,8 @@
 # A run in which the core runs free (the simulated machine) asks for free running
 # instead: the plant is then advanced by the simulated time that has passed, at
 # every converter read and timer compare write, and whenever the driving script
-# asks it to catch up, under the actuation that was in force over that time, so
+# asks it to catch up (which it does whenever the model has fallen a step behind
+# with the firmware making neither access, as during its bring-up), under the actuation that was in force over that time, so
 # its own time is the emulator's and never the host's.
 # Nothing about a run that does not ask for it changes.
 #
@@ -189,6 +190,9 @@ class PlantBridge(object):
         self._simulated_micros = None
         self.plant_millis = 0
         self.refused_steps = 0
+        # The longest the model has been found behind the simulated time, each
+        # time taken before it was brought up to date.
+        self.largest_lag_millis = 0
 
     def run_free(self, simulated_micros):
         """Advance the model by simulated time from now on, read from
@@ -200,6 +204,7 @@ class PlantBridge(object):
         milliseconds, under the actuation in force; then take the heaters'
         commanded levels as what is in force from here."""
         now_millis = int(self._simulated_micros() // 1000)
+        self.largest_lag_millis = max(self.largest_lag_millis, now_millis - self.plant_millis)
         while self.plant_millis < now_millis:
             interval = min(FREE_STEP_MILLIS, now_millis - self.plant_millis)
             if not self._step(interval):

@@ -18,10 +18,12 @@ import json
 import math
 import os
 import queue
+import shutil
 import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -38,7 +40,9 @@ import simulated_channels  # noqa: E402
 
 SCRIPT_TEMPLATE = os.path.join(base.EMULATION_DIR, "scripts", "simulated_machine.resc.in")
 CONTROLLER = os.path.join(base.EMULATION_DIR, "scripts", "simulated_machine.py")
-LOG_FILE = os.path.join(base.BUILD_DIR, "simulated_machine.log")
+#: The start of the name of the directory, in the build directory, that holds one
+#: run's own files for as long as it runs.
+RUN_PREFIX = "simulated_machine-"
 
 #: The supply fed to the mains measurement chip's model, and the current drawn
 #: with nothing commanded.
@@ -62,6 +66,8 @@ START_TIMEOUT_S = 120.0
 #: How long it may take to say it is ready, or to answer a command, before the
 #: run is failed as wedged.
 REPLY_TIMEOUT_S = 120.0
+#: How long the emulator may take to end once told, before it is killed.
+CLOSE_WAIT_S = 20.0
 
 TRUTH_LABEL = "the simulator's own figures, which the firmware does not see"
 
@@ -169,6 +175,7 @@ def stopped_record(fields, load_average):
         "load_average": [round(value, 2) for value in load_average],
         "plant_s": int(fields["plant_ms"]) / 1000.0,
         "plant_steps_refused": int(fields["plant_refused"]),
+        "plant_lag_s": int(fields["plant_lag_ms"]) / 1000.0,
         "mains_samples_raised": int(fields["samples_raised"]),
         "mains_samples_read": int(fields["samples_read"]),
     }
@@ -197,10 +204,10 @@ def as_text(record):
                truth["supply_voltage_v_rms"], truth["current_a_rms"]))
     return (
         "stopped at %.3f s simulated, %.3f s wall (pace %s, load %s); plant at %.3f s, %d steps "
-        "refused; mains samples raised %d, read %d"
+        "refused, largest lag %.3f s; mains samples raised %d, read %d"
         % (record["sim_s"], record["wall_s"], record["pace"],
            " ".join("%.2f" % value for value in record["load_average"]), record["plant_s"],
-           record["plant_steps_refused"], record["mains_samples_raised"],
+           record["plant_steps_refused"], record["plant_lag_s"], record["mains_samples_raised"],
            record["mains_samples_read"]))
 
 
@@ -260,17 +267,23 @@ class SimulatedMachine(object):
         self.emulator = emulator
         self.process = None
         self.connection = None
-        self.log_file = LOG_FILE
-        self.console_file = os.path.join(base.BUILD_DIR, "simulated_machine.console")
+        self.run_dir = None
+        self.log_file = None
+        self.console_file = None
         self._log_read = 0
+        self._unreported = []
         self._closed = False
 
     def start(self):
         tooling = provision.ensure(quiet=True)
         wiring = simulated_channels.checked_wiring()
         library = build_plant_library.build(closed_loop.PLANT_LIBRARY_BUILD_DIR)
+        os.makedirs(base.BUILD_DIR, exist_ok=True)
+        self.run_dir = tempfile.mkdtemp(prefix=RUN_PREFIX, dir=base.BUILD_DIR)
+        self.log_file = os.path.join(self.run_dir, "simulated_machine.log")
+        self.console_file = os.path.join(self.run_dir, "simulated_machine.console")
         platform_file = base.render(
-            base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.repl"),
+            base.PLATFORM_TEMPLATE, os.path.join(self.run_dir, "simulated_machine.repl"),
             {"PERIPHERALS": self.peripherals})
         length = base.image_span(self.artefact["path"])
 
@@ -283,13 +296,11 @@ class SimulatedMachine(object):
         values.update({"PORT": listener.getsockname()[1], "PERIPHERALS": self.peripherals,
                        "STORE_SYMBOL": "__calibration_store_start",
                        "IMAGE_BASE": base.FLASH_BASE, "IMAGE_LENGTH": length})
-        settings_file = os.path.join(base.BUILD_DIR, "simulated_machine_settings.py")
+        settings_file = os.path.join(self.run_dir, "simulated_machine_settings.py")
         with open(settings_file, "w", encoding="utf-8") as handle:
             handle.write("".join("%s = %r\n" % item for item in sorted(values.items())))
-        if os.path.exists(self.log_file):
-            os.unlink(self.log_file)
         script_file = base.render(
-            SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.resc"),
+            SCRIPT_TEMPLATE, os.path.join(self.run_dir, "simulated_machine.resc"),
             {"PLATFORM": platform_file, "ELF": self.artefact["path"], "LOG": self.log_file,
              "SVD": tooling["svd"], "SETTINGS": settings_file, "CONTROLLER": self.controller})
 
@@ -344,8 +355,9 @@ class SimulatedMachine(object):
 
     def new_errors(self):
         """Error lines the emulator has logged since last asked."""
-        if not os.path.exists(self.log_file):
-            return []
+        if self.log_file is None or not os.path.exists(self.log_file):
+            held, self._unreported = self._unreported, []
+            return held
         with open(self.log_file, "rb") as handle:
             handle.seek(self._log_read)
             text = handle.read()
@@ -357,16 +369,25 @@ class SimulatedMachine(object):
     def diagnostics(self):
         text = []
         for path in (self.console_file, self.log_file):
-            if os.path.exists(path):
+            if path is not None and os.path.exists(path):
                 with open(path, encoding="utf-8", errors="replace") as handle:
                     text.append(handle.read()[-3000:])
         return "\n".join(text)
 
     def close(self):
-        """End the emulator and everything it started."""
+        """End the emulator and everything it started, then remove the run's
+        files; errors it logged and has not reported are kept to be asked for."""
         if self._closed:
             return
         self._closed = True
+        try:
+            self._end_emulator()
+        finally:
+            if self.run_dir is not None:
+                self._unreported = self.new_errors()
+                shutil.rmtree(self.run_dir, ignore_errors=True)
+
+    def _end_emulator(self):
         if self.connection is not None:
             # The reading thread's file object keeps the descriptor open through
             # close(); shutting down is what tells the emulator to stop.
@@ -378,7 +399,7 @@ class SimulatedMachine(object):
         if self.process is None:
             return
         try:
-            self.process.wait(timeout=20)
+            self.process.wait(timeout=CLOSE_WAIT_S)
         except subprocess.TimeoutExpired:
             pass
         try:

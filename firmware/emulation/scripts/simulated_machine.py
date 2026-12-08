@@ -169,6 +169,10 @@ try:
         try:
             now = now_us()
             board.poll(now)
+            # With the firmware neither converting nor writing a compare
+            # register, as during its bring-up, the plant still keeps up.
+            if now // 1000 - bridge.plant_millis >= plant_bridge.FREE_STEP_MILLIS:
+                bridge.catch_up()
             # The converter model logs every conversion for the runs that judge
             # them; nothing reads the log here, so it is emptied as it fills.
             ticks[0] += 1
@@ -213,6 +217,7 @@ try:
             raised = bus.ReadDoubleWord(SOURCE_RAISED)
             send("stopped", sim_us=finished["sim_us"], wall_us=finished["wall_us"],
                  plant_ms=bridge.plant_millis, plant_refused=bridge.refused_steps,
+                 plant_lag_ms=bridge.largest_lag_millis,
                  samples_raised=raised, samples_read=bus.ReadDoubleWord(SAMPLES_READ))
 except Exception as error:
     send("fail", message=repr(error).replace("\n", " "))

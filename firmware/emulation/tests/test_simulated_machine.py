@@ -7,6 +7,9 @@ panel's decoding are also held without an emulator, where every case of them can
 be put.
 """
 
+import ast
+import collections
+import glob
 import io
 import json
 import math
@@ -54,6 +57,15 @@ def setUpModule():
     ARTEFACT.update(base.build_target())
 
 
+def interrupt_bound_s(load=None, processors=None):
+    """How long an interrupted run may take to end: 10 s, longer in proportion on
+    a host loaded past its processors, and always short of the runner's own wait
+    before it kills an emulator that has not ended when told."""
+    load = os.getloadavg()[0] if load is None else load
+    processors = os.cpu_count() if processors is None else processors
+    return min(10.0 * max(1.0, load / processors), runner.CLOSE_WAIT_S - 1.0)
+
+
 def record_pins():
     """{channel: (port, pin)} read straight from the main board's record."""
     with open(channels.PIN_RECORD, encoding="utf-8") as handle:
@@ -63,7 +75,7 @@ def record_pins():
 
 
 def emulators_running():
-    script = os.path.join(base.BUILD_DIR, "simulated_machine.resc")
+    script = os.path.join(base.BUILD_DIR, runner.RUN_PREFIX) + "[^/]*/simulated_machine[.]resc"
     listed = subprocess.run(["pgrep", "-f", script],
                             capture_output=True, text=True)
     return listed.stdout.split()
@@ -292,6 +304,10 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         self.assertEqual(stopped["plant_steps_refused"], 0)
         # One plant step is the control interval, ten milliseconds.
         self.assertLessEqual(abs(stopped["sim_s"] - stopped["plant_s"]), 0.010 + 0.001)
+        # And it was never further behind than that before being brought up to
+        # date, the bring-up and the stop included.
+        self.assertGreater(stopped["plant_lag_s"], 0.0)
+        self.assertLessEqual(stopped["plant_lag_s"], 0.010 + 0.001)
         expected = stopped["sim_s"] / SAMPLE_PERIOD_S
         self.assertAlmostEqual(stopped["mains_samples_raised"], expected, delta=expected * 0.01)
         # The firmware takes them: all but those raised before it listens.
@@ -367,7 +383,7 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 began = time.monotonic()
                 process.send_signal(sent)
                 self.assertEqual(process.wait(timeout=60), 130, process.stderr.read())
-                self.assertLess(time.monotonic() - began, 10.0)
+                self.assertLess(time.monotonic() - began, interrupt_bound_s())
                 self.assertEqual(emulators_running(), [])
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
@@ -400,6 +416,50 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
         self.assertEqual(session.finish(), 1)
         self.assertEqual(json.loads(session.output.all[-1])["type"], "error")
         self.assertEqual(emulators_running(), [])
+
+
+class RunsKeepToThemselves(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: One command runs the artefact the target build wrote, unmodified
+    def test_two_runs_at_once_share_no_files_and_each_removes_its_own(self):
+        first, second = Session(self), Session(self)
+        for session in (first, second):
+            session.output.next_of("started", timeout=240)
+        one, two = first.machines[0], second.machines[0]
+        self.assertNotEqual(one.run_dir, two.run_dir)
+        for name in ("log_file", "console_file"):
+            self.assertEqual(os.path.dirname(getattr(one, name)), one.run_dir)
+            self.assertEqual(os.path.dirname(getattr(two, name)), two.run_dir)
+        files = sorted(os.listdir(one.run_dir))
+        self.assertIn("simulated_machine_settings.py", files)
+        self.assertEqual(sorted(os.listdir(two.run_dir)), files)
+        self.assertEqual(first.finish(), 0)
+        self.assertFalse(os.path.exists(one.run_dir))
+        second.send("report")
+        second.output.next_of("state")
+        self.assertEqual(sorted(os.listdir(two.run_dir)), files)
+        self.assertEqual(second.finish(), 0)
+        self.assertFalse(os.path.exists(two.run_dir))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: a failure during the run is reported with a non-zero exit
+    def test_an_error_logged_as_the_run_ends_is_still_reported_after_its_files_are_gone(self):
+        machine = runner.SimulatedMachine({"path": ""}, queue.Queue())
+        machine.run_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, machine.run_dir, True)
+        machine.log_file = os.path.join(machine.run_dir, "log")
+        with open(machine.log_file, "w", encoding="utf-8") as handle:
+            handle.write("12:00 [ERROR] seeded\n")
+        machine.close()
+        self.assertFalse(os.path.exists(machine.run_dir))
+        self.assertEqual(machine.new_errors(), ["12:00 [ERROR] seeded"])
+        self.assertEqual(machine.new_errors(), [])
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no emulator process is left behind
+    def test_the_interrupt_bound_allows_for_load_and_stays_a_bound(self):
+        self.assertEqual(interrupt_bound_s(0.5, 10), 10.0)
+        self.assertEqual(interrupt_bound_s(10.0, 10), 10.0)
+        self.assertEqual(interrupt_bound_s(15.0, 10), 15.0)
+        self.assertEqual(interrupt_bound_s(400.0, 10), runner.CLOSE_WAIT_S - 1.0)
 
 
 class TheLiveRunIsCoupledToThePlant(unittest.TestCase):
@@ -490,7 +550,7 @@ class FakeMachine(object):
             if self.rewrites:
                 with open(self.artefact["path"], "ab") as handle:
                     handle.write(b" rebuilt")
-            self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 "
+            self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 plant_lag_ms=10 "
                              "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
         elif line != "start":
             if line == "report":
@@ -601,10 +661,9 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
             machine = runner.SimulatedMachine(
                 {"path": path}, queue.Queue(),
                 emulator=os.path.join(directory, "no-emulator"))
-            machine.log_file = os.path.join(directory, "log")
             with self.assertRaisesRegex(runner.SimulationFailed, "cannot be started"):
                 machine.start()
-        with open(os.path.join(directory, "simulated_machine_settings.py"),
+        with open(os.path.join(machine.run_dir, "simulated_machine_settings.py"),
                   encoding="utf-8") as handle:
             self.assertIn("IMAGE_LENGTH = %d\n" % len(contents), handle.read())
         self.assertEqual(base.image_of(path, base.FLASH_BASE, len(contents)), contents)
@@ -692,51 +751,6 @@ class ThePlantFollowsSimulatedTime(unittest.TestCase):
             bridge.quantity(self.module.PLANT_QUANTITY_BREW_TEMPERATURE_C), cold + 1.0)
         self.assertEqual(bridge.refused_steps, 0)
         self.assertEqual(bridge.step_count, 4000)
-
-    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model
-    def test_every_actuation_channels_level_reaches_the_free_running_plant(self):
-        module = self.module
-        # (channel, the compare register that drives it or None for a plain
-        # output, a level of its own)
-        table = (
-            (module.ACTUATION_CHANNEL_BREW_HEATER, None, 110),
-            (module.ACTUATION_CHANNEL_STEAM_HEATER, None, 220),
-            (module.ACTUATION_CHANNEL_PUMP, 1, 330),
-            (module.ACTUATION_CHANNEL_STEAM_PUMP, 0, 440),
-        )
-        self.assertEqual(sorted(row[0] for row in table),
-                         list(range(module.ACTUATION_CHANNEL_COUNT)))
-        self.assertEqual({compare: channel for channel, compare, _ in table
-                          if compare is not None}, module.ACTUATION_CHANNEL_BY_COMPARE)
-        self.assertEqual(tuple(channel for channel, compare, _ in table if compare is None),
-                         module.PLAIN_OUTPUT_CHANNELS)
-
-        bridge = module.PlantBridge()
-        handed = []
-        step = bridge._lib.plant_model_step_reporting
-
-        def watched(model, actuation, *rest):
-            handed.append(list(actuation._obj.level_permille))
-            return step(model, actuation, *rest)
-
-        bridge._lib.plant_model_step_reporting = watched
-        clock = [0]
-        commanded = [0] * module.ACTUATION_CHANNEL_COUNT
-        for channel, compare, level in table:
-            if compare is None:
-                commanded[channel] = level
-        bridge.attach_commanded_levels(lambda: list(commanded))
-        bridge.run_free(lambda: clock[0])
-        for _, compare, level in table:
-            if compare is not None:
-                bridge.on_compare_write(compare, level)
-        clock[0] = 10000
-        bridge.catch_up()
-
-        self.assertEqual(len(handed), 1)
-        for channel, _, level in table:
-            with self.subTest(channel=channel):
-                self.assertEqual(handed[0][channel], level)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
     def test_a_step_the_plant_refuses_is_counted(self):
@@ -860,6 +874,500 @@ class TheMainsChipSamplesTheSupply(unittest.TestCase):
                 # crossings; the ring's seam may add or lose one.
                 crossings = sum(1 for a, b in zip(samples, samples[1:]) if (a < 0) != (b < 0))
                 self.assertTrue(9 <= crossings <= 11, crossings)
+
+
+# --- C1: everything the plant coupling rests on ----------------------------------
+
+#: The record channel each converter input is, its converter channel and the
+#: plant quantity it reads.
+CONVERTER_ROWS = (
+    ("ntc_cof", 0, 10, "BREW_TEMPERATURE_C"),
+    ("ntc_stm", 1, 11, "STEAM_TEMPERATURE_C"),
+    ("brew_an", 2, 3, "BREW_PRESSURE_BAR"),
+    ("stmp_an", 3, 8, "STEAM_PRESSURE_BAR"),
+)
+#: Each actuation channel, the compare register that drives it (None for a plain
+#: output) and a level of its own.
+ACTUATION_ROWS = (
+    ("BREW_HEATER", None, 110),
+    ("STEAM_HEATER", None, 220),
+    ("PUMP", 1, 330),
+    ("STEAM_PUMP", 0, 440),
+)
+#: Every call that moves the coupled plant or connects it, as (file, method, how
+#: many places call it).
+COUPLING_CALLS = {
+    ("adc1.py", "on_converter_read"): 1,
+    ("tim1.py", "on_compare_write"): 1,
+    ("simulated_machine.py", "attach_commanded_levels"): 1,
+    ("simulated_machine.py", "run_free"): 1,
+    # The tick, a report and the stop.
+    ("simulated_machine.py", "catch_up"): 3,
+}
+
+
+def peripheral_model(name, machine=None):
+    """A peripheral model run on the host: a call making one register access."""
+    names = {"self": mock.MagicMock()}
+    if machine is not None:
+        names["self"] = type("Self", (), {"GetMachine": lambda self: machine})()
+    with open(os.path.join(base.PERIPHERALS, "%s.py" % name), encoding="utf-8") as handle:
+        code = compile(handle.read(), "%s.py" % name, "exec")
+
+    def access(offset=None, value=0, read=False):
+        names["request"] = type("Request", (), {
+            "IsInit": offset is None, "IsWrite": offset is not None and not read,
+            "IsRead": read, "Offset": offset, "Value": value})()
+        exec(code, names)
+        return names["request"].Value
+
+    access()
+    return access
+
+
+class ControllerRig(object):
+    """The shipped emulator-side script run on the host over a real plant bridge,
+    with the emulator's objects stood in for. `scenario` is run as the emulation
+    would be: it moves the clock, gives commands and lets ticks pass."""
+
+    def __init__(self, bridge, scenario, raised=0, read=0):
+        self.bridge = bridge
+        self.clock = [0]
+        self.commanded = [0, 0, 0, 0]
+        self.sent = []          # (line, the plant's time as it was sent)
+        directory = tempfile.mkdtemp()
+        try:
+            self._run(directory, scenario, raised, read)
+        finally:
+            shutil.rmtree(directory, True)
+
+    def command(self, line):
+        self.names["commands"].Enqueue(line)
+        self.tick()
+
+    def tick(self):
+        self.names["tick"]()
+
+    def message(self, kind):
+        for line, plant_millis in self.sent:
+            if line.split()[0] == kind:
+                return dict(p.split("=", 1) for p in line.split()[1:]), plant_millis
+        raise AssertionError("no %s message: %r" % (kind, self.sent))
+
+    def _run(self, directory, scenario, raised, read):
+        rig = self
+        values = runner.settings(channels.wiring(), provision.ensure(quiet=True)["svd"])
+        figures = {values["SOURCE_RAISED"]: raised, values["SAMPLES_READ"]: read}
+        values.update({"PORT": 0, "PERIPHERALS": base.PERIPHERALS, "STORE_SYMBOL": "store",
+                       "IMAGE_BASE": 0, "IMAGE_LENGTH": 1})
+        settings_file = os.path.join(directory, "settings.py")
+        with open(settings_file, "w", encoding="utf-8") as handle:
+            handle.write("".join("%s = %r\n" % item for item in sorted(values.items())))
+        commanded_at = 0x24000000
+        bus = mock.MagicMock()
+        bus.TryGetCurrentCPU.return_value = (False, None)
+        bus.GetSymbolAddress.side_effect = lambda name: (
+            commanded_at if name == "output_commanded_permille" else 0x08100000)
+        bus.ReadWord.side_effect = lambda address: rig.commanded[(address - commanded_at) // 2]
+        bus.ReadDoubleWord.side_effect = lambda address: figures.get(address, 0)
+
+        class Elapsed(object):
+            @property
+            def TotalMicroseconds(self):
+                return rig.clock[0]
+
+        machine = mock.MagicMock()
+        machine.SystemBus = bus
+        machine.ElapsedVirtualTime.TimeElapsed = Elapsed()
+        monitor = mock.MagicMock()
+        monitor.Machine = machine
+
+        class Queue(object):
+            def __init__(self):
+                self.held = []
+
+            def Enqueue(self, line):
+                self.held.append(line)
+
+            def TryDequeue(self):
+                return (True, self.held.pop(0)) if self.held else (False, None)
+
+        writer = mock.MagicMock()
+        writer.WriteLine.side_effect = lambda line: rig.sent.append(
+            (line, rig.bridge.plant_millis))
+        emulation = mock.MagicMock()
+        emulation.StartAll.side_effect = lambda: scenario(rig)
+        names = ("clr", "System", "System.Collections", "System.Collections.Concurrent",
+                 "System.Diagnostics", "System.IO", "System.Net", "System.Net.Sockets",
+                 "System.Security", "System.Security.Cryptography", "System.Threading",
+                 "Antmicro", "Antmicro.Renode", "Antmicro.Renode.Core", "Antmicro.Renode.Time")
+        modules = dict((name, mock.MagicMock()) for name in names)
+        modules["System.Collections.Concurrent"].ConcurrentQueue.__getitem__.return_value = Queue
+        modules["System.Diagnostics"].Stopwatch.return_value.Elapsed.TotalMilliseconds = 0.0
+        modules["System.IO"].StreamReader.return_value.ReadLine.return_value = "start"
+        modules["System.IO"].TextWriter.Synchronized.return_value = writer
+        modules["Antmicro.Renode.Core"].EmulationManager.Instance.CurrentEmulation = emulation
+        self.names = {"SETTINGS_FILE": settings_file, "monitor": monitor}
+        with open(runner.CONTROLLER, encoding="utf-8") as handle:
+            code = compile(handle.read(), "simulated_machine.py", "exec")
+        plant = sys.modules["plant_bridge"]
+        with mock.patch.dict(sys.modules, modules), mock.patch.object(sys, "path", list(sys.path)), \
+                mock.patch.object(panel, "get", return_value=panel.Panel()), \
+                mock.patch.object(plant, "_bridge", self.bridge):
+            exec(code, self.names)
+        failed = [line for line, _ in self.sent if line.startswith("fail")]
+        if failed:
+            raise AssertionError(failed[0])
+
+
+class TheCouplingInventory(unittest.TestCase):
+    """One table of everything the live plant coupling rests on. Each element is
+    exercised on its own through the code that ships, and the table is held to
+    the sets that code declares and the calls it makes, so that an element added
+    there has no row until it is given one."""
+
+    def setUp(self):
+        self.module = plant_environment(self)
+        os.environ["BREW_STATE_EMULATION_PERIPHERALS_DIR"] = base.PERIPHERALS
+        self.svd = provision.ensure(quiet=True)["svd"]
+        self.patches = []
+        self.addCleanup(self.unpatch)
+
+    def unpatch(self):
+        while self.patches:
+            self.patches.pop().stop()
+
+    def bridge(self):
+        """A fresh bridge, recording the actuation each step hands the plant."""
+        bridge = self.module.PlantBridge()
+        bridge.handed = []
+        step = bridge._lib.plant_model_step_reporting
+
+        def watched(model, actuation, *rest):
+            bridge.handed.append(list(actuation._obj.level_permille))
+            return step(model, actuation, *rest)
+
+        bridge._lib.plant_model_step_reporting = watched
+        return bridge
+
+    def free_bridge(self):
+        bridge = self.bridge()
+        clock = [0]
+        bridge.run_free(lambda: clock[0])
+        return bridge, clock
+
+    def shipped(self, bridge):
+        """The shipped models reach `bridge` as the one in the emulator."""
+        patched = mock.patch.object(self.module, "_bridge", bridge)
+        patched.start()
+        self.patches.append(patched)
+
+    def advanced(self, bridge, plant_millis):
+        self.assertEqual(plant_millis, 40)
+        self.assertEqual(len(bridge.handed), 4)
+        self.assertEqual(bridge.largest_lag_millis, 40)
+
+    # --- the triggers, each alone ---
+
+    def trigger_converter_read(self):
+        bridge, clock = self.free_bridge()
+        self.shipped(bridge)
+        converter = peripheral_model("adc1")
+        clock[0] = 40000
+        converter(register_map.model_constants("adc1")["DR"], read=True)
+        self.advanced(bridge, bridge.plant_millis)
+
+    def trigger_compare_write(self):
+        bridge, clock = self.free_bridge()
+        self.shipped(bridge)
+        timer = peripheral_model("tim1")
+        clock[0] = 40000
+        timer(register_map.model_constants("tim1")["CCR1"] + 4, 0)
+        self.advanced(bridge, bridge.plant_millis)
+
+    def controller_trigger(self, line, kind):
+        def scenario(rig):
+            if line is None:
+                rig.clock[0] = 9000
+                rig.tick()
+                self.assertEqual(rig.bridge.plant_millis, 0, "not yet a step behind")
+                rig.clock[0] = 10000
+                rig.tick()
+                self.assertEqual(rig.bridge.plant_millis, 10)
+            else:
+                # Short of a step, so the tick's own advance does not answer.
+                rig.clock[0] = 9000
+                rig.command(line)
+            if line != "stop":
+                rig.command("stop")
+
+        rig = ControllerRig(self.bridge(), scenario)
+        if kind == "state":
+            self.assertEqual(rig.message("state")[1], 9)
+        elif kind == "stopped":
+            fields, plant_millis = rig.message("stopped")
+            self.assertEqual((fields["plant_ms"], plant_millis), ("9", 9))
+            self.assertEqual(fields["plant_lag_ms"], "9")
+
+    def trigger_tick(self):
+        self.controller_trigger(None, None)
+
+    def trigger_report(self):
+        self.controller_trigger("report", "state")
+
+    def trigger_stop(self):
+        self.controller_trigger("stop", "stopped")
+
+    # --- the actuation channels ---
+
+    def actuation(self, name, compare, level):
+        channel = getattr(self.module, "ACTUATION_CHANNEL_%s" % name)
+        bridge = self.bridge()
+        if compare is None:
+            # A plain output's level reaches the plant from the firmware's own
+            # commanded levels, through the reader the shipped script attaches.
+            def scenario(rig):
+                rig.commanded[channel] = level
+                rig.clock[0] = 10000
+                rig.tick()
+                rig.clock[0] = 20000
+                rig.tick()
+                rig.command("stop")
+
+            ControllerRig(bridge, scenario)
+        else:
+            clock = [0]
+            bridge.run_free(lambda: clock[0])
+            self.shipped(bridge)
+            peripheral_model("tim1")(register_map.model_constants("tim1")["CCR1"] + 4 * compare,
+                                     level)
+            clock[0] = 10000
+            bridge.catch_up()
+        expected = [0] * self.module.ACTUATION_CHANNEL_COUNT
+        expected[channel] = level
+        self.assertEqual(bridge.handed[-1], expected)
+
+    # --- the converter channels ---
+
+    def converter(self, channel):
+        wiring = channels.wiring()
+        model = register_map.model_constants("adc1")
+        start = register_map.peripheral_map(self.svd, "ADC1")[0]
+        window = start + model["CHANNEL_BASE"]
+        converter = peripheral_model("adc1")
+        for address, number in runner.settings(wiring, self.svd)["WRITES"]:
+            if window <= address < window + 4 * model["PORT_INPUTS"]:
+                converter(address - start, number)
+
+        bridge = self.module.PlantBridge()
+        quantity_of = dict((name, getattr(self.module, "PLANT_QUANTITY_%s" % quantity))
+                           for name, _, _, quantity in CONVERTER_ROWS)
+        quantities = dict((quantity, 1.0) for quantity in quantity_of.values())
+        bridge.quantity = quantities.__getitem__
+        self.shipped(bridge)
+
+        def readings():
+            bridge._refresh_injected_counts()
+            read = {}
+            for name, _, number, _ in CONVERTER_ROWS:
+                converter(model["SQR1"], number << model["SQR1_SQ1_SHIFT"])
+                read[name] = converter(model["DR"], read=True)
+            return read
+
+        before = readings()
+        quantities[quantity_of[channel]] += 10.0
+        after = readings()
+        self.assertGreater(after[channel], before[channel])
+        self.assertEqual({k: v for k, v in after.items() if k != channel},
+                         {k: v for k, v in before.items() if k != channel})
+
+    # --- the data-ready sample source, wired by the runner's own writes ---
+
+    def source(self):
+        """390 periods of the serial port's model after the runner's writes, with
+        the chip's reset released: (period, the pins driven, the samples)."""
+        spi = register_map.model_constants("spi3")
+        start = register_map.peripheral_map(self.svd, "SPI3")[0]
+        reset = record_pins()["amc_reset"]
+        registers, driven, entries, ports = {}, [], [], []
+        gpio = 0x58020000 + 0x400 * "ABCDEFGHIJK".index(reset[0])
+        registers[gpio] = 1 << 2 * reset[1]
+        registers[gpio + 0x14] = 1 << reset[1]
+
+        class Port(object):
+            def __init__(self, name):
+                self.name = name
+
+            def OnGPIO(self, pin, level):
+                driven.append((self.name[-1], pin, level))
+
+        class Machine(object):
+            SystemBus = type("Bus", (), {"ReadDoubleWord":
+                                         lambda self, address: registers.get(address, 0)})()
+            ClockSource = type("Clock", (), {"AddClockEntry":
+                                             lambda self, entry: entries.append(entry)})()
+
+            def __getitem__(self, name):
+                return Port(name)
+
+        time_module = type(sys)("Antmicro.Renode.Time")
+        time_module.ClockEntry = lambda period, frequency, call, owner, name: (
+            period / float(frequency), call)
+        with mock.patch.dict(sys.modules, {"Antmicro": type(sys)("Antmicro"),
+                                           "Antmicro.Renode": type(sys)("Antmicro.Renode"),
+                                           "Antmicro.Renode.Time": time_module}):
+            port = peripheral_model("spi3", Machine())
+            for address, value in runner.settings(channels.wiring(), self.svd)["WRITES"]:
+                if start <= address < start + 0x400:
+                    port(address - start, value)
+            self.assertEqual(len(entries), 1, "no periodic source started")
+            period, sample = entries[0]
+            del driven[:]
+            samples = []
+            for _ in range(390):
+                sample()
+                samples.append([port(spi["CHIP_SAMPLE_%d" % channel], read=True)
+                                for channel in (0, 1)])
+        signed = [[v - (1 << 32) if v >= 1 << 31 else v for v in column]
+                  for column in zip(*samples)]
+        signed = [[v - (1 << 24) if v >= 1 << 23 else v for v in column] for column in signed]
+        return period, driven, signed
+
+    def source_pin(self):
+        _, driven, _ = self.source()
+        port, pin = record_pins()["amc_drdy"]
+        self.assertEqual(driven[:2], [(port, pin, False), (port, pin, True)])
+
+    def source_period(self):
+        self.assertAlmostEqual(self.source()[0], SAMPLE_PERIOD_S)
+
+    def source_peak(self, chip_channel, rms):
+        samples = self.source()[2][chip_channel]
+        expected = runner.peak_code(rms, chip_channel)
+        self.assertAlmostEqual(max(samples), expected, delta=expected * 0.01)
+
+    def source_frequency(self):
+        samples = self.source()[2][mains.CHIP_VOLTAGE]
+        crossings = sum(1 for a, b in zip(samples, samples[1:]) if (a < 0) != (b < 0))
+        self.assertTrue(9 <= crossings <= 11, crossings)
+
+    def source_counts(self):
+        def scenario(rig):
+            rig.command("stop")
+
+        fields, _ = ControllerRig(self.bridge(), scenario, raised=7, read=6).message("stopped")
+        self.assertEqual((fields["samples_raised"], fields["samples_read"]), ("7", "6"))
+
+    # --- what the runner hands the emulator so the models find the plant ---
+
+    def environment(self, name):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        held = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith("BREW_STATE_")}
+        try:
+            machine = runner.SimulatedMachine({"path": ARTEFACT["path"]}, queue.Queue())
+            with mock.patch.object(base, "BUILD_DIR", directory), \
+                    mock.patch.object(runner.subprocess, "Popen",
+                                      side_effect=OSError("not started")) as started, \
+                    mock.patch.object(runner.build_plant_library, "build",
+                                      return_value="the-library"):
+                with self.assertRaises(runner.SimulationFailed):
+                    machine.start()
+            machine.close()
+        finally:
+            os.environ.update(held)
+        expected = {"BREW_STATE_PLANT_LIBRARY": "the-library",
+                    "BREW_STATE_PLANT_PARAMETERS": runner.closed_loop.PLANT_PARAMETERS,
+                    "BREW_STATE_EMULATION_PERIPHERALS_DIR": base.PERIPHERALS}
+        self.assertEqual(started.call_args[1]["env"].get(name), expected[name])
+
+    def rows(self):
+        rows = [
+            (("trigger", "adc1.py"), self.trigger_converter_read),
+            (("trigger", "tim1.py"), self.trigger_compare_write),
+            (("trigger", "tick"), self.trigger_tick),
+            (("trigger", "report"), self.trigger_report),
+            (("trigger", "stop"), self.trigger_stop),
+        ]
+        rows += [(("actuation", name), lambda r=(name, compare, level): self.actuation(*r))
+                 for name, compare, level in ACTUATION_ROWS]
+        rows += [(("converter", name), lambda n=name: self.converter(n))
+                 for name, _, _, _ in CONVERTER_ROWS]
+        rows += [(("source", window), check) for window, check in (
+            ("SOURCE_DRDY_PIN", self.source_pin),
+            ("SOURCE_PERIOD_US", self.source_period),
+            ("SOURCE_VOLTAGE_PEAK",
+             lambda: self.source_peak(mains.CHIP_VOLTAGE, 230.0)),
+            ("SOURCE_CURRENT_PEAK",
+             lambda: self.source_peak(mains.CHIP_CURRENT, 0.05)),
+            ("SOURCE_MILLIHERTZ", self.source_frequency),
+            ("SOURCE_RAISED", self.source_counts))]
+        rows += [(("environment", name), lambda n=name: self.environment(n))
+                 for name in ("BREW_STATE_PLANT_LIBRARY", "BREW_STATE_PLANT_PARAMETERS",
+                              "BREW_STATE_EMULATION_PERIPHERALS_DIR")]
+        return rows
+
+    def table_is_the_codes_own_sets(self, rows):
+        module = self.module
+        of = collections.defaultdict(list)
+        for (kind, element), _ in rows:
+            of[kind].append(element)
+
+        found = collections.Counter()
+        for path in glob.glob(os.path.join(base.PERIPHERALS, "*.py")) + [runner.CONTROLLER]:
+            if os.path.basename(path) == "plant_bridge.py":
+                continue
+            with open(path, encoding="utf-8") as handle:
+                tree = ast.parse(handle.read())
+            for node in ast.walk(tree):
+                if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                        and isinstance(node.func.value, ast.Name)
+                        and node.func.value.id == "bridge" and node.func.attr != "quantity"):
+                    found[(os.path.basename(path), node.func.attr)] += 1
+        self.assertEqual(dict(found), COUPLING_CALLS)
+        self.assertEqual(len(of["trigger"]),
+                         sum(count for (_, method), count in COUPLING_CALLS.items()
+                             if method not in ("attach_commanded_levels", "run_free")))
+
+        self.assertEqual(sorted(getattr(module, "ACTUATION_CHANNEL_%s" % n) for n in of["actuation"]),
+                         list(range(module.ACTUATION_CHANNEL_COUNT)))
+        channel = lambda name: getattr(module, "ACTUATION_CHANNEL_%s" % name)
+        self.assertEqual({c: channel(n) for n, c, _ in ACTUATION_ROWS if c is not None},
+                         module.ACTUATION_CHANNEL_BY_COMPARE)
+        self.assertEqual(tuple(channel(n) for n, c, _ in ACTUATION_ROWS if c is None),
+                         module.PLAIN_OUTPUT_CHANNELS)
+
+        wiring = channels.wiring()
+        self.assertEqual(sorted(of["converter"]),
+                         sorted(e["channel"] for e in wiring if e["role"] == "sensor"))
+        self.assertEqual({index: getattr(module, "PLANT_QUANTITY_%s" % quantity)
+                          for _, index, _, quantity in CONVERTER_ROWS},
+                         module.SENSOR_QUANTITY_BY_CONVERTER_INPUT)
+        self.assertEqual({(e["converter_input"], e["converter_channel"])
+                          for e in wiring if e["role"] == "sensor"},
+                         {(index, number) for _, index, number, _ in CONVERTER_ROWS})
+
+        spi = register_map.model_constants("spi3")
+        self.assertEqual(sorted(spi[window] for window in of["source"]),
+                         sorted(spi["SOURCE_WINDOWS"]))
+
+        read = set()
+        for name in ("plant_bridge", "adc1", "tim1"):
+            with open(os.path.join(base.PERIPHERALS, "%s.py" % name), encoding="utf-8") as handle:
+                read |= set(re.findall(r"[\"'](BREW_STATE_\w+)[\"']", handle.read()))
+        self.assertEqual(sorted(of["environment"]), sorted(read))
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model and the mains measurement chip's model raising data-ready at the firmware's sample rate; During the free run the plant's own time follows the emulator's simulated time
+    def test_every_element_of_the_plant_coupling_works_on_its_own(self):
+        rows = self.rows()
+        with self.subTest(element="the table is the code's own sets"):
+            self.table_is_the_codes_own_sets(rows)
+        for element, check in rows:
+            with self.subTest(element=element):
+                try:
+                    check()
+                finally:
+                    self.unpatch()
 
 
 # --- C2: keys at their pins, indicators and buzzer from the pins -----------------
@@ -1227,6 +1735,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             self.assertIn(said, lines[1])
         self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")
         self.assertIn("stopped at 2.000 s simulated", lines[3])
+        self.assertIn("largest lag 0.010 s", lines[3])
         with self.assertRaises(ValueError):
             json.loads(lines[1])
 
@@ -1394,68 +1903,6 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
         self.assertEqual(before["PANEL"]["keys"]["PWR"], ("E", 2))
         self.assertEqual(after["PANEL"]["keys"]["PWR"], ("E", 9))
         self.assertTrue(any("key1" in f for f in channels.wiring_faults(moved)))
-
-    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: with the emulation tier's existing coupling to the plant model
-    def test_every_converter_channel_reads_its_own_plant_quantity(self):
-        module = plant_environment(self)
-        # (record channel, converter input, converter channel, plant quantity)
-        table = (
-            ("ntc_cof", 0, 10, module.PLANT_QUANTITY_BREW_TEMPERATURE_C),
-            ("ntc_stm", 1, 11, module.PLANT_QUANTITY_STEAM_TEMPERATURE_C),
-            ("brew_an", 2, 3, module.PLANT_QUANTITY_BREW_PRESSURE_BAR),
-            ("stmp_an", 3, 8, module.PLANT_QUANTITY_STEAM_PRESSURE_BAR),
-        )
-        svd = provision.ensure(quiet=True)["svd"]
-        wiring = channels.wiring()
-        self.assertEqual(sorted(e["channel"] for e in wiring if e["role"] == "sensor"),
-                         sorted(row[0] for row in table))
-        model = register_map.model_constants("adc1")
-        converter = register_map.peripheral_map(svd, "ADC1")[0]
-        window = converter + model["CHANNEL_BASE"]
-        writes = [(address, value) for address, value in runner.settings(wiring, svd)["WRITES"]
-                  if window <= address < window + 4 * model["PORT_INPUTS"]]
-        self.assertEqual(sorted(writes),
-                         [(window + 4 * index, number) for _, index, number, _ in table])
-
-        # The converter's model on the host, wired by those writes.
-        names = {"self": mock.MagicMock()}
-        with open(os.path.join(base.PERIPHERALS, "adc1.py"), encoding="utf-8") as handle:
-            code = compile(handle.read(), "adc1.py", "exec")
-
-        def access(offset=None, value=0, read=False):
-            names["request"] = type("Request", (), {
-                "IsInit": offset is None, "IsWrite": offset is not None and not read,
-                "IsRead": read, "Offset": offset, "Value": value})()
-            exec(code, names)
-            return names["request"].Value
-
-        access()
-        for address, number in writes:
-            access(address - converter, number)
-
-        bridge = module.PlantBridge()
-        quantities = dict((quantity, 1.0) for _, _, _, quantity in table)
-        bridge.quantity = quantities.__getitem__
-
-        def readings():
-            bridge._refresh_injected_counts()
-            read = {}
-            for channel, _, number, _ in table:
-                access(model["SQR1"], number << model["SQR1_SQ1_SHIFT"])
-                read[channel] = access(model["DR"], read=True)
-            return read
-
-        os.environ["BREW_STATE_EMULATION_PERIPHERALS_DIR"] = base.PERIPHERALS
-        with mock.patch.object(module, "_bridge", bridge), mock.patch.object(sys, "path",
-                                                                            list(sys.path)):
-            for channel, _, _, quantity in table:
-                with self.subTest(channel=channel):
-                    before = readings()
-                    quantities[quantity] += 10.0
-                    after = readings()
-                    self.assertGreater(after[channel], before[channel])
-                    self.assertEqual({k: v for k, v in after.items() if k != channel},
-                                     {k: v for k, v in before.items() if k != channel})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give
     def test_an_unnamed_channel_or_another_pin_converter_channel_or_drive_is_a_fault(self):
@@ -1724,6 +2171,7 @@ class ThePaceIsHeld(unittest.TestCase):
         # Wall clock and simulated time are both measured to the stop command.
         self.assertEqual(
             runner.stopped_record(dict(sim_us="3000000", wall_us="6000000", plant_ms="2999",
+                                       plant_lag_ms="10",
                                        plant_refused="0", samples_raised="1",
                                        samples_read="1"), (1, 2, 3))["pace"], 0.5)
 
