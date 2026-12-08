@@ -3783,6 +3783,23 @@ class ARowFigureHasOneOwner(Net):
         self.sheet(rated() + " W and " + cell("Tst heater", "470", "470 W element.") + " W")
         self.passing()
 
+    def test_a_pinned_row_figure_is_refused_in_a_note_template_and_a_record_template(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it, and record documents stay closed-world
+        write(self.root, PARAMETERS, PROJECT[PARAMETERS] + "tst.draw_a = 4.80 ~ 0.2 @measured Made up.\n"
+                                                           "tst.turns = 123 ~ 1 @measured Made up.\n")
+        for name, figure in (("tst.draw_a", "4.80"), ("tst.turns", "123")):
+            pinned = pin(figure, "param", PARAMETERS, name, "number") + (" A" if figure == "4.80" else " turns")
+            with self.subTest(name):
+                write(self.root, NOTE_TEMPLATE, f"# N\n\nIt has {pinned}.\n")
+                self.net("restated-figure", NOTE_TEMPLATE, 3, "amps")
+                os.remove(os.path.join(self.root, NOTE_TEMPLATE))
+                self.sheet(pinned)
+                self.net("restated-figure", template(SHEET), 2, "amps")
+                self.sheet(marker("row", "facts", "amps", "rating" if figure == "4.80" else "qty"))
+                self.passing()
+        write(self.root, NOTE_TEMPLATE, "# N\n\nAt " + POWER + " W.\n")
+        self.passing()
+
     def test_a_note_template_that_declares_a_row_figure_authored_still_fails(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: the authored marker does not pass a restatement in a note template
         write(self.root, NOTE_TEMPLATE, "# N\n\nIt draws " + marker("authored", "4.80 A", "datasheet") + ".\n")

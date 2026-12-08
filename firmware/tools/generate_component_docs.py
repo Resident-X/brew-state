@@ -64,7 +64,9 @@ and pinned where the document's own arithmetic or argument uses it:
 
     {{pin|FIGURE|KIND|...}}     FIGURE is written as it stands, and the marker
                                 fails when the source named by the rest, one of
-                                the four markers above, gives a different value
+                                the four markers above, gives a different value,
+                                and when a table row holds FIGURE: that is
+                                substituted, never pinned
 
 A figure held in prose is anchored to the exact sentence it is taken from. The
 FIGURE is written as it stands, and the marker fails unless SENTENCE occurs
@@ -2205,6 +2207,8 @@ class Renderer:
         #: The sentence each figure anchored in prose is taken from, by where it
         #: starts in the output.
         self.anchors: dict[int, str] = {}
+        #: Where each pinned figure starts in the output: it stands as typed.
+        self.pinned: set[int] = set()
         #: The coincidences each declared figure names, by where it starts in the output.
         self.coincidences: dict[int, list[tuple[str, str]]] = {}
 
@@ -2281,6 +2285,8 @@ class Renderer:
                 if marker.startswith("quote|"):
                     self.anchors[length] = " ".join(_fields(marker)[-1].split())
                 self.declare(marker, length, len(value))
+                if marker.startswith("pin|"):
+                    self.pinned.add(length)
             except Problem as problem:
                 self.problems.append((problem, length))
                 value = match.group(0) if problem.written is None else problem.written
@@ -3183,7 +3189,7 @@ class Renderer:
 
     def verify_restatement(self) -> None:
         """No figure a row holds stands outside a marker that substitutes it, and none is
-        anchored or declared authored, unless it is a declared coincidence or a dated reading."""
+        pinned, anchored or declared authored, unless it is a declared coincidence or a dated reading."""
         held = self.sources.held()
         records = self.document.endswith(".csv")
         standing = figures(self.output, records, integers=True)
@@ -3238,8 +3244,8 @@ class Renderer:
             if declared:
                 if declared[0] == "authored rail" and not self.note:
                     continue
-            elif any(locator != "coincidence" for _, locator in covering):
-                continue  # Substituted, pinned or a name.
+            elif any(locator != "coincidence" and start not in self.pinned for start, locator in covering):
+                continue  # Substituted or a name; a pin only holds a typed figure to its source.
             written = " ".join(self.output[figure.start:figure.end].split())
             self.refuse(low, "restated-figure", written, places)
 
