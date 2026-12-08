@@ -8155,8 +8155,9 @@ SILK_LAYERS = ("F.SilkS", "B.SilkS")
 
 
 def silk_filled(item: list) -> bool:
-    """Whether a silkscreen shape prints its area: its fill is anything but no or none, and a polygon that states no fill
-    is filled, as KiCad reads it."""
+    """Whether a silkscreen shape prints its area: its fill is solid (yes or solid), and a polygon that states no fill is
+    filled, as KiCad reads it. A hatched fill (hatch, reverse_hatch, cross_hatch) prints strokes at the shape's line width,
+    and any other fill value is not known to print an area, so both are judged as lines."""
     fill = sexpr.child(item, "fill")
     if fill is None or len(fill) < 2:
         return str(item[0]) in SILK_POLYGONS
@@ -8164,7 +8165,7 @@ def silk_filled(item: list) -> bool:
     if isinstance(value, list):
         kind = sexpr.child(fill, "type")
         value = kind[1] if kind is not None and len(kind) > 1 else "none"
-    return str(value) not in ("no", "none")
+    return str(value) in ("yes", "solid")
 
 
 def bare_flag(node: list, name: str, start: int = 1) -> bool:
