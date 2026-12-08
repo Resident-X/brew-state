@@ -5,7 +5,7 @@ title: A welded load-power contact is found at every switch-on before load power
 status: active
 version: 1
 text: |-
-  The weld check's finding is acted on: a rise of 1.0 A or more on a heater pulsed with the contact commanded open holds every load off, never commands load power and shows the contact welded entry with its repeating disconnect sound; the indication latches until mains is removed, the power key only silences the buzzer, a controller reset drops to standby and the weld is found again at the next switch-on.
+  The weld check's finding is acted on: a rise of 1.0 A or more on a heater pulsed with the contact commanded open holds every load off, never commands load power and shows the contact welded entry; the laptop runner gains the inject and clear command for load power contact welded; the indication latches until mains is removed, the power key only silences the buzzer, a controller reset drops to standby and the weld is found again at the next switch-on.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C15
     type: derives-from

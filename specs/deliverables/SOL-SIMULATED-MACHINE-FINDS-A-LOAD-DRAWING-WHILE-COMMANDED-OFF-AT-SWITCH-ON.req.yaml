@@ -5,7 +5,7 @@ title: A load drawing while every load is commanded off is found at switch-on, i
 status: active
 version: 1
 text: |-
-  The plant gains the current of a shorted heater switch, a shorted pump switch and a stuck valve contact; the firmware compares the post-close all-off reading, and again an all-off reading after a confirming draw, with the contact-open reading, and a step of 50 mA or more releases load power, keeps every load off and shows that a load draws while commanded off; each failure, and a slow-closing contact combined with a shorted pump or steam-heater switch, is injected from outside the firmware and caught.
+  The plant gains the current of a shorted heater switch, a shorted pump switch and a stuck valve contact; the firmware compares the post-close all-off reading, and again an all-off reading after a confirming draw, with the contact-open reading, and a step of 50 mA or more releases load power, keeps every load off and shows that a load draws while commanded off; each failure, and a slow-closing contact combined with a shorted pump or steam-heater switch, is injected from outside the firmware and caught; the laptop runner gains the inject and clear commands for the coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted, valve contact stuck and slow-closing contact failures.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C18
     type: derives-from

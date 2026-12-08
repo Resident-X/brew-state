@@ -13,8 +13,6 @@ links:
     type: derives-from
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C27
     type: derives-from
-  - target: REQ-ACTUATION-CONFIRMATION-001.C8
-    type: targets
   - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     type: justified-by
   - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
@@ -31,6 +29,10 @@ links:
     type: depends-on
   - target: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON
     type: depends-on
+  - target: REQ-STARTUP-STATE-001.C6
+    type: targets
+  - target: REQ-ACTUATION-CONFIRMATION-001.C7
+    type: targets
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition

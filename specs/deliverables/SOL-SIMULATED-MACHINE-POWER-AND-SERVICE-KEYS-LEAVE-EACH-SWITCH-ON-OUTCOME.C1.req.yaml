@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |-
-  Every switch-on run of the simulated machine, with and without each named injection, ends in ready or in one of the held-off outcomes (load power not confirmed, checks that cannot run, a load drawing while commanded off, contact welded), never with load power kept and no outcome shown. Ready and each held-off outcome are told apart on the power indicator: steady for ready, a slow flash while waiting, a fast flash for an outcome that needs the user. Ready means load power confirmed with every load off and makes no thermal claim. Out of scope: readiness for a drink purpose, which the readiness work owns.
+  Every switch-on run of the simulated machine, with and without each named injection, ends in ready or in one of the held-off outcomes (load power not confirmed, checks that cannot run, a load drawing while commanded off, contact welded), never with load power kept and no outcome shown. Ready and each held-off outcome are told apart on the power indicator as the indication table's entries declare. Ready means load power confirmed with every load off and makes no thermal claim. Out of scope: readiness for a drink purpose, which the readiness work owns.
 links:
   - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
     type: criterion-of

@@ -5,7 +5,7 @@ title: Load power the simulated machine cannot confirm is released, retried abou
 status: active
 version: 1
 text: |-
-  Where no heater draws on confirmation the firmware releases load power, shows waiting, reruns the whole switch-on sequence about every 30 s with the contact released between attempts, and after about 10 minutes shows and reports load power not confirmed; load power is only ever commanded with every load off and, once confirmed, is kept; an injected load power that will not make is caught this way on the simulated panel.
+  Where no heater draws on confirmation the firmware releases load power, shows waiting, reruns the whole switch-on sequence about every 30 s with the contact released between attempts, and after about 10 minutes shows and reports load power not confirmed; load power is only ever commanded with every load off and, once confirmed, is kept; an injected load power that will not make is caught this way on the simulated panel; the laptop runner gains the inject and clear command for load power will not make.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C9
     type: derives-from
@@ -25,6 +25,8 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
     type: depends-on
+  - target: REQ-ACTUATION-CONFIRMATION-001.C8
+    type: targets
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition

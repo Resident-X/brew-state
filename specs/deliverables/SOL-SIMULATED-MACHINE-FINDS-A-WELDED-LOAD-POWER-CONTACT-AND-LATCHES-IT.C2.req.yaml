@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |-
-  While the contact welded entry is shown, no key clears it: a press of the power key silences the buzzer and leaves the indicators as they were, and holding the service key for 2 s or longer does not acknowledge it. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator clears the indication. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+  While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the indicators as they were. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator clears the indication. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
 links:
   - target: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT
     type: criterion-of

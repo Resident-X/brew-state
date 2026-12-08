@@ -5,7 +5,7 @@ title: The six switch-on outcomes show their declared lights and sounds on the e
 status: active
 version: 1
 text: |-
-  The six switch-on outcomes are observed on the indicator and buzzer pins exactly as their indication table entries declare, the highest-ranked active condition owning the panel, a changed entry changes what is shown with no code change, the image run is the target build's unmodified artefact, and simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop.
+  The six switch-on outcomes are observed on the indicator and buzzer pins exactly as their indication table entries declare, the highest-ranked active condition owning the panel, a changed entry changes what is shown with no code change, and simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C20
     type: derives-from
