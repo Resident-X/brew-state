@@ -2,8 +2,10 @@
  * The steam control law.
  *
  * It holds the steam side at a ready state while nothing is being drawn,
- * holds the delivered character inside a declared band for the whole of a
- * draw, and carries the machine back to ready afterwards without anybody
+ * holds the path's pressure toward a declared band through a fed draw while
+ * the heater keeps the estimated outlet superheat at or above a declared floor
+ * -- giving up pressure, then quantity, before that floor when feed or heat runs
+ * short -- and carries the machine back to ready afterwards without anybody
  * asking it to.
  *
  * The steam block is a flash generator: it holds a little liquid and no vapour
@@ -11,12 +13,12 @@
  * steam is being made through the tube, valve and tip rather than by how hot
  * the casting is. So the two actuators split the two things a draw is judged
  * by. The feed pump holds pressure, because the steam made is what is fed. The
- * heater holds dryness -- a declared superheat of the steam at the block's
- * modelled outlet -- because whether the water fed is turned wholly to steam,
- * and how far past saturation it leaves, is the balance of heater power against
- * what that water costs to heat and boil. No loop takes pressure error into the
- * heater: a casting driven to raise pressure would be driving the one variable
- * the heater no longer sets.
+ * heater holds the casting at the ready target, with a declared superheat of the
+ * steam at the block's modelled outlet as a floor that raises it where the
+ * estimate falls short: whether the water fed is turned to vapour, and how far
+ * past saturation it leaves, is heater power against what that water costs to
+ * heat and boil. No loop takes pressure error into the heater: a casting driven
+ * to raise pressure would be driving what the heater no longer sets.
  *
  * While no draw is under way the controlled variable is the block's own
  * measured temperature, held at a declared ready target: with the wand shut and
@@ -24,7 +26,7 @@
  * one holds the other. The instant the wand's microswitch reports a draw, the
  * controlled variable becomes measured pressure, held by the feed.
  *
- * The heater's superheat is not measured -- no outlet or tip sensor is fitted --
+ * The outlet superheat is not measured -- no outlet or tip sensor is fitted --
  * so the law forms its own estimate of it from the casting temperature, the
  * measured pressure and the feed it commands, through the relations the plant
  * description it was brought up against declares: the saturation relation and
@@ -44,12 +46,15 @@
  * the feed: a draw fed nothing reads nothing, and a gate asking it would starve
  * every draw.
  *
- * A fed draw starts at a declared draw-start feed, whose steam puts the pressure
- * at the band through the orifice law from the first step. Above that level the
+ * A fed draw starts at a declared draw-start feed, declared so that its steam
+ * puts the pressure at the band through the orifice law from the first step. Above that level the
  * feed may rise no faster than a declared limit, and it is never commanded past
  * a declared ceiling however the pressure stands -- which is what makes quantity
  * yield before quality. There is no reading of how much steam is being asked
  * for, so when the ceiling binds the loop gives up pressure rather than feed.
+ * And when the heater is at full with the estimated superheat below its floor,
+ * the feed is let down at the declared rise limit until the heater holds the
+ * floor again: that yield is the one path by which the heater reaches the feed.
  *
  * On a draw ending, feed is cut on that same step and the ready-holding
  * behaviour resumes from wherever the draw left the machine, with the intent it
@@ -138,8 +143,10 @@ typedef struct {
      * Accumulated intent of each loop, kept apart so that one loop's intent is
      * never spent by another: the ready-holding heater loop's, in permille of
      * heater scale, which is frozen while a draw is fed and resumes afterwards;
-     * the superheat loop's, in the same unit, which a new draw starts from
-     * nothing; and the pressure loop's, in permille of feed scale, likewise.
+     * the fed-draw heater loop's, in the same unit, which answers the larger of
+     * the superheat's shortfall below its floor and the casting's below ready and
+     * which a new draw starts from nothing; and the pressure loop's, in permille
+     * of feed scale, likewise.
      */
     float integral_permille;
     float superheat_integral_permille;
@@ -188,9 +195,9 @@ typedef struct {
  * own records, so a change to either is a change to a declaration rather than
  * to this file.
  *
- * The description and its budget arrive here for a third reason, and it is not
- * that this loop drives from a model -- it does not, and nothing here steps
- * one. It is that the ready target the declaration names is a commanded
+ * The description and its budget arrive for two reasons, and neither is that
+ * this loop's step advances a model -- it advances none. Its superheat estimate
+ * reads the description's relations. And the ready target the declaration names is a commanded
  * temperature, and the steam block carries hardware protection of its own; how
  * far below that protection a target has to sit is sized from what the
  * description says its own figures may be wrong by. A loop handed a target and
@@ -295,7 +302,7 @@ bool steam_control_drawing(const steam_control_state_t *state, bool *drawing);
 
 /*
  * The law's own estimate of the superheat at the block's modelled outlet, in
- * kelvin, on its last step: the figure the heater held to the declared setpoint.
+ * kelvin, on its last step: the figure the declared setpoint is the floor for.
  * It is a modelled figure that no sensor confirms, and it is the least the
  * description's declared error on the casting-to-outlet relation admits.
  *

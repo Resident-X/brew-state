@@ -6,9 +6,10 @@ every corner of the declared error.
 The proof-of-life removal interval is chosen, 100 ms. It is held under a ceiling,
 the time a heater left fully on takes to reach its retained protection's trip
 point, and that starts from the casting's temperature at that moment. The commanded figure does not bound that: the coffee
-loop controls the water leaving the block and the steam loop controls pressure
-during a draw, and in both the casting runs hotter than the commanded figure by
-an amount no declared figure fixes. The plant model represents the casting, so
+loop controls the water leaving the block, and the steam loop holds its casting
+at the ready temperature with a superheat floor that can raise it above, and in
+both the casting runs hotter than the commanded figure by an amount no declared
+figure fixes. The plant model represents the casting, so
 the peak is read out of it rather than assumed.
 
 Nothing is added to the control path or to the host artefact. The closed-loop
@@ -56,16 +57,17 @@ report. The runs feed the controller the plant's true values, so a sensor
 reading low -- which holds the casting hotter than the control path believes --
 is not otherwise in the peak.
 
-A corner machine the control path itself refuses to come up against (the
-corner's coefficient with the description's declared error stacked on it leaves
-a figure the relations between parameters cannot hold) has no loop to run and no
-peak. It is listed in the record with the reason the control path gave and left
-out of the worst, the record states how many were left out, and a failure to
-finish that gives no such reason still stops the run.
+Every enumerated steam corner is commanded at that one ready temperature with the
+control path held at the declared description, so nothing about a corner is
+decided from the corner's own description on the control's behalf. A corner of
+either thermoblock the machine itself refuses has no casting to read: it is listed in the record with
+the reason the machine gave and left out of the worst. A corner that never fed,
+or whose casting had not settled at the longest course, is listed as a finding
+about the control; its peak is still counted, as a lower bound on what it
+reaches. A failure to finish that gives no such reason still stops the run.
 
-A steam draw has no end of its own: the wand is a hand valve, and the model's
-casting keeps rising under a draw held longer than the feed can replace. The
-figure is therefore for the draw the course opens the wand for, and the record
+A steam draw has no end of its own: the wand is a hand valve. The figure is
+therefore for the draw the course opens the wand for, and the record
 carries a table of how the peak moves as the draw is lengthened rather than
 leaving the length as an unstated choice.
 
@@ -182,15 +184,15 @@ SHOT_PERMILLE = sweep.BREW_PEAK_PERMILLE
 FULL_SCALE_PERMILLE = 1000
 COFFEE_LEVELS = (SHOT_PERMILLE, FULL_SCALE_PERMILLE)
 
-#: The rate the steam wand is opened at: the rate the steam law's own band tests
-#: draw at, which the sweep's steam course is built from.
+#: The rate the open steam wand asks for: the demand the steam law's own band
+#: tests draw with, which the sweep's steam course is built from. The steam made
+#: is the lower of it and the feed.
 STEAM_LEVELS = (sweep.STEAM_DEMAND_MILLI_ML_PER_S,)
 
 #: How long the wand is held open, in seconds, in the runs that ask how the
 #: steam peak depends on that. The first is the draw every corner is run with.
-#: The others are longer: a draw held past what the feed can replace does not
-#: settle in the model, and what the peak does as the draw lengthens is a
-#: finding to be reported rather than a length to be chosen once and left.
+#: The others are longer: what the peak does as the draw lengthens is a finding
+#: to be reported rather than a length to be chosen once and left.
 STEAM_DRAW_SECONDS = (STEAM_DELIVERY_STEPS * sweep.INTERVAL_MS // 1000, 60, 120, 300)
 
 #: The word the tolerance declaration spells the drinking-temperature ceiling
@@ -426,6 +428,15 @@ def held_against_reported(found, channel, intervals, start=0):
     return peak_c, peak_at, printed_c
 
 
+class Unsettled(CastingError):
+    """A run that had not settled at the longest course. `result` is what that
+    longest run reported, whose peak is the hottest it was seen to reach."""
+
+    def __init__(self, message, result):
+        super().__init__(message)
+        self.result = result
+
+
 def run_phased(draw, levels, hold, delivery, recovery, channel):
     """One run of the course, lengthened until every window that has to settle
     has, and the phases found in it.
@@ -444,12 +455,13 @@ def run_phased(draw, levels, hold, delivery, recovery, channel):
         peak_c, peak_at, printed_c = held_against_reported(found, channel, len(steps))
         series = found["channels"][channel]
         phases, problems, hold_c = analyse(series, windows)
+        result = {"series": series, "phases": phases, "hold_c": hold_c, "peak_c": peak_c,
+                  "peak_at": peak_at, "lengthened": factor, "intervals": len(steps),
+                  "printed_peak_c": printed_c}
         if not problems:
-            return {"series": series, "phases": phases, "hold_c": hold_c, "peak_c": peak_c,
-                    "peak_at": peak_at, "lengthened": factor, "intervals": len(steps),
-                    "printed_peak_c": printed_c}
-    raise CastingError("a run still had not settled when its phases were %d times their "
-                       "starting length: %s" % (LENGTHENINGS[-1], "; ".join(problems)))
+            return result
+    raise Unsettled("a run still had not settled when its phases were %d times their "
+                    "starting length: %s" % (LENGTHENINGS[-1], "; ".join(problems)), result)
 
 
 def phase_at(phases, interval):
@@ -537,6 +549,7 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
                            % (description, ambient))
 
     runs = []
+    sources = sweep.ControlSources(description)
 
     machines = [(None, description, nominal)]
     for corner in shipped["corners"]:
@@ -544,76 +557,87 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
         written = margin.corner_description(corner, nominal, description,
                                             os.path.join(workspace, COFFEE))
         machines.append((corner, written, corner_nominal(corner, nominal)))
+    refused_coffee_machines = []
     for corner, written, _ in machines:
         which = 0 if corner is None else corner["which"]
         for kind, target_c in coffee_targets.items():
             name = "casting-peak-%s-%d" % (kind.replace(" ", "-"), which)
 
             def draw(course, written=written, target_c=target_c, name=name):
-                return sweep.brew_draw(executable, written, limits, course, scale, name,
-                                       control_description=description, target_c=target_c)
-            result = run_phased(draw, COFFEE_LEVELS, HOLD_STEPS, DELIVERY_STEPS, RECOVERY_STEPS,
-                                CASTING_CHANNEL[COFFEE])
+                found = sweep.brew_draw(executable, written, limits, course, scale, name,
+                                        control_description=description, target_c=target_c)
+                sources.saw(sweep.BREW_SIDE, found)
+                return found
+            try:
+                result = run_phased(draw, COFFEE_LEVELS, HOLD_STEPS, DELIVERY_STEPS,
+                                    RECOVERY_STEPS, CASTING_CHANNEL[COFFEE])
+            except cross_tier.ControlPathRefused as refusal:
+                if corner is None or not refusal.by_machine:
+                    raise
+                refused_coffee_machines.append({"corner": corner, "reason": refusal.reason})
+                break
             runs.append(a_run(COFFEE, kind, corner, target_c, result, COFFEE_LEVELS))
 
-    # The steam draw builds the loop from the description it is given -- there
-    # is no second description to hold it at while the machine moves -- so a
-    # corner's loop is a loop of that corner's machine, and it comes up only at
-    # a ready temperature that machine's own enumeration leaves room for. The
-    # shipped loop never commands more than the machine at the declared
-    # coefficients admits, so each machine is run at the lower of the two: the
-    # target a loop that knew its machine to be at the corner would admit may be
-    # higher than the shipped loop would ever command, and running at it would
-    # report a peak for a command nobody gives.
-    #
-    # A corner machine the control path itself refuses -- the corner's
-    # coefficient taken with the description's own declared error stacked on it
-    # leaves a figure the relations between parameters cannot hold -- is not a
-    # machine the loop is ever run against, so it has no peak to report. It is
-    # listed with the reason it gave and left out of the worst, and the record
-    # states how many were left out; a failure to finish that gives no such
-    # reason still stops the run.
-    steam_machines = [(None, description, nominal, shipped)]
-    refused_steam_machines = []
+    # Every steam corner is commanded at the ready temperature the declared
+    # description admits, with the control path held at that description while
+    # only the machine moves. A corner the machine itself refuses has no casting
+    # to read and is listed with the reason; one that never fed, or never
+    # settled, is listed as a finding and its peak still counted.
+    nominal_ready = declaration_with_ready_temperature(
+        declaration, int(round(steam_ready_c * 1000.0)),
+        os.path.join(workspace, "steam-highest.declaration"))
+    steam_machines = [(None, description, nominal)]
     for corner in shipped["steam_corners"]:
         require_ran(STEAM, corner)
         written = margin.corner_description(corner, nominal, description,
                                             os.path.join(workspace, STEAM))
-        try:
-            reading = margin.margin_record(executable, written, limits, declaration)
-        except margin.ControlPathRefused as refusal:
-            refused_steam_machines.append({"corner": corner, "reason": refusal.reason})
-            continue
-        steam_machines.append((corner, written, corner_nominal(corner, nominal), reading))
-    for corner, written, values, reading in steam_machines:
+        steam_machines.append((corner, written, corner_nominal(corner, nominal)))
+    refused_steam_machines = []
+    unfed_steam_corners = []
+    unsettled_steam_corners = []
+    for corner, written, values in steam_machines:
         which = 0 if corner is None else corner["which"]
         name = "casting-peak-steam-%d" % which
-        ready_c = min(steam_ready_c, reading["steam_highest_c"])
-        ready = declaration_with_ready_temperature(
-            declaration, int(round(ready_c * 1000.0)),
-            os.path.join(workspace, "steam-highest-%d.declaration" % which))
+        last = []
 
-        def steam(course, written=written, values=values, name=name, ready=ready):
-            return sweep.steam_draw(executable, written, limits, ready, values[ambient], course,
-                                    name)
-        result = run_phased(steam, STEAM_LEVELS, STEAM_HOLD_STEPS, STEAM_DELIVERY_STEPS,
-                            STEAM_RECOVERY_STEPS, CASTING_CHANNEL[STEAM])
-        runs.append(a_run(STEAM, STEAM, corner, ready_c, result, STEAM_LEVELS))
+        def steam(course, written=written, values=values, name=name, last=last):
+            found = sweep.steam_draw(executable, written, limits, nominal_ready, values[ambient],
+                                     course, name, control_description=description)
+            sources.saw(sweep.STEAM_SIDE, found)
+            last[:] = found["trajectory"]
+            return found
+        try:
+            result = run_phased(steam, STEAM_LEVELS, STEAM_HOLD_STEPS, STEAM_DELIVERY_STEPS,
+                                STEAM_RECOVERY_STEPS, CASTING_CHANNEL[STEAM])
+        except cross_tier.ControlPathRefused as refusal:
+            if corner is None or not refusal.by_machine:
+                raise
+            refused_steam_machines.append({"corner": corner, "reason": refusal.reason})
+            continue
+        except Unsettled as found:
+            if corner is None:
+                raise
+            unsettled_steam_corners.append({"corner": corner, "reason": str(found)})
+            result = found.result
+        if not sweep.steam_was_fed(last):
+            if corner is None:
+                raise CastingError("the machine at the declared coefficients never fed the block")
+            unfed_steam_corners.append(corner)
+        runs.append(a_run(STEAM, STEAM, corner, steam_ready_c, result, STEAM_LEVELS))
 
     # How the steam peak depends on how long the wand is held open, at the
     # machine at the declared coefficients. The figure above is the figure for
     # the draw it was run with, and the record says how it moves with the
     # length.
-    nominal_ready = declaration_with_ready_temperature(
-        declaration, int(round(steam_ready_c * 1000.0)),
-        os.path.join(workspace, "steam-highest-length.declaration"))
     steam_lengths = []
     for seconds in STEAM_DRAW_SECONDS:
         drawn = seconds * 1000 // sweep.INTERVAL_MS
         course = ([(sweep.INTERVAL_MS, 0)] * STEAM_HOLD_STEPS
                   + [(sweep.INTERVAL_MS, STEAM_LEVELS[0])] * drawn)
         found = sweep.steam_draw(executable, description, limits, nominal_ready,
-                                 nominal[ambient], course, "casting-peak-steam-length-%d" % seconds)
+                                 nominal[ambient], course, "casting-peak-steam-length-%d" % seconds,
+                                 control_description=description)
+        sources.saw(sweep.STEAM_SIDE, found)
         peak_c, _, _ = held_against_reported(
             found, CASTING_CHANNEL[STEAM], len(course), STEAM_HOLD_STEPS)
         steam_lengths.append((seconds, peak_c))
@@ -642,7 +666,11 @@ def run(description=None, limits=None, tolerance=sweep.TOLERANCE_DECLARATION,
         "drinking_ceiling_c": drinking_ceiling_c(tolerance),
         "steam_ready_c": steam_ready_c,
         "runs": runs,
+        "refused_coffee_machines": refused_coffee_machines,
         "refused_steam_machines": refused_steam_machines,
+        "unfed_steam_corners": unfed_steam_corners,
+        "unsettled_steam_corners": unsettled_steam_corners,
+        "control_sources": sources.sources(),
         "figures": figures,
         "steam_lengths": steam_lengths,
     }
@@ -718,45 +746,68 @@ def draw_length_sentence(lengths):
     first = lengths[0][1]
     highest = max(peak for _, peak in lengths)
     if highest > first + SETTLED_BAND_C:
-        return ("At the declared coefficients the casting does not settle under a draw held "
-                "longer than the feed can replace, and a longer draw can climb higher, as the "
-                "table shows.")
+        return ("At the declared coefficients a longer draw can climb higher, as the table "
+                "shows.")
     return ("At the declared coefficients a draw held longer does not climb higher than the "
             "longest of the lengths below (%s C against %s C at %d seconds). The corners are not "
             "run at the longer draws, so that is no statement about them." % (
                 _temperature(highest), _temperature(first), lengths[0][0]))
 
 
+def _excluded_corners(side, refused, total):
+    """The statement and table of one thermoblock's machine-refused corners."""
+    label = "coffee" if side == COFFEE else "steam"
+    lines = [
+        "**%d of the %d %s corners were not run, because the machine itself refuses "
+        "them.** No machine can be built from the corner's description, so there is no "
+        "casting to take a peak from. The %s figure above is the worst over the other %d "
+        "%s corners and the machine at the declared coefficients, and is not a bound for "
+        "a machine built at an excluded corner:"
+        % (len(refused), total, label, label, total - len(refused), label),
+        "",
+        "| Corner | Coefficient | End | Written at | Reason the machine gave |",
+        "|---|---|---|---|---|"]
+    for entry in refused:
+        corner = entry["corner"]
+        lines.append("| %s | %s | %s | %s | %s |" % (
+            _corner_label(corner), _coefficient(corner), corner["end"],
+            margin.FIGURE_FORMAT % corner["factor"], entry["reason"]))
+    return lines
+
+
 def refused_corner_lines(findings):
-    """The lines of the record that say which steam corners were left out
-    because the control path refuses the machine they build, and how many, or
-    that none was."""
+    """The lines of the record that say which corners were left out because the
+    machine itself refuses them: any coffee ones, then how many steam ones or
+    that none was, and which of those run never fed or never settled."""
     lines = []
+    coffee = findings["refused_coffee_machines"]
+    if coffee:
+        coffee_total = len(findings["shipped"]["corners"])
+        lines.extend(_excluded_corners(COFFEE, coffee, coffee_total))
+        lines.append("")
     refused = findings["refused_steam_machines"]
     steam_total = len(findings["shipped"]["steam_corners"])
     if refused:
-        lines.append(
-            "**%d of the %d steam corners were not run, because the control path refuses the "
-            "machine they build.** The control path fails closed on a believed description "
-            "from which it cannot establish its protection margin at every declared corner, "
-            "and each of these corners, once the description's own declared error is applied at "
-            "every declared corner on top of it, leaves such a description. No peak is reported for them, so the steam "
-            "figure above is the worst over the other %d steam corners and the machine at the "
-            "declared coefficients, and is not a bound for a machine built at an excluded "
-            "corner:" % (len(refused), steam_total, steam_total - len(refused)))
-        lines.append("")
-        lines.append("| Corner | Coefficient | End | Written at | Reason the control path gave |")
-        lines.append("|---|---|---|---|---|")
-        for entry in refused:
-            corner = entry["corner"]
-            lines.append("| %s | %s | %s | %s | %s |" % (
-                _corner_label(corner), _coefficient(corner), corner["end"],
-                margin.FIGURE_FORMAT % corner["factor"], entry["reason"]))
+        lines.extend(_excluded_corners(STEAM, refused, steam_total))
     else:
         lines.append(
-            "None of the %d steam corners was excluded: the control path accepted the machine "
-            "every one of them builds." % steam_total)
+            "None of the %d steam corners was excluded: a machine was built at every one of "
+            "them." % steam_total)
     lines.append("")
+    for corner in findings["unfed_steam_corners"]:
+        lines.append(
+            "**Control finding: corner %s (%s, %s end) never fed.** The held control never "
+            "engaged the feed over its course, so its peak is that of an undrawn block."
+            % (_corner_label(corner), _coefficient(corner), corner["end"]))
+        lines.append("")
+    for entry in findings["unsettled_steam_corners"]:
+        corner = entry["corner"]
+        lines.append(
+            "**Control finding: corner %s (%s, %s end) did not settle** under the held control: "
+            "%s. Its peak below is the hottest the longest course reached, a lower bound on what "
+            "it reaches." % (_corner_label(corner), _coefficient(corner), corner["end"],
+                             entry["reason"]))
+        lines.append("")
     return lines
 
 
@@ -783,17 +834,17 @@ def report_text(findings):
     write("The proof-of-life removal interval is 100 ms, chosen. The ceiling it must sit under, "
           "derived later from this record's peak, starts from the temperature a heater's casting "
           "has when the controller stops, and the commanded figure does not bound it: the coffee "
-          "loop controls the water leaving the block and the steam loop controls pressure during "
-          "a draw, and in both the casting runs hotter than the commanded figure by an amount no "
+          "loop controls the water leaving the block, and the steam loop holds its casting at "
+          "the ready temperature with a superheat floor at the modelled outlet that can raise "
+          "it above, and in both the casting runs hotter than the commanded figure by an amount no "
           "declared figure fixes. This record is the hottest the plant model's casting reaches "
           "while the shipped control path is holding the heater, taken over every operating "
           "phase the controller commands and every corner of the declared error whose machine "
-          "the control path accepts; the corners it refuses are listed under the corners "
-          "below.")
+          "can be built; any that cannot are listed under the corners below.")
     write("")
     write("Each heater is run on its own, since the two heated masses are independent, with the "
-          "machine built from one corner's coefficients and the control path held at the "
-          "description that shipped. The corners are the control path's own enumeration, read "
+          "machine built from one corner's coefficients; what each side's control was built "
+          "from is stated below. The corners are the control path's own enumeration, read "
           "back through the same reading the protection-margin record uses: each end of each "
           "coefficient carrying a declared error, on its own, plus each stated joint corner. "
           "The corners combine by the worst single corner and never by summing or in "
@@ -808,6 +859,9 @@ def report_text(findings):
     write("Nothing here is a measurement. The casting is the model's, graded **inferred**, and "
           "measuring it on the machine is not what this record does.")
     write("")
+
+    lines.extend(sweep.control_source_section(
+        sweep.control_source_lines(findings["control_sources"], findings["description"])))
 
     write(RUNS_HEADING)
     write("")
@@ -834,10 +888,9 @@ def report_text(findings):
           "`%s` declares, which the control path refuses a drinking-point target at or above |" % (
               HOT_WATER, _temperature(findings["coffee_targets"][HOT_WATER]),
               _temperature(findings["drinking_ceiling_c"]), _relative(findings["tolerance"])))
-    write("| %s | %s | the highest ready temperature the steam loop comes up at, as the "
-          "protection-margin reading reports it (the declared ready temperature is %s C); at a "
-          "corner whose own machine admits less, that lower one, because the steam draw builds "
-          "the loop from the description of the machine it is run against |" % (
+    write("| %s | %s | the highest ready temperature the steam loop comes up at on the "
+          "declared description, as the protection-margin reading reports it (the declared ready "
+          "temperature is %s C); every corner is commanded at it |" % (
               STEAM, _temperature(findings["steam_ready_c"]),
               _temperature(shipped["steam_ready_c"])))
     write("")
@@ -846,8 +899,9 @@ def report_text(findings):
           "for each of two pump levels, %d permille of full pump scale (the level the sweep "
           "draws a shot at) and %d permille (full pump scale), runs a delivery of %d intervals, "
           "a recovery of %d, a delivery followed on the next interval by a second of %d, and a "
-          "recovery of %d. Each steam course does the same with the wand opened at %.1f "
-          "millilitres a second for %d intervals and recoveries of %d. A recovery that has not "
+          "recovery of %d. Each steam course does the same with the open wand asking for %.1f "
+          "millilitres a second, the steam made being the lower of that and what the feed "
+          "supplies, for %d intervals and recoveries of %d. A recovery that has not "
           "passed its maximum and settled back to within %.2f C of the holding value for %d "
           "intervals by its end is lengthened and run again, up to %d times its length, and "
           "refused beyond that." % (
@@ -921,8 +975,8 @@ def report_text(findings):
           "end `params/thermoblock.md` calls one-sided is run too and carries `not-claimed`: "
           "the description stands behind no machine there, and the peak is included all the "
           "same because it can only raise a safety figure. Every corner the enumeration "
-          "covers is run, except a steam corner whose machine the control path itself refuses "
-          "to come up against, which is listed below with the reason and left out of the worst; "
+          "covers is run, except a corner the machine itself refuses, which is listed "
+          "below with the reason and left out of the worst; "
           "the tool refuses to write this record when a corner produces no machine at all.")
     write("")
     lines.extend(refused_corner_lines(findings))

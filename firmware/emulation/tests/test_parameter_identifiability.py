@@ -208,6 +208,7 @@ def _synthetic(signatures, reaches_outlet=None, length=8):
                             for key in sweep.OBSERVED_CHANNELS))
                 for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE)),
         } for name, series in signatures.items()],
+        "unweighed": [],
     }
 
 
@@ -1149,18 +1150,16 @@ class TheDeterminationIsTakenOverPerturbationsAppliedToTheMachineAlone(unittest.
 
     # SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT.C2: the machine alone -- and the
     # two readings can only come apart where a control path drives from a model
-    # of the machine. The coffee side has one and the steam side does not: its
-    # law is built from its own declaration and from no description of a casting.
-    # So exactly one side has to move. A run where neither moved would mean
-    # nothing was withheld anywhere; a run where the steam side moved would mean
-    # the second reading changed something no description of a casting reaches.
+    # of the machine. Both sides' control does: the coffee side reconstructs from
+    # the description and the steam side sizes its margin and estimates its
+    # outlet superheat from it. So both sides have to move; a side that did not
+    # would mean nothing was withheld from its control.
     def test_the_readings_differ_where_a_control_path_drives_from_a_model_and_nowhere_else(self):
         self.assertEqual(
-            ident.sides_the_readings_differ_on(FINDINGS, DRIFTED_FINDINGS), [sweep.BREW_SIDE],
-            "the sides the two readings disagree about are not the coffee side alone: the coffee "
-            "side's control path reconstructs from the description and the steam side's law is "
-            "built from its own declaration, so that side and only that side can answer a "
-            "description withheld from a control path")
+            ident.sides_the_readings_differ_on(FINDINGS, DRIFTED_FINDINGS),
+            [sweep.BREW_SIDE, sweep.STEAM_SIDE],
+            "both sides' control paths read the description, so holding it still has to move "
+            "what both sides record")
 
     # SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT.C2: the determination is taken
     # over them -- a determination, meaning every in-scope coefficient leaves the

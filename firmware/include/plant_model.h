@@ -294,9 +294,8 @@ bool plant_delivery_points_share_mass(plant_delivery_point_t a, plant_delivery_p
  * `steam_demand_ml_per_s` is the rate steam is being drawn from the machine --
  * set by the operator's wand, not by the control law, and carried as a step
  * argument rather than a channel of the actuation record because nothing
- * commands it. It defaults to zero, and a step taken with it at zero changes
- * no existing behaviour: no relation this seam's structures compute yet reads
- * it. A caller with no demand to report passes zero.
+ * commands it. Zero is a wand shut. A caller with no demand to report passes
+ * zero.
  *
  * Returns false and changes nothing when an argument is null, when the instance
  * was never initialised, when the interval is zero, when a channel exceeds

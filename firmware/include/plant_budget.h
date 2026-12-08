@@ -22,7 +22,7 @@
  * The error is a fraction of the value it stands against, not a quantity in
  * that value's own unit. A dimensionless fraction is what lets one figure be
  * read without knowing whether the coefficient beside it is a thermal mass in
- * joules per kelvin or a slope in bar per kelvin, and it is the form a margin
+ * joules per kelvin or a flow in millilitres a second, and it is the form a margin
  * calculation wants: a coefficient that may be a fifth out is a fifth out
  * whether it is expressed in watts or in kilowatts. `0.25` against a value
  * therefore says the design assumes the machine's real figure lies within a

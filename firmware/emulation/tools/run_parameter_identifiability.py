@@ -85,16 +85,16 @@ The same determination is taken twice, over two sweeps that differ in one thing
 and nothing else, and both are reported.
 
 In the first, each corner run hands one perturbed description to the whole
-build, and the build gives it to both the plant and the control path -- so the
-machine is different and the control path's own estimator already knows it. The
+build, and the build gives it to the plant and to both sides' control paths -- so
+the machine is different and the control already knows it. The
 question that answers is precise: if this machine were built to a coefficient
 that far from the description and everything about it were consistent, would the
 channels look different from a machine built to a different coefficient instead?
 That is a commissioning question, and it is the one the sweep was originally
 built to ask.
 
-In the second, the perturbed description goes to the machine alone and the
-control path is held at the unperturbed one throughout. That is what fouling and
+In the second, the perturbed description goes to the machine alone and both
+sides' control paths are held at the unperturbed one throughout. That is what fouling and
 ageing do: the casting moves away from figures its controller still believes.
 The reconstruction is then biased rather than merely different -- the loop holds
 its own estimate at the target instead of the delivery -- and what the channels
@@ -118,12 +118,9 @@ under the first and not the second is the case worth naming, and the record
 names it, because it is the one where a machine that passes every commissioning
 check can still drift with nothing to report it.
 
-Only the coffee side can be asked the second question, and the reason is
-structural rather than a limitation here: the steam law is built from its own
-declaration and from no description of a casting at all, so there is nothing on
-that side for a perturbation to be kept out of and its figures stand where they
-were under either reading. The record says so from the runs rather than
-asserting it.
+Which description each side's control was built from in each reading is stated in
+the record from the lines the runs print, and which sides' figures the two
+readings differ on is computed from the runs rather than asserted.
 
 WHAT IS IN SCOPE
 
@@ -635,16 +632,20 @@ def drifted_sweep(findings):
     return _DRIFTED[key]
 
 
+def refused_at_both_ends(findings):
+    """The coefficients a held reading has no signature for because the machine
+    refused them, as {coefficient: what the machine said}."""
+    return dict((name, why) for name, condition, why in findings["unweighed"]
+                if condition == sweep.REFUSED_BY_THE_MACHINE)
+
+
 def sides_the_readings_differ_on(findings, drifted_findings):
     """Which sides' recorded signatures the two readings do not agree about.
 
-    Computed rather than stated, though what it will presently return is
-    predictable from the structure: the steam law is built from its own
-    declaration and from no description of a casting, so holding a control
-    description still cannot change anything that side does. Reporting that from
-    the runs is what keeps the record right on the day some steam-side law does
-    reconstruct something -- a statement written here instead would go on
-    claiming the two readings coincide there after they had stopped.
+    Computed rather than stated: holding a control description still can change
+    what a side records only where that side's control reads, from it, something
+    a corner moved far enough to change a command. A statement written here
+    instead would go on claiming an answer after the laws had changed.
     """
     by_name = dict((entry["coefficient"], entry) for entry in drifted_findings["swept"])
     differing = []
@@ -788,6 +789,7 @@ def determine(findings, reading=None):
         "reading": reading_resolution() if reading is None else reading,
         "scoped": scoped,
         "determination": determination,
+        "refused_at_both_ends": refused_at_both_ends(findings),
     }
 
 
@@ -816,9 +818,13 @@ def hidden_by_drift(finding, drifted_finding):
     """
     when_drifted = dict((record["coefficient"], record)
                         for record in drifted_finding["determination"])
+    # A coefficient the machine refused outright was never run drifted, so that
+    # reading says nothing about it either way and the record names it apart.
+    unrun = drifted_finding["refused_at_both_ends"]
     hidden = []
     for record in finding["determination"]:
-        if not record["in_scope"] or record["verdict"] != IDENTIFIABLE:
+        if not record["in_scope"] or record["verdict"] != IDENTIFIABLE \
+                or record["coefficient"] in unrun:
             continue
         drifted = when_drifted.get(record["coefficient"])
         if drifted is not None and drifted["verdict"] == IDENTIFIABLE:
@@ -1689,33 +1695,51 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write("")
     write("The two sweeps differ in one thing and nothing else.")
     write("")
-    write("**%s.** Each corner hands the perturbed description to the machine and to the coffee "
-          "side's control path alike, so the machine is different and its own loop already knows "
-          "it. What is compared is two machines each built consistently to its own coefficients, "
-          "and what it answers is whether the channels could tell them apart."
-          % BUILT_DIFFERENTLY.capitalize())
+    write("**%s.** The machine is perturbed and the control is built as stated below. What is "
+          "compared is two machines each built consistently to its own coefficients, and what it "
+          "answers is whether the channels could tell them apart." % BUILT_DIFFERENTLY.capitalize())
     write("")
-    write("**%s.** The perturbed description goes to the machine alone. The control path is built "
-          "from `%s` for every run, whatever the machine was perturbed to, so the loop is driving "
-          "a reconstruction that is wrong about the machine rather than a different machine it is "
-          "right about. It holds its own estimate at the target instead of the delivery, and what "
-          "the channels carry is what a machine nothing is correcting for shows rather than "
-          "what a "
-          "machine built to those figures shows."
-          % (DRIFTED.capitalize(), _relative(drifted_findings["control_description"])))
+    write("**%s.** The machine is perturbed and the control is built as stated below. The "
+          "question is what the channels carry of a machine that has moved while nothing has been "
+          "re-measured, which is what fouling and ageing leave behind." % DRIFTED.capitalize())
     write("")
+    lines.extend(sweep.control_source_section(
+        sweep.control_source_lines(findings["control_sources"], findings["description"],
+                                   BUILT_DIFFERENTLY + ", ")
+        + sweep.control_source_lines(drifted_findings["control_sources"],
+                                     drifted_findings["control_description"], DRIFTED + ", ")))
+    unfed = [(reading, name, corner)
+             for reading, found in ((BUILT_DIFFERENTLY, findings), (DRIFTED, drifted_findings))
+             for name, corner in sweep.never_fed_corners(found)]
+    if unfed:
+        write("**Control finding:** these steam corners drew and never fed the block: %s."
+              % _listed("`%s` at its %s corner, %s" % (name, corner, reading)
+                        for reading, name, corner in unfed))
+        write("")
+    refused = [(entry["coefficient"], corner, side, what)
+               for entry in drifted_findings["swept"] for corner, side, what in entry["refused"]]
+    if refused:
+        write("These corners of %s were refused rather than run, so each coefficient's signature "
+              "on that side is taken from its other end alone:" % READING_CLAUSE[DRIFTED])
+        write("")
+        for name, corner, side, what in refused:
+            write("- `%s`, %s corner, %s side: %s" % (name, corner, side, what))
+        write("")
+    unrun = refused_at_both_ends(drifted_findings)
+    if unrun:
+        write("The machine refused these coefficients at both ends of their declared error, so "
+              "%s has no signature and no verdict for them, and nothing below compares them "
+              "between the readings:" % READING_CLAUSE[DRIFTED])
+        write("")
+        for name, what in sorted(unrun.items()):
+            write("- `%s`: %s" % (name, what))
+        write("")
     moved = sides_the_readings_differ_on(findings, drifted_findings)
     stood_still = [side for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE) if side not in moved]
     if moved and stood_still:
         write("Holding the control path still changed what the %s draw recorded and left the %s "
-              "draw's figures exactly where they were. That is not a partial run: the steam law "
-              "is built from its own declaration and from no description of a casting at all, so "
-              "there is nothing on that side for a perturbation to be kept out of, and the two "
-              "readings can only come apart where a control path holds a model. The record "
-              "establishes this from the runs rather than assuming it, so a steam-side law that "
-              "did start reconstructing something would move this sentence rather than be missed "
-              "by it."
-              % (_listed(moved), _listed(stood_still)))
+              "draw's figures exactly where they were. The record establishes this from the runs "
+              "rather than assuming it." % (_listed(moved), _listed(stood_still)))
     elif moved:
         write("Holding the control path still changed what both draws recorded, so both sides "
               "carry a control path driving from a model of the machine.")
@@ -1738,13 +1762,18 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
           "**%s** in each channel's own unit, the same on every channel because the seam declares "
           "one full scale for all of them." % (FIGURE_FORMAT % finding["reading"]))
     write("")
+    def highest_peak(key):
+        return max(floors[key]["peak"] for floors in finding["floors"].values())
+
     write("That single full scale is a fact about a board nobody has yet chosen instruments for, "
           "and it is not a per-channel instrument declaration. It is generous where a channel's "
           "own range is small: it is a two-hundred-unit scale standing against a steam pressure "
-          "that reaches a bar and a half and a drawn rate that reaches three millilitres a "
-          "second. Every verdict below is taken against it, so a verdict resting on a figure only "
+          "that reaches %s bar and a coffee flow that reaches %s mL/s over these runs. Every "
+          "verdict below is taken against it, so a verdict resting on a figure only "
           "just above 1 is one that a per-channel scale — or a converter with any noise on it — "
-          "would move. Treat those verdicts as weak ones rather than as firm findings.")
+          "would move. Treat those verdicts as weak ones rather than as firm findings."
+          % (FIGURE_FORMAT % highest_peak("steam-bar"),
+             FIGURE_FORMAT % highest_peak(cross_tier.FLOW_KEY)))
     write("")
     write("The second is what the model's own arithmetic could express. Every quantity it carries "
           "is IEEE-754 binary32, so two runs' figures for a channel cannot sit closer than one "
@@ -1804,10 +1833,19 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write("A coefficient out of scope is still laid out against every channel in the tables "
           "below, and still counts in the wider comparison, because a coefficient no "
           "reconstruction rests on still moves channels and so still confounds a fit against "
-          "them. It is given no verdict of its own. Two of them are the coefficients the "
-          "dominance ranking could not weigh — they reach a modelled quantity the design declares "
-          "no band for — and they are here for exactly that reason: excluded, they would leave "
-          "this record claiming a separability the machine does not have.")
+          "them. It is given no verdict of its own.")
+    unweighed = [name for name, condition, _ in findings["unweighed"]
+                 if condition == sweep.NO_BANDED_QUANTITY_REACHED and name not in finding["scoped"]]
+    if unweighed:
+        lines[-1] += (" Of them, %s %s the dominance ranking could not weigh, since %s no "
+                      "quantity the design declares a band for, and %s here for exactly that "
+                      "reason: excluded, "
+                      "a coefficient that reached no band but did move a channel would leave this "
+                      "record claiming a separability the machine does not have."
+                      % (_listed("`%s`" % name for name in unweighed),
+                         _agreeing(unweighed, "is one", "are ones"),
+                         _agreeing(unweighed, "it reaches", "they reach"),
+                         _agreeing(unweighed, "it is", "they are")))
     write("")
     write("| Coefficient | In scope | Why |")
     write("|---|---|---|")
@@ -1819,7 +1857,8 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
                  "neither end of its declared error moved the temperature the control path "
                  "reconstructs, so no reconstruction rests on it and nothing here is asked of it"))
     write("")
-    only_when_built = sorted(set(finding["scoped"]) - set(drifted_finding["scoped"]))
+    only_when_built = sorted(set(finding["scoped"]) - set(drifted_finding["scoped"])
+                             - set(unrun))
     only_when_drifted = sorted(set(drifted_finding["scoped"]) - set(finding["scoped"]))
     if only_when_built or only_when_drifted:
         write("The two readings do not agree about this set. %s Whether the reconstruction rests "
@@ -1835,7 +1874,9 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
                   if only_when_drifted else ""])))
         write("")
     else:
-        write("Both readings arrive at this same set from their own runs.")
+        write("Both readings arrive at this same set from their own runs%s."
+              % (", leaving aside the coefficients named above as refused at both ends"
+                 if unrun else ""))
         write("")
 
     write(SIGNATURE_HEADING)
@@ -1904,9 +1945,9 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
     write(DRIFT_DETERMINATION_HEADING)
     write("")
     write("The same determination taken again over %s. Every column means what it means above; "
-          "what has changed is which machine the signatures came off. The control path was built "
-          "from the unperturbed description throughout, so its reconstruction is biased rather "
-          "than merely different, and what each coefficient's own error leaves on the channels is "
+          "what has changed is which machine the signatures came off and what the control was told "
+          "of it, as stated above. A control not told of the perturbation is biased about the "
+          "machine rather than merely driving a different one, and what each coefficient's own error leaves on the channels is "
           "what it leaves on a machine nothing is correcting for it."
           % READING_CLAUSE[DRIFTED])
     write("")
@@ -1977,12 +2018,13 @@ def report_text(findings, finding, drifted_findings, drifted_finding):
         _write_instrument_account(write, hidden)
     else:
         write("**No coefficient is in this position on this model.** Every coefficient the first "
-              "reading shows identifiable the second reading shows identifiable too. That is a "
+              "reading shows identifiable%s the second reading shows identifiable too. That is a "
               "finding and not an absence of one: it says the loop's own correction does not "
               "absorb any coefficient's declared error far enough to take it below what a reading "
               "could carry, so a drift check on this machine is up against the same set the "
               "commissioning question is. It is a statement about this estimated model, and a "
-              "measured one could overturn it.")
+              "measured one could overturn it."
+              % (", leaving aside any named above as refused at both ends," if unrun else ""))
         write("")
     _write_agreement(write, finding, drifted_finding)
 

@@ -12,21 +12,28 @@ Nothing here is a measurement. It is analysis against an estimated model whose o
 
 | What | File | sha256 |
 |---|---|---|
-| The machine's coefficients | `firmware/params/thermoblock.params` | `a05cf3fa70a704725f37d36ce7575874f03921cb89da29773cda0c5ca9a7e062` |
+| The machine's coefficients | `firmware/params/thermoblock.params` | `948d63e004b9af60bfa9a9649cbc06fe7aeb24c624edd88d3d7a3348cc83c2e0` |
 | What a reading off it may be | `firmware/params/thermoblock.limits` | `177db8187d2244d839bf623a9bca238c1cac83b4b80795d6334b30a723062575` |
-| The steam side's design figures | `firmware/params/steam_control.declaration` | `5734f7095f6b438c4587b7e03f68168602cc18bd90ad5510e1fe92d77e4cf3b9` |
+| The steam side's design figures | `firmware/params/steam_control.declaration` | `b9f0ee222cd1fd804a46e38726a774ea54b05d2a0b7adbc2e19660cc196468df` |
 | The bands a delivery is held to | `firmware/params/tolerance.declaration` | `c5bb5a51a4a9ad71496ac8405dee688736a6635e0f2df06433168055aefdec17` |
 
 The supply this was run against is the declared 216–253 V span about the 230 V nominal, as the description's accounts state it. How each element rating's declared error was derived from that supply is set out in the description's account beside the rating; this record does not check that derivation.
 
 A replacement model is swept by naming it: `--description`, `--limits`, `--steam-declaration` and `--tolerance` each point the same sweep at another file. Nothing about how the sweep runs or how the ranking is computed changes with them. `--workspace` gives that run its own scratch directory, which a second model needs: every run writes a perturbed description per coefficient per corner under the same names, so two models sharing a directory leave the second run's descriptions standing where the first's were.
 
+## What each side's control was built from
+
+Read from the line every draw prints saying which description its control path was built from, the corners' own re-runs included.
+
+- **coffee side control**: built from each corner's own machine description.
+- **steam side control**: built from each corner's own machine description.
+
 ## How each side is judged
 
 | Side | Judged on | Declared half-width | Scenario | Judged over |
 |---|---|---|---|---|
 | brew | the temperature of the water reaching the group | 1 C | a 50 s flush onto the group, then a shot: pre-infusion, ramp, hold, taper, rest, all at 93 C commanded | intervals 5000–7198 |
-| steam | the pressure of the steam being drawn | 0.775 bar | 30 s held at the declared 137 C ready state, then the wand open for 20 s at 1.00 mL/s, then shut | intervals 3000–4999 |
+| steam | the pressure of the steam being drawn | 0.775 bar | 30 s held at the declared 137 C ready state, then the wand open for 20 s asking for 1.00 mL/s, the steam made being the lower of that and the feed, then shut | intervals 3000–4999 |
 
 ## The ranking
 
@@ -98,10 +105,10 @@ These coefficients have no dominance figure, and they are listed here instead of
 |---|---|---|
 | `brew.pressure_time_constant_s` | reaches no quantity carrying a declared band | its declared error moves `brew-bar`, which the machine models in full and the design declares no band for. Nothing either delivery is judged against moved at all, so there is no margin here for this coefficient's uncertainty to be a fraction of |
 | `pump.pressure_bar` | reaches no quantity carrying a declared band | its declared error moves `brew-bar`, which the machine models in full and the design declares no band for. Nothing either delivery is judged against moved at all, so there is no margin here for this coefficient's uncertainty to be a fraction of |
-| `steam.casting_ceiling_c` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.initial_inventory_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.liquid_capacity_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
-| `steam.outlet_drop_k_s_per_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so on these two scenarios the relation it sits in does not carry to the machine's delivered state at all |
+| `steam.casting_ceiling_c` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.initial_inventory_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.liquid_capacity_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
+| `steam.outlet_drop_k_s_per_ml` | reaches no quantity carrying a declared band | neither end of its declared error moved any quantity either draw reports, so these two scenarios say nothing about the relation it sits in |
 
 ## What this sweep does not cover
 

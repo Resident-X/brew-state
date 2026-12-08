@@ -181,9 +181,10 @@ static bool believed(bool *trusted, int32_t *remembered, const steam_control_sta
  * a reading that is neither of the two answers a discrete channel is entitled
  * to give. In every one of them the loop has no evidence a draw is under way,
  * and holding the machine at ready is the softer failure -- an operator who
- * opens the wand against a loop that was never told gets a draw the block's
- * standing margin supplies and no feed behind it, which is unmistakably weak
- * rather than steam that starts acceptable and degrades.
+ * opens the wand against a loop that was never told gets a draw with no feed
+ * behind it -- the plant makes no steam for it, and a real block gives up at most
+ * the little liquid it holds -- which is unmistakably weak rather than steam that
+ * starts acceptable and degrades.
  *
  * The middle value is refused rather than rounded to whichever answer is
  * nearer. A contact is made or it is not, and an implementation reporting
@@ -246,9 +247,11 @@ static uint16_t feed_command(steam_control_state_t *state, float error, float in
         greater(state->feed_level_permille, start_permille) +
         (float)state->declaration.feed_rise_limit_permille_per_s * interval_s;
     /*
-     * An element already at full that is losing the superheat cannot be helped
-     * by more water: the feed is let down at the declared rise limit until the
-     * heater can hold it again, so quantity yields before quality does.
+     * An element already at full while the estimated superheat stands below its
+     * setpoint cannot be helped by more water: the feed is let down at the
+     * declared rise limit until the heater can hold the floor again, so quantity
+     * yields before quality does. This is the one path by which what the heater
+     * does reaches the feed.
      */
     const float bound =
         heat_spent ? lesser(lesser(rise_bound, ceiling_permille),
@@ -281,7 +284,7 @@ static uint16_t feed_command(steam_control_state_t *state, float error, float in
  * answers a load the machine has been told about. The feed level is what this
  * same step just decided to command, and the energy the water it pushes in
  * will take to reach saturation and turn is known at that moment rather than
- * discovered once the outlet has gone wet.
+ * discovered once the estimated outlet superheat has fallen.
  *
  * The standing loss is fed forward as well, and as a flat duty rather than as
  * a figure per kelvin of rise -- which is where this parts company with the
@@ -290,10 +293,14 @@ static uint16_t feed_command(steam_control_state_t *state, float error, float in
  * over that span the block's standing load barely changes. See standing-load's
  * own account in params/steam_control.declaration.
  *
- * The error is taken against whichever variable the heater holds -- the
- * casting's temperature while idle, the outlet superheat while a draw is fed --
- * each in kelvin and each with gains of its own. Pressure is never an error
- * here: during a draw it is the feed's to hold.
+ * The error is in kelvin and always holds the casting at the ready target. While
+ * idle, recovering or serving a draw it starved, it is the casting's distance
+ * below that target, on the ready gains and the ready integral. While a draw is
+ * fed it is the larger of that distance and the estimated outlet superheat's
+ * shortfall below the declared setpoint, on the fed-draw gains and an integral
+ * of their own: the setpoint is a floor that raises the casting where the
+ * estimate falls short, not a target the casting is brought down to. Pressure
+ * is never an error here: during a draw it is the feed's to hold.
  *
  * Integration is made conditional on the actuator rather than unwound after
  * the fact, on exactly the terms control.c's own loop is and for the same
@@ -662,11 +669,12 @@ steam_control_step_result_t steam_control_step(steam_control_state_t *state)
     }
 
     /*
-     * What the heater holds. While a draw is fed it is the outlet superheat the
-     * law estimates for the feed this step commands, held at the declared
-     * setpoint; otherwise -- idle, recovering, or serving a draw it starved, which
-     * makes no steam to have a superheat -- it is the casting's temperature, held
-     * at the ready target.
+     * What the heater holds. While a draw is fed it is the casting at the ready
+     * target, raised wherever the outlet superheat the law estimates for the feed
+     * this step commands falls below the declared setpoint, which is a floor;
+     * otherwise -- idle, recovering, or serving a draw it starved, which makes no
+     * steam to have a superheat -- it is the casting's temperature, held at the
+     * ready target.
      */
     float error = 0.0f;
     bool drivable = false;

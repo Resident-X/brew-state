@@ -1,0 +1,16 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED-C3-TEST-2
+type: evidence
+title: test evidence for SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T22:49:09.978265Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_analysis_records_steam_prose.py::NoRecordOrGeneratorExplainsTheSteamHorizonByTheRetiredModel.test_the_steam_horizon_is_explained_by_the_flash_generator_control_law
+  artifact_version: f59fcfcdd78bbb6215b858af44f54afbad1a5c84
+attested_by: crun-19ad118265f278b2
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+    type: satisfies

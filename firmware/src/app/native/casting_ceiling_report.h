@@ -1,5 +1,6 @@
 /*
- * The bound a host run's steam side holds trapped pressure to, stated by the run.
+ * The bound the model's reported trapped pressure is capped at, stated by a host
+ * run. Nothing holds the casting, or the pressure in a real block, to it.
  *
  * The thermoblock reports saturation of its casting temperature while the wand
  * is shut over held liquid, and never more than saturation at a declared casting
@@ -9,7 +10,8 @@
  * what the run states is what the structure it was built against does.
  *
  * The statement says what the figure is: saturation at the declared ceiling, a
- * control limit the model applies and not containment of anything.
+ * control limit the model applies and not containment of anything, and one the
+ * steam control does not yet hold the casting to.
  */
 #ifndef CASTING_CEILING_REPORT_H
 #define CASTING_CEILING_REPORT_H

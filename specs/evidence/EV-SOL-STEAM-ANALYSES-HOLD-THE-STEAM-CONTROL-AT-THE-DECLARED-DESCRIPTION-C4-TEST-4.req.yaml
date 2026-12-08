@@ -1,0 +1,16 @@
+id: EV-SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION-C4-TEST-4
+type: evidence
+title: test evidence for SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:25:32.842341Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_analysis_control_description.py::AHeldCornerTheControlCannotCarryIsRecorded.test_a_machine_refusal_is_told_apart_from_a_control_path_one
+  artifact_version: 713671de64d9eaf807cda959ca90e9137f37e853
+attested_by: crun-4e8991dcc17fa6a2
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4
+    type: satisfies

@@ -192,11 +192,14 @@ BREW_PEAK_PERMILLE = 300
 STEAM_SETTLE_STEPS = 3000
 
 # Then the wand is opened for twenty seconds, which is about what a jug of milk
-# takes, and shut again with the machine left standing. The rate is one
-# millilitre of water turned to vapour per second, which is the rate the steam
-# law's own band tests draw at -- taken from there rather than chosen afresh, so
-# that the machine this sweep leans on is the one that design was established
-# against.
+# takes, and shut again with the machine left standing. The wand asks for one
+# millilitre of water as vapour per second, which is the demand the steam law's
+# own band tests draw at -- taken from there rather than chosen afresh, so that
+# the machine this sweep leans on is the one that design was established
+# against. The steam made is the lower of that demand and the feed, and the
+# control never feeds above the feed ceiling its declaration sets, 123 permille
+# of 3 mL/s or about 0.37 mL/s, under the roughly 0.45 mL/s the element can
+# boil; the demand never binds, and the draw's rate and pressure are the feed's.
 STEAM_DRAW_STEPS = 2000
 STEAM_DEMAND_MILLI_ML_PER_S = 1000
 STEAM_REST_STEPS = 500
@@ -258,6 +261,7 @@ STEAM_CEILING_MACRO = "STEAM_CONTROL_DECLARATION_DRAW_CEILING_WORD"
 #: table.
 NO_DECLARED_ERROR = "carries no declared error to perturb it by"
 ERROR_DECLARED_AS_NOTHING = "carries an error declared as nothing"
+REFUSED_BY_THE_MACHINE = "the machine refused both ends of its declared error"
 NO_BANDED_QUANTITY_REACHED = "reaches no quantity carrying a declared band"
 
 #: How the ranking's figures are written into the report. Three significant
@@ -513,27 +517,38 @@ def steam_course():
     return [(INTERVAL_MS, rate) for rate in demand]
 
 
+class NeverFed(SweepError):
+    """A steam draw that never engaged the feed, so delivered nothing."""
+
+
+def steam_was_fed(trajectory):
+    """Whether feed engaged on any interval up to the last the run reports the
+    wand open."""
+    drawn = [reported["interval"] for reported in trajectory
+             if reported["demand_milli_ml_per_s"] > 0]
+    return bool(drawn) and any(
+        reported["feed_permille"] > 0 and reported["interval"] <= max(drawn)
+        for reported in trajectory)
+
+
 def steam_judged_window(course, trajectory):
     """Which intervals of the steam draw the delivery is judged over.
 
     From the first interval on which feed actually engaged through to the last
-    on which the wand was open. The window starts where steam is first delivered
-    rather than where the wand turned, which is the band's own boundary: what
-    the band states is the character of the steam coming out, and until feed
-    engages there is none coming out to have a character. The interval before
-    that is the block earning the thermal margin the first steam is made out of,
-    which the steam law's own criteria assert about separately.
+    on which the wand was open: what the band states is the character of the
+    steam coming out, and an interval fed nothing has none. The law takes its
+    verdict once, when the wand opens, so a draw is fed from that interval or
+    not at all.
 
     The window is taken from the run it is measured against rather than from the
-    perturbed one. Where feed engages moves a little with the coefficients, and
-    a window that moved with it would be comparing two different stretches of
-    two different draws.
+    perturbed one, so that every corner is compared over the same stretch of the
+    same draw.
     """
     last_drawing = max(at for at in range(len(course)) if course[at][1] > 0)
     engaged = [reported["interval"] for reported in trajectory
                if reported["feed_permille"] > 0 and reported["interval"] <= last_drawing]
     if not engaged:
-        raise SweepError(
+        raise NeverFed(
             "the steam draw never fed the block, so nothing was delivered and there is no "
             "delivery for a perturbation to have moved")
     return list(range(min(engaged), last_drawing + 1))
@@ -604,6 +619,7 @@ def parse_steam(output):
         "settling_steps": None,
         "plant_step_count": None,
         "draw_intervals": None,
+        "control_description": None,
         "completed": False,
     }
     for line in output.splitlines():
@@ -612,7 +628,10 @@ def parse_steam(output):
             continue
         parts = line.split()[1:]
         kind = parts[0]
-        if kind == "steam-trajectory-baseline":
+        stated = cross_tier.CONTROL_DESCRIPTION_LINE.match(line)
+        if stated:
+            findings["control_description"] = stated.group(1)
+        elif kind == "steam-trajectory-baseline":
             findings["trajectory_baseline"] = closed_loop.quantities_of(
                 closed_loop.keyed(parts[1:]), "the steam loop's baseline")
         elif kind == "steam-trajectory":
@@ -649,13 +668,21 @@ def parse_steam(output):
     return findings
 
 
-def steam_draw(executable, description, limits, declaration, initial_c, course, name):
-    """One steam draw, and the delivered pressure it produced per interval."""
+def steam_draw(executable, description, limits, declaration, initial_c, course, name,
+               control_description=None):
+    """One steam draw, and the delivered pressure it produced per interval.
+
+    `control_description` is the description the steam control path is built
+    from, on the terms the brew draw takes it: left off, the machine's own is
+    used for both.
+    """
     course_file = cross_tier.write_course(course, os.path.join(BUILD_DIR, "%s-course.txt" % name))
+    command = [executable, description, limits, "--steam-draw", declaration,
+               repr(float(initial_c)), course_file]
+    if control_description is not None:
+        command += ["--control-description", control_description]
     completed = base.subprocess.run(
-        [executable, description, limits, "--steam-draw", declaration,
-         repr(float(initial_c)), course_file],
-        cwd=FIRMWARE_DIR, stdin=base.subprocess.DEVNULL, capture_output=True, text=True)
+        command, cwd=FIRMWARE_DIR, stdin=base.subprocess.DEVNULL, capture_output=True, text=True)
 
     findings = parse_steam(completed.stdout)
     findings["executable"] = executable
@@ -670,14 +697,117 @@ def steam_draw(executable, description, limits, declaration, initial_c, course, 
         message = cross_tier.not_finished("the steam draw", completed)
         refusal = cross_tier.refusal_of(completed, message)
         if refusal is not None:
-            raise SteamDrawRefused(message, refusal.reason, refusal.line)
+            raise SteamDrawRefused(message, refusal.reason, refusal.line, refusal.by_machine)
         raise SweepError(message)
+    cross_tier.stated_control_description(findings, completed, "the steam draw")
 
     steam_bar = closed_loop.QUANTITY_KEYS.index("steam-bar")
     findings["delivered"] = [reported["quantities"][steam_bar]
                              for reported in findings["trajectory"]]
     findings["channels"] = observed_series(findings)
     return findings
+
+
+# --- What each side's control was built from --------------------------------
+
+#: The control was built from the one declared description at every run, whatever
+#: the machine was.
+HELD = "held"
+#: The control was built from each run's own machine description.
+OWN = "own"
+#: No draw of the side finished, every one having been refused, so nothing was
+#: printed to read.
+NOTHING_DRAWN = "nothing drawn"
+#: Every machine drawn was the declared one, so the control was built from the
+#: declared description and nothing tells a held control from a coupled one.
+DECLARED_ONLY = "declared only"
+
+CONTROL_SOURCE_HEADING = "## What each side's control was built from"
+
+#: What each side is called where a record states this.
+CONTROL_SIDE_LABELS = ("coffee side", "steam side")
+
+_CONTROL_SOURCE_ROW = re.compile(r"^- \*\*([^*]+) control\*\*: (.+)\.$")
+
+
+class ControlSources:
+    """What each side's control was built from over one analysis, taken from the
+    line each draw printed and never from the argument the analysis passed.
+    """
+
+    def __init__(self, declared):
+        self.declared = declared
+        self.seen = {}
+
+    def saw(self, side, drawn):
+        """Record one finished draw: its machine, and what it says its control
+        was built from."""
+        self.seen.setdefault(side, []).append(
+            (drawn["description"], drawn["control_description"]))
+
+    def source_of(self, side):
+        """HELD or OWN for one side; DECLARED_ONLY where every machine drawn was
+        the declared one, and NOTHING_DRAWN where none of its draws finished.
+        Runs that agree on neither are refused."""
+        runs = self.seen.get(side)
+        if not runs:
+            return NOTHING_DRAWN
+        held = all(control == self.declared for _, control in runs)
+        own = all(control == machine for machine, control in runs)
+        if held and own:
+            return DECLARED_ONLY
+        if not held and not own:
+            raise SweepError(
+                "the %s side's draws do not say one thing about their control: some were built "
+                "from the declared description, some from their own machine or from another"
+                % side)
+        return HELD if held else OWN
+
+    def sources(self):
+        return {side: self.source_of(side) for side in (BREW_SIDE, STEAM_SIDE)}
+
+
+def control_source_statement(source, declared):
+    """What one side's control was built from, in the words a record carries."""
+    if source == HELD:
+        return ("held at `%s` at every corner while only the machine moves"
+                % _relative(declared))
+    if source == OWN:
+        return "built from each corner's own machine description"
+    if source == NOTHING_DRAWN:
+        return "not stated: no draw of this side finished"
+    if source == DECLARED_ONLY:
+        return ("built from `%s`, the only machine this side was drawn against"
+                % _relative(declared))
+    raise SweepError("'%s' is not a control source" % source)
+
+
+def control_source_lines(sources, declared, prefix=""):
+    """The record's statement for each side, from the sources the runs gave.
+    `prefix` names the reading where one record carries two."""
+    return ["- **%s%s control**: %s." % (prefix, label,
+                                         control_source_statement(sources[side], declared))
+            for side, label in zip((BREW_SIDE, STEAM_SIDE), CONTROL_SIDE_LABELS)]
+
+
+def control_source_section(lines):
+    """The whole section, as a record writes it."""
+    return ([CONTROL_SOURCE_HEADING, "",
+             "Read from the line every draw prints saying which description its control path was "
+             "built from, the corners' own re-runs included.", ""] + lines + [""])
+
+
+def control_source_rows(text):
+    """The statements a written record carries, as {label: statement}."""
+    rows, inside = {}, False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line == CONTROL_SOURCE_HEADING
+            continue
+        found = _CONTROL_SOURCE_ROW.match(line) if inside else None
+        if found:
+            rows[found.group(1)] = found.group(2)
+    return rows
 
 
 # --- What a perturbation did -----------------------------------------------
@@ -923,9 +1053,8 @@ def could_not_be_weighed(entry):
     """
     reached = sorted(entry["reaches"])
     if not reached:
-        return ("neither end of its declared error moved any quantity either draw reports, so on "
-                "these two scenarios the relation it sits in does not carry to the machine's "
-                "delivered state at all")
+        return ("neither end of its declared error moved any quantity either draw reports, so "
+                "these two scenarios say nothing about the relation it sits in")
     return ("its declared error moves %s, which the machine models in full and the design "
             "declares no band for. Nothing either delivery is judged against moved at all, so "
             "there is no margin here for this coefficient's uncertainty to be a fraction of"
@@ -1023,7 +1152,7 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
     `control_description` decides which of two questions the sweep is asking,
     and it is the one argument here that changes what the answer means rather
     than which machine it is about. Left off, every perturbed corner is handed
-    to the machine and to the coffee side's control path alike: what is then
+    to the machine and to both sides' control paths alike: what is then
     compared is two machines each built consistently to its own coefficients,
     which is the question a commissioning check asks. Named, the control path is
     held at that one description for every run while the machine is perturbed
@@ -1032,12 +1161,10 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
     service asks. Both are worth taking and neither answers the other, so the
     argument exists rather than one of the two being chosen here.
 
-    Only the coffee side can be asked the second question, and the reason is
-    structural rather than a limit of this sweep: the steam law is built from
-    its own declaration and from no description of a casting at all, so there is
-    nothing on that side for a perturbation to be kept out of. Its runs are made
-    the same way whichever question is being asked, and a caller comparing two
-    sweeps will find that side's figures standing exactly where they were.
+    Both sides follow the one choice: each side's control path is built from the
+    named description, or from the perturbed one where none is named. What each
+    side's control was built from comes back under `control_sources`, read from
+    the line every draw prints.
     """
     carried_description, carried_limits = cross_tier.carried_declarations()
     description = description or carried_description
@@ -1058,8 +1185,11 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
         BREW_SIDE: brew_draw(executable, description, limits, brew, scale, "nominal-brew",
                              control_description=control_description),
         STEAM_SIDE: steam_draw(executable, description, limits, declaration, ready_c, steam,
-                               "nominal-steam"),
+                               "nominal-steam", control_description=control_description),
     }
+    sources = ControlSources(description)
+    for side in (BREW_SIDE, STEAM_SIDE):
+        sources.saw(side, reference[side])
     windows = {
         BREW_SIDE: brew_judged_window(brew),
         STEAM_SIDE: steam_judged_window(steam, reference[STEAM_SIDE]["trajectory"]),
@@ -1101,6 +1231,10 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
             # come apart with nothing here to notice.
             "reaches_outlet": False,
             "refused": [],
+            # The sides a machine refusal alone answered for, and the steam
+            # corners that drew and never fed.
+            "refused_by_machine": [],
+            "never_fed": [],
         }
         # What each corner's run carried on each channel, kept only until the two
         # are combined into the coefficient's signature below. The runs
@@ -1131,7 +1265,8 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
                                                  control_description=control_description)
                     else:
                         run_findings = steam_draw(executable, written, limits, declaration,
-                                                  ready_c, steam, label)
+                                                  ready_c, steam, label,
+                                                  control_description=control_description)
                 except cross_tier.ControlPathRefused as refusal:
                     # A corner the structure will not admit as a machine is a
                     # finding about the description's own declared error rather
@@ -1140,12 +1275,17 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
                     # of which can be run is refused outright below, because a
                     # coefficient nothing perturbed has not been ranked.
                     entry["refused"].append((corner, side, str(refusal).splitlines()[0]))
+                    if refusal.by_machine:
+                        entry["refused_by_machine"].append((corner, side))
                     continue
                 except (SweepError, cross_tier.CrossTierError, OSError) as failure:
                     raise SweepError(
                         "the %s side of %s at its %s corner did not finish and the control path "
                         "did not refuse it by name, so the corner is not recorded as refused: %s"
                         % (side, name, corner, failure)) from failure
+                sources.saw(side, run_findings)
+                if side == STEAM_SIDE and not steam_was_fed(run_findings["trajectory"]):
+                    entry["never_fed"].append(corner)
                 entry["reaches"].update(reached_quantities(reference[side], run_findings))
                 if delivery_moved(reference[side]["delivered"], run_findings["delivered"]):
                     entry["moves_banded"].add(side)
@@ -1166,6 +1306,17 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
 
         entry["signature"] = dict((side, signature_of(cornered[side], reference[side]))
                                   for side in (BREW_SIDE, STEAM_SIDE) if cornered[side])
+
+        # A held corner the machine itself refuses is recorded, and where it
+        # refuses both ends there is no deviation to rank: the coefficient is
+        # named among those not weighed rather than stopping the sweep.
+        unrun = [side for side in (BREW_SIDE, STEAM_SIDE) if side not in entry["deviation"]]
+        if unrun and control_description is not None and all(
+                (corner, side) in entry["refused_by_machine"]
+                for corner, side, _ in entry["refused"] if side in unrun):
+            unweighed.append((name, REFUSED_BY_THE_MACHINE,
+                              "; ".join(what for _, _, what in entry["refused"])))
+            continue
 
         for side in (BREW_SIDE, STEAM_SIDE):
             if side not in entry["deviation"]:
@@ -1219,7 +1370,7 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
 
     return {
         "description": description,
-        # What the coffee side's control path reconstructed from throughout,
+        # What both sides' control paths were built from throughout,
         # which is the machine's own description where no second one was named.
         # Recorded rather than left to be inferred from whether an argument was
         # passed, because which of the two questions a set of findings answers
@@ -1232,6 +1383,8 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
         # holds the control path at the unperturbed figures while every corner
         # moves the machine, which the two paths alone cannot say.
         "control_path_follows_the_machine": control_description is None,
+        # Each side's HELD or OWN, from the lines the draws printed.
+        "control_sources": sources.sources(),
         "limits": limits,
         "declaration": declaration,
         "tolerance": tolerance,
@@ -1253,6 +1406,13 @@ def run(description=None, limits=None, declaration=STEAM_CONTROL_DECLARATION,
 
 
 _FINDINGS = None
+
+
+def never_fed_corners(findings):
+    """Every steam corner that drew and never engaged the feed, as
+    (coefficient, corner)."""
+    return [(entry["coefficient"], corner)
+            for entry in findings["swept"] for corner in entry["never_fed"]]
 
 
 def run_once(**arguments):
@@ -1358,6 +1518,9 @@ def report_text(findings):
           "where the first's were.")
     write("")
 
+    lines.extend(control_source_section(
+        control_source_lines(findings["control_sources"], findings["description"])))
+
     write("## How each side is judged")
     write("")
     write("| Side | Judged on | Declared half-width | Scenario | Judged over |")
@@ -1370,7 +1533,8 @@ def report_text(findings):
                     % (BREW_FLUSH_STEPS * INTERVAL_MS / 1000.0, BREW_TARGET_C)
                     if side == BREW_SIDE else
                     "%.0f s held at the declared %.0f C ready state, then the wand open for "
-                    "%.0f s at %.2f mL/s, then shut"
+                    "%.0f s asking for %.2f mL/s, the steam made being the lower of that "
+                    "and the feed, then shut"
                     % (STEAM_SETTLE_STEPS * INTERVAL_MS / 1000.0, findings["steam_ready_c"],
                        STEAM_DRAW_STEPS * INTERVAL_MS / 1000.0,
                        STEAM_DEMAND_MILLI_ML_PER_S / 1000.0))
@@ -1496,6 +1660,15 @@ def report_text(findings):
         write("")
         for name, corner, side, what in refused:
             write("- `%s`, %s corner, %s side: %s" % (name, corner, side, what))
+        write("")
+    unfed = never_fed_corners(findings)
+    if unfed:
+        write("These steam corners drew and never fed the block, so nothing was delivered at "
+              "them. That is a finding about the control, and their deviation above is what an "
+              "unfed block reads:")
+        write("")
+        for name, corner in unfed:
+            write("- `%s`, %s corner" % (name, corner))
         write("")
     write("Whether the order above is quantitatively right for a real machine is not established "
           "here and cannot be: every figure in the model it was taken against is an estimate, so "

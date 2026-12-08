@@ -1,0 +1,16 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED-C3-TEST-7
+type: evidence
+title: test evidence for SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T22:49:10.437838Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_casting_peak.py::TheGeneratedRecordIsCommittedAndKeptCurrent.test_the_committed_record_prints_the_digest_of_each_input_as_it_stands
+  artifact_version: f59fcfcdd78bbb6215b858af44f54afbad1a5c84
+attested_by: crun-19ad118265f278b2
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C3
+    type: satisfies

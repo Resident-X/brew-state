@@ -145,7 +145,7 @@ class AStabilityCornerThatCrashesStopsTheAnalysis(unittest.TestCase):
         with mock.patch.object(subprocess, "run", side_effect=_failing_where(where, outcome)):
             return stability._draw_each_side(
                 "unused", "described.params", "limits", "declaration", 186.0,
-                cross_tier.converter_scale(), self.COURSES, "probe")
+                cross_tier.converter_scale(), self.COURSES, "probe", "declared.params")
 
     # SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C1: In each of the stability, parameter-dominance and protection-margin analyses, a corner is recorded as refused only when the control path reports a refusal naming its reason; a draw that fails to finish any other way, including a crash and a missing executable, stops the analysis and names the corner and what the run did. The test drives each analysis with a corner whose draw crashes and asserts the stop, and with a corner the control path refuses by name and asserts it is still recorded as refused with its reason. Out of scope: how the control path decides to refuse a description, and the casting-peak analysis, which already draws this line.
     def test_a_draw_that_does_not_finish_without_a_named_refusal_stops_the_analysis(self):
@@ -315,8 +315,12 @@ class TheCommittedRecordsNameOnlyControlPathRefusals(unittest.TestCase):
             # A corner is named as refused wherever a record says one was; none
             # may say so with a draw that did not finish.
             said = [line for line in lines if "was refused" in line and "draw" in line]
-            self.assertTrue(said, "%s names no refused corner, so this check reads nothing "
-                                  "from it" % name)
+            # The dominance record's loops are built from each corner, so some
+            # are refused there; the records whose control is held at the
+            # declared description may name none.
+            if name == "parameter-dominance.md":
+                self.assertTrue(said, "%s names no refused corner, so this check reads nothing "
+                                      "from it" % name)
             for line in said:
                 with self.subTest(record=name, line=line):
                     found = self.REASON.search(line)

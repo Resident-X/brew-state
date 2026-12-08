@@ -1,0 +1,16 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-07T22:49:09.834688Z"
+artifact:
+  kind: external
+  reference: 'inspection of the omissions section of firmware/params/thermoblock.md against each clause: ceiling is a control limit the steam control neither reads nor enforces and does not bound pressure without power, sensing or command; containment not claimed, owned by hardware; superheat unconfirmed by any sensor, carry-over not excluded; no pressure time constant; turbulent restriction with one coefficient; earlier steam-draw omissions retained; no graph identifier'
+  artifact_version: f59fcfcdd78bbb6215b858af44f54afbad1a5c84
+attested_by: crun-19ad118265f278b2
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR-DESCRIBED.C2
+    type: satisfies
