@@ -8204,7 +8204,9 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
     skipped. A text box is a text, and its border a line unless it says it has none. A dimension's lines and arrows are
     lines of its style's thickness and its value a text; a table's cells are texts, and its border and separators lines
     wherever it draws them. A zone prints its filled area. Any other item on a silkscreen layer prints at a width and
-    height the rule cannot read, so it fails rather than pass unmeasured.
+    height the rule cannot read, and a line that states no width prints at one the rule cannot read; each fails as
+    silk_unmeasured, a rule outside the closed set the workmanship acceptance record may accept and naming no figure, so
+    nothing on a silkscreen layer passes unmeasured.
     """
     found: List[Violation] = []
 
@@ -8239,14 +8241,25 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
         owner = f"{board_geometry.reference(footprint) or '?'} " if footprint is not None else ""
         return f"{owner}{label} on {layer} at ({coordinate(x)}, {coordinate(y)}) mm"
 
+    def unmeasured(location: str, what: str) -> None:
+        # Its own rule, outside the closed set the acceptance record may accept, and naming no figure a scope could
+        # match: an item the check cannot measure always fails.
+        found.append(Violation(
+            design.project, "silk_unmeasured", location,
+            f"MFG-1 nothing on a silkscreen layer passes unmeasured: {location} {what}, so the check cannot hold it to "
+            "the fabricator's legend minimums; draw it as silkscreen lines and texts that state their widths, or move it "
+            "off the silkscreen. No workmanship acceptance can accept this line"))
+
     def line_width(location: str, width: Optional[float], how: str) -> None:
-        if width is not None and width >= SILK_LINE_WIDTH_MM - 1e-9:
+        if width is None:
+            unmeasured(location, f"prints its strokes at a width it does not state{how}")
             return
-        stated = f"{width:g} mm wide{how}" if width is not None else "at a width it does not state"
+        if width >= SILK_LINE_WIDTH_MM - 1e-9:
+            return
         found.append(Violation(
             design.project, "silk_line_width", location,
             f"MFG-1 every silkscreen line prints at the fabricator's minimum line width: {location} prints its strokes "
-            f"{stated}, under the {SILK_LINE_WIDTH_MM:g} mm minimum line width SILK_LINE_WIDTH_MM ({SILK_SOURCE}); widen "
+            f"{width:g} mm wide{how}, under the {SILK_LINE_WIDTH_MM:g} mm minimum line width SILK_LINE_WIDTH_MM ({SILK_SOURCE}); widen "
             f"it to {SILK_LINE_WIDTH_MM:g} mm at least, keeping its centreline, or record the owner's acceptance in the "
             "workmanship acceptance record with the scope SILK_LINE_WIDTH_MM and a count"))
 
@@ -8323,13 +8336,7 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
                 if silk_body(cell).strip() and layer_of(cell, on) in SILK_LAYERS:
                     text(cell, footprint, place(cell, footprint, layer_of(cell, on)))
         elif kind not in SILK_AREAS:
-            found.append(Violation(
-                design.project, "silk_line_width", location,
-                f"MFG-1 every silkscreen line prints at the fabricator's minimum line width: {location} is a {kind}, "
-                f"whose printed width and height the check cannot read, so it cannot be held to the {SILK_LINE_WIDTH_MM:g} "
-                f"mm minimum line width SILK_LINE_WIDTH_MM or the {SILK_TEXT_HEIGHT_MM:g} mm minimum text height "
-                f"SILK_TEXT_HEIGHT_MM ({SILK_SOURCE}); draw it as silkscreen lines and texts, or move it off the "
-                "silkscreen"))
+            unmeasured(location, f"is a {kind}, whose printed width and height the check cannot read")
 
     for item in tree:
         if not isinstance(item, list) or not item:
