@@ -1,0 +1,12 @@
+id: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C4
+type: criterion
+title: Every tracked design passes the silk rule, the two closed-review proofs by a counted acceptance
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Every design the repository tracks passes the pre-order check's silk rule. The three proof designs that hold no layout review record, circuit-review-proof, gate-proof and record-keys-proof, are widened the same way as the main board. The two whose layout review has closed, review-proof and method-proof, keep their design files as their closing full rounds judged them and pass by one workmanship-record entry per silk figure they fall short of, each scoped to that figure with its count and giving as its reason that a proof design is never fabricated. Afterwards the layout review history check passes both, the layout review baseline key of review-proof is unchanged, and the seeded copy of the layout review proof passes the pre-order check. If running review_seed on the amended design shows that a seed changes the thin-silk count in the seeded copy, that seed is moved off silk, seeds being copper edits, and the entry's count is not loosened. Out of scope: any copper change and recording any baseline.
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH
+    type: criterion-of

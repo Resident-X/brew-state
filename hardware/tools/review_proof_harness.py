@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The parts of a review's proof command that do not depend on the review: the figures the kit does not count, one run of the
-fanned-out form on the kit's command, the plan it would run, the saved run in the proof's shape, and one run of the single form
-recorded as a baseline file.
+fanned-out form on the kit's command, the plan it would run, the saved run in the proof's shape, and the runs of the single form,
+one or several one after another, recorded as one group of a baseline file.
 
 A review's proof command seeds a copy of its proof design, writes the review folder, and runs its caller through the review kit's
 command; what differs from one review to the next is the seeding, the folder, the caller's name, how a finding names a seed, and
@@ -20,7 +20,7 @@ import os
 import subprocess
 import sys
 import types
-from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS_DIR)
@@ -251,9 +251,16 @@ def baseline_key(seeds: Sequence[Mapping[str, Any]], design: str, model: str, fo
     return proof.BaselineKey(proof.seed_list_hash(seeds), design, model, proof.SINGLE, group.message_sha)
 
 
-def write_baseline(path: str, source: str, seeds: Sequence[Mapping[str, Any]], key: proof.BaselineKey, outcome: proof.RunOutcome) -> None:
-    """The baselines file with a group of runs added for the key: the file whole or not at all. A file that already holds runs
-    under the key is refused, since a recorded baseline is not run again; one that holds other keys keeps them."""
+def write_baseline(path: str, source: str, seeds: Sequence[Mapping[str, Any]], key: proof.BaselineKey,
+                   outcomes: Sequence[proof.RunOutcome]) -> None:
+    """The baselines file with one group of runs added for the key, holding every outcome given in order: the file whole or not at
+    all. A file that already holds runs under the key is refused, since a recorded baseline is not run again; one that holds other
+    keys keeps them, and its head and every group already in it are written as they were read. The group added holds the id and
+    item of each seed of its list, which the key's hash identifies and the kit's loader does not read, and, in a file that already
+    holds groups, the source of its runs, so the head stays the first group's."""
+    if not outcomes:
+        raise Refused([f"no single runs were given to record in the baselines file {path}; a group with no runs is not written"])
+    group: Dict[str, Any] = {"key": key.as_dict(), "seeds": [{"id": seed["id"], "item": seed["item"]} for seed in seeds]}
     held: Dict[str, Any] = {"version": proof.BASELINES_VERSION, "source": source, "seeds": list(seeds), "baselines": []}
     if os.path.exists(path):
         try:
@@ -264,34 +271,80 @@ def write_baseline(path: str, source: str, seeds: Sequence[Mapping[str, Any]], k
             raise Refused([f"the baselines file {path} cannot be added to ({error}); move it away, or give another file"])
         if loaded.recorded(key) or any(group.get("key") == key.as_dict() for group in held.get("baselines", [])):
             raise Refused([f"the baselines file {path} already holds single runs under this key; a recorded baseline is not run again"])
-        held["source"] = f"{held.get('source', '')} {source}".strip()
-    held["baselines"] = list(held["baselines"]) + [{"key": key.as_dict(), "runs": [outcome.as_dict()]}]
-    store.atomic_write_json(path, held)
+        group["source"] = source
+    group["runs"] = [outcome.as_dict() for outcome in outcomes]
+    held["baselines"] = list(held["baselines"]) + [group]
+    try:
+        store.atomic_write_json(path, held)
+    except OSError as error:
+        raise Refused([f"the baselines file {path} cannot be written ({error}); it is as it was"])
 
 
 def run_single(caller: str, callers: str, folder: str, out: str, model: str, environ: Mapping[str, str],
                seeds: Sequence[Mapping[str, Any]], seeded_commit: str, design: str, matches: proof.Match, path: str,
-               source: str, run_id: str = SINGLE_RUN_ID, extra_rows: Optional[ExtraRows] = None) -> Tuple[proof.BaselineKey, proof.RunOutcome]:
-    """Run the kit's single form once on the real executor, as the proof's baseline, and write it as a baseline file.
+               source: str, run_id: str = SINGLE_RUN_ID, extra_rows: Optional[ExtraRows] = None, runs: int = 1
+               ) -> Tuple[proof.BaselineKey, Union[proof.RunOutcome, List[proof.RunOutcome]]]:
+    """Run the kit's single form on the real executor, once or `runs` times one after another, as the proof's baseline, and write
+    the runs as one group of a baseline file.
 
     The form is one unit holding every item of the review, with no shared context, run on `model` in one session through the
-    kit's own plan and scheduler. The run is written to `path` under the key of the seed list, the design, the model and the
-    prompt; an output folder `out` that already holds a record, or a baselines file that already holds the key, is refused."""
-    run = settled_run(caller, callers, folder, out, model, environ)
+    kit's own plan and scheduler. The runs are written to `path` under the key of the seed list, the design, the model and the
+    prompt; an output folder that already holds a record, or a baselines file that already holds the key, is refused. With one run
+    the output folder is `out`, the run's id is `run_id` and the key and the outcome are returned. With more, run k is kept in the
+    folder single-k inside `out` with the id single-k, and the key and the outcomes in order are returned. A run that fails stops
+    the runs after it and nothing is written, so a group is recorded whole or not at all."""
+    if runs < 1:
+        raise Refused([f"the single form is run {runs} times; give one or more runs"])
+    planned = [(run_id, out)] if runs == 1 else [(f"single-{index}", os.path.join(out, f"single-{index}"))
+                                                 for index in range(1, runs + 1)]
+    key: Optional[proof.BaselineKey] = None
+    outcomes: List[proof.RunOutcome] = []
+    for this_id, this_out in planned:
+        which = "" if runs == 1 else f" ({this_id} of {runs})"
+        try:
+            run = settled_run(caller, callers, folder, this_out, model, environ)
+            try:
+                formed = single_plan(run, environ)
+            except ex.CannotRun as error:
+                raise board_check.CannotRun(str(error))
+            this_key = baseline_key(seeds, design, model, formed)
+            if key is None:
+                key = this_key
+                if os.path.exists(path):
+                    try:
+                        if proof.load_baselines(path).recorded(key):
+                            raise Refused([f"the baselines file {path} already holds single runs under this key; a recorded baseline "
+                                           "is not run again"])
+                    except proof.BaselineFileError as error:
+                        raise Refused([str(error)])
+            elif this_key != key:
+                raise Refused([f"the single form's run{which} would be recorded under the key {this_key}, not the key {key} of the "
+                               "runs before it; nothing was written"])
+            outcomes.append(single_outcome(run, formed, environ, seeds, seeded_commit, matches, this_id, extra_rows, which))
+        except OSError as error:
+            made = len(outcomes)
+            raise Refused([f"the single form's run{which} could not read or write a file ({error}); nothing was written to {path}",
+                           f"the {made} single run{'s' if made != 1 else ''} made and paid for before it are kept in {out}"])
+    assert key is not None
     try:
-        formed = single_plan(run, environ)
+        write_baseline(path, source, seeds, key, outcomes)
+    except Refused as error:
+        raise Refused(error.causes + [f"the {len(outcomes)} single run{'s' if len(outcomes) != 1 else ''} made and paid for are kept "
+                                      f"in {out}"])
+    return (key, outcomes[0]) if runs == 1 else (key, outcomes)
+
+
+def single_outcome(run: "command.Run", formed: proof.FormPlan, environ: Mapping[str, str], seeds: Sequence[Mapping[str, Any]],
+                   seeded_commit: str, matches: proof.Match, run_id: str, extra_rows: Optional[ExtraRows],
+                   which: str = "") -> proof.RunOutcome:
+    """One session of the single form on a settled run, on the real executor, in the proof's shape. `which` names the run among
+    several in a refusal."""
+    clock = ex.SystemClock()
+    try:
+        program = ex.require_agent(environ)
     except ex.CannotRun as error:
         raise board_check.CannotRun(str(error))
-    key = baseline_key(seeds, design, model, formed)
-    if os.path.exists(path):
-        try:
-            if proof.load_baselines(path).recorded(key):
-                raise Refused([f"the baselines file {path} already holds single runs under this key; a recorded baseline is not run "
-                               "again"])
-        except proof.BaselineFileError as error:
-            raise Refused([str(error)])
-    clock = ex.SystemClock()
-    executor = ex.ClaudeCliExecutor(program=ex.require_agent(environ), environ=dict(environ), clock=clock, out=run.streams_folder)
+    executor = ex.ClaudeCliExecutor(program=program, environ=dict(environ), clock=clock, out=run.streams_folder)
     rules = run.prepared.rules
     runner = scheduler.Scheduler(executor, clock, cannot_judge=rules.cannot_judge, fail=rules.fail,
                                  retrieval=kit_caller.RETRIEVAL_TOOL in run.prepared.tools)
@@ -303,19 +356,16 @@ def run_single(caller: str, callers: str, folder: str, out: str, model: str, env
     except ex.CannotRun as error:
         raise board_check.CannotRun(str(error))
     except (scheduler.RootFailed, ex.StartReportFailed) as error:
-        raise Refused([f"the single form's run failed: {error}"])
+        raise Refused([f"the single form's run failed{which}: {error}"])
     failures = [lane.failure for lane in result.lanes if lane.failure is not None]
     if failures:
-        raise Refused([f"the single form's session failed: {'; '.join(each['problems'])}" for each in failures])
+        raise Refused([f"the single form's session failed{which}: {'; '.join(each['problems'])}" for each in failures])
     figures, problems = command.figures_of_run(run.streams_folder, before)
     if problems:
-        raise Refused([f"the single form's {problem}" for problem in problems])
+        raise Refused([f"the single form's {problem}{which}" for problem in problems])
     if extra_rows is not None:
         result = types.SimpleNamespace(lanes=widened(result.lanes, formed.declaration.shape.findings.table, extra_rows))
-    outcome = proof.outcome_from_run(run_id, formed, result, figures, seeds, matches, seeded_commit=seeded_commit,
-                                     rules=rules)
-    write_baseline(path, source, seeds, key, outcome)
-    return key, outcome
+    return proof.outcome_from_run(run_id, formed, result, figures, seeds, matches, seeded_commit=seeded_commit, rules=run.prepared.rules)
 
 
 # --- The guard a proof command holds before it pays for a single run --------------------------------
@@ -357,13 +407,19 @@ def baseline_lock(path: str) -> Iterator[None]:
     writing the baseline, so two invocations cannot both pay for one key and a write cannot drop another's. A lock already held is
     refused naming it, not waited for."""
     lock = f"{os.path.realpath(path)}.lock"
-    os.makedirs(os.path.dirname(lock), exist_ok=True)
-    with open(lock, "a", encoding="utf-8") as handle:
+    try:
+        os.makedirs(os.path.dirname(lock), exist_ok=True)
+        handle = open(lock, "a", encoding="utf-8")
+    except OSError as error:
+        raise Refused([f"the lock {lock} on the baselines file {path} cannot be made ({error}); nothing was run"])
+    with handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Refused([f"the lock {lock} is held by another run of a proof command on the baselines file {path}; wait for it "
                            "to finish"])
+        except OSError as error:
+            raise Refused([f"the lock {lock} on the baselines file {path} cannot be taken ({error}); nothing was run"])
         try:
             yield
         finally:

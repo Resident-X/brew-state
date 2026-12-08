@@ -1,0 +1,16 @@
+id: EV-SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T04:49:51.922141Z"
+artifact:
+  kind: external
+  reference: 'inspection of board_check.py on the committed tree (scratch clone at ac3b1707) passes all 7 tracked designs: circuit-review-proof, gate-proof and record-keys-proof widened (206, 18, 18 strokes) with no silk line; review-proof and method-proof design files unchanged since their closing rounds and pass by one workmanship-acceptance.yaml entry each (silk_line_width, scope SILK_LINE_WIDTH_MM, counts 95 and 72, reason reading exactly ''A proof design is never fabricated.''); heater wall board has nothing under the figures; test_board_review_history Proof passes; review-proof''s design files are untouched so its layout baseline key is unchanged; review_seed.py on review-proof writes the 22-seed copy and its pre-order check reports RESULT PASS, so no seed moves the thin-silk count; no copper changed and no baseline recorded; review_seed.py was not re-run after round 1, whose only review-proof change is that entry''s reason text'
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-8bcca177b721e1a3
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C4
+    type: satisfies

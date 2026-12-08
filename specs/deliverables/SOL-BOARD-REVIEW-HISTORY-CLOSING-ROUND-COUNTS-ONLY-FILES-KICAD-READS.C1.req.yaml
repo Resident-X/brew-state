@@ -1,0 +1,12 @@
+id: SOL-BOARD-REVIEW-HISTORY-CLOSING-ROUND-COUNTS-ONLY-FILES-KICAD-READS.C1
+type: criterion
+title: The review record history command's closing-round check counts only the files KiCad reads for the board
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The layout review record history command's closing-round check, which fails a board whose design files changed since its closing round's commit, counts as design files only those KiCad reads for the board, and not a board's own records or the analysis folders beside it, so that the main board, whose files under signal-study and circuit-proof changed after its review round 9 at 16e262a1 and is reported failing the closing-round check on them, is judged on its design files alone. A design file changed after the closing round still fails. Tests in throwaway repositories show a change to a file KiCad does not read passes and a change to one it reads fails. Out of scope, judging any verdict.
+links:
+  - target: SOL-BOARD-REVIEW-HISTORY-CLOSING-ROUND-COUNTS-ONLY-FILES-KICAD-READS
+    type: criterion-of

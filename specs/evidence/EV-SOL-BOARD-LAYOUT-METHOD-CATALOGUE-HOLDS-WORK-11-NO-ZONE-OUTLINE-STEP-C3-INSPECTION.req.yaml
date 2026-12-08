@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T04:49:31.559961Z"
+artifact:
+  kind: external
+  reference: 'inspection of hardware/tools/tests/fixtures/review_baselines/layout_single_runs.json (22-seed group, commit 9f6953ba) and the proof run record of 2026-12-08 against C3: five single-reviewer runs on claude-sonnet-5-5 through task hw:review-proof found 22, 22, 22, 21, 22 of 22 seeds (S22 found by four), total 9.69 USD, mean 1.94 USD and 371 s; the proof run found 22 of 22 in the design loop and the pre-order round, S22 (WORK-11) included, not fewer than the fewest single run and no seed every single run found missed; its time and cost against the kit bounds, recorded not required: design loop 432 s against 185 s and 2.74 USD against 2.42 USD; pre-order round 416 s and 8.17 USD; proof total about 10.9 USD'
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-beee0c713467bbe1
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C3
+    type: satisfies

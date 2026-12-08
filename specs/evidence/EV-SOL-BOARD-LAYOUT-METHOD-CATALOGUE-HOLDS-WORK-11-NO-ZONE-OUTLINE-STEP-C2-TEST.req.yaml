@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP-C2-TEST
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:31.058485Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_review_seed.py::test_the_work_11_seed_adds_one_connected_copper_area_whose_right_edge_steps_08_mm_in_by_a_45_degree_run_half_way_down
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-beee0c713467bbe1
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+    type: satisfies

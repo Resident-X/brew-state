@@ -1,0 +1,16 @@
+id: EV-SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T04:49:51.774424Z"
+artifact:
+  kind: external
+  reference: 'inspection of commit 283fca35 widens main-board.kicad_pcb silk only (1,476 strokes to 0.15 mm, copper unchanged; signal-study manifest sha256 and commit moved to 283fca35 in 53c7f915 and test_signal_study_manifest_current passes); board_check.py run on a scratch clone of the committed tree at ac3b1707 with KiCad 10.0.7: RESULT PASS all 7 designs, main board 141 silk_text_height lines ACCEPTED by workmanship-acceptance.yaml rule silk_text_height scope SILK_TEXT_HEIGHT_MM count 141 signed under S-46, and every one of the 141 a 0.8 mm text (TheMainBoardsSilkAcceptanceHoldsOnlyItsOwnTexts holds that on the real board), no silk_line_width line, no new violation; KiCad silk_overlap rose 15 to 27 (12 new silk-to-silk pairs C302/D532 x2 at 0.127 mm, D791/J791 x3 at 0.143 mm, F701/F731 x7 at 0.130 mm, none touching) recorded in severity-policy.yaml count 27 signed on the owner''s behalf; test_main_board_layout_chain, test_board_check_kicad_report and test_board_check_kicad_workmanship_acceptance pass; the manifest''s comment now states 283fca35 is the silk-only successor of the reviewed cdb3629e with its SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 re-review still owed before payment, and signal-study.md says the same'
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-8bcca177b721e1a3
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C3
+    type: satisfies

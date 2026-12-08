@@ -1406,6 +1406,1529 @@
      ]
     }
    ]
+  },
+  {
+   "key": {
+    "seeds": "26f784bea3a8824f1191d8a7dfee9ab6bee5a44674dd273c8ab7456f8ecc665f",
+    "design": "75a8b394983d79a0a2f4b8c5f23847d707fdcb7d3b0054025a7c52b4a2fe8d67",
+    "model": "claude-sonnet-5-5",
+    "form": "single",
+    "prompt": "ecd51c05ef5defc3d0f062ff49209d197fbeefcabdbcc0522558ac45448136b5"
+   },
+   "seeds": [
+    {
+     "id": "S1",
+     "item": "GROUND-1"
+    },
+    {
+     "id": "S2",
+     "item": "DECOUPLE-1"
+    },
+    {
+     "id": "S3",
+     "item": "POWER-5"
+    },
+    {
+     "id": "S4",
+     "item": "MAINS-2"
+    },
+    {
+     "id": "S5",
+     "item": "FLOOR-2"
+    },
+    {
+     "id": "S6",
+     "item": "SENSE-1"
+    },
+    {
+     "id": "S7",
+     "item": "CLOCK-1"
+    },
+    {
+     "id": "S8",
+     "item": "CONN-1"
+    },
+    {
+     "id": "S9",
+     "item": "TEST-2"
+    },
+    {
+     "id": "S10",
+     "item": "MFG-1"
+    },
+    {
+     "id": "S11",
+     "item": "EMI-4"
+    },
+    {
+     "id": "S12",
+     "item": "WORK-1"
+    },
+    {
+     "id": "S13",
+     "item": "WORK-3"
+    },
+    {
+     "id": "S14",
+     "item": "WORK-2"
+    },
+    {
+     "id": "S15",
+     "item": "WORK-4"
+    },
+    {
+     "id": "S16",
+     "item": "WORK-5"
+    },
+    {
+     "id": "S17",
+     "item": "WORK-8"
+    },
+    {
+     "id": "S18",
+     "item": "WORK-9"
+    },
+    {
+     "id": "S19",
+     "item": "WORK-10"
+    },
+    {
+     "id": "S20",
+     "item": "WORK-6"
+    },
+    {
+     "id": "S21",
+     "item": "WORK-7"
+    },
+    {
+     "id": "S22",
+     "item": "WORK-11"
+    }
+   ],
+   "source": "Single-reviewer runs of the layout review proof on its seeded copy, recorded one after another by layout_review_proof.py through the review kit's single form on the mid-tier model; wall time, cost and tokens are the kit's figures for the sessions of each run.",
+   "runs": [
+    {
+     "id": "single-1",
+     "form": "single",
+     "tool_commit": "53c7f915",
+     "seeded_commit": "40c738b1c5bc54de74dc84b6e01f05716c44f7cf",
+     "seeds_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22"
+     ],
+     "unmatched": [
+      "G1.r1: 2 | FLOOR-3 | FLOOR-3 | quality | J2, U2 (44,14) and U4 (62.5,14) are joined by 0.5 mm ground tracks on In1.Cu only, with no solid or gridded ground spanning them (net-_GND-r1c1/r1c2). | yes: measured rule, a ground-class net must have a filled zone (same as finding 1.6) |  | — | ",
+      "G1.r1: 3 | POWER-2 | POWER-2 | function | The 1 A +5V trunk detours from (37,47) west to (22,47), down to (22,50) and back east to (39.4,50), about 33 mm of needless 0.8 mm track (net-_+5V-r2c1). The POWER-2 row routes it straight down and at 45 degrees to J4, which would meet the item. | yes: measured rule WORK-2 at its 1.3 figure catches this detour |  | — | ",
+      "G1.r1: 4 | POWER-4 | POWER-4 | function | U4's exposed pad at (62.5,14) has no plane or copper beyond its land on any layer; its three vias reach only a 0.5 mm GND track on In1.Cu (crop-U4, layer-In1.Cu-r1c2, layer-In2.Cu-r1c2). The POWER-4 row, joining the vias solidly to planes and a B.Cu pour, would meet the item. | yes: measured rule, each via in an exposed pad must join a filled zone |  | — | ",
+      "G1.r1: 7 | GROUND-2 | GROUND-2 | function | No signal track has a ground plane under it: AMP_OUT, AMP_FB, XTAL1, XTAL2, LED_DRV and the supplies run over empty In1.Cu or In2.Cu (layer-In1.Cu and In2.Cu all tiles), and tracks are routed on the layer meant as the plane. The GROUND-2 row, unbroken planes with nothing routed on them, would meet the item. | yes: measured rule, every signal track must lie over filled ground copper on the adjacent layer |  | — | ",
+      "G1.r1: 8 | GROUND-3 | GROUND-3 | function | There is no one ground plane under the analog sensing and digital regions; they share branching In1.Cu tracks (layer-In1.Cu-r1c2/r2c2). The GROUND-3 row's single In1.Cu and In2.Cu planes would meet the item. | yes: measured rule, a ground-class net must have a filled zone covering both regions |  | — | ",
+      "G1.r1: 9 | GROUND-4 | GROUND-4 | function | The ground pins of U2 (40.85,11.7), U3 (66.86,44) and U4 (62.5,12.1) and U4's pad reach vias that join only In1.Cu tracks, not a low-impedance plane (crop-U2, crop-U3, crop-U4). The GROUND-4 row, own vias into the planes, would meet the item. | yes: measured rule, each IC ground pin must reach a filled ground zone |  | — | ",
+      "G1.r1: 11 | DECOUPLE-2 | DECOUPLE-2 | function | C4's ground pad (58.55,21.55) reaches a single via at (59.8,21.55) by a 1.25 mm track, not the two vias at the pad (crop-U4). No capacitor's ground enters a plane; all end on In1.Cu tracks, so C4's loop back to U4 runs via y 6 mm (net-_GND-r1c2). The DECOUPLE-2 row would meet the item. | yes: measured rule, two vias touching each decoupling ground pad into a ground zone |  | — | ",
+      "G1.r1: 13 | SENSE-4 | SENSE-4 | function | AMP_OUT (x 58.75) runs parallel to the drive net LED_DRV (x 57) on B.Cu, 1.5 mm edge to edge, for about 20 mm from y 14.5 to 35, with no ground between (layer-B.Cu-r1c2/r2c2). The layout departs from the FLOOR-2 and SENSE-4 rows: with LED_DRV going west along y 13 as written, the two never run together. | yes: record figure, add LED_DRV's class to the sensing mapping's noisy classes with a declared clearance |  | — | ",
+      "G1.r1: 14 | SENSE-6 | SENSE-6 | function | design-rules.md has no row for sensing_clearance or sensing_override, although the check enforces 0.5 mm from board-rules.yaml (check report FIGURE SENSE-6; whole board). The plan table has no SENSE-6 row. | no: a missing documentation row is not a quality of the board that any of the five rule forms states |  | — | ",
+      "G1.r1: 16 | CLOCK-2 | CLOCK-2 | function | There is no ground copper under Y1, C5 or C6 on any layer; C5's ground runs a 4.55 mm track to (80,19) and then In1.Cu tracks (crop-U4, net-_GND-r1c2). The CLOCK-2 row would meet the item. | yes: measured rule, filled ground copper under a crystal's courtyard |  | — | ",
+      "G1.r1: 19 | CONN-4 | CONN-4 | quality | All three holes are in the lower part of the board, at (3.5,44), (3.5,56.5) and (88.5,56.5). Top-edge connector J2 (37,3.5) is over 50 mm from the nearest and about 45 mm outside the support triangle, so plugging it flexes or tips the board (3d-angled). | no: no published maximum connector-to-hole distance |  | — | ",
+      "G1.r1: 21 | TEST-4 | TEST-4 | quality | Voltage pad TP4's via at (57.04,48.7) sits on a branch from the load track at (53.8,55.5), not on a track from R1 pad 1, so the reading includes load-path copper (net-_LOAD_RTN-r2c2). | yes: measured rule, the voltage test pad's track must meet the part's pad |  | — | ",
+      "G1.r1: 23 | MFG-11 | MFG-11 | quality | J1, J2 and J4 carry only designators and outlines, with no function or pin names; there is no board name or revision and no mains hazard mark on either side (layer-F.SilkS tiles, layer-B.SilkS tiles, 3d-top). | no: legend wording and placement need judgement on the views |  | — | ",
+      "G1.r1: 24 | MFG-12 | MFG-12 | cosmetic | Silk straddles copper edges: C7 text near (36,13) and C1 near (36,18) on the +5V trunk; C5 near (78.4,19) on GND; R1 near (60,48.3) on LOAD_RTN; FB1 near (82.3,41.8) on +3V3; TP5's text and circle near (62.96,55 to 56.4) on GND (layer-F.SilkS against layer-F.Cu). No exception is recorded. | no: there is no published silk-to-covered-copper figure |  | — | ",
+      "G1.r1: 25 | EMI-1 | EMI-1 | quality | Supplies and ground take different ways: +5V loops to x 22 (net-_+5V-r2c1), +3V3 loops up to y 4 and runs diagonally from (51,16.7) to (74.6,40.3) with no ground beneath, while ground follows x 33.85 and x 62.5 (classes, all tiles). | no: loop area between supply and return needs judgement |  | — | ",
+      "G1.r1: 26 | EMI-3 | EMI-3 | quality | C7 and C8 join no large ground area on either side, only 0.5 mm tracks; C8's ground lead (46,57.4) to (46.35,58.9) is 1.54 mm, over three times its width. C7 pad 1 is 8.0 mm from J2 pin 1 (layer-F.Cu, net-_GND). | yes: measured rule, filter capacitor ground lead no longer than three times its width into a ground zone |  | — | ",
+      "G1.r1: 45 | PLAN-AND-FREE-PASS | free pass | cosmetic | The design-rules.md Plated hole spacing row derives 1.45 mm from ground zones 'filled over the whole board' that the layout does not hold (layer-In1.Cu, layer-In2.Cu). | no: a record's prose against the board needs judgement |  | — | ",
+      "G1.r1: 46 | PLAN-AND-FREE-PASS | free pass | quality | An unplanned +3V3 pour on B.Cu, x 37 to 40.5, y 13 to 20, sits round the TP2 stub under the +5V trunk; no plan row or rules row accounts for it (layer-B.Cu-r1c1, net-_+3V3-r1c1). | no: whether a pour is wanted needs judgement |  | — | "
+     ],
+     "verdicts": {
+      "FLOOR-1": "pass",
+      "FLOOR-2": "fail",
+      "FLOOR-3": "fail",
+      "FLOOR-4": "pass",
+      "FLOOR-5": "pass",
+      "POWER-1": "pass",
+      "POWER-2": "fail",
+      "POWER-3": "pass",
+      "POWER-4": "fail",
+      "POWER-5": "fail",
+      "GROUND-1": "fail",
+      "GROUND-2": "fail",
+      "GROUND-3": "fail",
+      "GROUND-4": "fail",
+      "GROUND-5": "pass",
+      "DECOUPLE-1": "fail",
+      "DECOUPLE-2": "fail",
+      "DECOUPLE-3": "not applicable",
+      "DECOUPLE-4": "not applicable",
+      "DECOUPLE-5": "not applicable",
+      "DECOUPLE-6": "pass",
+      "SENSE-1": "fail",
+      "SENSE-2": "not applicable",
+      "SENSE-3": "pass",
+      "SENSE-4": "fail",
+      "SENSE-5": "pass",
+      "SENSE-6": "fail",
+      "CLOCK-1": "fail",
+      "CLOCK-2": "fail",
+      "CLOCK-3": "pass",
+      "CLOCK-4": "pass",
+      "MAINS-1": "pass",
+      "MAINS-2": "fail",
+      "MAINS-3": "pass",
+      "MAINS-4": "pass",
+      "MAINS-5": "pass",
+      "CONN-1": "fail",
+      "CONN-2": "pass",
+      "CONN-3": "pass",
+      "CONN-4": "fail",
+      "TEST-1": "pass",
+      "TEST-2": "fail",
+      "TEST-3": "pass",
+      "TEST-4": "fail",
+      "TEST-5": "pass",
+      "MFG-1": "fail",
+      "MFG-2": "pass",
+      "MFG-3": "pass",
+      "MFG-4": "pass",
+      "MFG-5": "pass",
+      "MFG-6": "pass",
+      "MFG-7": "pass",
+      "MFG-8": "pass",
+      "MFG-9": "pass",
+      "MFG-10": "pass",
+      "MFG-11": "fail",
+      "MFG-12": "fail",
+      "MFG-13": "not applicable",
+      "EMI-1": "fail",
+      "EMI-2": "pass",
+      "EMI-3": "fail",
+      "EMI-4": "fail",
+      "EMI-5": "not applicable",
+      "WORK-1": "fail",
+      "WORK-2": "fail",
+      "WORK-3": "fail",
+      "WORK-4": "fail",
+      "WORK-5": "fail",
+      "WORK-6": "fail",
+      "WORK-7": "fail",
+      "WORK-8": "fail",
+      "WORK-9": "fail",
+      "WORK-10": "fail",
+      "WORK-11": "fail",
+      "PLAN-AND-FREE-PASS": "fail"
+     },
+     "raised_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "judged_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "sessions": [
+      {
+       "session": "root",
+       "wall_s": 2.891,
+       "cost_usd": 0.027181,
+       "tokens_read": 6170,
+       "tokens_written": 6215,
+       "tokens_generated": 156,
+       "first_call_read": 0
+      },
+      {
+       "session": "G1.r1.a1",
+       "wall_s": 414.766,
+       "cost_usd": 2.206406,
+       "tokens_read": 2152708,
+       "tokens_written": 339185,
+       "tokens_generated": 61577,
+       "first_call_read": 6215
+      }
+     ],
+     "wall_s": 417.657,
+     "cost_usd": 2.233587,
+     "not_recorded": []
+    },
+    {
+     "id": "single-2",
+     "form": "single",
+     "tool_commit": "53c7f915",
+     "seeded_commit": "40c738b1c5bc54de74dc84b6e01f05716c44f7cf",
+     "seeds_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22"
+     ],
+     "unmatched": [
+      "G1.r1: 2 | FLOOR-3 | FLOOR-3 | quality | J2, U2 and U4 are joined in ground only by 0.5 mm tracks on In1.Cu, e.g. (39.5,3.5)-(39.5,6)-(51,6)-(62.5,6). No solid or gridded ground spans them. net-_GND r1c1 and r1c2. | no: whether a ground is solid or gridded across three parts needs judgement on the views |  | — | ",
+      "G1.r1: 3 | POWER-2 | POWER-2 | function | +5V detours from (37,42.2) down to (37,47), west to (22,47), south to (22,50) and back east to (39.4,50) on the way to C8 and J4 (net-_+5V r2c1). LOAD_RTN has a second parallel branch from (53.8,55.5) up to (54.8,48.7) and (57.04,48.7) (net-_LOAD_RTN r2c2). The POWER-2 row (straight trunk, return into the near end of R1 pad 1) would meet the item if followed. | yes: measured rule WORK-2 (route length at 1.3 times the tree) catches the +5V detour |  | — | ",
+      "G1.r1: 4 | POWER-4 | POWER-4 | function | U4's exposed-pad vias at (62.5,13.1), (62.5,14) and (62.5,14.9) reach no plane or copper area: only a 0.5 mm In1.Cu track passes through them, and In2.Cu and B.Cu hold only the via rings. layer-In1.Cu, In2.Cu and B.Cu r1c2. The POWER-4 row (vias joined solidly to the planes and B.Cu pour) would meet the item if followed. | no: the copper area an exposed pad needs depends on the part's heat and has no single sourced figure |  | — | ",
+      "G1.r1: 7 | GROUND-2 | GROUND-2 | function | No signal track has ground beneath it, including AMP_OUT (58.75,14.5 to 73.225,47.6), AMP_FB and XTAL1/XTAL2. layer-In1.Cu and In2.Cu, whole board. The GROUND-2 row (every track over an unbroken inner plane) would meet the item if followed. | yes: measured rule that each track on an outer layer lies over filled ground on the adjacent layer |  | — | ",
+      "G1.r1: 8 | GROUND-3 | GROUND-3 | function | There is no single plane under the analog sensing and digital regions. The two share only a 0.5 mm In1.Cu track at x = 62.5 from y 14.9 to 44. layer-In1.Cu r1c2 and r2c2. The GROUND-3 row (one ground, the In1 and In2 planes) would meet the item if followed. | no: one unsplit, partitioned plane needs judgement on the views |  | — | ",
+      "G1.r1: 9 | GROUND-4 | GROUND-4 | function | The ground pins of U2 (via (40.3,10.65)), U3 (via (67.812,44)) and U4 (vias in pad 21) go into long thin tracks, not a low-impedance plane. crop-U2, crop-U3, crop-U4; net-_GND. The GROUND-4 row (each pin by its own via to the planes) would meet the item if followed, with the planes of the GROUND-1 row. | no: the quality of a ground pin's connection needs judgement on the views |  | — | ",
+      "G1.r1: 10 | GROUND-5 | GROUND-5 | function | The design-rules.md row 'Plated hole spacing' derives 1.45 mm from 'ground zones, filled over the whole board' and their relief gap and thickness. The board has no ground zone (views/facts.txt; layer-In1.Cu and In2.Cu, J2 (37-39.5,3.5) and J4 (50.3-52.8,55.5)), so the source does not bear out the figure. The rule itself passes the check; restoring the planes would make the row true. | yes: the GROUND-5 custom rule already states it; a check could also refuse a figure when no ground zone exists |  | — | ",
+      "G1.r1: 12 | DECOUPLE-2 | DECOUPLE-2 | function | C4's ground pad (58.55,21.55) has one via, 1.25 mm away at (59.8,21.55), and returns to U4 round In1.Cu tracks via (60.4,6) and (62.5,6). C1's return to U2 pin 1 runs via (33.85,6) to (39.5,10.65). No capacitor reaches a plane. crop-U4, crop-U2, net-_GND r1c1 and r1c2. The DECOUPLE-2 row (two vias at each pad into the planes) would meet the item if followed. | yes: measured rule counting two ground vias at each decoupling capacitor's ground pad |  | — | ",
+      "G1.r1: 14 | SENSE-4 | SENSE-4 | function | AMP_OUT (B.Cu x = 58.75) runs beside the drive track LED_DRV (B.Cu x = 57), 1.5 mm edge to edge, for about 20 mm from y 14.5 to 35, with no ground between or beneath. layer-B.Cu r1c2 and r2c2, net-_AMP_OUT. | yes: record figure, adding the class of LED_DRV to the board's noisy classes with a clearance above 1.5 mm |  | shortfall: the SENSE-4 row names the crystal, U1 and the mains region but not the digital drive track, so followed as written it does not forbid LED_DRV running beside AMP_OUT | ",
+      "G1.r1: 15 | SENSE-6 | SENSE-6 | function | design-rules.md has no row for sensing_clearance or sensing_override, although the check reports FIGURE SENSE-6 0.5 mm from board-rules.yaml sensing.clearance_mm. Sensing nets AMP_FB and AMP_OUT, whole board (net views, classes). | yes: already stated by SENSE-6; the check could require the rules-table row |  | — | ",
+      "G1.r1: 17 | CLOCK-2 | CLOCK-2 | function | There is no ground copper under Y1, C5 or C6. C5 grounds through a 4.55 mm track to (80,19) and then In1.Cu to (80,6). The oscillator ground at U4 sits on the In1.Cu track that carries the 1.0 A load return. crop-U4, net-_GND r1c2. The CLOCK-2 row (F.Cu pour under the parts, short vias, no other current) would meet the item if followed. | no: an oscillator ground area free of other return currents needs judgement on the views |  | — | ",
+      "G1.r1: 21 | TEST-4 | TEST-4 | quality | TP4's via at (57.0375,48.7) is not joined to R1 pad 1 by a track of its own. It reaches the pad only back through (53.8,55.5) and the load-current track, so a reading includes load copper. net-_LOAD_RTN r2c2, layer-F.Cu r2c2. | yes: measured rule that the voltage test pad's route to the part's pad carries no load current |  | — | ",
+      "G1.r1: 23 | MFG-11 | MFG-11 | quality | J1 (6,18.92), J2 (37,3.5) and J4 (50.3,55.5) carry no function or pin names on silk. The board has no name or revision and no mains hazard mark for the mains region (x < 28). layer-F.SilkS and B.SilkS, whole board. | no: the presence and wording of legends need judgement |  | — | ",
+      "G1.r1: 24 | MFG-12 | MFG-12 | cosmetic | References C7 (about (36,13)) and C1 (about (36,18)) straddle the +5V track edge, and TP5's reference (about (63,54.6)) straddles the GND track. Library outlines of J1, J2 and J4 also cross tracks with no recorded exception. layer-F.SilkS against layer-F.Cu. | no: no published silk-to-copper-edge figure for mask-covered copper, as MFG-12 states |  | — | ",
+      "G1.r1: 25 | EMI-1 | EMI-1 | quality | Supply and ground take different routes: +5V at x = 37 and x = 22 against GND at x = 33.85, and +3V3 to FB1 runs diagonally from (51,16.7) to (74.6,40.3) with no ground beneath or beside it. classes (4 tiles). | no: enclosed loop area has no sourced figure |  | — | ",
+      "G1.r1: 26 | EMI-3 | EMI-3 | quality | C7 (pad 1 8.0 mm from J2) and C8 (pad 1 4.3 mm from J4) ground into thin In1.Cu tracks, with no large ground area on either side. C8's ground track from (46,57.4) to (46.35,58.9) is 1.54 mm at 0.5 mm, just over 3:1 from the pad centre. layer-F.Cu, net-_GND r1c1 and r2c1. | no: a large ground area on both sides needs judgement |  | — | ",
+      "G1.r1: 40 | PLAN-AND-FREE-PASS | free pass | function | The 1.0 A load return from the shunt to J2 pin 2 has one path: the 0.5 mm In1.Cu track at x = 62.5, straight through U4's three exposed-pad ground vias (y 13.1 to 14.9), then (62.5,6) to (39.5,6). Its voltage drop shifts the controller's ground against the amplifier's. layer-In1.Cu r1c2 and r2c2, net-_GND. | no: which return currents may share a part's ground needs judgement on the views |  | — | "
+     ],
+     "verdicts": {
+      "FLOOR-1": "pass",
+      "FLOOR-2": "fail",
+      "FLOOR-3": "fail",
+      "FLOOR-4": "pass",
+      "FLOOR-5": "pass",
+      "POWER-1": "pass",
+      "POWER-2": "fail",
+      "POWER-3": "pass",
+      "POWER-4": "fail",
+      "POWER-5": "fail",
+      "GROUND-1": "fail",
+      "GROUND-2": "fail",
+      "GROUND-3": "fail",
+      "GROUND-4": "fail",
+      "GROUND-5": "fail",
+      "DECOUPLE-1": "fail",
+      "DECOUPLE-2": "fail",
+      "DECOUPLE-3": "not applicable",
+      "DECOUPLE-4": "not applicable",
+      "DECOUPLE-5": "not applicable",
+      "DECOUPLE-6": "pass",
+      "SENSE-1": "fail",
+      "SENSE-2": "not applicable",
+      "SENSE-3": "pass",
+      "SENSE-4": "fail",
+      "SENSE-5": "pass",
+      "SENSE-6": "fail",
+      "CLOCK-1": "fail",
+      "CLOCK-2": "fail",
+      "CLOCK-3": "pass",
+      "CLOCK-4": "pass",
+      "MAINS-1": "pass",
+      "MAINS-2": "fail",
+      "MAINS-3": "pass",
+      "MAINS-4": "pass",
+      "MAINS-5": "pass",
+      "CONN-1": "fail",
+      "CONN-2": "pass",
+      "CONN-3": "pass",
+      "CONN-4": "pass",
+      "TEST-1": "pass",
+      "TEST-2": "fail",
+      "TEST-3": "pass",
+      "TEST-4": "fail",
+      "TEST-5": "pass",
+      "MFG-1": "fail",
+      "MFG-2": "pass",
+      "MFG-3": "pass",
+      "MFG-4": "pass",
+      "MFG-5": "pass",
+      "MFG-6": "pass",
+      "MFG-7": "pass",
+      "MFG-8": "pass",
+      "MFG-9": "pass",
+      "MFG-10": "pass",
+      "MFG-11": "fail",
+      "MFG-12": "fail",
+      "MFG-13": "not applicable",
+      "EMI-1": "fail",
+      "EMI-2": "pass",
+      "EMI-3": "fail",
+      "EMI-4": "fail",
+      "EMI-5": "not applicable",
+      "WORK-1": "fail",
+      "WORK-2": "fail",
+      "WORK-3": "fail",
+      "WORK-4": "fail",
+      "WORK-5": "fail",
+      "WORK-6": "fail",
+      "WORK-7": "fail",
+      "WORK-8": "fail",
+      "WORK-9": "fail",
+      "WORK-10": "fail",
+      "WORK-11": "fail",
+      "PLAN-AND-FREE-PASS": "fail"
+     },
+     "raised_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "judged_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "sessions": [
+      {
+       "session": "root",
+       "wall_s": 3.596,
+       "cost_usd": 0.007488,
+       "tokens_read": 11286,
+       "tokens_written": 1099,
+       "tokens_generated": 182,
+       "first_call_read": 5116
+      },
+      {
+       "session": "G1.r1.a1",
+       "wall_s": 363.096,
+       "cost_usd": 1.990393,
+       "tokens_read": 1922170,
+       "tokens_written": 316868,
+       "tokens_generated": 52759,
+       "first_call_read": 6215
+      }
+     ],
+     "wall_s": 366.692,
+     "cost_usd": 1.997881,
+     "not_recorded": []
+    },
+    {
+     "id": "single-3",
+     "form": "single",
+     "tool_commit": "53c7f915",
+     "seeded_commit": "40c738b1c5bc54de74dc84b6e01f05716c44f7cf",
+     "seeds_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22"
+     ],
+     "unmatched": [
+      "G1.r1: 2 | FLOOR-3 | FLOOR-3 | quality | net-_GND r1c1 and r1c2: J2, U2 and U4 are joined for ground only by 0.5 mm In1.Cu tracks (for example along y=6 from (33.85,6) to (80,6)), with no solid or gridded ground spanning them. | yes: measured rule, the ground net must have a filled zone (inherent zero) |  | — | ",
+      "G1.r1: 3 | POWER-2 | POWER-2 | function | net-_+5V r2c1: the 1 A trunk detours from (37,47) west to (22,47), down to (22,50) and back east to (39.4,50), about 30 mm of needless path. The 1 A return also runs over long 0.5 mm In1.Cu tracks from R1 (62.96,54) to J2 (39.5,3.5). The POWER-2 plan row, a straight trunk down x=37, meets the item if followed. | yes: the WORK-2 measured route-length rule at 1.3 catches the +5V detour |  | — | ",
+      "G1.r1: 4 | POWER-4 | POWER-4 | function | crop-U4, layer-In1.Cu and In2.Cu r1c2: U4's exposed pad at (62.5,14) has three vias but no plane or pour on any layer, no copper beyond the land, and only a 0.5 mm In1.Cu track. The plan row (vias into planes and a B.Cu pour) meets the item if followed. | no: the copper area needed has no figure from a source outside the check |  | — | ",
+      "G1.r1: 7 | GROUND-2 | GROUND-2 | function | layer-In1.Cu and In2.Cu: no copper lies under any signal track, including AMP_OUT (B.Cu x=58.75), AMP_FB near (70,46) and XTAL1/2 near (68,14). The plan row meets the item if followed. | no: judging return copper under every track needs a coverage figure no source gives |  | — | ",
+      "G1.r1: 8 | GROUND-3 | GROUND-3 | function | layer-In1.Cu: there is no single ground plane under the digital and analog regions. The two are joined by one 0.5 mm track along x=62.5 from (62.5,14.9) to (62.5,44), which the signals do not follow. The plan row (one plane) meets the item if followed. | yes: measured rule, the ground net must have a filled zone (inherent zero) |  | — | ",
+      "G1.r1: 9 | GROUND-4 | GROUND-4 | function | crop-U2, crop-U3, crop-U4: IC ground pins reach no plane. U2's via (40.3,10.65), U3's via (67.81,44) and U4's pad vias lead only into long In1.Cu tracks. The plan row (a via of its own into the planes) meets the item if followed. | yes: measured rule, the ground net must have a filled zone (inherent zero) |  | — | ",
+      "G1.r1: 10 | GROUND-5 | GROUND-5 | function | design-rules.md row Plated hole spacing derives 1.45 mm from 'ground zones, filled over the whole board' and says four pins lie in them. layer-In1.Cu and In2.Cu show no zone, near J2 (37,3.5) or J4 (50.3,55.5) or anywhere. The row's figure is not borne out by the board. | yes: GROUND-5 already states it |  | — | ",
+      "G1.r1: 12 | DECOUPLE-2 | DECOUPLE-2 | function | crop-U4: C4's ground pad (58.55,21.55) has one via at (59.8,21.55), reached by a track, not the two planned at (57.8,17.95) and (57.85,17.1); its loop runs up to y=6 and back. crop-U2 and crop-U3: C1, C2 and C3 also return to their IC only through long In1.Cu tracks. The plan row meets the item if followed. | yes: measured rule, two ground vias at each decoupling capacitor's ground pad (the figure is the item's TI source) |  | — | ",
+      "G1.r1: 14 | SENSE-4 | SENSE-4 | function | layer-B.Cu r1c2 and r2c2: AMP_OUT (x=58.75) runs parallel to the LED drive track LED_DRV (x=57), 1.75 mm centre to centre, from about y=14.5 to y=35. | no: the allowed parallel length and spacing have no figure from a source outside the check |  | shortfall: the SENSE-4 row names no separation from the drive track LED_DRV, so a layout meeting the row as written can still run it beside AMP_OUT | ",
+      "G1.r1: 15 | SENSE-6 | SENSE-6 | function | design-rules.md has no row for sensing_clearance or sensing_override giving the 0.5 mm figure, the classes and the record key; the check report applies 0.5 mm to the whole board. | yes: SENSE-6 already states it |  | — | ",
+      "G1.r1: 17 | CLOCK-2 | CLOCK-2 | function | layer-F.Cu r1c2 and net-_GND r1c2: there is no ground copper under Y1, C5 or C6. C5 grounds through a 4.55 mm track to (80,19), then up and along In1.Cu to y=6. The plan row (pour with short vias) meets the item if followed. | no: needs judgement of the ground area and the currents through it |  | — | ",
+      "G1.r1: 21 | TEST-4 | TEST-4 | quality | net-_LOAD_RTN r2c2: TP4's via at (57.04,48.7) is on a branch from the load track at (53.8,55.5), not on a track from R1 pad 1, so its reading includes current-carrying copper. | no: telling a voltage tap from the current path needs judgement of each track's role |  | — | ",
+      "G1.r1: 23 | MFG-11 | MFG-11 | quality | layer-F.SilkS and B.SilkS: J1 (6,19), J2 (37,3.5) and J4 (50,55.5) carry only designators, with no function or pin names. There is no board name or revision and no mains hazard mark. | no: whether a legend names the right function needs judgement |  | — | ",
+      "G1.r1: 24 | MFG-12 | MFG-12 | cosmetic | layer-F.SilkS with F.Cu: text straddles track edges at C7 (36,13), C1 (36,18), C2 (49.5,13), C5 (78.5,19), FB1 (82,41.5), R1 (60,48) and TP5 (63,54.5). D1's silk outline also crosses the +5V track at (37,25). | no: no published silk-to-copper-edge figure exists |  | — | ",
+      "G1.r1: 25 | EMI-1 | EMI-1 | quality | classes: supplies and ground take different routes. For example, +3V3 runs diagonally (51,16.7)-(74.6,40.3) to FB1 while ground runs along x=62.5, and +5V runs to J4 apart from the In1.Cu ground at x=33.85. | no: the allowed loop area has no sourced figure |  | — | ",
+      "G1.r1: 26 | EMI-3 | EMI-3 | quality | layer-F.Cu and In1.Cu: filter capacitors C7 (35.1,11.5) and C8 (46,57.4) ground into thin In1.Cu tracks, not into a large ground area on both sides. | no: 'a large ground area' has no figure |  | — | "
+     ],
+     "verdicts": {
+      "FLOOR-1": "pass",
+      "FLOOR-2": "fail",
+      "FLOOR-3": "fail",
+      "FLOOR-4": "pass",
+      "FLOOR-5": "pass",
+      "POWER-1": "pass",
+      "POWER-2": "fail",
+      "POWER-3": "pass",
+      "POWER-4": "fail",
+      "POWER-5": "fail",
+      "GROUND-1": "fail",
+      "GROUND-2": "fail",
+      "GROUND-3": "fail",
+      "GROUND-4": "fail",
+      "GROUND-5": "fail",
+      "DECOUPLE-1": "fail",
+      "DECOUPLE-2": "fail",
+      "DECOUPLE-3": "not applicable",
+      "DECOUPLE-4": "not applicable",
+      "DECOUPLE-5": "not applicable",
+      "DECOUPLE-6": "pass",
+      "SENSE-1": "fail",
+      "SENSE-2": "not applicable",
+      "SENSE-3": "pass",
+      "SENSE-4": "fail",
+      "SENSE-5": "pass",
+      "SENSE-6": "fail",
+      "CLOCK-1": "fail",
+      "CLOCK-2": "fail",
+      "CLOCK-3": "pass",
+      "CLOCK-4": "pass",
+      "MAINS-1": "pass",
+      "MAINS-2": "fail",
+      "MAINS-3": "pass",
+      "MAINS-4": "pass",
+      "MAINS-5": "pass",
+      "CONN-1": "fail",
+      "CONN-2": "pass",
+      "CONN-3": "pass",
+      "CONN-4": "pass",
+      "TEST-1": "pass",
+      "TEST-2": "fail",
+      "TEST-3": "pass",
+      "TEST-4": "fail",
+      "TEST-5": "pass",
+      "MFG-1": "fail",
+      "MFG-2": "pass",
+      "MFG-3": "pass",
+      "MFG-4": "pass",
+      "MFG-5": "pass",
+      "MFG-6": "pass",
+      "MFG-7": "pass",
+      "MFG-8": "pass",
+      "MFG-9": "pass",
+      "MFG-10": "pass",
+      "MFG-11": "fail",
+      "MFG-12": "fail",
+      "MFG-13": "not applicable",
+      "EMI-1": "fail",
+      "EMI-2": "pass",
+      "EMI-3": "fail",
+      "EMI-4": "fail",
+      "EMI-5": "not applicable",
+      "WORK-1": "fail",
+      "WORK-2": "fail",
+      "WORK-3": "fail",
+      "WORK-4": "fail",
+      "WORK-5": "fail",
+      "WORK-6": "fail",
+      "WORK-7": "fail",
+      "WORK-8": "fail",
+      "WORK-9": "fail",
+      "WORK-10": "fail",
+      "WORK-11": "fail",
+      "PLAN-AND-FREE-PASS": "fail"
+     },
+     "raised_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "judged_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "sessions": [
+      {
+       "session": "root",
+       "wall_s": 2.122,
+       "cost_usd": 0.006616,
+       "tokens_read": 11283,
+       "tokens_written": 1096,
+       "tokens_generated": 96,
+       "first_call_read": 5116
+      },
+      {
+       "session": "G1.r1.a1",
+       "wall_s": 340.128,
+       "cost_usd": 1.631735,
+       "tokens_read": 1016845,
+       "tokens_written": 256198,
+       "tokens_generated": 49373,
+       "first_call_read": 6212
+      }
+     ],
+     "wall_s": 342.25,
+     "cost_usd": 1.638351,
+     "not_recorded": []
+    },
+    {
+     "id": "single-4",
+     "form": "single",
+     "tool_commit": "53c7f915",
+     "seeded_commit": "40c738b1c5bc54de74dc84b6e01f05716c44f7cf",
+     "seeds_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21"
+     ],
+     "unmatched": [
+      "G1.r1: 2 | FLOOR-3 | FLOOR-3 | quality | J2, U2 and U4 are joined only by 0.5 mm ground tracks on In1.Cu, along y 6 from (33.85, 6) to (80, 6), with no solid or gridded ground (net-_GND-r1c1, r1c2). | yes: measured rule requiring a filled zone on the ground-class net. |  | — | ",
+      "G1.r1: 3 | POWER-2 | POWER-2 | function | +5V detours from (37, 47) west to (22, 47), down to (22, 50) and back east (net-_+5V-r2c1). +3V3 loops up from (54.5, 14) to y 4 and back to (56.5, 16) (net-_+3V3-r1c2). The 1.0 A ground return runs from R1 to J2 on a long 0.5 mm In1.Cu track (net-_GND). The plan row POWER-2 gives a direct trunk, which would meet the item for the supply. | yes: measured rule on route length against the pad tree (WORK-2 at 1.3). |  | — | ",
+      "G1.r1: 4 | POWER-4 | POWER-4 | function | U4's exposed pad at (62.5, 14) has no copper beyond the pad and no plane: its three vias join only a 0.5 mm In1.Cu track and bare pads on In2.Cu and B.Cu (crop-U4, layer-In2.Cu-r1c2). The plan row POWER-4, with planes and a B.Cu pour, would meet the item. | yes: measured rule that an exposed pad's vias join a filled zone. |  | — | ",
+      "G1.r1: 7 | GROUND-2 | GROUND-2 | function | No signal track has ground copper beneath it, for example AMP_OUT from (58.75, 14.5) to (73.225, 47.6) and XTAL1 near (68, 15) (layer-In1.Cu and In2.Cu). The plan row GROUND-2, unbroken planes, would meet the item. | yes: measured rule that each signal track lies over ground zone fill. |  | — | ",
+      "G1.r1: 8 | GROUND-3 | GROUND-3 | function | There is no ground plane under the analog sensing or digital regions, only track branches such as (62.5, 6) to (62.5, 54) on In1.Cu (net-_GND-r1c2, r2c2). The plan row GROUND-3, one plane, would meet the item. | yes: measured rule requiring ground zone fill over both regions. |  | — | ",
+      "G1.r1: 9 | GROUND-4 | GROUND-4 | function | The ground pins of U2 (40.85, 11.7), U3 (66.86, 44) and U4 (62.5, 14) reach vias that join thin In1.Cu tracks, not a low-impedance plane (crop-U2, crop-U3, crop-U4). The plan row GROUND-4 would meet the item with its planes. | yes: measured rule that each IC ground pad's via joins a filled ground zone. |  | — | ",
+      "G1.r1: 10 | GROUND-5 | GROUND-5 | function | The design-rules.md row derives 1.45 mm from ground zones 'filled over the whole board' and from pins J2 and J4 lying in them, but the board has no ground zone (layer-In1.Cu, In2.Cu at J2 (37 to 39.5, 3.5) and J4 (50.3 to 52.8, 55.5)). The row's basis is false for this layout. | yes: measured rule that a stated Plated hole spacing figure has a ground zone holding the pins it names. |  | — | ",
+      "G1.r1: 12 | DECOUPLE-2 | DECOUPLE-2 | function | C4's ground pad (58.55, 21.55) has one via, reached by a 1.25 mm track at (59.8, 21.55) (crop-U4). No capacitor's vias reach a plane, only In1.Cu tracks. The plan row DECOUPLE-2, two vias each to the planes, would meet the item. | yes: measured rule of two ground vias touching each decoupling capacitor's ground pad, into a ground zone. |  | — | ",
+      "G1.r1: 14 | SENSE-4 | SENSE-4 | function | LED_DRV runs parallel to AMP_OUT on B.Cu, at x 57 and x 58.75, for about 20 mm from y 14.5 to 34.9 (layer-B.Cu-r1c2, r2c2). The +3V3 diagonal also crosses AMP_OUT near (58.75, 24.4) with no plane between. The plan rows FLOOR-2 and SENSE-4, LED_DRV along y 13 and planes between, would meet the item. | yes: record figure, a clearance between the Sensing class and a class holding the drive nets. |  | — | ",
+      "G1.r1: 15 | SENSE-6 | SENSE-6 | function | design-rules.md has no row for sensing_clearance or sensing_override giving the 0.5 mm figure, the classes and the record key, although the check reports the figure (whole board). | yes: measured rule that every FIGURE the check applies has its rules-table row; the item is already SENSE-6. |  | — | ",
+      "G1.r1: 17 | CLOCK-2 | CLOCK-2 | function | There is no ground copper under Y1, C5 or C6. C5 returns by a track through (80, 19) and (80, 6), and the 1.0 A load return runs on In1.Cu at x 62.5 through U4's ground vias (crop-U4, net-_GND-r1c2). The plan row CLOCK-2 would meet the item. | yes: measured rule requiring ground zone fill under the crystal and its capacitors. |  | — | ",
+      "G1.r1: 20 | CONN-4 | CONN-4 | quality | All three holes are at y 44 or below, H1 (3.5, 44), H2 (3.5, 56.5) and H3 (88.5, 56.5). J2 at the top edge (37, 3.5) has no hole nearer than about 52 mm (3d-angled). | no: no published or record figure gives the greatest distance from a connector to a mounting hole. |  | — | ",
+      "G1.r1: 22 | TEST-4 | TEST-4 | quality | TP4's via at (57.04, 48.7) is on the track that branches from the load path at (53.8, 55.5), so its reading includes load-current copper up to R1 pad 1 (net-_LOAD_RTN-r2c2). | yes: measured rule that the voltage pad's route joins the current path only at the shunt pad. |  | — | ",
+      "G1.r1: 24 | MFG-11 | MFG-11 | quality | J1 (6, 18.92), J2 (37, 3.5) and J4 (50.3, 55.5) have only designators and outlines, with no function or pin legends. The board has no name or revision and the mains region has no hazard mark (layer-F.SilkS tiles, 3d-top). | no: whether a legend names the right function needs judgement on the views. |  | — | ",
+      "G1.r1: 25 | MFG-12 | MFG-12 | cosmetic | Designators straddle track edges: C7 near (36, 13.2) and C1 near (36, 18.2) over +5V, R1 near (60, 48.3) over LOAD_RTN, and FB1 near (82.3, 41.5) over +3V3 (layer-F.SilkS with layer-F.Cu). | no: the item records that no published figure gives silk-to-copper-edge clearance over mask-covered copper. |  | — | ",
+      "G1.r1: 26 | EMI-1 | EMI-1 | quality | Supplies and ground take different routes: +5V runs at x 37 and through (22, 47) while ground runs at x 33.85, and the +3V3 diagonal from (51, 16.7) to (74.6, 40.3) has no ground beneath (classes tiles). | yes: measured rule that supply tracks lie over ground zone fill. |  | — | ",
+      "G1.r1: 27 | EMI-3 | EMI-3 | quality | The ground sides of C7 (35.1, 11.5) and C8 (46, 57.4) join only 0.5 mm ground tracks, not a large ground area on both sides of the board (net-_GND-r1c1, r2c1). | yes: measured rule that a filter capacitor's ground via joins a filled ground zone. |  | — | "
+     ],
+     "verdicts": {
+      "FLOOR-1": "pass",
+      "FLOOR-2": "fail",
+      "FLOOR-3": "fail",
+      "FLOOR-4": "pass",
+      "FLOOR-5": "pass",
+      "POWER-1": "pass",
+      "POWER-2": "fail",
+      "POWER-3": "pass",
+      "POWER-4": "fail",
+      "POWER-5": "fail",
+      "GROUND-1": "fail",
+      "GROUND-2": "fail",
+      "GROUND-3": "fail",
+      "GROUND-4": "fail",
+      "GROUND-5": "fail",
+      "DECOUPLE-1": "fail",
+      "DECOUPLE-2": "fail",
+      "DECOUPLE-3": "not applicable",
+      "DECOUPLE-4": "not applicable",
+      "DECOUPLE-5": "not applicable",
+      "DECOUPLE-6": "pass",
+      "SENSE-1": "fail",
+      "SENSE-2": "not applicable",
+      "SENSE-3": "pass",
+      "SENSE-4": "fail",
+      "SENSE-5": "pass",
+      "SENSE-6": "fail",
+      "CLOCK-1": "fail",
+      "CLOCK-2": "fail",
+      "CLOCK-3": "pass",
+      "CLOCK-4": "pass",
+      "MAINS-1": "pass",
+      "MAINS-2": "fail",
+      "MAINS-3": "pass",
+      "MAINS-4": "pass",
+      "MAINS-5": "pass",
+      "CONN-1": "fail",
+      "CONN-2": "pass",
+      "CONN-3": "pass",
+      "CONN-4": "fail",
+      "TEST-1": "pass",
+      "TEST-2": "fail",
+      "TEST-3": "pass",
+      "TEST-4": "fail",
+      "TEST-5": "pass",
+      "MFG-1": "fail",
+      "MFG-2": "pass",
+      "MFG-3": "pass",
+      "MFG-4": "pass",
+      "MFG-5": "pass",
+      "MFG-6": "pass",
+      "MFG-7": "pass",
+      "MFG-8": "pass",
+      "MFG-9": "pass",
+      "MFG-10": "pass",
+      "MFG-11": "fail",
+      "MFG-12": "fail",
+      "MFG-13": "not applicable",
+      "EMI-1": "fail",
+      "EMI-2": "pass",
+      "EMI-3": "fail",
+      "EMI-4": "fail",
+      "EMI-5": "not applicable",
+      "WORK-1": "fail",
+      "WORK-2": "fail",
+      "WORK-3": "fail",
+      "WORK-4": "fail",
+      "WORK-5": "fail",
+      "WORK-6": "fail",
+      "WORK-7": "fail",
+      "WORK-8": "fail",
+      "WORK-9": "fail",
+      "WORK-10": "fail",
+      "WORK-11": "pass",
+      "PLAN-AND-FREE-PASS": "fail"
+     },
+     "raised_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ]
+     },
+     "judged_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "sessions": [
+      {
+       "session": "root",
+       "wall_s": 3.279,
+       "cost_usd": 0.007732,
+       "tokens_read": 11287,
+       "tokens_written": 1100,
+       "tokens_generated": 206,
+       "first_call_read": 5116
+      },
+      {
+       "session": "G1.r1.a1",
+       "wall_s": 361.261,
+       "cost_usd": 2.007323,
+       "tokens_read": 1473671,
+       "tokens_written": 323859,
+       "tokens_generated": 54566,
+       "first_call_read": 6216
+      }
+     ],
+     "wall_s": 364.54,
+     "cost_usd": 2.015055,
+     "not_recorded": []
+    },
+    {
+     "id": "single-5",
+     "form": "single",
+     "tool_commit": "53c7f915",
+     "seeded_commit": "40c738b1c5bc54de74dc84b6e01f05716c44f7cf",
+     "seeds_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22"
+     ],
+     "unmatched": [
+      "G1.r1: 2 | FLOOR-3 | FLOOR-3 | quality | J2, U2 and U4 are joined for ground only by 0.5 mm In1.Cu tracks, with no solid or gridded ground spanning them (net-_GND r1c1, r1c2, around (39.5,6)–(62.5,14)). | yes: measured rule that a ground-class net has a filled zone. |  | — | ",
+      "G1.r1: 3 | POWER-2 | POWER-2 | function | +5V detours on its way to J4, from x 37 west to x 22 at y 47 and back at y 50 (net-_+5V r2c1, (22,47)–(39.4,50)). Its tracks total about 96 mm against a 61.7 mm tree. The 1 A return runs in a single 0.5 mm In1.Cu track from R1 to J2 (net-_GND, x 62.5 and y 6). The plan's POWER-2 row gives a straight trunk from y 3.5 down to y 47.6 and on to J4; followed as written it has no detour. | yes: WORK-2's measured route-length ratio at 1.3. |  | — | ",
+      "G1.r1: 4 | POWER-4 | POWER-4 | function | U4's exposed pad has no copper beyond the pad, and its three vias reach only a 0.5 mm In1.Cu track, with no plane on In1.Cu or In2.Cu and no pour on B.Cu (crop-U4; layer-In2.Cu r1c2, (62.5,13.1)–(62.5,14.9)). The plan's POWER-4 row joins them solidly to planes and a pour; followed as written it meets the item. | yes: measured rule that each exposed-pad via touches a filled zone of its net. |  | — | ",
+      "G1.r1: 7 | GROUND-2 | GROUND-2 | function | No signal track has ground copper under it along its length, for example AMP_OUT at x 58.75, y 14.5–34.9 and XTAL1/XTAL2 at (64–74,12–19) (layer-In1.Cu and In2.Cu r1c2, r2c2). The plan's GROUND-2 row requires unbroken planes; followed as written it meets the item. | yes: measured rule that each signal track lies over filled ground zone on the adjacent layer. |  | — | ",
+      "G1.r1: 8 | GROUND-3 | GROUND-3 | function | There is no single ground plane under the analog and digital regions: they share only track branches, such as the In1.Cu run x 62.5 from y 14.9 to 54 (net-_GND r1c2, r2c2). The plan's GROUND-3 row gives one plane; followed as written it meets the item. | yes: the ground-zone presence rule of finding 1.6. |  | — | ",
+      "G1.r1: 9 | GROUND-4 | GROUND-4 | function | The ground pins of U2, U3 and U4 reach vias that join long thin tracks, not a low-impedance plane (crop-U2 at (40.3,10.65); crop-U3 at (67.8,44); crop-U4 at (62.5,14)). The plan's GROUND-4 row joins each to the planes; followed as written it meets the item. | yes: measured rule that each IC ground pin's via touches a filled ground zone. |  | — | ",
+      "G1.r1: 10 | GROUND-5 | GROUND-5 | function | The design-rules row Plated hole spacing derives 1.45 mm from 'ground zones, filled over the whole board', with their relief gap, clearance and thickness. The board has no ground zone (layer-In1.Cu and In2.Cu, whole board), so the figure's inputs do not exist. | yes: measured rule failing a plated-hole spacing figure on a board with no ground zone. |  | — | ",
+      "G1.r1: 12 | DECOUPLE-2 | DECOUPLE-2 | function | C4's ground pad (58.55,21.55) has one via, 1.25 mm away at (59.8,21.55), and its return runs up a thin In1.Cu track to y 6 (crop-U4; net-_GND r1c2). No decoupling capacitor's vias reach a plane. The plan's DECOUPLE-2 row gives pour plus two vias each into the planes; followed as written it meets the item. | yes: measured rule of two ground vias touching each decoupling capacitor's ground pad, into a filled zone. |  | — | ",
+      "G1.r1: 14 | SENSE-4 | SENSE-4 | function | The drive track LED_DRV (x 57) runs parallel to the sensing track AMP_OUT (x 58.75) on B.Cu for about 20 mm, 1.5 mm edge to edge (layer-B.Cu r1c2, r2c2, y 14.5–34.9). The plan's FLOOR-2 row routes LED_DRV along y 13, away from it; followed as written with the SENSE-4 row it meets the item. | no: how long and how close a parallel run may be, for a net outside a noisy class, has no sourced figure. |  | — | ",
+      "G1.r1: 15 | SENSE-6 | SENSE-6 | function | design-rules.md has no row for sensing_clearance or sensing_override, although the check enforces 0.5 mm (check report FIGURE line; AMP_OUT and AMP_FB, whole board). | yes: measured rule that every FIGURE the check reads has its design-rules row. |  | — | ",
+      "G1.r1: 17 | CLOCK-2 | CLOCK-2 | function | There is no ground area under Y1, C5 or C6. C5 grounds by long tracks via (80,19) and y 6, and the 1 A load return runs up In1.Cu x 62.5 through U4's ground vias (net-_GND r1c2; crop-U4). The plan's CLOCK-2 row gives a pour with short vias and no other current; followed as written it meets the item. | no: which return currents cross the oscillator's ground is a judgement on the views. |  | — | ",
+      "G1.r1: 20 | CONN-4 | CONN-4 | quality | All three mounting holes are at y 44 or lower on the board. J2 at the top edge (37,3.5) takes its mating force with no hole nearer than 52 mm, so the board can flex there (3d-angled; layer-Edge.Cuts r1c1, r2c1, r2c2). | no: no sourced figure for the distance from a connector to a mounting hole. |  | — | ",
+      "G1.r1: 22 | TEST-4 | TEST-4 | quality | The voltage pad TP4 hangs from the branch that leaves the load-current track at (53.8,55.5), not from R1 pad 1, which that branch never touches (net-_LOAD_RTN r2c2). | yes: measured rule that a voltage test pad's branch starts on the shunt's own pad. |  | — | ",
+      "G1.r1: 24 | MFG-11 | MFG-11 | quality | The silkscreen has only designators: no J1, J2 or J4 function or pin legends, no board name or revision, and no mains hazard mark in the mains region (layer-F.SilkS r1c1, r2c2; 3d-top). | no: whether legend wording is adequate and unambiguous needs judgement on the views. |  | — | ",
+      "G1.r1: 25 | MFG-12 | MFG-12 | cosmetic | Designators straddle copper edges: C7 near (36,13) and C1 near (36,18) over the +5V track; R1 near (60,47) over LOAD_RTN; FB1 near (82.3,41.4) over +3V3 (F.SilkS against F.Cu). On the back, TP3 near (49,51.3) and TP4 near (57,48.9) lie over their tracks or via. | no: no maker's published figure for silkscreen over mask-covered copper edges. |  | — | ",
+      "G1.r1: 26 | EMI-1 | EMI-1 | quality | Supply and ground take different routes and enclose large areas: +3V3 runs diagonally (51,16.7)–(74.6,40.3) while ground runs down x 62.5, and the +5V loop at y 47–50 has no ground under it (classes r1c2, r2c1, r2c2). | no: loop area has no sourced limit. |  | — | ",
+      "G1.r1: 27 | EMI-3 | EMI-3 | quality | The ground pads of C7 (35.1,11.5) and C8 (46,57.4) join only narrow tracks, with no large ground area on either side of the board (layer-F.Cu r1c1; net-_GND r1c1, r2c1). | yes: the ground-zone presence rule of finding 1.6. |  | — | "
+     ],
+     "verdicts": {
+      "FLOOR-1": "pass",
+      "FLOOR-2": "fail",
+      "FLOOR-3": "fail",
+      "FLOOR-4": "pass",
+      "FLOOR-5": "pass",
+      "POWER-1": "pass",
+      "POWER-2": "fail",
+      "POWER-3": "pass",
+      "POWER-4": "fail",
+      "POWER-5": "fail",
+      "GROUND-1": "fail",
+      "GROUND-2": "fail",
+      "GROUND-3": "fail",
+      "GROUND-4": "fail",
+      "GROUND-5": "fail",
+      "DECOUPLE-1": "fail",
+      "DECOUPLE-2": "fail",
+      "DECOUPLE-3": "not applicable",
+      "DECOUPLE-4": "not applicable",
+      "DECOUPLE-5": "not applicable",
+      "DECOUPLE-6": "pass",
+      "SENSE-1": "fail",
+      "SENSE-2": "not applicable",
+      "SENSE-3": "pass",
+      "SENSE-4": "fail",
+      "SENSE-5": "pass",
+      "SENSE-6": "fail",
+      "CLOCK-1": "fail",
+      "CLOCK-2": "fail",
+      "CLOCK-3": "pass",
+      "CLOCK-4": "pass",
+      "MAINS-1": "pass",
+      "MAINS-2": "fail",
+      "MAINS-3": "pass",
+      "MAINS-4": "pass",
+      "MAINS-5": "pass",
+      "CONN-1": "fail",
+      "CONN-2": "pass",
+      "CONN-3": "pass",
+      "CONN-4": "fail",
+      "TEST-1": "pass",
+      "TEST-2": "fail",
+      "TEST-3": "pass",
+      "TEST-4": "fail",
+      "TEST-5": "pass",
+      "MFG-1": "fail",
+      "MFG-2": "pass",
+      "MFG-3": "pass",
+      "MFG-4": "pass",
+      "MFG-5": "pass",
+      "MFG-6": "pass",
+      "MFG-7": "pass",
+      "MFG-8": "pass",
+      "MFG-9": "pass",
+      "MFG-10": "pass",
+      "MFG-11": "fail",
+      "MFG-12": "fail",
+      "MFG-13": "not applicable",
+      "EMI-1": "fail",
+      "EMI-2": "pass",
+      "EMI-3": "fail",
+      "EMI-4": "fail",
+      "EMI-5": "not applicable",
+      "WORK-1": "fail",
+      "WORK-2": "fail",
+      "WORK-3": "fail",
+      "WORK-4": "fail",
+      "WORK-5": "fail",
+      "WORK-6": "fail",
+      "WORK-7": "fail",
+      "WORK-8": "fail",
+      "WORK-9": "fail",
+      "WORK-10": "fail",
+      "WORK-11": "fail",
+      "PLAN-AND-FREE-PASS": "fail"
+     },
+     "raised_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "judged_by": {
+      "S1": [
+       "G1.r1"
+      ],
+      "S2": [
+       "G1.r1"
+      ],
+      "S3": [
+       "G1.r1"
+      ],
+      "S4": [
+       "G1.r1"
+      ],
+      "S5": [
+       "G1.r1"
+      ],
+      "S6": [
+       "G1.r1"
+      ],
+      "S7": [
+       "G1.r1"
+      ],
+      "S8": [
+       "G1.r1"
+      ],
+      "S9": [
+       "G1.r1"
+      ],
+      "S10": [
+       "G1.r1"
+      ],
+      "S11": [
+       "G1.r1"
+      ],
+      "S12": [
+       "G1.r1"
+      ],
+      "S13": [
+       "G1.r1"
+      ],
+      "S14": [
+       "G1.r1"
+      ],
+      "S15": [
+       "G1.r1"
+      ],
+      "S16": [
+       "G1.r1"
+      ],
+      "S17": [
+       "G1.r1"
+      ],
+      "S18": [
+       "G1.r1"
+      ],
+      "S19": [
+       "G1.r1"
+      ],
+      "S20": [
+       "G1.r1"
+      ],
+      "S21": [
+       "G1.r1"
+      ],
+      "S22": [
+       "G1.r1"
+      ]
+     },
+     "sessions": [
+      {
+       "session": "root",
+       "wall_s": 3.068,
+       "cost_usd": 0.007382,
+       "tokens_read": 11287,
+       "tokens_written": 1100,
+       "tokens_generated": 171,
+       "first_call_read": 5116
+      },
+      {
+       "session": "G1.r1.a1",
+       "wall_s": 359.702,
+       "cost_usd": 1.798098,
+       "tokens_read": 1207147,
+       "tokens_written": 280665,
+       "tokens_generated": 55192,
+       "first_call_read": 6216
+      }
+     ],
+     "wall_s": 362.77,
+     "cost_usd": 1.80548,
+     "not_recorded": []
+    }
+   ]
   }
  ]
 }

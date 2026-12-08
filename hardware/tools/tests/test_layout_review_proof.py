@@ -9,6 +9,7 @@ placed where the proof command expects them; the baselines are synthetic runs of
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import json
 import os
@@ -26,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import layout_fixtures as fx  # noqa: E402
 import layout_review_proof as lrp  # noqa: E402
+import review_proof_harness as harness  # noqa: E402
 import review_caller_layout  # noqa: E402
 import review_seed  # noqa: E402
 import test_review_caller_layout as layout_tests  # noqa: E402
@@ -41,6 +43,25 @@ SEEDS = [{"id": "S1", "item": "FLOOR-1"}, {"id": "S2", "item": "CLOCK-1"}, {"id"
 ALL_FAIL = {"FLOOR-1": "fail", "CLOCK-1": "fail", "GROUND-1": "fail"}
 TREE = "d" * 40
 PROMPT = "p" * 64
+#: Added to the stand-in agent: the fork numbered by the scenario's fail_fork, counted over the test, reports tools the session was
+#: not started with, so that one session fails and the sessions before it do not.
+FAIL_FORK = """report = {}
+if scenario.get("fail_fork") is not None:
+    counter = os.environ["STUB_LOG"] + ".forks"
+    forks = (int(open(counter).read()) if os.path.exists(counter) else 0) + 1
+    open(counter, "w").write(str(forks))
+    if forks == scenario["fail_fork"]:
+        report["tools"] = ["Read", "Bash", "Edit", "StructuredOutput"]
+"""
+#: A reviewer's figures in the stand-in agent, and the same read from the scenario's cost and api_ms by model where it gives them,
+#: so a recorded single run can be as dear and slow beside the small tier's as it is live.
+STUB_FIGURES = 'structured={"tables": tables}, cost=0.03, api_ms=300'
+PRICED_FIGURES = ('structured={"tables": tables}, cost=scenario.get("cost", {}).get(model, 0.03), '
+                  'api_ms=scenario.get("api_ms", {}).get(model, 300)')
+#: The mid-tier single reviewer priced as it is live beside the small tier.
+PRICED = {"cost": {lrp.BASELINE_MODEL: 1.0}, "api_ms": {lrp.BASELINE_MODEL: 200000}}
+#: The seeds hash of the twenty-one-seed group of the recorded layout baselines.
+LAYOUT_21_SEEDS = "59e51fa8ca177df3b3f933505df203ee665a4bd4e4d700b7108c0e9d12556d06"
 REPORT_LINES = [f"DESIGN | {review_seed.DESIGN}/x.kicad_pro | PASS", f"FIGURE | {review_seed.DESIGN}/x.kicad_pro | WORK-2 | 1.3",
                 "RESULT | PASS"]
 
@@ -51,9 +72,14 @@ def single(run_id, found, wall=1000.0, cost=5.0):
                             ("first_call_read",))
 
 
-def baselines_file(path, runs=None, seeds=SEEDS, design=TREE, model=lrp.BASELINE_MODEL):
-    """A baselines file of synthetic single runs: one found two of the three seeds, the other all three."""
-    runs = runs if runs is not None else [single("one", ["S1", "S2"]), single("two", ["S1", "S2", "S3"])]
+def baselines_file(path, runs=None, seeds=SEEDS, design=TREE, model=lrp.BASELINE_MODEL, pad=True):
+    """A baselines file of synthetic single runs: one found two of the three seeds, the others all three. A group is padded to the
+    runs a recording makes with copies of its last run, which leave the fewest found, the seeds every run found and the means as
+    they were; with `pad` false the runs given are written as they are."""
+    runs = list(runs) if runs is not None else [single("one", ["S1", "S2"]), single("two", ["S1", "S2", "S3"])]
+    if pad and runs:
+        last = runs[-1]
+        runs += [dataclasses.replace(last, id=f"{last.id}-{number}") for number in range(len(runs) + 1, lrp.RECORDED_RUNS + 1)]
     key = proof.BaselineKey(proof.seed_list_hash(SEEDS), design, model, proof.SINGLE, PROMPT)
     if seeds is not SEEDS:
         key = proof.BaselineKey(proof.seed_list_hash(seeds), design, model, proof.SINGLE, PROMPT)
@@ -73,7 +99,9 @@ class Proofed(unittest.TestCase):
         self.log = os.path.join(self.root, "agent.log")
         self.scenario_path = os.path.join(self.root, "scenario.json")
         self.program = os.path.join(self.root, "agent")
-        fx.write(self.program, layout_tests.STUB.replace("    found = 0\n", '    found = len(tables["Findings"])\n').replace("PYTHON", sys.executable, 1).replace("TOOLS", repr(TOOLS)))
+        fx.write(self.program, layout_tests.STUB.replace("    found = 0\n", '    found = len(tables["Findings"])\n')
+                 .replace("report = {}\n", FAIL_FORK, 1).replace(STUB_FIGURES, PRICED_FIGURES, 1).replace("PYTHON", sys.executable, 1)
+                 .replace("TOOLS", repr(TOOLS)))
         os.chmod(self.program, os.stat(self.program).st_mode | stat.S_IXUSR)
         for patch in (mock.patch.dict(os.environ, {ex.AGENT_ENV: self.program, "STUB_SCENARIO": self.scenario_path,
                                                    "STUB_LOG": self.log}),
@@ -135,7 +163,7 @@ class TheCommand(Proofed):
         self.assertEqual(record["layout"]["seeded_commit"], fx.git(self.source, "rev-parse", "HEAD"))
         self.assertEqual(record["seed_list_sha256"], proof.seed_list_hash(SEEDS))
         self.assertEqual([key["form"] for key in record["keys"]], [proof.SINGLE])
-        self.assertEqual(len(record["single_runs"]), 2)
+        self.assertEqual(len(record["single_runs"]), lrp.RECORDED_RUNS)
         self.assertEqual(record["fanned_runs"][0]["seeds_found"], ["S1", "S2", "S3"])
         for seed, who in record["seed_replicas"].items():
             self.assertEqual(len(next(iter(who.values()))), 2, f"{seed} is raised by both replicas")
@@ -509,25 +537,31 @@ class TheCommand(Proofed):
 class TheBaselines(Proofed):
     def test_baselines_of_another_seed_list_design_or_model_are_refused_before_any_session(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C8: Run the fanned-out form of the layout review once on a seeded copy of the layout review proof design, from the review folder the folder command assembles with the design from the seeded copy's repository and commit kept by the seeding command's opt-in flag, in sessions with no record of the seeds, at the full group count with the groups running together with the design-loop round's two replicas, a full and a hunt framing, both on the small-tier model, and judge it against the recorded single-reviewer runs by the kit's pooled criterion, the baseline key giving the same seed list and design as the single runs and the model they ran on, which is the mid-tier, and not the model of the fanned-out run, with a cost multiple of 1.25: the seeds found are no fewer than the fewest any recorded single run found, no seed every single run found is missed, the wall time is at most half the single mean and the cost at most 1.25 times its mean. The record gives every seeded defect reported as a finding against the catalogue item that covers it, the findings that match no seed, the verdicts item by item with a difference explained, each session's time, tokens read, written and generated, cost, first-call cache read and document retrievals with any that failed, any call refused for a rate limit, and the replicas that raised each seed; the layout caller's bound on groups at once is set from it. The pre-order round's three replicas, a full and a hunt framing on the mid-tier and the third on the small tier, are run once and their figures recorded and not bounded. The single reviewer is not run again. A seed not reported is closed where the gap lies, a catalogue amendment, a correction to the review step or to what it gives a reviewer, and the run repeated in a new session. The evidence names the exact model and the commit. Out of scope: the schematic, critical-routing and production-files proofs.
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
         other = os.path.join(self.root, "other.json")
         cases = {"seed list": dict(seeds=SEEDS[:2]), "design": dict(design="e" * 40), "model": dict(model="claude-haiku-5-5")}
         for name, changed in cases.items():
             with self.subTest(name):
+                baselines_file(other, **changed)
+                with self.assertRaises(lrp.Refused) as caught:
+                    lrp.baseline_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL)
+                self.assertIn("holds no single-reviewer runs of this seed list, design and model", str(caught.exception))
+                self.assertIn("they are not baselines for this run", str(caught.exception))
+                self.assertIsNone(lrp.recorded_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL), "a list it could record is not refused")
+        baselines_file(other, model=kit_small)
+        with self.assertRaises(lrp.Refused) as caught:
+            lrp.baseline_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL)
+        self.assertIn(f"model is {kit_small} and this run's is {lrp.BASELINE_MODEL}", str(caught.exception))
+        for name, content in (("unreadable", "{"), ("not a baselines file", json.dumps({"version": 0, "baselines": []}))):
+            with self.subTest(name):
                 shutil.rmtree(self.work, ignore_errors=True)
-                status, text, _ = self.go("--only", "design-loop", baselines=baselines_file(other, **changed))
-                self.assertEqual(status, 1)
-                self.assertIn("holds no single-reviewer runs of this seed list, design and model", text)
-                self.assertIn("they are not baselines for this run", text)
+                fx.write(other, content)
+                status, text, _ = self.go("--only", "design-loop", baselines=other)
+                self.assertEqual(status, 1, text)
+                self.assertIn("REFUSED | ", text)
+                with open(other, encoding="utf-8") as handle:
+                    self.assertEqual(handle.read(), content, "a file the kit cannot load is not added to")
         self.assertEqual(self.calls(), [], "no session was started")
-        shutil.rmtree(self.work, ignore_errors=True)
-        status, text, _ = self.go("--only", "design-loop", baselines=baselines_file(other, model=kit_small))
-        self.assertEqual(status, 1)
-        self.assertIn(f"model is {kit_small} and this run's is {lrp.BASELINE_MODEL}", text)
-        shutil.rmtree(self.work, ignore_errors=True)
-        status, text, _ = self.go("--only", "design-loop", baselines=os.path.join(self.root, "absent.json"))
-        self.assertEqual(status, 1)
-        self.assertIn("cannot be read as JSON", text)
-        self.assertEqual(self.calls(), [])
 
     def test_the_baseline_key_holds_the_single_runs_model_so_a_small_tier_run_is_accepted_and_a_different_seed_list_is_not(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C8: Run the fanned-out form of the layout review once on a seeded copy of the layout review proof design, from the review folder the folder command assembles with the design from the seeded copy's repository and commit kept by the seeding command's opt-in flag, in sessions with no record of the seeds, at the full group count with the groups running together with the design-loop round's two replicas, a full and a hunt framing, both on the small-tier model, and judge it against the recorded single-reviewer runs by the kit's pooled criterion, the baseline key giving the same seed list and design as the single runs and the model they ran on, which is the mid-tier, and not the model of the fanned-out run, with a cost multiple of 1.25: the seeds found are no fewer than the fewest any recorded single run found, no seed every single run found is missed, the wall time is at most half the single mean and the cost at most 1.25 times its mean. The record gives every seeded defect reported as a finding against the catalogue item that covers it, the findings that match no seed, the verdicts item by item with a difference explained, each session's time, tokens read, written and generated, cost, first-call cache read and document retrievals with any that failed, any call refused for a rate limit, and the replicas that raised each seed; the layout caller's bound on groups at once is set from it. The pre-order round's three replicas, a full and a hunt framing on the mid-tier and the third on the small tier, are run once and their figures recorded and not bounded. The single reviewer is not run again. A seed not reported is closed where the gap lies, a catalogue amendment, a correction to the review step or to what it gives a reviewer, and the run repeated in a new session. The evidence names the exact model and the commit. Out of scope: the schematic, critical-routing and production-files proofs.
@@ -536,23 +570,522 @@ class TheBaselines(Proofed):
         record = self.record()
         self.assertEqual(record["layout"]["models"]["design-loop"], kit_small)
         self.assertEqual([key["model"] for key in record["keys"]], [lrp.BASELINE_MODEL], "the key holds the baselines' model")
-        shutil.rmtree(self.work, ignore_errors=True)
-        status, text, _ = self.go("--only", "design-loop", baselines=baselines_file(os.path.join(self.root, "seeds.json"), seeds=SEEDS[:2]))
-        self.assertEqual(status, 1)
-        self.assertIn("holds no single-reviewer runs of this seed list", text)
+        with self.assertRaises(lrp.Refused) as caught:
+            lrp.baseline_runs(self.baselines, SEEDS[:2], TREE, lrp.BASELINE_MODEL)
+        self.assertIn("holds no single-reviewer runs of this seed list", str(caught.exception))
 
     def test_the_five_recorded_runs_are_the_baselines_for_the_seed_list_and_design_the_proof_seeds(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9: After the change, the layout caller is a declaration with checks and a rendered record that runs on the review kit, the proof command runs the kit's proof harness and takes the five recorded single-reviewer runs as baselines, and a search of the repository's tools, tests, task runner and documents finds, outside the review kit's recorded-stream fixtures and the kit's tests that assert the retired parts are gone, no reference to the earlier driver's module, its setup rule, its restart on narration, its chunked document reading, its task entry or the tap shim; the earlier driver's and caller seam's tests and stub are gone, and the hardware notes' sections on them are replaced by the kit's. Out of scope: the schematic, production-files and critical-routing callers, which are changed by their own solutions.
-        seeds = review_seed.seed_list(review_seed.SEEDS)["seeds"]
-        key, runs = lrp.baseline_runs(lrp.BASELINES, seeds, lrp.design_key(), lrp.BASELINE_MODEL)
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        loaded = proof.load_baselines(lrp.BASELINES)
+        (key,) = [key for key in loaded.keys.values() if key.seeds == LAYOUT_21_SEEDS]
+        runs = loaded.recorded(key)
         self.assertEqual(len(runs), 5)
+        self.assertEqual((key.form, key.model, key.design), (proof.SINGLE, lrp.BASELINE_MODEL, lrp.design_key()))
         self.assertEqual(key.prompt, "ca90e542e3fc18fa114622aac0376f016c0dd74b386de98dedf9e9f7676f5c4e", "the prompt hash as recorded")
         self.assertEqual(round(proof.mean([run.cost_usd for run in runs]), 3), 2.839)
         self.assertEqual(round(proof.mean([run.wall_s for run in runs])), 862)
         self.assertEqual(sorted(run.found for run in runs), [19, 20, 21, 21, 21])
+        seeds = review_seed.seed_list(review_seed.SEEDS)["seeds"]
+        current = lrp.recorded_runs(lrp.BASELINES, seeds, lrp.design_key(), lrp.BASELINE_MODEL)
+        self.assertIsNotNone(current, "the seeding script's current list resolves to a recorded key")
+        self.assertEqual(lrp.baseline_runs(lrp.BASELINES, seeds, lrp.design_key(), lrp.BASELINE_MODEL), current)
+        self.assertEqual(len(current[1]), lrp.RECORDED_RUNS)
         edited = [dict(seed, item="MFG-9") if seed["id"] == "S10" else seed for seed in seeds]
         with self.assertRaises(lrp.Refused):
             lrp.baseline_runs(lrp.BASELINES, edited, lrp.design_key(), lrp.BASELINE_MODEL)
+        self.assertIsNone(lrp.recorded_runs(lrp.BASELINES, edited, lrp.design_key(), lrp.BASELINE_MODEL))
+
+
+class TheRecording(Proofed):
+    """The single runs the command records for a seed list that has none, over the stand-in agent command line."""
+
+    def setUp(self):
+        super().setUp()
+        self.scenario(verdicts=ALL_FAIL, **PRICED)
+
+    def other(self, **changed):
+        """A baselines file whose one group is of another seed list, so the run's own list has no runs recorded."""
+        return baselines_file(os.path.join(self.root, "other.json"), **(changed or {"seeds": SEEDS[:2]}))
+
+    def single_calls(self):
+        return [call for call in self.calls() if call["args"][call["args"].index("--model") + 1] == lrp.BASELINE_MODEL]
+
+    def test_with_no_runs_recorded_for_the_list_five_single_runs_are_recorded_one_after_another_then_the_proof_runs(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        other = self.other()
+        with open(other, encoding="utf-8") as handle:
+            before = json.load(handle)
+        status, text, err = self.go("--only", "design-loop", baselines=other)
+        self.assertEqual(status, 0, text + err)
+        calls = self.calls()
+        models = [call["args"][call["args"].index("--model") + 1] for call in calls]
+        self.assertEqual(models[:2 * lrp.RECORDED_RUNS], [lrp.BASELINE_MODEL] * 2 * lrp.RECORDED_RUNS,
+                         "five single runs, each a shared context and one reviewer, on the mid-tier model, before any fanned-out session")
+        rest = models[2 * lrp.RECORDED_RUNS:]
+        self.assertTrue(rest and set(rest) == {kit_small} and len(rest) % (1 + 2 * 2) == 0,
+                        "then the design loop's round or rounds, each a shared context and four forks on the small tier")
+        self.assertEqual([call["resume"] is None for call in calls[:2 * lrp.RECORDED_RUNS]], [True, False] * lrp.RECORDED_RUNS,
+                         "each run's reviewer follows its own shared context, so the runs are made one after another")
+        for number in range(1, lrp.RECORDED_RUNS + 1):
+            self.assertEqual(len(harness.saved(os.path.join(self.work, lrp.SINGLE_OUT, f"single-{number}", "streams"))), 2,
+                             f"run {number}'s shared context and reviewer are kept in its own folder")
+        with open(other, encoding="utf-8") as handle:
+            after = json.load(handle)
+        self.assertEqual({name: after[name] for name in ("version", "source", "seeds")},
+                         {name: before[name] for name in ("version", "source", "seeds")}, "the head and its seed list are kept")
+        self.assertEqual(after["baselines"][0], before["baselines"][0], "the group already in the file is kept")
+        self.assertEqual(len(after["baselines"]), 2)
+        added = after["baselines"][1]
+        self.assertEqual(added["seeds"], [{"id": seed["id"], "item": seed["item"]} for seed in SEEDS])
+        self.assertEqual(added["source"], lrp.BASELINE_SOURCE)
+        self.assertEqual(added["key"]["seeds"], proof.seed_list_hash(SEEDS))
+        self.assertEqual((added["key"]["design"], added["key"]["model"], added["key"]["form"]), (TREE, lrp.BASELINE_MODEL, proof.SINGLE))
+        self.assertEqual([run["id"] for run in added["runs"]], [f"single-{number}" for number in range(1, 6)])
+        key, runs = lrp.baseline_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL)
+        self.assertEqual([run.id for run in runs], [f"single-{number}" for number in range(1, 6)], "the kit loads the runs recorded")
+        self.assertEqual(self.record()["keys"][0]["id"], key.id)
+        self.assertEqual(len(self.record()["single_runs"]), 5, "the proof is judged against the runs just recorded")
+        lines = text.splitlines()
+        self.assertEqual(lines[0], f"RECORDED SINGLE | 5 single runs recorded one after another in {other} under key {key.id}")
+        self.assertEqual([line.split(" | ")[1] for line in lines[1:6]], [f"single-{number}" for number in range(1, 6)])
+        self.assertRegex(lines[1], r"^RECORDED SINGLE \| single-1 \| \$\d+\.\d\d \| \d+ s$")
+        self.assertTrue(lines[6].startswith("PROOF | "), "the recording is reported before the proof's own result")
+        self.assertTrue(lines[-1].startswith("RESULT | WRITTEN"))
+        shutil.rmtree(self.work)
+        os.remove(self.log)
+        again = baselines_file(os.path.join(self.root, "again.json"), seeds=SEEDS[:2])
+        status, text, err = self.go("--only", "design-loop", "--json", baselines=again)
+        self.assertEqual(status, 0, text + err)
+        document = json.loads(text)
+        recorded = document["recorded_singles"]
+        key, runs = lrp.baseline_runs(again, SEEDS, TREE, lrp.BASELINE_MODEL)
+        self.assertEqual((recorded["key"], recorded["count"]), (key.id, 5))
+        self.assertEqual(recorded["runs"], [{"id": run.id, "cost_usd": run.cost_usd, "wall_s": run.wall_s} for run in runs])
+        self.assertLess(list(document).index("recorded_singles"), list(document).index("record"))
+        self.assertEqual(document["result"], "WRITTEN")
+        self.assertEqual(document["lines"][0], f"RECORDED SINGLE | 5 single runs recorded one after another in {again} under key {key.id}")
+
+    def test_an_absent_baselines_file_is_written_with_the_five_runs_as_its_first_group(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        absent = os.path.join(self.root, "new", "baselines.json")
+        status, text, err = self.go("--only", "design-loop", baselines=absent)
+        self.assertEqual(status, 0, text + err)
+        with open(absent, encoding="utf-8") as handle:
+            written = json.load(handle)
+        self.assertEqual(written["seeds"], SEEDS)
+        self.assertEqual(written["source"], lrp.BASELINE_SOURCE)
+        self.assertEqual([len(group["runs"]) for group in written["baselines"]], [5])
+        self.assertEqual(written["baselines"][0]["seeds"], SEEDS)
+
+    def test_recording_a_group_leaves_the_twenty_one_seed_group_and_the_files_head_byte_for_byte(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        copy = os.path.join(self.root, "layout_single_runs.json")
+        shutil.copyfile(lrp.BASELINES, copy)
+        with open(copy, encoding="utf-8", newline="") as handle:
+            before = handle.read()
+        status, text, err = self.go("--only", "design-loop", baselines=copy)
+        self.assertEqual(status, 0, text + err)
+        with open(copy, encoding="utf-8", newline="") as handle:
+            after = handle.read()
+        kept = before[:before.rindex("\n ]\n}")]
+        self.assertTrue(kept.rstrip().endswith("}"))
+        self.assertTrue(after.startswith(kept + ",\n  {"), "the head and the twenty-one-seed group are the same text, the new group follows")
+        loaded = proof.load_baselines(copy)
+        (old,) = [key for key in loaded.keys.values() if key.seeds == LAYOUT_21_SEEDS]
+        self.assertEqual(len(loaded.recorded(old)), 5)
+        self.assertEqual(json.loads(after)["seeds"], json.loads(before)["seeds"], "the file's top-level list is the first group's")
+
+    def test_a_recorded_list_starts_no_single_session_whatever_prompt_hash_it_records(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        with open(self.baselines, encoding="utf-8", newline="") as handle:
+            before = handle.read()
+        status, text, err = self.go("--only", "design-loop")
+        self.assertEqual(status, 0, text + err)
+        self.assertEqual(self.single_calls(), [], "no session on the mid-tier model: the single reviewer was not run")
+        self.assertEqual(len(self.calls()), 1 + 2 * 2, "only the design loop's shared context and its four forks")
+        self.assertFalse(os.path.exists(os.path.join(self.work, lrp.SINGLE_OUT)))
+        self.assertNotIn("RECORDED SINGLE", text)
+        prompt = harness.single_key(lrp.CALLER, lrp.TOOLS_DIR, os.path.join(self.work, lrp.FOLDER), os.path.join(self.root, "plan-only"),
+                                    lrp.BASELINE_MODEL, SEEDS, TREE, dict(os.environ)).prompt
+        self.assertNotEqual(prompt, PROMPT, "the recorded runs' prompt hash differs from the one this run would record")
+        with open(self.baselines, encoding="utf-8", newline="") as handle:
+            self.assertEqual(handle.read(), before)
+
+    def test_a_run_that_fails_partway_writes_nothing_and_starts_no_fanned_out_run(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        for absent in (False, True):
+            with self.subTest(absent=absent):
+                shutil.rmtree(self.work, ignore_errors=True)
+                for path in (self.log, self.log + ".forks"):
+                    if os.path.exists(path):
+                        os.remove(path)
+                other = os.path.join(self.root, "absent.json") if absent else self.other()
+                before = None
+                if not absent:
+                    with open(other, encoding="utf-8", newline="") as handle:
+                        before = handle.read()
+                self.scenario(verdicts=ALL_FAIL, fail_fork=3, **PRICED)
+                status, text, err = self.go("--only", "design-loop", baselines=other)
+                self.assertEqual(status, 1, text + err)
+                self.assertIn("REFUSED | the single form's session failed (single-3 of 5)", text)
+                self.assertIn("RESULT | REFUSED | the single runs were not recorded: nothing was written to", text)
+                self.assertIn("no fanned-out run was started", text)
+                self.assertNotIn("RECORDED SINGLE", text)
+                self.assertEqual(len(self.calls()), 2 * 3, "the third run's reviewer failed and no session followed it")
+                self.assertEqual(self.single_calls(), self.calls(), "no fanned-out session was started")
+                self.assertFalse(os.path.exists(os.path.join(self.work, lrp.OUT_DIR, "design-loop")))
+                self.assertFalse(os.path.exists(os.path.join(self.work, lrp.RECORD)))
+                if absent:
+                    self.assertFalse(os.path.exists(other), "no baselines file was written")
+                else:
+                    with open(other, encoding="utf-8", newline="") as handle:
+                        self.assertEqual(handle.read(), before, "the baselines file is as it was")
+        shutil.rmtree(self.work)
+        os.remove(self.log + ".forks")
+        other = self.other()
+        status, text, err = self.go("--only", "design-loop", "--json", baselines=other)
+        self.assertEqual(status, 1, text + err)
+        document = json.loads(text)
+        self.assertEqual(document["result"], "REFUSED")
+        self.assertNotIn("recorded_singles", document)
+        self.assertNotIn("record", document)
+        self.assertEqual(len(document["refusals"]), 1)
+        self.assertTrue(document["refusals"][0].startswith("the single form's session failed (single-3 of 5)"))
+        self.assertIn("nothing was written", document["detail"])
+        self.assertEqual(proof.load_baselines(other).recorded(proof.BaselineKey(proof.seed_list_hash(SEEDS), TREE, lrp.BASELINE_MODEL,
+                                                                                proof.SINGLE, PROMPT)), [])
+
+    def unchanged(self, path, before):
+        if before is None:
+            self.assertFalse(os.path.exists(path), "no baselines file was written")
+        else:
+            with open(path, encoding="utf-8", newline="") as handle:
+                self.assertEqual(handle.read(), before, "the baselines file is as it was")
+
+    def test_a_fanned_out_run_that_fails_after_the_recording_says_the_runs_were_recorded_and_what_then_failed(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        for form in ("text", "json"):
+            for failure in ("refused", "cannot run"):
+                with self.subTest(form=form, failure=failure):
+                    shutil.rmtree(self.work, ignore_errors=True)
+                    for path in (self.log, self.log + ".forks"):
+                        if os.path.exists(path):
+                            os.remove(path)
+                    other = baselines_file(os.path.join(self.root, f"after-{form}-{failure.replace(' ', '-')}.json"), seeds=SEEDS[:2])
+                    if failure == "refused":
+                        self.scenario(verdicts=ALL_FAIL, fail_fork=lrp.RECORDED_RUNS + 1, **PRICED)
+                        patch = mock.patch.object(lrp, "run_command", wraps=lrp.run_command)
+                    else:
+                        self.scenario(verdicts=ALL_FAIL, **PRICED)
+                        patch = mock.patch.object(lrp, "run_command", return_value=(2, {"cannot_run": "the agent went away"}))
+                    with patch:
+                        status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=other)
+                    self.assertEqual(status, 1 if failure == "refused" else 2, text + err)
+                    key, runs = lrp.recorded_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL)
+                    self.assertEqual(len(runs), lrp.RECORDED_RUNS, "the paid runs stay recorded")
+                    then = "the fanned-out run was refused" if failure == "refused" else "the fanned-out run could not run: the agent went away"
+                    detail = f"the single runs were recorded in {other}; then {then}"
+                    self.assertFalse(os.path.exists(os.path.join(self.work, lrp.RECORD)))
+                    if form == "json":
+                        document = json.loads(text)
+                        self.assertEqual(document["result"], "REFUSED" if failure == "refused" else "CANNOT RUN")
+                        self.assertEqual(document["detail"], detail)
+                        self.assertEqual((document["recorded_singles"]["key"], document["recorded_singles"]["count"]),
+                                         (key.id, lrp.RECORDED_RUNS))
+                        self.assertNotIn("nothing was run", text)
+                    else:
+                        verdict = (text if failure == "refused" else err).splitlines()[-1]
+                        self.assertEqual(verdict, f"RESULT | {'REFUSED' if failure == 'refused' else 'CANNOT RUN'} | {detail}")
+                        self.assertEqual(sum(line.startswith("RECORDED SINGLE | single-") for line in text.splitlines()), lrp.RECORDED_RUNS)
+                        self.assertNotIn("nothing was run", text + err)
+
+    def test_a_baselines_file_or_lock_that_cannot_be_written_is_refused_naming_it_and_the_folder_keeping_the_paid_runs(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        folder = os.path.join(self.root, "locked")
+        os.makedirs(folder)
+        other = baselines_file(os.path.join(folder, "baselines.json"), seeds=SEEDS[:2])
+        with open(other, encoding="utf-8", newline="") as handle:
+            before = handle.read()
+        lock = f"{os.path.realpath(other)}.lock"
+        self.addCleanup(os.chmod, folder, 0o755)
+        for case in ("lock", "write"):
+            for form in ("text", "json"):
+                with self.subTest(case=case, form=form):
+                    os.chmod(folder, 0o755)
+                    shutil.rmtree(self.work, ignore_errors=True)
+                    if os.path.exists(self.log):
+                        os.remove(self.log)
+                    if case == "lock" and os.path.exists(lock):
+                        os.remove(lock)
+                    if case == "write":
+                        fx.write(lock, "")
+                    os.chmod(folder, 0o555)
+                    status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=other)
+                    os.chmod(folder, 0o755)
+                    self.assertEqual(status, 1, text + err)
+                    self.assertNotIn("Traceback", text + err)
+                    if form == "json":
+                        document = json.loads(text)
+                        refusals, detail = document["refusals"], document["detail"]
+                        self.assertEqual(document["result"], "REFUSED")
+                        self.assertNotIn("recorded_singles", document)
+                    else:
+                        refusals = [line[len("REFUSED | "):] for line in text.splitlines() if line.startswith("REFUSED | ")]
+                        detail = text.splitlines()[-1].split(" | ", 2)[2]
+                        self.assertNotIn("RECORDED SINGLE", text)
+                    if case == "lock":
+                        self.assertEqual(len(refusals), 1)
+                        self.assertTrue(refusals[0].startswith(f"the lock {lock} on the baselines file {other} cannot be made"), refusals)
+                        self.assertEqual(detail, "nothing was run")
+                        self.assertEqual(self.calls(), [], "no session was started")
+                    else:
+                        self.assertTrue(refusals[0].startswith(f"the baselines file {other} cannot be written"), refusals)
+                        self.assertEqual(refusals[-1], f"the {lrp.RECORDED_RUNS} single runs made and paid for are kept in "
+                                                       f"{os.path.join(self.work, lrp.SINGLE_OUT)}")
+                        self.assertIn(f"nothing was written to {other} and no fanned-out run was started", detail)
+                        self.assertEqual(self.single_calls(), self.calls(), "no fanned-out session was started")
+                        self.assertEqual(len(self.calls()), 2 * lrp.RECORDED_RUNS)
+                        self.assertTrue(os.path.isdir(os.path.join(self.work, lrp.SINGLE_OUT, f"single-{lrp.RECORDED_RUNS}")))
+                    self.unchanged(other, before)
+                    self.assertEqual([name for name in os.listdir(folder) if name.startswith(".part-")], [], "no partial file is left")
+
+    def test_an_agent_that_goes_away_partway_through_the_recording_is_cannot_run_and_writes_nothing(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        kept = self.program + ".kept"
+        shutil.copy2(self.program, kept)
+        for form in ("text", "json"):
+            with self.subTest(form=form):
+                shutil.rmtree(self.work, ignore_errors=True)
+                if os.path.exists(self.log):
+                    os.remove(self.log)
+                shutil.copy2(kept, self.program)
+                other = self.other()
+                with open(other, encoding="utf-8", newline="") as handle:
+                    before = handle.read()
+                real, made = harness.single_outcome, []
+
+                def then_gone(*args, **kwargs):
+                    outcome = real(*args, **kwargs)
+                    made.append(outcome.id)
+                    if len(made) == 2:
+                        os.remove(self.program)
+                    return outcome
+
+                with mock.patch.object(harness, "single_outcome", then_gone):
+                    status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=other)
+                self.assertEqual(status, 2, text + err)
+                self.assertEqual(made, ["single-1", "single-2"])
+                if form == "json":
+                    document = json.loads(text)
+                    self.assertEqual(document["result"], "CANNOT RUN")
+                    self.assertNotIn("recorded_singles", document)
+                    detail = document["detail"]
+                else:
+                    self.assertNotIn("RECORDED SINGLE", text)
+                    detail = err.splitlines()[-1]
+                    self.assertTrue(detail.startswith("RESULT | CANNOT RUN | "), err)
+                self.assertIn("is not on the search path", detail)
+                self.assertIn(f"the single runs were not recorded, nothing was written to {other}", detail)
+                self.assertEqual(self.single_calls(), self.calls(), "no fanned-out session was started")
+                self.unchanged(other, before)
+
+    def test_a_file_error_during_a_recorded_run_is_refused_naming_the_run_and_the_folder_keeping_the_runs_before_it(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        for form in ("text", "json"):
+            with self.subTest(form=form):
+                shutil.rmtree(self.work, ignore_errors=True)
+                if os.path.exists(self.log):
+                    os.remove(self.log)
+                other = self.other()
+                with open(other, encoding="utf-8", newline="") as handle:
+                    before = handle.read()
+                real, made = harness.single_outcome, []
+
+                def blocked_at_three(run, *args, **kwargs):
+                    if len(made) == 2:
+                        shutil.rmtree(run.streams_folder, ignore_errors=True)
+                        fx.write(run.streams_folder, "not a folder")
+                    outcome = real(run, *args, **kwargs)
+                    made.append(outcome.id)
+                    return outcome
+
+                with mock.patch.object(harness, "single_outcome", blocked_at_three):
+                    status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=other)
+                self.assertEqual(status, 1, text + err)
+                self.assertNotIn("Traceback", text + err)
+                self.assertEqual(made, ["single-1", "single-2"])
+                if form == "json":
+                    document = json.loads(text)
+                    self.assertEqual(document["result"], "REFUSED")
+                    self.assertNotIn("recorded_singles", document)
+                    refusals, detail = document["refusals"], document["detail"]
+                else:
+                    self.assertNotIn("RECORDED SINGLE", text)
+                    refusals = [line[len("REFUSED | "):] for line in text.splitlines() if line.startswith("REFUSED | ")]
+                    verdict = text.splitlines()[-1]
+                    self.assertTrue(verdict.startswith("RESULT | REFUSED | "), text)
+                    detail = verdict.split(" | ", 2)[2]
+                self.assertEqual(len(refusals), 2, refusals)
+                self.assertTrue(refusals[0].startswith(f"the single form's run (single-3 of {lrp.RECORDED_RUNS}) could not read or write "
+                                                       "a file ("), refusals)
+                self.assertIn(os.path.join(self.work, lrp.SINGLE_OUT, "single-3"), refusals[0])
+                self.assertTrue(refusals[0].endswith(f"; nothing was written to {other}"), refusals)
+                self.assertEqual(refusals[1], f"the 2 single runs made and paid for before it are kept in "
+                                              f"{os.path.join(self.work, lrp.SINGLE_OUT)}")
+                self.assertEqual(detail, f"the single runs were not recorded: nothing was written to {other} and no fanned-out run "
+                                         "was started")
+                self.assertEqual(self.single_calls(), self.calls(), "no fanned-out session was started")
+                self.unchanged(other, before)
+
+    def test_a_proof_record_that_cannot_be_written_after_the_recording_says_the_runs_were_recorded_and_what_failed(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        for name in (lrp.RECORD, lrp.TEXT):
+            for form in ("text", "json"):
+                with self.subTest(name=name, form=form):
+                    shutil.rmtree(self.work, ignore_errors=True)
+                    for path in (self.log, self.log + ".forks"):
+                        if os.path.exists(path):
+                            os.remove(path)
+                    other = baselines_file(os.path.join(self.root, f"record-{name}-{form}.json"), seeds=SEEDS[:2])
+                    blocked = os.path.join(self.work, name)
+                    real = lrp.build
+
+                    def build_then_block(*args, **kwargs):
+                        os.makedirs(os.path.join(blocked, "in-the-way"))
+                        return real(*args, **kwargs)
+
+                    with mock.patch.object(lrp, "build", build_then_block):
+                        status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=other)
+                    self.assertEqual(status, 1, text + err)
+                    self.assertNotIn("Traceback", text + err)
+                    key, runs = lrp.recorded_runs(other, SEEDS, TREE, lrp.BASELINE_MODEL)
+                    self.assertEqual(len(runs), lrp.RECORDED_RUNS, "the paid runs stay recorded")
+                    if form == "json":
+                        document = json.loads(text)
+                        self.assertEqual(document["result"], "REFUSED")
+                        self.assertEqual((document["recorded_singles"]["key"], document["recorded_singles"]["count"]),
+                                         (key.id, lrp.RECORDED_RUNS))
+                        refusals, detail = document["refusals"], document["detail"]
+                    else:
+                        self.assertEqual(sum(line.startswith("RECORDED SINGLE | single-") for line in text.splitlines()),
+                                         lrp.RECORDED_RUNS)
+                        refusals = [line[len("REFUSED | "):] for line in text.splitlines() if line.startswith("REFUSED | ")]
+                        verdict = text.splitlines()[-1]
+                        self.assertTrue(verdict.startswith("RESULT | REFUSED | "), text)
+                        detail = verdict.split(" | ", 2)[2]
+                    self.assertEqual(len(refusals), 1, refusals)
+                    self.assertTrue(refusals[0].startswith("a file on the run's path could not be read or written ("), refusals)
+                    self.assertIn(blocked, refusals[0])
+                    self.assertTrue(detail.startswith(f"the single runs were recorded in {other}; then a file could not be read or "
+                                                      "written ("), detail)
+                    self.assertIn(blocked, detail)
+                    self.assertNotIn("nothing was run", text + err)
+
+    def test_a_group_for_the_list_with_fewer_runs_than_a_recording_makes_is_refused_before_any_session(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        for count in range(1, lrp.RECORDED_RUNS):
+            for form in ("text", "json"):
+                with self.subTest(count=count, form=form):
+                    shutil.rmtree(self.work, ignore_errors=True)
+                    partial = baselines_file(os.path.join(self.root, f"partial-{count}.json"),
+                                             [single(f"r{number}", ["S1", "S2", "S3"]) for number in range(count)], pad=False)
+                    with self.assertRaises(lrp.Refused) as refused:
+                        lrp.recorded_runs(partial, SEEDS, TREE, lrp.BASELINE_MODEL)
+                    runs = f"{count} run{'s' if count != 1 else ''}"
+                    self.assertIn(f"with {runs}, fewer than the {lrp.RECORDED_RUNS} a recording makes", refused.exception.causes[0])
+                    status, text, err = self.go("--only", "design-loop", *(["--json"] if form == "json" else []), baselines=partial)
+                    self.assertEqual(status, 1, text + err)
+                    if form == "json":
+                        self.assertEqual(json.loads(text)["refusals"], refused.exception.causes)
+                    else:
+                        self.assertIn(f"REFUSED | {refused.exception.causes[0]}", text)
+                    self.assertEqual(self.calls(), [], "the proof is not judged against a partial group and no run is recorded")
+        whole = baselines_file(os.path.join(self.root, "whole.json"),
+                               [single(f"r{number}", ["S1", "S2", "S3"]) for number in range(lrp.RECORDED_RUNS)], pad=False)
+        self.assertEqual(len(lrp.recorded_runs(whole, SEEDS, TREE, lrp.BASELINE_MODEL)[1]), lrp.RECORDED_RUNS)
+
+    def test_a_held_baseline_lock_is_refused_and_starts_no_session(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        other = self.other()
+        with open(other, encoding="utf-8", newline="") as handle:
+            before = handle.read()
+        with harness.baseline_lock(other):
+            status, text, err = self.go("--only", "design-loop", baselines=other)
+        self.assertEqual(status, 1, text + err)
+        self.assertIn(f"is held by another run of a proof command on the baselines file {other}", text)
+        self.assertEqual(self.calls(), [])
+        with open(other, encoding="utf-8", newline="") as handle:
+            self.assertEqual(handle.read(), before)
+
+    def test_a_group_for_the_list_with_no_runs_is_refused_before_any_session(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        other = self.other()
+        with open(other, encoding="utf-8") as handle:
+            held = json.load(handle)
+        empty = proof.BaselineKey(proof.seed_list_hash(SEEDS), TREE, lrp.BASELINE_MODEL, proof.SINGLE, "q" * 64)
+        held["baselines"].append({"key": empty.as_dict(), "runs": []})
+        fx.write(other, json.dumps(held))
+        status, text, err = self.go("--only", "design-loop", baselines=other)
+        self.assertEqual(status, 1, text + err)
+        self.assertIn(f"holds a group for this seed list, design and model ({empty.id}) with no runs", text)
+        self.assertEqual(self.calls(), [])
+
+    def test_the_dry_mode_on_a_list_with_no_recorded_runs_prints_one_line_with_five_times_the_one_run_prediction(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        other = self.other()
+        with open(other, encoding="utf-8", newline="") as handle:
+            before = handle.read()
+        status, text, err = self.go("--dry", "--only", "design-loop", baselines=other)
+        self.assertEqual(status, 0, text + err)
+        self.assertEqual(self.calls(), [], "no session is started")
+        self.assertFalse(os.path.exists(os.path.join(self.work, lrp.SINGLE_OUT)))
+        folder = os.path.join(self.work, lrp.FOLDER)
+        one = harness.single_plan_of(lrp.CALLER, lrp.TOOLS_DIR, folder, os.path.join(self.root, "plan-only"), lrp.BASELINE_MODEL,
+                                     dict(os.environ))["predicted"]
+        key = harness.single_key(lrp.CALLER, lrp.TOOLS_DIR, folder, os.path.join(self.root, "plan-only"), lrp.BASELINE_MODEL, SEEDS,
+                                 TREE, dict(os.environ))
+        single = [line for line in text.splitlines() if line.startswith("SINGLE | ")]
+        self.assertEqual(len(single), 1, text)
+        self.assertEqual(single[0], f"SINGLE | no single-reviewer runs are recorded for this seed list, design and model, so 5 single runs "
+                                    f"would be recorded one after another on {lrp.BASELINE_MODEL} under key {key.id} before the "
+                                    f"fanned-out runs | predicted ${5 * one['cost_usd']:.2f} | {5 * one['wall_s']:.0f} s | 5 times the "
+                                    f"one-run prediction ${one['cost_usd']:.2f} and {one['wall_s']:.0f} s | the design loop's bounds "
+                                    "below are from the one-run prediction")
+        self.assertIn(f"design loop bounds: cost at most ${1.25 * one['cost_usd']:.2f} (1.25 times the single mean ${one['cost_usd']:.2f})",
+                      text)
+        self.assertTrue(text.splitlines()[-1].startswith("RESULT | PLANNED"))
+        shutil.rmtree(self.work)
+        status, text, err = self.go("--dry", "--only", "design-loop", "--json", baselines=other)
+        self.assertEqual(status, 0, text + err)
+        document = json.loads(text)
+        recording = document["single_recording"]
+        self.assertEqual((recording["runs"], recording["key"]), (5, key.id))
+        self.assertAlmostEqual(recording["cost_usd"], 5 * one["cost_usd"], places=6)
+        self.assertAlmostEqual(recording["wall_s"], 5 * one["wall_s"], places=3)
+        self.assertEqual(len([line for line in document["lines"] if line.startswith("SINGLE | ")]), 1)
+        with open(other, encoding="utf-8", newline="") as handle:
+            self.assertEqual(handle.read(), before, "the dry mode writes nothing to the baselines file")
+        shutil.rmtree(self.work)
+        status, text, err = self.go("--dry", "--only", "design-loop", "--json")
+        document = json.loads(text)
+        self.assertNotIn("single_recording", document, "a recorded list has nothing to record")
+        self.assertFalse([line for line in document["lines"] if line.startswith("SINGLE | ")])
+
+    def test_the_help_says_when_the_single_runs_are_recorded_and_what_it_costs(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out), self.assertRaises(SystemExit):
+            lrp.main(["--help"])
+        help_text = " ".join(out.getvalue().split())
+        for text in (help_text, " ".join(lrp.__doc__.split())):
+            for words in ("When no single-reviewer runs are recorded for the seed list, the design and the mid-tier model, the command "
+                          "records them first", "runs the single reviewer five times, one after another, on the mid-tier model",
+                          "as one group under the list's key", "costs five times the one-run prediction that --dry prints",
+                          "A run that fails stops the recording, nothing is written and no fanned-out run starts",
+                          "A seed list whose runs are recorded is not run again"):
+                self.assertIn(words, text)
+        self.assertNotIn("never run again", " ".join(lrp.__doc__.split()))
 
 
 class TheStreamFigures(unittest.TestCase):
