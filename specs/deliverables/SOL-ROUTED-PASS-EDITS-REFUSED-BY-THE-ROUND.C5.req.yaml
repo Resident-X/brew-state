@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C5
+type: criterion
+title: The project's descriptions of the round say it runs the frozen-pass check
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The descriptions of the round gate, the history task and the all-boards history task in the task runner file, the project instructions and the hardware notes no longer say the round never runs the history command; each says the round runs the frozen-pass check when its reads change, and that the history command's full judgement stays nightly. Checked against each of those statements. Out of scope: other documents.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

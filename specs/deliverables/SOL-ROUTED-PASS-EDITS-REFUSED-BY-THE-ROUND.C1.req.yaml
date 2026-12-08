@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  The history command run on the committed main board passes every check in plain and in routed mode, "pass 1 before router" included, and the board's present facts that the restored rows no longer state are stated in the board's final layout review record. Out of scope: the other boards' history.
+  The history command run on the committed main board passes every check in plain and in routed mode, "pass 1 before router" included, with pass 1's DECOUPLE-1 and BOARD-16 rows equal to their text at the router's parent apart from the board's folder name. No layout review round, signed record or earlier pass is edited by the restore. Out of scope: the other boards' history.
 links:
   - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
     type: criterion-of

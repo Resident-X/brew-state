@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION.C6
+type: criterion
+title: Every job the change adds is skipped on a carried night
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The workflow's job-condition test shows every job this change adds (the listing, the gate legs and the report) skipped on a carried night, and run when the decision says to run or the decision job fails, as the heavy jobs are now. Out of scope: the decision job's own logic.
+links:
+  - target: SOL-NIGHTLY-GATES-RUN-AS-JOBS-DERIVED-FROM-THE-DECLARATION
+    type: criterion-of
