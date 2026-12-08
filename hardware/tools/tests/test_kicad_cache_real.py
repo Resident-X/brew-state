@@ -12,6 +12,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -62,14 +63,54 @@ def cache_named(folder):
 
 
 def verdict(status, text, root):
-    """The report, its root and KiCad's unsteady ordering of a line's items taken out."""
+    """The report, its root taken out, and with it KiCad's unsteady naming of a line's items: their order, and for a
+    missing connection which two of a net's items it names, such a line being read by its design, rule, net and
+    message."""
     lines = []
     for line in text.replace(os.path.realpath(root), "<root>").replace(root, "<root>").splitlines():
         fields = line.split(" | ")
         if fields[0] == "VIOLATION" and len(fields) > 3:
-            fields[3] = "; ".join(sorted(fields[3].split("; ")))
+            nets = sorted(set(re.findall(r"\[([^\]]*)\]", fields[3])))
+            if fields[2] == "unconnected_items" and nets:
+                fields[3] = "net " + ", ".join(nets)
+            else:
+                fields[3] = "; ".join(sorted(fields[3].split("; ")))
         lines.append(" | ".join(fields))
     return status, sorted(lines)
+
+
+def line(rule, items, message="Missing connection between items", design="d/d.kicad_pro"):
+    return f"VIOLATION | {design} | {rule} | {items} | {message}"
+
+
+class TheComparisonStillTellsVerdictsApart(unittest.TestCase):
+    PAD = "PTH pad 1 [/A] of R2 @ (45, 10) mm"
+    SHORT = "Track [/A] on F.Cu, length 2.0000 mm @ (56, 9) mm"
+    LONG = "Track [/A] on F.Cu, length 5.0000 mm @ (40, 9) mm"
+
+    def same(self, one, other, status=(1, 1)):
+        return verdict(status[0], "\n".join(one), "/r") == verdict(status[1], "\n".join(other), "/r")
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C1: Tests of the cache show a hit for a repeated board check whose KiCad commands and the files KiCad reads are identical apart from the run's paths and rule-marker nonce, restoring every file the command writes (the report or netlist, and a layout rewritten by --save-board) and its exit status with the current run's paths and nonce in them, and giving the same board check verdict as the first run; a hit for two checks that differ only in a record file KiCad does not read; and a miss for a one-byte change to the layout, the design rules, the project, the root schematic or a sub-sheet it reaches, a project library or library table, the command, or the KiCad version. A key that cannot be computed or an entry that cannot be read whole is a miss, a command that timed out is not stored, and two workers writing the same entry at once leave one whole entry. Out of scope: cache size limits.
+    def test_only_which_items_a_missing_connection_names_is_overlooked(self):
+        first = line("unconnected_items", f"{self.PAD}; {self.SHORT}")
+        self.assertTrue(self.same([first], [line("unconnected_items", f"{self.LONG}; {self.SHORT}")]))
+        other_net = f"{self.PAD}; {self.SHORT}".replace("[/A]", "[/B]")
+        for name, changed in (("another net", [line("unconnected_items", other_net)]),
+                              ("another rule", [line("clearance", f"{self.PAD}; {self.SHORT}")]),
+                              ("another message", [line("unconnected_items", self.PAD, "Something else")]),
+                              ("another design", [line("unconnected_items", self.PAD, design="e/e.kicad_pro")]),
+                              ("one more of the same", [first, first]),
+                              ("none", [])):
+            with self.subTest(name=name):
+                self.assertFalse(self.same([first], changed))
+        self.assertFalse(self.same([first], [first], status=(1, 0)))
+        self.assertFalse(self.same([line("clearance", f"{self.PAD}; {self.SHORT}")],
+                                   [line("clearance", f"{self.PAD}; {self.LONG}")]),
+                         "another rule's items are compared")
+        self.assertFalse(self.same([line("unconnected_items", "Footprint R1")],
+                                   [line("unconnected_items", "Footprint R2")]),
+                         "a line naming no net is compared by its items")
 
 
 class Checks(unittest.TestCase):
