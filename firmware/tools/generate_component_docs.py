@@ -110,7 +110,9 @@ A section is the text under the one heading of that name, down to the next
 heading of its level or above. The declared configuration, the enumeration and
 any other quoted file are read, for every marker that draws on them, without
 their struck-through text, HTML comments and fenced code: a heading, bullet,
-section, row or sentence that stands only there is absent.
+section, row or sentence that stands only there is absent. A "<!--" inside an
+inline code span opens no comment. The restatement rule sets none of the three
+aside: it reads a note and a template whole.
 
 Every figure of a template's own wording is declared. A figure, for the check,
 is of class F: a number written with a unit, a decimal number, or a currency
@@ -1007,7 +1009,8 @@ class Tables:
                      for key, value in given.items()}
             written = given["file"]
             path = posixpath.normpath(posixpath.join(self.machine.folder, written)) if written else ""
-            if not written or not path.startswith(self.machine.folder + "/") or not self.sources.cited(path):
+            if not written or not path.startswith(self.machine.folder + "/") \
+                    or not self.sources.cited(path) or not os.path.isfile(self.sources.full(path)):
                 self.fail(table, "register-file", f"it names {written or 'no file'!s}, which is no file of the "
                           "machine's folder: write the note's path from that folder, or delete the row",
                           row=label, column="file")
@@ -1365,7 +1368,8 @@ class Sources:
     def notes_on_file(self) -> list[str]:
         """Every Markdown note of the machine's folder, templated ones included: no record
         document, no template and nothing under the kept-history folder."""
-        return [path for path in self.prose_files(self.machine.folder) if not path.startswith(self.machine.history)]
+        return [path for path in self.prose_files(self.machine.folder, copies=True)
+                if path not in self.machine.documents and not path.startswith(self.machine.history)]
 
     def held(self) -> dict[tuple[str, str | None], list[tuple[str, str, str]]]:
         """Every figure a row of a table holds, with each table, row and column that holds
@@ -1527,10 +1531,11 @@ class Sources:
             return False
         return True
 
-    def prose_files(self, folder: str) -> list[str]:
+    def prose_files(self, folder: str, copies: bool = False) -> list[str]:
         """The Markdown files under a folder of the machine's record that are
         sources: none of a generated document's name, wherever it sits, which is
-        the document or an earlier copy of it, and no template."""
+        the document or an earlier copy of it, and no template. With `copies`,
+        every file of such a name is listed too."""
         machine = self.machine
         documents = {posixpath.basename(d) for d in machine.documents}
         found = []
@@ -1538,8 +1543,8 @@ class Sources:
             path = f"{folder}/{name}"
             if os.path.isdir(self.full(path)):
                 if path + "/" != machine.templates:
-                    found.extend(self.prose_files(path))
-            elif name.endswith(".md") and name not in documents:
+                    found.extend(self.prose_files(path, copies))
+            elif name.endswith(".md") and (copies or name not in documents):
                 found.append(path)
         return found
 
@@ -1785,14 +1790,6 @@ def _is_date(written) -> bool:
     return True
 
 
-def _as_it_says(text: str) -> str:
-    """A piece of Markdown with what it no longer says blanked, every position kept:
-    what _live takes away."""
-    text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", _blank, text)
-    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", _blank, text)
-    return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", _blank, text)
-
-
 def _distinct(name: str, punctuation: str) -> bool:
     """Whether a name is told from a word of prose by its punctuation."""
     return any(character in name for character in punctuation)
@@ -2036,6 +2033,14 @@ CLOSING = r"[*_~`\"')\]]*"
 ABBREVIATION = r"(?<![A-Za-z])(?:approx|e\.g|i\.e|vs|cf|ca|fig|incl|resp|viz)"
 
 
+#: An inline code span, within its paragraph, or an HTML comment, whichever opens
+#: first: a "<!--" a code span holds opens no comment.
+_CODE_OR_COMMENT = re.compile(
+    r"(?P<code>(?<!`)(?P<run>`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)(?P=run)(?!`))"
+    r"|<!--[\s\S]*?(?:-->|\Z)"
+)
+
+
 def _live(text: str, keep_lines: bool = False) -> str:
     """A piece of Markdown without what it no longer says or never said as prose:
     fenced code, HTML comments and struck-through text, across paragraphs too.
@@ -2044,7 +2049,8 @@ def _live(text: str, keep_lines: bool = False) -> str:
         return lambda match: "\n" * match.group(0).count("\n") if keep_lines else replaced
 
     text = re.sub(r"(?ms)^[ \t]*(`{3,}|~{3,}).*?(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", gone("\n"), text)
-    text = re.sub(r"(?s)<!--.*?(?:-->|\Z)", gone(""), text)
+    comment = gone("")
+    text = _CODE_OR_COMMENT.sub(lambda match: match.group(0) if match.group("code") else comment(match), text)
     return re.sub(r"(?s)~~(?=\S).*?(?<=\S)~~", gone(""), text)
 
 
@@ -2180,6 +2186,8 @@ class Renderer:
         self.regions: list[tuple[int, int, str, str]] = []
         #: The text cells this document substitutes, each by its table, row and column.
         self.cells: dict[tuple[str, str, str], str] = {}
+        #: Where each cell that binds no figure landed, with the cell it is.
+        self.cell_places: list[tuple[int, int, dict]] = []
         #: The cells being expanded, innermost last, so that a cell naming itself is refused.
         self.stack: list[tuple[str, str, str]] = []
         #: The line of the template the marker being rendered stands on.
@@ -2295,6 +2303,7 @@ class Renderer:
         """What a marker declares of the restatement rule: a coincidence with the rows it
         names, or a dated reading with its date and rows."""
         fields = _fields(marker)
+        within = {"cell": self.cell(*self.stack[-1])} if self.stack else {}
         if fields[0] == "coincidence":
             self.excused[start] = fields[2].split("+")
         elif fields[0] == "authored":
@@ -2305,10 +2314,18 @@ class Renderer:
             self.excused[start] = fields[2].split("+")
         elif fields[0] == "quote" and fields[1] == "dated":
             self.dated[start] = {"line": self.line_at, "date": fields[2], "rows": fields[3].split("+"),
-                                 "passage": fields[-1], "end": start + length}
+                                 "passage": fields[-1], "end": start + length, **within}
         elif fields[0] == "dated":
             self.dated[start] = {"line": self.line_at, "date": fields[1], "rows": fields[2].split("+"),
-                                 "passage": fields[3], "end": start + length}
+                                 "passage": fields[3], "end": start + length, **within}
+
+    def cell(self, table: str, row: str, column: str) -> dict:
+        return {"file": f"{self.machine.tables}{table}.yaml", "row": row, "column": column}
+
+    def cell_at(self, position: int) -> dict | None:
+        """The innermost table cell whose wording stands at a place in the output."""
+        holding = [(end - start, cell) for start, end, cell in self.cell_places if start <= position < end]
+        return min(holding, key=lambda entry: entry[0])[1] if holding else None
 
     def template_line(self, position: int) -> int:
         """The line of the template that what stands at a place in the output came from."""
@@ -2787,6 +2804,7 @@ class Renderer:
         cell is expanded here, its markers read in the context of this document."""
         kind, written = self.cell_of(table, row, column)
         locator = f'row "{row.get("id")}", column {column}'
+        here = self.cell(table.name, row.get("id"), column)
         if kind == "text":
             key = (table.name, row.get("id"), column)
             if key in self.stack:
@@ -2805,11 +2823,13 @@ class Renderer:
                 text = self.expand(written, position)
             finally:
                 self.stack.pop()
+            self.cell_places.append((position, position + len(text), here))
             return text, table.path, locator, "region"
         if kind == "count":
             return str(written), table.path, locator, "span"
         if kind == "figure":
             return written, table.path, locator, "span"
+        self.cell_places.append((position, position + len(str(written)), here))
         return str(written), table.path, locator, "region"
 
     def in_words(self, table: Table, row: dict, arguments: list[str], marker: str, text: str) -> str:
@@ -3136,13 +3156,21 @@ class Renderer:
             ), found.start))
 
     def restated(self, position: int, kind: str, said: str, places: list, written: str) -> None:
-        """One failure of the restatement rule, at the template line it came from."""
-        line = self.template_line(position)
+        """One failure of the restatement rule, in the table cell it was typed in or
+        at the template line it came from."""
+        cell = self.cell_at(position)
+        if cell:
+            document, lines = cell["file"], []
+            where = f"the cell of {cell['file']}, row {cell['row']!r}, column {cell['column']!r}"
+        else:
+            document, lines = self.template, [self.template_line(position)]
+            where = f"{self.template} line {lines[0]}"
         table, row, column = places[0] if places else (None, None, None)
         self.net.append({
-            "kind": kind, "document": self.template, "source": self.machine.tables + f"{table}.yaml",
-            "message": f"{self.template} line {line}: {said}", "lines": [line], "command": self.machine.command,
+            "kind": kind, "document": document, "source": self.machine.tables + f"{table}.yaml",
+            "message": f"{where}: {said}", "lines": lines, "command": self.machine.command,
             "table": table, "row": row, "column": column, "figure": written,
+            **({"cell": cell} if cell else {}),
         })
 
     def verify_restatement(self) -> None:
@@ -3150,8 +3178,7 @@ class Renderer:
         anchored or declared authored, unless it is a declared coincidence or a dated reading."""
         held = self.sources.held()
         records = self.document.endswith(".csv")
-        read = _as_it_says(self.output) if self.note else self.output
-        standing = figures(read, records, integers=True)
+        standing = figures(self.output, records, integers=True)
         for start, rows in self.excused.items():
             end = next((e for s, e, _, _ in self.spans if s == start), start)
             keys = {figure.key for figure in standing if start <= figure.held[0] and figure.held[1] <= end}
@@ -3339,6 +3366,12 @@ def render_all(sources: Sources) -> list[Renderer]:
     return rendered
 
 
+def _add_once(errors: list[dict], found: list[dict]) -> None:
+    for error in found:
+        if error not in errors:
+            errors.append(error)
+
+
 def differences(committed: str, renderer: Renderer) -> list[dict]:
     """Where the committed text parts from the rendered one, and what each difference was drawn from.
 
@@ -3408,8 +3441,7 @@ def note_errors(sources: Sources) -> list[dict]:
                 "lines": [], "command": machine.command,
             })
             continue
-        read = _as_it_says(text)
-        for figure in figures(read, integers=True):
+        for figure in figures(text, integers=True):
             places = held.get(figure.key)
             if not places:
                 continue
@@ -3454,7 +3486,8 @@ def _compare(sources: Sources, write: bool) -> dict:
         entry = {"document": renderer.document, "template": renderer.template, "status": "current",
                  "differences": [], "command": machine.command}
         report["documents"].append(entry)
-        report["errors"].extend(renderer.failures() + renderer.net)
+        report["errors"].extend(renderer.failures())
+        _add_once(report["errors"], renderer.net)
         if renderer.problems or renderer.net:
             entry["status"] = "error"
             continue
@@ -3533,7 +3566,8 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
     report["errors"] += note_errors(sources)
     for renderer in rendered:
         if renderer.note:
-            report["errors"].extend(renderer.failures() + renderer.net)
+            report["errors"].extend(renderer.failures())
+            _add_once(report["errors"], renderer.net)
             continue
         listed = [
             {"line": renderer.line(start), "figure": renderer.output[start:end],
@@ -3543,7 +3577,8 @@ def authored(root: str, folder: str = DEFAULT_MACHINE) -> dict:
             for start, end, _, locator in renderer.spans if locator.startswith("authored ")
         ] if renderer.output is not None else []
         report["documents"].append({"document": renderer.document, "authored": listed})
-        report["errors"].extend(renderer.failures() + renderer.net)
+        report["errors"].extend(renderer.failures())
+        _add_once(report["errors"], renderer.net)
     if report["errors"]:
         report["verdict"] = "fail"
     return report
@@ -3593,7 +3628,8 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
             continue
         report["dated_readings"] += [
             {"file": renderer.template, "line": reading["line"], "date": reading["date"],
-             "rows": reading["rows"], "passage": reading["passage"]}
+             "rows": reading["rows"], "passage": reading["passage"],
+             **({"cell": reading["cell"]} if "cell" in reading else {})}
             for _, reading in sorted(renderer.dated.items())
         ]
         if not renderer.note:
@@ -3602,11 +3638,13 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
         marked = [(start, end) for start, end, _, _ in renderer.spans]
         marked += [(start, reading["end"]) for start, reading in renderer.dated.items()]
         listed, substituted = [], []
-        for figure in figures(_as_it_says(text), integers=True):
+        for figure in figures(text, integers=True):
             low, high = figure.held
             if not any(start <= low and high <= end for start, end in marked):
                 if outside(figure):
-                    listed.append(entry(figure, text, renderer.template_line(figure.start)))
+                    cell = renderer.cell_at(low)
+                    listed.append({**entry(figure, text, renderer.template_line(figure.start)),
+                                   **({"cell": cell} if cell else {})})
                 continue
             for start, end, source, locator in renderer.spans:
                 if start <= low and high <= end and source.startswith(machine.tables) and start not in renderer.anchors:
@@ -3630,11 +3668,16 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
         if kind == GENERATED_NOTE:
             found["tool"] = tool
         found["figures"] = [entry(figure, text, text.count("\n", 0, figure.start) + 1)
-                            for figure in figures(_as_it_says(text), integers=True) if outside(figure)]
+                            for figure in figures(text, integers=True) if outside(figure)]
         report["files"].append(found)
     if report["errors"]:
         report["verdict"] = "fail"
     return report
+
+
+def _in_cell(item: dict) -> str:
+    cell = item.get("cell")
+    return f"  in the cell of {cell['file']}, row {cell['row']!r}, column {cell['column']!r}" if cell else ""
 
 
 def figure_report_text(report: dict) -> str:
@@ -3644,12 +3687,12 @@ def figure_report_text(report: dict) -> str:
         lines.append(f"{found['file']} ({found['kind']}{tool}): {len(found['figures'])} figure(s) outside a marker")
         for item in found["figures"]:
             held = f"  held by {', '.join(item['rows'])}" if item["rows"] else ""
-            lines.append(f"    line {item['line']}: {item['figure']}{held}")
+            lines.append(f"    line {item['line']}: {item['figure']}{held}{_in_cell(item)}")
         for item in found.get("substituted", ()):
             lines.append(f"    line {item['line']}: {item['figure']} substituted from {', '.join(item['rows'])}")
     for reading in report["dated_readings"]:
         lines.append(f"dated reading of {reading['date']} at {reading['file']} line {reading['line']}, against "
-                     f"{', '.join(reading['rows'])}: {' '.join(reading['passage'].split())!r}")
+                     f"{', '.join(reading['rows'])}: {' '.join(reading['passage'].split())!r}{_in_cell(reading)}")
     if not report["files"] and not report["dated_readings"]:
         lines.append("No note template, dated record, generated note or dated reading.")
     if report["errors"]:

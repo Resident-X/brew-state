@@ -3589,8 +3589,87 @@ class ARowFigureHasOneOwner(Net):
     def test_what_is_not_the_figure_a_row_holds_passes(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
         write(self.root, NOTES, "# N\n\nIt is 4.8 A, 4.80 V, 12 pins, 123 W, 1234 turns, 123.0 mm,\n"
-                                "dated 2026-01-23, part AB123, ~~4.80 A~~ and <!-- 4.80 A -->.\n")
+                                "dated 2026-01-23, part AB123.\n")
         write(self.root, f"{FOLDER}/controller-design/history.md", "# H\n\nIt drew 4.80 A, 123 of them.\n")
+        self.passing()
+
+    def test_a_figure_in_fenced_code_a_comment_or_struck_text_fails_and_is_reported(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        write(self.root, REGISTER, register_text(registered("trail", "trail.md", "dated record", date="2026-01-31")))
+        for name, body, line in (
+            ("fence", "```\nI = 4.80 A\n```\n", 4),
+            ("tilde fence", "~~~text\n4.80A\n~~~\n", 4),
+            ("comment", "<!-- was 4.80 A -->\n", 3),
+            ("long comment", "<!--\n4.80 A\n-->\n", 4),
+            ("struck", "~~It drew 4.80 A.~~\n", 3),
+            ("opener in code", "Write `<!--` to open one.\nIt draws 4.80 A.\n", 4),
+        ):
+            with self.subTest(name):
+                write(self.root, NOTES, "# N\n\n" + body)
+                self.net("restated-figure", NOTES, line, "amps")
+                os.remove(os.path.join(self.root, NOTES))
+                write(self.root, NOTE_TEMPLATE, "# N\n\n" + body)
+                self.net("restated-figure", NOTE_TEMPLATE, line, "amps")
+                write(self.root, f"{FOLDER}/trail.md", "# T\n\n" + body)
+                report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)
+                listed = [{"line": line, "figure": "4.80A" if name == "tilde fence" else "4.80 A",
+                           "rows": ["facts:amps"]}]
+                self.assertEqual({NOTE_TEMPLATE: listed, f"{FOLDER}/trail.md": listed},
+                                 {entry["file"]: entry["figures"] for entry in report["files"]})
+                text = run(self.root, "check", "--report").stdout
+                self.assertEqual(2, text.count(f"line {line}: {listed[0]['figure']}  held by facts:amps"), text)
+                os.remove(os.path.join(self.root, NOTE_TEMPLATE))
+
+    def test_a_figure_typed_in_a_table_cell_is_refused_and_listed_naming_the_cell(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        facts = lambda note: facts_text(*NET_ROWS, net_row("wire", "7 mm") | {"note": note})
+        cell_of = {"file": FACTS, "row": "wire", "column": "note"}
+        where = f"the cell of {FACTS}, row 'wire', column 'note'"
+        pulled = marker("row", "facts", "wire", "note")
+        selected = marker("rows", "facts", "rating=7 mm", "note")
+        for written, kind, row in (
+            ("draws 4.80 A here", "restated-figure", "amps"),
+            ("draws " + marker("coincidence", "4.80 A", "facts:span"), "coincidence-row", "span"),
+        ):
+            write(self.root, FACTS, facts(written))
+            for body in (pulled, "| H |\n|---|\n" + selected):
+                with self.subTest(written=written, body=body):
+                    write(self.root, NOTE_TEMPLATE, f"# N\n\n{body}\n")
+                    report = self.check()
+                    found = [e for e in report["errors"] if e["kind"] == kind and e["row"] == row]
+                    self.assertEqual([(FACTS, [], cell_of)],
+                                     [(e["document"], e["lines"], e["cell"]) for e in found], report["errors"])
+                    self.assertTrue(found[0]["message"].startswith(where + ": "), found[0]["message"])
+                    text = run(self.root, "check").stdout
+                    self.assertIn(f"ERROR [{kind}] {FACTS}", text)
+                    self.assertIn(found[0]["message"], text)
+                    machine = json.loads(run(self.root, "check", "--format", "json").stdout)
+                    self.assertIn(found[0], machine["errors"])
+        # One cell two files substitute is one failure.
+        write(self.root, FACTS, facts("draws 4.80 A here"))
+        write(self.root, NOTE_TEMPLATE, f"# N\n\n{pulled}\n\n{pulled}\n")
+        write(self.root, OTHER_TEMPLATE, f"# O\n\n{pulled}\n")
+        self.assertEqual(1, len([e for e in self.check()["errors"] if e["kind"] == "restated-figure"]))
+        # The report places a figure and a dated reading of a cell in the cell.
+        write(self.root, FACTS, facts("gap 8 g. {{dated|2026-01-31|facts:amps|Then 4.80 A.}}"))
+        os.remove(os.path.join(self.root, OTHER_TEMPLATE))
+        write(self.root, NOTE_TEMPLATE, f"# N\n\n{pulled}\n")
+        report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)
+        (entry,) = report["files"]
+        self.assertEqual([cell_of], [item["cell"] for item in entry["figures"] if item["figure"] == "8 g"])
+        self.assertEqual([cell_of], [reading["cell"] for reading in report["dated_readings"]])
+        text = run(self.root, "check", "--report").stdout
+        self.assertEqual(2, text.count(f"in the cell of {FACTS}, row 'wire', column 'note'"), text)
+
+    def test_a_note_of_a_record_documents_name_in_a_subfolder_is_under_the_rule(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        for folder in ("old", "old/older"):
+            with self.subTest(folder=folder):
+                path = f"{FOLDER}/{folder}/{os.path.basename(SPECIFICATION)}"
+                write(self.root, path, "It draws 4.80 A.\n")
+                self.net("restated-figure", path, 1, "amps")
+                os.remove(os.path.join(self.root, path))
+        write(self.root, f"{FOLDER}/controller-design/{os.path.basename(SPECIFICATION)}", "It draws 4.80 A.\n")
         self.passing()
 
     def test_a_note_below_a_subfolder_is_told_it_has_no_template(self):
@@ -3882,6 +3961,7 @@ class TheRegisterOfDatedRecords(Net):
             ("register-tool", "tool", registered("trail", "trail.md", "generated")),
             ("register-file", "file", registered("trail", "gone.md", "dated record", date="2026-01-31")),
             ("register-file", "file", registered("trail", "../../escape.md", "dated record", date="2026-01-31")),
+            ("register-file", "file", registered("trail", "templates", "dated record", date="2026-01-31")),
             ("register-kind", "kind", registered("trail", "trail.md", "notes", date="2026-01-31")),
         ):
             with self.subTest(kind=kind, row=row):
