@@ -1258,6 +1258,22 @@ def reference_on_fab(seed: Seed) -> None:
     seed.layout(edit)
 
 
+def thin_silk_line(seed: Seed) -> None:
+    """A silkscreen line 0.1 mm wide drawn on the front between R1 and J2, under the fabricator's 0.15 mm line width."""
+    Q = sexpr.Quoted
+    line = ["gr_line", ["start", "28", "17"], ["end", "32", "17"], ["stroke", ["width", "0.1"], ["type", "solid"]],
+            ["layer", Q("F.SilkS")], ["uuid", Q("0b0e5c1a-0000-4000-8000-000000000e01")]]
+    seed.layout(lambda tree: tree.insert(len(tree) - 1, line))
+
+
+def short_silk_text(seed: Seed) -> None:
+    """R1's reference text 0.8 mm high at its 0.15 mm stroke, under the fabricator's 1.0 mm text height."""
+    def edit(tree: list) -> None:
+        text = next(item for item in sexpr.children(footprint(tree, "R1"), "property") if item[1] == "Reference")
+        sexpr.child(sexpr.child(sexpr.child(text, "effects"), "font"), "size")[1:3] = ["0.8", "0.8"]
+    seed.layout(edit)
+
+
 def reference_in_courtyard(seed: Seed) -> None:
     """R1's reference text moved to the middle of R1, inside its own courtyard."""
     def edit(tree: list) -> None:
@@ -2163,6 +2179,10 @@ FAULTS: List[tuple] = [
      "the reference of R1 is on F.Fab, not F.SilkS", reference_on_fab),
     ("a part with no reference text", "manufacture: every part carries a reference on a silkscreen layer", "reference_off_silkscreen",
      "has no reference text", reference_removed),
+    ("a silkscreen line under the fabricator's line width", "manufacture: every silkscreen line prints at the fabricator's minimum line width", "silk_line_width",
+     "gr_line on F.SilkS at (28, 17) mm prints its strokes 0.1 mm wide, under the 0.15 mm minimum line width SILK_LINE_WIDTH_MM", thin_silk_line),
+    ("a silkscreen text under the fabricator's text height", "manufacture: every silkscreen text is at least the fabricator's minimum text height", "silk_text_height",
+     "R1 Reference text 'R1' on F.SilkS", short_silk_text),
     ("a reference designator inside a part's courtyard", "manufacture: every designator stands outside every courtyard, beside its own part", "designator_astray",
      "the text of R1 stands inside the courtyard of R1", reference_in_courtyard),
     ("a test point seeded inside a part's courtyard", "test access: a test pad nearer than its figure to a part's courtyard fails", "test_point_courtyard",

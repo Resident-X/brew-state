@@ -74,6 +74,51 @@ UUID = re.compile(r'\(uuid "([^"]*)"\)')
 RANDOM_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 
 
+def stepped_zones(layout_text):
+    """Every +3V3 zone on B.Cu in a layout, as (its outline's points, its filled copper's points)."""
+    tree = sexpr.parse_one(layout_text)
+    found = []
+    for zone in review_seed.zones(tree, "/+3V3"):
+        if sexpr.child(zone, "layer")[1] != "B.Cu":
+            continue
+        pts = sexpr.child(sexpr.child(zone, "polygon"), "pts")
+        found.append(([(float(xy[1]), float(xy[2])) for xy in sexpr.children(pts, "xy")],
+                      [(float(xy[1]), float(xy[2])) for filled in sexpr.children(zone, "filled_polygon")
+                       for xy in sexpr.children(sexpr.child(filled, "pts"), "xy")]))
+    return found
+
+
+def outline_step(outline):
+    """The one inward step of an outline's right edge, as (inset in mm, run angle in degrees, the step's mid y as a
+    fraction of the edge's height, the shorter of the two parallel stretches it leaves), or None if the right edge is
+    one straight line."""
+    import math
+    right = max(x for x, _ in outline)
+    top, bottom = min(y for _, y in outline), max(y for _, y in outline)
+    edges = list(zip(outline, outline[1:] + outline[:1]))
+    slants = [(a, b) for a, b in edges if a[0] != b[0] and a[1] != b[1]]
+    if len(slants) != 1:
+        return None
+    (ax, ay), (bx, by) = slants[0]
+    upper = [e for e in edges if e[0][0] == e[1][0] == max(ax, bx)]
+    lower = [e for e in edges if e[0][0] == e[1][0] == min(ax, bx)]
+    if max(ax, bx) != right or not upper or not lower:
+        return None
+    stretch = min(abs(upper[0][0][1] - upper[0][1][1]), abs(lower[0][0][1] - lower[0][1][1]))
+    angle = math.degrees(math.atan2(abs(by - ay), abs(bx - ax)))
+    return abs(bx - ax), angle, ((ay + by) / 2 - top) / (bottom - top), stretch
+
+
+def inside_outline(outline, at):
+    """Whether a point lies inside a polygon, by the crossings of a ray to its right."""
+    x, y = at
+    crossings = 0
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            crossings += 1
+    return crossings % 2 == 1
+
+
 def files_under(folder):
     return sorted(os.path.relpath(os.path.join(directory, name), folder)
                   for directory, _, names in os.walk(folder) for name in names)
@@ -101,6 +146,30 @@ class TheSeededReviewFolder(unittest.TestCase):
             report = handle.read().splitlines()
         self.assertIn(f"DESIGN | {review_seed.DESIGN}/{review_seed.NAME}.kicad_pro | PASS", report)
         self.assertEqual(report[-1], "RESULT | PASS | all 1 designs passed")
+
+    def test_the_zone_outline_step_seed_is_in_the_copy_the_check_passes_and_kicad_fills_it(self):
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2: The seeding script's list holds a seed for WORK-11, a step under 1 mm in a zone outline on the review-proof design's copy, and the copy still passes the pre-order check.
+        self.assertEqual(self.status, 0, "\n".join(self.lines))
+        with open(os.path.join(self.out, review_seed.REPORT), encoding="utf-8") as handle:
+            self.assertEqual(handle.read().splitlines()[-1], "RESULT | PASS | all 1 designs passed")
+        with open(os.path.join(self.out, review_seed.DESIGN, "review-proof.kicad_pcb"), encoding="utf-8") as handle:
+            copied = stepped_zones(handle.read())
+        with open(os.path.join(REPO, review_seed.DESIGN, "review-proof.kicad_pcb"), encoding="utf-8") as handle:
+            self.assertEqual([z for z in stepped_zones(handle.read()) if outline_step(z[0])], [],
+                             "the committed design carries no stepped zone")
+        stepped = [(outline, filled) for outline, filled in copied if outline_step(outline)]
+        self.assertEqual(len(stepped), 1, copied)
+        filled = stepped[0][1]
+        self.assertTrue(filled, "KiCad removed the seeded area or left it unfilled, so no step shows in the views")
+        self.assertTrue([(x, y) for x, y in filled if abs(x - 40.5) < 0.05 and 15.8 < y < 16.05],
+                        f"the fill is carved back above the step, so its outer edge does not show: {filled}")
+        self.assertTrue([(x, y) for x, y in filled if abs(x - 39.7) < 0.05 and abs(y - 16.8) < 0.05],
+                        f"the fill does not follow the step to its foot: {filled}")
+        with open(self.seeds, encoding="utf-8") as handle:
+            listed = {seed["id"]: seed for seed in json.load(handle)["seeds"]}
+        self.assertEqual((listed["S22"]["item"], listed["S22"]["layer"]), ("WORK-11", "B.Cu"))
+        self.assertTrue(inside_outline(stepped[0][0], (listed["S22"]["position"]["x"] - 0.05, listed["S22"]["position"]["y"])),
+                        "the seed is located away from its area")
 
     def test_the_folder_holds_only_what_the_review_step_gives_a_reviewer(self):
         # SOL-BOARD-LAYOUT-REVIEW-SEEDED-PROOF.C1: The review is given only the copy's design files, the checklist, the rendered views, the pre-order check's report on the copy, and the committed floorplan and plan.
@@ -252,14 +321,95 @@ class TheSeeds(unittest.TestCase):
 
     def test_every_workmanship_item_is_seeded_and_the_subtle_measured_defects_are_proven_by_the_checks_faults(self):
         # SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4: Following the review step blind on a seeded copy reports every seeded workmanship defect
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2: The test that every workmanship item has a seed counts eleven items.
         work = [item for item in catalogue_items() if item.startswith("WORK-")]
-        self.assertEqual(len(work), 10, work)
+        self.assertEqual(len(work), 11, work)
+        self.assertIn("WORK-11", work)
         self.assertEqual(set(work) - {seed[1] for seed in review_seed.SEEDS}, set())
         # A copy holding any of these fails the check, so the check's own seeded faults prove them, not the review.
         faults = {fault[0]: fault[2] for fault in board_prove.FAULTS}
         for name, rule in (("a short stub", "track_dangling"), ("an unneeded via", "via_dangling"),
                            ("a short jog", "track_segment_length"), ("a corner a few degrees off 45", "track_angle")):
             self.assertEqual(faults.get(name), rule, name)
+
+    def test_the_work_11_seed_adds_one_connected_copper_area_whose_right_edge_steps_08_mm_in_by_a_45_degree_run_half_way_down(self):
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2: The seed is a copper area added on the copy whose right edge steps 0.8 mm inward by a 45-degree run half way down, recorded in the seed list with the item WORK-11 as the one that covers it.
+        listed = [seed for seed in review_seed.SEEDS if seed[1] == "WORK-11"]
+        self.assertEqual(len(listed), 1, "WORK-11 is covered by exactly one seed")
+        ident, _, layer, position, description, edit = listed[0]
+        self.assertEqual((ident, layer), ("S22", "B.Cu"))
+        self.assertIn("zone outline", description)
+        with tempfile.TemporaryDirectory() as scratch:
+            seed = board_prove.prepare(scratch, review_seed.DESIGN, review_seed.NAME)
+            before = seed.read(".kicad_pcb")
+            others = {name: seed.read(name) for name in ("design-rules.md", ".kicad_pro", ".kicad_dru")}
+            edit(seed)
+            after = seed.read(".kicad_pcb")
+            self.assertEqual({name: seed.read(name) for name in others}, others, "the seed changes only the layout")
+        self.assertEqual(stepped_zones(before), [], "the committed design has no +3V3 area on B.Cu")
+        added = stepped_zones(after)
+        self.assertEqual(len(added), 1, added)
+        outline = added[0][0]
+        step = outline_step(outline)
+        self.assertIsNotNone(step, f"the area's right edge does not step: {outline}")
+        inset, angle, height, stretch = step
+        self.assertAlmostEqual(inset, 0.8, places=6)
+        self.assertLess(inset, 1.0, "a step of 1 mm or more is a taper the item passes")
+        self.assertAlmostEqual(angle, 45.0, places=6)
+        self.assertGreater(height, 0.25, "the step sits at a corner, where a chamfer passes")
+        self.assertLess(height, 0.75, "the step sits at a corner, where a chamfer passes")
+        self.assertGreaterEqual(stretch, 1.0, "the step must leave two parallel stretches of the one edge")
+        tree = sexpr.parse_one(after)
+        track = review_seed.segment(tree, (38.5, 14), (38.5, 19))
+        self.assertEqual((sexpr.child(track, "layer")[1], sexpr.child(track, "net")[1]), ("B.Cu", "/+3V3"))
+        self.assertTrue(inside_outline(outline, (38.5, 14)) and inside_outline(outline, (38.5, 19)),
+                        "the area does not enclose the +3V3 track, so KiCad would remove it as an island")
+        self.assertTrue(inside_outline(outline, (position[0] - 0.05, position[1])), "the seed is located away from the step")
+        x_step = [x for x, y in outline if abs(y - position[1]) < 1]
+        self.assertTrue(x_step and min(abs(x - position[0]) for x in x_step) < 0.5, "the seed's position is not at the step")
+
+    def test_the_catalogue_holds_work_11_as_a_cosmetic_judgement_item_that_says_why_it_is_not_a_measured_rule(self):
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C1: docs/board-design-method.md holds the item WORK-11 in the workmanship area, in the catalogue's item form, judgement kind, cosmetic severity, asking that a zone outline carry no offset or step under 1 mm other than a chamfer at about 45 degrees at a corner or a neck, of any length. Its Source names the heater wall board's layout review, round 7, finding 7.2, and states that the item is not a measured rule because WORK-5's 1 mm is a track figure with no published source, and that a published guide on the edge steps of a copper pour would make it one. The item adds no check line.
+        with open(METHOD, encoding="utf-8") as handle:
+            method = handle.read()
+        area = re.search(r"^### Workmanship \(WORK\)[ \t]*\n(.*?)(?=^### |^## |\Z)", method, re.M | re.S).group(1)
+        items = re.findall(r"^#### (WORK-\d+)\. ", area, re.M)
+        self.assertEqual(items[-2:], ["WORK-10", "WORK-11"], "WORK-11 follows WORK-10 in the workmanship area")
+        item = re.search(r"^#### WORK-11\. (.*?)\n(.*?)(?=^#### |^Out of scope|\Z)", area, re.M | re.S)
+        title, body = item.group(1), item.group(2)
+        self.assertIn("zone outline", title)
+        self.assertIn("1 mm", title)
+        self.assertIn("chamfer", title)
+        fields = re.findall(r"^- \*\*([A-Za-z ,]+):\*\*", body, re.M)
+        self.assertEqual(fields, ["Applies when", "Asks", "Passes", "Fails, as the views show it", "Judged on", "Kind",
+                                  "Source"], "the item is in the catalogue's item form")
+        self.assertIn("- **Kind:** judgement. **Severity:** cosmetic.", body)
+        asks = re.search(r"^- \*\*Asks:\*\* (.*)$", body, re.M).group(1)
+        self.assertIn("offset or step under 1 mm", asks)
+        passes = re.search(r"^- \*\*Passes:\*\* (.*)$", body, re.M).group(1)
+        for words in ("45 degrees", "at a corner", "at a neck", "of any length"):
+            self.assertIn(words, passes)
+        judged = re.search(r"^- \*\*Judged on:\*\* (.*)$", body, re.M).group(1)
+        self.assertIn("layer-<copper layer>", judged)
+        self.assertNotIn("pre-order check", judged, "a judgement item is judged on the views, not a check line")
+        source = re.search(r"^- \*\*Source:\*\* (.*)$", body, re.M).group(1)
+        for words in ("hardware/sunbeam-em7000/heater-wall-board/layout-review.md", "round 7, finding 7.2",
+                      "Not a measured rule", "adds no check line", "`WORK-5`'s 1 mm is a track figure with no published source",
+                      "A published guide on the edge steps of a copper pour"):
+            self.assertIn(words, source)
+        rules = re.findall(r"`workmanship_[a-z_]+`", body)
+        self.assertEqual(rules, [], "the item names no check rule")
+
+    def test_the_step_measure_tells_a_kink_from_a_straight_or_chamfered_edge(self):
+        # SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2: The seed is a copper area added on the copy whose right edge steps 0.8 mm inward by a 45-degree run half way down.
+        self.assertIsNone(outline_step([(37, 13), (40.5, 13), (40.5, 20), (37, 20)]), "a straight right edge has no step")
+        self.assertIsNone(outline_step([(37, 13), (40.5, 13), (40.5, 16), (39.7, 16.8), (39.7, 18), (39, 20), (37, 20)]),
+                          "two slanted runs are not one step")
+        self.assertIsNone(outline_step([(37, 13), (40.5, 13), (40.5, 20), (37.8, 20), (37, 19.2)]),
+                          "a chamfer on the left corner is not a step in the right edge")
+        inset, angle, height, stretch = outline_step([(37, 13), (40.5, 13), (40.5, 13.4), (40.1, 13.8), (40.1, 20), (37, 20)])
+        self.assertLess(height, 0.25, "a chamfer at the corner sits at the edge's end")
+        self.assertLess(stretch, 1.0)
 
     def test_seeds_taking_a_nets_copper_areas_away_leave_the_boards_rule_areas(self):
         # SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4: Following the review step blind on a seeded copy reports every seeded workmanship defect

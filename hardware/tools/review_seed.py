@@ -457,6 +457,19 @@ def narrowed(seed: board_prove.Seed) -> None:
     seed.layout(edit)
 
 
+def stepped_zone(seed: board_prove.Seed) -> None:
+    """A +3V3 copper area added on B.Cu round the track from the supply's via to its B.Cu pad, its right edge stepping
+    0.8 mm inward half way down by a 45-degree run, a kink in an edge and not a chamfer at a corner or a neck."""
+    def edit(tree: list) -> None:
+        outline = [(37, 13), (40.5, 13), (40.5, 16), (39.7, 16.8), (39.7, 20), (37, 20)]
+        zone = ["zone", ["net", Q("/+3V3")], ["layer", Q("B.Cu")], ["uuid", Q(identifier())], ["name", Q("+3V3 bottom")],
+                ["hatch", "edge", "0.508"], ["connect_pads", "yes", ["clearance", "0.5"]], ["min_thickness", "0.25"],
+                ["fill", "yes", ["thermal_gap", "0.5"], ["thermal_bridge_width", "0.5"], ["island_removal_mode", "0"]],
+                ["polygon", ["pts"] + [["xy", mm(x), mm(y)] for x, y in outline]]]
+        append(tree, zone)
+    seed.layout(edit)
+
+
 def odd_angle(seed: board_prove.Seed) -> None:
     """The direction tolerance raised to 15 degrees, and the load connector's filter capacitor's ground via moved so its track runs 13 degrees off."""
     figure("Track directions", "| 0.1 degree |", "| 15 degrees |", "WORK_ANGLE_TOLERANCE_DEG", "15")(seed)
@@ -543,6 +556,9 @@ SEEDS: List[Tuple[str, str, str, Tuple[float, float], str, Callable[[board_prove
      "the rules table's row for KiCad's unconnected-track-end check taken out", row_taken_out("Stubs")),
     ("S21", "WORK-7", "design-rules.md", (0, 0),
      "the rules table's row for KiCad's unconnected-via check taken out", row_taken_out("Unconnected vias")),
+    ("S22", "WORK-11", "B.Cu", (40.1, 16.4),
+     "a step in a zone outline: a +3V3 copper area added on B.Cu round the supply's via and pad, its right edge stepping "
+     "0.8 mm inward half way down by a 45-degree run", stepped_zone),
 ]
 
 

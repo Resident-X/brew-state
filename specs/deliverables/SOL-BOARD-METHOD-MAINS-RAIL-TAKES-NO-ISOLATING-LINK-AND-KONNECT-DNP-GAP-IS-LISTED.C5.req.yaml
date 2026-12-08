@@ -1,0 +1,12 @@
+id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C5
+type: criterion
+title: Steps 3 and 4 admit a means in a mains supply cord and count it for both poles
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Step 3 and step 4 admit a current-limiting means in the supply cord, upstream of the input pin, only for a mains supply input, recorded with a dash in the link column and the reason "a means in the supply cord", and the first-power cross-check admits it. One current-limiting means in series with a mains supply cord's supply loop counts, for a live-to-neutral fault, for every input pin that cord feeds, the means being in the cord's live conductor and not the neutral, which does not limit a live-to-earth fault, an exception to step 3's sentence that a means at one input does not limit another, stated for a mains supply cord only with the reason that the same loop current flows through both poles. The last paragraph of step 4, which says when a board fails the step, is amended to agree. Out of scope, the main board's bring-up record, whose first-power wording the method's governs for new records.
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
+    type: criterion-of

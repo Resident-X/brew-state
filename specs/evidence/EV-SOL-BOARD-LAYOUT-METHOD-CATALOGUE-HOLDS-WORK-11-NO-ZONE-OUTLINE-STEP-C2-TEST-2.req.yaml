@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP-C2-TEST-2
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:31.158544Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_review_seed.py::test_the_zone_outline_step_seed_is_in_the_copy_the_check_passes_and_kicad_fills_it
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-beee0c713467bbe1
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+    type: satisfies

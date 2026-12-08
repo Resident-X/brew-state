@@ -1,0 +1,16 @@
+id: EV-SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH-C1-TEST-15
+type: evidence
+title: test evidence for SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:51.101754Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_workmanship_acceptance.py::TheClosedSet.test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-8bcca177b721e1a3
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1
+    type: satisfies

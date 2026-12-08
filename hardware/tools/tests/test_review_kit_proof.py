@@ -28,6 +28,15 @@ BASELINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures",
 SEEDS = [{"id": f"S{n}", "item": f"item-{n}", "note": f"synthetic seed {n}"} for n in range(1, 8)]
 ALL21 = [f"S{n}" for n in range(1, 22)]
 KEY = proof.BaselineKey(proof.seed_list_hash(SEEDS), "design-1", "model-1", proof.SINGLE, "prompt-1")
+#: The seeds hash of the twenty-one-seed group of the layout baselines, the five runs these tests read; a group recorded later
+#: for another seed list sits beside it under its own key.
+LAYOUT_21_SEEDS = "59e51fa8ca177df3b3f933505df203ee665a4bd4e4d700b7108c0e9d12556d06"
+
+
+def layout_21_key(loaded):
+    """The key of the twenty-one-seed group of the layout baselines, picked by its seeds hash."""
+    (key,) = [key for key in loaded.keys.values() if key.seeds == LAYOUT_21_SEEDS]
+    return key
 
 
 def run(run_id, form=proof.SINGLE, found=7, wall=100.0, cost=1.0, verdicts=None, raised=None, judged=None, unmatched=()):
@@ -315,9 +324,9 @@ class Refusal(unittest.TestCase):
 class Loading(unittest.TestCase):
     # SOL-HW-REVIEW-KIT.C12: Over the stub, the single-reviewer form is a plan with one unit holding every item and no shared context, the single reviewer under the shared context is the same unit under a shared context, and the fanned-out form is the grouped plan, each run by the same scheduler and recorded in the same shape. Over recorded baselines keyed by the hash of the seed list, the design commit, the model, the form and the prompt hash, the seeded and tool commits being recorded with each run and not matched, since the five recorded layout runs were made at five tool commits, a proof loads the recorded single-reviewer runs, refuses to run a form whose baseline for the key is recorded and names the key, runs a form whose key differs, and loads the five recorded layout runs as baselines. Over recorded runs, the criterion passes when the seeds found in each fanned-out run are no fewer than the fewest any single run found, no seed every single run found is missed by every fanned-out run, the fanned-out wall time is at most half the single mean and the cost is at most the stated multiple of the single mean cost, and fails and names the clause when any does not; a second fanned-out run is required only when the first is within ten per cent of a bound. The record of a proof over recorded runs gives each run's seeds found, the findings matching no seed, the verdict differences with an explanation, each session's time, tokens read, written and generated, cost and first-call cache read, and for each seed the replicas that raised it, from which the rate at which one replica misses a seed and the correlation between replicas are reported. Out of scope: the explanation's content.
     def test_five_layout_runs_are_loaded_under_one_key(self):
+        # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
         loaded = proof.load_baselines(BASELINES)
-        self.assertEqual(1, len(loaded.runs))
-        key = next(iter(loaded.keys.values()))
+        key = layout_21_key(loaded)
         recorded = loaded.recorded(key)
         self.assertEqual(5, len(recorded))
         self.assertEqual(proof.SINGLE, key.form)
@@ -329,7 +338,8 @@ class Loading(unittest.TestCase):
             self.assertEqual(proof.SINGLE, r.form)
 
     def test_recorded_figures(self):
-        recorded = proof.load_baselines(BASELINES).recorded(next(iter(proof.load_baselines(BASELINES).keys.values())))
+        loaded = proof.load_baselines(BASELINES)
+        recorded = loaded.recorded(layout_21_key(loaded))
         walls, costs = [r.wall_s for r in recorded], [r.cost_usd for r in recorded]
         self.assertEqual((652.932, 1061.89), (min(walls), max(walls)))
         self.assertAlmostEqual(862.3, proof.mean(walls), delta=0.5)
@@ -348,7 +358,7 @@ class Loading(unittest.TestCase):
 
     def test_the_recorded_key_refuses_the_single_form_and_lets_another_run(self):
         loaded = proof.load_baselines(BASELINES)
-        key = next(iter(loaded.keys.values()))
+        key = layout_21_key(loaded)
         with self.assertRaises(proof.BaselineRecorded) as caught:
             loaded.refuse_if_recorded(key)
         self.assertIn(key.id, str(caught.exception))
@@ -525,7 +535,7 @@ class Pooled(unittest.TestCase):
 
     def test_the_recorded_layout_runs_set_the_bounds(self):
         loaded = proof.load_baselines(BASELINES)
-        recorded = loaded.recorded(next(iter(loaded.keys.values())))
+        recorded = loaded.recorded(layout_21_key(loaded))
         every = [s for s in (f"S{n}" for n in range(1, 22)) if s not in ("S1", "S11")]
         verdict = proof.accept(recorded, [fan("f", found=every, wall=300, cost=3.5)], 1.25)
         self.assertEqual(19, verdict.bounds["seeds_floor"])
@@ -698,7 +708,7 @@ class Record(unittest.TestCase):
 
     def test_a_record_over_the_loaded_layout_baselines_is_built(self):
         loaded = proof.load_baselines(BASELINES)
-        key = next(iter(loaded.keys.values()))
+        key = layout_21_key(loaded)
         recorded = loaded.recorded(key)
         seeds = [{"id": f"S{n}", "item": f"item-{n}"} for n in range(1, 22)]
         record = proof.build_record(seeds, recorded, [fan("f", found=ALL21, wall=300, cost=3.0)], 1.25, [key])

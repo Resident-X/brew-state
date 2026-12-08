@@ -1,0 +1,16 @@
+id: EV-SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T04:49:51.70326Z"
+artifact:
+  kind: external
+  reference: 'inspection of docs/board-design-method.md (rules-table bullet for the silkscreen text height and line width rows: figures 1.0 mm SILK_TEXT_HEIGHT_MM and 0.15 mm SILK_LINE_WIDTH_MM, source the JLCPCB PCB capabilities page read 2026-12-08, ''measured by the pre-order check'', the VIOLATION line of silk_text_height/silk_line_width, the accepted_workmanship entry with scope the figure name and count; no statement that the layout rule check enforces them; Turn-every-finding step 5 gains the qualifier for a counted workmanship acceptance on a closed never-fabricated proof for a workmanship-only quality), hardware/README.md (check description paragraph, scope key admitting SILK_LINE_WIDTH_MM/SILK_TEXT_HEIGHT_MM, closed set of twenty-one names, two report-table rows), hardware/sunbeam-em7000/main-board/design-rules.md (both silk rows: Board Setup value the editor''s own setting only, fabricator''s figure and source what the check reads, 141 texts accepted at 0.8 mm under S-46 and DEC-MAIN-BOARD-SILK-TEXT-IS-1-0-MM-OR-0-8-MM-WHERE-1-0-DOES-NOT-FIT), hardware/sunbeam-em7000/heater-wall-board/design-rules.md (both rows'' ''not enforced until the pre-order check carries a measured silk rule'' replaced by the fabricator''s figures and the silk_text_height/silk_line_width rules that now measure them)'
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-8bcca177b721e1a3
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C2
+    type: satisfies

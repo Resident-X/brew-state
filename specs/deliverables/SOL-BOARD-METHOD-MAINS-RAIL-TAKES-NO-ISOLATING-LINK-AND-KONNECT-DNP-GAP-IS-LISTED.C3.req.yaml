@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |-
-  Every test under hardware/tools/tests that reads docs/board-design-method.md passes on the amended text, and a test that named the replaced wording is updated to the new wording in the same change. The history and ordering tools that read the method run to the same result on a design as they did before the amendment, shown by running those tests. Out of scope, the full round gate.
+  Every test under hardware/tools/tests that reads docs/board-design-method.md passes on the amended text, and a test that named the replaced wording is updated to the new wording in the same change. The history and ordering tools that read the method, among them board_history.py, production_seed.py, review_seed.py, review_folder.py, circuit_proof_check.py and review_caller_production_files.py, a list that is not exhaustive, run to the same result on a design as they did before the amendment, shown by running those tests. Out of scope, the full round gate.
 links:
   - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
     type: criterion-of

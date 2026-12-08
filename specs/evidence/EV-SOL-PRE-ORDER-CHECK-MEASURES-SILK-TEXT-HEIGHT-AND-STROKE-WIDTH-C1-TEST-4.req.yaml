@@ -1,0 +1,16 @@
+id: EV-SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH-C1-TEST-4
+type: evidence
+title: test evidence for SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:50.19477Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check.py::SilkscreenPrintsAtTheFabricatorsLegendMinimums.test_a_stroke_that_states_no_width_fails_and_one_off_the_silkscreen_is_not_judged
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-8bcca177b721e1a3
+links:
+  - target: SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1
+    type: satisfies

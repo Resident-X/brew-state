@@ -1,0 +1,12 @@
+id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C6
+type: criterion
+title: Every place the method states the every-rail rule is amended and a search finds no contradiction
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Every place in docs/board-design-method.md that states the every-rail rule is amended: the section's introduction, step 1's definition of a rail, step 2's heading and its definition of an isolating link, its source and load side paragraph and its paragraph on rated links, step 3's sentence on a means at one input, and step 4's table description, column rule, cross-checks and closing paragraph. A search of the document for "every rail", "isolating link", "isolates every" and "rail like any other" finds no remaining statement of the rule that the permission contradicts, and the headings stay as anchors with the body governing. Out of scope, the conductor-row lists of the circuit-proof section and step 1's rule that a link's two pins are classed signal, which concern a link where one exists.
+links:
+  - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
+    type: criterion-of

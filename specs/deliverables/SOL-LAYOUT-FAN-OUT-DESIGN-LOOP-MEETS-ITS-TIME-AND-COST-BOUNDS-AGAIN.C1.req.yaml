@@ -1,0 +1,12 @@
+id: SOL-LAYOUT-FAN-OUT-DESIGN-LOOP-MEETS-ITS-TIME-AND-COST-BOUNDS-AGAIN.C1
+type: criterion
+title: The layout caller's fanned-out design-loop run meets the kit's wall-time and cost bounds against the recorded single runs, or the bounds are re-based or retired on stated evidence
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  On the twenty-two-seed list, against the five single-reviewer runs recorded through the review kit on 2026-12-08, the layout caller's fanned-out design-loop run is judged by the kit's pooled criterion and its wall time and cost clauses hold, or the decision to re-base or retire a bound is recorded with the run figures it rests on, in the node that states the bound, so that no criterion states a bound the layout caller's own proof fails. The figures the item starts from are: single runs found 22, 22, 22, 21 and 22 seeds at a mean of 1.94 dollars and 371 s; the fanned design loop found 22 of 22 seeds including S22, took 432 s against a bound of 185 s (half the single mean) and cost 2.74 dollars against a bound of 2.42 dollars (1.25 times the mean). The run's merged round is accepted by the review record history command's reader and not refused, so that seeds are judged from the merged round. Out of scope, the seeds found clauses, which hold, and the recorded runs.
+links:
+  - target: SOL-LAYOUT-FAN-OUT-DESIGN-LOOP-MEETS-ITS-TIME-AND-COST-BOUNDS-AGAIN
+    type: criterion-of
