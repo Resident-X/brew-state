@@ -817,6 +817,30 @@ class ASourceMovingAwayFails(Project):
         self.anchored(original, "470", "Rated approx. 470 W.")
         self.assert_passes_once_regenerated()
 
+    def test_a_stray_or_escaped_backtick_does_not_keep_a_comment_alive(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C2: an anchor naming a rendered note template fails when the anchored sentence is absent or occurs more than once
+        original = read(self.root, REFERENCE)
+        before = "A first sentence. Element\nrated 470 W. A last one."
+        said = "Element rated 470 W. It drew 6.25 V."
+        for name, text in (
+            ("list items", f"- the 5` mark\n<!-- {said} -->\n- a `name`"),
+            ("heading", f"#### A ` stray\n<!--\n{said}\n-->\nThen `x`."),
+            ("escaped", f"An escaped \\` tick <!-- {said} --> and `x`."),
+            ("escaped closer", f"A ` tick <!-- {said} --> and \\` more."),
+        ):
+            with self.subTest(name):
+                write(self.root, REFERENCE, original.replace(before, text).replace("Still rated 470 W.", "Same."))
+                write(self.root, template(SHEET), rated() + "\n")
+                error = self.assert_error("anchor-absent", REFERENCE, '"Element rated 470 W."')
+                self.assertIn("ERROR [anchor-absent]", run(self.root, "check").stdout)
+                self.assertIn(error, json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+                # No source states what the comment holds, so it may be declared authored.
+                write(self.root, REFERENCE, original)
+                write(self.root, NOTES, f"# N\n\n{text}\n")
+                write(self.root, template(SHEET), "Ref,Serves\nE1,{{authored|6.25 V|derived}}\n")
+                self.assert_passes_once_regenerated()
+                os.remove(os.path.join(self.root, NOTES))
+
     def test_an_id_hidden_by_what_is_joined_to_it_or_by_a_line_break_does_not_resolve(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C2: A source moving away from what a document cites fails the check
         for wording, token, words in (
@@ -3672,6 +3696,16 @@ class ARowFigureHasOneOwner(Net):
         write(self.root, f"{FOLDER}/controller-design/{os.path.basename(SPECIFICATION)}", "It draws 4.80 A.\n")
         self.passing()
 
+    def test_a_markdown_file_beside_the_templates_is_a_note_under_the_rule(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
+        for name in ("README.md", "old/notes.md", os.path.basename(SPECIFICATION)):
+            with self.subTest(name):
+                path = f"{FOLDER}/templates/{name}"
+                write(self.root, path, "It draws 4.80 A.\n")
+                self.assertIn("has no template", self.net("restated-figure", path, 1, "amps")["message"])
+                os.remove(os.path.join(self.root, path))
+        self.passing()
+
     def test_a_note_below_a_subfolder_is_told_it_has_no_template(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C1: A figure a row holds is refused when a template or note restates or anchors it
         write(self.root, f"{FOLDER}/photos/README.md", "Shows 4.80 A.\n")
@@ -3861,6 +3895,15 @@ class ANoteTemplateRendersFirst(Net):
         error = self.assert_error("grades-marker", GRADES_TEMPLATE, f"at line {line}")
         self.assertIn(f"ERROR [grades-marker] {GRADES_TEMPLATE}", run(self.root, "check").stdout)
         self.assertIn(error, json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
+        for opening, closing in (("<!-- ", " -->"), ("~~", "~~"), ("<!--\n", "\n-->")):
+            with self.subTest(hidden=opening):
+                hidden = GRADES_TEXT.replace("Each value carries", opening + marker("row", "facts", "amps", "rating")
+                                             + closing + " Each value carries")
+                write(self.root, GRADES_TEMPLATE, hidden)
+                line = hidden[:hidden.index("{{")].count("\n") + 1
+                error = self.assert_error("grades-marker", GRADES_TEMPLATE, f"at line {line}")
+                self.assertIn(f"ERROR [grades-marker] {GRADES_TEMPLATE}", run(self.root, "check").stdout)
+                self.assertIn(error, json.loads(run(self.root, "check", "--format", "json").stdout)["errors"])
         outside = fresh.replace("Nothing here.", "Draws " + marker("row", "facts", "amps", "rating") + ".")
         write(self.root, GRADES_TEMPLATE, outside)
         self.passing()

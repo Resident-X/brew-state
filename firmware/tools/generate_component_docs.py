@@ -984,9 +984,11 @@ class Tables:
     def template_grades(self, template: str) -> str:
         """The evidence grades section as the note's template holds it, so that the
         table check never depends on its own rendering: no marker may stand there."""
-        text = _live(self.sources.text(template, "the template"), keep_lines=True)
+        written = self.sources.text(template, "the template")
+        text = _live(written, keep_lines=True)
         start, section = _section(text.split("\n"), GRADES_HEADING, template, "the template")
-        for offset, line in enumerate(section):
+        # The renderer expands a marker wherever it stands, so the lines are searched as written.
+        for offset, line in enumerate(written.split("\n")[start:start + len(section)]):
             if "{{" in line or "}}" in line:
                 raise Problem(
                     "grades-marker", template,
@@ -1366,8 +1368,8 @@ class Sources:
         return found
 
     def notes_on_file(self) -> list[str]:
-        """Every Markdown note of the machine's folder, templated ones included: no record
-        document, no template and nothing under the kept-history folder."""
+        """Every Markdown note of the machine's folder, templated ones and any beside the
+        templates included: no record document and nothing under the kept-history folder."""
         return [path for path in self.prose_files(self.machine.folder, copies=True)
                 if path not in self.machine.documents and not path.startswith(self.machine.history)]
 
@@ -1534,15 +1536,15 @@ class Sources:
     def prose_files(self, folder: str, copies: bool = False) -> list[str]:
         """The Markdown files under a folder of the machine's record that are
         sources: none of a generated document's name, wherever it sits, which is
-        the document or an earlier copy of it, and no template. With `copies`,
-        every file of such a name is listed too."""
+        the document or an earlier copy of it, and nothing in the templates folder.
+        With `copies`, every Markdown file is listed, those too."""
         machine = self.machine
         documents = {posixpath.basename(d) for d in machine.documents}
         found = []
         for name in self.listing(folder + "/", "the folder of the machine's record"):
             path = f"{folder}/{name}"
             if os.path.isdir(self.full(path)):
-                if path + "/" != machine.templates:
+                if copies or path + "/" != machine.templates:
                     found.extend(self.prose_files(path, copies))
             elif name.endswith(".md") and (copies or name not in documents):
                 found.append(path)
@@ -2033,10 +2035,12 @@ CLOSING = r"[*_~`\"')\]]*"
 ABBREVIATION = r"(?<![A-Za-z])(?:approx|e\.g|i\.e|vs|cf|ca|fig|incl|resp|viz)"
 
 
-#: An inline code span, within its paragraph, or an HTML comment, whichever opens
-#: first: a "<!--" a code span holds opens no comment.
+#: An inline code span, within its line, or an HTML comment, whichever opens
+#: first: a "<!--" a code span holds opens no comment. A backslash-escaped
+#: backtick neither opens nor closes a span; it and an escaped backslash are
+#: kept as they stand.
 _CODE_OR_COMMENT = re.compile(
-    r"(?P<code>(?<!`)(?P<run>`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)(?P=run)(?!`))"
+    r"(?P<code>\\[\\`]|(?:(?<!`)|(?<=\\`))(?P<run>`+)(?!`)(?:\\.|[^\\\n])*?(?<!`)(?P=run)(?!`))"
     r"|<!--[\s\S]*?(?:-->|\Z)"
 )
 
