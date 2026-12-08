@@ -1,0 +1,12 @@
+id: SOL-MAIN-BOARD-LAYOUT-REVIEW-CLOSES-A-FULL-ROUND-ON-THE-SILK-WIDENED-BOARD.C1
+type: criterion
+title: The main board's layout review record holds a closing full round judged on the silk-widened board
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The main board's layout review record holds one more full round, judged by a fresh reviewer on the board's design files as they stand after the silk-only widening of commit 283fca35, copper unchanged, with a verdict on every item of the catalogue and its findings closed or recorded, and the layout review record history command's closing-round step passes on the board's design files, setting aside the files under signal-study and circuit-proof that SOL-BOARD-REVIEW-HISTORY-CLOSING-ROUND-COUNTS-ONLY-FILES-KICAD-READS carries. The round is recorded before the board is ordered. Out of scope, the independent review's re-review, which SOL-HW-CONTROLLER-BOARDS-ORDERED.C11 owes, and any change to the board's copper.
+links:
+  - target: SOL-MAIN-BOARD-LAYOUT-REVIEW-CLOSES-A-FULL-ROUND-ON-THE-SILK-WIDENED-BOARD
+    type: criterion-of
