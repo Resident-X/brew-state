@@ -64,7 +64,7 @@ complete emulator script beside the artefact:
 ```
 
 Both scripts name absolute paths, and the converter channels the seam's table
-wires are written into them, so each reproduces its run on its own. The emulator's own log of a run is beside its script, in
+wires, the length of the image and the models' directory are written into them, so each reproduces its run on its own. The emulator's own log of a run is beside its script, in
 `emulation_check.log` or `closed_loop.log`. The closed-loop run additionally
 needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 `BREW_STATE_EMULATION_PERIPHERALS_DIR` set in its environment — see
@@ -77,7 +77,7 @@ task fw:emulate:provision    # once per checkout
 task sim:run                 # add -- --format text to read it as text
 ```
 
-One command builds the target environment and runs the artefact that build wrote, as it stands, in the emulator: no simulation build flag, patch or alternative source, and the image the emulator holds is compared with the file before its first instruction. The core runs free at real-time pace, the plant model is coupled through the converter and timer models and is advanced by simulated time (at each converter read and timer write, whenever it has otherwise fallen one 10 ms step behind, and at every `report` and the stop), and the mains measurement chip's model raises data-ready every 256 µs with samples of a 230 V 50 Hz supply and an idle current of 0.05 A. The calibration store starts erased, as a new part's does, and nothing is retained between runs: each start begins at simulated time zero and no clock or date is given to the firmware.
+One command builds the target environment and runs the artefact that build wrote, as it stands, in the emulator: no simulation build flag, patch or alternative source, and the image the emulator holds is compared with the file before its first instruction. The core runs free at real-time pace, the plant model is coupled through the converter and timer models and is advanced by simulated time (at each converter read and timer write, whenever it has otherwise fallen one 10 ms step behind, and at every `report` and the stop), and the mains measurement chip's model raises data-ready every 256 µs with samples of a 230 V 50 Hz supply and an idle current of 0.055 A. The calibration store starts erased, as a new part's does, and nothing is retained between runs: each start begins at simulated time zero and no clock or date is given to the firmware.
 
 The emulated core executes 32 million instructions per second of simulated time (the part runs at 64 MHz) so that a laptop keeps pace; this tier says nothing about timing on the target. The pace test holds simulated time to within 2 % of the wall clock on the builder's laptop; on a hosted runner, or on a laptop whose one-minute load average at the stop exceeds its processor count, it records the ratio and the load and reports the run not judged, since such a run measures the other work, not the emulator.
 

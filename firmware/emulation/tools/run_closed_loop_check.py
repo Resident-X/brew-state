@@ -198,9 +198,11 @@ def run(pio=base.DEFAULT_PIO, build=True):
         SCRIPT_TEMPLATE, os.path.join(base.BUILD_DIR, "closed_loop.resc"),
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
-         "CHANNEL_MAP": base.machine_setup_commands(), "ACCESS_LOG": base.access_log_commands()})
+         "CHANNEL_MAP": base.machine_setup_commands(), "ACCESS_LOG": base.access_log_commands(),
+         "PERIPHERALS": PERIPHERALS,
+         "IMAGE_LENGTH": str(base.image_span(artefact["path"]))})
 
-    env = base.image_environment(artefact["path"])
+    env = dict(os.environ)
     env["BREW_STATE_PLANT_LIBRARY"] = plant_library
     env["BREW_STATE_PLANT_PARAMETERS"] = PLANT_PARAMETERS
     env["BREW_STATE_EMULATION_PERIPHERALS_DIR"] = PERIPHERALS

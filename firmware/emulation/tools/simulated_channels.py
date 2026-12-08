@@ -55,6 +55,23 @@ MODELLED_PORTS = ("A", "B", "C", "D", "E")
 MAINS_CHIP = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
 PANEL = {"anode": "anode_gate", "buzzer": "buzzer", "low_water": "lowwater_k"}
 
+#: The serial bus the mains chip's model answers on.
+MAINS_BUS = {"clock": "spi3_sck", "data_in": "spi3_miso", "data_out": "spi3_mosi"}
+
+#: The platform's own models that stand for blocks inside the controller, with
+#: no line to the board.
+INTERNAL_MODELS = ("adc12Common", "dbgmcu", "rcc", "syscfg")
+
+#: Which modelled channels each other model of this project's stands behind.
+MODEL_CHANNELS = {
+    "adc1": lambda e: e["role"] == "sensor",
+    "tim1": lambda e: str(e.get("drive")).startswith("TIM1_"),
+    "gpioPortB": lambda e: e["role"] in PANEL_ROLES and e["pin"][0] == "B",
+    "gpioPortD": lambda e: e.get("drive") == "output" and e["pin"][0] == "D",
+    "gpioPortE": lambda e: e["role"] in PANEL_ROLES and e["pin"][0] == "E",
+    "spi3": lambda e: e["role"].startswith("mains_"),
+}
+
 #: The roles only the panel's port models answer: on another port the machine's
 #: description models, the line would never move and would never be decoded.
 PANEL_ROLES = ("key",) + tuple("panel_" + role for role in sorted(PANEL))
@@ -90,6 +107,15 @@ def pin_of(text, where):
     if matched is None or int(matched.group(2)) > 15:
         raise RecordError("%s gives no controller pin for %s" % (where[0], where[1]))
     return (matched.group(1), int(matched.group(2)))
+
+
+def mains_chip_pins(pin_record=PIN_RECORD):
+    """{role of MAINS_CHIP: (port letter, pin number)}, from the pin allocation
+    record alone."""
+    entries = dict((e.get("channel"), e) for e in _entries(pin_record, "channels"))
+    return dict(
+        (role, pin_of(entries.get(name, {}).get("controller_pin"), (pin_record, name)))
+        for role, name in MAINS_CHIP.items())
 
 
 class Records(object):
@@ -169,6 +195,8 @@ def wiring(records=None):
         add("output", far[0], drive="output")
     for role, channel in sorted(MAINS_CHIP.items()):
         add("mains_" + role, channel)
+    for role, channel in sorted(MAINS_BUS.items()):
+        add("mains_" + role, channel)
     for role, channel in sorted(PANEL.items()):
         add("panel_" + role, channel)
     for name, channel in KEY_NAMES:
@@ -230,6 +258,21 @@ def wiring_faults(modelled, records=None):
     return faults
 
 
+def platform_models(platform=PLATFORM):
+    """The names of this project's own models in the machine's description."""
+    with open(platform, encoding="utf-8") as handle:
+        return re.findall(r"^(\S+?):\s*Python\.PythonPeripheral\b", handle.read(), re.M)
+
+
+def model_faults(modelled, platform=PLATFORM):
+    """A fault for each model in the machine's description that no modelled
+    channel stands behind, so that a model cannot be added outside the set."""
+    return ["the machine's model %s has no channel in the modelled set" % name
+            for name in platform_models(platform)
+            if name not in INTERNAL_MODELS
+            and not any(MODEL_CHANNELS.get(name, lambda e: False)(e) for e in modelled)]
+
+
 def panel_pin_words(path=CONNECTOR_PINOUTS):
     """{key word: panel connector pin} from the connector pinout record's pin
     map, whose rows read "| 3 | `PWR` group: ..."."""
@@ -277,11 +320,12 @@ def key_name_faults(table=KEY_NAMES, records=None, pinouts=CONNECTOR_PINOUTS):
     return faults
 
 
-def checked_wiring(records=None, pinouts=CONNECTOR_PINOUTS):
+def checked_wiring(records=None, pinouts=CONNECTOR_PINOUTS, platform=PLATFORM):
     """The wiring, once it and the key name table are held to the records."""
     records = records or Records()
     modelled = wiring(records)
-    faults = wiring_faults(modelled, records) + key_name_faults(KEY_NAMES, records, pinouts)
+    faults = (wiring_faults(modelled, records) + model_faults(modelled, platform)
+              + key_name_faults(KEY_NAMES, records, pinouts))
     if faults:
         raise RecordError("the simulated machine's channels differ from the records:\n  %s"
                           % "\n  ".join(faults))

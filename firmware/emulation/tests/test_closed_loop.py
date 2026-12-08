@@ -10,8 +10,11 @@ import hashlib
 import json
 import os
 import re
+import signal
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -394,6 +397,50 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
             self.assertEqual(findings["expected_image_fnv1a64"], runner.base.fnv1a64(contents))
             with self.assertRaisesRegex(runner.base.EmulationError, "compared 131072 bytes"):
                 run_over_a_large_artefact(self, runner, runner.base, reads=0x20000)
+
+    # SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C4: the run is evidence
+    # about the artefact actually built
+    def test_the_finished_script_run_by_hand_compares_the_whole_image(self):
+        # With the three variables the notes name and no other, up to the line
+        # reporting the image; the run after it is the one already made.
+        environment = {name: value for name, value in os.environ.items()
+                       if not name.startswith("BREW_STATE_")}
+        environment.update(
+            BREW_STATE_PLANT_LIBRARY=FINDINGS["plant_library"],
+            BREW_STATE_PLANT_PARAMETERS=runner.PLANT_PARAMETERS,
+            BREW_STATE_EMULATION_PERIPHERALS_DIR=runner.PERIPHERALS)
+        with tempfile.TemporaryDirectory() as directory:
+            by_hand = os.path.join(directory, "by_hand.resc")
+            with open(FINDINGS["script"], encoding="utf-8") as handle:
+                script = handle.read().replace(
+                    FINDINGS["log"], os.path.join(directory, "by_hand.log"))
+            with open(by_hand, "w", encoding="utf-8") as handle:
+                handle.write(script)
+            emulator = subprocess.Popen(
+                [FINDINGS["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
+                 by_hand], cwd=directory, env=environment, stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                start_new_session=True)
+            stop = lambda: os.killpg(emulator.pid, signal.SIGKILL)
+            watchdog = threading.Timer(300, stop)
+            watchdog.start()
+            said, image = [], None
+            try:
+                for line in emulator.stdout:
+                    said.append(line)
+                    if line.startswith("EMU image "):
+                        image = [int(v) for v in line.split()[2:]]
+                        break
+            finally:
+                watchdog.cancel()
+                if emulator.poll() is None:
+                    stop()
+                emulator.wait()
+                emulator.stdout.close()
+        self.assertEqual(
+            image, [runner.base.FLASH_BASE,
+                    runner.base.image_span(FINDINGS["artefact"]["path"]),
+                    FINDINGS["expected_image_fnv1a64"]], "".join(said[-40:]))
 
 
 class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):

@@ -25,6 +25,7 @@ import threading
 import time
 import unittest
 from unittest import mock
+from xml.etree import ElementTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -864,7 +865,7 @@ class TheMainsChipSamplesTheSupply(unittest.TestCase):
             words = [int(v) for v in handle.read().split()]
         self.assertEqual(session.finish(), 0)
         signed = [v - (1 << 32) if v >= 1 << 31 else v for v in words]
-        for chip_channel, expected in ((mains.CHIP_VOLTAGE, 230.0), (mains.CHIP_CURRENT, 0.05)):
+        for chip_channel, expected in ((mains.CHIP_VOLTAGE, 230.0), (mains.CHIP_CURRENT, 0.055)):
             with self.subTest(channel=chip_channel):
                 samples = signed[390 * chip_channel:390 * (chip_channel + 1)]
                 rms = math.sqrt(sum(s * s for s in samples) / 390.0)
@@ -1299,7 +1300,7 @@ class TheCouplingInventory(unittest.TestCase):
             ("SOURCE_VOLTAGE_PEAK",
              lambda: self.source_peak(mains.CHIP_VOLTAGE, 230.0)),
             ("SOURCE_CURRENT_PEAK",
-             lambda: self.source_peak(mains.CHIP_CURRENT, 0.05)),
+             lambda: self.source_peak(mains.CHIP_CURRENT, 0.055)),
             ("SOURCE_MILLIHERTZ", self.source_frequency),
             ("SOURCE_RAISED", self.source_counts))]
         rows += [(("environment", name), lambda n=name: self.environment(n))
@@ -1629,6 +1630,24 @@ class ThePanelPortsAreThePartsPorts(unittest.TestCase):
             self.assertEqual(found, base_address)
             for name in ("MODER", "OTYPER", "IDR", "ODR", "BSRR"):
                 self.assertEqual(getattr(panel, name), registers[name], name)
+        # The description declares these ports as copies of port A, so it holds
+        # port A's reset value only. From it come the mode a debug pin resets in
+        # (PA13) and the mode every other pin does (PA0); the reference manual
+        # says port B's debug pins are PB3 and PB4 and port E has none.
+        described = {p.findtext("name"): p for p in ElementTree.parse(svd).iter("peripheral")}
+        reset = {r.findtext("name"): int(r.findtext("resetValue"), 0)
+                 for r in described["GPIOA"].iter("register")}
+        debug_mode, other_mode = (reset["MODER"] >> 2 * 13) & 3, reset["MODER"] & 3
+        self.assertNotEqual(debug_mode, other_mode)
+        self.assertEqual(sorted(panel.MODER_RESET), ["B", "E"])
+        for port, debug_pins in (("B", (3, 4)), ("E", ())):
+            self.assertEqual(described["GPIO" + port].get("derivedFrom"), "GPIOA")
+            self.assertEqual(
+                panel.MODER_RESET[port],
+                sum((debug_mode if pin in debug_pins else other_mode) << 2 * pin
+                    for pin in range(16)), port)
+        # The model takes every other register to reset to zero.
+        self.assertEqual((reset["OTYPER"], reset["ODR"]), (0, 0))
 
 
 class TheCommandsReachTheEmulatedPins(unittest.TestCase):
@@ -1722,7 +1741,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                 "label": runner.TRUTH_LABEL, "brew_temperature_c": 20.5,
                 "steam_temperature_c": 21.0, "brew_pressure_bar": 0.25,
                 "steam_pressure_bar": 0.0, "supply_voltage_v_rms": 230.0,
-                "current_a_rms": 0.05}})
+                "current_a_rms": 0.055}})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
     def test_the_text_form_says_what_the_json_line_does(self):
@@ -1731,7 +1750,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
         self.assertTrue(lines[0].startswith("started: "))
         for said in ("report at 1.500 s", "wall 1.600 s", "keys held MAN PWR", "lit ONE",
                      "buzzer on", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
-                     "steam 21.000 C 0.000 bar", "supply 230.0 V", "current 0.050 A"):
+                     "steam 21.000 C 0.000 bar", "supply 230.0 V", "current 0.055 A"):
             self.assertIn(said, lines[1])
         self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")
         self.assertIn("stopped at 2.000 s simulated", lines[3])
@@ -1857,6 +1876,7 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
             {entry["channel"] for entry in wiring},
             {"ntc_cof", "ntc_stm", "brew_an", "stmp_an", "pump_c_gate", "pump_s_gate",
              "heat_c_drv", "heat_s_drv", "amc_cs", "amc_drdy", "amc_reset", "anode_gate",
+             "spi3_sck", "spi3_miso", "spi3_mosi",
              "buzzer", "lowwater_k", "key1", "key2", "key3", "key4", "key5"})
         for entry in wiring:
             self.assertEqual(tuple(entry["pin"]), pins[entry["channel"]], entry["channel"])
@@ -1921,6 +1941,37 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
                 self.assertEqual(len(faults), 1, faults)
                 self.assertIn(said, faults[0])
 
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give
+    def test_a_model_the_set_has_no_channel_for_is_a_fault(self):
+        wiring = channels.wiring()
+        self.assertEqual(channels.model_faults(wiring), [])
+        for name, behind in channels.MODEL_CHANNELS.items():
+            with self.subTest(model=name):
+                faults = channels.model_faults([e for e in wiring if not behind(e)])
+                self.assertTrue(any(" %s " % name in f for f in faults), faults)
+        path = os.path.join(self.directory, "machine.repl.in")
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            text = handle.read()
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text + "\ntstModel: Python.PythonPeripheral @ sysbus <0x50000000, +0x4>\n")
+        with self.assertRaisesRegex(channels.RecordError, "model tstModel has no channel"):
+            channels.checked_wiring(platform=path)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: Every pin and converter channel the simulated machine models is resolved from the records
+    def test_the_older_checks_read_the_mains_chips_pins_from_the_same_set(self):
+        self.assertEqual(
+            base.mains_chip_pins(),
+            {e["role"][len("mains_"):]: e["pin"] for e in channels.wiring()
+             if e["channel"] in ("amc_cs", "amc_drdy", "amc_reset")})
+        path = os.path.join(self.directory, "main.yaml")
+        for content in ("channels: [", "channels: []\n",
+                        "channels:\n  - {channel: amc_cs, controller_pin: PZ99}\n"):
+            with self.subTest(content=content):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(content)
+                with self.assertRaisesRegex(base.EmulationError, "main.yaml"):
+                    base.mains_chip_pins(path)
+
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive
     def test_a_line_recorded_where_no_model_answers_for_it_is_refused(self):
         path = os.path.join(self.directory, "main.yaml")
@@ -1960,7 +2011,7 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: A channel the records do not name is absent from the models
     def test_a_record_that_drops_a_channel_leaves_nothing_to_model_it_by(self):
-        for dropped in ("buzzer", "key3", "amc_drdy", "ntc_stm", "heat_s_drv"):
+        for dropped in ("buzzer", "key3", "amc_drdy", "spi3_miso", "ntc_stm", "heat_s_drv"):
             with self.subTest(dropped=dropped):
                 with open(channels.PIN_RECORD, encoding="utf-8") as handle:
                     record = yaml.safe_load(handle)

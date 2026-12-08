@@ -7,6 +7,7 @@ produced; none of them reaches for the emulator itself.
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -168,6 +169,34 @@ class TargetBinaryIdentity(unittest.TestCase):
         self.assertEqual(findings["expected_image_fnv1a64"], runner.fnv1a64(contents))
         with self.assertRaisesRegex(runner.EmulationError, "compared 131072 bytes"):
             run_over_a_large_artefact(self, runner, runner, reads=0x20000)
+
+    # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: Provenance is established
+    # by comparing the artefact loaded into the harness against the target
+    # build's own output for the same commit.
+    def test_the_finished_script_run_by_hand_compares_the_whole_image(self):
+        with open(FINDINGS["script"], encoding="utf-8") as handle:
+            script = handle.read().rstrip()
+        self.assertTrue(script.endswith("quit"))
+        with tempfile.TemporaryDirectory() as directory:
+            by_hand = os.path.join(directory, "by_hand.resc")
+            with open(by_hand, "w", encoding="utf-8") as handle:
+                # The same script, logging elsewhere, with a read of a panel port
+                # added: its model answers only if the script says where it is.
+                handle.write(script[:-len("quit")].replace(
+                    FINDINGS["log"], os.path.join(directory, "by_hand.log"))
+                    + "sysbus ReadDoubleWord 0x58020400\nquit\n")
+            environment = {name: value for name, value in os.environ.items()
+                           if not name.startswith("BREW_STATE_")}
+            completed = subprocess.run(
+                [FINDINGS["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
+                 by_hand], cwd=directory, env=environment, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=600)
+        findings = runner.parse_findings(completed.stdout)
+        self.assertTrue(findings["completed"], completed.stdout[-4000:])
+        self.assertEqual(findings["image"]["length"],
+                         runner.image_span(FINDINGS["artefact"]["path"]))
+        self.assertEqual(findings["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"])
+        self.assertIn("0xFFFFFEBF", completed.stdout)
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: The emulation harness
     # loads the same compiled image the target environment produces for the

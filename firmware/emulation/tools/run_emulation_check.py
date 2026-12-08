@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 import provision  # noqa: E402  (path is set immediately above)
 import register_map  # noqa: E402
 import seam_channels  # noqa: E402
+import simulated_channels  # noqa: E402
 
 # The environment whose artefact is the one that would be flashed, and the file
 # that environment's build writes. Held here rather than passed in, because a
@@ -99,29 +100,13 @@ def render(template_path, destination, substitutions):
     return destination
 
 
-#: The main board's pin allocation record, which names the mains measurement
-#: chip's select, data-ready and reset pins, and the record's names for them.
-PIN_RECORD = os.path.abspath(os.path.join(
-    FIRMWARE_DIR, "..", "hardware", "sunbeam-em7000", "main-board", "pin-allocation.yaml"))
-MAINS_CHIP_PINS = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
-
-
-def mains_chip_pins(record=PIN_RECORD):
+def mains_chip_pins(record=simulated_channels.PIN_RECORD):
     """{"select" | "data_ready" | "reset": (port letter, pin number)} for the mains
     measurement chip, as the board's pin allocation record gives them."""
-    import yaml
-
-    with open(record, encoding="utf-8") as handle:
-        channels = yaml.safe_load(handle).get("channels") or []
-    by_name = dict((entry.get("channel"), entry.get("controller_pin")) for entry in channels)
-    pins = {}
-    for role, name in MAINS_CHIP_PINS.items():
-        pin = by_name.get(name)
-        matched = re.match(r"^P([A-K])([0-9]{1,2})$", str(pin or ""))
-        if matched is None:
-            raise EmulationError("%s gives no controller pin for %s" % (record, name))
-        pins[role] = (matched.group(1), int(matched.group(2)))
-    return pins
+    try:
+        return simulated_channels.mains_chip_pins(record)
+    except simulated_channels.RecordError as error:
+        raise EmulationError(str(error))
 
 
 def pin_number(pin):
@@ -249,17 +234,6 @@ def image_span(elf_path, base=FLASH_BASE, length=FLASH_BYTES):
     if not span:
         raise EmulationError("%s loads nothing at 0x%08X" % (elf_path, base))
     return span
-
-
-#: Where a script that reports the loaded image is told how far to read.
-IMAGE_LENGTH_VARIABLE = "BREW_STATE_IMAGE_LENGTH"
-
-
-def image_environment(elf_path):
-    """The emulator's environment for a run that reports the image it loaded."""
-    environment = dict(os.environ)
-    environment[IMAGE_LENGTH_VARIABLE] = str(image_span(elf_path))
-    return environment
 
 
 def expected_image_digest(elf_path, reported):
@@ -531,13 +505,13 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
          "CHANNEL_MAP": machine_setup_commands(), "ACCESS_LOG": access_log_commands(),
+         "PERIPHERALS": PERIPHERALS, "IMAGE_LENGTH": str(image_span(artefact["path"])),
          "AFTERWARDS": "include @%s" % STRAY_STORES if stray_stores else ""})
 
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
          script_file],
-        cwd=EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-        env=image_environment(artefact["path"]))
+        cwd=EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True)
 
     findings = parse_findings(completed.stdout)
     findings["artefact"] = artefact

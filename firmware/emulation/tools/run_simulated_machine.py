@@ -47,7 +47,7 @@ RUN_PREFIX = "simulated_machine-"
 #: The supply fed to the mains measurement chip's model, and the current drawn
 #: with nothing commanded.
 SUPPLY_VOLTS_RMS = 230.0
-IDLE_AMPS_RMS = 0.05
+IDLE_AMPS_RMS = 0.055
 SUPPLY_HZ = 50.0
 
 #: The instructions the emulated core executes in a second of simulated time, in

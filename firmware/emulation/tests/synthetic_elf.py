@@ -1,6 +1,7 @@
 """A small artefact of a test's own making, for the checks on what an artefact loads."""
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -30,8 +31,8 @@ def synthetic_elf(test, segments):
 def run_over_a_large_artefact(test, tool, base, reads=None):
     """`tool.run` over an artefact larger than 128 KiB, with a stand-in emulator.
 
-    The stand-in reports the image over the length it is told to read, or over
-    `reads` bytes when given. Returns (findings, the artefact's bytes).
+    The stand-in reports the image over the length the emulator script it is
+    handed defines, or over `reads` bytes when given. Returns (findings, the artefact's bytes).
     """
     contents = b"\x5a" * 0x20000 + b"\x01\x02\x03\x04"
     path = synthetic_elf(test, [(base.FLASH_BASE, contents)])
@@ -39,7 +40,9 @@ def run_over_a_large_artefact(test, tool, base, reads=None):
     test.addCleanup(shutil.rmtree, directory, True)
 
     def emulator(command, **arguments):
-        length = reads or int(arguments["env"][base.IMAGE_LENGTH_VARIABLE])
+        with open(command[-1], encoding="utf-8") as handle:
+            defined = re.search(r'^python "IMAGE_LENGTH = (\d+)"$', handle.read(), re.M)
+        length = reads or int(defined.group(1))
         return subprocess.CompletedProcess(command, 0, "EMU image %d %d %d\nEMU done\n" % (
             base.FLASH_BASE, length, base.fnv1a64(contents[:length])), "")
 
