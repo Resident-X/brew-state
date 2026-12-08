@@ -11,9 +11,10 @@
 #
 # The levels are the board's operator panel and indicators sheet's:
 #
-#   * a key line is pulled up, so a released key reads high -- to a pin the
-#     firmware has configured: as on the part, a pin left analogue (as every
-#     port E pin is at reset) or given to a timer reads low here;
+#   * a key line is pulled up, so a released key reads high -- to an input, an
+#     output not driving it or a pin given to a timer: as on the part, only a pin
+#     left analogue (as every port E pin is at reset) has its input buffer off
+#     and reads low;
 #   * a pressed key reads low only while the shared anode rail is off, and high
 #     while it is on, the pessimistic choice for a line the board leaves between
 #     levels;
@@ -45,8 +46,8 @@ PINS = 16
 # pins in alternate function and every other pin analogue, E all analogue.
 MODER_RESET = {"B": 0xFFFFFEBF, "E": 0xFFFFFFFF}
 
-MODE_INPUT = 0
 MODE_OUTPUT = 1
+MODE_ANALOGUE = 3
 
 # The decode window, in microseconds: at most ten milliseconds, and far under the
 # 125 ms half-period of the fastest declared flash.
@@ -110,7 +111,7 @@ class Panel(object):
                 continue
             if self._drives(port, pin, 1):
                 level = 1
-            elif pin in key_pins and self._mode(port, pin) in (MODE_INPUT, MODE_OUTPUT):
+            elif pin in key_pins and self._mode(port, pin) != MODE_ANALOGUE:
                 level = 0 if key_pins[pin] in self.held and not self.rail_on() else 1
             else:
                 level = 0

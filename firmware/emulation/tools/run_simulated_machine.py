@@ -55,8 +55,6 @@ PERFORMANCE_MIPS = 32
 #: time. One machine has nothing to be kept in step with.
 GLOBAL_QUANTUM_S = "0.001"
 
-FLASH_BASE = 0x08000000
-FLASH_BANK_BYTES = 0x100000
 
 #: How long the emulator may take to load the machine and connect.
 START_TIMEOUT_S = 120.0
@@ -270,7 +268,7 @@ class SimulatedMachine(object):
         platform_file = base.render(
             base.PLATFORM_TEMPLATE, os.path.join(base.BUILD_DIR, "simulated_machine.repl"),
             {"PERIPHERALS": self.peripherals})
-        length = base.image_span(self.artefact["path"], FLASH_BASE, FLASH_BANK_BYTES)
+        length = base.image_span(self.artefact["path"])
 
         listener = socket.socket()
         listener.bind(("127.0.0.1", 0))
@@ -280,7 +278,7 @@ class SimulatedMachine(object):
         values = settings(wiring, tooling["svd"])
         values.update({"PORT": listener.getsockname()[1], "PERIPHERALS": self.peripherals,
                        "STORE_SYMBOL": "__calibration_store_start",
-                       "IMAGE_BASE": FLASH_BASE, "IMAGE_LENGTH": length})
+                       "IMAGE_BASE": base.FLASH_BASE, "IMAGE_LENGTH": length})
         settings_file = os.path.join(base.BUILD_DIR, "simulated_machine_settings.py")
         with open(settings_file, "w", encoding="utf-8") as handle:
             handle.write("".join("%s = %r\n" % item for item in sorted(values.items())))
@@ -323,7 +321,7 @@ class SimulatedMachine(object):
         self.connection.settimeout(None)
         threading.Thread(target=self._receive, daemon=True).start()
         return hashlib.sha256(
-            base.image_of(self.artefact["path"], FLASH_BASE, length)).hexdigest()
+            base.image_of(self.artefact["path"], base.FLASH_BASE, length)).hexdigest()
 
     def _receive(self):
         try:

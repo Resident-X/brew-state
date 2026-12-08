@@ -19,11 +19,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
 FIRMWARE_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, HERE)
 
 import build_plant_library  # noqa: E402
 import register_map  # noqa: E402
 import run_closed_loop_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
+from synthetic_elf import run_over_a_large_artefact  # noqa: E402
 
 FINDINGS = None
 
@@ -380,6 +382,18 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
         self.assertEqual(
             FINDINGS["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"],
             "flash under emulation does not hold the loadable segments of the artefact")
+
+    # SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C4: the run is evidence
+    # about the artefact actually built
+    def test_the_comparison_covers_the_whole_of_the_artefact(self):
+        artefact = FINDINGS["artefact"]["path"]
+        self.assertEqual(FINDINGS["image"]["length"], runner.base.image_span(artefact))
+        with mock.patch.object(runner.build_plant_library, "build", return_value="none"):
+            findings, contents = run_over_a_large_artefact(self, runner, runner.base)
+            self.assertEqual(findings["image"]["length"], len(contents))
+            self.assertEqual(findings["expected_image_fnv1a64"], runner.base.fnv1a64(contents))
+            with self.assertRaisesRegex(runner.base.EmulationError, "compared 131072 bytes"):
+                run_over_a_large_artefact(self, runner, runner.base, reads=0x20000)
 
 
 class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):

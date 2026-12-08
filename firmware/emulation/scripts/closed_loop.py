@@ -309,7 +309,7 @@ print("EMU trajectory-baseline %s" % baseline_quantities)
 # the same check exercise.py opens with, so a run of this script is also
 # evidence the artefact it loaded is the one on disk.
 IMAGE_BASE = 0x08000000
-IMAGE_LENGTH = 0x20000
+IMAGE_LENGTH = int(os.environ["BREW_STATE_IMAGE_LENGTH"])
 
 
 def fnv1a64(data):

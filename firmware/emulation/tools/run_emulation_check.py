@@ -206,6 +206,12 @@ def access_log_commands():
         for name in sorted(list(CHECKED_PERIPHERALS) + [DEBUG_PERIPHERAL]))
 
 
+#: The part's two banks of flash, and where its memory map leaves flash for RAM.
+FLASH_BASE = 0x08000000
+FLASH_BYTES = 0x200000
+RAM_BASE = 0x20000000
+
+
 def image_of(elf_path, base, length):
     """The bytes the emulator will hold in `length` bytes of flash from `base`.
 
@@ -224,19 +230,50 @@ def image_of(elf_path, base, length):
     return bytes(image)
 
 
-def image_span(elf_path, base, length):
-    """How many bytes from `base` the artefact's segments occupy, within `length`.
+def image_span(elf_path, base=FLASH_BASE, length=FLASH_BYTES):
+    """How many bytes from `base` the artefact's flash segments occupy.
 
     Taken from where the segments end, not from what they hold: a segment ending
-    in zero bytes is loaded to its end like any other.
+    in zero bytes is loaded to its end like any other. A flash segment reaching
+    past `length` is refused, so that no comparison covers only part of the image.
     """
     span = 0
     for physical, contents in load_segments(elf_path):
-        if base <= physical < base + length:
-            span = max(span, min(physical - base + len(contents), length))
+        if base <= physical < RAM_BASE:
+            end = physical - base + len(contents)
+            if end > length:
+                raise EmulationError(
+                    "%s loads to 0x%08X, past the %d bytes of flash at 0x%08X"
+                    % (elf_path, base + end, length, base))
+            span = max(span, end)
     if not span:
         raise EmulationError("%s loads nothing at 0x%08X" % (elf_path, base))
     return span
+
+
+#: Where a script that reports the loaded image is told how far to read.
+IMAGE_LENGTH_VARIABLE = "BREW_STATE_IMAGE_LENGTH"
+
+
+def image_environment(elf_path):
+    """The emulator's environment for a run that reports the image it loaded."""
+    environment = dict(os.environ)
+    environment[IMAGE_LENGTH_VARIABLE] = str(image_span(elf_path))
+    return environment
+
+
+def expected_image_digest(elf_path, reported):
+    """The digest the emulator's `reported` image has to carry.
+
+    Over the artefact's whole span, whatever the run says it read: a run that
+    read any other range has compared something else and is refused.
+    """
+    length = image_span(elf_path)
+    if (reported["base"], reported["length"]) != (FLASH_BASE, length):
+        raise EmulationError(
+            "the run compared %d bytes from 0x%08X, but %s occupies %d bytes from 0x%08X"
+            % (reported["length"], reported["base"], elf_path, length, FLASH_BASE))
+    return fnv1a64(image_of(elf_path, FLASH_BASE, length))
 
 
 def load_segments(elf_path):
@@ -499,7 +536,8 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
     completed = subprocess.run(
         [tooling["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
          script_file],
-        cwd=EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        cwd=EMULATION_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        env=image_environment(artefact["path"]))
 
     findings = parse_findings(completed.stdout)
     findings["artefact"] = artefact
@@ -524,9 +562,8 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
             "the emulation run did not finish. Emulator output follows:\n%s\n%s"
             % (completed.stdout[-8000:], completed.stderr[-4000:]))
 
-    expected = findings["image"]
-    findings["expected_image_fnv1a64"] = fnv1a64(
-        image_of(artefact["path"], expected["base"], expected["length"]))
+    findings["expected_image_fnv1a64"] = expected_image_digest(
+        artefact["path"], findings["image"])
     return findings
 
 

@@ -14,10 +14,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, HERE)
 
 import register_map  # noqa: E402
 import run_emulation_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
+from synthetic_elf import run_over_a_large_artefact  # noqa: E402
 
 FINDINGS = None
 
@@ -154,6 +156,18 @@ class TargetBinaryIdentity(unittest.TestCase):
         self.assertNotEqual(
             runner.fnv1a64(bytes(image)), FINDINGS["image"]["fnv1a64"],
             "the comparison cannot tell the artefact from an altered copy of it")
+
+    # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: Provenance is established
+    # by comparing the artefact loaded into the harness against the target
+    # build's own output for the same commit.
+    def test_the_comparison_covers_the_whole_of_the_artefact(self):
+        artefact = FINDINGS["artefact"]["path"]
+        self.assertEqual(FINDINGS["image"]["length"], runner.image_span(artefact))
+        findings, contents = run_over_a_large_artefact(self, runner, runner)
+        self.assertEqual(findings["image"]["length"], len(contents))
+        self.assertEqual(findings["expected_image_fnv1a64"], runner.fnv1a64(contents))
+        with self.assertRaisesRegex(runner.EmulationError, "compared 131072 bytes"):
+            run_over_a_large_artefact(self, runner, runner, reads=0x20000)
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: The emulation harness
     # loads the same compiled image the target environment produces for the

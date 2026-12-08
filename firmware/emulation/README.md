@@ -97,7 +97,7 @@ One command to a line on standard input, taking effect in the order received. Ke
 
 An empty line, an unknown command, a wrong number of words or an unknown key name is answered with a refusal naming it and changes nothing. The commands are read from the runner's standard input only; nothing of them is reachable over the controller's own protocol.
 
-A key is a line pulled up on the replacement main board: released it reads high, and pressed it reads low only while the shared anode rail is off. As on the part, a pin the firmware has left analogue, which is how port E comes out of reset, or given to a timer reads low whatever the key does. A key's indicator is lit by the controller driving that key line low as a plain output, the low-water indicator by driving its line high, each only while the anode gate line is driven high as a plain output; the buzzer sounds while its line is driven high. Indicators and buzzer are decoded from the pins alone over a window of 10 ms.
+A key is a line pulled up on the replacement main board: released it reads high, and pressed it reads low only while the shared anode rail is off. A pin given to a timer still reads its line. As on the part, only a pin the firmware has left analogue, which is how port E comes out of reset, reads low whatever the key does. A key's indicator is lit by the controller driving that key line low as a plain output, the low-water indicator by driving its line high, each only while the anode gate line is driven high as a plain output; the buzzer sounds while its line is driven high. Indicators and buzzer are decoded from the pins alone over a window of 10 ms.
 
 ### Lines
 

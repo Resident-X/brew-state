@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "peripherals"))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+sys.path.insert(0, HERE)
 
 import yaml  # noqa: E402
 
@@ -38,6 +39,7 @@ import run_emulation_check as base  # noqa: E402
 import run_mains_check as mains  # noqa: E402
 import run_simulated_machine as runner  # noqa: E402
 import simulated_channels as channels  # noqa: E402
+from synthetic_elf import synthetic_elf  # noqa: E402
 
 REPOSITORY = channels.REPOSITORY
 SAMPLE_PERIOD_S = 256e-6
@@ -438,26 +440,6 @@ def converse_with(commands, text=False, changed_artefact=False, **machine):
     return status, output.getvalue().splitlines(), made[0]
 
 
-def synthetic_elf(test, segments):
-    """A little-endian 32-bit ELF file with these (address, bytes) loadable segments."""
-    header = bytearray(52)
-    header[:6] = b"\x7fELF\x01\x01"
-    header[0x1C:0x20] = (52).to_bytes(4, "little")
-    header[0x2A:0x2C] = (32).to_bytes(2, "little")
-    header[0x2C:0x2E] = len(segments).to_bytes(2, "little")
-    offset = 52 + 32 * len(segments)
-    table, body = b"", b""
-    for address, contents in segments:
-        words = (1, offset + len(body), address, address, len(contents), len(contents), 0, 1)
-        table += b"".join(word.to_bytes(4, "little") for word in words)
-        body += contents
-    handle, path = tempfile.mkstemp(suffix=".elf")
-    test.addCleanup(os.unlink, path)
-    with os.fdopen(handle, "wb") as out:
-        out.write(bytes(header) + table + body)
-    return path
-
-
 class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
@@ -488,7 +470,7 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
         directory = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, directory, True)
         script = os.path.join(directory, "altered.py")
-        last = 0x08000000 + base.image_span(ARTEFACT["path"], 0x08000000, 0x100000) - 1
+        last = 0x08000000 + base.image_span(ARTEFACT["path"]) - 1
         with open(script, "w", encoding="utf-8") as handle:
             handle.write("BUS = monitor.Machine.SystemBus\n"
                          "BUS.WriteByte(%d, BUS.ReadByte(%d) ^ 1)\n"
@@ -519,6 +501,32 @@ class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
             path = synthetic_elf(self, segments)
             with self.assertRaisesRegex(base.EmulationError, "loads nothing"):
                 base.image_span(path, 0x08000000, 0x100)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_an_image_larger_than_one_flash_bank_is_compared_to_its_end(self):
+        contents = b"\x5a" * 0x100000 + b"\x01\x02\x03\x04"
+        path = synthetic_elf(self, [(base.FLASH_BASE, contents)])
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        with mock.patch.object(base, "BUILD_DIR", directory):
+            machine = runner.SimulatedMachine(
+                {"path": path}, queue.Queue(),
+                emulator=os.path.join(directory, "no-emulator"))
+            machine.log_file = os.path.join(directory, "log")
+            with self.assertRaisesRegex(runner.SimulationFailed, "cannot be started"):
+                machine.start()
+        with open(os.path.join(directory, "simulated_machine_settings.py"),
+                  encoding="utf-8") as handle:
+            self.assertIn("IMAGE_LENGTH = %d\n" % len(contents), handle.read())
+        self.assertEqual(base.image_of(path, base.FLASH_BASE, len(contents)), contents)
+
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
+    def test_a_segment_past_the_flash_is_refused_not_clipped(self):
+        flash = base.FLASH_BASE
+        for address, size in ((flash + 0xFC, 8), (flash + 0x100, 4)):
+            path = synthetic_elf(self, [(flash, b"\x01"), (address, b"\x02" * size)])
+            with self.assertRaisesRegex(base.EmulationError, "past the 256 bytes of flash"):
+                base.image_span(path, flash, 0x100)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no plant step is refused
     def test_a_refused_plant_step_fails_the_run(self):
@@ -752,22 +760,31 @@ class Board(object):
 class TheKeyLinesReadAsTheBoardsDo(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: a key line is pulled up, so a released key reads high from start
-    def test_every_released_key_reads_high_from_reset(self):
+    def test_every_released_key_reads_high_once_its_pin_is_an_input(self):
         board = Board()
         for key in KEYS:
+            board.mode(key, 0)
             self.assertEqual(board.level(key), 1, key)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: Every key the panel has arrives at the controller pin the board's records give it, where a physical press would arrive
-    def test_a_key_pin_the_controller_has_not_configured_reads_low(self):
+    def test_a_key_pin_reads_low_only_while_analogue_and_its_line_otherwise(self):
         board = Board()
         for key in KEYS:
             port, pin = board.pin(key)
             untouched = panel.Panel()
             untouched.configure(**board.wiring)
             self.assertEqual(untouched.read(port, panel.IDR) >> pin & 1, 0, key)
-            for mode, level in ((3, 0), (2, 0), (0, 1)):
+            # Analogue reads low whatever the key does. An input, and a pin
+            # given to a timer, read the line.
+            for mode, released, pressed in ((3, 0, 0), (2, 1, 0), (0, 1, 0)):
                 board.mode(key, mode)
-                self.assertEqual(board.level(key), level, (key, mode))
+                self.assertEqual(board.level(key), released, (key, mode))
+                board.panel.press(key)
+                self.assertEqual(board.level(key), pressed, (key, mode))
+                board.output("anode", 1)
+                self.assertEqual(board.level(key), released, (key, mode, "rail on"))
+                board.drive("anode", 0)
+                board.panel.release(key)
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: A key stays pressed until released, any number may be pressed at once
     def test_each_key_pulls_only_its_own_line_and_any_number_at_once(self):
