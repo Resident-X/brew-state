@@ -141,7 +141,7 @@ The selected part's converters resolve to 16 bits (DS12110 § 3.17). Its absolut
 | Hardware already bought | The fitted meter, retained (the row's floor) |
 | Reference | None found as a manufacturer note for a Hall flow meter into a {{coincidence|3.3 V|channel-figures:steam-path-pressure-transducer-signal-3-3-v}} input. Looked in: manufacturer notes and the TI and community pages returned by search on 2026-10-23, which gave a single-gate Schmitt buffer as the single-chip form, in a thread and not a design |
 | Properties | None carried |
-| Firmware | None: one capture channel, as the enumeration states |
+| Firmware | None: {{count|flow-meter|words}} capture channel, as the enumeration states |
 
 ### Steam-path pressure sensing
 
@@ -161,7 +161,7 @@ The selected part's converters resolve to 16 bits (DS12110 § 3.17). Its absolut
 |---|---|
 | Row | *Gauge drive, both gauges* |
 | Form | **Designed**: a buffer with TTL-level inputs and 5 V outputs between the controller and the {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} lines to the retained `VID66-08` driver |
-| Reason | {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|Words}} lines must clear the driver's {{row|channel-figures|espresso-resistance-to-pour-gauge-peripheral-class-3-15-v|figure}} input-high threshold, which a {{coincidence|3.3 V|channel-figures:steam-path-pressure-transducer-signal-3-3-v}} pin's guaranteed `VOH` (about 2.9 V) does not (the row, and `component-specification.md` § What the selected part provides). The row's two closures are five level shifters or a bench measurement of `VOH`. A buffer powered from the 5 V rail drives 5 V and clears the threshold outright, a guarantee where a measurement would be a typical; two quad buffers or one octal cost 0.23–0.51 USD, and the board needs no instrument to close the row |
+| Reason | {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|Words}} lines must clear the driver's {{row|channel-figures|espresso-resistance-to-pour-gauge-peripheral-class-3-15-v|figure}} input-high threshold, which a {{coincidence|3.3 V|channel-figures:steam-path-pressure-transducer-signal-3-3-v}} pin's guaranteed `VOH` (about 2.9 V) does not (the row, and `component-specification.md` § What the selected part provides). The row's two closures are {{row|channel-figures|gauge-driver-reset-peripheral-class-five|count|words}} level shifters or a bench measurement of `VOH`. A buffer powered from the 5 V rail drives 5 V and clears the threshold outright, a guarantee where a measurement would be a typical; two quad buffers or one octal cost 0.23–0.51 USD, and the board needs no instrument to close the row |
 | Hardware already bought | The gauge assembly with its driver, retained |
 | Reference | None found beyond the buffer's own datasheet: the earlier design chose the 74HCT541 for this (`controller-design/control-system-bom.csv`), and TI's SN74HCT541 datasheet gives its TTL-level inputs and 5 V outputs. Looked in: the datasheets of the catalogue's candidates |
 | Properties | **Held off undriven**: pull-downs at the buffer's inputs, so the driver's reset and direction lines stay off while the controller is in reset |
@@ -404,13 +404,13 @@ JLCPCB's public parts library, read through the search service its library page 
 | Candidate | JLCPCB part | Class | Stock | Unit price (break) | Source address |
 |---|---|---|---|---|---|
 | IRM-20-5 logic supply, count 1 | C6280121 | Extended | 2 607 | 6.3797 (1–9) | https://jlcpcb.com/partdetail/MW_MEAN_WELL_Enterprises-IRM_205/C6280121 |
-| MOC3052M opto-triac, count 2 | C8965 | Extended | 5 359 | 0.5888 (1–9) | https://jlcpcb.com/partdetail/onsemi-MOC3052M/C8965 |
-| BTA204S-600B triac, count 2 (replaced on 2026-11-13 by the T835-800B, C2971290, Extended, 68 in stock, 1.2303 USD at 1 piece; this row is the 2026-10-23 reading) | C256462 | Extended | 4 745 | 0.8537 (1–49) | https://jlcpcb.com/partdetail/WeEnSemiconductors-BTA204S_600B118/C256462 |
-| HF115F-Q/012-1H relay, count 2 | C5318991 | Extended | 18 | 3.2119 (1–9) | https://jlcpcb.com/partdetail/6075917-HF115F_Q_0121H/C5318991 |
+| MOC3052M opto-triac, count {{count|coffee-pump+steam-pump}} | C8965 | Extended | 5 359 | 0.5888 (1–9) | https://jlcpcb.com/partdetail/onsemi-MOC3052M/C8965 |
+| BTA204S-600B triac, count {{count|coffee-pump+steam-pump}} (replaced on 2026-11-13 by the T835-800B, C2971290, Extended, 68 in stock, 1.2303 USD at 1 piece; this row is the 2026-10-23 reading) | C256462 | Extended | 4 745 | 0.8537 (1–49) | https://jlcpcb.com/partdetail/WeEnSemiconductors-BTA204S_600B118/C256462 |
+| HF115F-Q/012-1H relay, count {{count|two-way-solenoid-valve+three-way-diverter-solenoid-valve}} | C5318991 | Extended | 18 | 3.2119 (1–9) | https://jlcpcb.com/partdetail/6075917-HF115F_Q_0121H/C5318991 |
 | HF32FA-G/012-HSL1 relay, for comparison | C183617 | Extended | 1 597 | 1.6698 (1–9) | https://jlcpcb.com/partdetail/195021-HF32FA_G_012HSL1/C183617 |
-| LTV-814S-TA1-A optocoupler, count 3 (one front end, {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}} confirm) | C108051 | Extended | 14 500 | 0.1361 (1–49) | https://jlcpcb.com/partdetail/LiteOn-LTV_814S_TA1A/C108051 |
-| MOC3083 zero-cross opto-triac, DIP, Lite-On (the maker of the stocked part, not onsemi), count 2 | C10797 | Extended | 16 378 | 0.2897 (1–49) | https://jlcpcb.com/partdetail/LiteOn-MOC3083/C10797 |
-| BTA16-600BRG insulated-tab triac, STMicroelectronics, count 2 | C9100 | Extended | 11 408 | 0.8416 (1–9) | https://jlcpcb.com/partdetail/STMicroelectronics-BTA16600BRG/C9100 |
+| LTV-814S-TA1-A optocoupler, count {{count|mains-zero-cross-detection+coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm}} ({{count|mains-zero-cross-detection|words}} front end, {{count|coffee-element-mains-presence-confirm+steam-element-mains-presence-confirm|words}} confirm) | C108051 | Extended | 14 500 | 0.1361 (1–49) | https://jlcpcb.com/partdetail/LiteOn-LTV_814S_TA1A/C108051 |
+| MOC3083 zero-cross opto-triac, DIP, Lite-On (the maker of the stocked part, not onsemi), count {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching}} | C10797 | Extended | 16 378 | 0.2897 (1–49) | https://jlcpcb.com/partdetail/LiteOn-MOC3083/C10797 |
+| BTA16-600BRG insulated-tab triac, STMicroelectronics, count {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching}} | C9100 | Extended | 11 408 | 0.8416 (1–9) | https://jlcpcb.com/partdetail/STMicroelectronics-BTA16600BRG/C9100 |
 
 *Amended 2026-11-18:* the two wall-board rows above (C10797, C9100) are readings of the day shown; the wall board now fits the BTA16-800BWRG (C10065) and the onsemi MOC3083M (C23552), whose stock, price and library class were not read. *Amended 2026-11-19:* the opto-triacs are now the surface-mount onsemi MOC3083SVM (C899868, the V option; first the plain MOC3083SR2M, C111561), pins 4 and 6 swapped, hand-fitted (fitted by the assembler since the owner's decision of 2026-11-23), and the data in this paragraph is the DIP form, kept for history.
 
@@ -420,7 +420,7 @@ The HF115F-Q's 18 in stock covers the build quantity of 4; a larger build needs 
 
 | Item | Availability and price | Source |
 |---|---|---|
-| Carlo Gavazzi RA2425-D06, count 2, **the comparison the heater switch's reason rests on, not a candidate** | 69.00 USD each at one US distributor, 138 USD for two; stock not shown on that page. Other listings seen in search results the same day: RS Components UK 64.17 GBP ex VAT with 79 in stock, element14 Singapore 93.40 SGD with 109 in stock, RS New Zealand 115.81 NZD ex GST, indicative and not read at the page | https://www.instrumart.com/products/all-part-numbers/48736 (read); RS and element14 listings by search result only |
+| Carlo Gavazzi RA2425-D06, count {{count|coffee-thermoblock-element-switching+steam-thermoblock-element-switching}}, **the comparison the heater switch's reason rests on, not a candidate** | 69.00 USD each at one US distributor, 138 USD for two; stock not shown on that page. Other listings seen in search results the same day: RS Components UK 64.17 GBP ex VAT with 79 in stock, element14 Singapore 93.40 SGD with 109 in stock, RS New Zealand 115.81 NZD ex GST, indicative and not read at the page | https://www.instrumart.com/products/all-part-numbers/48736 (read); RS and element14 listings by search result only |
 | Carlo Gavazzi RM1A23D25, also a comparison | About 34 USD each. **A search-result figure only, 2026-10-23**, not read at a distributor page and no datasheet read | Search result |
 | Bracket as the heat spreader (drawn, aluminium, 5.0 mm, a provisional 80 mm long and 30 mm tall) and the faston tabs | Not read. The owner buys or makes them and records price and stock; the tab rating is absent. The one heatsink the catalogue stocks, C361579, states no thermal resistance and is not offered | `controller-board-design-constraints.md`, *Coffee and steam element switching* |
 | Ashcroft S1 (S11) transducer, count 1 | **No price and no stock found.** Searches on 2026-10-23 returned the datasheet and distributor pages for other Ashcroft transducer models only, with no S1 listing; Ashcroft's own contact line is in the datasheet. Recorded as absent, not guessed | S11 |

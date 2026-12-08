@@ -4095,6 +4095,25 @@ class TheReport(Net):
         self.assertEqual(text.stdout, run(self.root, "regenerate", "--report").stdout)
         self.assertFalse(os.path.exists(os.path.join(self.root, NOTES)))
 
+    def test_a_parted_whole_number_no_row_holds_is_listed(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: A report lists the figures each note template, dated record and generated note leaves outside a marker
+        written = ("1,750", "2 750", "3\u2009750")
+        body = "# N\n\n" + "".join(f"It has {number} turns.\n" for number in written) + "And 1750 more.\n"
+        write(self.root, NOTE_TEMPLATE, body)
+        write(self.root, f"{FOLDER}/trail.md", body)
+        write(self.root, REGISTER, register_text(
+            registered("trail", "trail.md", "dated record", date="2026-01-31")))
+        expected = [{"line": line, "figure": " ".join(number.split()), "rows": []}
+                    for line, number in enumerate(written, 3)]
+        report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)
+        found = {entry["file"]: entry["figures"] for entry in report["files"]}
+        self.assertEqual({NOTE_TEMPLATE: expected, f"{FOLDER}/trail.md": expected}, found)
+        text = run(self.root, "check", "--report").stdout
+        for kind, path in (("note template", NOTE_TEMPLATE), ("dated record", f"{FOLDER}/trail.md")):
+            self.assertIn(f"{path} ({kind}): {len(written)} figure(s) outside a marker", text)
+        for item in expected:
+            self.assertEqual(2, text.count(f"line {item['line']}: {item['figure']}"), text)
+
     def test_a_folder_with_nothing_to_list_is_reported_as_empty(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: a folder with no note template, dated record or generated note is reported as empty
         report = json.loads(run(self.root, "check", "--report", "--format", "json").stdout)

@@ -652,6 +652,8 @@ class Figure:
         self.held = held
         #: The number's digits as written, its separators set aside.
         self.number = _normal(number)
+        #: Whether it is written with separators, thousands parted among them.
+        self.grouped = not number.isdigit()
 
     @property
     def key(self) -> tuple[str, str]:
@@ -3626,7 +3628,8 @@ def figure_report(root: str, folder: str = DEFAULT_MACHINE) -> dict:
                 "rows": [f"{table}:{row}" for table, row, _ in held.get(figure.key, ())]}
 
     def outside(figure: Figure) -> bool:
-        return figure.unit is not None or figure.key in held
+        # A parted whole number reads as a figure whether or not a row holds it.
+        return figure.unit is not None or figure.grouped or figure.key in held
 
     for renderer in rendered:
         report["errors"].extend(renderer.failures())
