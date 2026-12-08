@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-08T21:51:05.381207Z"
+artifact:
+  kind: external
+  reference: 'Clause-by-clause reading of docs/sunbeam-em7000/controller-board-design-constraints.md:402 (The check): it requires the part''s datasheet media temperature rating at or above the stated temperature, steam met directly, recorded against the part with source and revision or read date. Ashcroft S1: datasheet S1_transducer_ds_RevI_19-May-26, read 2026-10-23, 125 degC media < 158.8 degC, recorded unfit for bare steam. XDB401: S21 maker product pages, read 2026-10-23, operating range -40 to 105 degC only, media rating recorded absent, not shown adequate. Condensate leg and part choice not touched. The 158.8 degC comparison is stated as the direct-steam check; a fitted part behind a condensate leg is checked against the temperature the leg delivers (constraints record, The check, and the pending mark), and a part with no datasheet media rating is not shown adequate behind a leg or not.'
+  artifact_version: fa5186023cd72ec37fe2279b5708b964a214e0f5
+attested_by: crun-515c324757bd9674
+links:
+  - target: SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED.C2
+    type: satisfies
