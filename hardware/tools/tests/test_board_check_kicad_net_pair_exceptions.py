@@ -24,7 +24,7 @@ import board_check  # noqa: E402
 import board_prove  # noqa: E402
 import sexpr  # noqa: E402
 from board_kicad_fixtures import load_tests, setUpModule  # noqa: E402,F401
-from board_kicad_fixtures import Copy, Proved, basis_record, outcomes  # noqa: E402
+from board_kicad_fixtures import Copy, Proved, basis_record, outcomes, spacing_acceptances  # noqa: E402
 
 pair = board_prove.net_pair_entry
 Q = sexpr.Quoted
@@ -206,6 +206,7 @@ class TheExceptionsKeepTheTrackedDesignsPassing(unittest.TestCase):
 
     def test_every_tracked_design_passes_with_no_net_pair_entry_and_no_seeded_band_row(self):
         # SOL-PRE-ORDER-CHECK-JUDGES-NET-PAIR-SPACING-EXCEPTIONS.C8: The check over every tracked design reports no new failure, and hardware/README.md states the net-pairs form in the record keys, the reader row, the spacing_exception row and the adopter step for exceptions, including that the working voltage is the owner's assertion and the check does not recompute it. Out of scope is the main board's own design, whose record entries are another leaf's.
+        # SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C2: The spacing-exception and net-pair-exception tests that hold every tracked design passing fail when a proof design prints an ACCEPTED line of kind spacing_exception, and pass when its only ACCEPTED lines are workmanship acceptances; their assertions that the proof designs' records hold no spacing or net-pair exception are kept. Out of scope: workmanship acceptances' own tests.
         tracked = sorted(subprocess.run(["git", "ls-files", "*.kicad_pro"], cwd=board_prove.REPO, capture_output=True,
                                         text=True, check=True).stdout.split())
         self.assertTrue(tracked)
@@ -227,8 +228,8 @@ class TheExceptionsKeepTheTrackedDesignsPassing(unittest.TestCase):
                 self.assertEqual(status, 0, lines)
                 self.assertEqual([line for line in lines if line.startswith("VIOLATION")], [])
                 if own:
-                    # a proof design accepts nothing; the signed acceptances of a machine design are its own leaf's to test
-                    self.assertEqual([line for line in lines if line.startswith("ACCEPTED")], [])
+                    # a proof design accepts no spacing shortfall; the signed acceptances of a machine design are its own leaf's to test
+                    self.assertEqual(spacing_acceptances(lines), [])
 
 
 class TheNetPairExceptionRules(Proved):
