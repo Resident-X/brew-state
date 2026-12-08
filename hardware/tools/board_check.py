@@ -8204,7 +8204,9 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
     either case no more than KiCad's limit of a quarter of its smaller size. A hidden or empty text prints nothing and is
     skipped. A text box is a text, and its border a line unless it says it has none. A dimension's lines and arrows are
     lines of its style's thickness and its value a text; a table's cells are texts, and its border and separators lines
-    wherever it draws them. A zone prints its filled area. Any other item on a silkscreen layer prints at a width and
+    wherever it draws them. A zone filled solid prints its area; a hatched zone prints strips held to SILK_LINE_WIDTH_MM
+    by its hatch thickness, and a zone in any other fill mode, or hatched with no stated thickness, fails as
+    silk_unmeasured. Any other item on a silkscreen layer prints at a width and
     height the rule cannot read, and a line that states no width prints at one the rule cannot read; each fails as
     silk_unmeasured, a rule outside the closed set the workmanship acceptance record may accept and naming no figure, so
     nothing on a silkscreen layer passes unmeasured.
@@ -8300,8 +8302,30 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
                 "the workmanship acceptance record with the scope SILK_TEXT_HEIGHT_MM and a count"))
 
     def layer_of(item: list, default: str = "") -> str:
+        # An item names its layer as (layer X), or, as a zone may, its layers as (layers X Y ...): the first silkscreen
+        # layer it prints on is the one it is judged on.
         layer = sexpr.child(item, "layer")
-        return str(layer[1]) if layer is not None and len(layer) > 1 else default
+        if layer is not None and len(layer) > 1:
+            return str(layer[1])
+        layers = sexpr.child(item, "layers")
+        named = [str(name) for name in layers[1:]] if layers is not None else []
+        return next((name for name in named if name in SILK_LAYERS), named[0] if named else default)
+
+    def zone(item: list, location: str) -> None:
+        # A zone fill is solid unless its mode says otherwise: a solid fill prints its area; a hatched fill prints strips
+        # at its hatch thickness, a line; any other mode prints at a width the check cannot read.
+        fill = sexpr.child(item, "fill")
+        mode = sexpr.child(fill, "mode") if fill is not None else None
+        kind = str(mode[1]) if mode is not None and len(mode) > 1 else "solid"
+        if kind == "solid":
+            return
+        if kind == "hatch":
+            thickness = sexpr.child(fill, "hatch_thickness")
+            stated = board_geometry.number(thickness, 1, "the silkscreen zone's hatch thickness") \
+                if thickness is not None and len(thickness) > 1 else None
+            line_width(location, stated, ", its hatch")
+            return
+        unmeasured(location, f"is a zone filled in the mode {kind}, whose printed width the check cannot read")
 
     def judge(item: list, footprint: Optional[list]) -> None:
         kind = str(item[0])
@@ -8336,7 +8360,9 @@ def silk_minimums(design: Design, tree: list) -> List[Violation]:
             for cell in sexpr.children(sexpr.child(item, "cells") or [], "table_cell"):
                 if silk_body(cell).strip() and layer_of(cell, on) in SILK_LAYERS:
                     text(cell, footprint, place(cell, footprint, layer_of(cell, on)))
-        elif kind not in SILK_AREAS:
+        elif kind in SILK_AREAS:
+            zone(item, location)
+        else:
             unmeasured(location, f"is a {kind}, whose printed width and height the check cannot read")
 
     for item in tree:
