@@ -1785,6 +1785,33 @@ class TheBoardTierIsJudgedOnChangedPathsAlone(unittest.TestCase):
         self.assertIn("exited with status 127", problem)
 
 
+class AChangeToTheTestRunnerOrTheCacheModuleSelectsTheUnitsThatRunThem(unittest.TestCase):
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+
+    def chosen(self, path):
+        """(the board scope, the twin model unit's) for a branch changing only `path`."""
+        self.repository.change_and_commit(path)
+        scope = TheBoardTierIsJudgedOnChangedPathsAlone.scope(self)
+        units = TheTwinUnitsAreEachJudgedOnThePathsTheyRead.chosen(self)
+        return scope, units["model"]
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C7: The round gate's selection tests show the board tier's tests selected for a branch changing only the shared tool test runner or only the new cache module, and the twin model unit selected for a branch changing only the cache module. Out of scope: the other units' selection.
+    def test_the_shared_test_runner_alone_selects_the_board_tier(self):
+        board, _ = self.chosen("firmware/tools/run_tool_tests.py")
+        self.assertTrue(board.run, board.reason)
+        self.assertEqual(["firmware/tools/run_tool_tests.py"], board.judged)
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C7: The round gate's selection tests show the board tier's tests selected for a branch changing only the shared tool test runner or only the new cache module, and the twin model unit selected for a branch changing only the cache module. Out of scope: the other units' selection.
+    def test_the_cache_module_alone_selects_the_board_tier_and_the_twin_model_unit(self):
+        board, model = self.chosen("hardware/tools/kicad_cache.py")
+        self.assertTrue(board.run, board.reason)
+        self.assertEqual(["hardware/tools/kicad_cache.py"], board.judged)
+        self.assertTrue(model.run, model.reason)
+        self.assertEqual(["hardware/tools/kicad_cache.py"], model.judged)
+
+
 class TheBoardTierRunsAfterTheOtherTiersAndBeforeTheSweep(unittest.TestCase):
     def setUp(self):
         self.repository = SyntheticRepository()

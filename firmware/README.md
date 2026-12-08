@@ -328,15 +328,15 @@ After emulation the round runs the board tier, which holds every board design
 the repository tracks to KiCad's own rule checks (`task hw:verify`) and runs the
 tests of the board tooling without those that run the check's seeded-fault proof
 (`task hw:test:round`). It runs only when the branch changes a tracked KiCad file
-anywhere, anything under `hardware/`, anything a board design reads, the round
-gate's own code, or `Taskfile.yml` taken whole, as the emulation tier takes it,
+anywhere, anything under `hardware/`, anything a board design reads, the shared
+tool test runner (`tools/run_tool_tests.py`), the round gate's own code, or `Taskfile.yml` taken whole, as the emulation tier takes it,
 so a firmware branch that edits that file also runs the board tier. That
 decision is declared as `BOARD_READS` in [`tools/round_gate.py`](tools/round_gate.py),
 with the files the designs read listed by `task hw:reads`. It is judged on the
 changed paths alone: it runs when they cannot be told or when that listing
 fails, and not on unknown changed lines, which emulation also runs on. A branch
 that changes none of those paths, a firmware-only branch that leaves
-`Taskfile.yml` alone included, skips the tier and needs no KiCad, rasteriser or
+`Taskfile.yml` and the test runner alone included, skips the tier and needs no KiCad, rasteriser or
 font. A KiCad design file in the working tree that git does not track fails the
 round, naming it, because the check finds only tracked designs. A missing or
 too-old KiCad, rasteriser or monospaced font stops the round naming the tool
