@@ -1266,6 +1266,14 @@ def thin_silk_line(seed: Seed) -> None:
     seed.layout(lambda tree: tree.insert(len(tree) - 1, line))
 
 
+def silk_line_without_width(seed: Seed) -> None:
+    """A silkscreen line stating no stroke width drawn on the front between R1 and J2, which the check cannot measure."""
+    Q = sexpr.Quoted
+    line = ["gr_line", ["start", "28", "17"], ["end", "32", "17"],
+            ["layer", Q("F.SilkS")], ["uuid", Q("0b0e5c1a-0000-4000-8000-000000000e07")]]
+    seed.layout(lambda tree: tree.insert(len(tree) - 1, line))
+
+
 def short_silk_text(seed: Seed) -> None:
     """R1's reference text 0.8 mm high at its 0.15 mm stroke, under the fabricator's 1.0 mm text height."""
     def edit(tree: list) -> None:
@@ -2181,6 +2189,8 @@ FAULTS: List[tuple] = [
      "has no reference text", reference_removed),
     ("a silkscreen line under the fabricator's line width", "manufacture: every silkscreen line prints at the fabricator's minimum line width", "silk_line_width",
      "gr_line on F.SilkS at (28, 17) mm prints its strokes 0.1 mm wide, under the 0.15 mm minimum line width SILK_LINE_WIDTH_MM", thin_silk_line),
+    ("a silkscreen line stating no stroke width", "manufacture: nothing on a silkscreen layer passes unmeasured", "silk_unmeasured",
+     "gr_line on F.SilkS at (28, 17) mm prints its strokes at a width it does not state", silk_line_without_width),
     ("a silkscreen text under the fabricator's text height", "manufacture: every silkscreen text is at least the fabricator's minimum text height", "silk_text_height",
      "R1 Reference text 'R1' on F.SilkS", short_silk_text),
     ("a reference designator inside a part's courtyard", "manufacture: every designator stands outside every courtyard, beside its own part", "designator_astray",
