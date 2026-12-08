@@ -2636,7 +2636,8 @@ class TheFrozenPassCheckIsSelectedByTheFilesItReads(unittest.TestCase):
         paths = [
             PLAN_PATH, "hardware/proof/m/layout-plan.md", "elsewhere/layout-plan.md", "layout-plan.md",
             "hardware/tools/board_history.py", "hardware/tools/board_check.py", "hardware/tools/board_geometry.py",
-            "hardware/tools/board_placement.py", "hardware/tools/board_views.py", "hardware/tools/locked_copper.py",
+            "hardware/tools/board_placement.py", "hardware/tools/board_views.py", "hardware/tools/kicad_cache.py",
+            "hardware/tools/locked_copper.py",
             "hardware/tools/sexpr.py", "hardware/tools/tests/test_board_history_critical.py",
             "hardware/tools/tests/test_board_history_frozen.py", "hardware/tools/tests/test_board_history_new.py",
             "hardware/tools/tests/board_history_fixtures.py", "hardware/tools/tests/board_fixtures.py",

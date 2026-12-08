@@ -249,6 +249,7 @@ FROZEN_READS = (
     "hardware/tools/board_geometry.py",
     "hardware/tools/board_placement.py",
     "hardware/tools/board_views.py",
+    "hardware/tools/kicad_cache.py",
     "hardware/tools/locked_copper.py",
     "hardware/tools/sexpr.py",
     "hardware/tools/tests/board_history_fixtures.py",
