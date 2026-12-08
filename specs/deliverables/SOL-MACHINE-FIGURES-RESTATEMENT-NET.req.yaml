@@ -31,3 +31,7 @@ links:
     type: depends-on
   - target: REQ-MACHINE-RECORD-001.C6
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer, run crun-ad99ac6472cfdf66)
+  fingerprint: 08f7f17141f90bc8b9a57b6185e14be8c9a60de6f0bc65038ee6751a43a0418a
+  gating_profile: ""
