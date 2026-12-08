@@ -14,6 +14,9 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -30,6 +33,7 @@ from check_actuation_declaration import VOCABULARY_HEADER, vocabulary  # noqa: E
 from check_estimator_limits import CHANNEL_COUNT, CHANNEL_HEADER, CHANNEL_TYPE  # noqa: E402
 from check_parameter_origins import enumerators  # noqa: E402
 from test_plant_checks import run_check  # noqa: E402
+from test_round_gate import task_commands  # noqa: E402
 from vendor_symbols import strip_comments_and_strings  # noqa: E402
 
 MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
@@ -206,6 +210,107 @@ class BothChecksPassOnTheRealBoard(unittest.TestCase):
         self.assertIn("no entry carries 'firmware_channel'", output.stderr)
         self.assertEqual(1, sensor.returncode, sensor.stdout + sensor.stderr)
         self.assertIn("no entry carries 'firmware_sensor'", sensor.stderr)
+
+def check_target_pin_commands():
+    """The two pin check commands exactly as the firmware check target states them."""
+    commands = task_commands(read(os.path.join(REPOSITORY, "Taskfile.yml")), "fw:check")
+    return [
+        command for command in commands
+        if "check_pin_assignment.py" in command or "check_sensor_assignment.py" in command
+    ]
+
+
+def run_as_stated(command, root):
+    """One command of the check target, unaltered, from the firmware folder under root."""
+    words = shlex.split(command)
+    if words[0] != "python3":
+        raise AssertionError(f"the check target runs {words[0]}, not python3: {command}")
+    return subprocess.run(
+        [sys.executable, *words[1:]], cwd=os.path.join(root, "firmware"),
+        capture_output=True, text=True, check=False,
+    )
+
+
+def copy_what_the_commands_read(root):
+    """A copy of the tools, headers, seam source and board records, laid out as the repository is."""
+    ignore = shutil.ignore_patterns("tests", "__pycache__")
+    for folder in (os.path.join("firmware", "tools"), os.path.join("firmware", "include")):
+        shutil.copytree(os.path.join(REPOSITORY, folder), os.path.join(root, folder), ignore=ignore)
+    for path in (SEAM, RECORD, INPUT_MAP):
+        copy = os.path.join(root, os.path.relpath(path, REPOSITORY))
+        os.makedirs(os.path.dirname(copy), exist_ok=True)
+        shutil.copyfile(path, copy)
+
+
+class TheCheckTargetRunsBothChecksOnTheMainBoard(unittest.TestCase):
+    def commands(self):
+        commands = check_target_pin_commands()
+        self.assertEqual(2, len(commands), commands)
+        self.assertIn("check_pin_assignment.py", commands[0])
+        self.assertIn("check_sensor_assignment.py", commands[1])
+        return commands
+
+    def statuses_on_a_copy(self, path, old, new):
+        """Both commands' results on a copy in which one line of one record is altered."""
+        with tempfile.TemporaryDirectory() as root:
+            copy_what_the_commands_read(root)
+            altered = os.path.join(root, os.path.relpath(path, REPOSITORY))
+            text = read(altered)
+            self.assertEqual(1, text.count(old), f"{old!r} does not pick out one assignment")
+            with open(altered, "w", encoding="utf-8") as handle:
+                handle.write(text.replace(old, new))
+            return [run_as_stated(command, root) for command in self.commands()]
+
+    def test_the_check_targets_commands_pass_on_the_records_as_drawn(self):
+        # SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C1: A firmware pin or converter-input assignment that disagrees with the record fails the check target, shown on the real records with one assignment altered, and the target passes with them as drawn.
+        output, sensor = [run_as_stated(command, REPOSITORY) for command in self.commands()]
+        self.assertEqual(0, output.returncode, output.stderr)
+        self.assertIn("4 channel(s) are assigned the pins and drive forms the record names", output.stdout)
+        self.assertEqual(0, sensor.returncode, sensor.stderr)
+        self.assertIn("4 channel(s) are assigned the pins the record names", sensor.stdout)
+
+    def test_the_check_targets_commands_fail_on_one_altered_assignment(self):
+        # SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C1: A firmware pin or converter-input assignment that disagrees with the record fails the check target, shown on the real records with one assignment altered, and the target passes with them as drawn.
+        # OBL-VERIFICATION-DISCIPLINE-001.C9: A check is shown to fail on the defect it exists to catch rather than asserted to be capable of it.
+        cases = (
+            # what is altered, record, line as drawn, line altered, each command's status, channel named
+            ("an output's pin", RECORD, "controller_pin: PD11\n", "controller_pin: PD10\n",
+             [1, 0], "ACTUATION_CHANNEL_BREW_HEATER"),
+            ("an output's drive form", RECORD, "firmware_drive: TIM1_CH2\n", "firmware_drive: output\n",
+             [1, 0], "ACTUATION_CHANNEL_PUMP"),
+            ("a sensor's pin", RECORD, "controller_pin: PA6\n", "controller_pin: PA7\n",
+             [0, 1], "HW_SENSOR_BREW_PRESSURE"),
+            ("a converter input's pin", INPUT_MAP, "controller_pin: PC1  #", "controller_pin: PC2  #",
+             [0, 1], "HW_SENSOR_STEAM_TEMPERATURE"),
+        )
+        for what, path, old, new, statuses, channel in cases:
+            with self.subTest(altered=what):
+                results = self.statuses_on_a_copy(path, old, new)
+                printed = "".join(result.stdout + result.stderr for result in results)
+                self.assertEqual(statuses, [result.returncode for result in results], printed)
+                self.assertIn(channel, results[statuses.index(1)].stderr)
+
+    def test_the_check_targets_commands_fail_on_a_record_that_cannot_be_read(self):
+        # SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C1: A firmware pin or converter-input assignment that disagrees with the record fails the check target; a missing or malformed record also fails it.
+        # A file that is not there could not be inspected (2); one that cannot
+        # be parsed is a finding about the file (1).
+        for path, unaffected in ((RECORD, []), (INPUT_MAP, [0])):
+            for what, status in (("missing", 2), ("malformed", 1)):
+                statuses = unaffected + [status] * (2 - len(unaffected))
+                with self.subTest(record=os.path.basename(path), state=what), \
+                        tempfile.TemporaryDirectory() as root:
+                    copy_what_the_commands_read(root)
+                    copy = os.path.join(root, os.path.relpath(path, REPOSITORY))
+                    if what == "missing":
+                        os.remove(copy)
+                    else:
+                        with open(copy, "w", encoding="utf-8") as handle:
+                            handle.write("channels: [\n")
+                    results = [run_as_stated(command, root) for command in self.commands()]
+                    self.assertEqual(
+                        statuses, [result.returncode for result in results],
+                        "".join(result.stdout + result.stderr for result in results),
+                    )
 
 
 if __name__ == "__main__":
