@@ -1,0 +1,12 @@
+id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C1
+type: criterion
+title: The pressure sensors' wetted bodies are recorded as sitting in earth-referenced water, so their barrier is low voltage to earth and not mains
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The assembly record states, as a settled fact not reopened, that the thermoblocks are earthed (the mains lead's earth wire splits to the heater thermoblocks, solenoids and metal walls; owner statements of 2026-10-23 in the machine record), so the water in each sensor tube touches an earthed block and both pressure sensors' wetted bodies sit in earth-referenced water with no mains-to-touchable-water path through them. It states that each transducer's insulation is therefore judged against the low-voltage-to-earth barrier the basis record declares for that sensor, and that a published withstand of 500 Vac, or none published, is not a mains-barrier finding. Out of scope: the clearing of a single heater or solenoid insulation fault into the earthed block and the potential the block and its water reach meanwhile, which rest on the protective devices' clearing time and let-through (the constraints record's protective-device row, held by the main board's proving leaf under the requirement that fault current is interrupted by declared protection) and on the earth bond's resistance, required by the protective-arrangement criterion and measured on the finished machine.
+links:
+  - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
+    type: criterion-of

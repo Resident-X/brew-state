@@ -1,8 +1,8 @@
 id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C3
 type: criterion
-title: The transducer's withstand is judged against the barrier the separation basis declares for that sensor, with the arithmetic shown
+title: Each pressure transducer's withstand is judged against the barrier the separation basis declares for that sensor, with the arithmetic shown
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: analysis
 closes_by: cascade
