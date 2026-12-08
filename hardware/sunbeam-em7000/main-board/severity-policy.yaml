@@ -20,13 +20,13 @@
 # silkscreen): added under the standing instruction for the owner to confirm. track_width is recorded for 2 of its lines.
 #
 severity_policy:
-  # silk_overlap: 15 line(s) reported on the board
+  # silk_overlap: 27 line(s) reported on the board
   - class: silk_overlap
     severity: WARNING
-    count: 15
-    reason: "Silkscreen text or lines closer than 0.15 mm to other silkscreen. Cosmetic: the maker prints silk without a clearance rule, and no electrical function depends on it. KiCad's list is below its cap of 199, so the count is the lines reported. The re-laid board is denser than the one the count was first taken on, and the silkscreen tool packs the references of its crowded cells closer."
+    count: 27
+    reason: "Silkscreen text or lines closer than 0.15 mm to other silkscreen. Cosmetic: the maker prints silk without a clearance rule, and no electrical function depends on it. KiCad's list is below its cap of 199, so the count is the lines reported. The re-laid board is denser than the one the count was first taken on, and the silkscreen tool packs the references of its crowded cells closer. Raised from 15 to 27 on 2026-12-08: widening the library outlines from 0.12 mm to the fabricator's 0.15 mm legend minimum, keeping each centreline, brings 12 silk-to-silk pairs inside KiCad's 0.15 mm silk clearance (C302 against D532 twice, D791 against J791 three times, F701 against F731 seven times); the lines do not touch, no copper changed, and the 12 are cosmetic like the rest."
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07)"
-    accepted_on: "2026-12-03"
+    accepted_on: "2026-12-08"
   # silk_edge_clearance: 13 line(s) reported on the board
   - class: silk_edge_clearance
     severity: WARNING

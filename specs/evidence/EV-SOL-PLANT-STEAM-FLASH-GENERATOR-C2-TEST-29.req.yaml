@@ -1,0 +1,17 @@
+id: EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-29
+type: evidence
+title: test evidence for SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T06:39:27Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_casting_peak.py::ThePeakIsFoundAcrossEveryPhaseAndEveryCorner.test_a_control_path_refusal_at_a_held_corner_stops_the_run
+  artifact_version: 5c1a4c3c802645792b78096edb7197e6f9ad94c5
+text: |-
+  Successor to EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-24 for its control-path half, and covering the area EV-SOL-PLANT-STEAM-FLASH-GENERATOR-C2-TEST-26 held, though not its exact check: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION replaced both tests when a control-path refusal of a corner's own description stopped being recorded and skipped, and removed the check that a corner reading failing without a refusal stops the run. This test feeds a held corner whose control path refuses and asserts the casting peak run stops with that refusal rather than dropping the corner, so no corner is silently left out of the margin. Run alone at 5c1a4c3c802645792b78096edb7197e6f9ad94c5 and passed.
+links:
+  - target: SOL-PLANT-STEAM-FLASH-GENERATOR.C2
+    type: satisfies

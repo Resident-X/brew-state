@@ -751,6 +751,20 @@ class TheHostPathSelection(unittest.TestCase):
             round_gate.HOST_READS,
         )
 
+    def test_a_change_to_either_main_board_pin_record_alone_runs_the_host_tier(self):
+        # SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C2: A change to either record selects the round gate's host tier: both records are among the paths the host tier reads.
+        for record in (
+            "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+            "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        ):
+            with self.subTest(record=record):
+                repository = SyntheticRepository()
+                self.addCleanup(repository.cleanup)
+                repository.change_and_commit(record)
+                host, _, chosen = self.selection(repository)
+                self.assertTrue(host, chosen.reason)
+                self.assertEqual([record], chosen.judged)
+
     def test_a_file_the_tooling_tests_open_runs_the_host_tier_and_not_emulation(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C2: The round gate runs both tiers when it cannot tell what changed
         for path in (
@@ -2930,6 +2944,21 @@ class TheDocumentsSayWhenTheHostTierRuns(unittest.TestCase):
         for path in round_gate.HOST_READS:
             if not path.endswith("/") and path not in ("Taskfile.yml",):
                 self.assertIn(f"`{path}`", text, path)
+
+    def test_the_firmware_notes_rows_for_the_pin_checks_state_the_records_the_check_target_gives_them(self):
+        # SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C2: The project instructions and firmware README that describe the two checks state them (both records).
+        with open(os.path.join(REPOSITORY, "firmware", "README.md"), encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        for script, records in (
+            ("check_pin_assignment.py", ("pin-allocation.yaml",)),
+            ("check_sensor_assignment.py", ("pin-allocation.yaml", "controller-input-map.yaml")),
+        ):
+            with self.subTest(script=script):
+                (row,) = [line for line in lines if line.startswith(f"| `{script}` |")]
+                self.assertIn("`fw:check` runs it against the main board's", row)
+                self.assertNotIn("Not run by `fw:check`", row)
+                for record in records:
+                    self.assertIn(record, row)
 
 
 class TheRoundNeedsOnlyTheStandardLibrary(unittest.TestCase):

@@ -1,0 +1,16 @@
+id: EV-SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS-C1-TEST
+type: evidence
+title: test evidence for SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:42:06.298855Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_channel_pin_map.py::test_the_check_targets_commands_pass_on_the_records_as_drawn
+  artifact_version: 281577ac02cf79e6c190a6c7670bc411719d7e8c
+attested_by: crun-3dd301b016c1e3f5
+links:
+  - target: SOL-HW-FIRMWARE-PIN-CHECKS-READ-MAIN-BOARD-RECORDS.C1
+    type: satisfies

@@ -255,7 +255,7 @@ The firmware has no panel inputs yet, so this mapping is the **bridge's own** st
 | press `power` | `power_on`, or `power_off` while powered |
 | press `one_cup`, `two_cup` or `manual` | `brew_start`, or `brew_stop` while a brew runs |
 | press `program` | none (accepted, nothing modelled) |
-| turn `steam` on / off | `steam_on` / `steam_off` (wand open: the steam knob contact reads set and 1 ml/s leaves the steam side) |
+| turn `steam` on / off | `steam_on` / `steam_off` (wand open: the steam knob contact reads set and 1 ml/s is demanded of the steam side, which makes no more than the feed the steam control commands, and none on a draw it does not feed) |
 | turn `hot_water` on / off | `hot_water_on` / `hot_water_off` |
 
 An unknown control answers 404, a malformed body or a wrong action 400, a dead simulation 503. Cup count and manual hold are not modelled, so all three brew keys run the same course. A brew is a delivery course the control law admits or refuses on its own terms: a ramp to 1.5 ml/s held for 25 s (`--brew-rate`, `--hot-water-rate` on the bridge). A rate of 2 ml/s is refused by the law as beyond the heater's authority at the 93 C target, and the refusal is printed. The machine must be powered on. Stopping replaces the running course with one that ends at once, since the control path has no abort.

@@ -626,11 +626,11 @@ class TheRefusals(Proofed):
         self.refused("cannot be read as JSON")
         key = self.recorded()
         with self.assertRaises(srp.Refused) as caught:
-            harness.write_baseline(self.baselines, "again", SEEDS, key, single("x", ["S1"]))
+            harness.write_baseline(self.baselines, "again", SEEDS, key, [single("x", ["S1"])])
         self.assertIn("already holds single runs under this key", str(caught.exception))
         lfx.write(self.baselines, "{")
         with self.assertRaises(srp.Refused):
-            harness.write_baseline(self.baselines, "again", SEEDS, key, single("x", ["S1"]))
+            harness.write_baseline(self.baselines, "again", SEEDS, key, [single("x", ["S1"])])
         self.assertEqual(slurp(self.baselines), "{", "an unreadable file is left as it was")
 
 

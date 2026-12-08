@@ -1512,3 +1512,13 @@ accepted_workmanship:
     bounded_by: "1 line of workmanship_pad_entry at /Zero-crossing detector/ZC_LED_A; the copper is unchanged, and clearance, creepage, track width and every separation rule still judge it"
     accepted_by: "owner (signed on behalf, standing instruction of 2026-11-07, explicit decision of 2026-12-03)"
     accepted_on: "2026-12-03"
+
+  # ---- Signed 2026-12-08: the silkscreen text height, under the owner's decision S-46 ----
+  # silk_text_height at SILK_TEXT_HEIGHT_MM: the 141 texts at 0.8 mm (117 designators and 24 board labels), every one at the full 0.15 mm stroke
+  - rule: silk_text_height
+    scope: "SILK_TEXT_HEIGHT_MM"
+    count: 141
+    reason: "The fabricator's page gives 1.0 mm as the height below which characters may be unidentifiable, a legibility figure and not a limit it refuses a board on. The owner decided that this board's silkscreen text is 1.0 mm where it fits and 0.8 mm at the full 0.15 mm stroke where 1.0 mm does not (S-46 of owner-sign-off.md, DEC-MAIN-BOARD-SILK-TEXT-IS-1-0-MM-OR-0-8-MM-WHERE-1-0-DOES-NOT-FIT), so that every designator and label is on the board at all. 141 texts take 0.8 mm: 117 reference designators and 24 board labels (test-point net names and the like). The cost is a text that may print faint, which changes no function; the fabrication drawing carries every designator."
+    bounded_by: "141 lines of silk_text_height, each a text 0.8 mm high at a 0.15 mm stroke, so the line width rule still holds every one; a 142nd text under 1.0 mm fails, and no copper, spacing or safety figure is touched"
+    accepted_by: "owner (his own decision S-46; entry signed on behalf, standing instruction of 2026-11-07)"
+    accepted_on: "2026-12-08"

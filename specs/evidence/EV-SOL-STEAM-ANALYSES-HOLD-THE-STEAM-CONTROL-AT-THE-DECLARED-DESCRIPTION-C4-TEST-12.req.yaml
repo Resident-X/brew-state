@@ -1,0 +1,16 @@
+id: EV-SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION-C4-TEST-12
+type: evidence
+title: test evidence for SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-07T21:25:33.707594Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_casting_peak.py::ThePeakIsFoundAcrossEveryPhaseAndEveryCorner.test_a_coffee_corner_the_machine_refuses_is_recorded_and_the_run_continues
+  artifact_version: 713671de64d9eaf807cda959ca90e9137f37e853
+attested_by: crun-4e8991dcc17fa6a2
+links:
+  - target: SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4
+    type: satisfies

@@ -81,6 +81,13 @@ def _draw_of(channel, series_of, printed_channel=None, trim=0):
     return draw
 
 
+def _ready_milli(declaration):
+    """The ready temperature a steam declaration file commands, in milli-degrees."""
+    return casting.sweep._declared_figure(
+        declaration, casting.sweep._declared_word(casting.sweep.STEAM_DECLARATION_HEADER,
+                                                  casting.STEAM_READY_MACRO))
+
+
 def _runs(side):
     return [run for run in _findings()["runs"] if run["side"] == side]
 
@@ -151,7 +158,7 @@ class ThePeakIsFoundAcrossEveryPhaseAndEveryCorner(unittest.TestCase):
             self.assertEqual(ran - refused, {run["corner"]["which"] for run in _runs(side)
                                              if run["corner"] is not None},
                              "a corner the enumeration covers was neither run nor listed as "
-                             "refused by the control path, or one it does not cover was run")
+                             "refused by the machine, or one it does not cover was run")
             self.assertEqual({corner["which"] for corner in enumerated}, ran,
                              "a corner the enumeration covers produced no machine, and the "
                              "record was written all the same")
@@ -190,108 +197,198 @@ class ThePeakIsFoundAcrossEveryPhaseAndEveryCorner(unittest.TestCase):
         return {"which": which, "ran": True, "joint": False, "end": end,
                 "writes": ["steam.heater_power_w"], "factor": 0.9 if end == "low" else 1.1}
 
-    # SOL-PLANT-STEAM-FLASH-GENERATOR.C2: The steam law's initialisation, and the brew law's for the corners the relations make unbuildable, likewise refuse a believed description or error budget from which the model cannot be built at every declared corner
-    def test_a_corner_machine_the_control_path_refuses_is_recorded_with_its_reason_and_the_run_continues(self):
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2: the casting peak analysis runs every enumerated steam corner whose machine the loader admits, at the ready target the declared description admits, with no per-corner control-side admission reading and no corner dropped for a control-path refusal of the corner's own description; a corner the machine itself refuses is reported as refused by the machine.
+    def test_a_corner_the_machine_refuses_is_recorded_with_its_reason_and_the_run_continues(self):
         refused = self._steam_corner(11)
         kept = self._steam_corner(12, "high")
         reason = "parameter steam.initial_inventory_ml is refused (fault 8)"
-        base = {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 186.0,
-                "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
-                "corners": [], "steam_corners": [refused, kept]}
+        base = self._shipped([refused, kept])
 
-        def reading(executable, written, limits, declaration=None):
+        def refuse(written):
             if os.path.basename(written).startswith("corner-%d-" % refused["which"]):
-                raise casting.margin.ControlPathRefused(written, reason)
-            return base
+                raise casting.sweep.SteamDrawRefused("refused", reason, None, True)
 
         with tempfile.TemporaryDirectory() as directory:
-            with mock.patch.object(casting.margin, "margin_record", side_effect=reading):
-                found = self._run_stubbed(base, directory)
+            with mock.patch.object(casting.margin, "margin_record", return_value=base) as reading:
+                found, asked = self._run_stubbed(directory, refuse)
             text = "\n".join(casting.refused_corner_lines(found))
+        self.assertEqual(1, reading.call_count,
+                         "the corner's own description was read for what the control admits")
         self.assertEqual([{"corner": refused, "reason": reason}], found["refused_steam_machines"])
         ran = {run["corner"]["which"] for run in found["runs"]
                if run["side"] == casting.STEAM and run["corner"] is not None}
-        self.assertEqual({kept["which"]}, ran,
-                         "the corner the control path refuses was run, or the one it accepted "
-                         "was not")
-        self.assertIn("**1 of the 2 steam corners were not run, because the control path "
-                      "refuses the machine they build.**", text)
+        self.assertEqual({kept["which"]}, ran)
+        self.assertEqual({186000}, {ready for _, ready, _ in asked},
+                         "a corner was commanded at something other than the declared target")
+        self.assertIn("**1 of the 2 steam corners were not run, because the machine itself "
+                      "refuses them.**", text)
         self.assertIn(reason, text)
         self.assertIn("worst over the other 1 steam corners", text)
         self.assertNotIn("None of the", text)
 
-    # SOL-PLANT-STEAM-FLASH-GENERATOR.C2: The steam law's initialisation, and the brew law's for the corners the relations make unbuildable, likewise refuse a believed description or error budget from which the model cannot be built at every declared corner
-    def test_a_corner_machine_every_loop_accepts_is_recorded_as_excluding_none(self):
-        corner = self._steam_corner(13)
-        base = {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 186.0,
-                "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
-                "corners": [], "steam_corners": [corner]}
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2: no corner dropped for a control-path refusal of the corner's own description
+    def test_a_control_path_refusal_at_a_held_corner_stops_the_run(self):
+        base = self._shipped([self._steam_corner(14)])
+
+        def refuse(written):
+            if os.path.basename(written).startswith("corner-"):
+                raise casting.sweep.SteamDrawRefused("refused", "parameter x is refused (fault 8)")
+
         with tempfile.TemporaryDirectory() as directory:
             with mock.patch.object(casting.margin, "margin_record", return_value=base):
-                found = self._run_stubbed(base, directory)
+                with self.assertRaises(casting.sweep.SteamDrawRefused):
+                    self._run_stubbed(directory, refuse)
+
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C2: no corner dropped for a control-path refusal of the corner's own description
+    def test_a_corner_machine_the_loader_admits_is_recorded_as_excluding_none(self):
+        base = self._shipped([self._steam_corner(13)])
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(casting.margin, "margin_record", return_value=base):
+                found, _ = self._run_stubbed(directory)
             text = "\n".join(casting.refused_corner_lines(found))
         self.assertEqual([], found["refused_steam_machines"])
+        self.assertEqual([], found["unfed_steam_corners"])
+        self.assertEqual([], found["unsettled_steam_corners"])
         self.assertIn("None of the 1 steam corners was excluded", text)
-        self.assertNotIn("were not run, because the control path refuses", text)
+        self.assertNotIn("Control finding", text)
 
-    # SOL-PLANT-STEAM-FLASH-GENERATOR.C2: The steam law's initialisation, and the brew law's for the corners the relations make unbuildable, likewise refuse a believed description or error budget from which the model cannot be built at every declared corner
-    def test_a_corner_reading_that_fails_without_a_refusal_still_stops_the_run(self):
-        corner = self._steam_corner(14)
-        base = {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 186.0,
-                "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
-                "corners": [], "steam_corners": [corner]}
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses, or that is never fed, is recorded as such rather than stopping the analysis.
+    def test_a_held_corner_that_never_fed_or_never_settled_is_recorded_and_the_run_continues(self):
+        unfed = self._steam_corner(15)
+        unsettled = self._steam_corner(16, "high")
+        base = self._shipped([unfed, unsettled])
 
-        def reading(executable, written, limits, declaration=None):
-            if os.path.basename(written).startswith("corner-"):
-                raise casting.margin.MarginError("the margin reading did not finish")
-            return base
+        def feed(written):
+            return 0 if os.path.basename(written).startswith("corner-%d-" % unfed["which"]) else 5
 
         with tempfile.TemporaryDirectory() as directory:
-            with mock.patch.object(casting.margin, "margin_record", side_effect=reading):
-                with self.assertRaises(casting.margin.MarginError) as caught:
-                    self._run_stubbed(base, directory)
-        self.assertNotIsInstance(caught.exception, casting.margin.ControlPathRefused)
+            with mock.patch.object(casting.margin, "margin_record", return_value=base):
+                found, _ = self._run_stubbed(
+                    directory, feed=feed,
+                    unsettled=lambda name: name.endswith("-%d" % unsettled["which"]))
+            text = "\n".join(casting.refused_corner_lines(found))
+        self.assertEqual([unfed], found["unfed_steam_corners"])
+        self.assertEqual([unsettled], [e["corner"] for e in found["unsettled_steam_corners"]])
+        self.assertIn("corner 15", text)
+        self.assertIn("never fed", text)
+        self.assertIn("did not settle", text)
+        self.assertEqual({unfed["which"], unsettled["which"]},
+                         {run["corner"]["which"] for run in found["runs"]
+                          if run["side"] == casting.STEAM and run["corner"] is not None})
 
-    def _run_stubbed(self, base, workspace):
+    # SOL-STEAM-ANALYSES-HOLD-THE-STEAM-CONTROL-AT-THE-DECLARED-DESCRIPTION.C4: A held corner that the machine itself refuses is recorded as such rather than stopping the analysis.
+    def test_a_coffee_corner_the_machine_refuses_is_recorded_and_the_run_continues(self):
+        refused, kept = ({"which": which, "ran": True, "joint": False, "end": end,
+                          "writes": ["brew.thermal_mass_j_per_k"], "factor": factor}
+                         for which, end, factor in ((21, "low", 0.9), (22, "high", 1.1)))
+        base = dict(self._shipped([]), corners=[refused, kept])
+        reason = "parameter brew.thermal_mass_j_per_k is refused (fault 8)"
+
+        def refusing(by_machine, at):
+            def refuse(written):
+                if os.path.basename(written).startswith(at):
+                    raise casting.cross_tier.ControlPathRefused("refused", reason, None,
+                                                                by_machine)
+            return refuse
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(casting.margin, "margin_record", return_value=base):
+                found, _ = self._run_stubbed(directory,
+                                             refuse_brew=refusing(True, "corner-21-"))
+                text = "\n".join(casting.refused_corner_lines(found))
+                with self.assertRaises(casting.cross_tier.ControlPathRefused):
+                    self._run_stubbed(directory, refuse_brew=refusing(False, "corner-21-"))
+        self.assertEqual([{"corner": refused, "reason": reason}],
+                         found["refused_coffee_machines"])
+        self.assertEqual({kept["which"]},
+                         {run["corner"]["which"] for run in found["runs"]
+                          if run["side"] == casting.COFFEE and run["corner"] is not None})
+        self.assertIn("**1 of the 2 coffee corners were not run, because the machine itself "
+                      "refuses them.**", text)
+        self.assertIn("worst over the other 1 coffee corners", text)
+        self.assertIn(reason, text)
+
+    def _shipped(self, steam_corners):
+        return {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 180.0,
+                "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
+                "corners": [], "steam_corners": steam_corners}
+
+    def _run_stubbed(self, workspace, refuse=None, feed=None, unsettled=None,
+                     refuse_brew=None):
         """run() with every draw stubbed and the margin reading already patched
-        by the caller."""
-        def phased(draw, levels, hold, delivery, recovery, channel):
+        by the caller. Comes back with the findings and, per steam draw, its
+        machine, the ready temperature commanded and its control description."""
+        asked = []
+
+        def result():
             return {"series": [], "phases": [{"phase": casting.WARM_UP, "level": 0, "start": 0,
                                                "end": 10}], "hold_c": 90.0, "peak_c": 95.0,
                     "peak_at": 0, "lengthened": 1, "intervals": 10, "printed_peak_c": 95.0}
 
-        def steam(*arguments):
-            series = [100.0] * len(arguments[5])
+        def phased(draw, levels, hold, delivery, recovery, channel):
+            found = draw([(100, 0)])
+            if unsettled and unsettled(found["name"]):
+                raise casting.Unsettled("a run still had not settled", result())
+            return result()
+
+        def brew(executable, written, limits, course, scale, name, control_description=None,
+                 target_c=None):
+            if refuse_brew:
+                refuse_brew(written)
+            return {"description": written, "control_description": control_description,
+                    "name": name}
+
+        def steam(executable, written, limits, ready, ambient, course, name,
+                  control_description=None):
+            if refuse:
+                refuse(written)
+            asked.append((written, _ready_milli(ready), control_description))
+            series = [100.0] * len(course)
             return {"channels": {"steam-c": series},
-                    "stdout": _printed("steam-c", series, "HOST steam-trajectory")}
+                    "stdout": _printed("steam-c", series, "HOST steam-trajectory"),
+                    "description": written, "control_description": control_description,
+                    "name": name,
+                    "trajectory": [{"interval": 0, "demand_milli_ml_per_s": 1000,
+                                    "feed_permille": feed(written) if feed else 5}]}
 
         with mock.patch.object(casting, "run_phased", side_effect=phased), \
+                mock.patch.object(casting.sweep, "brew_draw", side_effect=brew), \
                 mock.patch.object(casting.sweep, "steam_draw", side_effect=steam):
-            return casting.run(executable="unused", workspace=workspace)
+            return casting.run(executable="unused", workspace=workspace), asked
 
     def _run_with_stubbed_draws(self, shipped, workspace):
         """run() end to end with the margin reading supplied and every draw
         stubbed, returning the channels the casting was read from."""
         channels = []
+        base = self._shipped([])
+        base.update(shipped)
+
+        def noting(draw, levels, hold, delivery, recovery, channel):
+            channels.append(channel)
+            return phased(draw, levels, hold, delivery, recovery, channel)
 
         def phased(draw, levels, hold, delivery, recovery, channel):
-            channels.append(channel)
+            draw([(100, 0)])
             return {"series": [], "phases": [{"phase": casting.WARM_UP, "level": 0, "start": 0,
                                                "end": 10}], "hold_c": 90.0, "peak_c": 95.0,
                     "peak_at": 0, "lengthened": 1, "intervals": 10, "printed_peak_c": 95.0}
 
-        def steam(*arguments):
-            course = arguments[5]
-            series = [100.0] * len(course)
-            return {"channels": {"steam-c": series}, "stdout": _printed(
-                "steam-c", series, "HOST steam-trajectory")}
+        def brew(executable, written, limits, course, scale, name, control_description=None,
+                 target_c=None):
+            return {"description": written, "control_description": control_description}
 
-        base = {"target_c": 99.9, "steam_highest_c": 186.0, "steam_ready_c": 186.0,
-                "margin": {"sensing_error_c": 2.0}, "steam_margin": {"sensing_error_c": 2.0},
-                "corners": [], "steam_corners": []}
-        base.update(shipped)
+        def steam(executable, written, limits, ready, ambient, course, name,
+                  control_description=None):
+            series = [100.0] * len(course)
+            return {"channels": {"steam-c": series},
+                    "stdout": _printed("steam-c", series, "HOST steam-trajectory"),
+                    "description": written, "control_description": control_description,
+                    "trajectory": [{"interval": 0, "demand_milli_ml_per_s": 1000,
+                                    "feed_permille": 5}]}
+
         with mock.patch.object(casting.margin, "margin_record", return_value=base), \
-                mock.patch.object(casting, "run_phased", side_effect=phased), \
+                mock.patch.object(casting, "run_phased", side_effect=noting), \
+                mock.patch.object(casting.sweep, "brew_draw", side_effect=brew), \
                 mock.patch.object(casting.sweep, "steam_draw", side_effect=steam):
             return channels, casting.run(executable="unused", workspace=workspace)
 

@@ -514,13 +514,11 @@ static const sample_t *first_delivery(void)
  * kept measured pressure inside the declared band, and the worst offender if
  * not.
  *
- * The window starts where steam is first actually delivered rather than at the
- * instant the wand turned, and the distinction is the band's own: what the
- * band states is the character of the steam coming out, and before feed
- * engages there is none coming out to have a character. The interval before
- * that point is not unexamined -- it is exactly what the margin-building
- * criterion's own test asserts about, and what it asserts is that the block
- * spends it climbing into this band rather than delivering from below it.
+ * The window starts on the first step the record shows steam being fed: what
+ * the band states is the character of the steam coming out, and a step fed
+ * nothing has none. The loop takes its verdict once, when the wand opens, so a
+ * draw is fed from that step or not at all; the start is read off the record
+ * rather than assumed.
  */
 static bool in_band_from_first_delivery(const steam_control_declaration_t *figures,
                                         int32_t *worst)
@@ -738,9 +736,10 @@ static void test_the_controlled_variable_switches_on_the_step_the_draw_begins(vo
 /// answers its error alone. At the probe step one is handed the pressure moved
 /// alone, and a second the same moved pressure with the casting moved by
 /// exactly what keeps the law's own superheat estimate where the unmoved
-/// instance's is. If the heater answers superheat and nothing else, the second's
-/// duty is the unmoved instance's, though its pressure error is a fifth of a bar
-/// different; a pressure term anywhere in the heater command would part them.
+/// instance's is. At this probe the floor term governs, so the heater answers
+/// the estimate and not the pressure: the second's duty is the unmoved
+/// instance's, though its pressure error is a fifth of a bar different, and a
+/// pressure term anywhere in the heater command would part them.
 /// The first is the control that the probe is sensitive at all: the same
 /// pressure move with the casting held changes the estimate and so the duty.
 ///
@@ -1459,7 +1458,9 @@ static void test_superheat_holds_the_setpoint_across_the_error_ends_of_every_coe
 /// ends, drawn on for a brief and a long draw: sixty-four closed-loop runs,
 /// each after a settle long enough for the weakest corner to reach the ready
 /// pressure, which every run is asserted to have been fed after. On every step that fed the block the
-/// plant's superheat at the modelled outlet is above zero, the dryness floor.
+/// plant's superheat at the modelled outlet is above zero at the pressure the
+/// plant reports -- the modelled dryness floor, which by itself excludes no
+/// droplet carry-over.
 static void test_superheat_stays_above_zero_at_every_joint_corner_of_the_deciding_coefficients(void)
 {
     static const char *const DECIDING[] = {"steam.heater_power_w", "steam.thermal_mass_j_per_k",
@@ -1726,8 +1727,9 @@ static void test_the_feed_ceiling_rise_limit_and_start_level_are_read_as_data(vo
 /// the ceiling binds. The loop gives up pressure before it gives up quantity:
 /// the feed is held at the ceiling, so the steam made does not fall back, while
 /// the pressure settles below the middle of the band it was asked to hold. And
-/// quantity is what yielded, not quality: the steam is still made dry, with the
-/// outlet above saturation on every step.
+/// quantity is what yielded, not quality: the modelled outlet superheat stays
+/// above zero at the pressure reported on every step, which by itself excludes
+/// no droplet carry-over.
 static void test_when_the_ceiling_binds_pressure_yields_before_quantity_or_quality(void)
 {
     const plant_parameters_t machine = machine_with_scaled(RESTRICTION_COEFFICIENT, 0.15f);
@@ -1746,8 +1748,8 @@ static void test_when_the_ceiling_binds_pressure_yields_before_quantity_or_quali
                                  "the ceiling did not bind, so this run says nothing about what "
                                  "the loop gives up when it does");
         TEST_ASSERT_TRUE_MESSAGE(samples[at].superheat_k > 0.0f,
-                                 "the steam made at the ceiling left the outlet wet, so quality "
-                                 "was given up");
+                                 "the steam made at the ceiling left the modelled outlet with no "
+                                 "superheat, so quality was given up");
     }
 }
 
@@ -2209,7 +2211,7 @@ static float superheat_overshoot_after_holding_the_heater_full(unsigned steps, f
 /// SOL-PLANT-STEAM-FLASH-GENERATOR.C7: The feed holds pressure and heater power
 /// holds a declared superheat setpoint, and no pressure loop drives the heater.
 ///
-/// The superheat loop withholds integration while the heater is pushed past its
+/// The heater's fed-draw loop withholds integration while the heater is pushed past its
 /// ceiling, on the terms the pressure loop's test above holds that loop to: a
 /// casting held cold for one length of time and for twice that leaves the same
 /// integral and the same overshoot once released.
@@ -2234,7 +2236,8 @@ static void test_the_superheat_loop_accumulates_nothing_while_the_heater_is_full
 /// A closed-loop draw is run and the dryness statement is made from what the
 /// truth plant reports at its outlet, as the host run does: the least superheat
 /// over the steps steam was made on, with the pressure that step carried. The
-/// loop holds the declared setpoint, so the claim is dry, its figures are those
+/// loop keeps the modelled superheat at or above the declared setpoint, so the
+/// claim is dry, its figures are those
 /// the draw produced, and both forms carry the caveat. A draw the gate starved
 /// made no steam, and the statement then claims nothing.
 static void test_a_closed_loop_draw_is_stated_dry_with_its_figures_and_the_caveat(void)
@@ -2369,10 +2372,11 @@ static void test_a_machine_unlike_the_declarations_own_holds_the_band_less_well(
 ///
 /// The truth machine's element is made a fifth weaker and then a fifth stronger
 /// than the description the law holds, and nothing else about it changes. The
-/// superheat at the outlet moves with it -- the heater is what sets dryness --
-/// while the pressure and the feed are the same on every step of the three
-/// draws: the feed is the only thing that moves the pressure, and nothing the
-/// heater does reaches the feed.
+/// superheat at the modelled outlet moves with it -- heater power is what sets
+/// it -- while the pressure and the feed are the same on every step of the three
+/// draws: the feed is the only thing that moves the pressure. The heater reaches
+/// the feed only by the yield, when it is at full with the estimate below its
+/// setpoint, and in these draws it never is.
 static void test_perturbing_heater_power_moves_superheat_and_leaves_pressure_to_the_feed(void)
 {
     static const float FACTORS[] = {0.8f, 1.0f, 1.2f};
@@ -2407,7 +2411,7 @@ static void test_perturbing_heater_power_moves_superheat_and_leaves_pressure_to_
     TEST_ASSERT_TRUE_MESSAGE(superheat_mean[0] < superheat_mean[1] &&
                                  superheat_mean[1] < superheat_mean[2],
                              "a weaker element did not leave the outlet less superheated, nor a "
-                             "stronger one more, so the heater is not what sets dryness");
+                             "stronger one more, so the heater is not what sets the superheat");
 }
 
 /* --- The readiness policy the band-holding law carries in front of it ------ */
@@ -2796,12 +2800,12 @@ static void test_init_is_refused_and_leaves_both_channels_off_without_either_rec
 /// off -- on exactly the terms one handed no limits record or no declaration
 /// is.
 ///
-/// This loop drives from no model, so a reader could reasonably expect it to
-/// take a declaration and nothing else. It takes both because the ready target
-/// that declaration names is a commanded temperature and the steam block
-/// carries protection of its own: how far below that protection the target has
-/// to sit is sized from what the description says its figures may be wrong by,
-/// and a loop asked to hold a block against a margin nobody stated would be
+/// This loop's step advances no model, but it does read the description it is
+/// given, for two things. Its superheat estimate reads the description's relations. And the
+/// ready target the declaration names is a commanded temperature and the steam
+/// block carries protection of its own: how far below that protection the target
+/// has to sit is sized from what the description says its figures may be wrong
+/// by, and a loop asked to hold a block against a margin nobody stated would be
 /// holding it against nothing.
 ///
 /// The margin reads answer nothing on a refused instance, which is what says
@@ -2976,7 +2980,7 @@ static void test_a_margin_with_a_declared_corner_left_out_or_none_at_all_refuses
 ///
 /// The estimate takes the casting-to-outlet coefficient at the cool end of its
 /// declared error, so a budget declaring none would have the law hold the
-/// superheat setpoint on an estimate with no allowance in it. That budget is
+/// superheat floor on an estimate with no allowance in it. That budget is
 /// refused with both commands off and the law unconfigured, however the
 /// coefficient came to be undeclared: left out, past the end of a short budget,
 /// or never declared on a budget that declares everything else. Declared exact,
@@ -3230,7 +3234,8 @@ static void test_output_refused_is_reported_rather_than_folded_into_actuated(voi
 /// the pump was already running before the step began. Mid-draw the feed is
 /// running, and a refused heater command leaves the element at a level nothing
 /// established -- so water goes on being pushed into a block whose element may
-/// be at nothing, which is precisely the wet steam the heater exists to prevent. control_step brings the brew side down
+/// be at nothing, which is precisely the loss of outlet superheat the heater's
+/// floor exists to prevent. control_step brings the brew side down
 /// in the same situation and for the same reason.
 ///
 /// Only the heater channel is refused, not both: under a blanket refusal the
@@ -3440,10 +3445,10 @@ static bool the_machine_at_the_corner(const protection_margin_corner_t *corner,
  * inside the band for the whole of a draw is what the steam law's own criterion
  * claims at the description's own figures; how tightly it is held as the model
  * moves is declared a degrading behaviour in params/robustness.declaration and
- * is permitted to get worse. A corner that shifts the relation between the
- * block's temperature and the path's pressure gives the loop a longer climb
- * before the band is reached at all, and judging that climb would be judging
- * the horizon rather than the machine.
+ * is permitted to get worse. A corner that moves the restriction puts the start
+ * feed's pressure elsewhere in the band, or the feed's rate elsewhere than the
+ * declared figure, and the feed loop has to travel from there; judging that
+ * travel would be judging the horizon rather than the machine.
  */
 static bool lands_in_band(const steam_control_declaration_t *figures, int32_t *worst)
 {
@@ -3472,10 +3477,10 @@ static bool lands_in_band(const steam_control_declaration_t *figures, int32_t *w
 /// Every coefficient the shipped description carries a declared error against
 /// is taken to its corner and the same draw is run against it, with the machine
 /// built from that corner's coefficients while the loop stays where it was:
-/// this loop drives from no model at all, so what a corner moves is the machine
-/// and never the belief, and the split the coffee side has to arrange
-/// deliberately is structural here. Both ends of a two-sided coefficient are
-/// run, and a coefficient whose other end the structure will not admit as a
+/// this loop's step advances no model, but it reads the description it is given for its
+/// superheat estimate and its margin, and this case holds that description
+/// fixed, so what a corner moves is the machine and never the belief. Both ends
+/// of a two-sided coefficient are run, and a coefficient whose other end the structure will not admit as a
 /// machine is run at the one end it does.
 ///
 /// The committed record of this side's mapping is docs/protection-margin.md,

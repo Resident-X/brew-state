@@ -141,13 +141,13 @@
 #define STEAM_CONTROL_DECLARATION_READY_INTEGRAL_GAIN_HIGH_MILLI 1000000
 
 /*
- * The span the superheat loop's proportional gain may be declared inside, in
- * thousandths of a permille of heater scale per kelvin of superheat error. It is
- * drawn against the same unit the ready-holding phase's gain is, and is its own
- * figure rather than a reading of that one because the two answer different
- * errors -- one the casting's distance from a target, the other the outlet
- * steam's distance from its setpoint -- and either may be revised without the
- * other silently moving with it. The low end is the smallest gain that is not
+ * The span the fed-draw heater gain may be declared inside, in thousandths of a
+ * permille of heater scale per kelvin of fed-draw error. It is drawn against the
+ * same unit the ready-holding phase's gain is, and is its own figure rather than
+ * a reading of that one because the two answer different errors -- one the
+ * casting's distance below the ready target, the other the larger of that
+ * distance and the estimated outlet superheat's shortfall below its floor -- and
+ * either may be revised without the other silently moving with it. The low end is the smallest gain that is not
  * nothing, and the high end is a thousand permille per kelvin, past which the
  * loop is a switch.
  */
@@ -155,7 +155,7 @@
 #define STEAM_CONTROL_DECLARATION_SUPERHEAT_GAIN_HIGH_MILLI 1000000
 
 /*
- * The span the superheat loop's integral gain may be declared inside, in
+ * The span the fed-draw heater integral gain may be declared inside, in
  * thousandths of a permille of heater scale per kelvin-second, on the terms the
  * ready-holding phase's integral bound is drawn on and for the same reasons.
  */

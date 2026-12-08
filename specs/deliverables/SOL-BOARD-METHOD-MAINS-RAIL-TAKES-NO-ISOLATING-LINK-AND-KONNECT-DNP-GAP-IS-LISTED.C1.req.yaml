@@ -1,12 +1,12 @@
 id: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED.C1
 type: criterion
-title: The method's rail step says a mains-referenced rail takes no on-board isolating link and what stands in its place
+title: The method's rail step does not require an isolating link on the rail a mains supply input produces and says what stands in its place
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  The board design method's step that gives every rail an isolating link states that a mains-referenced rail takes none on the board, and states what stands in its place; the rail is isolated at the supply cord and first power runs through a current-limiting means in the cord, and the board's bring-up record names the rail's remaining probe points and the parts that separate its loads. The step's failing condition and the method's definition of a rail are amended to agree, and no other rail's requirement changes. A reader of the amended method alone can tell which rails take a link and which do not. Out of scope, the board records that already state the exception.
+  The board design method's step that gives every rail an isolating link no longer requires one on the rail a mains supply input produces, from the input pin through its series protection and sourced from the supply cord, nor on its continuations, the nets reached from it and from no other rail through a switch contact or a sensing element in its own conductor: such a rail may omit it, its isolation point is then the supply cord, unplugged, and a design may still fit a link there, to which every existing link rule applies unchanged. The method states why in general terms, that a link in a live mains feed is a soldered joint that isolates nothing once made or a push-on pair that keeps live mains near the hands testing it. The rail keeps its test points, a mains-referenced rail derived from it keeps its link and the link's rating for the rail's voltage when open, and the method's definition of a rail points to the permission. A reader of the amended method alone can tell which rails take a link and which may omit it. Out of scope, the board records that already state the exception.
 links:
   - target: SOL-BOARD-METHOD-MAINS-RAIL-TAKES-NO-ISOLATING-LINK-AND-KONNECT-DNP-GAP-IS-LISTED
     type: criterion-of

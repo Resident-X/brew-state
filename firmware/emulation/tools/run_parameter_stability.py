@@ -84,21 +84,30 @@ better part of the tail still to run. The record reports how much of the tail
 that took, so a reader can see the horizon was not sized to the answer it
 wanted.
 
-The steam side cannot be extended the same way, and the bound is not
-computational. While a wand is held open the loop answers a standing pressure
-deficit with block temperature, so the block climbs for as long as the draw
-lasts; and past the two hundred degrees the steam control declaration records
-the machine's own protection as taking over at, this description says nothing
-that can be believed -- its saturation slope is a local one at a hundred degrees
-and gives about a quarter of the true pressure up there, and the protective
-devices that would actually have opened are not modelled at all. So the steam
-extension is two settles rather than fifteen -- two is what leaves the hottest
-corner this description produces a comfortable distance under that bound, where
-three would bring it within about a tenth of the block's own rise over the draw
--- and every steam run's peak block temperature is checked against that declared
-bound. A run that crossed it would not be a finding about a coefficient; it would
-be this file's horizon reaching past what the description answers for, and it
-stops the analysis rather than being reported.
+The steam side takes a shorter extension, and not because of what a longer one
+would cost to run. While a wand is held open and the draw is fed, the feed
+holds the pressure and the heater holds the casting at the ready target, with
+the superheat setpoint as a floor that raises it where the estimated outlet
+superheat falls short; nothing in that law raises the block merely because the
+draw goes on. The pressure judged here is the restriction's drop for the steam
+made, which has no lag of its own and does not read the casting's temperature,
+so what has to settle is the feed loop, whose rise limit takes the feed from
+its starting level to its ceiling in a few seconds. The block's slower
+temperature reaches that pressure only if the feed yields because the heater at
+full cannot hold the superheat. Two settles holds the wand open long enough for
+the verdict to be taken well after the feed has arrived. Every steam run's peak
+block temperature is also checked against the temperature the steam grammar
+records the machine's own protection as taking over at. The protective devices
+that would have opened there are not modelled, so a perturbed corner that reaches
+it is recorded with no settling verdict, and the unperturbed machine reaching it
+stops this analysis.
+
+WHAT EACH SIDE'S CONTROL IS BUILT FROM
+
+At every corner, on both sides, the machine moves and the control path is held at
+the declared description: a loop told its corner's own coefficients would only
+show that it agrees with itself. The record states this from the line each run
+prints.
 
 WHAT COUNTS AS SETTLING
 
@@ -289,30 +298,26 @@ BREW_TAIL_MULTIPLE = 15
 #: The steam side's extension, as a multiple of the settle its course already
 #: allows.
 #:
-#: Two and not fifteen, and the figure is fixed by a bound rather than by how
-#: long a settling would like to be. While a wand is held open the loop answers a
-#: standing pressure deficit with block temperature, so the block climbs for as
-#: long as the draw lasts. Past the temperature the steam grammar records the
-#: machine's own protection as taking over at, this description says nothing that
-#: can be believed: its saturation slope is a local one at the boiling point and
-#: gives about a quarter of the true pressure up there, and the protective
-#: devices that would have opened are not modelled at all.
+#: Two and not fifteen, and not because of what a longer one would cost to run.
+#: While a wand is held open and the draw is fed, the feed holds the pressure
+#: and the heater holds the casting at the ready target, with the superheat
+#: setpoint as a floor that raises it where the estimated outlet superheat
+#: falls short; nothing in that law raises the block merely because the draw
+#: goes on. The pressure judged here is the restriction's drop for the steam
+#: made, which has no lag of its own and does not read the casting's
+#: temperature, so what has to settle is the feed loop, whose rise limit takes
+#: the feed from its starting level to its ceiling in a few seconds. The
+#: block's slower temperature reaches that pressure only if the feed yields
+#: because the heater at full cannot hold the superheat. Two settles holds the
+#: wand open long enough for the verdict to be taken well after the feed has
+#: arrived.
 #:
-#: Two settles is what leaves the hottest corner this description produces -- the
-#: shallowest saturation slope, since a block has to run hotter to make the same
-#: pressure through a shallower one -- a comfortable distance under that bound
-#: rather than a few degrees from it. Three would bring it within about a tenth
-#: of the block's own rise over the draw, which is near enough that a model moved
-#: a little would push a run past the bound and stop the analysis. How much
-#: margin was actually left is read off the runs and reported, so this figure can
-#: be seen to be the one the bound admits rather than the one that made an answer
-#: come out.
-#:
-#: The steam side can afford the shorter extension where the coffee side cannot,
-#: and that is a property of the two loops rather than a concession: the steam
-#: sensor sits on the block with nothing between them, so that loop has no slow
-#: standing mode of the kind the coffee side's conduction corner produces between
-#: the casting and the group.
+#: Every steam run's peak block temperature is also checked against the
+#: temperature the steam grammar records the machine's own protection as taking
+#: over at. The protective devices that would have opened there are not
+#: modelled, so a run that crossed it stops this analysis rather than being
+#: reported. How much margin was actually left is read off the runs and
+#: reported.
 STEAM_TAIL_MULTIPLE = 2
 
 BREW_TAIL_STEPS = BREW_TAIL_MULTIPLE * sweep.BREW_FLUSH_STEPS
@@ -378,9 +383,10 @@ GROWTH_FLOOR_BAND_FRACTION = 0.05
 #: every corner does, and a bound tight enough to catch that ripple would refuse
 #: the analysis over a property of the loop rather than over a reference that had
 #: not arrived. A fifth rather than a half because a half is not a bound at all
-#: on the argument above. The shipped model sits at about a twenty-fifth of the
-#: coffee band from its commanded temperature and about a thirtieth of the steam
-#: band from the middle of its span, so this guard has room in hand on both sides
+#: on the argument above. The shipped model sits well inside a tenth of the
+#: coffee band from its commanded temperature and of the steam band from the
+#: middle of its span -- the record prints both -- so this guard has room in hand
+#: on both sides
 #: -- which is what makes it a guard against a model that moved rather than a
 #: figure fitted to this one.
 REFERENCE_CENTRED_WITHIN = 0.2
@@ -490,6 +496,11 @@ STILL_DIVERGING = "did not settle: still growing at the horizon"
 #: about a loop, and it is kept apart from the three above for that reason.
 CORNER_REFUSED = "not run: refused as a machine"
 
+#: What is recorded for a steam corner that ran and carries no settling verdict.
+#: Neither is a settled corner, and the corner's own verdict reads as the finding.
+PAST_PROTECTION = "not settled: reached the protection temperature"
+NEVER_FED = "not settled: never fed"
+
 #: How the figures are written into the record. Three significant figures, on the
 #: terms the two records beside this one state: more than an analysis of a
 #: description whose own errors run from two per cent to eighty can support.
@@ -571,11 +582,13 @@ def steam_block_ceiling_c(source=STEAM_GRAMMAR_SOURCE):
     It is the figure the steam control grammar already bounds a ready target
     against, and the account beside it says what it is: the temperature the
     machine's own protection takes over at, past which what happens is decided by
-    a thermostat this model does not carry. Two further things about the
-    description fail there at once -- its saturation slope is a local one at the
-    boiling point and gives a fraction of the true pressure that far above it --
-    so a verdict taken off a run that went there would be a verdict about
-    arithmetic rather than about a machine.
+    a thermostat this model does not carry. The protective devices are not
+    modelled, so a verdict taken off a run that went there would be a verdict
+    about arithmetic rather than about a machine. Below it the description
+    already answers less fully for a shut block: the trapped pressure it reports
+    is capped at the casting ceiling, which nothing in the control holds the
+    casting under. A draw's judged pressure is the restriction's drop for the
+    steam made and does not read that cap.
 
     Read from the grammar rather than written here, so a machine whose protection
     opens elsewhere moves this horizon without anything in this file being
@@ -900,7 +913,8 @@ def joint_sag(covered):
 # --- Running the corners -----------------------------------------------------
 
 
-def _draws(executable, description, limits, declaration, ready_c, scale, courses, label):
+def _draws(executable, description, limits, declaration, ready_c, scale, courses, label,
+           control_description):
     """The unperturbed machine put through both lengthened courses.
 
     A refusal here is raised rather than recorded, which is what separates this
@@ -912,10 +926,12 @@ def _draws(executable, description, limits, declaration, ready_c, scale, courses
     return {
         sweep.BREW_SIDE: sweep.brew_draw(executable, description, limits,
                                          courses[sweep.BREW_SIDE], scale,
-                                         "stability-%s-brew" % label),
+                                         "stability-%s-brew" % label,
+                                         control_description=control_description),
         sweep.STEAM_SIDE: sweep.steam_draw(executable, description, limits, declaration, ready_c,
                                            courses[sweep.STEAM_SIDE],
-                                           "stability-%s-steam" % label),
+                                           "stability-%s-steam" % label,
+                                           control_description=control_description),
     }
 
 
@@ -1010,26 +1026,26 @@ def _near_enough_to_the_middle(distance, band, what, unit, fraction=REFERENCE_CE
 
 
 def _under_the_ceiling(peak, ceiling, label):
-    """Establish that one steam run stayed inside what the description answers
-    for.
+    """Establish that the unperturbed steam run stayed inside what the
+    description answers for.
 
-    A crossing is not a finding about the coefficient that produced it. Every
-    steam run here is held open for the same extension, so a run that went past
-    the bound says this analysis's horizon reaches beyond what the description
-    can be believed about -- which is a fault in the horizon and stops the
-    analysis rather than being reported as a verdict.
+    Every steam run here is held open for the same extension, so a reference
+    that went past the bound says this analysis's horizon reaches beyond what
+    the description can be believed about -- which is a fault in the horizon and
+    stops the analysis. A perturbed corner that crosses it is recorded instead,
+    as a finding with no settling verdict.
     """
     if peak >= ceiling:
         raise StabilityError(
             "the %s steam draw carried the block to %.1f C, at or past the %.1f C the steam "
-            "grammar records the machine's own protection as taking over at. Past there this "
-            "description's saturation slope gives a fraction of the true pressure and the "
-            "protective devices are not modelled at all, so no verdict can be taken off this run "
+            "grammar records the machine's own protection as taking over at. The protective "
+            "devices are not modelled at all, so no verdict can be taken off this run "
             "-- the horizon this analysis holds the wand open for is longer than the description "
             "answers for" % (label, peak, ceiling))
 
 
-def _draw_each_side(executable, description, limits, declaration, ready_c, scale, courses, label):
+def _draw_each_side(executable, description, limits, declaration, ready_c, scale, courses, label,
+                    control_description, sources=None):
     """One machine put through both lengthened courses, with a side the structure
     would not admit recorded rather than raised.
 
@@ -1044,6 +1060,10 @@ def _draw_each_side(executable, description, limits, declaration, ready_c, scale
     the independent ones were admitted on different terms while a comment said
     they were not.
 
+    Both sides' control paths are built from `control_description` while the
+    machine is `description`; `sources`, where given, is told what each finished
+    draw says its control was built from.
+
     Comes back as a pair: what ran, and why each side that did not was refused.
     """
     runs, refused = {}, {}
@@ -1051,11 +1071,15 @@ def _draw_each_side(executable, description, limits, declaration, ready_c, scale
         try:
             if side == sweep.BREW_SIDE:
                 runs[side] = sweep.brew_draw(executable, description, limits, courses[side], scale,
-                                             "stability-%s-brew" % label)
+                                             "stability-%s-brew" % label,
+                                             control_description=control_description)
             else:
                 runs[side] = sweep.steam_draw(executable, description, limits, declaration,
                                               ready_c, courses[side],
-                                              "stability-%s-steam" % label)
+                                              "stability-%s-steam" % label,
+                                              control_description=control_description)
+            if sources is not None:
+                sources.saw(side, runs[side])
         except cross_tier.ControlPathRefused as refusal:
             refused[side] = str(refusal).splitlines()[0]
         except (sweep.SweepError, cross_tier.CrossTierError, OSError) as failure:
@@ -1064,6 +1088,24 @@ def _draw_each_side(executable, description, limits, declaration, ready_c, scale
                 "name, so the corner is not recorded as refused: %s" % (side, label, failure)
             ) from failure
     return runs, refused
+
+
+def unjudged_reason(run, ceiling):
+    """Why a finished steam run carries no settling verdict, as (verdict, why),
+    or None where it can be judged.
+
+    A block carried to the temperature the machine's own protection takes over at
+    is past what the description answers for, since the devices are not
+    modelled; a block never fed delivered nothing to settle.
+    """
+    peak = steam_block_peak_c(run)
+    if peak >= ceiling:
+        return (PAST_PROTECTION,
+                "the held control carried the block to %.1f C, at or past the %.1f C the steam "
+                "grammar records the machine's own protection as taking over at" % (peak, ceiling))
+    if not sweep.steam_was_fed(run["trajectory"]):
+        return (NEVER_FED, "the held control never engaged the feed, so nothing was delivered")
+    return None
 
 
 def _corner_record(coefficient, corner, values, runs, reference, windows, tails, bands, floors,
@@ -1077,6 +1119,7 @@ def _corner_record(coefficient, corner, values, runs, reference, windows, tails,
         "sides": {},
         "trajectories": {},
         "refused": dict(refused or {}),
+        "unjudged": {},
     }
     for side in (sweep.BREW_SIDE, sweep.STEAM_SIDE):
         run = runs.get(side)
@@ -1085,8 +1128,10 @@ def _corner_record(coefficient, corner, values, runs, reference, windows, tails,
         record["trajectories"][side] = run["trajectory"]
         if side == sweep.STEAM_SIDE:
             record["steam_block_peak_c"] = steam_block_peak_c(run)
-            _under_the_ceiling(record["steam_block_peak_c"], ceiling,
-                               "%s %s corner's" % (coefficient, corner))
+            why = unjudged_reason(run, ceiling)
+            if why is not None:
+                record["unjudged"][side] = why
+                continue
         settle = settle_of(reference[side]["delivered"], run["delivered"], windows[side],
                            bands[side], floors[side])
         settle["moved"] = sweep.delivery_moved(reference[side]["delivered"], run["delivered"])
@@ -1104,16 +1149,18 @@ def _verdict_of(record):
     settled. The per-side verdicts are reported beside it, since which side
     failed is most of what a reader needs.
     """
-    order = (CORNER_REFUSED, STILL_DIVERGING, SETTLED_OUTSIDE_THE_BAND, SETTLED)
+    order = (CORNER_REFUSED, NEVER_FED, PAST_PROTECTION, STILL_DIVERGING,
+             SETTLED_OUTSIDE_THE_BAND, SETTLED)
     reached = [settle["verdict"] for settle in record["sides"].values()]
     reached += [CORNER_REFUSED] * len(record["refused"])
+    reached += [verdict for verdict, _ in record.get("unjudged", {}).values()]
     if not reached:
         return CORNER_REFUSED
     return min(reached, key=order.index)
 
 
 def joint_corner(covered, executable, description, limits, declaration, ready_c, scale, courses,
-                 reference, windows, tails, bands, floors, ceiling, workspace):
+                 reference, windows, tails, bands, floors, ceiling, workspace, sources=None):
     """The one corner with both mains-coupled coefficients low together, or
     nothing where this description does not carry both of them.
 
@@ -1145,7 +1192,7 @@ def joint_corner(covered, executable, description, limits, declaration, ready_c,
             name, VALUE_FORMAT % values[name],
             os.path.join(workspace, "joint-mains-droop-%d.params" % at), source=written)
     runs, refused = _draw_each_side(executable, written, limits, declaration, ready_c, scale,
-                                    courses, "joint")
+                                    courses, "joint", description, sources)
     joint = _corner_record(JOINT_COEFFICIENT, JOINT_CORNER, values, runs, reference, windows,
                            tails, bands, floors, ceiling, written, refused=refused)
     joint["fraction"] = fraction
@@ -1157,7 +1204,7 @@ def joint_corner(covered, executable, description, limits, declaration, ready_c,
 
 def _one_unit_sensitivity(corners, executable, description, limits, declaration, ready_c,
                           scale, courses, reference, windows, tails, bands, floors, workspace,
-                          rounding_unit):
+                          rounding_unit, ceiling, sources=None):
     """How far moving one coefficient by one unit in the last place moves what a
     corner reports.
 
@@ -1194,9 +1241,13 @@ def _one_unit_sensitivity(corners, executable, description, limits, declaration,
                              % (name, record["corner"], direction)),
                 source=description)
             runs, _ = _draw_each_side(executable, written, limits, declaration, ready_c, scale,
-                                      courses, "%s-%s-%s" % (name, record["corner"], direction))
+                                      courses, "%s-%s-%s" % (name, record["corner"], direction),
+                                      description, sources)
             for side, run in runs.items():
                 if side not in record["sides"]:
+                    continue
+                if side == sweep.STEAM_SIDE and unjudged_reason(run, ceiling):
+                    moved[side]["verdict_changes"].append((name, record["corner"], direction))
                     continue
                 was = record["sides"][side]
                 now = settle_of(reference[side]["delivered"], run["delivered"], windows[side],
@@ -1278,7 +1329,10 @@ def run(description=None, limits=None, declaration=sweep.STEAM_CONTROL_DECLARATI
     os.makedirs(workspace, exist_ok=True)
 
     reference = _draws(executable, description, limits, declaration, ready_c, scale, courses,
-                       "nominal")
+                       "nominal", description)
+    sources = sweep.ControlSources(description)
+    for side, drawn in reference.items():
+        sources.saw(side, drawn)
     _under_the_ceiling(steam_block_peak_c(reference[sweep.STEAM_SIDE]), ceiling, "unperturbed")
     settled_reference = reference_delivers_in_band(reference, windows, bands, declaration)
 
@@ -1289,7 +1343,8 @@ def run(description=None, limits=None, declaration=sweep.STEAM_CONTROL_DECLARATI
                 name, VALUE_FORMAT % perturbed_value,
                 os.path.join(workspace, "%s-%s.params" % (name, corner)), source=description)
             runs, refused = _draw_each_side(executable, written, limits, declaration, ready_c,
-                                            scale, courses, "%s-%s" % (name, corner))
+                                            scale, courses, "%s-%s" % (name, corner),
+                                            description, sources)
             record = _corner_record(name, corner, {name: perturbed_value}, runs, reference,
                                     windows, tails, bands, floors, ceiling, written,
                                     refused=refused)
@@ -1300,16 +1355,18 @@ def run(description=None, limits=None, declaration=sweep.STEAM_CONTROL_DECLARATI
             corners.append(record)
 
     joint = joint_corner(covered, executable, description, limits, declaration, ready_c, scale,
-                         courses, reference, windows, tails, bands, floors, ceiling, workspace)
+                         courses, reference, windows, tails, bands, floors, ceiling, workspace,
+                         sources)
     if joint is not None:
         corners.append(joint)
 
     sensitivity = _one_unit_sensitivity(corners, executable, description, limits, declaration,
                                         ready_c, scale, courses, reference, windows, tails,
-                                        bands, floors, workspace, seam_reading)
+                                        bands, floors, workspace, seam_reading, ceiling, sources)
 
     found, missing = one_sided_account(covered)
     return {
+        "control_sources": sources.sources(),
         "sensitivity": sensitivity,
         "description": description,
         "limits": limits,
@@ -1338,7 +1395,7 @@ def run(description=None, limits=None, declaration=sweep.STEAM_CONTROL_DECLARATI
         # and every corner. Recorded rather than only checked, because what a
         # reader has to be able to see is how much of the margin between the
         # horizon and the bound this run actually used -- a peak sitting just
-        # under the ceiling is a horizon that a slightly different model would
+        # under that bound is a horizon that a slightly different model would
         # push past it.
         "steam_block_peak_c": max(
             [steam_block_peak_c(reference[sweep.STEAM_SIDE])]
@@ -1425,6 +1482,8 @@ def unsettled(findings):
                 named.append((record, side, settle))
         for side, why in sorted(record["refused"].items()):
             named.append((record, side, {"verdict": CORNER_REFUSED, "why": why}))
+        for side, (verdict, why) in sorted(record.get("unjudged", {}).items()):
+            named.append((record, side, {"verdict": verdict, "why": why}))
     return named
 
 
@@ -1470,6 +1529,8 @@ def _corner_value_text(record):
 def _verdict_cell(record, side):
     if side in record["refused"]:
         return CORNER_REFUSED
+    if side in record.get("unjudged", {}):
+        return record["unjudged"][side][0]
     settle = record["sides"].get(side)
     return "—" if settle is None else settle["verdict"]
 
@@ -1635,6 +1696,9 @@ def report_text(findings):
           "repeatable against the measured model that is meant to replace this estimated one.")
     write("")
 
+    lines.extend(sweep.control_source_section(
+        sweep.control_source_lines(findings["control_sources"], findings["description"])))
+
     write(STANDARD_HEADING)
     write("")
     write("`%s` classifies **%s** as **%s**. A behaviour in that class is permitted to move as "
@@ -1693,28 +1757,36 @@ def report_text(findings):
           "hundred seconds, which is twice the flush on its own. The extension has to be long "
           "against that rather than against the flush.")
     write("")
-    write("The steam side cannot be extended the same way, and the bound is not a matter of what "
-          "it would cost to run. While a wand is held open the loop answers a standing pressure "
-          "deficit with block temperature, so the block climbs for as long as the draw lasts. "
-          "Past "
-          "the **%.0f C** the steam grammar records the machine's own protection as taking over "
-          "at, this description says nothing that can be believed — its saturation slope is a "
-          "local one at the boiling point and gives about a quarter of the true pressure up "
-          "there, "
-          "and the protective devices that would actually have opened are not modelled at all. "
-          "Every steam run's peak block temperature is checked against that bound, and a run that "
-          "crossed it stops this analysis rather than being reported: it would be this horizon "
-          "reaching past what the description answers for, which is a fault in the horizon and "
-          "not "
-          "a finding about a coefficient." % findings["steam_block_ceiling_c"])
+    write("The steam side takes a shorter extension, and not because of what a longer one would "
+          "cost to run. While a wand is held open and the draw is fed, the feed holds the "
+          "pressure and the heater holds the casting at the ready target, with the superheat "
+          "setpoint as a floor that raises it where the estimated outlet superheat falls short; "
+          "nothing in that law raises the block merely because the draw goes on. The pressure "
+          "judged here is the restriction's drop for the steam made, which has no lag of its own "
+          "and does not read the casting's temperature, so what has to settle is the feed loop, "
+          "whose rise limit takes the feed from its starting level to its ceiling in a few "
+          "seconds. The block's slower temperature reaches that pressure only if the feed yields "
+          "because the heater at full cannot hold the superheat. Two settles holds the wand open "
+          "long enough for the verdict to be taken well after the feed has arrived. Every steam "
+          "run's peak block temperature is also checked against the **%.0f C** the steam grammar "
+          "records the machine's own protection as taking over at. The protective devices that "
+          "would have opened there are not modelled, so a perturbed corner that reaches it is "
+          "recorded as **%s**, with no settling verdict, and the unperturbed machine reaching it "
+          "stops this analysis."
+          % (findings["steam_block_ceiling_c"], PAST_PROTECTION))
     write("")
-    write("The hottest any steam run's block actually got over this horizon, across the "
-          "unperturbed machine and every corner, was **%.1f C** — %.1f C under that bound. That "
-          "margin is reported for the same reason the one below is: a peak creeping towards the "
-          "ceiling is a horizon a slightly different model would push past, and that is worth "
-          "seeing before a run stops."
-          % (findings["steam_block_peak_c"],
-             findings["steam_block_ceiling_c"] - findings["steam_block_peak_c"]))
+    headroom = findings["steam_block_ceiling_c"] - findings["steam_block_peak_c"]
+    if headroom > 0:
+        write("The hottest any steam run's block actually got over this horizon, across the "
+              "unperturbed machine and every corner, was **%.1f C** — %.1f C under that bound. "
+              "That margin is reported for the same reason the one below is: a peak creeping "
+              "towards the bound is a horizon a slightly different model would push past, and "
+              "that is worth seeing before a corner reaches it."
+              % (findings["steam_block_peak_c"], headroom))
+    else:
+        write("**Control finding: the hottest steam run's block reached %.1f C, at or past that "
+              "bound.** The corners that did are listed under **%s** below."
+              % (findings["steam_block_peak_c"], UNSETTLED_HEADING.lstrip("# ")))
     write("")
     write("**How long is long enough is reported rather than asserted.** The horizon is long "
           "enough exactly when every settling corner is inside the band well before the verdict "
@@ -1822,7 +1894,7 @@ def report_text(findings):
           "the band has come to rest at a delivery the design does not accept, which is a "
           "different finding and is named differently.")
     write("")
-    write("There are three verdicts a corner can leave with, and they are named here so a reader "
+    write("The verdicts a corner can leave with are named here so a reader "
           "can see what this table could have said as well as what it does. **%s** is a response "
           "that came to rest inside the margin the design holds that delivery to. **%s** is one "
           "the loop brought to rest somewhere else — it has authority and is using it at a "
@@ -1832,8 +1904,10 @@ def report_text(findings):
           "make and the one no deviation figure can report. A corner the structure would not "
           "admit "
           "as a machine is **%s**, which is a finding about the description's declared error "
-          "rather than about a loop."
-          % (SETTLED, SETTLED_OUTSIDE_THE_BAND, STILL_DIVERGING, CORNER_REFUSED))
+          "rather than about a loop. A steam corner that reached the protection temperature, or "
+          "never fed, carries no settling verdict and is **%s** or **%s**."
+          % (SETTLED, SETTLED_OUTSIDE_THE_BAND, STILL_DIVERGING, CORNER_REFUSED,
+             PAST_PROTECTION, NEVER_FED))
     write("")
     write("The late half has to stand a stated amount above the early half before the difference "
           "counts as growth, and that amount is each side's own: **%s** on the coffee side and "
@@ -1979,7 +2053,12 @@ def report_text(findings):
               % (len(did_not), "" if len(did_not) == 1 else "s"))
         write("")
         for record, side, settle in did_not:
-            if settle["verdict"] == CORNER_REFUSED:
+            if settle["verdict"] in (PAST_PROTECTION, NEVER_FED):
+                write("- `%s`, %s corner, %s side — **%s.** Control finding: %s. No settling "
+                      "verdict is taken from this run."
+                      % (record["coefficient"], record["corner"], side, settle["verdict"],
+                         settle["why"]))
+            elif settle["verdict"] == CORNER_REFUSED:
                 write("- `%s`, %s corner, %s side — %s. The machine was refused rather than "
                       "run, so there is no response here to have settled or not."
                       % (record["coefficient"], record["corner"], side, settle["why"]))

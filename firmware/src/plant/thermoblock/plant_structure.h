@@ -109,23 +109,23 @@ typedef struct {
      * The third is water's too, and is the one the steam side spends. Turning a
      * millilitre of water into vapour costs its enthalpy of vaporisation whether
      * or not the vapour then goes anywhere, and that cost is not a temperature
-     * difference: steam leaves as vapour, so there is no outlet temperature to
-     * write the loss through the way the coffee side writes its own.
+     * difference: steam leaves as vapour, so the loss is not written through an
+     * outlet temperature the way the coffee side writes its own.
      */
     float water_feed_temperature_c;
     float water_heat_capacity_j_per_ml_k;
     float water_latent_heat_j_per_ml;
 
     /*
-     * The temperature the saturation relation below starts from: gauge pressure
-     * is zero at and under it, and the relation is valid from it up to the
+     * The temperature the saturation relation below starts from: the trapped
+     * gauge pressure is zero at and under it, and the relation is valid from it up to the
      * casting ceiling.
      */
     float steam_saturation_temperature_c;
     /*
      * The saturation relation's three figures, Antoine's form
      * log10(p_bar) = a - b / (c + T). It is a property of water and not of the
-     * machine, fitted to the saturation line, and the steam-side gauge pressure
+     * machine, fitted to the saturation line, and the trapped gauge pressure
      * is its answer less its own answer at the saturation temperature, so the
      * relation is continuous where it starts.
      */
@@ -135,8 +135,9 @@ typedef struct {
     /*
      * The hottest casting the trapped pressure is reported for. A shut block
      * holding liquid reports saturation at the lower of its casting and this, so
-     * the reported pressure never exceeds saturation at it. It is a control
-     * limit the model applies and not containment of anything.
+     * the reported pressure never exceeds saturation at it. It bounds what the
+     * model reports and is not containment of anything; the steam control does
+     * not yet read it or hold the casting under it.
      */
     float steam_casting_ceiling_c;
     /*
@@ -157,8 +158,8 @@ typedef struct {
     float steam_outlet_drop_k_s_per_ml;
     /*
      * The liquid the block can hold, and the liquid it holds at the start. The
-     * second sits between zero and the first; an instance started with more
-     * than the capacity holds the capacity.
+     * second sits between zero and the first; a description giving more than
+     * the capacity is refused.
      */
     float steam_liquid_capacity_ml;
     float steam_initial_inventory_ml;

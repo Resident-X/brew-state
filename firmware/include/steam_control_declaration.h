@@ -40,7 +40,7 @@
  * sit in any particular order relative to them.
  */
 
-/* The pressure below which the steam feed pump is withheld outright. */
+/* A draw the wand opens on with the shut block below this pressure is never fed. */
 #define STEAM_CONTROL_DECLARATION_READY_PRESSURE_WORD "ready-pressure-bar"
 
 /* The block temperature the loop holds while no draw is under way. */
@@ -62,14 +62,20 @@
 /* How fast the feed may rise above the draw-start level. */
 #define STEAM_CONTROL_DECLARATION_FEED_RISE_LIMIT_WORD "feed-rise-limit"
 
-/* The superheat at the modelled outlet the heater holds during a draw. */
+/*
+ * The floor on the estimated superheat at the modelled outlet during a fed draw:
+ * where the estimate falls below it, the heater raises the casting above ready.
+ */
 #define STEAM_CONTROL_DECLARATION_SUPERHEAT_SETPOINT_WORD "superheat-setpoint"
 
 /* The gains the ready-holding phase tracks its temperature target with. */
 #define STEAM_CONTROL_DECLARATION_READY_GAIN_WORD "ready-temperature-gain"
 #define STEAM_CONTROL_DECLARATION_READY_INTEGRAL_GAIN_WORD "ready-temperature-integral-gain"
 
-/* The gains the heater holds the superheat setpoint with during a draw. */
+/*
+ * The gains the heater answers a fed draw with: the larger of the estimated
+ * superheat's shortfall below its setpoint and the casting's below ready.
+ */
 #define STEAM_CONTROL_DECLARATION_SUPERHEAT_GAIN_WORD "superheat-gain"
 #define STEAM_CONTROL_DECLARATION_SUPERHEAT_INTEGRAL_GAIN_WORD "superheat-integral-gain"
 

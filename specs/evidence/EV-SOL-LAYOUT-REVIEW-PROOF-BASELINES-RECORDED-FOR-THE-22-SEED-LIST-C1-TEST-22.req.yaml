@@ -1,0 +1,16 @@
+id: EV-SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST-C1-TEST-22
+type: evidence
+title: test evidence for SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:39:37.918559Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_layout_review_proof.py::test_an_agent_that_goes_away_partway_through_the_recording_is_cannot_run_and_writes_nothing
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-6493b69611ea894e
+links:
+  - target: SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1
+    type: satisfies

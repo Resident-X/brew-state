@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP-C2-TEST-3
+type: evidence
+title: test evidence for SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T04:49:31.256308Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_review_seed.py::test_every_workmanship_item_is_seeded_and_the_subtle_measured_defects_are_proven_by_the_checks_faults
+  artifact_version: 3ca847c534378dff4fd38fb080425c7531111289
+attested_by: crun-beee0c713467bbe1
+links:
+  - target: SOL-BOARD-LAYOUT-METHOD-CATALOGUE-HOLDS-WORK-11-NO-ZONE-OUTLINE-STEP.C2
+    type: satisfies

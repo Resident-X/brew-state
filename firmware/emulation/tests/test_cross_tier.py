@@ -373,7 +373,8 @@ class TheTwoLoopsReportTheSamePlantTrajectory(unittest.TestCase):
     # because the reason is structural and a run where they did move would mean
     # something had commanded a channel no control entry point on this machine
     # reaches: the steam mass moves only under its own heater's duty, and the
-    # steam path's pressure only once that mass is above saturation.
+    # shut steam path's pressure only while the block holds liquid and that mass
+    # is above the saturation temperature.
     def test_the_steam_pair_stand_still_because_a_brew_draw_reaches_neither(self):
         steam_c, steam_bar = 1, 3
         for side in ("emulation", "host"):
