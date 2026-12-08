@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, or the history command's tests and fixtures), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+  The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
 links:
   - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
     type: criterion-of
