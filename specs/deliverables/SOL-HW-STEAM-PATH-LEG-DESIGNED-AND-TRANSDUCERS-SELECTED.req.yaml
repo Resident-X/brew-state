@@ -3,9 +3,16 @@ type: deliverable
 category: solution
 title: The steam-path condensate leg is designed, and each fitted pressure transducer is selected with its ratings and insulation withstand read from its maker
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   Designs the condensate leg that brings steam to the steam-path transducer and records the temperature it delivers against the basis media temperature, then selects the steam-path and brew-path transducers to fit the board's allocated headers, recording each one's pressure, media temperature and insulation withstand figures, price and stock from its maker's current document.
+
+  Settled for the build:
+  - The existing steam line the leg tees into, between the steam block and the manual steam knob valve, is PTFE tube of 4 mm outside and 2 mm inside diameter (owner's reading, 2026-12-09). The owner's joint form, which the design follows and rates: the line is cut and joined into a brass cross, or two brass tees joined, with M8 male threaded ports, each port taking the PTFE tube by a captured M8 female nut and a compression olive on the tube, with a brass or stainless insert in the tube bore so the olive does not crush it. The cross's ports are the steam line in, the steam line on to the knob valve, the condensate leg down to the pressure transducer, and a port reserved for the steam-outlet PT1000 probe DEC-IN-STREAM-PROBES-ANTICIPATED anticipates; selecting, siting and fitting that probe is out of scope, and the reserved port is recorded with the plug or fitting that closes it until the probe is fitted. Where the transducer's process thread does not take the PTFE tube directly, a brass adaptor joins them; the transducer may be ordered with the thread that makes the adaptor chain shortest, and the record names the thread ordered.
+  - Placement: the assembly record is a new document, docs/sunbeam-em7000/steam-path-assembly.md, because the assembly is off-board and has no board folder; the insulation judgement leaf extends the same document, so it is laid out with a section for each transducer that judgement can follow. The document cites the constraints record's basis section and the function-forms record's steam-path transducer section rather than restating them. Under the machine folder's one-owner rule (docs/sunbeam-em7000/tables/README.md), a figure a table row owns (a part token, a supply, a header figure) is written into the new document only through a template in the machine folder's templates/ fed from that table, never typed; figures only this document holds are written in it directly. The records that name either channel's candidate and are generated from tables (the function-forms record, the constraints record, the component specification, the channel enumeration, its purchase list, the connector pinouts and the electrical requirements sheet) are changed through their tables and templates and regenerated with task docs:regenerate, not edited; the cost estimate is checked for a restated transducer price and brought to the selection. The constraints record's pending marks are left for the insulation judgement leaf.
+  - A missing maker figure: where the figure is a safety barrier's rating, such as a circuit-to-body withstand, it is recorded absent and never carried to bring-up (DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP). Where no candidate meets every figure a criterion requires, the record says which figure fails for each candidate judged and the criterion is not met; no part is selected on a figure it does not meet.
+  - Nothing on the board, in the firmware or under firmware/params changes. The firmware's steam pressure input is outside this leaf.
+  - The leg's fittings include the adaptor chain from the leg's tube to each transducer's process thread, and each transducer's thread is recorded from its maker's document, so a substitute part can be fitted to the same leg.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C1
     type: derives-from
@@ -27,6 +34,14 @@ links:
     type: justified-by
   - target: SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED
     type: depends-on
+  - target: DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP
+    type: justified-by
+  - target: DEC-MACHINE-RECORD-FOLDER-PER-MACHINE
+    type: justified-by
+  - target: DEC-BOARD-SEPARATION-BASIS-RECORD
+    type: justified-by
+  - target: DEC-IN-STREAM-PROBES-ANTICIPATED
+    type: justified-by
 design_question_answers:
   - answered_by: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
     class: served-statement
