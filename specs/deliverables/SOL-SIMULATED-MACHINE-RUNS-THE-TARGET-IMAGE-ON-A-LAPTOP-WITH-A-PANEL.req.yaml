@@ -29,7 +29,7 @@ links:
     type: justified-by
 brief_confirmation:
   confirmer: claude-sonnet-5-5 independent brief reviewer
-  fingerprint: 51a4fcf579211205d26eb998447e5380c3458999519d7193555fb36d2fd34a74
+  fingerprint: 449816a7fdd8eec14be195e79f8c81d698f4bb0197c51835141b57514d2ba2fb
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2
