@@ -200,7 +200,7 @@ static void watch_service_key(switch_on_t *machine, uint32_t now)
 {
     machine->service_sample = hw_panel_key_down((uint32_t)INDICATION_KEY_PRG);
     machine->service_sample_millis = now;
-    machine->service_seen_released = !machine->service_sample;
+    machine->service_seen_released = false;
 }
 
 /* Whether the service key has now been held long enough to acknowledge the

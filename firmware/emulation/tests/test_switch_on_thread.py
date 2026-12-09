@@ -1259,9 +1259,11 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         beeps = [r["sim_s"] for i, r in enumerate(changes)
                  if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
         self.assertGreater(len(beeps), 10)
-        self.assertGreater(beeps[-1], started + 25.0)
+        assert_flashing_to(self, changes, "contact-welded", record["sim_s"])
+        assert_sounding_to(self, changes, "contact-welded", record["sim_s"])
 
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
     def test_a_power_press_silences_the_sound_only_and_the_service_key_does_nothing(self):
         machine = self.welded_machine()
         machine.tap()
@@ -1270,7 +1272,8 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         machine.tap("PRG")
         record = machine.after(2.0)
         self.assertEqual(record["condition"], "contact-welded")
-        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, record["sim_s"] - 1.5)))
+        assert_sounding_to(self, self.changes_after(machine, record["sim_s"] - 1.5),
+                           "contact-welded", record["sim_s"])
 
         machine.tap("PWR")
         silenced = machine.after(0.5)["sim_s"]
@@ -1280,9 +1283,12 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         self.assertTrue(after and not any(r["buzzer"] for r in after))
         self.assertTrue(any(r["indicators"]["PWR"] for r in after))
         self.assertTrue(any(not r["indicators"]["PWR"] for r in after))
+        assert_flashing_to(self, after, "contact-welded", record["sim_s"])
         machine.tap("PWR")
         record = machine.after(10.0)
         self.assertEqual(record["condition"], "contact-welded")
+        assert_flashing_to(self, self.changes_after(machine, silenced), "contact-welded",
+                           record["sim_s"])
         self.assertFalse([r for r in self.changes_after(machine, silenced) if r["buzzer"]])
         self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
         self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
@@ -1311,7 +1317,8 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         self.assert_found(machine)
         # The disconnect sounds afresh: the silencing did not survive the reset.
         later = machine.after(2.0)["sim_s"]
-        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, later - 2.5)))
+        assert_sounding_to(self, self.changes_after(machine, later - 2.5), "contact-welded",
+                           later)
 
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
@@ -1508,10 +1515,7 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
         self.assertGreaterEqual(reported - first_release, 600.0)
         self.assertLessEqual(reported - first_release, 603.0)
         # Three beeps, one every 250 ms, each lit for 125 ms (and the 10 ms window).
-        beeps = [r["sim_s"] for i, r in enumerate(lines)
-                 if r["buzzer"] and (i == 0 or not lines[i - 1]["buzzer"])
-                 and r["sim_s"] < reported + 5.0]
-        self.assertEqual(len(beeps), 3)
+        beeps = [start for start, _ in assert_finite_sound(self, lines, 3, record["sim_s"])]
         self.assertAlmostEqual(beeps[1] - beeps[0], 0.25, delta=0.04)
         self.assertAlmostEqual(beeps[2] - beeps[1], 0.25, delta=0.04)
 
@@ -1524,9 +1528,9 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
         pwr = [r for r in after if r["indicators"]["PWR"]]
         self.assertTrue(pwr and any(not r["indicators"]["PWR"] for r in after))
         self.assertAlmostEqual(after[1]["sim_s"] - after[0]["sim_s"], 0.125, delta=0.03)
+        assert_flashing_to(self, after, "load-power-not-confirmed", record["sim_s"])
         released = [last for at, last in samples if at > reported + 1.0]
         self.assertEqual(len(set(released)), 1)
-        self.assertEqual([r for r in lines if r["sim_s"] > reported + 5.0 and r["buzzer"]], [])
 
     @staticmethod
     def attempts_first_release(samples):
@@ -1565,9 +1569,10 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
         record = machine.after(34.0)
         self.assert_ready(record)
         self.assertEqual(record["simulator_truth"]["injected"], [])
-        sounding = [r for r in machine.lines() if r.get("reason") == "change" and r["buzzer"]]
-        self.assertTrue(sounding)
-        self.assertGreater(sounding[0]["sim_s"], 30.0)
+        changes = [r for r in machine.lines() if r.get("reason") == "change"]
+        found = assert_finite_sound(self, changes, declared_showing()["ready"][2][0],
+                                    record["sim_s"])
+        self.assertGreater(found[0][0], 30.0)
 
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: On the first attempt and on every retry, proof-of-life edges begin only while every load output (both heaters, the pump and the valve) is commanded off. Once load power is confirmed it is kept available while the machine is switched on: over a duration the test states, long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use. Out of scope: running loads in service, which later increments deliver, and removal of load power by a fault or the power key, which the sibling leaves verify.
     def test_confirmed_load_power_is_kept_through_several_retry_intervals(self):
@@ -1626,10 +1631,10 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
                    if r.get("reason") == "change" and r["sim_s"] > since_s]
         self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
                             for r in changes))
-        # The fault sound: two beeps once.
-        beeps = [r["sim_s"] for i, r in enumerate(changes)
-                 if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
-        self.assertEqual(len(beeps), 2)
+        # The fault sound, two beeps once, and the keys still flashing after it.
+        until = machine.report()["sim_s"]
+        assert_finite_sound(self, changes, 2, until)
+        assert_flashing_to(self, changes, "load-draws-while-off", until)
 
     # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
     # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
@@ -1781,7 +1786,9 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         changes = [r for r in machine.lines() if r.get("reason") == "change"]
         self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
                             for r in changes))
-        self.assertTrue(any(r["buzzer"] for r in changes))
+        assert_finite_sound(self, changes, declared_showing()["checks-cannot-run"][2][0],
+                            record["sim_s"])
+        assert_flashing_to(self, changes, "checks-cannot-run", record["sim_s"])
         first, crossings, readings = machine.dump()
         self.assertEqual(crossings[-1][4:6], [0, 0])
         return first, crossings, readings
@@ -1915,6 +1922,7 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         self.assertEqual(set(self.OUTCOMES) - {None} | {"load-power-will-not-make"},
                          set(mains_plant.INJECTIONS))
         entries, rhythms = runner.read_indication_table()
+        assert_held_off_told_apart(self, entries, rhythms)
         for injected, expected in self.OUTCOMES.items():
             with self.subTest(injected=injected):
                 machine = Machine(self)
@@ -1953,6 +1961,9 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
                     rises = [r["sim_s"] for i, r in enumerate(changes)
                              if r["indicators"]["PWR"] and i and not power[i - 1]]
                     self.assertAlmostEqual(rises[-1] - rises[-2], on_s + off_s, delta=0.03)
+                    assert_goes_on(self, stretches(up_to(changes, record["sim_s"]),
+                                                   lambda r: r["indicators"]["PWR"]),
+                                   on_s, off_s, record["sim_s"])
                     self.assertEqual({n for r in changes
                                       for n, on in r["indicators"].items() if on}, set(keys))
 
@@ -2159,6 +2170,84 @@ SHOWN_TOLERANCE_S = 0.025
 SKEW_S = 0.002
 
 
+def stretches(changes, on):
+    """(start, end) of every stretch of the state lines that `on` holds for, the
+    last with end None if it still held at the last line."""
+    found, started = [], None
+    for record in changes:
+        if on(record):
+            if started is None:
+                started = record["sim_s"]
+        elif started is not None:
+            found.append((started, record["sim_s"]))
+            started = None
+    if started is not None:
+        found.append((started, None))
+    return found
+
+
+def buzzer_on(record):
+    return record["buzzer"]
+
+
+def any_lit(record):
+    return any(record["indicators"].values())
+
+
+def up_to(changes, until):
+    return [r for r in changes if r["sim_s"] <= until]
+
+
+def assert_finite_sound(test, changes, count, until):
+    """`count` beeps up to `until`, and the buzzer off at the end of them."""
+    found = stretches(up_to(changes, until), buzzer_on)
+    test.assertEqual(len(found), count, found)
+    if found:
+        test.assertIsNotNone(found[-1][1], "the buzzer was left on")
+    return found
+
+
+def assert_goes_on(test, found, on_s, off_s, until):
+    """A flash or a repeating sound, as the stretches it was on, was still
+    keeping its timings at `until`: neither left on nor stopped."""
+    test.assertTrue(found, "never on")
+    start, end = found[-1]
+    if end is None:
+        test.assertLessEqual(until - start, on_s + WINDOW_S + SHOWN_TOLERANCE_S, "left on")
+    else:
+        test.assertLessEqual(until - end, off_s - WINDOW_S + SHOWN_TOLERANCE_S, "stopped")
+
+
+def assert_flashing_to(test, changes, condition, until):
+    """The keys of `condition`'s entry were still flashing on its timings."""
+    on_s, off_s = declared_showing()[condition][1]
+    assert_goes_on(test, stretches(up_to(changes, until), any_lit), on_s, off_s, until)
+
+
+def assert_sounding_to(test, changes, condition, until):
+    """The repeating sound of `condition`'s entry was still going."""
+    _, on_s, off_s, repeating = declared_showing()[condition][2]
+    test.assertTrue(repeating)
+    assert_goes_on(test, stretches(up_to(changes, until), buzzer_on), on_s, off_s, until)
+
+
+def power_pattern(entries, rhythms, condition):
+    """What the power indicator does under `condition`'s entry: dark, steady or
+    its flash timing."""
+    keys, rhythm = entries[condition]
+    if "PWR" not in keys:
+        return "dark"
+    on_s, off_s = rhythms[rhythm]
+    return "steady" if off_s == 0 else (on_s, off_s)
+
+
+def assert_held_off_told_apart(test, entries, rhythms):
+    ready = power_pattern(entries, rhythms, "ready")
+    for condition in entries:
+        if condition != "ready":
+            test.assertNotEqual(power_pattern(entries, rhythms, condition), ready, condition)
+
+
 class ShownOnThePins(unittest.TestCase):
     """What an outcome's entry declares, held against the changes the pins made."""
 
@@ -2200,33 +2289,26 @@ class ShownOnThePins(unittest.TestCase):
         for (start, rose), (end, _) in zip(edges, edges[1:]):
             expected = on_s + WINDOW_S if rose else off_s - WINDOW_S
             self.assertAlmostEqual(end - start, expected, delta=SHOWN_TOLERANCE_S, msg=start)
+        assert_goes_on(self, stretches(up_to(changes, until), any_lit), on_s, off_s, until)
 
-    def beeps(self, changes):
-        """(start, end) of every sounding stretch, the last with no end if it
-        was still sounding."""
-        found, started = [], None
-        for record in changes:
-            if record["buzzer"] and started is None:
-                started = record["sim_s"]
-            elif not record["buzzer"] and started is not None:
-                found.append((started, record["sim_s"]))
-                started = None
-        return found
-
-    def assert_sound(self, changes, entry):
-        """Every beep of the whole run is the entry's, as many as it declares."""
+    def assert_sound(self, changes, entry, until):
+        """Every beep of the whole run to `until` is the entry's, as many as it
+        declares; a finite sound ends silent and a repeating one is still going."""
         sound = entry[2]
-        found = self.beeps(changes)
         if sound is None:
-            self.assertEqual(found, [])
+            assert_finite_sound(self, changes, 0, until)
             return
         count, on_s, off_s, repeating = sound
         if repeating:
+            found = stretches(up_to(changes, until), buzzer_on)
             self.assertGreaterEqual(len(found), 8)
+            assert_goes_on(self, found, on_s, off_s, until)
         else:
-            self.assertEqual(len(found), count, found)
+            found = assert_finite_sound(self, changes, count, until)
         for start, end in found:
-            self.assertAlmostEqual(end - start, on_s + WINDOW_S, delta=SHOWN_TOLERANCE_S, msg=start)
+            if end is not None:
+                self.assertAlmostEqual(end - start, on_s + WINDOW_S, delta=SHOWN_TOLERANCE_S,
+                                       msg=start)
         for (_, end), (start, _) in zip(found, found[1:]):
             self.assertAlmostEqual(start - end, off_s - WINDOW_S, delta=SHOWN_TOLERANCE_S, msg=end)
 
@@ -2269,7 +2351,31 @@ class Unsensed(object):
         while record["sim_s"] < sim_s:
             self.drive()
             record = self.machine.after(step)
+            self.assert_pins_at_rest()
         return record
+
+    def assert_pins_at_rest(self):
+        """The dial pins and every unsensed line, as the firmware has them now."""
+        dials = [self.records.pin(c) for c in
+                 ("gauge_step1", "gauge_step2", "gauge_dir1", "gauge_dir2", "gauge_rst")]
+        selects = channels.PROBE_SELECTS
+        names = (channels.LOAD_CELL_LINES + channels.MAINS_PRESENCE_LINES
+                 + channels.SPARE_ANALOGUE + selects)
+        pins = [self.records.pin(c) for c in names]
+        addresses = [port_base(port) + offset for port, _ in pins for offset in (0, 0x14)]
+        addresses += [port_base(port) for port, _ in dials]
+        values = self.machine.peek(addresses)
+        for index, (channel, (port, pin)) in enumerate(zip(names, pins)):
+            mode = values[2 * index] >> (2 * pin) & 3
+            output = values[2 * index + 1] >> pin & 1
+            if channel in selects:
+                # Held deselected: a plain output, high.
+                self.test.assertEqual((mode, output), (1, 1), channel)
+            else:
+                # Left analogue, as the part's reset leaves it.
+                self.test.assertEqual((mode, output), (3, 0), channel)
+        for value, (port, pin) in zip(values[2 * len(pins):], dials):
+            self.test.assertEqual(value >> (2 * pin) & 3, 3, "P%s%d is driven" % (port, pin))
 
     def assert_untouched(self):
         """Both levels reached each mains-presence line, and the firmware has
@@ -2286,37 +2392,17 @@ class Unsensed(object):
         converter = register_map.model_constants("adc1")
         serial = register_map.model_constants("spi3")
         port_model = register_map.model_constants("gpiod")
+        self.assert_pins_at_rest()
         selects = channels.PROBE_SELECTS
-        lines = channels.LOAD_CELL_LINES + channels.MAINS_PRESENCE_LINES
-        pins = [self.records.pin(c) for c in lines + channels.SPARE_ANALOGUE + selects]
-        addresses = [port_base(port) + offset for port, _ in pins for offset in (0, 0x14)]
-        addresses += [adc + converter["SPARE_READS"], spi + serial["PROBE_BYTES"]]
+        addresses = [adc + converter["SPARE_READS"], spi + serial["PROBE_BYTES"]]
         addresses += [spi + serial["PROBE_VALUE_BASE"] + 4 * i for i in range(len(selects))]
         cells = [c for c in channels.LOAD_CELL_LINES if self.records.pin(c)[0] == "D"]
         addresses += [port_base("D") + port_model["EXTERNAL_BASE"] + 4 * self.records.pin(c)[1]
                       for c in cells]
-        values = self.machine.peek(addresses)
-        for index, (channel, (port, pin)) in enumerate(zip(lines + channels.SPARE_ANALOGUE
-                                                           + selects, pins)):
-            mode = values[2 * index] >> (2 * pin) & 3
-            output = values[2 * index + 1] >> pin & 1
-            if channel in selects:
-                # Held deselected: a plain output, high.
-                self.test.assertEqual((mode, output), (1, 1), channel)
-            else:
-                # Left analogue, as the part's reset leaves it.
-                self.test.assertEqual((mode, output), (3, 0), channel)
-        rest = values[2 * len(pins):]
+        rest = self.machine.peek(addresses)
         self.test.assertEqual(rest[:2], [0, 0], "a spare input or probe converter was read")
         self.test.assertEqual(rest[2:2 + len(selects)], [self.last[c] for c in selects])
         self.test.assertEqual(rest[2 + len(selects):], [self.last[c] for c in cells])
-
-    def assert_dials_at_rest(self):
-        pins = [self.records.pin(c) for c in
-                ("gauge_step1", "gauge_step2", "gauge_dir1", "gauge_dir2", "gauge_rst")]
-        values = self.machine.peek([port_base(port) for port, _ in pins])
-        for value, (port, pin) in zip(values, pins):
-            self.test.assertEqual(value >> (2 * pin) & 3, 3, "P%s%d is driven" % (port, pin))
 
 
 class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins):
@@ -2357,8 +2443,7 @@ class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins)
         lit = set(n for r in changes for n, on in r["indicators"].items() if on)
         self.assertTrue(lit <= set(entry[0]) | {"PWR"}, sorted(lit))
         self.assert_lights(changes, entry, end - window, end - WINDOW_S)
-        self.assert_sound(changes, entry)
-        unsensed.assert_dials_at_rest()
+        self.assert_sound(changes, entry, end)
         unsensed.assert_untouched()
         machine.dump()
         return machine.values
@@ -2466,7 +2551,7 @@ class AnEntryChangedInTheTableAloneChangesWhatThePinsShow(ShownOnThePins):
         self.assertEqual([n for n, on in record["indicators"].items() if on], ["ONE"])
         changes = self.changes(machine)
         self.assert_lights(changes, changed, end - 4.0, end - WINDOW_S)
-        self.assert_sound(changes, changed)
+        self.assert_sound(changes, changed, end)
 
 
 class ThePowerOnThreadKeepsPace(unittest.TestCase):

@@ -1119,6 +1119,26 @@ void test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table(voi
     TEST_ASSERT_FALSE(hw_sim_buzzer());
 }
 
+/* The panel shows `condition`'s entry of `shown`, `t` ms after it took it. */
+static void assert_panel_shows(const indication_table_t *shown, indication_condition_t condition,
+                               uint32_t t, const char *message)
+{
+    const indication_entry_t *const entry = &shown->entries[condition];
+    const indication_rhythm_t *const rhythm = &shown->rhythms[entry->rhythm];
+    const uint32_t period = rhythm->on_ms + rhythm->off_ms;
+    const bool on = rhythm->off_ms == 0u || t % period < rhythm->on_ms;
+    bool sounding = false;
+
+    if (entry->sounds) {
+        const indication_sound_t *const sound = &shown->sounds[entry->sound];
+        const uint32_t beat = sound->on_ms + sound->off_ms;
+        sounding = (sound->repeat == INDICATION_REPEAT_REPEATING || t / beat < sound->beeps) &&
+                   t % beat < sound->on_ms;
+    }
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(on ? entry->keys : 0u, hw_sim_indicators(), message);
+    TEST_ASSERT_EQUAL_MESSAGE(sounding, hw_sim_buzzer(), message);
+}
+
 /// SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2: The highest-ranked active condition owns the panel, and a changed table entry changes what is shown with no code change
 void test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer(void)
 {
@@ -1135,9 +1155,6 @@ void test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer(
     };
 
     for (size_t pair = 0u; pair < sizeof(pairs) / sizeof(pairs[0]); pair++) {
-        const indication_entry_t *const entry = &table.entries[pairs[pair].owner];
-        const indication_rhythm_t *const rhythm = &table.rhythms[entry->rhythm];
-        const indication_sound_t *const sound = &table.sounds[entry->sound];
         bool active[INDICATION_CONDITION_COUNT] = { false };
         indication_render_t render;
         char message[32];
@@ -1148,15 +1165,53 @@ void test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer(
         active[pairs[pair].other] = true;
         for (uint32_t t = 0u; t < 4000u; t++) {
             indication_render_step(&render, &table, active, 100u + t);
-            const uint32_t period = rhythm->on_ms + rhythm->off_ms;
-            const bool on = rhythm->off_ms == 0u || t % period < rhythm->on_ms;
-            const uint32_t beat = sound->on_ms + sound->off_ms;
-            const bool sounding = (sound->repeat == INDICATION_REPEAT_REPEATING || t / beat < sound->beeps) &&
-                                  t % beat < sound->on_ms;
-            TEST_ASSERT_EQUAL_UINT32_MESSAGE(on ? entry->keys : 0u, hw_sim_indicators(), message);
-            TEST_ASSERT_EQUAL_MESSAGE(entry->sounds && sounding, hw_sim_buzzer(), message);
+            assert_panel_shows(&table, pairs[pair].owner, t, message);
         }
     }
+}
+
+/* `lower` alone for `shown_ms`, then `higher` as well: `higher` takes the panel
+ * from the start of its own rhythm and sound. */
+static void assert_arrival_takes_over(const indication_table_t *shown,
+                                      indication_condition_t lower,
+                                      indication_condition_t higher, uint32_t shown_ms)
+{
+    bool active[INDICATION_CONDITION_COUNT] = { false };
+    indication_render_t render;
+    char message[48];
+
+    (void)snprintf(message, sizeof(message), "%u over %u after %u ms", (unsigned)higher,
+                   (unsigned)lower, (unsigned)shown_ms);
+    indication_render_init(&render);
+    active[lower] = true;
+    for (uint32_t t = 0u; t < shown_ms; t++) {
+        indication_render_step(&render, shown, active, 100u + t);
+        assert_panel_shows(shown, lower, t, message);
+    }
+    active[higher] = true;
+    for (uint32_t t = 0u; t < 4000u; t++) {
+        indication_render_step(&render, shown, active, 100u + shown_ms + t);
+        assert_panel_shows(shown, higher, t, message);
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2: The highest-ranked active condition owns the panel, and a changed table entry changes what is shown with no code change
+void test_a_higher_ranked_condition_arriving_takes_over_whatever_its_place_in_the_list(void)
+{
+    /* Part-way through the lower one's once-only sound, and well after it. */
+    assert_arrival_takes_over(&table, INDICATION_CONDITION_READY,
+                              INDICATION_CONDITION_CHECKS_CANNOT_RUN, 100u);
+    assert_arrival_takes_over(&table, INDICATION_CONDITION_READY,
+                              INDICATION_CONDITION_CHECKS_CANNOT_RUN, 3000u);
+    assert_arrival_takes_over(&table, INDICATION_CONDITION_CHECKS_CANNOT_RUN,
+                              INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF, 5000u);
+
+    /* The shipped ranks rise with the enumeration, so a table that ranks the
+     * first listed condition highest tells rank from list order. */
+    indication_table_t reranked = table;
+    reranked.entries[INDICATION_CONDITION_READY].rank = 1000u;
+    assert_arrival_takes_over(&reranked, INDICATION_CONDITION_CONTACT_WELDED,
+                              INDICATION_CONDITION_READY, 3000u);
 }
 
 static void tap_power(void)
@@ -1866,6 +1921,20 @@ void test_a_service_key_held_when_the_load_drawing_appears_must_be_released_and_
 }
 
 /// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_one_open_sample_as_the_load_drawing_is_shown_is_not_a_release(void)
+{
+    supply.off_load_ma = 200;
+    service_key(true);
+    press_power();
+    run_until(SWITCH_ON_CLOSED_ALL_OFF, 5000u);
+    service_key(false);
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+    service_key(true);
+    run_ms(5000u);
+    assert_still_load_draws();
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
 void test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown(void)
 {
     supply.off_load_ma = 200;
@@ -1932,6 +2001,7 @@ int main(void)
     RUN_TEST(test_ready_is_shown_from_the_table_and_sounds_once);
     RUN_TEST(test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table);
     RUN_TEST(test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer);
+    RUN_TEST(test_a_higher_ranked_condition_arriving_takes_over_whatever_its_place_in_the_list);
     RUN_TEST(test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect);
     RUN_TEST(test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed);
     RUN_TEST(test_the_next_press_after_the_weld_is_gone_runs_through_to_ready);
@@ -1959,6 +2029,7 @@ int main(void)
     RUN_TEST(test_the_power_key_does_nothing_in_a_load_drawing_and_its_press_is_not_kept);
     RUN_TEST(test_the_service_key_held_two_seconds_acknowledges_a_load_drawing_and_less_does_not);
     RUN_TEST(test_a_service_key_held_when_the_load_drawing_appears_must_be_released_and_held_again);
+    RUN_TEST(test_one_open_sample_as_the_load_drawing_is_shown_is_not_a_release);
     RUN_TEST(test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown);
     RUN_TEST(test_the_service_key_never_acknowledges_a_welded_contact);
     return UNITY_END();
