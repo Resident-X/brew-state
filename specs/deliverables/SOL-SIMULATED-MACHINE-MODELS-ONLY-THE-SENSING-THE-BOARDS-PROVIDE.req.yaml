@@ -25,6 +25,10 @@ links:
     type: depends-on
   - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (fresh context)
+  fingerprint: c4c62e7e9a0ef0f897bcfb65d428c338b2fb87e0a4f39a8ef5926c39ef57d2f0
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
     class: whole-set
