@@ -3,9 +3,17 @@ type: deliverable
 category: solution
 title: Switch-on checks that cannot be made or whose reading is in doubt hold load power off and show that they cannot run
 status: active
-version: 1
+version: 2
 text: |-
   The weld check counts only once a heater pulsed with the contact open later draws; where no heater can be pulsed, the mains current reading is absent, stuck or out of range, the zero-crossing reference is lost, or only a heater not checked with the contact open draws, load power is not kept, no heater runs beyond the brief pulses and the checks-cannot-run entry is shown, each case injected from outside the firmware; the laptop runner gains the inject and clear commands for the mains current reading absent, stuck and out of range, the zero-crossing reference lost, and the coffee and steam casting temperatures not established.
+
+  Settlements. A mains-current reading is stuck when every raw current sample in the reading window is equal, which a live alternating-current idle draw with converter noise cannot produce, and out of its range when any sample sits at the converter's code limit, the input being clipped. Both are judged where the current reading over cycles is taken, through a helper in the common mains-calibration code that the host tests cover, and return the hardware seam's existing reading-failed status, so the switch-on sequence needs no new status. The stored-gain RMS reading is left unchanged, so the mains channel's reading and its tests are as they were; Out of scope: general sensor liveness, which DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS and REQ-SENSOR-LIVENESS-001.C1 own. A refused output command means no heater can be pulsed and ends in the checks-cannot-run outcome. Doubt counts only during the sequence, from the settle through the post-close reading and confirmation; doubt in ready belongs to the sensor-faults and heater-fault increments. Checks that cannot run do not retry: the outcome is needs-you, and only no heater drawing at all retries. Casting temperature not established means the reading's status is not valid, as the built check reads the raw sensor status, which the built power-key leaf (SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS) states in its pulse criterion, so the estimator interface is not used.
+
+  Code locus. Firmware switch-on sequence: every hold-off caller that cannot run its check (no pulsable heater, an invalid or doubtful reading before or after load power, lost edges, a refused heater or all-off command) becomes a hold-off with the checks-cannot-run condition; the confirming-pulse step gains a second pass that, once the heaters pulsed open are exhausted, pulses any heater not pulsed open that may now be pulsed, its draw releasing load power into the cannot-run end state and no draw taking the retry leaf's not-confirmed path. The stuck and out-of-range judgement lives in the target's current-over-cycles reading in firmware/src/hw/stm32 and a helper in firmware/src/hw/common/mains_calibration.c, with its host tests. Emulation: firmware/emulation/peripherals/spi3.py gains injections for a frozen sample code and a clipped code (its silent-chip fault serves absent), the plant bridge's injected counts serve each casting temperature not established, and the supply's zero-crossing stop serves the lost reference; the runner registry gains the names. Tests: host tests per cause with the two existing terminal tests updated, host tests of the calibration helper on stuck, clipped and normal windows, a new class on the emulation harness, and the runner's failure-command and documented-fields tests.
+
+  Placement. Extend the switch-on seam and the hardware reading seam on the outcome refactor the retry leaf lands. Rejected: casting gating through the estimator, since the built check reads the raw sensor status; a per-cause condition, since the table has one cannot-run entry for all causes; folding stuck and range into the stored-gain RMS reading, which would change its behaviour and pre-empt the sensor-liveness work.
+
+  Build order on this branch: the retry leaf lands the shared refactor (a hold-off that records its outcome as a terminal state, the injection registry generalised from name to element into name to effect, and the state line's condition field); the weld, load-drawing and cannot-run leaves, in that order, add to it and do not rework it.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C14
     type: derives-from
@@ -40,7 +48,6 @@ design_question_answers:
     class: consumer-intent
 interfaces:
   - the switch-on sequence and inject command SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS creates
-  - firmware/include/estimator.h (casting temperature established and below trip)
   - firmware/params/indication.declaration (indication table)
   - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
 locus:
@@ -54,6 +61,16 @@ locus:
     ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
   - marking: existing
     ref: firmware/emulation/tests/test_simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/plant_bridge.py (injected converter counts)
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py (injection registry)
+  - marking: existing
+    ref: firmware/src/hw/common/mains_calibration.c (stuck and out-of-range judgement helper, host-tested)
+  - marking: existing
+    ref: firmware/src/hw/stm32/hw_stm32.c (current reading over cycles)
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py (emulation harness)
 plan_provenance:
   approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
   target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

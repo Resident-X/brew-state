@@ -3,9 +3,17 @@ type: deliverable
 category: solution
 title: A load drawing while every load is commanded off is found at switch-on, including behind a late-closing contact, and load power is not kept
 status: active
-version: 1
+version: 2
 text: |-
   The plant gains the current of a shorted heater switch, a shorted pump switch and a stuck valve contact; the firmware compares the post-close all-off reading, and again an all-off reading after a confirming draw, with the contact-open reading, and a step of 50 mA or more releases load power, keeps every load off and shows that a load draws while commanded off; each failure, and a slow-closing contact combined with a shorted pump or steam-heater switch, is injected from outside the firmware and caught; the laptop runner gains the inject and clear commands for the coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted, valve contact stuck and slow-closing contact failures.
+
+  Settlements. The repeat all-off reading after a confirming draw begins only after the same quiet wait every other all-off reading uses (four cycles and one edge after the confirming heater is switched off), so a heater still conducting its last half-cycle is not counted, and it spans the same four cycles. The slow-close test bounds come from stamped simulated times of the post-close reading's end, the close and the confirming pulse's end, taken by the emulation harness's existing watch, and not from assumed delays. The plant's pump and valve currents carry their origin as the decision's estimates (about 460 mA and about 190 mA); a shorted heater switch conducts its element current whenever the contact is closed, whatever its drive.
+
+  Code locus. Firmware switch-on sequence: the post-close step becomes a hold-off with the load-drawing condition, and the confirming-draw branch gains a new state that waits the quiet interval, reads over four cycles and compares with the contact-open reading, a step of 50 mA or more ending in the terminal load-draws state and otherwise ready. Emulation: firmware/emulation/peripherals/mains_plant.py gains failed-closed currents (each shorted heater its element current, the pump and valve a standing alternating current while the contact is closed) and a slow-close injection lengthening the contact's operate time to a delay the test states, with registry entries for the five failures; firmware/emulation/peripherals/plant_bridge.py heats the plant's casting while a shorted heater conducts; the runner and its emulator-side script gain the five names. Tests: host tests with the existing post-close test updated for its new terminal, plant unit tests in the emulation supply tests, a new class on the harness, and the runner's failure-command, documented-fields and coupling-inventory tests.
+
+  Placement. Extend the switch-on seam and the plant on the outcome refactor the retry leaf lands. Rejected: a pump or valve drive pin in the emulation, because a failed-closed switch draws whatever its drive and the parent grows the models only as far as the thread needs; comparing against the pre-pulse baseline, which the decision rejects because it would put a shorted switch's current into the baseline.
+
+  Build order on this branch: the retry leaf lands the shared refactor (a hold-off that records its outcome as a terminal state, the injection registry generalised from name to element into name to effect, and the state line's condition field); the weld, load-drawing and cannot-run leaves, in that order, add to it and do not rework it.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C18
     type: derives-from
@@ -51,6 +59,10 @@ locus:
     ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
   - marking: existing
     ref: firmware/emulation/tests/test_simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py (contact model and injection registry)
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py (emulation harness)
 plan_provenance:
   approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
   target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

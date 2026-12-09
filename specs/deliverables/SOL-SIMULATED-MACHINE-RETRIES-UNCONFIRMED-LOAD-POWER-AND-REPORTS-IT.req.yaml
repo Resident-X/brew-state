@@ -3,9 +3,17 @@ type: deliverable
 category: solution
 title: Load power the simulated machine cannot confirm is released, retried about every 30 s and reported after about 10 minutes
 status: active
-version: 1
+version: 2
 text: |-
   Where no heater draws on confirmation the firmware releases load power, shows waiting, reruns the whole switch-on sequence about every 30 s with the contact released between attempts, and after about 10 minutes shows and reports load power not confirmed; load power is only ever commanded with every load off and, once confirmed, is kept; an injected load power that will not make is caught this way on the simulated panel; the laptop runner gains the inject and clear command for load power will not make.
+
+  Settlements. Retrying stops once load power not confirmed is shown: that state is terminal with load power released, because the table class of that entry is needs-you and the panel mapping gives the slow flash only to checking or retrying, so a machine that kept retrying would show a waiting state under a call to act; only the power key leaves it, and that exit belongs to the key leaf. The ten minutes run from the first release for want of a draw after the press, held to a tolerance the test states. The retry interval runs from each release. The state line gains one documented field, the indication-table condition that the pins decode to (null when they match none), derived from the pins and labelled as decoded from them and not as simulator truth; the table's entries are told apart by their indicators, so the decoding is unambiguous and names no part.
+
+  Code locus. Firmware switch-on sequence (switch_on.h and switch_on.c under firmware/src/control and firmware/include): the single terminal held-off state is replaced by a hold-off that carries its outcome as a condition, with distinct end states for welded, load drawing, cannot run and not confirmed plus a retry-wait state timed from the release, a first-unconfirmed timestamp for the ten-minute report, and the shown condition as one state-to-condition mapping. This leaf classifies every existing hold-off caller: the open-pulse draw is welded (weld leaf), the post-close step is load drawing (load leaf), an invalid reading, lost edges, nothing pulsable and a refused output are cannot run (cannot-run leaf), and no confirming draw is retry-wait (this leaf). Emulation: the contact model in firmware/emulation/peripherals/mains_plant.py gains the will-not-make injection that holds the contact open in its update while edges arrive, and its injection registry becomes name to effect so sibling leaves add entries; the runner (firmware/emulation/tools/run_simulated_machine.py, whose refusal lists the registry, and the emulator-side script that applies injections) gains the name and the condition field. Tests: host tests on the simulated hardware seam step time over the retry and the fault, with the existing no-draw test updated for its new terminal; a new class on the existing emulation harness; the runner's failure-command and documented-fields tests change for the new name and field. The pump and valve being off at each attempt are asserted on the host seam, since the emulation models only the heater drive pins.
+
+  Placement. Extend the existing switch-on seam. Rejected: a separate retry module wrapping the switch-on sequence, because a retry reruns the whole sequence and shares its state, so splitting it duplicates release and indication logic; a retry timer in an interrupt, because proof of life must come only from completed passes.
+
+  Build order on this branch: the retry leaf lands the shared refactor (a hold-off that records its outcome as a terminal state, the injection registry generalised from name to element into name to effect, and the state line's condition field); the weld, load-drawing and cannot-run leaves, in that order, add to it and do not rework it.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C9
     type: derives-from
@@ -51,6 +59,10 @@ locus:
     ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
   - marking: existing
     ref: firmware/emulation/tests/test_simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py (contact model and injection registry, generalised from name to element to name to effect)
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py (emulation harness)
 plan_provenance:
   approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
   target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
