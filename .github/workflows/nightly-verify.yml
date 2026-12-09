@@ -479,14 +479,14 @@ jobs:
 
       # Every gate runs with its units' reads observed into this folder, and the
       # last gate judges them and writes each unit's measured duration there.
-      - name: Run the complete verification, the sweep left out for its own jobs
+      - name: Run the complete verification, the sweep and the case's tests left out for their own jobs
         env:
           UNIT_OBSERVE_DIR: ${{ runner.temp }}/unit-observations
         run: |
           set -euo pipefail
           PIO="$(command -v pio)"
           export PIO
-          task fw:verify -- --leave-out fw:sweep
+          task fw:verify -- --leave-out fw:sweep --leave-out hw:case:test
 
       # The per-unit durations file, published under a fixed name a reader looks
       # up by run id, whether or not a gate failed; a run that wrote none says so
@@ -550,6 +550,122 @@ jobs:
           name: test-identifiers
           path: ${{ runner.temp }}/test-identifiers.json
           if-no-files-found: ignore
+
+  # The printed case's tests, in a job of their own: each case test file starts a
+  # pool of up to four processes and the heavy tests, the rebuilds of the seating
+  # range's extremes, take about eighty minutes by themselves on four processes
+  # locally, so they cannot join the gates job, whose measured run (3 h 50 min
+  # against its 340 minutes) leaves no room for them. The job runs the same
+  # declaration, leaving out every gate but the case's tests and the last gate,
+  # which judges what the units were seen to read and records each unit's duration,
+  # the case's among them, in the case-unit-durations artifact; CASE_HEAVY makes
+  # the case's gate include the tests marked heavy, as the build round never does.
+  # It provisions the CAD environment through the hardware task group's `task
+  # hw:cad`, which installs the pins of hardware/cad-environment.txt and fails on a
+  # version that differs from one, and needs no slicer: the tests read the committed
+  # slice files. It is gated on the decision job as the other heavy jobs are: skipped
+  # on a carried night, run when the decision job fails.
+  #
+  # The budget follows the rule the gates job states. The local run is 85 minutes
+  # (the default run's five and the heavy tests' eighty, on four processes), a hosted
+  # run may take 1.6 times as long, the budget keeps 30 percent of margin over that
+  # and adds 30 minutes for provisioning, and it stays under the 360 minutes GitHub
+  # allows a hosted job; a test holds the rule. The local figure and so this budget
+  # are provisional until the first hosted run measures the heavy tests: the
+  # artifact and the step summary carry the measured duration of each case unit.
+  case:
+    name: The printed case's tests
+    needs: decide
+    if: ${{ !cancelled() && needs.decide.outputs.action != 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the task runner
+        env:
+          # renovate: datasource=github-releases depName=go-task/task
+          TASK_VERSION: "3.54.0"
+          # The digest the release publishes for this archive. Not an
+          # independent choice: it changes with the version and only with it.
+          TASK_SHA256: "680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb"
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/task.tar.gz \
+            "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/task_linux_amd64.tar.gz"
+          echo "${TASK_SHA256}  /tmp/task.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/task.tar.gz -C /tmp task
+          sudo install -m 0755 /tmp/task /usr/local/bin/task
+
+      # What the case's renders draw with offscreen: the libraries the
+      # visualisation toolkit loads for off-screen drawing and a virtual display
+      # to draw on. A runner that cannot draw fails the render tests, which a
+      # hand-started run shows before the night depends on it.
+      - name: Install the offscreen drawing libraries
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libosmesa6 xvfb
+
+      # uv makes the environment `task hw:cad` creates, at a pinned version.
+      - name: Install uv
+        env:
+          # renovate: datasource=pypi depName=uv
+          UV_VERSION: "0.8.22"
+        run: |
+          set -euo pipefail
+          python3 -m pip install "uv==${UV_VERSION}"
+          installed="$(uv --version | cut -d' ' -f2)"
+          if [ "${installed}" != "${UV_VERSION}" ]; then
+            echo "uv is installed at ${installed:-nothing}, not ${UV_VERSION}" >&2
+            exit 1
+          fi
+
+      # The case's CAD environment, with the Python and packages pinned in
+      # hardware/cad-environment.txt and read back against it: the task fails when
+      # one differs from its pin, so a runner that installs others fails here as
+      # provisioning and not as a case test failing.
+      - name: Provision the case's CAD environment
+        timeout-minutes: 20
+        run: task hw:cad
+
+      # Every gate but the case's tests and the judge of the declarations is left
+      # out by name; the declaration still lists them all, and a test holds this
+      # list equal to the declaration's.
+      - name: Run the printed case's tests, the heavy ones included
+        env:
+          CASE_HEAVY: "1"
+          UNIT_OBSERVE_DIR: ${{ runner.temp }}/unit-observations
+        run: |
+          set -euo pipefail
+          xvfb-run -a task fw:verify -- --leave-out fw:build --leave-out fw:check --leave-out fw:test --leave-out fw:run --leave-out fw:host-closure --leave-out docs:check --leave-out fw:emulate --leave-out hw:frozen-passes --leave-out hw:verify --leave-out hw:test:round --leave-out twin:test:model --leave-out twin:test:viewer --leave-out twin:test:bridge --leave-out fw:sweep --leave-out sim:circuit-proof --leave-out sim:signal-study --leave-out hw:history:all
+
+      # The per-unit durations of this job, the heavy tests' measured time among
+      # them, under a name of their own because an artifact name is used once a run.
+      - name: Publish each case unit's measured duration
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: case-unit-durations
+          path: ${{ runner.temp }}/unit-observations/unit-durations.json
+          if-no-files-found: error
+
+      - name: Say how long each case unit took
+        if: ${{ !cancelled() }}
+        env:
+          DURATIONS: ${{ runner.temp }}/unit-observations/unit-durations.json
+        run: |
+          set -euo pipefail
+          python3 - "${DURATIONS}" >> "${GITHUB_STEP_SUMMARY}" <<'PY'
+          import json, sys
+          units = json.load(open(sys.argv[1]))["units"]
+          print("Measured duration of each printed case test file, heavy tests included:")
+          for name, seconds in sorted(units.items()):
+              if "heater-wall-board/case/tests/" in name:
+                  print(f"- {name}: {seconds / 60:.1f} min")
+          PY
 
   host-build-macos:
     name: The host build under Apple clang
