@@ -1127,7 +1127,7 @@ static bool sounded_while_following_the_rhythm(uint32_t millis, bool *rhythm_hel
     return sounded;
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
 void test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect(void)
 {
     const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_CONTACT_WELDED];
@@ -1159,7 +1159,7 @@ void test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect(vo
     TEST_ASSERT_TRUE(rhythm_held);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
 void test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed(void)
 {
     supply.welded = true;
@@ -1172,7 +1172,7 @@ void test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be
     assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: Once the clear command is given the contact follows the proof-of-life output again, and the next press of the power key finds no weld and runs the sequence through to confirmation
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
 void test_the_next_press_after_the_weld_is_gone_runs_through_to_ready(void)
 {
     supply.welded = true;
@@ -1187,6 +1187,68 @@ void test_the_next_press_after_the_weld_is_gone_runs_through_to_ready(void)
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
     TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > 0u);
     TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_READY, machine.render.condition);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+void test_the_welded_latch_stays_until_a_controller_reset_and_the_press_after_it_runs_to_ready(void)
+{
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+
+    /* The weld cleared, but the latch lives in the controller: a press leaves it. */
+    supply.welded = false;
+    press_power();
+    run_ms(3000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+
+    /* A controller reset ends it, and the next press finds no weld. */
+    hw_sim_restart();
+    hw_sim_on_cycles_read(answer_reading);
+    castings(20000, 20000);
+    start_supply(50.0);
+    come_up();
+    run_ms(2000u);
+    assert_standby();
+    press_power();
+    run_ms(3000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > 0u);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_READY, machine.render.condition);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+void test_a_weld_appearing_in_the_retry_wait_is_found_by_the_retry_and_latched(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    run_ms(10000u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t before = supply.pulse_count;
+
+    /* The weld appears during the wait; the heater draws as it does when it is pulsed. */
+    supply.heater_ma[0] = 4360;
+    supply.welded = true;
+    run_until(SWITCH_ON_WELDED, 40000u);
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+    /* The retry ran the weld pulse with the contact open, and nothing beyond it. */
+    TEST_ASSERT_EQUAL_UINT32(before + 1u, supply.pulse_count);
+    TEST_ASSERT_FALSE(supply.pulses[before].contact_commanded);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[before].channel);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(any_load_driven());
+
+    /* Past the retry interval and the ten minutes: no further attempt, no report. */
+    run_ms(SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 60000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(before + 1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
 }
 
 /// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing
@@ -1360,6 +1422,8 @@ int main(void)
     RUN_TEST(test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect);
     RUN_TEST(test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed);
     RUN_TEST(test_the_next_press_after_the_weld_is_gone_runs_through_to_ready);
+    RUN_TEST(test_the_welded_latch_stays_until_a_controller_reset_and_the_press_after_it_runs_to_ready);
+    RUN_TEST(test_a_weld_appearing_in_the_retry_wait_is_found_by_the_retry_and_latched);
     RUN_TEST(test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key_does_nothing);
     RUN_TEST(test_the_press_that_found_the_weld_does_not_silence_it);
     RUN_TEST(test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again);

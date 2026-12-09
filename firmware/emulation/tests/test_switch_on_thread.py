@@ -207,7 +207,7 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         self.assertFalse(bench.supply.heats(0))
         self.assertTrue(bench.supply.heats(1))
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     def test_a_welded_contact_stays_closed_whatever_the_proof_of_life_does_until_cleared(self):
         name = "load-power-contact-welded"
         self.assertTrue(mains_plant.INJECTIONS[name].contact_welded)
@@ -261,7 +261,7 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         self.assertFalse(bench.supply.contact_closed)
         self.assertEqual(bench.supply.current_amps(), 0.055)
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: after mains is removed and restored in the simulator, with the injection standing across both
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: Removing mains in the simulator clears the indication and darkens the panel
     def test_mains_off_stops_the_supply_and_mains_on_restores_it_with_the_injection_standing(self):
         name = "load-power-contact-welded"
@@ -491,7 +491,7 @@ class TheRunnersFailureCommands(unittest.TestCase):
                         loop.handle(line)
                     self.assertIn(" ".join(names), str(refused.exception))
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: The runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     def test_mains_off_and_on_are_accepted_and_anything_else_after_mains_is_refused(self):
         loop = runner.CommandLoop(rig.KEYS)
         self.assertEqual(loop.handle("mains off"), "mains off")
@@ -1081,7 +1081,7 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         return [r for r in machine.lines()
                 if r.get("reason") == "change" and r["sim_s"] > sim_s]
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     def test_an_injected_weld_is_caught_before_load_power_and_shown_as_disconnect(self):
         machine = self.welded_machine()
         machine.tap()
@@ -1161,7 +1161,7 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         later = machine.after(2.0)["sim_s"]
         self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, later - 2.5)))
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, with the injection standing across both, the next press of the power key finds the weld again while the injection stands
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on
     def test_removing_and_restoring_mains_darkens_the_panel_and_the_weld_is_found_again(self):
         machine = self.welded_machine()
@@ -1192,7 +1192,7 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         machine.after(0.5)
         self.assert_found(machine)
 
-    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again, and the next press of the power key finds no weld and runs the sequence through to confirmation
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
     # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A press of the power key does not leave the welded state, even with the weld gone: mains removed or a reset does
     def test_clearing_the_injection_lets_the_next_switch_on_run_to_ready(self):
         machine = self.welded_machine()
@@ -1215,6 +1215,67 @@ class AWeldedContactIsFoundAndLatched(unittest.TestCase):
         self.assert_dark_standby(machine.after(2.0))
         machine.tap()
         self.assert_ready(machine.after(3.0))
+
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_a_controller_reset_also_ends_the_latch_and_the_next_press_runs_to_ready(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("clear load-power-contact-welded")
+        record = machine.after(1.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        # The weld is gone from the plant but the latch lives in the controller.
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        machine.cue_in("reset")
+        self.assert_dark_standby(machine.after(2.0))
+        machine.tap()
+        self.assert_ready(machine.after(3.0))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_a_weld_injected_in_the_retry_wait_is_found_by_the_retry_and_latched(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(0.5)
+        deadline = record["sim_s"] + 60.0
+        while record["condition"] != "checking-or-retrying":
+            self.assertLess(record["sim_s"], deadline, "the retrying entry never showed")
+            record = machine.after(0.5)
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "checking-or-retrying")
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+        self.assertIsNotNone(last_edge)
+
+        # The weld appears during the wait.
+        machine.session.send("clear load-power-will-not-make")
+        machine.session.send("inject load-power-contact-welded")
+        record = machine.after(40.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        found = drive_pulses(crossings)
+        self.assertEqual(found[-1][:3], (0, 10, True))
+
+        # No further attempt over a further retry interval, and no load power report.
+        record = machine.after(40.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
 
 
 class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
