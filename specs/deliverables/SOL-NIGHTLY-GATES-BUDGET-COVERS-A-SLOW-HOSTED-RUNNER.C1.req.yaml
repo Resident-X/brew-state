@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  The gates job's timeout-minutes is 340; the comment above it states the one-run-limit floor, the two measured hosted run times (2 h 22 min and 3 h 50 min) and the 360-minute hosted-job cap; test_verify_gate.py fails a budget above 360 minutes as well as one below its floor, shown against synthetic workflow text for each. Out of scope: every other job's timeout.
+  The gates job's timeout-minutes is 340; the comment above it states the one-run-limit floor, the two measured verification-step times (2 h 22 min and 3 h 50 min) and the 360-minute hosted-job cap; test_verify_gate.py fails a budget above 360 minutes as well as one below its floor, shown against synthetic workflow text for each. Out of scope: every other job's timeout.
 links:
   - target: SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER
     type: criterion-of
