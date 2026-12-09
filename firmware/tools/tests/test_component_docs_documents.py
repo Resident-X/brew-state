@@ -8,6 +8,7 @@ units' declarations and the generator's. None builds a synthetic project.
 
 import ast
 import os
+import re
 import unittest
 
 import round_gate_fixtures  # noqa: F401  -- puts the tools folder on the path
@@ -106,7 +107,9 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         self.assertNotIn("docs:", closure)
         self.assertIn(DOCS_CHECK, declared_gates(taskfile))
         nightly = self.text(".github/workflows/nightly-verify.yml")
-        self.assertNotIn(f"--leave-out {DOCS_CHECK}", nightly)
+        # The gates job runs it; the printed case's job, which runs one gate of its own, leaves it out.
+        gates_job = re.search(r"(?ms)^  gates:\n(.*?)(?=^  [\w-]+:\n|\Z)", nightly).group(1)
+        self.assertNotIn(f"--leave-out {DOCS_CHECK}", gates_job)
         self.assertRegex(nightly, r'"python3-yaml=\$\{YAML_VERSION\}"')
         self.assertIsNotNone(catalogue.runner(unit))
 

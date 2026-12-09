@@ -81,9 +81,20 @@ units:
 # How each kind of board unit is run one by one. The frozen-pass check is its own
 # task; the board check takes one design at a time; the tooling's test files run
 # through the board tooling stage's task, told which files to run, so the task's
-# own environment (KiCad, the rasteriser and the rest) applies.
+# own environment (KiCad, the rasteriser and the rest) applies; the printed case's
+# test files run through the case's own task, after the board tooling's.
 runners:
   - {kind: frozen-pass, task: hw:frozen-passes, run: task}
   - {kind: design, task: hw:verify, run: command, command: board_check.py, select: ["--design", "{name}"], alone: true}
   - {kind: orphans, task: hw:verify, run: command, command: board_check.py, select: ["--orphans-only"], alone: true}
   - {kind: test-module, task: hw:test:round, run: task, select: ["--only", "{module}"]}
+  # The printed case's test files run after the board tooling's, one file at a time
+  # (each starts a pool of up to four processes), in the case's CAD environment, which
+  # the runner reads back against its pins before any file runs. The round leaves the
+  # tests marked heavy out; the nightly's case job runs them.
+  - kind: test-module
+    task: hw:case:test
+    run: task
+    select: ["--only", "{module}"]
+    note: "its tests marked heavy were left out, because the build round never runs them (they rebuild all 64 extremes of the seating range and the like, about eighty minutes more) and the nightly's case job runs them"
+

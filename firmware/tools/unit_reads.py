@@ -45,7 +45,8 @@ unit kind and the task whose units of that kind it runs, and how:
   "--" once for each selected unit, so the task's own environment applies.
 
 With alone: true each selected unit is run in a run of its own, as a tool that
-takes one unit at a time needs. In select, {name} is the unit's name (its id
+takes one unit at a time needs. A note is a statement about what the runner
+leaves out, which the round's closing lines print after each unit it ran. In select, {name} is the unit's name (its id
 after the kind), {file} its own file and {module} that file's name without its
 folder and suffix. A new kind of
 unit so brings its runner with its declaration, and the gate does not change.
@@ -648,6 +649,7 @@ class Runner:
     command: Optional[str] = None
     select: List[str] = dataclasses.field(default_factory=list)
     alone: bool = False
+    note: str = ""
 
     def words(self, unit: "Unit") -> List[str]:
         """The words added for one unit, its placeholders filled in."""
@@ -733,10 +735,13 @@ def _runner(value, source: str, tasks: Dict[str, dict]) -> Runner:
         raise Refused(source, "runners", f"an entry is not a mapping ({value!r})")
     kind, task, mode = value.get("kind"), value.get("task"), value.get("run")
     label = f"runner {kind} of {task}"
-    extra = sorted(set(value) - {"kind", "task", "run", "command", "select", "alone"})
+    extra = sorted(set(value) - {"kind", "task", "run", "command", "select", "alone", "note"})
     if extra:
-        raise Refused(label, extra[0], "is not a key of a runner (the keys are kind, task, run, command, select and "
-                                       "alone)")
+        raise Refused(label, extra[0], "is not a key of a runner (the keys are kind, task, run, command, select, alone "
+                                       "and note)")
+    note = value.get("note", "")
+    if not isinstance(note, str) or (not note and "note" in value):
+        raise Refused(label, "note", "is not a non-empty text")
     alone = value.get("alone", False)
     if not isinstance(alone, bool):
         raise Refused(label, "alone", "is not true or false")
@@ -760,7 +765,7 @@ def _runner(value, source: str, tasks: Dict[str, dict]) -> Runner:
         raise Refused(label, "command", f"only a runner whose run is command names one ({mode} does not)")
     if mode == "own-command" and select:
         raise Refused(label, "select", "a runner that runs each unit's own command adds nothing to it")
-    return Runner(kind, task, mode, source, command, list(select), alone or mode == "own-command")
+    return Runner(kind, task, mode, source, command, list(select), alone or mode == "own-command", note)
 
 
 def declaration_files(files: Files) -> List[str]:

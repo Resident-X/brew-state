@@ -43,7 +43,10 @@ match what regeneration gives, and the tests over the real machine record), the
 emulation tier, the board tier (the frozen-pass check first, which needs git and
 Python only, so it reports even when KiCad is missing; then the pre-order check
 of each selected design, one design at a time; then the board tooling's test
-files, without those that run the seeded-fault proof, which stays on demand) and
+files, without those that run the seeded-fault proof, which stays on demand; then
+the printed case's test files, one at a time because each starts a pool of
+processes of its own, in the case's CAD environment, without the tests marked
+heavy, which only the nightly's case job runs, and the closing lines say so) and
 the twin tier (one unit per test file, and the viewer's tests). Each tier's units
 are run by the runner each unit's kind declares in its tier's declaration file,
 told exactly which units to run, so a new kind of unit brings its runner and
@@ -56,7 +59,8 @@ naming it, since the board check finds only the designs git tracks. A selected
 unit that needs a tool the machine lacks, or has too old, stops the round naming
 the tool; a round that selects no unit needing a tool runs without it. The board
 tooling's tests the round can run need KiCad, the rasteriser and a monospaced
-font.
+font, and a selected case test file needs the case's CAD environment at its pins,
+which its runner reads back before any file runs.
 
 After the tiers, the round runs the mutation sweep restricted to the mutants on
 the lines the branch changes in the sweep's population, so new plant
@@ -937,6 +941,9 @@ def close(outcomes: list[Outcome], failure: str, sweep: "Sweep | None", duration
         for outcome in mine:
             for line in statement(outcome, durations):
                 _say(line)
+            runner = catalogue.runner(outcome.choice.unit)
+            if runner is not None and runner.note and outcome.state in ("passed", "failed"):
+                _say(f"{outcome.choice.unit.id} ran, but {runner.note}.")
     for product in sorted(built - {o.choice.unit.id for o in ran}):
         _say(f"{product} was built as a product a selected unit consumes, though its own build unit was skipped.")
     for refusal in selection.unreadable_declarations:

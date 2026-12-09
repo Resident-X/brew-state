@@ -207,8 +207,8 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual(
             [
                 "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",
-                "fw:emulate", "hw:frozen-passes", "hw:verify", "hw:test:round", "twin:test:model", "twin:test:viewer",
-                "twin:test:bridge", "fw:sweep", "sim:circuit-proof", "sim:signal-study", "hw:history:all",
+                "fw:emulate", "hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test", "twin:test:model",
+                "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof", "sim:signal-study", "hw:history:all",
                 "fw:unit-reads",
             ],
             self.verify,

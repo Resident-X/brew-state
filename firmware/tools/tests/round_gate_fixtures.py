@@ -20,7 +20,7 @@ sys.path.insert(0, TOOLS)
 HOST = ["fw:build", "fw:check", "fw:test", "fw:run"]
 DOCS = ["docs:check"]
 EMULATION = ["fw:emulate"]
-BOARD = ["hw:frozen-passes", "hw:verify", "hw:test:round"]
+BOARD = ["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test"]
 #: The board task that is the frozen-pass check, handed over ahead of the other board tasks.
 FROZEN = "hw:frozen-passes"
 #: The twin tier's tasks: the model build's, the viewer's and the bridge's tests.

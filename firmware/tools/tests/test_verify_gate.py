@@ -38,7 +38,8 @@ GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
 DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate",
     "hw:frozen-passes", "hw:verify",
-    "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
+    "hw:test:round", "hw:case:test", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep",
+    "sim:circuit-proof",
     "sim:signal-study", "hw:history:all", "fw:unit-reads",
 ]
 
@@ -401,7 +402,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         # `|| true`, a `; exit 0` or a later command would turn a failed gate
         # into a passed step.
         steps = [
-            script for script in workflow_declarations.scripts(self.nightly)
+            script for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
         self.assertEqual(1, len(steps), steps)
@@ -410,7 +411,8 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         invocation = re.fullmatch(r"task fw:verify --((?: --leave-out [\w:.-]+)+)", script[-1])
         self.assertIsNotNone(invocation, f"the step does not end on the bare invocation: {script[-1]!r}")
         left_out = invocation.group(1).split()[1::2]
-        self.assertEqual(["fw:sweep"], left_out)
+        # The sweep has its own shards, and the printed case's tests their own job.
+        self.assertEqual(["fw:sweep", "hw:case:test"], left_out)
         self.assertIn("fw:sweep", declared_gates(read("Taskfile.yml")))
         self.assertIn(
             "$/.github/workflows/mutation-sweep.yml", list(workflow_declarations.uses(self.nightly))
@@ -438,20 +440,22 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
     def test_the_nightly_leaves_out_no_board_gate_so_the_declaration_runs_them_on_main(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C2: The nightly full verification runs the board check against main
         gates = declared_gates(read("Taskfile.yml"))
-        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:history:all"],
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test", "hw:history:all"],
                          [name for name in gates if name.startswith("hw:")])
-        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round"],
+        self.assertEqual(["hw:frozen-passes", "hw:verify", "hw:test:round", "hw:case:test"],
                          [name for name in gates if name.startswith("hw:") and name != "hw:history:all"])
         self.assertNotIn("hw:prove", gates)
         self.assertNotIn("hw:test", gates)
         (script,) = [
             [line for line in script if line.strip()]
-            for script in workflow_declarations.scripts(self.nightly)
+            for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
-        # Only the sweep is left out, so every other declared gate, the board gates among them, runs.
-        self.assertEqual(["fw:sweep"], re.findall(r"--leave-out (\S+)", " ".join(script)))
-        self.assertNotIn("hw:", " ".join(script))
+        # Only the sweep and the printed case's tests, which have jobs of their own, are left out, so every other
+        # declared gate, the board gates among them, runs here.
+        self.assertEqual(["fw:sweep", "hw:case:test"], re.findall(r"--leave-out (\S+)", " ".join(script)))
+        self.assertNotIn("hw:verify", " ".join(script))
+        self.assertNotIn("hw:test:round", " ".join(script))
 
     def test_the_nightly_leaves_out_nothing_that_checks_the_hosts_declared_reads(self):
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4: The complete verification runs the host tier in a tree holding only the paths the round declares it reads
@@ -461,10 +465,10 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertIn("fw:host-closure", declared_gates(read("Taskfile.yml")))
         (script,) = [
             [line for line in script if line.strip()]
-            for script in workflow_declarations.scripts(self.nightly)
+            for script in workflow_declarations.scripts(self.job_text("gates"))
             if any("fw:verify" in line for line in script)
         ]
-        self.assertEqual(["fw:sweep"], re.findall(r"--leave-out (\S+)", " ".join(script)))
+        self.assertEqual(["fw:sweep", "hw:case:test"], re.findall(r"--leave-out (\S+)", " ".join(script)))
         self.assertNotIn("host-closure", " ".join(script))
         # The host tier's tooling tests read the workflow declarations, this module among them, so a change to one
         # runs them in a round.
@@ -843,18 +847,18 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             with self.subTest(workflow="sweep", key=key):
                 self.assertNotIn(key, ("continue-on-error", "if"), f"sweep declares {key}: {value}")
         self.assertEqual(
-            ["decide", "carry", "gates", "host-build-macos", "sweep"],
+            ["decide", "carry", "gates", "case", "host-build-macos", "sweep"],
             workflow_declarations.keys(self.nightly, "jobs"),
         )
         self.assertEqual("true", workflow_declarations.find(self.nightly, "jobs", "decide", "continue-on-error")[0])
         ran_unless_skipped = "${{ !cancelled() && needs.decide.outputs.action != 'skip' }}"
-        for job in ("gates", "host-build-macos", "sweep"):
+        for job in ("gates", "case", "host-build-macos", "sweep"):
             with self.subTest(job=job):
                 self.assertEqual(ran_unless_skipped, workflow_declarations.find(self.nightly, "jobs", job, "if")[0])
                 self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
         self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
                          workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
-        # Five steps beside them carry a condition, each `not cancelled` so it runs whether
+        # The case job's steps that publish its durations carry one too. Five steps beside them carry a condition, each `not cancelled` so it runs whether
         # or not a gate failed and is never skipped: publishing the units' durations,
         # recording and publishing each unit's reads, and recording and publishing the test
         # identifiers, which a run started by hand against a branch writes and any other run
@@ -864,6 +868,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertEqual(
             [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
              ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 5
+            + [("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 2
             + [("if", ran_unless_skipped)] * 2,
             declared,
         )
