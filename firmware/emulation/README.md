@@ -43,15 +43,27 @@ task fw:emulate
 `fw:emulate` builds the target environment, hands the emulator the artefact that
 build wrote, exercises every channel, runs the closed-loop check, and asserts
 both. It is also part of `task fw:verify`, the complete verification run
-nightly against main, which runs it unconditionally. A build round's gate,
-`task check:round`, runs it only when the branch changes a path it reads, as
-declared in [`../tools/round_gate.py`](../tools/round_gate.py). The same gate
-runs the board check and the tests of the board tooling after it, as a tier of
-their own, only when the branch changes a board design, anything a board design
-reads, the board tooling, the round gate's own code or `Taskfile.yml`, judged on
-the changed paths alone; the nightly run runs them unconditionally. Neither
-runs the check's seeded-fault proof, which stays on demand
-([`../../hardware/README.md`](../../hardware/README.md)).
+nightly against main, which runs every unit unconditionally and checks every
+unit's declaration of what it reads. A build round's gate, `task check:round`,
+the only verification a change gets before it merges, runs each test module of
+the suite as a verification unit of its own, only when what it reads changed
+since it last passed on this machine: each module declares its reads in its own
+`UNIT_READS`, the builds and simulation runs several modules share are products
+declared in [`verification-units.yaml`](verification-units.yaml), built first,
+and the round keys each unit on the content of what it reads, its declaration,
+the gate's own code and its tools' versions
+([`../tools/round_gate.py`](../tools/round_gate.py)). The passes are kept for
+seven days in `.git/verification-passes`, shared by every worktree of the clone,
+and `task check:round -- --fresh` disregards them. The same gate runs the board
+units after the emulation tier, each design's check and each board tooling test
+file only when what it reads changed since it last passed; the nightly runs them
+all. Neither runs the check's seeded-fault proof, which stays on demand
+([`../../hardware/README.md`](../../hardware/README.md)). `task check:round` is
+the task this project declares for a build round, and there is no separate
+pull-request gate; the nightly checks each unit's declaration by what the unit
+is seen to read, by each build's compiler dependency output and by the host
+tier's closed-tree run. A round that selects a board tooling test needs KiCad,
+the rasteriser and a monospaced font for it.
 
 To re-run a single exercise by hand without the suite, each run leaves a
 complete emulator script beside the artefact:

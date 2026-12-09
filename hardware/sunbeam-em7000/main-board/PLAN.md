@@ -55,7 +55,7 @@ Written 2026-11-10 on branch `req/DEL-MAINTENANCE/pre-order-check-fixes` (HEAD 4
 ## Folder and tooling facts this plan relies on
 
 - `task hw:verify` runs `board_check.py --root .`, which finds designs from git's tracked `.kicad_pro` files. There are no subset flags. A tracked schematic or layout with no project beside it fails `design_discovery`.
-- The round gate's board tier (`BOARD_READS` in `firmware/tools/round_gate.py` covers `hardware/`) runs on any change under `hardware/`. A KiCad file in the working tree that git does not track fails the round. So every scratch copy lives outside the worktree (outside the repository).
+- The round gate runs each board unit (each design's check, each board tooling test file) whose declared reads changed since it last passed. A KiCad file in the working tree that git does not track fails the round. So every scratch copy lives outside the worktree (outside the repository).
 - `separation-basis.yaml` and `controller-part.yaml` sit in the machine folder `hardware/sunbeam-em7000/` and apply to every design under it. The design-folder records (`pin-allocation.yaml`, `parts-specification.yaml`, `catalogue-extract.yaml`, `derating-policy.yaml`, `pin-limits.yaml`, `board-rules.yaml`, `manufacturer-limits.yaml`, `schematic-spec.yaml`, `controller-input-map.yaml`) are found by the nearest-folder rule, so v2 carries its own copies.
 - `task hw:history -- --board main-board.kicad_pcb` (run from the v2 folder) needs, in this order of commits:
   1. `layout-plan.md` floorplan and plan, `circuit-proof.md`, its netlist and inputs, and `bring-up-provision.md`, all before the first commit whose board holds a footprint;

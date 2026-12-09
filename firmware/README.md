@@ -261,7 +261,7 @@ first build; after that both build offline.
 Everything runs from the repository root through the task runner:
 
 ```sh
-task check:round   # a build round's gate: the host tier only if the branch changes what it reads, the emulation tier only if it changes what it reads, the board tier only if it changes a board design or what one reads, the sweep of the changed plant lines
+task check:round   # a build round's gate: each verification unit whose inputs changed since it last passed, then the sweep of the changed plant lines; task check:round -- --fresh runs every unit
 task check:daily  # the latest nightly verification of main: green, red, none or unknown, then the commit and the run's link, and whether the night carried an earlier full pass (needs gh, signed in)
 task fw:verify     # the complete verification, run nightly: every environment, check, test and host build, the emulation tier, the board check and its tooling tests, the arithmetic sweep, the placement and critical routing history of every board that records a placement
 task fw:build      # the environments only
@@ -274,131 +274,122 @@ task docs:check    # the generated component documents against regenerated outpu
 
 The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
 
-Verification runs at two cadences. A build round runs `check:round` once, and
-it is the only verification a change gets before it merges. It runs the host
-tier in full — every build, every build-time check, every host test and every
-host executable under the sanitizers, because that tier is the only one that
-catches memory and undefined-behaviour defects — but only when the branch
-changes something the host tier reads: anything under `firmware/`, the
-`Taskfile.yml` that runs it, the workflow declarations under
-`.github/workflows/` that the firmware tooling's tests check, or one of the few
-other files those tests open (`CLAUDE.md`, `.gitattributes`,
-`hardware/README.md`, `hardware/tools/board_check.py`,
-`hardware/tools/board_views.py`,
-`hardware/tools/tests/board_kicad_fixtures.py`, and the converter resolution and
-settling record (`docs/sunbeam-em7000/converter-resolution-and-settling.md` and
-`docs/sunbeam-em7000/converter-resolution-and-settling.json`) with the files it
-is computed from
-(`hardware/sunbeam-em7000/main-board/pin-allocation.yaml`,
-`hardware/sunbeam-em7000/main-board/controller-input-map.yaml`,
-`hardware/sunbeam-em7000/main-board/parts-specification.yaml`,
-`hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` and
-`hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py`); no
-board design among them). That set of paths
-is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py).
-The complete verification holds every host unit to what it declares it reads:
-`task fw:host-closure` runs the tier in a git repository holding only the
-tracked files among the union of the host units' declared inputs, as
-[`tools/unit_reads.py`](tools/unit_reads.py) reads them (`--include-untracked` to
-the tool also takes new files not yet committed, for a probe before commit), so
-a unit that starts reading anything else fails at night rather than slipping
-past the round's selection. A branch that changes
-only documents the tests do not open, the requirement graph or a board design
-runs neither the host tier nor the emulation tier. The round runs the emulation
-tier only when the branch changes something the emulation reads: anything under
-`firmware/`, the analysis records under `docs/` the emulation suite checks
-against, or the `Taskfile.yml` that runs it. What changed is measured from the
-branch's merge-base with `origin/main`, against the working tree, so uncommitted
-edits and new files count. `origin/main` is the repository's own
-remote-tracking copy, not fetched. A stale one can mis-measure a branch, so it
-is kept rare by branching from a freshly fetched `main` rather than checked for.
-That set of paths is declared once, as
-`EMULATION_READS` in [`tools/round_gate.py`](tools/round_gate.py). When there is
-no remote-tracking `origin/main`, the base cannot be resolved, the changed
-paths or lines cannot be read, or the lines of a changed C source or header
-cannot, the gate runs emulation rather than skipping it; the host tier runs
-whenever the paths cannot be told. The
-selection saves time; it is not a trust boundary against whoever controls the
-tree it runs in, and a change that escapes it meets the reviews before it
-merges and the nightly complete verification after. A branch that edits only
-the triage record, or removes a test that killed mutants on plant lines the
-branch does not change, changes no line the sweep below is restricted to, so
-what that does to the sweep is looked at only by the nightly. Its statements name the base and `HEAD`
-commits it measured between.
+Verification runs at two cadences. A build round runs `check:round` once, the
+task this project declares for a build round, and it is the only verification a
+change gets before it merges; there is no separate pull-request gate. It runs
+each verification unit whose inputs changed since it last passed on this
+machine. A unit is the smallest piece of verification that runs in a process of
+its own: a build, a build-time check, a firmware unit-test suite, a test file of
+the tooling, a host executable's run under the sanitizers, an emulation test
+module, the pre-order check of one board design and the like. Each declares
+what it reads, in its tier's `verification-units.yaml` or, for a test module, in
+its own `UNIT_READS`, and [`tools/unit_reads.py`](tools/unit_reads.py) reads the
+declarations, following each module's imports and the products it consumes.
+[`tools/unit_passes.py`](tools/unit_passes.py) keys each unit on the content of
+every file it reads as the working tree holds it (uncommitted edits and new
+files that are not ignored included), whether git tracks each, the list of
+them, its declaration, the round gate's own selection code and the versions of
+the tools it names, and the round runs the unit unless a pass younger than
+seven days is recorded for that key. A pass is recorded only after the unit
+passes. The passes are kept in `.git/verification-passes` (under the clone's
+common git directory, so every worktree of the clone shares them; they never
+leave the machine) and dropped after seven days; `task check:round -- --fresh`
+disregards them and runs every unit. A unit whose declaration cannot be read,
+names a missing path or an unknown product, or declares nothing runs in every
+round and is named; an unreadable store runs every unit. The gate keeps no list
+of paths of its own.
 
-After emulation the round runs the board tier, which holds every board design
-the repository tracks to KiCad's own rule checks (`task hw:verify`) and runs the
-tests of the board tooling without those that run the check's seeded-fault proof
-(`task hw:test:round`). It runs only when the branch changes a tracked KiCad file
-anywhere, anything under `hardware/`, anything a board design reads, the shared
-tool test runner (`tools/run_tool_tests.py`), the round gate's own code, or `Taskfile.yml` taken whole, as the emulation tier takes it,
-so a firmware branch that edits that file also runs the board tier. That
-decision is declared as `BOARD_READS` in [`tools/round_gate.py`](tools/round_gate.py),
-with the files the designs read listed by `task hw:reads`. It is judged on the
-changed paths alone: it runs when they cannot be told or when that listing
-fails, and not on unknown changed lines, which emulation also runs on. A branch
-that changes none of those paths, a firmware-only branch that leaves
-`Taskfile.yml` and the test runner alone included, skips the tier and needs no KiCad, rasteriser or
-font. A KiCad design file in the working tree that git does not track fails the
-round, naming it, because the check finds only tracked designs. A missing or
-too-old KiCad, rasteriser or monospaced font stops the round naming the tool
-rather than skipping the tier. [`../hardware/README.md`](../hardware/README.md)
-gives the tier's whole account, the proof's place and the tools' sources.
+The units run tier by tier, each through the runner its kind declares in its
+tier's declaration file, told exactly which units to run: the host tier (the
+builds of `task fw:build`, the build-time checks of `task fw:check`, the
+firmware's unit-test suites through `tools/run_host_tests.py --suite` and the
+tooling's test files through `tools/run_tool_tests.py --only`, both of `task
+fw:test`, and the host executables through `tools/run_host_artefacts.py
+--environment`, of `task fw:run`), the component documents (below), the
+emulation tier (the test modules of `task fw:emulate`), the board tier (the
+frozen-pass check, then the pre-order check one design at a time, then the
+board tooling's test files, which need KiCad, the rasteriser and a monospaced
+font, without those that run the seeded-fault proof, which stays on demand;
+[`../hardware/README.md`](../hardware/README.md) gives its account) and the twin tier (one unit per test file). A product a
+selected unit consumes, such as a build whose output a check reads, is built
+first, even when its own build unit is skipped. A tier with no selected unit is
+not started. A first round on a machine with no recorded pass runs every unit
+and needs every tool; once passes are recorded a round needs only the tools of
+the units it selects, and a selected unit whose tool is missing or too old stops
+the round naming the tool. The complete verification holds every unit to what
+it declares it reads: `task fw:host-closure` runs the host tier in a closed
+tree, a git repository holding only the tracked files among the union of the
+host units' declared inputs (`--include-untracked` to the tool also takes new files not yet
+committed, for a probe before commit), and `task fw:unit-reads` judges each
+unit's declaration against what it was seen to read and each build's compiler
+dependency output, so a unit that starts reading anything else fails at night
+rather than being skipped by a round. The selection saves time; it is not a
+trust boundary against whoever controls the tree it runs in, and a change that
+escapes it meets the reviews before it merges and the nightly complete
+verification after.
 
-After those tiers the round runs the mutation sweep restricted to the mutants
-on the lines the branch changes in the sweep's population, and never the full
-sweep. A changed line is a line on the new side of a zero-context diff from the
-same merge-base to the working tree, and every line of a new file not yet
-committed; a file with any hunk counts as changed, one that only deletes lines
-or is deleted outright included. The diff options and environment that shape
-a hunk are pinned; a content filter a repository declares in its gitattributes
-is the repository's own and is applied, and this repository declares none for
-the sweep's sources. A line the mutation tool's own changed-lines mode takes in
+After the tiers the round runs the mutation sweep restricted to the mutants on
+the lines the branch changes in the sweep's population, and never the full
+sweep. What changed is measured from the branch's merge-base with `origin/main`,
+against the working tree, so uncommitted edits and new files count.
+`origin/main` is the repository's own remote-tracking copy, not fetched. A
+changed line is a line on the new side of a zero-context diff from that
+merge-base to the working tree, and every line of a new file not yet committed;
+a file with any hunk counts as changed, one that only deletes lines or is
+deleted outright included. The diff options and environment that shape a hunk
+are pinned; a content filter a repository declares in its gitattributes is the
+repository's own and is applied, and this repository declares none for the
+sweep's sources. A line the mutation tool's own changed-lines mode takes in
 beyond those is run but not drawn. Which files are in the population is the
 sweep's own derivation from the tree, as for the full sweep. Everything a
 changed file now carries is listed without running it, and only the mutants on
 changed lines are run, so a one-line change does not run the hundreds of
 mutants its file carries; a changed file whose mutants are missing rather than
-absent fails the round as a sweep that could not look. A survivor on a
-changed line is judged against `mutation_triage.yaml` as the full sweep judges
-it, and every judgement about a changed file is checked against everything that
-file now carries, so a judgement stranded by moved or deleted lines fails the
-round rather than the next night. A branch changing no line in the population
-runs no sweep and does not need the mutation toolchain; one that does needs
-LLVM 19 and the matching Mull package, and fails the round on a host without
-them. When the gate cannot tell which lines changed, the host and emulation
-tiers still run, and the round then fails, naming the cause and what to do: it
-cannot clear the change as touching no plant line, and it does not run the full
-sweep instead. A file whose own lines alone cannot be read fails the round that
-way only when it is in the sweep's population; a document no sweep draws from
-going unread does not.
+absent fails the round as a sweep that could not look. A survivor on a changed
+line is judged against `mutation_triage.yaml` as the full sweep judges it, and
+every judgement about a changed file is checked against everything that file
+now carries, so a judgement stranded by moved or deleted lines fails the round
+rather than the next night. A branch changing no line in the population runs no
+sweep and does not need the mutation toolchain; one that does needs LLVM 19 and
+the matching Mull package, and fails the round on a host without them. When the
+gate cannot tell which lines changed, as when there is no remote-tracking
+`origin/main`, the tiers still run, and the round then fails, naming the cause
+and what to do: it cannot clear the change as touching no plant line, and it
+does not run the full sweep instead. A file whose own lines alone cannot be read
+fails the round that way only when it is in the sweep's population. A branch
+that edits only the triage record, or removes a test that killed mutants on
+plant lines the branch does not change, changes no line the sweep is restricted
+to, so what that does to the sweep is looked at only by the nightly.
 
-It stops at the first failing tier and says what was not reached, the board tier
-and the sweep included, and whether the emulation and board tiers would have
-run; otherwise its last lines, printed after the sweep, state the whole round's
-verdict: which tiers ran and, for a skipped one, why and which changed paths it
-judged by, and whether
-the sweep ran, was skipped because no changed line is in its population, or
-could not run, with how many changed lines it covered and whether it found a
-problem or could not look. Its exit status is the verdict.
+A failing unit stops the round, and the units after it and the sweep are not
+reached. The closing lines, printed after the sweep, state the whole round's
+verdict, each a plain statement that can be read on its own: for each tier,
+every unit that ran and whether it passed, every unit skipped with the time of
+the pass it relied on and the time it saved, read from the per-unit durations
+file (`unit-durations`) of the last nightly that ran in full, fetched by run id
+(`tools/daily_status.py --durations`), or why that time is unknown, and every
+unit not reached; a unit that reads a file from the last commit and so verified
+the committed version of a file the working tree changes is named with the
+file; and whether the sweep ran, was skipped because no changed line is in its
+population, or could not run, with how many changed lines it covered and whether
+it found a problem or could not look. Its exit status is the verdict.
 
-The round also runs the component document check (`task docs:check`), a unit of
-the host group that is not a host-tier task, when the branch changes a path the
-document generator lists as read (`task docs:reads`, which holds every path the
-documents cite as well as every file they are drawn from, the tables of the machine's
-folder under `tables/` among them, the register of dated records
-(`tables/dated-records.yaml`), the note templates under `templates/`, and the folder of the real-record tests) or the round gate's
-selection code, `Taskfile.yml`, `firmware/tools/run_tool_tests.py`, `CLAUDE.md` or
-this file (`DOCS_SELECTION`), and when that cannot be told. After its check of the
-documents the task runs the tests over the real machine record
-(`firmware/tools/record_tests`, through `run_tool_tests.py --tests`), which are
-not host-tier tests and which `fw:test` does not discover; their output goes to
-standard error, so `task docs:check -- --format json` still prints one JSON
-document. It needs PyYAML.
+The component document check (`task docs:check`) is a unit of its own in the
+round, between the host and emulation tiers, run when anything the document
+generator lists as read changed since it last passed (`task docs:reads`, which
+holds every path the documents cite as well as every file they are drawn from,
+the tables of the machine's folder under `tables/` among them, the register of
+dated records (`tables/dated-records.yaml`) and the note templates under
+`templates/`). Each test file over the real machine record
+(`firmware/tools/record_tests`, run through `run_tool_tests.py --tests` after the
+check of the documents) is a unit of its own beside it, selected by what it
+declares it reads; those tests are not host-tier tests and `fw:test` does not
+discover them. Their output goes to standard error, so `task docs:check --
+--format json` still prints one JSON document. It needs PyYAML.
 
-The complete verification, `fw:verify`, runs nightly against `main`: the
-component document check unconditionally, every tier
-the round can skip, the emulation tier and the board check and its tooling tests
+The complete verification, `fw:verify`, runs nightly against `main` and runs
+every unit, whatever passes are recorded: the component document check, the host
+tier, the emulation tier and the board check and its tooling tests, all
 unconditionally, the full sweep of the plant model's arithmetic, then the circuit proof check (`sim:circuit-proof`, which holds each board's simulation decks to its schematic's values and to their committed results with ngspice 47 built on the runner; the round never runs it), then the signal study check (`sim:signal-study`, which holds each board's signal study to the board files its manifest pins and, with ngspice 47 and a C compiler, to its committed figures; the round holds only the pinned hashes, in the board tooling's tests), and, after it, the placement and critical routing history of every board whose tracked layout plan holds a placement section (`hw:history:all`, which needs the whole history and refuses a shallow clone; the round never runs it). It stays the single declaration of every gate, and
 the round hands the task runner the same tasks rather than copies of their
 commands. Unlike the round it does not stop at a failure: every gate runs to
