@@ -1,0 +1,27 @@
+id: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK
+type: deliverable
+category: solution
+title: The real machine record's tests run with the component document check, not in the host tier
+status: active
+version: 1
+text: |
+  The hand-started nightly full verification of this branch (run 48166358787, 2026-12-09) fails fw:host-closure: running the host tier in a tree holding only the tracked files under the round gate's HOST_READS fails 13 tests of firmware/tools/tests/test_component_docs.py, in its two classes over the real machine record (TheRealMachineRecordRendersFromItsChannelTable and TheTablesAreDescribedWhereTheCheckIsDescribed). They open the machine record's tables, templates and generated documents and, through the generator, the requirement graph and every cited path, none of which the host tier declares. SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C4 requires the host tier to pass in that tree. Earlier nightlies overran their time budget before reaching it.
+
+  Settled for the build:
+    - Those two classes move out of the modules fw:test discovers into a test module of their own, run by the component document check (docs:check) after its check of the real folder, so the round runs them when the branch changes a path the generator reads or the module itself, and the nightly runs them unconditionally with docs:check. The generator's reads listing names the new module, as it names the generator's other tests, so a change to it selects docs:check.
+    - HOST_READS does not grow: declaring the graph and the machine record would run the host tier, and its emulation-length gate, on every graph or document edit, which the round's selection exists to avoid.
+    - No test is weakened, skipped or loses an assertion; each moved test keeps its name and trace comment.
+    - Every restatement of what docs:check runs and of what the host tier reads (the task's description, CLAUDE.md, firmware/README.md, the round gate's comments) is corrected to match, with the tests that hold that text.
+
+  Out of scope: the generator's behaviour, other host-dependence in the nightly (the twin bridge's strict C build is a separate leaf), and the rest of test_component_docs.py.
+rationale: |
+  DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL holds each unit's declaration to the whole of what it reads. The real-record tests read what docs:check's selection already declares and the host tier's deliberately does not, so they belong to docs:check's unit; growing HOST_READS instead would defeat the round's selection for every graph edit.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C2
+    type: targets
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C1
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by

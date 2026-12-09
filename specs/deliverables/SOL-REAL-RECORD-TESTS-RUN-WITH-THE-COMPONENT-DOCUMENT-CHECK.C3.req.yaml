@@ -1,0 +1,12 @@
+id: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C3
+type: criterion
+title: Every statement of what docs:check runs and what the host tier reads matches the delivered behaviour
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The docs:check task description, CLAUDE.md, firmware/README.md and the round gate's comments say docs:check runs the real machine record's tests as well as its check, and none says the host tier runs them; where a test already holds one of those texts, it holds the new wording. Out of scope: wording about other units.
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2
+type: criterion
+title: The real machine record's tests run with the component document check and are selected by what the generator reads
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The moved tests run as part of docs:check and fail it when one fails, and fw:test no longer runs them; the generator's reads listing names their module; a round gate test over a synthetic repository shows a change to that module or to a table selects docs:check and a change to neither leaves it unselected; every moved test keeps its name, trace comment and assertions. Out of scope: the generator's behaviour.
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK
+    type: criterion-of

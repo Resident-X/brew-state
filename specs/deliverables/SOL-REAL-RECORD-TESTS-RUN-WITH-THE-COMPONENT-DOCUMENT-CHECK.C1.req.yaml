@@ -1,0 +1,12 @@
+id: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C1
+type: criterion
+title: The host tier passes in a tree holding only the files it declares it reads
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  fw:host-closure passes on this repository: fw:build, fw:check, fw:test and fw:run run in a git repository holding only the tracked files under HOST_READS, and no host test opens a file outside them; HOST_READS gains no path. A Linux run of the unit (the hosted nightly) demonstrates it. Out of scope: how long the run takes.
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK
+    type: criterion-of

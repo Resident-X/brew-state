@@ -1,0 +1,24 @@
+id: SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C
+type: deliverable
+category: solution
+title: The twin bridge builds under glibc at the project's strict C standard
+status: active
+version: 1
+text: |
+  The hand-started nightly full verification of this branch on its hosted Linux runner (run 48166358787, 2026-12-09) fails twin:test:bridge: twin/bridge/bridge.c reads the monotonic clock with clock_gettime and CLOCK_MONOTONIC, which glibc does not declare when the build asks for strict ISO C. The bridge is compiled with the firmware's native environment flags, which ask for -std=c11. macOS declares them regardless, so the bridge built on the author's machine and in every build round. Earlier nightlies overran their time budget before reaching this unit.
+
+  Settled for the build:
+    - bridge.c states the POSIX level it needs, _POSIX_C_SOURCE 200809L, in its own file before its first include, as firmware/test/test_host_report/test_host_report.c does. No feature-test macro or language-standard change is added to the firmware's flags or to the bridge's build script: widening every native environment's library surface to fix one file would let further non-ISO names in unnoticed on either host.
+    - The clock stays monotonic: ISO C has no monotonic clock, and pacing against a wall clock that can step is not acceptable.
+    - The bridge's behaviour, protocol and output are unchanged.
+
+  Out of scope: other host-dependence in the nightly (the host tier's undeclared reads are a separate leaf), and how the round selects twin units.
+rationale: |
+  Stating the feature level in the one file that needs it keeps the firmware's strict ISO C build as the guard it is, the same choice SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C settles for the host tests, and restores a clean-checkout build on the hosted runner.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C1
+    type: targets
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C2
+    type: targets
