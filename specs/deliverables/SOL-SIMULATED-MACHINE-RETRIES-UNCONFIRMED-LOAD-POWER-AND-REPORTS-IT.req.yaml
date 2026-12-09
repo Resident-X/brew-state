@@ -35,6 +35,10 @@ links:
     type: depends-on
   - target: REQ-ACTUATION-CONFIRMATION-001.C8
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5-brief-retries
+  fingerprint: 56f4e7ac424229fbe971920d14bd24e17ab1dfc998675f518bdd1890fb069325
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition
