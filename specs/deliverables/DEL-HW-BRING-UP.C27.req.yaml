@@ -1,0 +1,13 @@
+id: DEL-HW-BRING-UP.C27
+type: criterion
+title: Each pressure transducer is checked on the bench for its circuit-to-body insulation and an isolated signal ground before it is fitted
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |-
+  Each pressure transducer to be fitted, the steam-path and the brew-path part, is checked on the bench before it is fitted, because its circuit-to-body insulation is functional insulation carried to bring-up rather than a rating its maker publishes as a withstand (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL): its insulation resistance between its circuit, all its leads joined, and its body is measured at the insulation tester's 500 V range and held to the limit the steam-path assembly record states for it, and its signal ground is shown isolated from its body. A part below its limit, or whose signal ground is tied to its body, is not fitted. The readings and the outcome are recorded.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of

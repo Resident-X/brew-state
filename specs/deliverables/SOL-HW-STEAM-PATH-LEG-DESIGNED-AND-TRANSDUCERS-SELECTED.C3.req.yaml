@@ -1,12 +1,12 @@
 id: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C3
 type: criterion
-title: Each fitted transducer's insulation withstand between circuit and wetted body is recorded from its maker's current document
+title: Each candidate transducer's circuit-to-body insulation is recorded as its maker publishes it
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  For every pressure transducer selected, the steam-path and the brew-path part alike, the insulation withstand between its sensing circuit and its wetted body is recorded with its test voltage, its duration, its test points and its rated working isolation voltage, each as published or recorded as not published, and its source (document, page and day read). An insulation resistance figure is not a withstand and is not recorded as one, and a withstand that cannot be sourced is recorded as absent and not as adequate. Out of scope: judging the withstand against the barrier the separation basis declares, which the insulation judgement leaf owns.
+  For every candidate either channel's class admits, the steam-path and the brew-path alike, the insulation between its sensing circuit and its wetted body is recorded as its maker publishes it, with its source (document, page and day read): a withstand with its test voltage, its duration, its test points and its rated working isolation voltage, an insulation resistance with its test voltage, each as published or recorded as not published. An insulation resistance figure is not a withstand and is not recorded as one. Out of scope: the limit a fitted part's bring-up measurement is held to, which SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED states.
 links:
   - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED
     type: criterion-of

@@ -2,12 +2,12 @@ id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C4
 type: criterion
 title: Every figure the constraints record holds pending against the assembly is recorded with its source and its pending mark ended
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 closes_by: cascade
-text: |
-  The marks end only on a sourced figure.
+text: |-
+  The marks end on a sourced figure, or, for a figure the decision on the pressure sensors' insulation carries to bring-up, on the stated measurement and its limit.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
     type: criterion-of

@@ -1,11 +1,11 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
 type: deliverable
 category: solution
-title: Each fitted pressure transducer's withstand is judged against the earth-referenced water-path barrier, and the assembly's pending marks are ended
+title: Each channel's chosen pressure transducer is recorded with its insulation as published and its bring-up limit, and the assembly's pending marks are ended
 status: active
-version: 1
+version: 2
 text: |-
-  Records that both pressure sensors' wetted bodies sit in earth-referenced water, judges each fitted transducer's sourced withstand against the basic low-voltage-to-earth barrier the signed separation basis declares for it with the arithmetic shown, and ends every pending mark the constraints record holds against the steam-path assembly on a sourced figure.
+  Records, for each channel, the pressure transducer the owner chooses from the class the steam-path assembly record specifies, with its circuit-to-body insulation as its maker publishes it; records that both pressure sensors' wetted bodies sit in earth-referenced water, so that insulation is functional and not a barrier (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); states the limit the fitted part's bring-up measurement is held to; and ends every pending mark the constraints record holds against the steam-path assembly.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C3
     type: derives-from
@@ -21,6 +21,8 @@ links:
     type: justified-by
   - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED
     type: depends-on
+  - target: DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL
+    type: justified-by
 design_question_answers:
   - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
     class: whole-set

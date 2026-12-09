@@ -1,17 +1,17 @@
 id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
 type: deliverable
 category: task
-title: The pressure transducers are selected and their insulation judged against the separation basis, and the steam-path condensate leg is designed
+title: The pressure transducers' class is specified with qualifying candidates, the owner's choice is recorded with its insulation, and the steam-path condensate leg is designed
 status: active
 priority: must
 level: task
-version: 2
+version: 3
 text: |
-  The steam-path assembly is the off-board assembly holding the steam-path pressure transducer and the condensate leg that brings steam to it. The brew-path pressure transducer is the machine's other wetted pressure sensor, read on the brew header the main board already carries. Both sensors' wetted bodies sit in the same earth-referenced water and are judged against the barrier the signed separation basis declares for them, so this task selects each pressure transducer actually fitted, judges its insulation, and designs the steam-path leg. The machine's plumbing is otherwise left as built.
+  The steam-path assembly is the off-board assembly holding the steam-path pressure transducer and the condensate leg that brings steam to it. The brew-path pressure transducer is the machine's other wetted pressure sensor, read on the brew header the main board already carries. Both sensors' wetted bodies sit in the same earth-referenced water, so their circuit-to-body insulation is functional insulation and not a barrier the design relies on (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); this task specifies the class each pressure transducer must meet with the candidates that qualify, records the part the owner chooses from it with its insulation as published and the limit its bring-up measurement is held to, and designs the steam-path leg. The machine's plumbing is otherwise left as built.
 
   Each transducer fits the board as designed and ordered: its signal, supply and interface read on the header the board allocates to it, and the board is not changed to suit a part. The steam-path transducer's full scale, proof and burst meet the basis recorded for it, and its media temperature rating meets the temperature the leg delivers to it. The brew-path transducer's full scale covers the brew pump's own maximum pressure, recorded with its source, because the brew relief is set below that maximum and the sensor is read under the relief's setting; its proof pressure and media temperature rating hold at either tap position. Each sensor, at whichever tap position, stays connected through the PTFE tube the separation basis declares, and every part of the steam-path leg that holds steam is rated for the basis pressure and media temperature. Where the brew tap is sited, and the fitting of either sensor, are out of scope: the brew siting waits on the inspection of whether a check valve lies between the brew pump's outlet and the block.
 
-  The media temperature the steam-path transducer must survive is stated in the basis, and the cited candidates are checked against bare steam there; the temperature the leg delivers, and the check of the part actually fitted against it, are this task's. The assembly is a bought part and a fitted leg and not a board, so it has no schematic, layout or production files.
+  The media temperature the steam-path transducer must survive is stated in the basis, and the cited candidates are checked against bare steam there; the temperature the leg delivers, and the check of each candidate against it, are this task's. The assembly is a bought part and a fitted leg and not a board, so it has no schematic, layout or production files.
 rationale: |
   Amended at slicing (2026-12-08). The constraints record's pending row for the fitted barrier parts names "the pressure sensors' insulation" in the plural and hands it to the design task of the board or assembly carrying each part, and this task's criterion on the earth-referenced water already speaks of both sensors, but its selection and withstand criteria named only the steam-path transducer. No other node selects the brew-path transducer or sources its withstand: the decision that retains the brew sensor (DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT) picks no part, the header allocation fixes only signal and header, and the component specification states the part is not selected there. As written the task could never end that pending mark, so the selection and withstand criteria now cover each pressure transducer; the two share one barrier and one record. The brew range is bounded by the pump's own maximum rather than waiting on the relief setting, because the relief decision (DEC-BREW-RELIEF-VALVE-IS-SAFETY-ONLY) sets the relief below that maximum.
 
@@ -31,3 +31,5 @@ links:
     type: targets
   - target: REQ-MEASUREMENT-001.C8
     type: targets
+  - target: DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL
+    type: justified-by

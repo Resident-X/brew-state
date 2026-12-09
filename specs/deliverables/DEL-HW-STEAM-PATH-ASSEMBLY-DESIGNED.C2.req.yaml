@@ -1,13 +1,13 @@
 id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C2
 type: criterion
-title: Each pressure transducer actually fitted is selected and its insulation withstand between circuit and wetted body is recorded from its maker's current document
+title: Each pressure transducer to be fitted is chosen from its channel's class and its circuit-to-body insulation recorded as its maker publishes it
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: inspection
 closes_by: cascade
-text: |
-  This covers the steam-path and the brew-path transducer. A withstand that cannot be sourced counts as absent and not as adequate, and an insulation resistance figure is not a withstand.
+text: |-
+  This covers the steam-path and the brew-path transducer. Each is chosen by the owner from the class this task specifies for its channel, and its circuit-to-body insulation is recorded as its maker publishes it: a withstand where one is published, and otherwise the insulation resistance or nothing, recorded as such, with the measurement and limit bring-up holds the fitted part to (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL). An insulation resistance figure is not a withstand and is not recorded as one.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
     type: criterion-of
