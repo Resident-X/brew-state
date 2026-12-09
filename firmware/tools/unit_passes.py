@@ -313,45 +313,101 @@ def selection_digest(folder: str = HERE) -> str:
 
 _SCRIPT = re.compile(r"[^\s\"'=]+\.py\b")
 _VARIABLE = re.compile(r"\{\{\s*\.(\w+)\s*\}\}")
+_LEADING_CD = re.compile(r"^\s*cd\s+(\S+)\s*&&")
 
 
-def _task_scripts(task: dict, root: str) -> List[str]:
-    """The Python scripts a task's commands start, as repository paths of files that exist, the task file's
-    plain variables filled in where a command writes them."""
+def _scope_variables(task: dict, root: str) -> Dict[str, object]:
+    """The variables a task's commands can name, the task's own over its file's over the root file's, with the
+    two folder variables the task runner fills in."""
     scope = task.get("scope") or {}
-    plain = {str(key): value for layer in ((scope.get("root") or {}).get("vars") or {}, scope.get("vars") or {},
-                                           task.get("vars") or {})
-             for key, value in layer.items() if isinstance(value, str) and "{{" not in value}
-    folder = _VARIABLE.sub(lambda match: plain.get(match.group(1), "."), str(task.get("dir") or ""))
-    if os.path.isabs(folder):
-        folder = ""
-    found = []
-    for command in task.get("cmds") or []:
-        for word in _SCRIPT.findall(command):
-            word = _VARIABLE.sub(lambda match: plain.get(match.group(1), match.group(0)), word)
-            if "{{" in word:
-                continue
-            for base in (folder, ""):
-                path = os.path.normpath(os.path.join(base, word)).replace(os.sep, "/")
-                if not os.path.isabs(word) and os.path.isfile(os.path.join(root, path)):
-                    if path not in found:
-                        found.append(path)
-                    break
+    found: Dict[str, object] = {}
+    for layer in ((scope.get("root") or {}).get("vars") or {}, scope.get("vars") or {}, task.get("vars") or {}):
+        found.update({str(key): value for key, value in layer.items()})
+    found.update(ROOT_DIR=root, TASKFILE_DIR=root)
     return found
 
 
-def _execution(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, content: "Content") -> dict:
-    """Everything that decides how the round runs a unit besides what the unit reads: the task it belongs to,
-    the runner its kind declares, the task that runner starts and the scripts that task runs with the
-    modules they import."""
-    runner = catalogue.runner(unit)
-    names = [unit.task] + ([runner.task] if runner is not None else [])
-    tasks = {name: catalogue.tasks.get(name) for name in dict.fromkeys(name for name in names if name)}
-    scripts = sorted({path for task in tasks.values() if task for path in _task_scripts(task, catalogue.root)})
+def _render(text: str, variables: Dict[str, object], used: Optional[Set[str]] = None, depth: int = 0) -> str:
+    """The text with each plain variable it names filled in, those it cannot fill left written as they are."""
+    def fill(match: re.Match) -> str:
+        value = variables.get(match.group(1))
+        if not isinstance(value, str) or depth > 8:
+            return match.group(0)
+        if used is not None:
+            used.add(match.group(1))
+        return _render(value, variables, used, depth + 1)
+    return _VARIABLE.sub(fill, text)
+
+
+def _command_scripts(command: str, folder: str, variables: Dict[str, object], root: str) -> List[str]:
+    """The Python scripts one command starts, as repository paths of files that exist; Unreadable when a script
+    word cannot be resolved to one, since the unit would then run something the key does not hold."""
+    rendered = _render(command, variables)
+    start = os.path.normpath(os.path.join(root, folder))
+    leading = _LEADING_CD.match(rendered)
+    if leading:
+        start = os.path.normpath(os.path.join(start, leading.group(1)))
+    found = []
+    for word in _SCRIPT.findall(rendered):
+        path = None
+        if "{{" not in word:
+            for base in (start, root):
+                candidate = os.path.normpath(os.path.join(base, word))
+                if os.path.isfile(candidate) and os.path.commonpath([root, candidate]) == root:
+                    path = os.path.relpath(candidate, root).replace(os.sep, "/")
+                    break
+        if path is None:
+            raise Unreadable(f"the script {word} that the command `{command}` starts cannot be resolved to a "
+                             "file of the repository")
+        if path not in found:
+            found.append(path)
+    return found
+
+
+def _run_commands(unit: unit_reads.Unit, task: dict, runner: Optional[unit_reads.Runner]) -> List[str]:
+    """The commands of the task that run this unit: its own command, the one command a command runner adds
+    words to, or all of the task's commands when the task is what runs."""
+    commands = list(task.get("cmds") or [])
+    if runner is not None and runner.run == "own-command" or runner is None and unit.command:
+        return [unit.command] if unit.command in commands else commands
+    if runner is not None and runner.run == "command":
+        return [command for command in commands if runner.command and runner.command in command] or commands
+    return commands
+
+
+def _task_entry(unit: unit_reads.Unit, name: str, catalogue: unit_reads.Catalogue, content: "Content",
+                runner: Optional[unit_reads.Runner]) -> Optional[dict]:
+    """What one task contributes to how a unit runs: its folder, the commands that run the unit, the
+    environment, the variables those name and the scripts they start with the modules those import."""
+    task = catalogue.tasks.get(name)
+    if not task:
+        return None
+    commands = _run_commands(unit, task, runner)
+    variables = _scope_variables(task, catalogue.root)
+    used: Set[str] = set()
+    texts = [str(task.get("dir") or "")] + commands + [str(value) for value in (task.get("env") or {}).values()]
+    folder = _render(str(task.get("dir") or ""), variables, used)
+    folder = os.path.relpath(folder, catalogue.root) if os.path.isabs(folder) else folder
+    for text in texts:
+        _render(text, variables, used)
+    scripts = sorted({path for command in commands
+                      for path in _command_scripts(command, folder, variables, catalogue.root)})
     if scripts:
         scripts = sorted(set(scripts) | set(unit_reads.import_closure(scripts, catalogue.root)))
-    return {"runner": dataclasses.asdict(runner) if runner is not None else None, "tasks": tasks,
+    return {"file": task.get("file"), "dir": task.get("dir"), "cmds": commands, "env": task.get("env") or {},
+            "deps": task.get("deps") or [], "vars": {key: variables[key] for key in sorted(used) if key in variables
+                                                      and key not in ("ROOT_DIR", "TASKFILE_DIR")},
             "scripts": [[path, content.working(path)] for path in scripts]}
+
+
+def _execution(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, content: "Content") -> dict:
+    """Everything that decides how the round runs a unit besides what the unit reads: the runner its kind
+    declares and the part of the task it is run by that runs it."""
+    runner = catalogue.runner(unit)
+    names = [unit.task] + ([runner.task] if runner is not None else [])
+    return {"runner": dataclasses.asdict(runner) if runner is not None else None,
+            "tasks": {name: _task_entry(unit, name, catalogue, content, runner)
+                      for name in dict.fromkeys(name for name in names if name)}}
 
 
 def _declaration(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, products: Sequence[str],
