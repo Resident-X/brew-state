@@ -23,7 +23,9 @@
 #
 # The entry for the C606 pad pair (pads 1 and 2) was removed on 2026-11-07 on the owner's written instruction, because the layout rule check no longer reports a creepage shortfall for it; the removal excuses nothing and relaxes nothing, and the removal changed no signature day.
 #
-# On 2026-12-03 Claude, composing the re-laid main board, removed nine entries that no pair on the board uses any more: the four creepage and the four clearance entries for the pad pairs of R704, R705, R714 and R715 (written for R_1206_3216Metric at 1.8 mm) and the R704.2 to PUMP_C_MT2 entry (2.05 mm). The pump gate strings are now two 2512 resistors and a fuse per pump (open item M36), whose pads stand 4.7 mm apart, and the re-laid rows keep every other-net gap at or above 2.6 mm, so the check would fail each entry as used by no reported shortfall. The removal excuses nothing and relaxes nothing; no other entry, figure or bound changed. The creepage entry for R606's pads 1 and 2 (0.85 mm, set N) went the same day: after the M49 filter swap the check reports no shortfall for that pair, so it too is used by nothing. It waits for the owner's re-signature of the record.
+# On 2026-12-03 Claude, composing the re-laid main board, removed nine entries that no pair on the board uses any more: the four creepage and the four clearance entries for the pad pairs of R704, R705, R714 and R715 (written for R_1206_3216Metric at 1.8 mm) and the R704.2 to PUMP_C_MT2 entry (2.05 mm). The pump gate strings are now two 2512 resistors and a fuse per pump (open item M36), whose pads stand 4.7 mm apart, and the re-laid rows keep every other-net gap at or above 2.6 mm, so the check would fail each entry as used by no reported shortfall. The removal excuses nothing and relaxes nothing; no other entry, figure or bound changed. The creepage entry for R606's pads 1 and 2 (0.85 mm, set N) went the same day: after the M49 filter swap the check reports no shortfall for that pair, so it too is used by nothing. The owner re-signed the record on 2026-12-09, below, and that removal is signed with it.
+#
+# On 2026-12-09 the owner accepted in the working session, in his answer "Sign both (Recommended)" to re-signing the record with (1) the pressure-sensor water-path barrier removed as functional insulation (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL) and (2) the removal of 2026-12-03 already pending his signature, and Claude entered that acceptance on his behalf as its own commit: the record's own accepted_on reads 2026-12-09, and each of its accepted_exceptions entries keeps its own accepted_on. No figure, pair, distance, reason or bound of any exception changed with the date.
 #
 # On 2026-11-14 the owner, in writing to Claude, accepted the changes the re-laid mains side needed, and Claude entered them: the entries for the pad pairs R105.1 with R105.3 and R105.4 with R105.2 were removed because the layout rule check no longer reports a creepage shortfall for them (the removal excuses nothing and relaxes nothing); the entries for R105.1 with R105.2 and R105.4 with R105.3 now state the 0.51 mm gap the layout leaves between those pads, in place of 0.44 mm; twelve entries of constraint clearance were added for pads of one part, since the layout rule check now reports them at the pad-to-pad terminal clearance, at the land's own gap rounded down to 0.01 mm: R101, R102, R103 and R104 (1.8 mm, 1206 land), R704, R705, R714 and R715 (1.8 mm, 1206 land) and pin 5 of U701 and of U711 against pins 4 and 6 (0.76 mm, the figure their creepage entries already hold); and the wording of the interlock-relay barrier follows the HF115F-I/005-1HS3A now fitted as K201. The new and the changed entries carried accepted_on 2026-11-14 and the record's own accepted_on read 2026-11-14 as the latest acceptance; every other entry kept its signer and day, and no figure of the mains-to-low-voltage or mains-to-mains basis changed.
 # On the same day the owner ruled, in writing to Claude, that the plated holes of J630 and J635 become 0.85 mm, the middle of the 0.80 +0.10/-0.00 mm hole the Kinghelm KH-PH-5P-Z sheet asks for (the stock 0.75 mm is below it), on a project footprint of their own; Claude entered the two same_connector_pins entries of those headers at the 1.15 mm that a 2.0 mm pitch leaves with that drill, in place of 1.25 mm, and they carried accepted_on 2026-11-14 until the acceptance of 2026-11-18. J791, J821 and J861 are the maker's own 0.7 +0.1 mm part and keep the 0.75 mm drill and 1.25 mm, and kept the day 2026-11-06 until the acceptance of 2026-11-18.
@@ -173,7 +175,7 @@
 # the 300 V line-to-neutral row of the rated impulse voltage table, which gives 2.5 kV at
 # overvoltage category II for basic insulation and so 4.0 kV (one step up) for reinforced.
 # Reinforced is the insulation every barrier below that switches or senses mains directly (the safety
-# relay and the isolated measurement chip included) is declared to provide; the pressure-sensor water-path barrier alone is basic (see barrier_types).
+# relay and the isolated measurement chip included) is declared to provide.
 #
 # Pollution degree 2, boards protected against moisture by the enclosure. The enclosure is sealed from
 # the steam wand, but steam may be present in the machine around it and a burst water line beside it
@@ -210,7 +212,6 @@ barriers:
   - valve-switch
   - interlock-relay
   - isolated-measurement
-  - pressure-sensor-water-path
 # Every barrier that switches or senses mains directly (supply module, heater switch, pump drive,
 # supply-timing front end, mains-presence confirm, valve switch, interlock relay, isolated
 # measurement) is reinforced, mains to low
@@ -219,26 +220,24 @@ barriers:
 # (docs/sunbeam-em7000/controller-board-design-constraints.md, Logic supply; reference-machine.md,
 # What the walls are made of). The USB connector, the debug header and the operator's controls sit
 # on the low-voltage side and can be touched, so a single insulation failure must not reach them.
-# The one exception is pressure-sensor-water-path, declared basic, on these facts (owner
-# statements, 2026-10-23; reference-machine.md, line 269 for the first): the machine's heater
-# thermoblocks, solenoids and metal walls elsewhere in the machine (not the cavity's plastic walls) are bonded to
-# protective earth, the inlet earth wire splitting to those metal parts. The pressure sensors connect through PTFE tube, so the sensor
-# body is not bonded to earth, but the water in the tube touches the earthed block and so is
-# referenced to earth through the earthed block (water is a poor earth reference, and the sensor
-# is not itself bonded). A single heater or solenoid insulation fault goes into the earthed block,
-# so on the owner's reading the water path is not mains-live under a single fault. Whether the
-# fault draws enough current to open the inlet fuse or the upstream breaker, in what time, and what
-# potential the block and the water in it reach meanwhile, is not shown by this record: the
-# clearing time and let-through at the declared fault current are recorded by the design task of
-# the board or assembly (the fitted-part design task), and the earth bond's resistance is
-# required by the protective-earth continuity requirement and measured on the finished machine. The barrier is
-# therefore earth-referenced water to the low-voltage electronics, at low-voltage working
-# voltage, and needs basic insulation at that level, not reinforced mains to low voltage; the
-# PTFE tube adds creepage. The remaining risk is a double fault, earth lost and a heater faulted,
-# which the owner takes as outside what the design must survive (no clause of the standard is
-# cited for that) and which relies on the block's earth bond staying sound. If the machine's earth bonding or the PTFE connection changes, the owner
-# re-declares this basis. The owner accepts or corrects each insulation type, this one included,
-# when signing.
+# The pressure sensors' circuit-to-body insulation is not a barrier of this record: it is functional
+# insulation, and no barrier is declared for it (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL,
+# owner decision 2026-12-09). The only path by which mains could reach a sensor's body is through the
+# water from a thermoblock, and the machine's heater thermoblocks, solenoids and metal walls elsewhere
+# in the machine (not the cavity's plastic walls) are bonded to protective earth (owner statements,
+# 2026-10-23; reference-machine.md, line 269 for the first). A single heater or solenoid insulation
+# fault puts mains onto an earthed block, and the fault current holds the block, the water in it and
+# the sensor body at the voltage it drops across the earth path until the fuse or the upstream breaker
+# clears: volts to tens of volts with a sound bond, not mains. Mains reaches the water only if the
+# block's earth bond is lost as well, a double fault the owner takes as outside what the design must
+# survive (no clause of the standard is cited for that). The low-voltage side the transducer's circuit
+# joins is floating behind a Class II supply, so the transducer's insulation separates a floating
+# low-voltage circuit from an earthed metal part. The PTFE tube between sensor and block is kept and
+# adds creepage. The earth bond the reasoning rests on is the protective continuity the machine's
+# bring-up measures (REQ-ELECTRICAL-INSTALL-001.C6); each transducer's insulation resistance and
+# isolated signal ground are measured on the bench before it is fitted (DEL-HW-BRING-UP.C27). If the
+# machine's earth bonding or the PTFE connection changes, the owner re-declares this basis. The owner
+# accepts or corrects each insulation type when signing.
 barrier_types:
   - barrier: supply-module
     insulation: reinforced
@@ -310,14 +309,6 @@ barrier_types:
       - enclosure
     formed_by: >-
       the isolated measurement chip's integral isolation barrier, and the board spacing around it. Bought part U601 AMC131M02 (TI SBASA56, September 2023): creepage 8.0 mm and clearance 8.0 mm, VIOTM 7070 V pk, VIMP 7700 V pk, working voltage VIORM 1700 V pk; 8.0 mm falls below the declared 10.0 mm creepage, the 3.0 mm clearance and 4.0 kV impulse are met; owner-accepted creepage exception.
-  - barrier: pressure-sensor-water-path
-    insulation: basic
-    earth_bonded: false
-    touchable:
-      - water path and steam wand
-      - USB connector
-      - operator controls
-    formed_by: the transducer's insulation between its sensing circuit and the wetted water path, which is referenced to earth through the earthed heater or solenoid block it touches, at low-voltage working voltage, with the PTFE tube between sensor and block adding creepage
 mains_to_low_voltage:
   clearance_mm: 3.0
   creepage_mm: 10.0
@@ -561,8 +552,8 @@ table_rows:
 # each header's pins when accepting. Each accepted_mm is the 2.0 mm pitch less the drill of the
 # header's pad, to be confirmed against the finished layout: J791, J821 and J861 are at 1.25 mm (0.75 mm drill of the JST PH footprint),
 # J630 and J635 are at 1.15 mm (0.85 mm drill of their own project footprint).
-accepted_by: "David Baker (owner), accepted in session 2026-11-18, words \"I accept the separation basis record as signed.\"; and in session 2026-11-28 the seven further item pairs, the record re-signed that day"
-accepted_on: "2026-11-28"
+accepted_by: "David Baker (owner), accepted in session 2026-11-18, words \"I accept the separation basis record as signed.\"; and in session 2026-11-28 the seven further item pairs, the record re-signed that day; and in session 2026-12-09, words \"Sign both (Recommended)\", the record re-signed with the pressure-sensor water-path barrier removed as functional insulation and the removal of 2026-12-03"
+accepted_on: "2026-12-09"
 
 accepted_exceptions:
   - pair: mains_to_mains

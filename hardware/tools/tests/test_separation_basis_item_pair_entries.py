@@ -23,7 +23,7 @@ MAIN = os.path.join("hardware", "sunbeam-em7000", "main-board")
 WALL = os.path.join("hardware", "sunbeam-em7000", "heater-wall-board")
 MAIN_RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 WALL_RECORD = os.path.join(WALL, board_check.RECORD_NAME)
-TODAY = datetime.date(2026, 11, 29)
+TODAY = datetime.date(2026, 12, 9)
 
 #: The entries the main board's record holds besides the 33 of the finished layout still in use (the 42 less the eight 1206 gate-resistor
 #: pad-pair entries removed on 2026-12-03 with the 2512 gate strings and the R606 pad pair the M49 swap cleared), and the pairs they cover (gap in mm, as the check measures them on
