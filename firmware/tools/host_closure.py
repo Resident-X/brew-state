@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Run the host tier in a tree holding only the files the build round declares it reads.
+"""Run the host tier in a tree holding only the union of the host units' declared inputs.
 
-The build round skips the host tier for a branch that changes none of the paths
-round_gate.HOST_READS declares. That is safe only while those paths are the
-whole of what the tier reads: a host test that began reading a document, a
-board design or anything else outside them would then fail on main without the
-round that changed it ever running the tier. This builds a temporary tree from
-the files git tracks under exactly those paths, runs the host tier's tasks in
-it, and fails when any of them fails, so such a read fails the complete
-verification at night. It is not part of the round.
+A build round skips a verification unit whose declared inputs did not change.
+That is safe only while each declaration is the whole of what its unit reads: a
+host unit that began reading a document, a board design or anything else outside
+its inputs would then fail on main without the round that changed it ever
+running it. This builds a temporary tree from the files git tracks among the
+union of the inputs of every unit the host tier's tasks run (fw:build, fw:check,
+fw:test, fw:run: each unit's own files, the repository modules they import, its
+declared paths and the inputs of the products it names, as unit_reads reads
+them), runs the host tier's tasks in it, and fails when any of them fails, so
+such a read fails the complete verification at night. It is not part of the round.
 
-The paths are taken from the round gate, not restated, so there is one
-declaration of them. A declared entry that selects no tracked file fails the run,
-naming it: a stale declaration (a file renamed or removed) would otherwise
-leave the tree short of what the round believes the tier reads, and a set that
-selects nothing at all builds a tree with nothing in it, which would pass every
-host test for free.
+The union is read from the units' own declarations, not restated, so there is
+one declaration of each unit's reads. A host unit with no declaration, or one the
+reader refuses, fails the run, naming it, since the union would then be short of
+what the unit reads; a union that selects no tracked file builds a tree with
+nothing in it, which would pass every host test for free, so it fails the run
+too. With --path the tree holds the tracked files under the paths given instead,
+an entry ending in "/" taking everything beneath it, and an entry that selects no
+tracked file fails the run, naming it.
 
 The tree is a git repository of its own: a tooling test runs git against the
 tree it is in. The files are committed in it with a fixed identity and signing
@@ -31,6 +35,10 @@ copied is printed.
 The tasks are named by the task runner, which hands them to this script, as it
 does for the round gate and the complete verification.
 
+The runs in the tree are not observed as the complete verification's own runs
+are: the observation settings are taken out of their environment, so what they
+read in a temporary tree never reaches the judgement of the declarations.
+
 Usage: host_closure.py --task <executable> --host <task> [--host <task> ...]
                        [--path <path> ...] [--repo <dir>] [--include-untracked]
 """
@@ -44,8 +52,9 @@ import subprocess
 import sys
 import tempfile
 
-import round_gate
 import task_gate
+import unit_observe
+import unit_reads
 
 LABEL = "host closure"
 
@@ -60,12 +69,17 @@ COMMIT_OPTIONS = (
 )
 
 
+def covers(path: str, paths: tuple[str, ...]) -> bool:
+    """Whether a repository path is one of the paths, an entry ending in "/" covering everything beneath it."""
+    return any(path.startswith(entry) if entry.endswith("/") else path == entry for entry in paths)
+
+
 def tracked_under(
     repo: str, paths: tuple[str, ...], include_untracked: bool = False
 ) -> tuple[list[str] | None, str]:
     """The files git tracks under the paths, or None and why they could not be listed.
 
-    A path ending in "/" covers everything beneath it, as in round_gate.reads;
+    A path ending in "/" covers everything beneath it (covers);
     any other is one file. Each is handed to git as a literal path, so no
     character in it is read as a pattern. With include_untracked the files git
     neither tracks nor ignores are listed too.
@@ -83,7 +97,7 @@ def tracked_under(
         if listed.returncode != 0:
             return None, listed.stderr.strip() or "git ls-files failed"
         found.update(path for path in listed.stdout.split("\0") if path)
-    return [path for path in sorted(found) if round_gate.reads(path, paths)], ""
+    return [path for path in sorted(found) if covers(path, paths)], ""
 
 
 def make_repository(tree: str) -> str:
@@ -130,27 +144,54 @@ def copy_into(repo: str, tree: str, files: list[str]) -> list[str]:
     return absent
 
 
+def declared_union(repo: str, host: list[str]) -> tuple[tuple[str, ...] | None, list[dict]]:
+    """The union of the inputs of every unit the host tasks run, or None and the refusals that stop it."""
+    catalogue = unit_reads.discover(repo)
+    files, refusals = unit_reads.union(catalogue, host)
+    if refusals:
+        return None, refusals
+    return tuple(files), []
+
+
 def close(
-    task: str, host: list[str], paths: tuple[str, ...], repo: str, include_untracked: bool = False,
+    task: str, host: list[str], paths: tuple[str, ...] | None, repo: str, include_untracked: bool = False,
 ) -> int:
-    """Run the host tasks in a tree of the tracked files under the paths; return the exit status."""
-    declared = ", ".join(paths)
+    """Run the host tasks in a tree of the tracked files under the paths, or among the
+    union of the host units' declared inputs when no paths are given; return the exit status."""
+    union = paths is None
+    if union:
+        paths, refusals = declared_union(repo, host)
+        if paths is None:
+            task_gate.say(
+                f"HOST CLOSURE FAILED: the union of the host units' declared inputs cannot be read, "
+                f"so the tree would be short of what a unit reads; {len(refusals)} declaration(s) "
+                "missing or refused:"
+            )
+            for refusal in refusals:
+                task_gate.say(f"    {refusal['unit']}: {refusal['entry']}: {refusal['reason']}")
+            task_gate.say("Correct each unit's declaration (firmware/tools/unit_reads.py says where it lives).")
+            return 1
+        declared = f"the union of the host units' declared inputs ({len(paths)} file(s))"
+        selection = f"{declared} selects"
+    else:
+        declared = ", ".join(paths)
+        selection = f"the declared paths ({declared}) select"
     kind = "tracked or untracked" if include_untracked else "tracked"
     files, problem = tracked_under(repo, paths, include_untracked)
     if files is None:
         task_gate.say(
-            f"HOST CLOSURE FAILED: the files git tracks under the declared paths ({declared}) "
+            f"HOST CLOSURE FAILED: the files git tracks among {declared} "
             f"could not be listed: {problem}"
         )
         return 1
     if not files:
         task_gate.say(
-            f"HOST CLOSURE FAILED: the declared paths ({declared}) select no file git tracks "
-            f"in {repo}, so a tree built from them holds nothing and could show nothing. A set "
+            f"HOST CLOSURE FAILED: {selection} no file git tracks "
+            f"in {repo}, so a tree built from it holds nothing and could show nothing. A set "
             "that selects nothing fails the run rather than passing it."
         )
         return 1
-    stale = [path for path in paths if not any(round_gate.reads(file, (path,)) for file in files)]
+    stale = [] if union else [path for path in paths if not any(covers(file, (path,)) for file in files)]
     if stale:
         task_gate.say(
             f"HOST CLOSURE FAILED: {len(stale)} declared path(s) select no file git "
@@ -159,17 +200,17 @@ def close(
         )
         for path in stale:
             task_gate.say(f"    {path}")
-        task_gate.say("Correct HOST_READS in round_gate.py: remove or rename each entry named above.")
+        task_gate.say("Correct the paths given with --path: remove or rename each entry named above.")
         return 1
     with tempfile.TemporaryDirectory(prefix="host-closure-") as tree:
         absent = copy_into(repo, tree, files)
         task_gate.say(
-            f"{LABEL}: copied {len(files) - len(absent)} {kind} file(s) under the declared paths "
-            f"({declared}) into a tree at {tree}, and nothing else."
+            f"{LABEL}: copied {len(files) - len(absent)} {kind} file(s) among {declared} "
+            f"into a tree at {tree}, and nothing else."
         )
         if absent:
             task_gate.say(
-                f"HOST CLOSURE FAILED: {len(absent)} file(s) git tracks under the declared paths "
+                f"HOST CLOSURE FAILED: {len(absent)} file(s) git tracks among {declared} "
                 "are missing from the working tree, so the tree built is not the declared one:"
             )
             for path in absent:
@@ -179,22 +220,29 @@ def close(
         if problem:
             task_gate.say(f"HOST CLOSURE FAILED: the tree could not be made a git repository: {problem}")
             return 1
+        environment = unit_observe.unobserved_environment(os.environ)
         for name in host:
-            status = task_gate.run(task, name, tree, LABEL, "host tier, in the tree of declared paths")
+            status = task_gate.run(task, name, tree, LABEL, "host tier, in the tree of declared inputs",
+                                   env=environment)
             if status != 0:
                 task_gate.say()
+                if union:
+                    advice = ("A task failing here that passes in the full tree has a unit that reads "
+                              "something outside the union: either read only what is declared, or add "
+                              "the path to the declaration of the unit that reads it, so the round runs "
+                              "that unit when it changes.")
+                else:
+                    advice = ("A task failing here that passes in the full tree reads something outside "
+                              "the paths given.")
                 task_gate.say(
                     f"HOST CLOSURE FAILED: {name} failed (exit status {status}) in a tree holding "
-                    f"only the files under {declared}. A task failing here that passes in the "
-                    "full tree reads something outside those paths: either read only what is "
-                    "declared, or add the path to HOST_READS in round_gate.py so the round runs "
-                    "the tier when it changes."
+                    f"only the {kind} files among {declared}. {advice}"
                 )
                 return 1
     task_gate.say()
     task_gate.say(
         f"HOST CLOSURE PASSED: {', '.join(host)} ran and passed in a tree holding only the "
-        f"{len(files)} {kind} file(s) under {declared}."
+        f"{len(files)} {kind} file(s) among {declared}."
     )
     return 0
 
@@ -205,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host", action="append", required=True, help="a host-tier task, in order")
     parser.add_argument(
         "--path", action="append", default=None,
-        help="a path the host tier is declared to read (default: round_gate.HOST_READS)",
+        help="a path the tree is built from, in place of the union of the host units' declared inputs",
     )
     parser.add_argument("--repo", default=os.getcwd(), help="the repository root (default: here)")
     parser.add_argument(
@@ -213,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
         help="also copy the files git neither tracks nor ignores, to probe a branch before it is committed",
     )
     arguments = parser.parse_args(argv)
-    paths = tuple(arguments.path) if arguments.path is not None else round_gate.HOST_READS
+    paths = tuple(arguments.path) if arguments.path is not None else None
     return close(arguments.task, arguments.host, paths, arguments.repo, arguments.include_untracked)
 
 
