@@ -12,13 +12,13 @@ Distributor prices exclude VAT. Duncan Rogers rows (A4) are priced from one piec
 |---|---|---|---|
 | Steam-path transducer | Ashcroft S1, order code `S1 7 L 0 MGA RM FB 100#` | 1 | **Quotation only**: Ashcroft, Collins or Kodiak Controls (A5). No public price or stock |
 | Brew-path transducer | Ashcroft S1, order code `S1 5 L 0 MGA RM FB 250#` | 1 | As above |
-| Tee, two joined in place of a cross | Parker Legris `0104 04 00`, brass equal tee, 4 mm tube, M8×1 ports | 2 | RS Components, stock no. 439-824: pack of 5, £34.63, 25 in stock and 10 more at another location (A1). Duncan Rogers: £9.87 each, none in stock (A4) |
-| Brass nut | Parker Legris `0110 04 00`, M8×1 | 7 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £1.00, 43 in stock (A4) |
-| Brass olive | Parker Legris `0124 04 00` | 6 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.39, 100 in stock (A4) |
-| Tube insert | Parker Legris `0127 04 00`, brass, for 4 mm tube of 2 mm bore | 6 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.56; stock not shown (A4) |
-| Plug for the reserved port | Parker Legris `0126 04 00`, brass | 1 | Duncan Rogers: £2.15, 6 in stock (A4) |
+| Tee, two joined in place of a cross | Parker Legris `0104 04 00`, brass equal tee, 4 mm tube, M8×1 ports | 2, and 1 to blank the brew run for its bring-up test | RS Components, stock no. 439-824: pack of 5, £34.63, 25 in stock and 10 more at another location (A1). Duncan Rogers: £9.87 each, none in stock (A4) |
+| Brass nut | Parker Legris `0110 04 00`, M8×1 | 7 on the leg and tees, 1 on the brew adaptor, 3 for the bring-up tests | Duncan Rogers: £1.00, 43 in stock (A4) |
+| Brass olive | Parker Legris `0124 04 00` | 6 on the leg and tees, 1 on the brew adaptor, 1 for the brew test | Duncan Rogers: £0.39, 100 in stock (A4) |
+| Tube insert | Parker Legris `0127 04 00`, brass, for 4 mm tube of 2 mm bore | 6 on the leg and tees, 1 on the brew adaptor, 1 for the brew test | Duncan Rogers: £0.56; stock not shown (A4) |
+| Plug for the reserved port | Parker Legris `0126 04 00`, brass | 1, and 2 for the bring-up tests | Duncan Rogers: £2.15, 6 in stock (A4) |
 | Transducer adaptor | Parker Legris `0114 04 13`, brass female stud, 4 mm tube to G1/4 | 2 (one a transducer) | Duncan Rogers: £6.74, 1 in stock (A4). J&J Air Systems: £4.66, sold in tens; ERIKS: €7.65, sold in tens (A2), stock not read |
-| Thread seal | SND Seals `WASTC131815COP`, annealed copper washer, DIN 7603 form A, 13.5 × 18 × 1.5 mm | 2 | SND Seals: pack of 100; price shown only to a signed-in buyer, stock not shown (T7) |
+| Thread seal | SND Seals `WASTC131815COP`, annealed copper washer, DIN 7603 form A, 13.5 × 18 × 1.5 mm | 2, and 1 for the hand pump's connection in the tests | SND Seals: pack of 100; price shown only to a signed-in buyer, stock not shown (T7) |
 | PTFE tube | Bohlender BOLA `S 1810-32`, 2 mm bore, 4 mm outside | the leg, the stub between the tees and the brew run | Labfriend (New Zealand): 10 m pack, NZ$121.75, delivery 2 to 4 weeks; Fisher Scientific, code 15243179: 10 m pack, €138.00 (A3). Stock not read |
 
 The tees come as two because Parker Legris's four-way cross for 4 mm tube, `0107 04 00`, is not in the maker's current distribution catalogue, whose equal crosses start at 6 mm (T1).
@@ -143,13 +143,13 @@ Required of every part that holds steam, in the situations of § Situations: in 
 
 ### Checks at bring-up
 
-`DEL-HW-BRING-UP.C26` requires these before the machine relies on the joints.
+`DEL-HW-BRING-UP.C26` requires these before the machine is first heated with the added parts fitted and relies on them. Each added assembly is tested whole, so that every joint on the PTFE tube and every brass part rated only as part of an assembly is held at pressure.
 
-| Check | What is done | Passes when |
-|---|---|---|
-| Cold test of the steam leg, before the machine is first heated with it fitted | The assembled leg filled with cold water and held with a hand pump at **11.8 bar** for five minutes: twice 5.9 bar, the highest pressure of steam drawn with the knob open (U1) | No weep, no fall in the gauge reading, no movement of the tube in any joint |
-| Cold test of the brew run, likewise | The assembled run filled with cold water and held with a hand pump at **22.5 bar** for five minutes: 1.5 × the brew pump's maximum, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} | As above |
-| Hot watch | Every added joint watched through the first hot steam sessions and the first shots | No weep |
+| Check | What is held and how it is blanked off | What is done | Passes when |
+|---|---|---|---|
+| Cold test of the steam-path assembly | Both tees, the stub between them, the plugged reserved port, the drop leg and the transducer's adaptor. Where the steam line will later join, the first tee's in port and the second tee's out port are each closed with a plug `0126 04 00` under a brass nut. The hand pump joins the adaptor's G1/4 thread, in the transducer's place, by a G1/4 male hose end on a copper washer `WASTC131815COP`. The reserved port keeps its own plug | Filled with cold water and held with the hand pump at **11.8 bar** for five minutes: twice 5.9 bar, the highest pressure of steam drawn with the knob open (U1) | No weep, no fall in the gauge reading, no movement of the tube in any joint |
+| Cold test of the brew run | Its tube, joints and adaptor. The tube's end that will later join the brew path is made up, with nut, olive and insert, into a spare tee `0104 04 00` whose other two ports are each closed with a plug `0126 04 00` under a brass nut. The hand pump joins the adaptor as above | Filled with cold water and held with the hand pump at **19.5 bar** for five minutes: 1.3 × the brew pump's maximum, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. That is above the pump's maximum and under the tube's governing working figure at room temperature, 20 bar (§ Ratings) | As above |
+| Hot watch | The assemblies fitted to the machine, the test blanks removed | Every added joint watched through the first hot steam sessions and the first shots | No weep |
 
 A joint that weeps or moves is remade and the test repeated, and the readings, the test pressures and the outcome are recorded.
 
@@ -229,20 +229,21 @@ Selected: **Ashcroft S1**, accuracy class `5`, 316L fitting, G1/4 A male process
 
 No brew pressure accuracy is declared yet. These accuracy and resolution figures are what `DEL-DELIVERY-PROFILE-SEGMENTS.C20` reads when it declares one and checks the part against it. Among the candidates that meet every other figure this is the best published accuracy, being the only one.
 
-**Condition on fitting.** At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`), the sensor connects to the water path through PTFE tube, as the signed separation basis declares. A connection that bonds the body to the block or replaces the PTFE needs the owner's re-declaration. Connect no shield or case lead. The tap itself is not designed here.
+**Condition on fitting.** At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`), the sensor connects to the water path through PTFE tube, as the signed separation basis declares. A connection that bonds the body to the block or replaces the PTFE needs the owner's re-declaration. Connect no shield or case lead. The tap itself is not designed here, and the sensor is not fitted until the fitting that opens the brew path for it is selected (`DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7`).
 
 ### Brew run
 
-The parts that join this sensor to the brew path, judged against B1, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. The tube's length follows the tap's siting, which is not designed here; the tee or fitting that opens the brew line for the tap is selected with that siting and is not judged here.
+The parts that join this sensor to the brew path, judged against B1, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. The tube's length follows the tap's siting, which is not designed here. The tee or port that opens the brew path for the tap is not selected or judged here: `DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7` owns it, to be selected once the siting is established, and **the brew-path transducer is not fitted until that fitting is selected**.
 
 | Part | Rating at 113 °C | Verdict |
 |---|---|---|
 | PTFE tube BOLA `S 1810-32` (T2, T2a) | Burst 140 × 0.53 (factor at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}, the next above) = **74.2 bar**, against 60 bar. Its working figures at that temperature, for the record: 20 × 0.53 = 10.6 bar from the graph and 35 × 0.53 = 18.6 bar by the 25 % rule; the maker publishes a burst figure, so the burst figure is the one judged | Met, 4.9 times the pressure |
-| Joint on the tube into the adaptor: nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | Not published for PTFE tube; what the maker does publish is in § Ratings | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
-| Adaptor `0114 04 13`, body and stud thread | Rated only as assemblies on a tube (§ Ratings) | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| Joint on the tube into the adaptor: olive `0124 04 00` gripping the tube over insert `0127 04 00`, under nut `0110 04 00` | Not published for PTFE tube; what the maker does publish is in the rows below and § Ratings | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| Nut `0110 04 00` and insert `0127 04 00` of that joint | Rated only as assemblies with a named tubing: 550 bar on 2 × 4 mm steel tube with a steel olive and nut; 230 bar on copper tube with a brass olive and nut; 40 bar on semi-rigid polyamide with a brass olive and nut, its temperature factors stopping at 100 °C, below 113 °C; none on PTFE (T1, p5) | Brass parts of the joint, accepted the same way (owner, 2026-12-09), and held in the run's bring-up test |
+| Stud adaptor `0114 04 13`, body and stud thread | Rated only as assemblies with a named tubing: 550 bar on 2 × 4 mm steel tube with a steel olive and nut; 230 bar on copper tube with a brass olive and nut; 40 bar on semi-rigid polyamide with a brass olive and nut, its temperature factors stopping at 100 °C, below 113 °C; none on PTFE (T1, p5). The range's −60 to +250 °C is stated "without sealing washer, with metal tubing" (T1, p4) | As the nut and insert |
 | Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), with the flat-face condition of § Ratings | Met |
 
-Before the machine relies on the run it is tested cold at 22.5 bar and watched hot, and SERTO's pulsation note stands against it (§ Checks at bring-up).
+Before the machine relies on the run, the whole run (tube, joints and adaptor) is blanked off, tested cold at 19.5 bar and watched hot, and SERTO's pulsation note stands against it (§ Checks at bring-up).
 
 ### Candidates judged
 
