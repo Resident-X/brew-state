@@ -588,7 +588,7 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
         status = task_gate.invoke(
             task, name, repo, LABEL,
             ("--", "--changed-lines", changed_lines, "--changed-lines-result", account_path),
-            env={**os.environ, ROUND_ACCOUNT_VARIABLE: account_path},
+            env={**round_environment(), ROUND_ACCOUNT_VARIABLE: account_path},
         )
         account = read_account(account_path)
     _say(f"round gate: {name} exited with status {status}")
@@ -596,6 +596,20 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
 
 
 # --- Running the units --------------------------------------------------------------
+
+#: Settings of the environment that widen a task past what a build round runs. The
+#: nightly's case job sets the heavy switch; the round never does, so it is
+#: removed from every environment a task of the round starts in.
+ROUND_NEVER_PASSES = ("CASE_HEAVY",)
+
+#: Seconds a process may take to end once it has closed its output.
+ENDING_SECONDS = 120
+
+
+def round_environment(environment: dict | None = None) -> dict:
+    """The environment a task of the round starts in: the caller's, without what the round never passes on."""
+    source = os.environ if environment is None else environment
+    return {name: value for name, value in source.items() if name not in ROUND_NEVER_PASSES}
 
 
 def _say(line: str = "") -> None:
@@ -620,7 +634,7 @@ def start(arguments: list[str], folder: str | None, repo: str, units: list[unit_
     started = time.monotonic()
     try:
         process = subprocess.Popen(arguments, cwd=folder or repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   text=True, errors="replace")
+                                   text=True, errors="replace", env=round_environment())
     except OSError as error:
         _say(f"{LABEL}: could not start {' '.join(arguments[:3])} ({error})")
         return Run(127, set(), [], time.monotonic() - started)
@@ -644,8 +658,14 @@ def start(arguments: list[str], folder: str | None, repo: str, units: list[unit_
         found = MODULE_PASSED.match(task_gate.ESCAPE.sub("", line))
         if found and found.group(1) in module_names:
             reported.add(module_names[found.group(1)])
-    status = process.wait()
-    reader.join()
+    try:
+        status = process.wait(timeout=ENDING_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        _say(f"{LABEL}: {' '.join(arguments[:3])} closed its output and did not end within {ENDING_SECONDS} s; stopped")
+        status = 1
+    reader.join(timeout=ENDING_SECONDS)
     passed = {unit.id for unit in units} if status == 0 else reported
     return Run(status, passed, missing, time.monotonic() - started)
 
@@ -998,6 +1018,9 @@ def whole_round(task: str, tiers: dict[str, list[str]], sweep: str, top: str, ch
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    for name in ROUND_NEVER_PASSES:
+        # A task the round starts through the shared task runner inherits this process's environment.
+        os.environ.pop(name, None)
     parser.add_argument("--task", required=True, help="the task runner executable")
     for key, option, name in TIERS:
         parser.add_argument(option, dest=key, action="append", default=[],

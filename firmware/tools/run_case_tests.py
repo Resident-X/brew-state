@@ -17,7 +17,7 @@ that is missing, or an environment at another version, writes a line beginning
 round or a nightly that reaches it stops naming the tool and never skips the file.
 
 The tests marked heavy are left out unless --heavy is given. A file that runs no
-test fails, as does a count that cannot be read.
+test fails, as does a count that cannot be read and a file with any test skipped.
 
 A line is printed as each file finishes, the output of every file that did not
 pass follows, and the closing line gives the totals. With --only MODULE, once for
@@ -48,6 +48,11 @@ import unit_reads  # noqa: E402
 MISSING_TOOL = "CANNOT RUN |"
 
 LABEL = "run_case_tests"
+
+#: Seconds one test file may run: the default run is about five minutes in all, and the heavy tests add about eighty
+#: minutes across the files, so each bound is several times the longest a file takes.
+FILE_SECONDS = 3600
+HEAVY_FILE_SECONDS = 4 * 3600
 
 #: What the interpreter under test prints: its Python's major.minor and each named package's installed version.
 READ_BACK = (
@@ -102,20 +107,25 @@ def run_module(module: str, directory: str, interpreter: str, heavy: bool) -> di
     environment = unit_observe.unit_environment(dict(os.environ), unit)
     try:
         done = subprocess.run(command, cwd=os.path.dirname(directory), capture_output=True, text=True, check=False,
-                              env=environment)
+                              env=environment, timeout=HEAVY_FILE_SECONDS if heavy else FILE_SECONDS)
         status, output = done.returncode, done.stdout + done.stderr
+    except subprocess.TimeoutExpired as error:
+        partial = error.stdout.decode(errors="replace") if isinstance(error.stdout, bytes) else (error.stdout or "")
+        status, output = 1, f"{partial}\nthe file did not finish within {error.timeout:.0f} s and was stopped\n"
     except OSError as error:
         status, output = 1, f"could not start: {error}\n"
     counted = re.findall(r"(\d+) passed", output)
     timed = re.findall(r" in ([\d.]+)s", output)
     extra = {"test_seconds": float(timed[-1])} if timed else {}
     unit_observe.record_duration(unit, time.monotonic() - started, environment.get(unit_observe.OBSERVE_DIR), **extra)
+    skipped = re.findall(r"(\d+) skipped", output)
     return {"module": module, "status": status, "tests": int(counted[-1]) if counted else 0,
+            "skipped": int(skipped[-1]) if skipped else 0,
             "seconds": time.monotonic() - started, "output": output}
 
 
 def passed(result: dict) -> bool:
-    return result["status"] == 0 and result["tests"] > 0
+    return result["status"] == 0 and result["tests"] > 0 and result.get("skipped", 0) == 0
 
 
 def main(argv: list[str]) -> int:
@@ -164,6 +174,8 @@ def main(argv: list[str]) -> int:
         print(result["output"] or "(no output)")
         if result["tests"] == 0:
             print("the file ran no test")
+        if result["skipped"]:
+            print(f"the file skipped {result['skipped']} test(s); a skipped test is a failure here")
     total = sum(result["tests"] for result in results)
     summary = (f"{len(results)} files, {total} tests, {len(failed)} failed, {time.monotonic() - started:.1f}s, one file at "
                f"a time, heavy tests {'included' if arguments.heavy else 'left out'}")

@@ -15,6 +15,7 @@ import ast
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -75,13 +76,14 @@ printf '%s\\n' "$*" >> "$CASE_LOG"
 case "$*" in
   *"$CASE_FAIL"*) [ -n "$CASE_FAIL" ] && { echo "1 failed in 0.1s"; exit 1; } ;;
 esac
+if [ -n "$CASE_SKIP" ]; then echo "2 passed, 1 skipped in 0.1s"; exit 0; fi
 if [ -n "$CASE_EMPTY" ]; then echo "no tests ran in 0.1s"; exit 5; fi
 echo "3 passed in 0.1s"
 """
 
 CASE_TASK = """  t:case:
     cmds:
-      - python3 casetools/run_case_tests.py --python "$CAD_PYTHON" --root . --tests casetests {{if .CASE_HEAVY}}--heavy {{end}}{{.CLI_ARGS}}
+      - python3 casetools/run_case_tests.py --python "$CAD_PYTHON" --root . --tests casetests {{if eq .CASE_HEAVY "1"}}--heavy {{end}}{{.CLI_ARGS}}
 """
 
 NOTE = "its tests marked heavy were left out, because the build round never runs them"
@@ -302,6 +304,33 @@ class CaseRounds(unittest.TestCase):
         self.assertEqual(1, len(self.case_runs()[-1:]))
         self.assertTrue(self.case_runs()[-1].endswith("--heavy") and "test_case_a" in self.case_runs()[-1])
 
+    def test_the_round_never_runs_the_heavy_tests_whatever_the_callers_environment_holds(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        self.repository.write("casedata/params.yaml", "gap: 0.6\n")
+        result = self.round(CASE_HEAVY="1")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual([CASE_A], self.ran_case(result))
+        self.assertFalse(any("--heavy" in line for line in self.case_runs()), self.case_runs())
+        self.assertIn(f"{CASE_A} ran, but {NOTE}", result.stdout)
+        self.assertIn("heavy tests left out", result.stdout)
+
+    def test_a_case_file_with_a_skipped_test_fails_instead_of_passing(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        self.repository.write("casedata/params.yaml", "gap: 0.7\n")
+        result = self.round(CASE_SKIP="1")
+        self.assertNotEqual(0, result.returncode, result.stdout)
+        self.assertIn(f"{CASE_A} (in the board tier) RAN and FAILED", result.stdout)
+        self.assertIn("a skipped test is a failure here", result.stdout)
+
+    def test_only_a_setting_of_exactly_one_adds_the_heavy_tests_to_the_task(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        for value in ("0", "true", ""):
+            with self.subTest(value=value):
+                done = self.run_task(CASE_HEAVY=value)
+                self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+                self.assertFalse(any("--heavy" in line for line in self.case_runs()), self.case_runs())
+                self.assertIn("heavy tests left out", done.stdout)
+
     def test_a_case_file_the_folder_does_not_hold_fails_before_any_file_runs(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C1: The printed case's test files are verification units. Each carries the declaration of its reads that SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN writes, and this solution writes no second set. The build round's gate runs a case unit when no pass is recorded for the content it reads, and does not select it by the paths a branch changes from the merge-base with main. A branch changing nothing a case unit reads runs no case unit and needs no CAD environment. A selected case unit on a machine that lacks the CAD environment, or has it at a version other than the pin, stops the round naming it. The case units report under the board tier and run one at a time, after the board tooling stage, with the pins taken from the single pin file, and the closing lines say which ran and which were skipped. Tests over a synthetic repository show a case unit selected when one of its reads changes, not selected when none does, stopping the round when the CAD environment is missing or at another version, and reported under the board tier. Out of scope: the content of the case tests, the board check's units, and the nightly workflow (the next criterion).
         result = subprocess.run([shutil.which("task"), "t:case", "--", "--only", "test_case_gone"], cwd=self.repository.root,
@@ -477,6 +506,17 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
 
         self.assertNotIn("--heavy", command())
         self.assertIn("--heavy", command(CASE_HEAVY="1"))
+        for value in ("0", "true"):
+            self.assertNotIn("--heavy", command(CASE_HEAVY=value))
+        # The real task starts the runner, never the interpreter's pytest directly, with the environment the round keys
+        # its units on and the case's tests folder, so the read-back and the refusal of an empty file reach the round.
+        line = command(CAD_PYTHON="/probe/cad-python")
+        self.assertIn("tools/run_case_tests.py", line)
+        self.assertNotIn("-m pytest", line)
+        words = shlex.split(line)
+        self.assertEqual("/probe/cad-python", words[words.index("--python") + 1])
+        self.assertEqual(".", words[words.index("--root") + 1])
+        self.assertEqual(f"hardware/{CASE_TESTS.split('/', 1)[1]}", words[words.index("--tests") + 1])
         self.assertIn("--heavy", command("--", "--heavy"))
         self.assertIn("--only test_case_record", command("--", "--only", "test_case_record"))
         # The round runs the task for a unit through its runner's words alone, which hold no heavy option.

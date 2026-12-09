@@ -27,7 +27,7 @@ vars:
   # KiCad's command-line tool is often installed off the search path; point at
   # it with KICAD_CLI=... (hardware/README.md gives the usual place per system).
   KICAD_CLI: '{{.KICAD_CLI | default "kicad-cli"}}'
-  # CASE_HEAVY=1 makes the printed case's tests (task hw:case:test) include the
+  # CASE_HEAVY=1 (exactly 1; any other value leaves them out) makes the printed case's tests (task hw:case:test) include the
   # tests marked heavy, the rebuilds of the seating range's extremes. The
   # nightly's case job sets it; a build round never does.
   CASE_HEAVY: '{{.CASE_HEAVY | default ""}}'
