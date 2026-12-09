@@ -499,6 +499,27 @@ jobs:
           path: ${{ runner.temp }}/unit-observations/unit-durations.json
           if-no-files-found: error
 
+      # Each unit's reads as this run established them (the files a Python unit
+      # was seen to read, each build's compiler dependency output, and the
+      # declared inputs of a unit that reads inside a tool it starts), published
+      # under a fixed name a reader looks up by run id, for the replay of merged
+      # pull requests that shows the round's selection by unit loses no coverage
+      # (firmware/tools/round_replay.py).
+      - name: Record each unit's reads
+        if: ${{ !cancelled() }}
+        env:
+          OBSERVATIONS: ${{ runner.temp }}/unit-observations
+          READS: ${{ runner.temp }}/unit-reads.json
+        run: python3 firmware/tools/round_replay.py reads --observations "${OBSERVATIONS}" --out "${READS}"
+
+      - name: Publish each unit's reads
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-reads
+          path: ${{ runner.temp }}/unit-reads.json
+          if-no-files-found: error
+
       # A run started by hand against a branch also records, for the branch's
       # reviewer, which test identifiers each suite held at the base commit and
       # on the branch, every difference accounted for by a move

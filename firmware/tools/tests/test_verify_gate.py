@@ -854,16 +854,16 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
                 self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
         self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
                          workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
-        # Three steps beside them carry a condition, each `not cancelled` so it runs whether
-        # or not a gate failed and is never skipped: publishing the units' durations, and
-        # recording and publishing the test identifiers, which a run started by hand against
-        # a branch writes and any other run says it has no base for.
+        # Five steps beside them carry a condition, each `not cancelled` so it runs whether
+        # or not a gate failed and is never skipped: publishing the units' durations,
+        # recording and publishing each unit's reads, and recording and publishing the test
+        # identifiers, which a run started by hand against a branch writes and any other run
+        # says it has no base for.
         declared = [(key, value) for _, key, value in workflow_declarations.entries(self.nightly)
                     if key in ("continue-on-error", "if")]
         self.assertEqual(
             [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
-             ("if", ran_unless_skipped), ("if", "${{ !cancelled() }}"), ("if", "${{ !cancelled() }}"),
-             ("if", "${{ !cancelled() }}")]
+             ("if", ran_unless_skipped)] + [("if", "${{ !cancelled() }}")] * 5
             + [("if", ran_unless_skipped)] * 2,
             declared,
         )
@@ -871,7 +871,10 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         conditional = gates[gates.index("if: ${{ !cancelled() }}") - 200:gates.index("if: ${{ !cancelled() }}") + 200]
         self.assertIn("- name: Publish each unit's measured duration", conditional)
         self.assertIn("uses: actions/upload-artifact@", conditional)
-        self.assertEqual(3, gates.count("if: ${{ !cancelled() }}"))
+        self.assertEqual(5, gates.count("if: ${{ !cancelled() }}"))
+        self.assertIn("- name: Record each unit's reads", gates)
+        self.assertIn("round_replay.py reads --observations", gates)
+        self.assertIn("name: unit-reads", gates)
         self.assertIn("- name: Record the test identifiers before and after the branch", gates)
         self.assertIn("suite_identifiers.py record --base", gates)
         self.assertIn("name: test-identifiers", gates)
