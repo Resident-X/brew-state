@@ -38,12 +38,18 @@ import workflow_declarations  # noqa: E402
 import mull_toolchain  # noqa: E402
 from check_support_status import Uninspectable  # noqa: E402
 from structure_symbols import discover  # noqa: E402
-from test_plant_checks import ClaimTree, declare_environments, host_environment  # noqa: E402
-from test_round_gate import GIT_ENVIRONMENT  # noqa: E402
+from plant_check_fixtures import ClaimTree, declare_environments, host_environment  # noqa: E402
+from round_gate_fixtures import GIT_ENVIRONMENT  # noqa: E402
 
 #: The real project, for the cases asserting that what is shipped is scoped the
 #: way it says it is. The tree is the subject there, not a stand-in for one.
 PROJECT = os.path.dirname(TOOLS)
+
+
+UNIT_READS = {
+    "paths": ["Taskfile.yml", ".github/workflows/*.yml", "firmware/mull.yml", "firmware/mutation_triage.yaml", "firmware/platformio.ini", "firmware/include/", "firmware/src/", "firmware/test/", "firmware/tools/pio_mutation.py", "firmware/tools/pio_seam_checks.py"],
+    "tools": ["python", "git"],
+}
 
 
 def fake_tool(path: str, banner: str) -> str:

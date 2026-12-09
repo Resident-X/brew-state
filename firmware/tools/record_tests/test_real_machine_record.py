@@ -61,6 +61,12 @@ REAL_DOCUMENTS = (f"{MACHINE}/controller-io.md", f"{MACHINE}/component-specifica
                   f"{MACHINE}/controller-io-bom.csv", f"{MACHINE}/control-board-electrical-requirements.csv")
 
 
+UNIT_READS = {
+    "paths": ["CLAUDE.md", "Taskfile.yml", "docs/board-manufacturer-jlcpcb.md", "docs/sunbeam-em7000/", "specs/", "firmware/README.md", "firmware/platformio.ini", "firmware/boards/genericSTM32H743VIT6.json", "firmware/params/", "firmware/emulation/", "firmware/include/hw_interface.h", "firmware/src/control/control.c", "firmware/src/control/control.h", "firmware/src/control/steam_control.c", "firmware/src/hw/stm32/hw_stm32.c", "firmware/src/hw/stm32/hw_stm32_vectors.c", "firmware/tools/tests/test_component_docs.py", "hardware/sunbeam-em7000/"],
+    "tools": ["python"],
+}
+
+
 def real_table(name: str) -> dict:
     with open(os.path.join(REPOSITORY, REAL_TABLES, name + ".yaml"), encoding="utf-8") as handle:
         return yaml.safe_load(handle)

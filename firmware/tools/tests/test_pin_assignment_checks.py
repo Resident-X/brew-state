@@ -27,7 +27,7 @@ import yaml  # noqa: F401  -- required; an import failure is the failure
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from test_plant_checks import run_check  # noqa: E402
+from plant_check_fixtures import run_check  # noqa: E402
 
 SCRIPT = "check_pin_assignment.py"
 
@@ -59,6 +59,12 @@ DRIVES = {
     "TEST_CHANNEL_ALPHA": "output",
     "TEST_CHANNEL_BETA": "TIM1_CH1",
     "TEST_CHANNEL_GAMMA": "TIM1_CH2",
+}
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_pin_assignment.py"],
+    "tools": ["python"],
 }
 
 

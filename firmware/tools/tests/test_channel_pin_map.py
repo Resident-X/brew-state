@@ -32,8 +32,8 @@ import check_pin_assignment  # noqa: E402
 from check_actuation_declaration import VOCABULARY_HEADER, vocabulary  # noqa: E402
 from check_estimator_limits import CHANNEL_COUNT, CHANNEL_HEADER, CHANNEL_TYPE  # noqa: E402
 from check_parameter_origins import enumerators  # noqa: E402
-from test_plant_checks import run_check  # noqa: E402
-from test_round_gate import task_commands  # noqa: E402
+from plant_check_fixtures import run_check  # noqa: E402
+from round_gate_fixtures import task_commands  # noqa: E402
 from vendor_symbols import strip_comments_and_strings  # noqa: E402
 
 MAIN_BOARD = os.path.join(REPOSITORY, "hardware", "sunbeam-em7000", "main-board")
@@ -43,6 +43,12 @@ SEAM = os.path.join(FIRMWARE, "src", "hw", "stm32", "hw_stm32.c")
 INCLUDE = os.path.join(FIRMWARE, "include")
 
 NO_INPUT = "SENSOR_INPUT_NONE"
+
+
+UNIT_READS = {
+    "paths": ["Taskfile.yml", "firmware/include/", "firmware/src/hw/stm32/hw_stm32.c", "firmware/tools/*.py", "firmware/tools/record_tests/", "firmware/tools/seeded/", "hardware/sunbeam-em7000/main-board/controller-input-map.yaml", "hardware/sunbeam-em7000/main-board/pin-allocation.yaml"],
+    "tools": ["python"],
+}
 
 
 def read(path):

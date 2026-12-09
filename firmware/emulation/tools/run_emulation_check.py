@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 import provision  # noqa: E402  (path is set immediately above)
 import register_map  # noqa: E402
 import seam_channels  # noqa: E402
+import shared_product  # noqa: E402
 import simulated_channels  # noqa: E402
 
 # The environment whose artefact is the one that would be flashed, and the file
@@ -67,6 +68,13 @@ def digest_of(path):
 
 
 def build_target(pio=DEFAULT_PIO):
+    """The target build's artefact, as the products step built it when it has, else
+    built here: its path, the digest of what the build wrote and whether that build
+    changed it."""
+    return shared_product.obtain("build:stm32", _build_target, {"pio": pio})
+
+
+def _build_target(pio=DEFAULT_PIO):
     """Build the target environment and return the digest of what it wrote."""
     before = os.path.getmtime(TARGET_ARTEFACT) if os.path.exists(TARGET_ARTEFACT) else None
     completed = subprocess.run(

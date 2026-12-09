@@ -23,6 +23,13 @@ import board_history  # noqa: E402
 from board_history_fixtures import Base, Repo, CRITICAL_ROWS, HAND, LOCKED, METHOD, PLACEMENT_ROWS, PLACES, PLAN, REPO, ROUTED, board, candidate, critical, critical_pass, placement, track  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class CriticalRoutingFails(Base):
     def test_a_board_judged_commit_on_a_side_branch_fails(self):
         # SOL-BOARD-LAYOUT-PLACEMENT-CHECKPOINTS.C6: for each pass it fails: a board judged commit that is not an ancestor of the last commit

@@ -94,12 +94,26 @@ REPLACEMENT_VALUE = "1200.0"
 FIGURE_TOLERANCE = 0.01
 
 
-def setUpModule():
-    global FINDINGS, FINDING, DRIFTED_FINDINGS, DRIFTED_FINDING
-    FINDINGS = sweep.run_once()
-    FINDING = ident.determine(FINDINGS)
-    DRIFTED_FINDINGS = ident.drifted_sweep(FINDINGS)
-    DRIFTED_FINDING = ident.determine(DRIFTED_FINDINGS)
+UNIT_READS = {
+    "products": ["simulation:parameter-identifiability"],
+    "paths": ["docs/parameter-identifiability.md"],
+    "tools": ["python"],
+}
+
+
+class _RunsTheAnalysis:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS, FINDING, DRIFTED_FINDINGS, DRIFTED_FINDING
+        analysis = ident.run_once()
+        FINDINGS = analysis["findings"]
+        FINDING = analysis["finding"]
+        DRIFTED_FINDINGS = analysis["drifted_findings"]
+        DRIFTED_FINDING = analysis["drifted_finding"]
 
 
 def _committed_record():
@@ -212,7 +226,7 @@ def _synthetic(signatures, reaches_outlet=None, length=8):
     }
 
 
-class TheSweepRecordsEveryChannelTheMachineObserves(unittest.TestCase):
+class TheSweepRecordsEveryChannelTheMachineObserves(_RunsTheAnalysis, unittest.TestCase):
     """SOL-ESTIMATOR-PARAMETER-IDENTIFIABILITY.C1: The sweep records each
     in-scope parameter's effect on every hw_interface channel, not only the
     delivery-outcome deviation dominance ranked.
@@ -544,7 +558,7 @@ class TheSweepRecordsEveryChannelTheMachineObserves(unittest.TestCase):
                     r"the control path reconstructs" % re.escape(name))
 
 
-class AParameterNotToldApartIsNamedRatherThanAssumed(unittest.TestCase):
+class AParameterNotToldApartIsNamedRatherThanAssumed(_RunsTheAnalysis, unittest.TestCase):
     """SOL-ESTIMATOR-PARAMETER-IDENTIFIABILITY.C2: A parameter whose channel
     signature is indistinguishable from another's, or from the sweep's own
     resolution, is named as not shown identifiable.
@@ -849,7 +863,7 @@ class AParameterNotToldApartIsNamedRatherThanAssumed(unittest.TestCase):
         self.assertIn("reconstructs", str(refused.exception))
 
 
-class TheFindingIsCommittedWithItsDataAndItsModel(unittest.TestCase):
+class TheFindingIsCommittedWithItsDataAndItsModel(_RunsTheAnalysis, unittest.TestCase):
     """SOL-ESTIMATOR-PARAMETER-IDENTIFIABILITY.C3: The identifiability finding is
     committed with the per-channel data it was derived from, pointed at the model
     it was run against.
@@ -1055,7 +1069,7 @@ class TheFindingIsCommittedWithItsDataAndItsModel(unittest.TestCase):
             "being true. Re-run firmware/emulation/tools/run_parameter_sweep.py")
 
 
-class TheDeterminationIsTakenOverPerturbationsAppliedToTheMachineAlone(unittest.TestCase):
+class TheDeterminationIsTakenOverPerturbationsAppliedToTheMachineAlone(_RunsTheAnalysis, unittest.TestCase):
     """SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT.C2: The determination is taken
     over perturbations applied to the machine alone.
 
@@ -1208,7 +1222,7 @@ class TheDeterminationIsTakenOverPerturbationsAppliedToTheMachineAlone(unittest.
                     % (RECOMPUTED_COEFFICIENT, corner))
 
 
-class AParameterHiddenByDriftIsNamedAsSuch(unittest.TestCase):
+class AParameterHiddenByDriftIsNamedAsSuch(_RunsTheAnalysis, unittest.TestCase):
     """SOL-ESTIMATOR-IDENTIFIABILITY-UNDER-DRIFT.C3: A parameter identifiable
     when built differently and not when drifted is named as such.
 
@@ -1681,7 +1695,7 @@ class AParameterHiddenByDriftIsNamedAsSuch(unittest.TestCase):
                 "Re-run firmware/emulation/tools/run_parameter_identifiability.py")
 
 
-class TheRecordStatesTheSupplyItWasRunAgainst(unittest.TestCase):
+class TheRecordStatesTheSupplyItWasRunAgainst(_RunsTheAnalysis, unittest.TestCase):
     """SOL-PLANT-MODEL-ELEMENT-POWER-COVERS-DECLARED-SPAN.C2: The simulation's
     description of the supply it was run against states the declared span.
     """
@@ -1855,7 +1869,7 @@ class TheRecordsProseReadsForAnyNumberItNames(unittest.TestCase):
         self.assertNotIn("declining to claim", floor)
 
 
-class TheCommittedRecordIsWhatTheToolWrites(unittest.TestCase):
+class TheCommittedRecordIsWhatTheToolWrites(_RunsTheAnalysis, unittest.TestCase):
     """The staleness comparison is exact. The plant's arithmetic is the project's own and
     no build fuses a multiply with an add, so the tool writes the same bytes on every
     supported host, and a record that differs from them in any digit is stale."""

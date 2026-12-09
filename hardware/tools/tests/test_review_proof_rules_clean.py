@@ -17,6 +17,19 @@ import review_seed  # noqa: E402
 from review_proof_fixtures import ReviewProofCopy, SharedReviewProofCopy, setUpModule  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "committed": [
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+    ],
+}
+
+
 class TheCleanDesignPassesEveryRule(SharedReviewProofCopy):
     def test_the_proof_design_as_committed_passes_with_each_rule_in_force(self):
         # SOL-BOARD-REVIEW-PROOF-BASELINE-CLEAN.C3: Each rule the proof design's review adds fails on a fault seeded for it and passes the clean design

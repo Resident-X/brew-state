@@ -32,6 +32,12 @@ judged = check.judged
 PUBLISHED_NS = {0: 10.0, 1: 2.8, 2: 1.8, 3: 1.5}
 
 
+UNIT_READS = {
+    "paths": ["firmware/platformio.ini", "hardware/sunbeam-em7000/main-board/pin-allocation.yaml"],
+    "tools": ["python"],
+}
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

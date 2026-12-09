@@ -26,6 +26,27 @@ import trimesh  # noqa: E402
 T = "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON"
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/case/staircase-logo.sv?",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.step",
+        "hardware/sunbeam-em7000/heater-wall-board/case/board-model/heater-wall-board.json",
+        "hardware/sunbeam-em7000/heater-wall-board/case/out/*",
+        "hardware/sunbeam-em7000/heater-wall-board/case/slice/*.json",
+        "hardware/sunbeam-em7000/heater-wall-board/case/printer-220-asa.ini",
+        "hardware/sunbeam-em7000/heater-wall-board/case/support-auto.ini",
+        "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
+        "hardware/tools/board_geometr?.py",
+        "hardware/tools/sexp?.py",
+    ],
+    "tools": ["python", "cad-python"],
+}
+
+
 def named(results, name):
     return next(r for r in results if r["name"] == name)
 

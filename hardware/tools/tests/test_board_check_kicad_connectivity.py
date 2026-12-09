@@ -22,6 +22,13 @@ from board_kicad_fixtures import load_tests, setUpModule  # noqa: E402,F401
 from board_kicad_fixtures import Copy, KICAD_CLI, Proved, outcomes  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Connectivity(Proved):
     """The connectivity check against the real KiCad, on the throwaway design and on a copy with each fault seeded."""
 

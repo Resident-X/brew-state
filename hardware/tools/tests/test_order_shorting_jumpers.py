@@ -21,8 +21,8 @@ sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
 import production_files  # noqa: E402
-import test_board_parts as parts_base  # noqa: E402
-import test_production_files_sets as sets_base  # noqa: E402
+import board_parts_fixtures as parts_base  # noqa: E402
+import production_files_fixtures as sets_base  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(TOOLS))
 MACHINE = os.path.join(REPO, "hardware", "sunbeam-em7000")
@@ -34,6 +34,23 @@ BASE = [("U1", "C0001", {"fitted_by": "assembler"}), ("R1", "C0002", {"fitted_by
         ("C1", "C0003", {"fitted_by": "assembler"}), HEADER, ("X1", "C0002", {"fitted_by": "owner"}),
         ("M1", "none", {"fitted_by": "none"})]
 COMMENTS = sets_base.COMMENTS + [(JUMPER_NUMBER, "shorting jumper"), ("C0006", "pin header 3 way")]
+
+
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/circuit-review-proof/circuit-review-proof.kicad_sch",
+        "hardware/proof/gate-proof/gate-proof.kicad_sch",
+        "hardware/proof/method-proof/method-proof.kicad_sch",
+        "hardware/proof/record-keys-proof/record-keys-proof.kicad_sch",
+        "hardware/proof/review-proof/review-proof.kicad_sch",
+        "hardware/sunbeam-em7000/heater-wall-board/*",
+        "hardware/sunbeam-em7000/main-board/*",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 class Order(sets_base.Synthetic):

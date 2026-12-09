@@ -36,6 +36,20 @@ EXPECTED = {
                                           "separation-basis.yaml"))}
 
 
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def slurp(path, mode="rb"):
     with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as handle:
         return handle.read()

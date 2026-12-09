@@ -16,6 +16,13 @@ HARDWARE = os.path.dirname(TOOLS)
 COMMANDS = ("gaps", "pads", "rotation")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def entry() -> str:
     """The one bullet of the layout tools section that opens with the footprint audit."""
     with open(os.path.join(HARDWARE, "README.md"), encoding="utf-8") as handle:

@@ -34,6 +34,13 @@ MINIMUMS_RULES = ("board_minimums", "board_rules_record", "minimum_below_recomme
 
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class BoardMinimumsAndLifecycleProof(Proved):
     def test_each_minimums_and_lifecycle_fault_is_caught_on_a_copy_of_the_proof_design_and_the_committed_design_stays_passing(self):
         # SOL-DATED-RECORD-AGE-IS-REFUSED-AT-THE-ORDER-AND-REPORTED-BY-THE-CHECK.C8: The on-demand seeded-fault proof introduces into a copy of a throwaway design, outside the tracked tree, a track-width minimum looser than its process's limit, a design whose process the record does not list, a design whose board rules record declares no outer copper weight, a part whose lifecycle status is end of life and a part whose catalogue entry lacks its lifecycle mapping, and requires the check to fail each, the record of each seeded run naming the fault and the rule that caught it; the committed proof design stays passing. A record older than its own max_age_days is not among the seeded faults, since the check does not fail it. A missing record or declaration the rule needs fails; a design with no part for the lifecycle rule to inspect is not failed for that; an explicit none is accepted. The proof is the existing on-demand seeded-fault proof, extended, and runs in neither gate. Out of scope: the existing seeded-fault proofs and the rules owned by other leaves of this task. Choosing real figures for a real board.

@@ -24,6 +24,13 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved, SharedCopy, outcomes  
 
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheBarrierPasteAndPourRules(Proved):
     # SOL-BOARD-REVIEW-PROOF-BASELINE-CLEAN.C3: Each rule the proof design's review adds fails on a fault seeded for it and passes the clean design
     """Copper under a part that bridges the mains barrier, solder paste over a

@@ -33,6 +33,13 @@ DESIGN_RULES = (
 )
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class WithoutCreepage(unittest.TestCase):
     def test_a_creepage_constraint_is_taken_out_and_the_clearance_beside_it_stays_in_the_same_rule(self):
         # SOL-PRE-ORDER-CHECK-CREEPAGE-IS-CHECKED-ONCE-PER-DESIGN.C2: The rules the first pass, the mounting-hole pass and the sensing pass hand the rule engine hold no creepage constraint

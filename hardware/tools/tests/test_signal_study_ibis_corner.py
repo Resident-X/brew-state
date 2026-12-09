@@ -25,6 +25,20 @@ PADS = {"sck": "R610.1", "mosi": "R611.1"}
 LIMIT_V = 0.3
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/signal-study.md",
+        "hardware/sunbeam-em7000/main-board/signal-study/conditions.yaml",
+        "hardware/sunbeam-em7000/main-board/signal-study/decks/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/figures.json",
+        "hardware/sunbeam-em7000/main-board/signal-study/ibis-low-speed.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def text_of(*parts):
     with open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()

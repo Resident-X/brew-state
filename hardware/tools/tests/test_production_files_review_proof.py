@@ -32,7 +32,7 @@ import production_files_review_proof as pfp  # noqa: E402
 import production_fixtures as pf  # noqa: E402
 import review_caller_production_files as caller  # noqa: E402
 import review_proof_harness as harness  # noqa: E402
-import test_review_caller_production_files as caller_tests  # noqa: E402
+import review_caller_production_files_fixtures as caller_tests  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 from review_kit import proof  # noqa: E402
 from review_kit import results as kit_results  # noqa: E402
@@ -52,6 +52,22 @@ ALL_DIFFER = {"R1": "differs", "B.Mask": "differs", "U1": "differs"}
 STUB = caller_tests.STUB.replace('if unit.startswith("nodrawing") else "matches"',
                                  'if unit.startswith("nodrawing") or item in ("X1", "X2", "Y1") else "matches"')
 assert STUB != caller_tests.STUB
+
+
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+        "docs/board-manufacturer-jlcpcb.md",
+        "hardware/README.md",
+        "hardware/proof/review-proof/",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+        "resvg",
+    ],
+}
 
 
 def slurp(path, mode="r"):

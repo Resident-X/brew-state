@@ -228,6 +228,7 @@ sys.path.insert(0, os.path.join(FIRMWARE_DIR, "tools"))
 import check_robustness_declaration as robustness  # noqa: E402
 import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as base  # noqa: E402
+import shared_product  # noqa: E402
 import run_parameter_sweep as sweep  # noqa: E402
 
 #: Where the verdicts and the horizon they were taken over are kept. Beside the
@@ -1432,7 +1433,7 @@ def run_once(**arguments):
            arguments.get("steam_tail", STEAM_TAIL_STEPS),
            arguments.get("reading"))
     if key not in _FINDINGS:
-        _FINDINGS[key] = run(**arguments)
+        _FINDINGS[key] = shared_product.obtain("simulation:parameter-stability", run, arguments)
     return _FINDINGS[key]
 
 

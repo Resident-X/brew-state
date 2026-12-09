@@ -21,14 +21,22 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import review_kit_fixtures as fx  # noqa: E402
-import test_review_kit_command as base  # noqa: E402
-import test_review_kit_proof as proof_tests  # noqa: E402
+import review_kit_command_fixtures as base  # noqa: E402
+import review_kit_proof_fixtures as proof_tests  # noqa: E402
 from review_kit import catalogue, decl, merge, messages, planner, proof, results, scheduler  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 
 TILE = (280, 280)
 HEADER = re.compile(r"=== (?:image: )?(.+?) ===")
 RULE = r"^VIOLATION \| [^|]*\| (?P<rule>[^|]+?) \|"
+
+
+UNIT_READS = {
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 def view(name):
@@ -980,7 +988,7 @@ class TheFannedRunUnderTheProof(unittest.TestCase):
         executor = ex.StubExecutor(replies=reply, clock=harness.clock, policy=harness.policy)
         runner = scheduler.Scheduler(executor, harness.clock, scheduler.SerialConcurrency(), 1)
         result = proof.run_form(runner, fanned, harness.spec)
-        figures = [proof_tests.RunsRecordedInOneShape.figures(None, "only", 1, 0.1)]
+        figures = [proof_tests.figures(None, "only", 1, 0.1)]
         return proof.outcome_from_run("f1", fanned, result, figures, [{"id": "S1", "item": "u1-i1"}],
                                       lambda seed, row: row.get("Item") == seed["item"], seeded_commit="seeded-1")
 

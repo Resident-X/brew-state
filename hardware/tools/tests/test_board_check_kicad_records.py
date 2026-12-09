@@ -25,6 +25,13 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved, outcomes  # noqa: E402
 
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Separation(Proved):
     def test_every_separation_failure_fails(self):
         """SOL-HW-BOARD-RULE-CHECK-GATE.C3: The separation basis is a written rule the layout check enforces at no less than the signed figure, and a mains-carrying design without it fails."""

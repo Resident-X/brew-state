@@ -118,6 +118,12 @@ LOADER_HEADER = "#ifndef DELIVERY_LOADER_H\n#define DELIVERY_LOADER_H\n#endif\n"
 OTHER_HEADER = "#define PLANT_PARAMETER_LIMIT 64\n"
 
 
+UNIT_READS = {
+    "paths": ["Taskfile.yml", "firmware/tools/check_control_declaration.py"],
+    "tools": ["python"],
+}
+
+
 class ControlDeclarationGate(unittest.TestCase):
     """The tree the gate is run against, and how each case perturbs it."""
 

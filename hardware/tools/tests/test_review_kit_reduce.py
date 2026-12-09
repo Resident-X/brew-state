@@ -31,6 +31,22 @@ MACHINE = re.compile(r"/Users/|/private/tmp|/home/[a-z]|/var/folders|claude-501|
 PNG = bytes(range(256)) * 20
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/fixtures/review_answers/*",
+        "hardware/tools/tests/fixtures/review_answers/answers.json",
+        "hardware/tools/tests/fixtures/review_baselines/*",
+        "hardware/tools/tests/fixtures/review_streams/*",
+        "hardware/tools/tests/fixtures/review_streams/layout_run/*",
+        "hardware/tools/tests/fixtures/review_streams/probes/*",
+        "hardware/tools/tests/fixtures/review_streams/validation/*",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def lines(*events):
     return "\n".join(json.dumps(event) for event in events) + "\n"
 

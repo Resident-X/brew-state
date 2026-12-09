@@ -22,9 +22,16 @@ import board_fixtures  # noqa: E402
 import board_prove  # noqa: E402
 from board_kicad_fixtures import load_tests, setUpModule  # noqa: E402,F401
 from board_kicad_fixtures import KICAD_CLI, Proved, outcomes  # noqa: E402
-from test_board_check_pad_numbering import pad, part  # noqa: E402
+from board_pad_numbering_fixtures import pad, part  # noqa: E402
 
 FAULT = "a footprint numbered clockwise"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 class KiCadPlacesTheOwnPadsOfABackFootprintAtItsPosition(unittest.TestCase):

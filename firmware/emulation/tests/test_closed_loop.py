@@ -103,12 +103,24 @@ ORDINARY_DRIVEN_RESULTS = (CONTROL_STEP_ACTUATED, CONTROL_STEP_TOO_SOON, CONTROL
 MINIMUM_BREW_RISE_C = 2.0
 
 
-def setUpModule():
-    global FINDINGS
-    FINDINGS = runner.run_once()
+UNIT_READS = {
+    "products": ["simulation:closed-loop"],
+    "tools": ["python"],
+}
 
 
-class PlantModelIsTheHostTiersOwnImplementation(unittest.TestCase):
+class _RunsTheLoop:
+    """What a class that reads the run starts from: the run, obtained as the
+    product the products step builds, in the classes that read it and never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        global FINDINGS
+        FINDINGS = runner.run_once()
+
+
+class PlantModelIsTheHostTiersOwnImplementation(_RunsTheLoop, unittest.TestCase):
     """SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C1: The plant model driven
     under emulation is the host tier's own implementation, not a re-expression
     of it.
@@ -216,7 +228,7 @@ class PlantModelIsTheHostTiersOwnImplementation(unittest.TestCase):
             seam_channels.defined_value(CONVERTER_SCALING_SOURCE, "SENSOR_FULL_SCALE_MILLI"))
 
 
-class ThePlantIsHandedTheCommandedLevel(unittest.TestCase):
+class ThePlantIsHandedTheCommandedLevel(_RunsTheLoop, unittest.TestCase):
     """The plant bridge hands the plant each heater's commanded level, read from
     the seam, and each pump's level from its own compare register."""
 
@@ -270,7 +282,7 @@ class ThePlantIsHandedTheCommandedLevel(unittest.TestCase):
                         "every heater level the plant was handed was off or full, as a pin would read")
 
 
-class ActuationReachesThePlantModelEveryInterval(unittest.TestCase):
+class ActuationReachesThePlantModelEveryInterval(_RunsTheLoop, unittest.TestCase):
     """SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C2: Actuation the firmware
     commands through TIM1 reaches the plant model every control interval.
     """
@@ -299,7 +311,7 @@ class ActuationReachesThePlantModelEveryInterval(unittest.TestCase):
             "the plant model stopped advancing between the two checkpoints")
 
 
-class SensorReadingsReflectThePostActuationState(unittest.TestCase):
+class SensorReadingsReflectThePostActuationState(_RunsTheLoop, unittest.TestCase):
     """SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C3: Sensor readings the
     firmware receives via ADC1 reflect the plant model's state after the
     actuation that produced them.
@@ -340,7 +352,7 @@ class SensorReadingsReflectThePostActuationState(unittest.TestCase):
             "moving was not the water it asked for" % FINDINGS["flow_refusals"])
 
 
-class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
+class ClosedLoopRunsAFullSimulatedDraw(_RunsTheLoop, unittest.TestCase):
     """SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C4: The closed loop runs a
     full simulated draw with no target hardware present.
     """
@@ -443,7 +455,7 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
                     FINDINGS["expected_image_fnv1a64"]], "".join(said[-40:]))
 
 
-class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):
+class TheLoopRunsUnderTheRecordedAcquisitionSettings(_RunsTheLoop, unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
     def test_every_interval_of_the_draw_converted_every_channel_under_the_recorded_settings(self):
         record_path = os.path.join(
@@ -468,7 +480,7 @@ class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):
         self.assertEqual(sum(converter["conversions"]), converter["requests"])
 
 
-class TheLoopClosesOnTheSelectedPartsMachine(unittest.TestCase):
+class TheLoopClosesOnTheSelectedPartsMachine(_RunsTheLoop, unittest.TestCase):
     # SOL-EMULATION-TIER-ON-THE-SELECTED-CONTROLLER.C4: The closed-loop run of the target image against the plant model passes on the selected-part machine, and its evidence is recorded on this leaf: the generated records are regenerated on the new machine, and none still describes the stand-in or the earlier converter's resolution. Out of scope: a closed-loop run of the stand-in machine, which is retired, and hardware in the loop.
     def test_the_draw_ran_on_the_selected_parts_machine_and_description(self):
         with open(FINDINGS["platform"], encoding="utf-8") as handle:
@@ -482,7 +494,7 @@ class TheLoopClosesOnTheSelectedPartsMachine(unittest.TestCase):
             "the draw wrote to an address the selected part's machine maps nothing to")
 
 
-class TheDrawsAccessesAreHeldToTheSelectedPart(unittest.TestCase):
+class TheDrawsAccessesAreHeldToTheSelectedPart(_RunsTheLoop, unittest.TestCase):
     #: The vendor's converter bring-up reads the second converter's control
     #: register, which nothing is mapped to. Nothing else of the draw may miss.
     SECOND_CONVERTER_CONTROL = "40022108"
@@ -534,7 +546,7 @@ class TheDrawsAccessesAreHeldToTheSelectedPart(unittest.TestCase):
         self.assertIn(runner.base.access_log_commands(), scripts[0])
 
 
-class HarnessStepBudgetKeepsHeadroom(unittest.TestCase):
+class HarnessStepBudgetKeepsHeadroom(_RunsTheLoop, unittest.TestCase):
     """The per-call instruction budget stays a bound that catches a call which never returns, not a limit the artefact's own work is close to."""
 
     def test_every_call_the_run_made_is_reported_with_its_cost(self):

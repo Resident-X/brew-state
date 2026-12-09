@@ -28,6 +28,13 @@ RELOCKED = track((5, 9), (20, 9), "A", True)
 REROUTED = track((5, 11), (20, 11), "GND", False)
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Frozen(Base):
     def routed_once(self, folder=None):
         """A placed board with pass 1 recorded and the router run; the Board judged commit."""

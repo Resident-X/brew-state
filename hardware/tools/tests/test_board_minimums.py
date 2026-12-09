@@ -39,6 +39,13 @@ CITATION = {"section": "Tracks and spacing", "limit": "Minimum track width and s
             "condition": "1- and 2-layer boards, 1 oz finished copper"}
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def figure(mm, **edits) -> dict:
     return {"mm": mm, "citation": dict(CITATION, **edits)}
 

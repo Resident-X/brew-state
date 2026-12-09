@@ -34,6 +34,13 @@ KICAD_CLI = os.environ.get("KICAD_CLI") or "kicad-cli"
 RESVG = os.environ.get("RESVG") or "resvg"
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 

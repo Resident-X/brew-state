@@ -37,6 +37,19 @@ EXPECTED = {
     *(f"production/footprints/{name}" for name in ["index.txt", "index.json"] + [file for file, _, _ in pf.DRAWINGS])}
 
 
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+        "docs/board-manufacturer-jlcpcb.md",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def files_under(folder):
     return sorted(os.path.relpath(os.path.join(directory, name), folder).replace(os.sep, "/")
                   for directory, _, names in os.walk(folder) for name in names)

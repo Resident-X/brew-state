@@ -27,6 +27,13 @@ entry = board_prove.policy_entry
 DESIGN_LINE = "DESIGN | hardware/proof/gate-proof/gate-proof.kicad_pro | "
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Policing(Copy):
     def seed_with(self, *edits):
         for edit in edits:

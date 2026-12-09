@@ -30,6 +30,17 @@ COMMAND_SOURCE = os.path.join(TOOLS, "review_kit", "command.py")
 INDICATORS = "!&*|>'\"%@`#,[]{}"
 
 
+UNIT_READS = {
+    "paths": [
+        "Taskfile.yml",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TaskfileError(Exception):
     """The file is not one the task runner reads; the text names the task and the line."""
 

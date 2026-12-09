@@ -33,6 +33,13 @@ NO_CONTROLLER_FAULTS = {
 }
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheNoControllerFaultsAreSeeded(Proved):
     def test_each_way_the_declaration_can_be_abused_has_a_seeded_case_that_fails_the_check_naming_what_it_breaks(self):
         # SOL-HW-PRE-ORDER-CHECK-HOLDS-BOARD-WITHOUT-CONTROLLER.C6: There is a seeded case for a controller placed under a no-controller declaration, a controller pin under the declaration, an entry with neither or both of far channel and rail, a far channel no other record lists, and an unlisted pin on a listed connector, each failing when the check is run on it by hand. Running the proof in either gate is out of scope; it is run by hand.

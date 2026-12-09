@@ -39,6 +39,13 @@ ASSEMBLY = {"service": "economic", "source": SOURCE}
 COMPLETE = {"sensing": SENSING, "ground_returns": GROUND_RETURNS, "fabrication": FABRICATION, "assembly": ASSEMBLY, "synthetic": True}
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def changed(**edits) -> dict:
     """The complete record with the top-level keys given replaced, a key set to Ellipsis removed."""
     record = copy.deepcopy(COMPLETE)

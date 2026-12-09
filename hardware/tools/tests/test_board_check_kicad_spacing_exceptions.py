@@ -31,6 +31,13 @@ CREEPAGE_FIRST = ("mains_to_low_voltage", "creepage", ("R1.2", "J2.1"))
 CREEPAGE_SECOND = ("mains_to_low_voltage", "creepage", ("R1.2", "J2.2"))
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class SpacingExceptionsRunDirectly(Copy):
     def accepted(self, lines):
         return [line.split(" | ") for line in lines if line.startswith("ACCEPTED | ")]

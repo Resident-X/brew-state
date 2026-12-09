@@ -25,7 +25,7 @@ sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
 import sexpr  # noqa: E402
-from test_board_layer_separation import FOUR, outline, slot, track, zone  # noqa: E402
+from board_layer_fixtures import FOUR, outline, slot, track, zone  # noqa: E402
 
 DESIGN = board_check.Design("hardware/m/board/board.kicad_pro")
 MAINS, GROUND = "/M", "/G"
@@ -43,6 +43,13 @@ SIGNED = board_check.appended_rules((3.0, 6.0), "nonce", "/N")
 LIMIT = 10.0
 #: The top edge of a pour that stands exactly the limit from the 0.25 mm Mains track laid along y 10
 EXACT = 10 + 0.125 + LIMIT
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def text(*items: str, edge: str = "") -> str:

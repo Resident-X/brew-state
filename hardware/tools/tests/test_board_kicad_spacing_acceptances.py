@@ -27,6 +27,13 @@ SPACING = "ACCEPTED | synthetic | spacing_exception | TST-ENTRY | a synthetic sh
 WORKMANSHIP = "ACCEPTED | synthetic | workmanship_acceptance | TST-ENTRY | accepts no spacing_exception"
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheTrackedDesignTestsRefuseOnlySpacingAcceptances(unittest.TestCase):
     def run_over(self, lines):
         """Each tracked-design test run alone, without its module's tool check, over a check that passes printing `lines`."""

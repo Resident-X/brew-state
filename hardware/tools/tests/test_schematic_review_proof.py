@@ -36,12 +36,29 @@ import review_kit_fixtures as fx  # noqa: E402
 import review_proof_harness as harness  # noqa: E402
 import schematic_fixtures as sfx  # noqa: E402
 import schematic_review_proof as srp  # noqa: E402
-import test_review_caller_schematic as caller_tests  # noqa: E402
+import review_caller_schematic_fixtures as caller_tests  # noqa: E402
 from review_kit import costmodel as kit_costmodel  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 from review_kit import decl, merge, proof, store  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(TOOLS))
+
+
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/review_caller_schematic.py",
+        "hardware/tools/tests/fixtures/review_baselines/schematic_single_runs.json",
+    ],
+    "committed": [
+        "docs/board-design-method.md",
+        "hardware/",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 def slurp(path, mode="r"):

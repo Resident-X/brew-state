@@ -31,6 +31,13 @@ Q = sexpr.Quoted
 FIFTY_THOUSAND_VERTEX_BOUND_S = 30
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def brief(lines: list) -> list:
     """The failures of a report, each cut short, for a message."""
     return [line[:260] for line in lines if line.startswith(("VIOLATION", "RESULT"))]

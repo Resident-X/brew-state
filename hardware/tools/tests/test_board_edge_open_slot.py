@@ -28,7 +28,7 @@ sys.path.insert(0, TESTS)
 import board_check  # noqa: E402
 import board_geometry  # noqa: E402
 import sexpr  # noqa: E402
-import test_board_layer_separation as fixtures  # noqa: E402
+import board_layer_fixtures as fixtures  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(TOOLS))
 MAIN_BOARD = os.path.join(REPO, "hardware", "sunbeam-em7000", "main-board", "main-board.kicad_pcb")
@@ -37,6 +37,13 @@ WALL_BOARD = os.path.join(REPO, "hardware", "sunbeam-em7000", "heater-wall-board
 WIDTH, HEIGHT = 60, 40
 STACK = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
 EDGE_STROKE = "(stroke (width 0.1) (type default)) (layer \"Edge.Cuts\")"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def edge_line(a, b) -> str:

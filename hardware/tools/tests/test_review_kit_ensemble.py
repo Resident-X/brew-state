@@ -24,6 +24,13 @@ from review_kit import session as sess  # noqa: E402
 DECLARATION = decl.parse(json.dumps(fx.declaration_dict()), "caller.json")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Case(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

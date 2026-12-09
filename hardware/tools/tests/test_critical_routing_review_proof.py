@@ -32,7 +32,7 @@ import critical_routing_review_proof as crp  # noqa: E402
 import layout_fixtures as lfx  # noqa: E402
 import review_folder  # noqa: E402
 import review_proof_harness as harness  # noqa: E402
-import test_review_caller_critical_routing as caller_tests  # noqa: E402
+import review_caller_critical_routing_fixtures as caller_tests  # noqa: E402
 from review_kit import caller as kit_caller  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 from review_kit import proof  # noqa: E402
@@ -56,6 +56,13 @@ found = 0
 for unit, body in re.findall(r"Your unit: (\\S+)\\n(.*?)(?=Your unit: |\\Z)", text, re.S):
 ''')
 assert STUB != caller_tests.STUB
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def slurp(path, mode="r"):

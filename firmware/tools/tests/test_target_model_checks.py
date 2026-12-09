@@ -30,7 +30,7 @@ sys.path.insert(
 )
 
 import embedded_description  # noqa: E402
-from test_plant_checks import (  # noqa: E402
+from plant_check_fixtures import (  # noqa: E402
     TOOLS,
     ClaimTree,
     declare_environments,
@@ -147,6 +147,12 @@ INDICATION_REFUSED = INDICATION.replace(
 INDICATION_REFUSAL = (
     "two entries light the same keys with the same timings: checking-or-retrying, ready"
 )
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_embedded_description.py", "firmware/tools/check_indication_table.py", "firmware/tools/check_machine_build_settings.py", "firmware/tools/check_machine_structure_selected.py", "firmware/tools/check_selection_refused.py", "firmware/tools/check_target_carries_model.py", "firmware/tools/pio_embed_description.py"],
+    "tools": ["python", "cc"],
+}
 
 
 def target_environment(structure: str | None = None, **options):

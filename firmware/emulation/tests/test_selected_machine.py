@@ -47,6 +47,33 @@ _SIZE = re.compile(r"^\s+size:\s*(.*?)\s*$")
 _CORE_REGISTRATION = re.compile(r"^\s+@\s+sysbus\s*$")
 
 
+UNIT_READS = {
+    "paths": [
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/emulation/scripts/exercise.py",
+        "firmware/emulation/scripts/converter_check.py",
+        "firmware/include/hw_interface.h",
+        "firmware/src/hw/stm32/converter_scaling.h",
+        "firmware/emulation/peripherals/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "firmware/params/",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+        "docs/casting-peak.md",
+        "docs/parameter-dominance.md",
+        "docs/parameter-identifiability.md",
+        "docs/parameter-stability.md",
+        "docs/protection-margin.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class UnreadableDeclaration(AssertionError):
     """A line of the description that declares something this reader cannot place."""
 

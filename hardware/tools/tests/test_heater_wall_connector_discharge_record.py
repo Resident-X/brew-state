@@ -17,10 +17,17 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from board_check import sexpr, walk  # noqa: E402
-from test_derating_policy_record_heater_wall import Board  # noqa: E402
+from derating_heater_wall_fixtures import Board  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(TOOLS))
 BOARD = os.path.join(REPO, "hardware", "sunbeam-em7000", "heater-wall-board")
 PRINTED_CASE = "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def read(name: str) -> str:

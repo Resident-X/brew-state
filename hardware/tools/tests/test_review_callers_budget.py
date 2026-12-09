@@ -29,15 +29,28 @@ import review_caller_layout as layout  # noqa: E402
 import review_caller_production_files as production  # noqa: E402
 import review_caller_schematic as schematic  # noqa: E402
 import review_catalogue  # noqa: E402
-import test_review_caller_critical_routing as critical_tests  # noqa: E402
-import test_review_caller_layout as layout_tests  # noqa: E402
-import test_review_caller_production_files as production_tests  # noqa: E402
-import test_review_caller_schematic as schematic_tests  # noqa: E402
+import review_caller_critical_routing_fixtures as critical_tests  # noqa: E402
+import review_caller_layout_fixtures as layout_tests  # noqa: E402
+import review_caller_production_files_fixtures as production_tests  # noqa: E402
+import review_caller_schematic_fixtures as schematic_tests  # noqa: E402
 from review_kit import caller as kit_caller  # noqa: E402
 from review_kit import catalogue, command, costmodel, merge, messages, planner, selection  # noqa: E402
 
 MODEL = "claude-sonnet-5-5"
 TEXT_KINDS = ("text", "extract")
+
+
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+        "docs/board-manufacturer-jlcpcb.md",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
 
 
 def groups(package, folder):

@@ -49,6 +49,13 @@ sys.exit(status)
 CONDITIONS = "schematic: b.kicad_sch\ntolerance: 0.001\nnot_decks: []\nvalue_differs: []\n"
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def netlist(parts: dict) -> str:
     rows = ""
     for ref, (value, dnp) in parts.items():

@@ -23,6 +23,13 @@ from board_kicad_fixtures import load_tests, setUpModule  # noqa: E402,F401
 from board_kicad_fixtures import Copy, KICAD_CLI, Proved  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class SeparationFloorProof(Proved):
     def test_each_floor_fault_is_caught_on_a_copy_of_the_throwaway_design_and_the_committed_design_stays_passing(self):
         # SOL-PRE-ORDER-CHECK-SEPARATION-FLOOR-AND-MOUNTING-HOLES.C5: The on-demand seeded-fault proof introduces into a copy of a throwaway design, outside the tracked tree, a signed clearance below its floor, a signed creepage below its floor, a mains-present design with no applicable row

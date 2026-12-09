@@ -31,6 +31,13 @@ LEG = 0.139 + 0.027
 K_STAINLESS = 15.0
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(path: str) -> str:
     with open(path, encoding="utf-8") as handle:
         return handle.read()

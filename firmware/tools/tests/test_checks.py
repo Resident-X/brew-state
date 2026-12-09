@@ -35,6 +35,12 @@ import vendor_symbols  # noqa: E402
 CC = os.environ.get("CC", "clang")
 
 
+UNIT_READS = {
+    "paths": ["firmware/tools/check_header_neutral.py"],
+    "tools": ["python"],
+}
+
+
 def write(directory: str, name: str, content: str) -> str:
     path = os.path.join(directory, name)
     os.makedirs(os.path.dirname(path), exist_ok=True)

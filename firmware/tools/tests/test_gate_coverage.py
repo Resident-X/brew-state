@@ -28,12 +28,18 @@ sys.path.insert(0, TOOLS)
 import build_environments  # noqa: E402
 import check_sanitizers  # noqa: E402
 import run_host_artefacts  # noqa: E402
-from test_plant_checks import (  # noqa: E402
+from plant_check_fixtures import (  # noqa: E402
     SyntheticTree,
     declare_environments,
     host_environment,
     run_check,
 )
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_direct_calls.py", "firmware/tools/check_estimator_compiled.py", "firmware/tools/check_structure_exclusive.py", "firmware/tools/run_host_tests.py"],
+    "tools": ["python"],
+}
 
 
 def executable_script(path: str, body: str) -> str:

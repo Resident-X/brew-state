@@ -34,6 +34,13 @@ FINDING_HEADER = ("| Finding | Raised by | Severity | What and where | Rule | Ad
                   "|---|---|---|---|---|---|---|---|\n")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def finding(number, what="U1 sits far from U2.", raised="WORK-1", severity="quality", closed=""):
     return f"| {number} | {raised} | {severity} | {what} | yes | WORK-1 | no | {closed} |"
 

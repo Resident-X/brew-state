@@ -29,6 +29,13 @@ BOX = ("test:Box", {"rects": [("body", -2, -2, 2, 2)]})
 BAR = ("test:Bar", {"rects": [("bar", 0, -1, 10, 1)]})
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Audit(Work):
     def gaps(self, parts, entries, *extra):
         """(status, lines) of `gaps` over a board of `parts` (footprint strings) and a table of `entries` (a dict)."""

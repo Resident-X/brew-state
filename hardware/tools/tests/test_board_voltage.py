@@ -31,6 +31,13 @@ REPO = os.path.dirname(os.path.dirname(TOOLS))
 PEAK = 250 * 2 ** 0.5
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def symbol(reference, value, lcsc, rating=None) -> str:
     fields = [("Reference", reference), ("Value", value), ("Footprint", ""), ("LCSC", lcsc)]
     fields += [("Rating", rating)] if rating is not None else []

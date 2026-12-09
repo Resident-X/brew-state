@@ -78,6 +78,18 @@ PROJECT = "(setup)\n"
 CONDITIONS = "run: run_study.py\ntolerance: 0.001\nabsolute: 0.0001\ntolerances: []\ninputs:\n  - mode\n"
 
 
+UNIT_READS = {
+    "paths": [
+        ".github/workflows/nightly-verify.yml",
+        "Taskfile.yml",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 

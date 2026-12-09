@@ -31,6 +31,13 @@ FAULT = "a part the layout marks do not populate and the schematic leaves fitted
 PROOF_DESIGN = os.path.join(os.path.dirname(TOOLS), "proof", "gate-proof")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def symbol_block(text, reference):
     """The start and end of the one placed-symbol block whose Reference property is `reference`."""
     marker = f'(property "Reference" "{reference}"'

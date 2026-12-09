@@ -87,6 +87,13 @@ ERC = ["sch", "erc", "--units", "mm", "b.kicad_sch"]
 NETLIST = ["sch", "export", "netlist", "b.kicad_sch"]
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Ran:
     """What one command gave, and the files it left."""
 

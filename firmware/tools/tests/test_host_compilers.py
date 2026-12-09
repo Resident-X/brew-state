@@ -59,6 +59,12 @@ GENERIC_NAMES = ("cc", "gcc", "clang")
 VERSIONED_NAMES = ("gcc-[0-9]*", "clang-[0-9]*")
 
 
+UNIT_READS = {
+    "paths": ["firmware/platformio.ini", "firmware/src/", "firmware/include/"],
+    "tools": ["python", "cc"],
+}
+
+
 def family_of(banner: str) -> str | None:
     """Which family a compiler's version banner says it belongs to.
 

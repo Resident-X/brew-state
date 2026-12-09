@@ -42,9 +42,41 @@ REVISION_Y_BUS_WORKAROUND = "51008108"
 RUNS = {}
 
 
-def setUpModule():
-    RUNS["Y"] = runner.run("Y")
-    RUNS["V"] = runner.run("V", build=False)
+UNIT_READS = {
+    "products": [
+        "build:stm32",
+    ],
+    "paths": [
+        "firmware/emulation/scripts/",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/params/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+        "docs/sunbeam-em7000/converter-resolution-and-settling.json",
+    ],
+    "tools": [
+        "python",
+        "emulator",
+    ],
+}
+
+
+class _RunsTheConverter:
+    """What a class that reads the run starts from: the run, made once for the
+    process by the first such class to start and shared by the rest, never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if not RUNS:
+            RUNS["Y"] = runner.run("Y")
+            RUNS["V"] = runner.run("V", build=False)
 
 
 def record():
@@ -75,7 +107,7 @@ def observed(revision):
     return RUNS[revision]["observation"]
 
 
-class EveryConverterIsCalibratedBeforeItConverts(unittest.TestCase):
+class EveryConverterIsCalibratedBeforeItConverts(_RunsTheConverter, unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C1: Every converter in use is calibrated for offset and linearity before its first conversion
     def test_each_instance_brought_up_has_both_calibrations_done_by_the_end_of_initialisation(self):
         for revision, run in RUNS.items():
@@ -115,7 +147,7 @@ class EveryConverterIsCalibratedBeforeItConverts(unittest.TestCase):
                 self.assertIn(name, found[0])
 
 
-class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
+class AFailedCalibrationLeavesEveryChannelFailed(_RunsTheConverter, unittest.TestCase):
     def assert_channels_read_failed_or_absent(self, run, label):
         reads = run["reads"][label]
         self.assertEqual(sensor_count(), len(reads))
@@ -169,7 +201,7 @@ class AFailedCalibrationLeavesEveryChannelFailed(unittest.TestCase):
                 self.assert_channels_read_failed_or_absent(run, "before-init")
 
 
-class ChannelsAreSampledWithTheRecordedSettings(unittest.TestCase):
+class ChannelsAreSampledWithTheRecordedSettings(_RunsTheConverter, unittest.TestCase):
     def channels(self):
         """(revision, pin, what was observed on it, the record's entry for it)."""
         pins = {"P%s%d" % pin for index, pin in seam_channels.sensor_input_pins().items()
@@ -275,7 +307,7 @@ class ChannelsAreSampledWithTheRecordedSettings(unittest.TestCase):
                         (again["status"], again["value_milli"], again["starts"]))
 
 
-class TheRunsStayOnTheSelectedPartsMachine(unittest.TestCase):
+class TheRunsStayOnTheSelectedPartsMachine(_RunsTheConverter, unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
     def test_the_new_bring_up_touches_only_registers_the_part_declares(self):
         for revision, run in RUNS.items():
@@ -287,7 +319,7 @@ class TheRunsStayOnTheSelectedPartsMachine(unittest.TestCase):
                     run["unanswered_writes"])
 
 
-class TheDriftCheckHoldsTheObservedSettingsToTheRecord(unittest.TestCase):
+class TheDriftCheckHoldsTheObservedSettingsToTheRecord(_RunsTheConverter, unittest.TestCase):
     """The real observation of each revision and the real comparator, against the
     record as it stands and against copies of it altered."""
 

@@ -11,6 +11,19 @@ BOARD = os.path.join(REPO, "hardware", "sunbeam-em7000", "main-board")
 DIVISION = os.path.join(REPO, "docs", "sunbeam-em7000", "controller-board-division.md")
 
 
+UNIT_READS = {
+    "paths": [
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/sunbeam-em7000/main-board/circuit-proof.md",
+        "hardware/sunbeam-em7000/main-board/open-items.md",
+        "hardware/sunbeam-em7000/main-board/schematic-review.md",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def text(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

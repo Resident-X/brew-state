@@ -19,6 +19,13 @@ POSITIONS = ("F101", "F701", "F711", "F731", "K731", "K741", "R102", "R104", "D7
 OWNER = "David Baker"
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def committed():
     yaml = board_check.require_yaml()
     with open(os.path.join(REPO, POLICY), encoding="utf-8") as handle:

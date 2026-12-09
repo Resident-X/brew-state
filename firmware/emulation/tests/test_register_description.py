@@ -27,6 +27,16 @@ import run_emulation_check  # noqa: E402
 PINS = provision.load_pins()
 
 
+UNIT_READS = {
+    "paths": [
+        "firmware/emulation/tools/pins.json",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def setUpModule():
     provision.ensure(quiet=True)
 

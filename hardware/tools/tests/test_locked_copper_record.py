@@ -22,6 +22,18 @@ import sexpr  # noqa: E402
 from locked_copper_fixtures import BASE_PROJECT, Board, ITEMS, KICAD_CLI, PROOF_PROJECT, UNLOCKED_ITEMS, layout, setUpModule, without_locks  # noqa: E402,F401
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pcb",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 class TheRecordStep(Board):
     """SOL-BOARD-RULES-AND-LOCKED-CRITICAL-ROUTING.C3: A tested check records critical-class copper before the routing round trip and fails the board after it on any missing, unlocked, changed or added item.
 

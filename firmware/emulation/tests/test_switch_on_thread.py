@@ -26,10 +26,16 @@ import provision  # noqa: E402
 import run_emulation_check as base  # noqa: E402
 import run_simulated_machine as runner  # noqa: E402
 import simulated_channels as channels  # noqa: E402
-import test_simulated_machine as rig  # noqa: E402
+import simulated_machine_rig as rig  # noqa: E402
 
 SAMPLE_US = 256
 HALF_US = 10000
+
+
+UNIT_READS = {
+    "products": ["build:stm32"],
+    "tools": ["python"],
+}
 
 
 def setUpModule():

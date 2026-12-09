@@ -192,6 +192,7 @@ import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as base  # noqa: E402
 import run_parameter_sweep as sweep  # noqa: E402
 import seam_channels  # noqa: E402
+import shared_product  # noqa: E402
 
 #: Where the finding and the per-channel figures it was drawn from are kept.
 #: Beside the dominance ranking rather than inside it, because the two answer
@@ -2166,6 +2167,37 @@ def scope_rows(text):
     (coefficient, in scope)."""
     return [(cells[0].strip("`"), cells[1] == "yes")
             for cells in _table_rows(text, SCOPE_HEADING) if len(cells) == 3]
+
+
+def run_analysis():
+    """Both readings of the shipped machine and what each says, as the tool's own
+    run takes them: the coupled sweep and its determination, then the sweep with
+    every perturbation applied to the machine alone and its determination."""
+    findings = sweep.run_once()
+    drifted_findings = drifted_sweep(findings)
+    return {
+        "findings": findings,
+        "finding": determine(findings),
+        "drifted_findings": drifted_findings,
+        "drifted_finding": determine(drifted_findings),
+    }
+
+
+_ANALYSIS = None
+
+
+def run_once(**arguments):
+    """Both readings of the shipped machine, shared by everything that asks.
+
+    The second reading is a sweep of its own, so a suite asking several questions
+    of the finding reads one analysis rather than paying for one per question.
+    It takes no arguments: an analysis of another machine is made by calling
+    `determine` and `drifted_sweep` on that machine's own sweep.
+    """
+    global _ANALYSIS
+    if _ANALYSIS is None:
+        _ANALYSIS = shared_product.obtain("simulation:parameter-identifiability", run_analysis, arguments)
+    return _ANALYSIS
 
 
 def main(argv):

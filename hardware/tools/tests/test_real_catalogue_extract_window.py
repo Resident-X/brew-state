@@ -20,6 +20,18 @@ README = os.path.join(REPO, "hardware", "README.md")
 MINIMUM_DAYS = 3650
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/heater-wall-board/catalogue-extract.yaml",
+        "hardware/sunbeam-em7000/main-board/catalogue-extract.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

@@ -31,6 +31,18 @@ import schematic_review_folder  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(TOOLS))
 
 
+UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def slurp(path, mode="r"):
     with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as handle:
         return handle.read()

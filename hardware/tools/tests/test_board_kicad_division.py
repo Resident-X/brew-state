@@ -25,6 +25,13 @@ import board_kicad_fixtures  # noqa: E402
 RECORDED = os.path.join(TESTS, "fixtures", "board_check_kicad_test_ids.txt")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def recorded():
     """The recorded tests: (needs the proof, "Class.method") for each."""
     with open(RECORDED, encoding="utf-8") as handle:

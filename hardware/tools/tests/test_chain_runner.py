@@ -44,6 +44,13 @@ shutil.copyfile(source, target)
 """
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class TheChainRunner(Work):
     def setUp(self):
         super().setUp()

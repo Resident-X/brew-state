@@ -48,6 +48,12 @@ GOOD = (
 )
 
 
+UNIT_READS = {
+    "paths": ["firmware/params/steam_control.declaration", "firmware/include/", "firmware/tools/"],
+    "tools": ["python"],
+}
+
+
 def run_tool(declaration: str) -> subprocess.CompletedProcess:
     with tempfile.TemporaryDirectory() as root:
         include = os.path.join(root, "include")

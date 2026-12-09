@@ -41,9 +41,41 @@ ORDER = ["short", "complete", "sine50", "sine60", "refresh", "after-restart", "s
          "resumed", "late"]
 
 
-def setUpModule():
-    FINDINGS.update(runner.run())
-    HOST["library"] = runner.host_library()
+UNIT_READS = {
+    "products": [
+        "build:stm32",
+    ],
+    "paths": [
+        "firmware/emulation/scripts/",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/params/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+    ],
+    "tools": [
+        "python",
+        "emulator",
+        "cc",
+    ],
+}
+
+
+class _RunsTheCheck:
+    """What a class that reads the run starts from: the run, made once for the
+    process by the first such class to start and shared by the rest, never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if not FINDINGS:
+            FINDINGS.update(runner.run())
+            HOST["library"] = runner.host_library()
 
 
 def samples_through(label, restart_after=None):
@@ -90,7 +122,7 @@ def true_rms_milli(samples, channel):
         runner.MILLI_PER_CODE[CHIP_CHANNEL[channel]]
 
 
-class TheReadingIsTheWindowsRootMeanSquare(unittest.TestCase):
+class TheReadingIsTheWindowsRootMeanSquare(_RunsTheCheck, unittest.TestCase):
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C2: Each of the two mains channels is a sensor channel of the hardware seam that every implementation answers, and its reading is the root-mean-square of the chip's samples over the 100 ms just elapsed, refreshed every control step, in millivolts and milliamps. A test fails if a reading is not refreshed every control step, if the simulated build does not return the value a test sets for each channel. An emulation test fails if the target image, reading the emulated chip on the SPI port and pins the main board's pin allocation record gives, does not return the root-mean-square of the alternating samples the emulated chip presents on each channel at both 50 Hz and 60 Hz, if that value differs from the one the host build's correction and root-mean-square compute from the same samples and record, if the channel does not report absent until a full 100 ms of samples exists after start, or if the channel is not reported failed when the chip does not answer. Out of scope: the channels' accuracy figures, which the board's error-budget record carries, and the plant model's electrical side, which the first increment builds.
     def test_each_channel_reports_absent_until_a_full_window_of_samples_exists(self):
@@ -207,7 +239,7 @@ class TheReadingIsTheWindowsRootMeanSquare(unittest.TestCase):
         self.assertEqual(["40022108"], FINDINGS["unanswered_reads"])
 
 
-class TheStoredCalibrationIsAppliedPerSample(unittest.TestCase):
+class TheStoredCalibrationIsAppliedPerSample(_RunsTheCheck, unittest.TestCase):
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C1: A test of the firmware's reading path for the two mains measurement channels, run on the simulated build and on the emulated machine, where the record is written by the target image's own write function rather than placed in the emulated flash, fails if any of these holds on either: a reading ignores a stored gain or a stored offset; the offset is applied to the root-mean-square rather than to each sample before it; a restart loses the stored values, whether the simulated build's restart or the emulated machine's reset; a start with no record does not mark both mains readings uncalibrated; a start with a verified record, or the first reading after a write whose verification passed, is not corrected by the stored values and marked calibrated; a write whose verification fails, by a check value that does not match or by a flash read error, changes the values or calibration state in use; a reading taken while a write is in progress does not keep the previous values and state. Out of scope are the values, which the bring-up calibration measures, and the channels' accuracy figures.
     def test_a_start_with_no_record_marks_both_mains_readings_uncalibrated(self):
@@ -333,7 +365,7 @@ class TheStoredCalibrationIsAppliedPerSample(unittest.TestCase):
                 self.assertEqual(host(samples, channel, after), following["value_milli"])
 
 
-class TheCalibrationStateStandsApartFromTheStatus(unittest.TestCase):
+class TheCalibrationStateStandsApartFromTheStatus(_RunsTheCheck, unittest.TestCase):
 
     # SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET.C4: The calibration state is reported alongside the reading's absent, failed or valid status and is not derived from it. A test, in both the simulated build and the emulated machine, fails if any sensor channel other than the two mains channels reports a calibration state other than not applicable, whatever its status, or if a mains reading whose status is absent or failed does not carry the calibration state the store gives it. Out of scope: how a consumer acts on the state, which the increments that read it decide.
     def test_every_other_channel_reports_not_applicable_whatever_its_status(self):

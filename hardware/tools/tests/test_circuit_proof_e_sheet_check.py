@@ -10,9 +10,16 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from test_circuit_proof_sheet_generator import read, scratch_copy  # noqa: E402
+from circuit_proof_sheet_fixtures import read, scratch_copy  # noqa: E402
 
 SCRIPT = "E_check_sheets.py"
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def run(root, script):

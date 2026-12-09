@@ -83,6 +83,12 @@ FAILURES = {
 }
 
 
+UNIT_READS = {
+    "products": ["build:native"],
+    "tools": ["python"],
+}
+
+
 class TheSharedDefinitionOfARefusal(unittest.TestCase):
     """SOL-ANALYSIS-RECORDS-TELL-A-CRASH-FROM-A-REFUSAL.C2: one definition."""
 

@@ -41,6 +41,13 @@ CLOCK4_FIGURES = (rf"keep {NUMBER} mm from the crystal's courtyard", rf"at least
                   rf"\(min {NUMBER}mm\)", rf"CLOCK-3`'s {NUMBER} mm", rf"below {NUMBER} mm")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def read(*parts: str) -> str:
     with open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()

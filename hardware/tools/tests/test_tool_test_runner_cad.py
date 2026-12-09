@@ -46,6 +46,17 @@ class RunsTheCadTool(unittest.TestCase):
 """
 
 
+UNIT_READS = {
+    "paths": [
+        "firmware/tools/run_tool_tests.py",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 

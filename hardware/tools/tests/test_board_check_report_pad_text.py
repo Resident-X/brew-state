@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
 import sexpr  # noqa: E402
-import test_board_spacing_exceptions as base  # noqa: E402
+import board_spacing_fixtures as base  # noqa: E402
 
 #: Two parts whose pads are all surface-mount, each pad on a net of its own.
 SURFACE = sexpr.parse_one(
@@ -25,6 +25,13 @@ SURFACE = sexpr.parse_one(
 #: How KiCad 10 words each surface-mount pad of the layout above, with the copper layer after the part.
 KICAD_10 = {"T1.1": "Pad 1 [/MAINS_L] of T1 on F.Cu", "T1.2": "Pad 2 [/MAINS_N] of T1 on F.Cu", "T1.3": "Pad 3 [/MAINS_N] of T1 on F.Cu",
             "U1.1": "Pad 1 [/MAINS_L] of U1 on B.Cu", "U1.2": "Pad 2 [/MAINS_N] of U1 on B.Cu"}
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 def reported(figure: float, actual: float, first: str, second: str, words: dict = None) -> dict:

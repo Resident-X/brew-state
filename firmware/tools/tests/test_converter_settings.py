@@ -22,6 +22,12 @@ import check_converter_settings as check  # noqa: E402
 import round_gate  # noqa: E402
 
 
+UNIT_READS = {
+    "paths": ["docs/sunbeam-em7000/converter-resolution-and-settling.json", "firmware/platformio.ini", "firmware/emulation/peripherals/adc1.py", "firmware/src/hw/stm32/hw_stm32.c"],
+    "tools": ["python"],
+}
+
+
 def read(path):
     with open(path, encoding="utf-8") as handle:
         return handle.read()

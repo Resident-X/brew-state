@@ -32,6 +32,13 @@ WIDTH, HEIGHT = 100, 80
 PROJECT = {"board": {"design_settings": {"rules": {"min_hole_clearance": 0.35}}}}
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def tree_of(*items: str, layers: int = 4, margin: float = 0.0) -> list:
     inner = "".join(f'(1 "In{i}.Cu" signal)' for i in range(1, layers - 1))
     return sexpr.parse_one(

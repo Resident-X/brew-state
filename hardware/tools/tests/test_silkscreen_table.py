@@ -18,6 +18,16 @@ REPO = os.path.dirname(os.path.dirname(TOOLS))
 MAIN_BOARD_TABLE = os.path.join(REPO, "hardware", "sunbeam-em7000", "main-board", "silkscreen.yaml")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/silkscreen.yaml",
+    ],
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Table(unittest.TestCase):
     def refused(self, text, key):
         with self.assertRaises(silkscreen_table.TableError) as caught:

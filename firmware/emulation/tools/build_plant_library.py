@@ -87,6 +87,18 @@ def build(build_dir, cc=None):
             "building the plant model's shared library failed:\n%s\n%s"
             % (completed.stdout, completed.stderr))
 
+    dependencies = subprocess.run(
+        [cc, "-MM", "-std=c11", "-I", INCLUDE_DIR, "-I", PLANT_STRUCTURE] + SOURCES,
+        capture_output=True, text=True, cwd=FIRMWARE_DIR)
+    if dependencies.returncode != 0:
+        raise SystemExit(
+            "listing what the plant model's shared library was compiled from failed:\n%s"
+            % dependencies.stderr)
+    # The compiler's own account of every file the library was compiled from,
+    # which the complete verification holds to what the build is declared to read.
+    with open(os.path.join(build_dir, "libplant.d"), "w", encoding="utf-8") as handle:
+        handle.write(dependencies.stdout)
+
     with open(digest_marker, "w", encoding="utf-8") as handle:
         handle.write(digest + "\n")
     return library

@@ -67,6 +67,12 @@ static bool state_observed_by(plant_quantity_t quantity, plant_state_t *state)
 """
 
 
+UNIT_READS = {
+    "paths": ["firmware/tools/check_estimator_pairing.py"],
+    "tools": ["python"],
+}
+
+
 class SyntheticEstimator:
     """A vocabulary header and an estimator source, in a directory of their own."""
 

@@ -24,12 +24,18 @@ REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from test_round_gate import task_commands  # noqa: E402
+from round_gate_fixtures import task_commands  # noqa: E402
 import nightly_carry  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 READER = os.path.join(TOOLS, "daily_status.py")
 WORKFLOW = "Nightly verification"
+
+
+UNIT_READS = {
+    "paths": ["Taskfile.yml", ".github/workflows/nightly-verify.yml", "firmware/tools/daily_status.py"],
+    "tools": ["python"],
+}
 
 
 def run(sha: str, conclusion: str | None, status: str, created: str) -> dict:

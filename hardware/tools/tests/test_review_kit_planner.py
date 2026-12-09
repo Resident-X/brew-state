@@ -23,6 +23,13 @@ import review_kit_fixtures as fx  # noqa: E402
 from review_kit import catalogue, costmodel as cm, decl, ensemble, messages, planner  # noqa: E402
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def plain_units(outputs, **extra):
     """A declaration of uncoupled units with the given expected outputs."""
     raw = fx.declaration_dict()

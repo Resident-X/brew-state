@@ -23,6 +23,23 @@ sys.path.insert(0, TOOLS)
 import signal_study_check as check  # noqa: E402
 
 
+UNIT_READS = {
+    "paths": [
+        "firmware/emulation/tools/serial_bus_settings.py",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/circuit-proof/b_oscillators.py",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pro",
+        "hardware/sunbeam-em7000/main-board/signal-study.md",
+        "hardware/sunbeam-em7000/main-board/signal-study/*",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def studies():
     return check.tracked_studies(REPOSITORY)
 

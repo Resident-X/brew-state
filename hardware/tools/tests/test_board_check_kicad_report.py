@@ -35,6 +35,13 @@ from board_kicad_fixtures import Copy, KICAD_CLI  # noqa: E402
 
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class ThePoursAreMeasuredOnTheBoardKiCadFilled(Copy):
     # SOL-BOARD-REVIEW-PROOF-BASELINE-CLEAN.C3: Each rule the proof design's review adds fails on a fault seeded for it and passes the clean design
     """The pour rules measure the fills the layout check has just refilled and

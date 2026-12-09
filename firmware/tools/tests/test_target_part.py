@@ -37,6 +37,12 @@ FLASH_BYTES = 2 * 1024 * 1024
 CHANGES = r"\s*(?:\+\+|--|(?:<<|>>|[-+*/%&|^])?=(?!=))"
 
 
+UNIT_READS = {
+    "paths": ["docs/sunbeam-em7000/converter-resolution-and-settling.json", "firmware/platformio.ini", "firmware/boards/genericSTM32H743VIT6.json", "firmware/src/hw/stm32/"],
+    "tools": ["python"],
+}
+
+
 def writes(name: str) -> str:
     """A pattern for every way C source changes what `name` holds: assignment,
     plain or compound, and increment or decrement on either side of it.

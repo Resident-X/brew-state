@@ -38,6 +38,13 @@ THIN_ITEMS = [
 _RUNS = {}
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def design():
     if "design" not in _RUNS:
         _RUNS["design"] = Design(layout(NET_TILE_ITEMS + THIN_ITEMS), project(assignments=dict(NET_TILE_CLASSES, THIN="Power")))

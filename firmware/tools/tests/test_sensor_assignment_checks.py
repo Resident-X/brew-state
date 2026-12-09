@@ -26,7 +26,7 @@ import yaml  # noqa: F401  -- required; an import failure is the failure
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
-from test_plant_checks import run_check  # noqa: E402
+from plant_check_fixtures import run_check  # noqa: E402
 
 SCRIPT = "check_sensor_assignment.py"
 
@@ -46,6 +46,12 @@ typedef enum {
 DEFAULT_INPUTS = ("ADC_CHANNEL_0", "ADC_CHANNEL_1", "SENSOR_INPUT_NONE")
 DEFAULT_MAP = [("ADC_CHANNEL_0", "PA0"), ("ADC_CHANNEL_1", "PA1"), ("ADC_CHANNEL_7", "PA7")]
 DEFAULT_RECORD = [("TEST_SENSOR_ALPHA", "PA0"), ("TEST_SENSOR_BETA", "PA1")]
+
+
+UNIT_READS = {
+    "paths": ["firmware/tools/check_sensor_assignment.py"],
+    "tools": ["python"],
+}
 
 
 def pin_entry(name):

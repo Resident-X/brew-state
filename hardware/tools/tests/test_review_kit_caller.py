@@ -28,6 +28,13 @@ PARTS = {
 }
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def write_caller(folder, name="demo", extra="", declaration=None, drop=()):
     """A caller module with the required attributes but those dropped, and `extra` source after them."""
     head = "import json\nDECLARATION = json.loads({declaration!r})\n".format(declaration=json.dumps(declaration or fx.declaration_dict()))

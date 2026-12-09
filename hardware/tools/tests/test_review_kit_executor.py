@@ -26,6 +26,13 @@ SPEC = sess.SessionSpec(("Read", "Glob"), "/work/review", model="claude-sonnet-5
                         json_schema='{"type": "object"}')
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def call(message="m", **kwargs):
     return sess.Call(SPEC, sess.user_message([sess.text_block(message)]), **kwargs)
 

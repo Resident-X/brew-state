@@ -21,6 +21,28 @@ import main_board_fixtures as main_board  # noqa: E402
 import sexpr  # noqa: E402
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/*",
+        "hardware/sunbeam-em7000/main-board/bring-up/*",
+        "hardware/sunbeam-em7000/main-board/circuit-proof/*",
+        "hardware/sunbeam-em7000/main-board/circuit-proof/rejected-single-inverter/*",
+        "hardware/sunbeam-em7000/main-board/layout-chain/*",
+        "hardware/sunbeam-em7000/main-board/main-board.pretty/*",
+        "hardware/sunbeam-em7000/main-board/sheets/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/decks/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/fd/*",
+        "hardware/sunbeam-em7000/main-board/signal-study/fd/cap2d.c",
+        "hardware/sunbeam-em7000/main-board/spec-tools/*",
+    ],
+    "tools": [
+        "git",
+        "python",
+    ],
+}
+
+
 def judge(root, tracked=None):
     """The lines of the do-not-populate rule for the board's design as held under `root`."""
     design = main_board.design()

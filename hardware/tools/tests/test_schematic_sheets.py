@@ -34,6 +34,19 @@ KICAD_CLI = os.environ.get("KICAD_CLI") or "kicad-cli"
 _SCRATCH = []
 
 
+UNIT_READS = {
+    "paths": [
+        "Taskfile.yml",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
+    "tools": [
+        "git",
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 

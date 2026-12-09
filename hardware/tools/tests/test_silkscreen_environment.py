@@ -25,6 +25,17 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMMAND = os.path.join(TOOLS, "silkscreen.py")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/*",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     global PYTHON
     PYTHON = fx.require_tools()

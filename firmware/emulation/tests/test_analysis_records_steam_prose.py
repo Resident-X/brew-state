@@ -132,6 +132,22 @@ ALLOWED = (
 UNTRACKED_DIRECTORIES = {".git", ".pio", "__pycache__", "node_modules", "build", "out"}
 
 
+UNIT_READS = {
+    "paths": [
+        "firmware/",
+        "docs/",
+        "twin/",
+        "hardware/**/*.md",
+        "README.md",
+        "Taskfile.yml",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
+}
+
+
 def _listed():
     try:
         listing = subprocess.run(

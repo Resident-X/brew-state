@@ -20,6 +20,17 @@ HEADER_CHANNELS = {"heat_c_drv": "PD11", "heat_s_drv": "PD12", "mains_pres_c": "
 RECORDS = ("pin-allocation.yaml", "parts-specification.yaml", "derating-policy.yaml", "pin-limits.yaml", "catalogue-extract.yaml")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/*",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def record(name):
     yaml = board_check.require_yaml()
     with open(os.path.join(BOARD, name), encoding="utf-8") as handle:

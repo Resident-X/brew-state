@@ -25,6 +25,13 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved  # noqa: E402
 
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 class Discovery(Proved):
     def test_every_discovery_failure_fails_by_name(self):
         """SOL-HW-BOARD-RULE-CHECK-GATE.C1: Every board design in the repository is checked because it exists, not because it is listed.

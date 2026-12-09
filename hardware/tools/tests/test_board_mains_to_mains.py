@@ -31,6 +31,13 @@ RECORD = "hardware/m/separation-basis.yaml"
 DESIGN = board_check.Design("hardware/m/board/board.kicad_pro")
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def row(inputs: dict, **figure) -> dict:
     return {"citation": {"document": "synthetic table", "edition": "none", "locator": "row"}, "inputs": inputs, "figure": figure}
 

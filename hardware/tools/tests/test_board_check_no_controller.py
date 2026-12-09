@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import board_check  # noqa: E402
 import sexpr  # noqa: E402
-import test_board_check as base  # noqa: E402
+import board_check_test_fixtures as base  # noqa: E402
 
 YAML_HEAD = "controller: none\n"
 
@@ -93,6 +93,13 @@ pins:
   - PA0
   - PA1
 """
+
+
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
 
 
 class WallTree(base.PinRecordTree):

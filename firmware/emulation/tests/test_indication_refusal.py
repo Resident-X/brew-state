@@ -22,11 +22,42 @@ import run_indication_refusal as runner  # noqa: E402
 FINDINGS = {}
 
 
-def setUpModule():
-    FINDINGS.update(runner.run())
+UNIT_READS = {
+    "products": [
+        "build:stm32",
+    ],
+    "paths": [
+        "firmware/emulation/scripts/",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/platform/",
+        "firmware/emulation/tools/pins.json",
+        "firmware/params/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+    ],
+    "tools": [
+        "python",
+        "emulator",
+    ],
+}
 
 
-class TheTargetDoesNotEnterItsControlPathWithARefusedTable(unittest.TestCase):
+class _RunsTheRefusal:
+    """What a class that reads the run starts from: the run, made once for the
+    process by the first such class to start and shared by the rest, never for
+    the module as a whole. It holds no test."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if not FINDINGS:
+            FINDINGS.update(runner.run())
+
+
+class TheTargetDoesNotEnterItsControlPathWithARefusedTable(_RunsTheRefusal, unittest.TestCase):
     # SOL-FW-CONDITIONS-SHOWN-FROM-ONE-DECLARED-INDICATION-TABLE.C1: The file firmware/params/indication.declaration names each rhythm and each sound once and gives each condition one entry stating its rank, class (wait, ready, needs-you or disconnect), lit keys, rhythm, sound and dial behaviour, with the six entries, ranks, keys, flash rates and sounds the governing decision states and the dials at rest. The sounds are named from ready, finished, needs you, fault and disconnect, their beep timings declared there, and a test fails when an entry's sound differs from the decision's. It is embedded in the target image and parsed as the other declarations are, and its header comments tell a builder how to edit an entry and what is refused. An empty file, a missing or unknown field, an undefined rhythm or sound name, a name defined twice, an unknown key or class, two entries of one rank, or two sounds with equal beep timings and repeat however they are named is refused naming the fault, each shown by a seeded fault, the build fails on it, and the target does not enter its control path with a refused table. Out of scope: driving indicator or buzzer pins, and dial drive.
     def test_the_target_started_with_the_table_it_carries_enters_the_control_path(self):
         shipped = FINDINGS["shipped"]

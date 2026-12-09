@@ -22,6 +22,17 @@ from locked_copper_fixtures import KICAD_CLI, layout, project  # noqa: E402
 MAINS_PROJECT = project({"/AC": "Mains", "/AC2": "Mains"}, [], classes=("Mains",), mains="present")
 
 
+UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
+    "tools": [
+        "kicad",
+        "python",
+    ],
+}
+
+
 def setUpModule():
     board_fixtures.require_tools(KICAD_CLI)
 
