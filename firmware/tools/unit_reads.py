@@ -537,6 +537,9 @@ def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = 
 
 #: The top-level settings of a task file that the key holds; any other changes how tasks run and is refused.
 TASK_FILE_KEYS = ("version", "vars", "env", "includes", "tasks")
+#: The settings of an include entry that the key holds or that change nothing a command does; any other changes how
+#: the included tasks run and is refused.
+INCLUDE_KEYS = ("taskfile", "flatten", "optional", "internal", "aliases", "excludes", "vars")
 #: The settings of a task a command runner leaves out of its run besides those the key holds (commands, folder,
 #: environment, variables): documentation and output only, which change nothing a command does.
 TASK_NOTES = ("desc", "summary", "aliases", "label", "silent", "interactive", "internal")
@@ -554,7 +557,7 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
     definitions: Dict[str, dict] = {}
     root_scope: Dict[str, object] = {}
 
-    def read(path: str, namespace: str, seen: Tuple[str, ...], entry=None) -> None:
+    def read(path: str, namespace: str, seen: Tuple[str, ...], entry=None, inherited: Optional[str] = None) -> None:
         if path in seen:
             return
         try:
@@ -565,7 +568,7 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
         folder = os.path.dirname(path)
         unknown = sorted(str(key) for key in document if key not in TASK_FILE_KEYS)
         refused = (f"{os.path.relpath(path, root).replace(os.sep, '/')} sets {', '.join(unknown)}, which the key "
-                   "does not hold and the round's runs do not apply") if unknown else None
+                   "does not hold and the round's runs do not apply") if unknown else inherited
         if not seen:
             root_scope.update(vars=document.get("vars") or {}, env=document.get("env") or {}, refused=refused)
         scope = {"vars": document.get("vars") or {}, "env": document.get("env") or {}, "root": root_scope,
@@ -592,7 +595,10 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
             if os.path.isdir(target):
                 target = os.path.join(target, "Taskfile.yml")
             inner = namespace if flatten else (f"{namespace}:{key}" if namespace else str(key))
-            read(os.path.normpath(target), inner, seen + (path,), include)
+            extra = sorted(str(word) for word in include if word not in INCLUDE_KEYS) if isinstance(include, dict) else []
+            unapplied = (f"the include {key} of {os.path.relpath(path, root).replace(os.sep, '/')} sets "
+                         f"{', '.join(extra)}, which the key does not hold and the round's runs do not apply") if extra else None
+            read(os.path.normpath(target), inner, seen + (path,), include, unapplied or inherited)
 
     read(os.path.join(root, "Taskfile.yml"), "", ())
     return definitions

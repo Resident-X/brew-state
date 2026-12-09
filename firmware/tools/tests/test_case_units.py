@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
@@ -340,8 +341,23 @@ class CaseRounds(unittest.TestCase):
         if os.path.exists(env_log):
             with open(env_log, encoding="utf-8") as handle:
                 held = handle.read().strip()
-        self.assertEqual("", held, "the child pytest was started with a PYTEST_ or CASE_HEAVY variable")
+        self.assertEqual("PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", held,
+                         "the child pytest was started with a PYTEST_ or CASE_HEAVY variable of the caller's")
         self.assertIn("3 tests", result.stdout)
+
+    def test_a_summary_line_on_the_error_stream_is_not_read(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        done = subprocess.CompletedProcess([], 0, stdout="3 passed in 0.1s\n", stderr="9 passed, 4 skipped in 9.9s\n")
+        with mock.patch.object(run_case_tests.subprocess, "run", return_value=done), \
+                mock.patch.object(run_case_tests.unit_observe, "record_duration"):
+            result = run_case_tests.run_module("test_case_a", self.repository.root, "python", False)
+        self.assertEqual((3, 0), (result["tests"], result["skipped"]))
+        self.assertIn("9 passed, 4 skipped", result["output"])
+
+    def test_the_cleaned_environment_loads_no_plugin_for_being_installed(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        cleaned = run_case_tests.clean_environment({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "", "PATH": "p"})
+        self.assertEqual({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PATH": "p"}, cleaned)
 
     def test_the_counts_are_read_only_from_pytests_final_summary_line(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.

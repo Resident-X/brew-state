@@ -70,8 +70,11 @@ READ_BACK = (
 
 def clean_environment(base: dict) -> dict:
     """The caller's environment without what would change which tests pytest runs: every PYTEST_ variable and
-    CASE_HEAVY. The heavy tests are only ever this runner's own --heavy flag."""
-    return {name: value for name, value in base.items() if not name.startswith("PYTEST_") and name != "CASE_HEAVY"}
+    CASE_HEAVY, and with no plugin loaded just for being installed. The heavy tests are only ever this runner's
+    own --heavy flag."""
+    kept = {name: value for name, value in base.items() if not name.startswith("PYTEST_") and name != "CASE_HEAVY"}
+    kept["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    return kept
 
 
 #: pytest's final summary line, with or without the rules -q drops: counts, then the time.
@@ -127,13 +130,14 @@ def run_module(module: str, directory: str, interpreter: str, heavy: bool) -> di
     try:
         done = subprocess.run(command, cwd=os.path.dirname(directory), capture_output=True, text=True, check=False,
                               env=environment, timeout=HEAVY_FILE_SECONDS if heavy else FILE_SECONDS)
-        status, output = done.returncode, done.stdout + done.stderr
+        status, output, reported = done.returncode, done.stdout + done.stderr, done.stdout
     except subprocess.TimeoutExpired as error:
         partial = error.stdout.decode(errors="replace") if isinstance(error.stdout, bytes) else (error.stdout or "")
+        reported = partial
         status, output = 1, f"{partial}\nthe file did not finish within {error.timeout:.0f} s and was stopped\n"
     except OSError as error:
-        status, output = 1, f"could not start: {error}\n"
-    counts, timed = summary_counts(output)
+        status, output, reported = 1, f"could not start: {error}\n", ""
+    counts, timed = summary_counts(reported)
     extra = {"test_seconds": timed} if timed is not None else {}
     unit_observe.record_duration(unit, time.monotonic() - started, environment.get(unit_observe.OBSERVE_DIR), **extra)
     return {"module": module, "status": status, "tests": counts.get("passed", 0),

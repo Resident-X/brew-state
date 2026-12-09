@@ -349,6 +349,10 @@ def cut_bounded(shape: Any, steps: Sequence[Tuple[bool, Sequence[Any]]], bound_s
     and the writing. Raises CutDeadline when the limit passes. The child also carries its own deadline (an alarm that ends it
     `CHILD_GRACE_S` seconds past the bound rounded up, and on Linux a parent-death signal), so it ends when its parent is killed
     too. A bound that is not a finite positive number is refused with OutlineRefused, since it would end the deadline.
+
+    On Linux the parent-death signal fires when the thread that started the child exits, not only when the parent process
+    does, so the cut must be started from a thread that outlives it. The caller here, case.py, starts it from the main thread
+    of its process.
     """
     if isinstance(bound_s, bool) or not isinstance(bound_s, (int, float)) or not math.isfinite(bound_s) or bound_s <= 0:
         from core import OutlineRefused     # core imports this module, so it is read at the call
