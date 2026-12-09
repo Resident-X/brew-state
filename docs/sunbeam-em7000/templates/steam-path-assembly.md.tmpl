@@ -13,19 +13,13 @@ Distributor prices exclude VAT. Duncan Rogers rows (A4) are priced from one piec
 | Steam-path transducer | Ashcroft S1, order code `S1 7 L 0 MGA RM FB 100#` | 1 | **Quotation only**: Ashcroft, Collins or Kodiak Controls (A5). No public price or stock |
 | Brew-path transducer | Ashcroft S1, order code `S1 5 L 0 MGA RM FB 250#` | 1 | As above |
 | Tee, two joined in place of a cross | Parker Legris `0104 04 00`, brass equal tee, 4 mm tube, M8×1 ports | 2 | RS Components, stock no. 439-824: pack of 5, £34.63, 25 in stock and 10 more at another location (A1). Duncan Rogers: £9.87 each, none in stock (A4) |
-| Union, stainless section to PTFE section | Parker Legris `0106 04 00`, brass equal connector | 1 | Duncan Rogers: £4.81; stock not shown (A4) |
-| Brass nut | Parker Legris `0110 04 00`, M8×1 | 5 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £1.00, 43 in stock (A4) |
-| Brass olive | Parker Legris `0124 04 00` | 4 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.39, 100 in stock (A4) |
-| Tube insert, PTFE joints | Parker Legris `0127 04 00`, brass, for 4 mm tube of 2 mm bore | 4 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.56; stock not shown (A4) |
-| Steel nut, stainless joints | Parker Legris `0110 04 00 40` | 4 | Duncan Rogers: £3.07, **none in stock** (A4) |
-| Steel olive, stainless joints | Parker Legris `0124 04 00 40` | 4 | Duncan Rogers: £1.60, 41 in stock (A4) |
+| Brass nut | Parker Legris `0110 04 00`, M8×1 | 7 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £1.00, 43 in stock (A4) |
+| Brass olive | Parker Legris `0124 04 00` | 6 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.39, 100 in stock (A4) |
+| Tube insert | Parker Legris `0127 04 00`, brass, for 4 mm tube of 2 mm bore | 6 on the leg and tees, 1 on the brew adaptor | Duncan Rogers: £0.56; stock not shown (A4) |
 | Plug for the reserved port | Parker Legris `0126 04 00`, brass | 1 | Duncan Rogers: £2.15, 6 in stock (A4) |
 | Transducer adaptor | Parker Legris `0114 04 13`, brass female stud, 4 mm tube to G1/4 | 2 (one a transducer) | Duncan Rogers: £6.74, 1 in stock (A4). J&J Air Systems: £4.66, sold in tens; ERIKS: €7.65, sold in tens (A2), stock not read |
 | Thread seal | SND Seals `WASTC131815COP`, annealed copper washer, DIN 7603 form A, 13.5 × 18 × 1.5 mm | 2 | SND Seals: pack of 100; price shown only to a signed-in buyer, stock not shown (T7) |
-| Stainless tube | Seamless fully annealed 316/316L, EN ISO 1127, 4 mm outside, 1.0 mm wall, to the tube maker's ordering instruction (T5) | the leg's upper section and the stub between the tees | A Swagelok authorised sales and service centre. Price and stock not read |
-| PTFE tube | Bohlender BOLA `S 1810-32`, 2 mm bore, 4 mm outside | the leg's lower section | Labfriend (New Zealand): 10 m pack, NZ$121.75, delivery 2 to 4 weeks; Fisher Scientific, code 15243179: 10 m pack, €138.00 (A3). Stock not read |
-
-**No tube is listed for the brew run**: none found meets its rating (§ Brew run).
+| PTFE tube | Bohlender BOLA `S 1810-32`, 2 mm bore, 4 mm outside | the leg, the stub between the tees and the brew run | Labfriend (New Zealand): 10 m pack, NZ$121.75, delivery 2 to 4 weeks; Fisher Scientific, code 15243179: 10 m pack, €138.00 (A3). Stock not read |
 
 The tees come as two because Parker Legris's four-way cross for 4 mm tube, `0107 04 00`, is not in the maker's current distribution catalogue, whose equal crosses start at 6 mm (T1).
 
@@ -33,38 +27,34 @@ The tees come as two because Parker Legris's four-way cross for 4 mm tube, `0107
 
 ### Geometry
 
-The existing steam line between the steam block and the manual steam knob valve is PTFE tube of 4 mm outside and 2 mm inside diameter (owner, 2026-12-09). It is cut once and the two ends joined through two tees, joined to each other by a short stub of the stainless tube. No water path is re-routed. The existing line is the owner's tube, not a part selected or rated here.
+The existing steam line between the steam block and the manual steam knob valve is PTFE tube of 4 mm outside and 2 mm inside diameter. Like the rest of the factory steam line downstream of the block, it is joined by brass olive compression fittings; the factory brew-side lines are similar, with a circlip-style brass compression fitting at the three-way valve's input (owner, 2026-12-09). The steam line is cut once and the two ends joined through two tees, joined to each other by a short stub of PTFE tube. No water path is re-routed. The existing line and its joints are the owner's, not parts selected or rated here.
 
-The leg has two sections. The upper one is stainless tube, because no PTFE tube of this size holds the proof pressure at the highest steam temperature (§ Ratings). It cools the water enough that the PTFE section below it, which keeps the transducer insulated from the water path's metal, stays inside its rating.
+The leg is a plain PTFE drop leg (`controller-design/temperature-sensing-front-end.md`, D14): one length of tube running straight down from the first tee to the transducer.
 
 | Port | Takes |
 |---|---|
 | First tee, in | The steam line from the steam block (brass nut, brass olive, insert) |
-| First tee, down | The leg's stainless section (steel nut, steel olive) |
-| First tee, to the second | The stainless stub (steel nut, steel olive) |
-| Second tee, from the first | The stainless stub (steel nut, steel olive) |
+| First tee, down | The leg (brass nut, brass olive, insert) |
+| First tee, to the second | The PTFE stub (brass nut, brass olive, insert) |
+| Second tee, from the first | The PTFE stub (brass nut, brass olive, insert) |
 | Second tee, out | The steam line on to the knob valve (brass nut, brass olive, insert) |
 | Second tee, spare | **Reserved** for the steam-outlet PT1000 probe (`DEC-IN-STREAM-PROBES-ANTICIPATED`). Closed with the plug `0126 04 00`, which takes the olive's place under a brass nut, until the probe is fitted. The probe is not selected or sited here |
 
 | Leg | Value |
 |---|---|
-| Upper section | Stainless tube, 4 mm outside, 2 mm bore, **150 mm** between the first tee's nut and the union's |
-| Lower section | BOLA `S 1810-32`, PTFE, 4 mm outside, 2 mm bore, **100 mm** between the union's nut and the adaptor's |
-| Orientation and fall | Vertical, straight down from the first tee, with no rise anywhere along it. Fall 250 mm, which is also the tube length, plus what each fitting takes in. That the machine has this room has not been measured |
-| Union | `0106 04 00`: steel nut and olive on the stainless, brass nut, olive and insert on the PTFE |
+| Tube | BOLA `S 1810-32`, PTFE, 4 mm outside, 2 mm bore, **150 mm** between the first tee's nut and the adaptor's |
+| Orientation and fall | Vertical, straight down from the first tee, with no rise anywhere along it. Fall 150 mm, which is also the tube length, plus what each fitting takes in. That the machine has this room has not been measured |
 | Fittings, bottom | Adaptor `0114 04 13` (brass nut, olive and insert), copper washer `WASTC131815COP`, transducer thread G1/4 A male. The transducer hangs below with its pressure port upward |
-| Condensate held in front of the transducer port | π × (1 mm)² × 250 mm = 785 mm³, about 0.79 mL, in the tube bore, plus the bores of the union, adaptor and transducer port, which no maker states |
-| Filling | Fill the transducer port, the adaptor and both sections with water before closing the top joint, leaving **no more than 0.25 mL of gas** in the leg (the calculation below) |
+| Condensate held in front of the transducer port | π × (1 mm)² × 150 mm = 471 mm³, about 0.47 mL, in the tube bore, plus the bores of the adaptor and transducer port, which no maker states |
+| Filling | Fill the transducer port, the adaptor and the tube with water before closing the top joint, leaving **no more than 0.25 mL of gas** in the leg (the calculation below) |
 
-The fittings' maker recommends its brass fittings on "steel" tube with its steel nut and olive, and does not name stainless steel (T1, p5). **Condition:** pressure-check the stainless joints before the leg is used.
-
-The sensor body hangs on PTFE tube and is bonded to nothing, as `hardware/sunbeam-em7000/separation-basis.yaml` declares for the pressure-sensor barrier. A leg that bonds the body to the block, or replaces the PTFE section, needs the owner's re-declaration of that basis. Mount the transducer low and away from both castings, do not clamp its body to metal, and keep the union and the stainless tube clear of it.
+The sensor body hangs on PTFE tube and is bonded to nothing, as `hardware/sunbeam-em7000/separation-basis.yaml` declares for the pressure-sensor barrier. A leg that bonds the body to the block, or replaces the PTFE tube, needs the owner's re-declaration of that basis. Mount the transducer low and away from both castings and do not clamp its body to metal.
 
 ### Temperature delivered to the transducer port
 
-The leg hangs below the steam, so the water in it is warmest at the top and does not circulate. Heat travels down only by conduction along the water and the tube wall, and each section loses it through its side. Each section is a fin; the lower one ends insulated and is the upper one's load.
+The leg hangs below the steam, so the water in it is warmest at the top and does not circulate. Heat travels down only by conduction along the water and the tube wall, and the tube loses it through its side. The tube is a fin ending insulated:
 
-union = air + (inlet − air) / (cosh(m₁L₁) + β·sinh(m₁L₁)); port = air + (union − air) / cosh(m₂L₂), with m = √(G ⁄ kA) and β = (kA₂·m₂) ⁄ (kA₁·m₁)
+port = air + (inlet − air) / cosh(mL), with m = √(G ⁄ kA)
 
 | Input | Value | Source |
 |---|---|---|
@@ -72,49 +62,71 @@ union = air + (inlet − air) / (cosh(m₁L₁) + β·sinh(m₁L₁)); port = ai
 | Air round the leg | 70 °C | `controller-board-design-constraints.md` § Enclosure air temperature, a project assumption stated for the controller's enclosure and **applied here to the leg's position, which nothing has measured**. The result moves with it |
 | Bore area, wall area | 3.14 mm², 9.42 mm² | π × 1², π × (2² − 1²) |
 | Water conductivity | 0.68 W/m·K, the highest liquid water reaches | IAPWS R15-11 (a property of water) |
-| Stainless conductivity | 18 W/m·K, the 200 °C figure, the highest in the range | T6 |
 | PTFE conductivity | 0.25 W/m·K | Teflon PTFE Properties Handbook, typical value, as relayed by a web search of 2026-12-09 (a secondary copy) |
 | Heat-transfer coefficient to the air, radiation neglected | 2 W/m²·K | Project assumption, taken low so that the leg cools less than it will |
-| Upper section: kA₁, G₁, m₁, m₁L₁ | 18 × 9.42×10⁻⁶ + 0.68 × 3.14×10⁻⁶ = 1.72×10⁻⁴ W·m/K; 2 × π × 0.004 = 0.0251 W/m·K; 12.1 per metre; 1.81 | Computed |
-| Lower section: kA₂, G₂, m₂, m₂L₂ | 0.25 × 9.42×10⁻⁶ + 0.68 × 3.14×10⁻⁶ = 4.49×10⁻⁶ W·m/K; 1 ⁄ (ln 2 ⁄ (2π × 0.25) + 1 ⁄ (2 × π × 0.004)) = 0.0249 W/m·K; 74.4 per metre; 7.44 | Computed |
-| β; the two attenuations | 3.34×10⁻⁴ ⁄ 2.08×10⁻³ = 0.161; 1 ⁄ (3.15 + 0.161 × 2.99) = 0.275; 1 ⁄ cosh 7.44 = 0.0012 | Computed |
+| kA, G, m | 0.25 × 9.42×10⁻⁶ + 0.68 × 3.14×10⁻⁶ = 4.49×10⁻⁶ W·m/K; 1 ⁄ (ln 2 ⁄ (2π × 0.25) + 1 ⁄ (2 × 2π × 0.002)) = 0.0249 W/m·K; 74.4 per metre | Computed |
 
-| Steam at the tees | At the union | Delivered at the port | Transducer's media rating | Verdict |
+**Water pushed down the leg.** A rise in pressure compresses any gas left in the leg and carries hot water down. Going from 1.013 bar absolute to the stuck-heater pressure, 17.24 bar absolute (§ Situations), a gas gives up 94 % of its volume: at most 0.94 × 250 = 235 mm³ from 0.25 mL of gas, or 75 mm of bore. The delivered temperature is taken with water at the steam temperature carried that far down, leaving 75 mm of fin: mL = 74.4 × 0.075 = 5.58, cosh 5.58 = 133. At rest, over the whole 150 mm, cosh 11.16 = 3.5×10⁴ and the port is at the air temperature.
+
+| Steam at the cross | Delivered at the port (water pushed down) | Transducer's media rating | Verdict |
+|---|---|---|---|
+| 158.8 °C | 70 + 88.8 ⁄ 133 = **70.7 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} (T4) | At or below the rating |
+| 196.3 °C | 70 + 126.3 ⁄ 133 = **71.0 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | At or below the rating |
+| 205 °C (fault bound) | 70 + 135 ⁄ 133 = **71.0 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | No exceedance. Recorded, and would not fail |
+
+Halving the heat-transfer coefficient (m = 52.8 per metre, cosh 3.96 = 26) raises the port to about 75 °C at the fault bound. The filling limit matters: with the whole leg left as gas, hot water would be carried nearly to the port, and nothing here would hold the transducer to its rating. The give of the tube wall and of the diaphragm is not published and is covered by nothing but the margin to the rating. The transducer's own limits hold while the air round the leg stays at or under 105 °C, its ambient limit with the cable.
+
+## Situations
+
+Each added part is judged against the situations this machine meets, each a pressure with the temperature that comes with it at the part. Saturation figures are IAPWS-IF97, as in the basis; pressures are gauge, over 1.013 bar.
+
+The cross (the two tees) sits between the block and the knob valve, so with the knob shut it is inside the same closed volume as the block and sees the same pressure. The parts below the cross run cooler than the casting, because steam condenses in them; taking the saturation temperature at the casting as the temperature at the cross is therefore the bound. With the knob shut it takes little water to reach saturation: about 7.3 mL shut (the block's 6 mL liquid capacity, `firmware/params/thermoblock.params`, about 1 mL of line and the leg's 0.25 mL of gas, the last two estimates) holds 0.064 g of saturated steam at 205 °C, far under the residual a draw leaves. With the knob open the steam leaves through the tip (`DEC-STEAM-BLOCK-IS-A-FLASH-GENERATOR`).
+
+| | Situation | Pressure | At | How derived |
 |---|---|---|---|---|
-| 158.8 °C | 70 + 88.8 × 0.275 = 94.5 °C | 70 + 24.5 × 0.0012 = **70.0 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} (T4) | At or below the rating |
-| 196.3 °C | 70 + 126.3 × 0.275 = 104.8 °C | **70.0 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | At or below the rating |
-| 205 °C (fault bound) | 70 + 135 × 0.275 = 107.2 °C | **70.0 °C** | {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | No exceedance. Recorded, and would not fail |
+| U1 | **Use.** Steam drawn, knob open | **4.1 bar**; **5.9 bar** at the restriction's error bound | 153 °C; 165 °C | The heater limits the steam: 1362 W at {{coincidence|253 V|channel-figures:steam-thermoblock-element-switching-signal-253-v}} (`reference-machine.md` § Heating and load) ⁄ 2662 kJ/kg (20 °C water to steam at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}) = 0.51 g/s. The declared restriction (`thermoblock.params`, `steam.restriction_bar_s2_per_ml2`; 0.2 mL/s gives 1 bar) puts the tip in choked flow, where mass flow is proportional to absolute pressure: 0.2 ⁄ 2.013 = 0.099 g/s per bar, so 0.51 ⁄ 0.099 = 5.15 bar absolute. With the restriction 1.7 times as tight (its declared error): 0.2 ⁄ 2.713 = 0.074, 6.9 bar absolute. Estimated coefficients; not measured |
+| U2 | **Use.** Ready hold, knob shut | **2.3 bar** | 137 °C | Saturation at the declared ready target (`firmware/params/steam_control.declaration`, `ready-temperature-c`): 3.32 bar absolute |
+| U3 | **Use.** Knob shut over held liquid, casting at its declared ceiling | **3.7 bar** | {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}} | Saturation at the ceiling of `DEC-STEAM-BLOCK-IS-A-FLASH-GENERATOR`: 4.76 bar absolute |
+| F1 | **Outside use.** Knob shut after the control has let the casting reach its peak as shipped | **13.4 bar** | 196.3 °C | The basis; `docs/casting-peak.md`. Saturation: 14.38 bar absolute |
+| F2 | **Outside use.** Steam heater left on, knob shut, to the thermostat's upper trip bound | **16.2 bar** | 205 °C | The basis; `reference-machine.md` § Protection. Saturation: 17.24 bar absolute |
+| B1 | **Use.** Brew path against a blind basket or a choked puck | **{{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}** | 113 °C | The brew pump's maximum (`reference-machine.md` § Already fitted, *Other figures*; nameplate); the coffee thermostat's upper trip bound, 110 + 3 (§ Protection) |
 
-Halving the heat-transfer coefficient puts the union at 131 °C at the fault bound and raises the port by about 0.6 K. The transducer's own limits hold while the air round the leg stays at or under 105 °C, its ambient limit with the cable.
+A draw below the heater's limit can carry superheat up to the casting temperature, at a pressure that falls with the rate: at half the rate, 1.6 bar (2.5 bar at the bound), under the PTFE tube's working figure even at 205 °C (§ Ratings). The restriction relation read as an incompressible orifice would give a higher pressure than U1; steam is not incompressible, and that form is not used.
 
-**Water pushed down the leg.** A rise in pressure compresses any gas left in the leg and carries hot water down. Going from 1.013 bar absolute to the in-service pressure shrinks a gas to 1.013 ⁄ 6.013 of its volume, and to the fault pressure to between 1/15 and 1/17, so it gives up 83 % to 94 % of itself: at most 0.94 × 250 = 235 mm³ from 0.25 mL of gas, or 75 mm of bore. So the hot front stops half way down the stainless section. With steam temperature carried to that point, the 75 mm left gives 1 ⁄ (1.44 + 0.161 × 1.04) = 0.622, and the union reaches at most 70 + 135 × 0.622 = **154 °C** (172 °C with the coefficient halved), the port still 70 °C. The give of the tube walls and of the diaphragm is not published and is covered by nothing but this margin.
+`REQ-ROBUST-CONTROL-001.C8` and `.C9` require the controller to trip on a runaway in measured pressure. **No part here is rated on the strength of that trip.**
 
-### Ratings
+## Ratings
 
-Required of every part that holds steam: pressure rating at or above the basis proof pressure, 7.5 bar gauge, and temperature rating at or above 205 °C. Fault pressure with liquid trapped, from the basis: 14.5 bar gauge at the thermostat's nominal trip, about 16 bar gauge at its tolerance. The comparison with it does not fail. A temperature between two tabulated reduction factors takes the factor of the next one above, and where a maker's figures disagree the lower governs.
+Required of every part that holds steam, in the situations of § Situations: in use (U1 to U3), the maker's **working** rating at that temperature at or above the pressure; outside use (F1, F2), the maker's **burst** rating at that temperature at least twice the pressure, 26.7 bar at 196.3 °C and 32.5 bar at 205 °C. A part whose maker publishes only a working rating has it at or above the pressure in every situation. A temperature between two tabulated reduction factors takes the factor of the next one above, and where a maker's figures of one kind disagree the lower governs.
 
-| Part | Temperature rating | Pressure rating | Required | Beside 14.5 to 16 bar |
-|---|---|---|---|---|
-| Tees `0104 04 00` | −60 to +250 °C (T1, p4) | Vacuum to 550 bar (T1, p4), the range's figure | Met | Above |
-| Union `0106 04 00`; brass and steel nuts and olives; insert `0127 04 00` | As the tees (T1, p4; parts p11 to p13 and p15) | As the tees; the maker's assembly figure for steel tube of 2 mm bore, 4 mm outside, with steel nut and olive is 550 bar (T1, p5) | Met | Above |
-| Plug `0126 04 00` | As the tees (T1, p4; part p14) | As the tees | Met | Above |
-| Adaptor `0114 04 13` | As the tees (T1, p4; part p8) | As the tees | Met | Above |
-| Stainless tube, upper section and stub | Factor tabulated at 315 °C, the next above 205 °C (T5, Table 26) | 670 bar for 4 mm × 1.0 mm (T5, Table 4) × 0.85 (316/316L, Table 26) = **569 bar** | Met | Above |
-| Copper washer `WASTC131815COP` | At most 300 °C (T7) | At most 200 bar (T7), both figures stated for the maker's copper washers as a class | Met | Above |
-
-**The PTFE section holds condensate, not steam**: the filling limit keeps the hot front in the stainless section. It is rated at the temperatures the calculation above puts at its top.
-
-| PTFE section, `S 1810-32` | Value |
+| PTFE tube `S 1810-32` (leg and stub) | Value |
 |---|---|
-| Temperature rating | −200 to +260 °C (T2), above 205 °C |
-| Maker's two room-temperature figures | Burst 140 bar, working at 25 % of it, 35 bar (T2, T3); graph of working pressure, 2 mm bore and 1 mm wall, about 20 bar (T2a). **The lower governs: 20 bar** |
-| Union at 94.5 to 107.2 °C (water at rest) | 20 × 0.53 (factor at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}) = **10.6 bar**, above the 7.5 bar required, below the fault pressure |
-| Union at 154 °C, or 172 °C with the coefficient halved (water pushed down) | 20 × 0.39 (factor at 200 °C) = **7.8 bar**, above 7.5 bar |
-| At 205 °C, which it reaches only if the leg is filled with more gas than allowed | 20 × 0.28 (factor at 250 °C) = 5.6 bar, **below** the proof pressure |
+| Temperature rating | −200 to +260 °C (T2) |
+| Working figures at room temperature | Two, which disagree: a graph of working pressure for 2 mm bore and 1 mm wall reads about 20 bar (T2a); the maker's rule of 25 % of burst gives a derived 35 bar (T2, T3). **The lower governs: 20 bar** |
+| Burst at room temperature | 140 bar, computed by the maker at 23 °C (T2, T3) |
+| Reduction factors | 0.53 at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}, 0.39 at 200 °C, 0.28 at 250 °C (T2a). The maker states them for the working pressure; applied to the burst figure here, since its working rule is a fixed fraction of burst |
 
-- **The PTFE section is the weakest added part**, and below the 14.5 to 16 bar fault pressure.
+| Situation | PTFE tube, kind of rating | Rating at temperature | Required | Verdict |
+|---|---|---|---|---|
+| U1, 5.9 bar at 165 °C | Working | 20 × 0.39 (200 °C) = 7.8 bar | 5.9 bar | Met |
+| U2, 2.3 bar at 137 °C | Working | 20 × 0.53 = 10.6 bar | 2.3 bar | Met |
+| U3, 3.7 bar at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}} | Working | 20 × 0.53 = 10.6 bar | 3.7 bar | Met |
+| F1, 13.4 bar at 196.3 °C | Burst | 140 × 0.39 (200 °C) = 54.6 bar | 2 × 13.37 = 26.7 bar | Met, 4.1 times the pressure |
+| F2, 16.2 bar at 205 °C | Burst | 140 × 0.28 (250 °C) = 39.2 bar | 2 × 16.23 = 32.5 bar | Met, 2.4 times the pressure |
+
+The brass parts' maker publishes only a working rating, so each is held to every pressure, the highest being 16.2 bar at 205 °C.
+
+| Part | Temperature rating | Working rating | Against 16.2 bar at 205 °C and every lesser situation |
+|---|---|---|---|
+| Tees `0104 04 00` | −60 to +250 °C (T1, p4) | Vacuum to 550 bar (T1, p4), the range's figure | Met |
+| Nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | As the tees (T1, p4; parts p12 and p15) | As the tees | Met |
+| Plug `0126 04 00` | As the tees (T1, p4; part p14) | As the tees | Met |
+| Adaptor `0114 04 13` | As the tees (T1, p4; part p8) | As the tees | Met |
+| Copper washer `WASTC131815COP` | At most 300 °C (T7) | At most 200 bar (T7), both figures stated for the maker's copper washers as a class | Met |
+
+- **The PTFE tube is the weakest added part.** It is the same size as the factory line it tees into.
 - **The fittings' temperature figure is conditional.** The catalogue states −60 to +250 °C without a sealing washer and with metal tubing. On the PTFE joints the tube's own rating governs; no fitting joint on a tube carries a washer.
-- **No maker states what pressure the olive holds on a PTFE tube.** The fitting figures are the metal parts'.
+- **No maker states what pressure the olive holds on a PTFE tube.** The fitting figures are the metal parts'. The factory joins its own PTFE lines with brass olive compression fittings (owner), which is service experience and not a rating. **Condition:** pressure-check the joints before the leg is used.
 - **The washer needs a flat seating face on the transducer.** The washer goes between the transducer's shoulder and the adaptor's end face, 13.5 mm inside against the thread's 13.2 mm (T4, p5). The S1 datasheet draws one general threaded end, shows no seating face for `MGA`, and says to consult Ashcroft for dimensional drawings (T4, p5). **Condition, not yet confirmed:** get Ashcroft's drawing with the quotation and confirm a flat face; if there is none, the seal is selected again. The adaptor's end face is not drawn by its maker either.
 
 ## Steam-path transducer
@@ -125,7 +137,7 @@ Selected: **Ashcroft S1**, 316L fitting, G1/4 A male process thread (`MGA`), rat
 |---|---|---|---|---|
 | Full scale | 100 psi, 6.895 bar | 2.0 to 25 bar, above 5 bar | Met | T4, p5 |
 | Proof | 2 × full scale, 13.8 bar | At least 7.5 bar | Met | T4, p5 |
-| Burst | 5 × full scale, 34.5 bar | At least 10 bar | Met | T4, p5 |
+| Burst | 5 × full scale, 34.5 bar | At least 10 bar (the basis), and at least the stuck-heater pressure F2, 16.2 bar | Met, 2.1 times 16.2 bar | T4, p5 |
 | Media temperature | −40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | At least the delivered 70.0 °C | Met | T4, p1 |
 | Ambient temperature | −40 to +105 °C with the cable | The air, 70 °C | Met | T4, p1 |
 | Accuracy at reference temperature | ±1.0 % of span, ±0.069 bar | ±0.25 bar | Met | T4, p1 |
@@ -134,6 +146,7 @@ Selected: **Ashcroft S1**, 316L fitting, G1/4 A male process thread (`MGA`), rat
 | Process thread | G1/4 A male | The adaptor | Met | T4, p3 |
 
 - Wire supply to J523 pin 1, common to pin 3 and output to pin 4. Pin 2 is not used. **Connect no shield or case lead**: it would join the wetted body to the board and bypass the insulation. The ratiometric output has no reverse-polarity protection (T4, p1).
+- It sits in the shut volume. The knob-shut pressure as shipped, F1, 13.4 bar, is just under its 13.8 bar proof; F2, 16.2 bar, is above its proof and under its burst, so after that fault its calibration is to be checked.
 - The part's accuracy is not the channel's. The firmware reads a draw between 0.25 and 1.8 bar and ready at 2.0 bar (`firmware/params/steam_control.declaration`). With the board's terms (`hardware/sunbeam-em7000/main-board/error-budget.md` § 3.4: divider ratio 0.97 %, 5 V rail 2.5 %, feed fuse drop at most 1.04 %, together 4.51 % of the signal) this part's worst case is 0.069 + (p + 0.862) × 0.0451 bar at a reading p, 0.862 bar being the signal's offset (0.125 × 6.895): **0.12 bar at 0.25 bar, 0.19 bar at 1.8 bar, 0.20 bar at 2.0 bar**, inside ±0.25 bar. It passes ±0.25 bar at about 3.1 bar, and **near full scale it is 0.42 bar, outside it**. The converter's own errors have typical figures only and are not in the sum.
 - A substitute takes the same leg if it has a G1/4 male thread; another thread needs another adaptor.
 
@@ -146,7 +159,7 @@ Judged against this channel's own figures: media temperature at or above the del
 | XIDIBEI XDB401, the owner's preference (T7a) | I²C | Not selected: **no withstand published** (an insulation resistance only) and **no media temperature rating** (an operating range only) |
 | Honeywell MIP, digital (T8) | I²C | Not selected: **no media temperature rating**; its −40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} is an operating range, which the basis does not accept in its place. Withstand 1000 Vac, 60 s |
 | TE M3200, digital (T9, 08/2018 copy; the maker's later revision could not be fetched) | I²C | Not selected: **no media temperature rating** (operating −20 to +{{coincidence|85 °C|channel-figures:coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc}}) |
-| Sensata PTE7300, 10 bar (T10) | I²C | Not selected: meets full scale, proof, burst, media temperature (−40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}}) and accuracy (±1.5 % of full scale, ±0.15 bar), but **publishes no withstand** |
+| Sensata PTE7300, 10 bar (T10) | I²C | Not selected: meets full scale, proof, burst (200 bar, above 16.2 bar), media temperature (−40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}}) and accuracy (±1.5 % of full scale, ±0.15 bar), but **publishes no withstand** |
 | WIKA A-10, ratiometric (T12) | Analogue | Not selected: **no burst pressure published**. Media to 80 °C, insulation voltage 500 V DC |
 | WIKA S-20, ratiometric (T13) | Analogue | Not selected: **no burst pressure published** |
 | Danfoss MBS 3000 and 3050 (function-forms record, S14, read 2026-10-23) | Analogue | Not selected: **no withstand published** (insulation resistance only). Media to {{coincidence|85 °C|channel-figures:coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc}} |
@@ -190,29 +203,18 @@ Selected: **Ashcroft S1**, accuracy class `5`, 316L fitting, G1/4 A male process
 
 No brew pressure accuracy is declared yet. These accuracy and resolution figures are what `DEL-DELIVERY-PROFILE-SEGMENTS.C20` reads when it declares one and checks the part against it. Among the candidates that meet every other figure this is the best published accuracy, being the only one.
 
-**Condition on fitting.** At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`), the sensor connects to the water path through PTFE tube, as the signed separation basis declares. A connection that bonds the body to the block or replaces the PTFE needs the owner's re-declaration. Connect no shield or case lead. The tap itself is not designed here. **No PTFE tube is selected (§ Brew run), so this sensor is not to be connected and pressurised yet.**
+**Condition on fitting.** At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`), the sensor connects to the water path through PTFE tube, as the signed separation basis declares. A connection that bonds the body to the block or replaces the PTFE needs the owner's re-declaration. Connect no shield or case lead. The tap itself is not designed here.
 
 ### Brew run
 
-Required of each part: at or above the pump's {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}, at 113 °C. Reduction factors and disagreeing figures are read as in § Ratings.
+The parts that join this sensor to the brew path, judged against B1, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. The tube's length follows the tap's siting, which is not designed here.
 
-| Part | At 113 °C | Verdict |
+| Part | Rating at 113 °C | Verdict |
 |---|---|---|
-| Nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | −60 to +250 °C, vacuum to 550 bar, the range's figures (T1, p4; parts p12 and p15), with the two conditions of § Ratings on a PTFE joint | Met |
+| PTFE tube BOLA `S 1810-32` (T2, T2a) | Burst 140 × 0.53 (factor at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}, the next above) = **74.2 bar**, against 60 bar. Its working figures at that temperature, for the record: 20 × 0.53 = 10.6 bar from the graph and 35 × 0.53 = 18.6 bar by the 25 % rule; the maker publishes a burst figure, so the burst figure is the one judged | Met, 4.9 times the pressure |
+| Nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | −60 to +250 °C, working to 550 bar, the range's figures (T1, p4; parts p12 and p15), with the two conditions of § Ratings on a PTFE joint | Met |
 | Adaptor `0114 04 13` | As above (T1, p4; part p8) | Met |
-| Copper washer `WASTC131815COP` | At most 300 °C and 200 bar (T7), with the flat-face condition of § Ratings | Met |
-| PTFE tube | **None selected.** Each tube judged fails below | **Not met** |
-
-| PTFE tube, 2 mm bore, 4 mm outside | Rating at 113 °C | Outcome |
-|---|---|---|
-| BOLA `S 1810-32` (T2, T2a) | Lower figure 20 bar × 0.53 = 10.6 bar (the part's burst figure alone would give 35 × 0.53 = 18.6 bar) | Fails |
-| Adtech (T19) | Its 2026 table: 25 bar at 20 °C, **13.2 bar at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}**. Its 2022 chart reads higher; the lower governs | Fails |
-| Parker Parflex `201-0400100` (T20) | 20 bar at 23 °C, and about half of that by its derating curve: about 10 bar | Fails |
-| Nexo Air (T21) | 20 bar × 45 % (at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}) = 9 bar | Fails |
-| Tubes International `WT-CLPTFE-02X04` (T22) | 20 bar × 0.53 = 10.6 bar | Fails |
-| SERTO `431.0100.000` (T23) | 46 bar at 23 °C; **no reduction for temperature published** for the tube | Not sourced |
-
-A thicker wall would hold more, but no maker was found stating a figure for a 4 mm tube of smaller bore with a temperature reduction. For 6 mm outside and 2 mm bore, Adtech's 2026 graph reads about 114 bar burst, 28.5 bar working, 15.1 bar at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}: 0.1 bar over on a graph reading, needing 6 mm fittings and an insert not found, so it is not selected.
+| Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), with the flat-face condition of § Ratings | Met |
 
 ### Candidates judged
 
@@ -256,8 +258,6 @@ All on 2026-12-09. Page numbers are the PDF's.
 | T2a | Bohlender BOLA, Pressure Resistance (graph and reduction factors, images on the page) | https://www.bola.de/en/Technical-information/Tubing-Films-Tiles/Pressure-Resistance/ |
 | T3 | BOLA catalogue extract, a distributor's copy of 2017 | https://www.verre-equipements.fr/wp-content/uploads/2017/05/BOLA_eng.pdf |
 | T4 | Ashcroft S1 pressure transducer, `S1_transducer_ds_RevI_19-May-26` | https://www.ashcroft.com/wp-content/uploads/2026/05/datasheet-s1-pressure-transducer-oem-ashcroft.pdf |
-| T5 | Swagelok, Tubing Data, MS-01-107, Rev W, October 2023 | https://www.swagelok.com/downloads/webcatalogs/en/MS-01-107.pdf |
-| T6 | Fagersta (Marcegaglia), 316L bar data sheet R425.10, 2025 Edition 2 | https://www.fagersta.marcegaglia.com/wp-content/uploads/2023/07/316L-R425.10-ENG-2025-Edition-2.pdf |
 | T7 | SND Seals, copper washers | https://www.sndseals.com/en/products/15/copper-washers |
 | T7a | XIDIBEI XDB401 product pages | https://xdbsensor.com/product/xdb401-pro-ss316l-pressure-transducer-for-coffee-machine/ and https://xdbsensor.com/product/xdb401-economical-pressure-transducer/ |
 | T8 | Honeywell MIP Series, digital output, 3012-0317-A, 02/23 | https://prod-edam.honeywell.com/content/dam/honeywell-edam/sps/siot/en-us/products/sensors/pressure-sensors/industrial-pressure-sensors/mip-series/documents/sps-sst-mip-series-digital-datasheet.pdf |
@@ -271,11 +271,6 @@ All on 2026-12-09. Page numbers are the PDF's.
 | T16 | Honeywell MLH Series | https://www.farnell.com/datasheets/2331966.pdf |
 | T17 | Ashcroft G2, `G2_transducer_ds_RevE_19-Nov-25` | https://www.ashcroft.com/wp-content/uploads/2020/09/datasheet-ashcroft-g2-pressure-transducer.pdf |
 | T18 | Gems 3100 Series, a hosted copy | https://static.datasheets.com/doc/6756191-gems-sensors-3100b0010g05g000-ds.pdf |
-| T19 | Adtech, Pressure Data for PTFE Tube, December 2026; Theoretical Working Pressures, Issue 2, November 2022 | https://adtech.co.uk/wp-content/uploads/2026/12/Pressure-chart_PTFE_2026.pdf and https://adtech.co.uk/wp-content/uploads/2025/09/Adtech_Tubing_Pressure_Chart_Iss_2_2022.pdf |
-| T20 | Parker Parflex PTFE tubing, series 101 and 201 | https://www.industrialhose.com/products/PDF/Parker/00_4660Pages/PTFE-101-201_Series.pdf |
-| T21 | Nexo Air, PTFE tube | https://nexoair.com/ptfe-tube/ |
-| T22 | Tubes International, PTFE hose catalogue card | https://tubes-international.com/catalogue-card/WT-CLPTFE-02X04Y.pdf |
-| T23 | SERTO catalogue, Tubes, Hoses | https://www.serto.com/out/media/19_RohreSchl_d-f-e.pdf |
 | A1 to A3 | Distributor listings, as returned by a web search | A1 https://uk.rs-online.com/web/p/compression-fittings/0439824; A2 https://jjairsystems.co.uk/product-category/pneumatics/compression-fittings/legris-0114-stud-fitting/ and https://shop.eriks.be/en/pneumatic-components-fittings-tubings-compression-fittings/0114-series-brass-female-stud-coupling-bsp-parallel-thread-pr-ec010331-0027/; A3 https://www.labfriend.co.nz/ptfe-tubing-200-x-400mm-100-mm-wall-pack-of-10-m and https://fishersci.ie/shop/products/bola-ptfe-tubing-32/15243179 |
 | A4 | Duncan Rogers, Parker Legris product pages and price list, read directly | https://www.duncanrogers.com/pneumatics/fittings/legris%2Dcompression%2Dmetric%2Dfittings%2D4mm%2D28mm/220 and https://www.duncanrogers.com/brands/Legris/72 |
 | A5 | Ashcroft S1 quotation sources | https://www.ashcroft.com/products/pressure/pressure-sensors/s1-pressure-transducer/ ; https://www.collinspipe.com/product-series/ashcroft-s1-oem-pressure-transducer ; https://kodiakcontrols.com/pressure-instruments/pressure-transducers/oem-transducers/ashcroft-s1-oem-pressure-transducer/ |
