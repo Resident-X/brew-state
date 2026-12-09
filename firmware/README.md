@@ -295,12 +295,14 @@ is computed from
 `hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py` and
 `hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py`); no
 board design among them). That set of paths
-is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py),
-and the complete verification holds it to being the whole of what the tier
-reads: `task fw:host-closure` runs the tier in a git repository holding only the
-tracked files under those paths (`--include-untracked` to the tool also takes new
-files not yet committed, for a probe before commit), so a test that starts reading anything else fails at
-night rather than slipping past the round's selection. A branch that changes
+is declared once, as `HOST_READS` in [`tools/round_gate.py`](tools/round_gate.py).
+The complete verification holds every host unit to what it declares it reads:
+`task fw:host-closure` runs the tier in a git repository holding only the
+tracked files among the union of the host units' declared inputs, as
+[`tools/unit_reads.py`](tools/unit_reads.py) reads them (`--include-untracked` to
+the tool also takes new files not yet committed, for a probe before commit), so
+a unit that starts reading anything else fails at night rather than slipping
+past the round's selection. A branch that changes
 only documents the tests do not open, the requirement graph or a board design
 runs neither the host tier nor the emulation tier. The round runs the emulation
 tier only when the branch changes something the emulation reads: anything under
@@ -740,6 +742,51 @@ differing in a single coefficient before it can conclude anything).
 Every discovering gate fails when it discovers nothing — no structure, no
 artefact, no environment — because a gate covering an empty set reports success
 in exactly the way a gate nobody ran does.
+
+## Showing that every unit's declaration holds
+
+Each verification unit declares what it reads, and the build round selects units
+by those declarations, so a declaration that leaves out a read is a defect the
+round cannot see. The complete verification holds them (`task fw:unit-reads`, the
+last gate of `task fw:verify`, judging what the gates before it saw each unit
+read); this is how a change to the declarations, or a new unit, is shown to pass
+before it merges. There is no wait for `main`: the nightly workflow is started by
+hand against the branch.
+
+1. Push the branch, then start the workflow on it, from the repository's Actions
+   page ("Run workflow", choosing the branch) or with
+   `gh workflow run nightly-verify.yml --ref <branch>`. A run started this way
+   records everything below; a scheduled night, which has no base to compare with,
+   records what steps 2 and 3 describe and says it has no base for step 4.
+2. The run passes only when the gates job passes: no unit without a declaration,
+   no repository file read outside a unit's inputs, no build whose compiler
+   dependency output names a file outside its declaration, and no failure of the
+   closed-tree run of the host tier. A failure names the unit and the file; fix
+   the declaration (or the unit), not the check, and start the run again.
+3. The `unit-durations` artifact of the run, looked up by run id, holds each
+   unit's and each product's measured duration. Its `slow_with_fast_tests` list,
+   every unit whose own tests took under ten seconds but whose run, setup
+   included, took more than thirty, must be empty; a unit named there has setup
+   that belongs in a product (`firmware/tools/unit_products.py`).
+4. The `test-identifiers` artifact holds the record that restructuring removed no
+   test: the identifiers each suite held at the branch's merge-base with
+   `origin/main` and on the branch, with every difference a move naming the old
+   identifier and the new (`firmware/tools/suite_identifiers.py`; the moves are
+   in `firmware/tools/test-identifier-moves.txt`). It must read `"ok": true`.
+   The same record can be taken by hand, which loads every test module of both
+   trees: `python3 firmware/tools/suite_identifiers.py record --base
+   "$(git merge-base HEAD origin/main)"`.
+5. The reads the board tier's path selection used to miss are each declared by
+   the units that read them: `python3 firmware/tools/unit_reads.py` lists every
+   unit's inputs, and
+   `python3 firmware/tools/unit_reads.py | awk '/^UNIT/{u=$3} $1=="<path>"{print u}'`
+   names the units declaring one path, for the board design method, the
+   manufacturer record, the nightly workflow declaration, the folders the cutover
+   check walks, the four records the board check reads by name (derating policy,
+   pin limits, board rules and manufacturer limits) and the designs the
+   proof-design tests read from the last commit (listed with the mark
+   `read from the last commit`). The run's observed reads confirm that no unit
+   reads one it has not declared.
 
 ## What the machine carries
 
