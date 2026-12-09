@@ -53,6 +53,9 @@ static struct {
      * (0: never), as a contact closing late behind one does. */
     int32_t late_load_ma;
     uint32_t late_load_after_pulses;
+    /* Crossings after a pulse ends that its heater's current still flows, as a
+     * heater does in its last half-cycle. */
+    uint32_t tail_halves;
     hw_reading_status_t reading_status;
     int32_t history[HISTORY];
     uint32_t halves;
@@ -142,6 +145,13 @@ static void crossing(void)
             if (supply.pin[heater] && supply.pulse_count > 0u) {
                 supply.pulses[supply.pulse_count - 1u].half_cycles++;
             }
+        }
+    }
+    if (contact_closed() && supply.tail_halves != 0u && supply.pulse_count > 0u) {
+        const pulse_t *const last = &supply.pulses[supply.pulse_count - 1u];
+        if (!supply.pin[last->channel] && last->ended_halves != 0u &&
+            supply.halves - last->ended_halves < supply.tail_halves) {
+            current += supply.heater_ma[last->channel];
         }
     }
     if (contact_closed()) {
@@ -713,8 +723,19 @@ void test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heater
      * was switched off. */
     const uint32_t last = supply.reads - 1u;
     TEST_ASSERT_EQUAL_UINT32(4u, supply.read_cycles[last]);
-    TEST_ASSERT_TRUE(supply.read_halves[last] - supply.pulses[2].ended_halves >= 9u);
+    TEST_ASSERT_EQUAL_UINT32(9u, supply.read_halves[last] - supply.pulses[2].ended_halves);
     TEST_ASSERT_TRUE(supply.read_halves[last] > supply.read_halves[last - 1u]);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the repeat reading begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+void test_a_confirming_heater_still_conducting_one_crossing_after_switch_off_is_not_a_load_drawing(void)
+{
+    supply.tail_halves = 1u;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+    TEST_ASSERT_TRUE(supply.pulses[2].ended_halves != 0u);
 }
 
 /// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off; it is found again at the next switch-on while the failure stands
@@ -1532,6 +1553,7 @@ int main(void)
     RUN_TEST(test_a_step_of_50_ma_after_load_power_is_made_is_a_load_drawing_and_49_is_not);
     RUN_TEST(test_a_step_of_50_ma_after_a_confirming_draw_is_a_load_drawing_and_49_is_not);
     RUN_TEST(test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heaters_switch_off);
+    RUN_TEST(test_a_confirming_heater_still_conducting_one_crossing_after_switch_off_is_not_a_load_drawing);
     RUN_TEST(test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_the_next_switch_on);
     RUN_TEST(test_a_repeat_reading_that_cannot_be_had_does_not_show_ready);
     RUN_TEST(test_a_reading_that_cannot_be_trusted_ends_short_of_ready);

@@ -1665,8 +1665,12 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         delay_us = self.calibrated_delay_us()
         machine = self.switched_on("load-power-slow-to-close", slow_close_us=delay_us)
         record = machine.after(8.0)
-        self.assertNotEqual(record["condition"], "load-draws-while-off")
-        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-slow-to-close"])
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["injected"], ["load-power-slow-to-close"])
+
 
 class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
 
