@@ -9,7 +9,7 @@
   "check.py": "ae6a8afb5d39e1680c38fd1888469ce79ce88116b8643af6cd9557f7539d06b2",
   "core.py": "9c524e8c79c57dcc68750f0ed3ac3c4da0e7ab8702cc8346ca46692a2c39b10a",
   "skins.py": "2528371038564f8b980d15ea12bc3a6bd8e78781bab21285d55272437f709231",
-  "solids.py": "598ef651388c9b695f12dc7afd93da79a6cf42cae35d7c9548987713b12efe84",
+  "solids.py": "ea1676fb28bec86009c98b7b370f3a9582b66c7565ef7c7525ed08db788b8c18",
   "streamlines.py": "49472c0790a33ef1b132b12933a060ad0c9606e55a7bde9b33528245ebdd681b",
   "logo.py": "b2a1e19eb5545f634f2cda4b9eb9927b14924916f3aeb2b0f696505d737b4385",
   "staircase-logo.svg": "c15d6497ba90370fb6d58125ae2580c2a114b3695a209b5048fe5724c0ac9e84",
@@ -65,8 +65,8 @@
   "filament_mm": 17480.4,
   "filament_cm3": 42.05,
   "filament_g": 44.99,
-  "print_time_text": "5h 24m 48s",
-  "print_time_s": 19488.0,
+  "print_time_text": "5h 24m 47s",
+  "print_time_s": 19487.0,
   "layers": 154,
   "bounding_box_mm": {
    "min": [
@@ -104,7 +104,7 @@
      6.6
     ],
     "filament_mm": 764.2,
-    "segments": 10755,
+    "segments": 10753,
     "model_frame": {
      "u_mm": [
       -13.51,
