@@ -119,8 +119,13 @@ OTHER_HEADER = "#define PLANT_PARAMETER_LIMIT 64\n"
 
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", "firmware/tools/check_control_declaration.py"],
-    "tools": ["python"],
+    "paths": [
+        "firmware/tools/check_control_declaration.py",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -743,7 +748,7 @@ class SeededDefectCarriesTheBuildCheck(unittest.TestCase):
     """The seeded defect's check is the build-time check, argument for argument."""
 
     def build_time_command(self):
-        taskfile = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "Taskfile.yml")
+        taskfile = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "taskfiles", "firmware.yml")
         with open(taskfile, "r", encoding="utf-8") as handle:
             lines = [
                 line.strip()[2:] for line in handle

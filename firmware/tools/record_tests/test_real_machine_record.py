@@ -62,8 +62,29 @@ REAL_DOCUMENTS = (f"{MACHINE}/controller-io.md", f"{MACHINE}/component-specifica
 
 
 UNIT_READS = {
-    "paths": ["CLAUDE.md", "Taskfile.yml", "docs/board-manufacturer-jlcpcb.md", "docs/sunbeam-em7000/", "specs/", "firmware/README.md", "firmware/platformio.ini", "firmware/boards/genericSTM32H743VIT6.json", "firmware/params/", "firmware/emulation/", "firmware/include/hw_interface.h", "firmware/src/control/control.c", "firmware/src/control/control.h", "firmware/src/control/steam_control.c", "firmware/src/hw/stm32/hw_stm32.c", "firmware/src/hw/stm32/hw_stm32_vectors.c", "firmware/tools/tests/test_component_docs.py", "hardware/sunbeam-em7000/"],
-    "tools": ["python"],
+    "paths": [
+        "CLAUDE.md",
+        "docs/board-manufacturer-jlcpcb.md",
+        "docs/sunbeam-em7000/",
+        "firmware/README.md",
+        "firmware/boards/genericSTM32H743VIT6.json",
+        "firmware/emulation/",
+        "firmware/include/hw_interface.h",
+        "firmware/params/",
+        "firmware/platformio.ini",
+        "firmware/src/control/control.c",
+        "firmware/src/control/control.h",
+        "firmware/src/control/steam_control.c",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "firmware/src/hw/stm32/hw_stm32_vectors.c",
+        "firmware/tools/tests/test_component_docs.py",
+        "hardware/sunbeam-em7000/",
+        "specs/",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -338,7 +359,7 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
 
     def test_the_task_runner_describes_the_regeneration_as_reading_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
-        taskfile = self.text("Taskfile.yml")
+        taskfile = self.text("taskfiles/firmware.yml")
         (block,) = [part for part in taskfile.split("\n\n") if part.lstrip().startswith("docs:regenerate:")]
         description = [line for line in block.split("\n") if line.strip().startswith("desc:")][0]
         self.assertIn("tables of figures under docs/sunbeam-em7000/tables", description)
@@ -411,7 +432,7 @@ class TheCheckTaskPrintsOneJsonDocumentWhileTheRecordTestsRun(unittest.TestCase)
     """The task's commands, run as the task runs them, over the real folder."""
 
     def commands(self) -> list[str]:
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         block = lines[lines.index("  docs:check:") + 1:]
         commands = []

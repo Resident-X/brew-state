@@ -23,7 +23,7 @@ sys.path.insert(0, TOOLS)
 from review_kit import command  # noqa: E402
 from review_kit import executor as ex  # noqa: E402
 
-TASKFILE = os.path.join(REPO, "Taskfile.yml")
+TASKFILE = os.path.join(REPO, "taskfiles", "hardware.yml")
 README = os.path.join(REPO, "hardware", "README.md")
 COMMAND_SOURCE = os.path.join(TOOLS, "review_kit", "command.py")
 #: A plain scalar may not begin with one of these indicators, and the next lines of a block are indented more than its key.
@@ -32,8 +32,8 @@ INDICATORS = "!&*|>'\"%@`#,[]{}"
 
 UNIT_READS = {
     "paths": [
-        "Taskfile.yml",
         "hardware/README.md",
+        "taskfiles/hardware.yml",
     ],
     "tools": [
         "python",

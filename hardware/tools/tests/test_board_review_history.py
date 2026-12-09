@@ -35,6 +35,9 @@ FINDING_HEADER = ("| Finding | Raised by | Severity | What and where | Rule | Ad
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -1009,7 +1012,7 @@ class Documentation(unittest.TestCase):
 
     def test_the_task_and_the_hardware_notes_describe_the_command(self):
         # SOL-BOARD-REVIEW-RECORD-HISTORY-CHECK.C1: Provide one task-runner command
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:review-history:"):taskfile.index("  hw:test:\n")]
         for words in ("board_review_history.py", "--folder", "Exits 0 on a pass, 1 on a fail, 2 when refused",
                       "git and Python"):

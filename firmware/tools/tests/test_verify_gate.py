@@ -44,8 +44,23 @@ DECLARED = [
 
 
 UNIT_READS = {
-    "paths": ["CLAUDE.md", "Taskfile.yml", ".github/workflows/mutation-sweep.yml", ".github/workflows/nightly-verify.yml", "firmware/README.md", "firmware/platformio.ini", "firmware/tools/verify_gate.py", "hardware/README.md", "hardware/tools/board_check.py", "hardware/tools/board_views.py"],
-    "tools": ["python"],
+    "paths": [
+        ".github/workflows/mutation-sweep.yml",
+        ".github/workflows/nightly-verify.yml",
+        "CLAUDE.md",
+        "Taskfile.yml",
+        "firmware/README.md",
+        "firmware/platformio.ini",
+        "firmware/tools/verify_gate.py",
+        "hardware/README.md",
+        "hardware/tools/board_check.py",
+        "hardware/tools/board_views.py",
+        "taskfiles/firmware.yml",
+        "taskfiles/hardware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -341,7 +356,7 @@ def budget_meets_floor(nightly_text: str, board_check_source: str) -> bool:
 
 class TheTaskRunnerDeclaresTheCompleteVerification(unittest.TestCase):
     def setUp(self):
-        self.taskfile = read("Taskfile.yml")
+        self.taskfile = "\n".join(read(path) for path in ("Taskfile.yml", "taskfiles/firmware.yml", "taskfiles/hardware.yml"))
 
     def test_the_declaration_is_one_driver_call_over_every_gate_in_order(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
@@ -455,7 +470,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
 
     def test_the_complete_verification_runs_the_history_command_on_every_board_with_a_placement_section_and_the_round_does_not(self):
         # SOL-BOARD-HISTORY-CHECK-PASSES-ON-THE-MAIN-BOARD-AFTER-ITS-FOLDER-RENAME.C5: The complete verification that runs nightly against main runs the placement and critical routing history command in plain and in routed mode on every board whose tracked layout plan holds a placement section heading, today the main board, the heater wall board and the method proof, so a later commit that moves a board or breaks a record the command judges fails that run and is seen, and a board that adds such a plan joins without a further edit. The nightly job's checkout carries the repository's full history, so the command is not refused for a shallow clone there; when a run's clone is shallow the command refuses, naming the shallow clone, and the run does not read it as met. The build round's gate is stated not to run it, because the command refuses a board or plan that differs from the last commit and a working tree in a round may differ, in the places that state when the board check runs. Out of scope: the build round's gate.
-        taskfile = read("Taskfile.yml")
+        taskfile = read("Taskfile.yml") + "\n" + read("taskfiles/hardware.yml")
         self.assertIn("hw:history:all", declared_gates(taskfile))
         (command,) = task_commands(taskfile, "hw:history:all")
         self.assertRegex(command, r'board_history\.py"? --all')
@@ -731,7 +746,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertIn('echo "BLENDER=${blender}" >> "${GITHUB_ENV}"', self.twin_step("Install Blender"))
         self.assertIn('echo "NODE=${node}" >> "${GITHUB_ENV}"', self.twin_step("Install Node.js"))
         # The twin tasks read the program from the variable the step sets.
-        taskfile = read("Taskfile.yml")
+        taskfile = read("taskfiles/hardware.yml")
         self.assertIn('--blender "{{.BLENDER}}"', " ".join(task_commands(taskfile, "twin:build")))
         self.assertIn('--node "{{.NODE}}"', " ".join(task_commands(taskfile, "twin:test:viewer")))
 
@@ -944,7 +959,7 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         self.assertEqual(1, sum("fw:build" in line for line in scripts[0]))
         built = {
             name
-            for line in task_commands(read("Taskfile.yml"), "fw:build")
+            for line in task_commands(read("taskfiles/firmware.yml"), "fw:build")
             for name in re.findall(r"run -e (\w+)", line)
         }
         environments = build_environments.load(FIRMWARE)

@@ -44,9 +44,9 @@ from review_caller_schematic_fixtures import GRANT, SMALL, UNITS, SELECTS, STUB,
 
 UNIT_READS = {
     "paths": [
-        "Taskfile.yml",
         "docs/board-design-method.md",
         "hardware/README.md",
+        "taskfiles/hardware.yml",
     ],
     "tools": [
         "git",
@@ -1303,7 +1303,7 @@ class Documentation(unittest.TestCase):
 
     def test_the_task_runner_names_the_new_commands_and_the_new_tests_in_both_test_descriptions(self):
         # SOL-HW-REVIEW-FAN-OUT-SCHEMATIC.C5: The method's schematic review section says that a round may be judged by unit, what the merge checks including the coverage of every net, part and sheet, and that judging it with one reviewer stays valid; its list of what the circuit review's proof folder holds names the sheet drawings; the sentence that a proof is repeated after the step changes names the form that changed; the hardware notes describe the circuit review proof's fanned-out run and the task runner's description says what the command needs. Checked by reading each place against these clauses. Out of scope: the layout and ordering sections.
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         for task in ("hw:schematic-review-folder", "hw:schematic-review-proof"):
             self.assertRegex(taskfile, rf"(?m)^  {re.escape(task)}:\n    desc: ")
         folder = re.search(r"(?ms)^  hw:schematic-review-folder:\n    desc: (.*?)\n    # Run", taskfile).group(1)

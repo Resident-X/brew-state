@@ -48,9 +48,9 @@ from review_caller_critical_routing_fixtures import STUB, results, load_with_syn
 
 UNIT_READS = {
     "paths": [
-        "Taskfile.yml",
         "docs/board-design-method.md",
         "hardware/README.md",
+        "taskfiles/hardware.yml",
     ],
     "tools": [
         "git",
@@ -1325,7 +1325,7 @@ class Documentation(unittest.TestCase):
 
     def test_the_task_runner_names_the_folder_mode_and_the_new_callers_tests_in_both_test_descriptions(self):
         # SOL-HW-REVIEW-FAN-OUT-CRITICAL-ROUTING.C3: The method's routing section, in its step that checks the critical routing against the catalogue, says that the check may be judged by unit, what the merge checks, that its pass numbers and views are supplied by whoever runs it, and that judging it with one reviewer stays valid; the hardware notes describe the caller and what it needs. The sentence that a proof is repeated after the step changes names the form that changed. Checked by reading each place against these clauses. The method also states that the fanned-out form is relied on only once its proof is recorded. Out of scope: the layout review section.
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         folder = self.flat(taskfile[taskfile.index("  hw:review-folder:"):].splitlines()[1])
         for words in ("--review critical-routing", "round file holds the pass number, the commit judged and the views and no kind or check lines",
                       "method extract adds the routing section", "takes the placement view only when --placement is given",

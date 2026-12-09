@@ -21,6 +21,7 @@ UNIT_READS = {
         "hardware/",
         "docs/",
         "Taskfile.yml",
+        "taskfiles/",
     ],
     "tools": [
         "python",
@@ -36,7 +37,8 @@ class TheCutover(unittest.TestCase):
     def hits(self):
         found = []
         here = os.path.abspath(__file__)
-        for root in (os.path.join(REPO, "hardware"), os.path.join(REPO, "docs"), os.path.join(REPO, "Taskfile.yml")):
+        for root in (os.path.join(REPO, "hardware"), os.path.join(REPO, "docs"), os.path.join(REPO, "Taskfile.yml"),
+                     os.path.join(REPO, "taskfiles")):
             walk = [(os.path.dirname(root), [], [os.path.basename(root)])] if os.path.isfile(root) else os.walk(root)
             for folder, folders, files in walk:
                 folders[:] = [name for name in folders if name != "__pycache__"]
@@ -67,7 +69,7 @@ class TheCutover(unittest.TestCase):
             notes = handle.read()
         self.assertNotIn("## The review fan-out command", notes)
         self.assertIn("## The review kit command", notes)
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             self.assertNotIn("  hw:review-fan-out:", handle.read())
 
     def test_the_search_catches_a_reference_it_is_looking_for(self):

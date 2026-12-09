@@ -24,6 +24,9 @@ from board_history_fixtures import Base, Repo, CRITICAL_ROWS, HAND, LOCKED, METH
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -642,7 +645,7 @@ class Documentation(unittest.TestCase):
                 self.assertIn(words, section)
         self.assertNotIn("a straight track, an arc or a via", section)
         self.assertNotIn("compares nothing", " ".join(readme.split()))
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:history:"):]
         task = task[:task.index("\n\n")]
         for words in ("a track, an arc, a via or a copper pour on a copper layer, a rule area being none",
@@ -663,7 +666,7 @@ class Documentation(unittest.TestCase):
             with self.subTest(docstring=words):
                 self.assertIn(words, doc)
         self.assertIn("`task hw:history`", readme[:readme.index("## The locked-copper check")])
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:history:"):]
         task = task[:task.index("\n\n")]
         for words in ("board_history.py", "layout-plan.md", "git and Python", "--routed"):
@@ -685,7 +688,7 @@ class Documentation(unittest.TestCase):
         readme = self.read("hardware", "README.md")
         readme = readme[readme.index("## The placement and critical routing history"):]
         readme = readme[:readme.index("\n## ")]
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:history:"):]
         task = task[:task.index("\n\n")]
         # Each site, split into the units that each state a whole sentence's worth of what the command does: a line of

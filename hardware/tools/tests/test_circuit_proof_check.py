@@ -50,6 +50,9 @@ CONDITIONS = "schematic: b.kicad_sch\ntolerance: 0.001\nnot_decks: []\nvalue_dif
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -298,7 +301,7 @@ class Declaration(unittest.TestCase):
 
     def test_the_complete_verification_declares_the_check_and_the_build_round_does_not_run_it(self):
         # SOL-HW-CIRCUIT-PROOF-HELD-TO-THE-BOARD-NIGHTLY.C3: The nightly complete verification runs the circuit proof check and the build round does not
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("Taskfile.yml") + "\n" + self.read("taskfiles/hardware.yml")
         verify = taskfile[taskfile.index("  fw:verify:"): taskfile.index("  fw:verify:") + taskfile[taskfile.index("  fw:verify:"):].index("\n\n")]
         self.assertIn("--gate sim:circuit-proof ", verify)
         self.assertIn("circuit_proof_check.py", taskfile[taskfile.index("  sim:circuit-proof:"):])

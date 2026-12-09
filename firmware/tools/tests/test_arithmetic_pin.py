@@ -75,8 +75,17 @@ OBJDUMP_M7_FUSED = (
 )
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", "firmware/platformio.ini", "firmware/src/", "firmware/include/", "firmware/tools/pio_mutation.py", "firmware/test/test_plant/test_plant.c"],
-    "tools": ["python"],
+    "paths": [
+        "firmware/include/",
+        "firmware/platformio.ini",
+        "firmware/src/",
+        "firmware/test/test_plant/test_plant.c",
+        "firmware/tools/pio_mutation.py",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -617,7 +626,7 @@ class WhichEnvironmentsNeedObjects(unittest.TestCase):
     # SOL-HOST-ARITHMETIC-REPRODUCIBLE-ACROSS-HOSTS.C5: Every build that compiles the plant computes with the same pinned arithmetic
     def test_the_environments_whose_objects_are_demanded_are_those_fw_build_builds(self):
         covered, built = self.environments()
-        with open(os.path.join(FIRMWARE, "..", "Taskfile.yml")) as taskfile:
+        with open(os.path.join(FIRMWARE, "..", "taskfiles", "firmware.yml")) as taskfile:
             text = taskfile.read()
         build_task = text.split("  fw:build:", 1)[1].split("\n  fw:test:", 1)[0]
         taskfile_builds = set(re.findall(r"run -e (\w+)", build_task))

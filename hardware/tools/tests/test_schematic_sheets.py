@@ -38,6 +38,7 @@ UNIT_READS = {
     "paths": [
         "Taskfile.yml",
         "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "taskfiles/",
     ],
     "tools": [
         "git",

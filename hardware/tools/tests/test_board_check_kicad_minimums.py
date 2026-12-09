@@ -35,6 +35,9 @@ MINIMUMS_RULES = ("board_minimums", "board_rules_record", "minimum_below_recomme
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -189,7 +192,7 @@ class EveryTrackedDesignPassesTheMinimumsAndLifecycleRules(unittest.TestCase):
 
     def test_the_reads_listings_description_names_the_manufacturer_limits_record(self):
         # SOL-PRE-ORDER-CHECK-DATED-RECORDS-MINIMUMS-AND-LIFECYCLE.C6: The board-reads listing's description names every record a design is held to, including the manufacturer limits record this leaf adds
-        with open(os.path.join(board_prove.REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(board_prove.REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  hw:reads:")
         description = next(line for line in lines[start:] if line.strip().startswith("desc:"))

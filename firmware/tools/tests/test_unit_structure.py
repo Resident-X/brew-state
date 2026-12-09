@@ -23,13 +23,30 @@ sys.path.insert(0, TOOLS)
 import unit_reads  # noqa: E402
 
 UNIT_READS = {
-    "paths": ["**/verification-units.yaml", "Taskfile.yml", "firmware/test/", "firmware/emulation/tools/",
-              "firmware/tools/tests/", "firmware/tools/record_tests/", "firmware/emulation/tests/",
-              "hardware/tools/tests/", "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
-              "twin/model/tests/", "twin/bridge/", "twin/web/test/", "hardware/tools/board_check.py",
-              "hardware/tools/board_history.py", "firmware/tools/generate_component_docs.py",
-              "firmware/tools/run_host_artefacts.py", "firmware/tools/run_host_tests.py"],
-    "tools": ["python", "git"],
+    "paths": [
+        "**/verification-units.yaml",
+        "Taskfile.yml",
+        "firmware/emulation/tests/",
+        "firmware/emulation/tools/",
+        "firmware/test/",
+        "firmware/tools/generate_component_docs.py",
+        "firmware/tools/record_tests/",
+        "firmware/tools/run_host_artefacts.py",
+        "firmware/tools/run_host_tests.py",
+        "firmware/tools/tests/",
+        "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
+        "hardware/tools/board_check.py",
+        "hardware/tools/board_history.py",
+        "hardware/tools/tests/",
+        "taskfiles/",
+        "twin/bridge/",
+        "twin/model/tests/",
+        "twin/web/test/",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 #: The calls that start a simulation run, on a module of the emulation suite's tools or the

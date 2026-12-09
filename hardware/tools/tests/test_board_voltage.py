@@ -32,6 +32,9 @@ PEAK = 250 * 2 ** 0.5
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -1452,7 +1455,7 @@ class TheHardwareNotesCarryAnEntryForEachRule(unittest.TestCase):
         with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
             readme = handle.read()
         self.assertIn("`rating`, `lcsc`, `class` and `fitted`", readme)
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  hw:reads:")
         description = next(line for line in lines[start:] if line.strip().startswith("desc:"))

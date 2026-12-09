@@ -83,7 +83,7 @@ RETIRED = (
 # in. Under hardware/ the notes are searched and the board tooling's code is
 # not. Files of any other kind (images, board designs, binary records) are not
 # read.
-ROOTS = ("firmware", "docs", "hardware", "twin", "README.md", "Taskfile.yml")
+ROOTS = ("firmware", "docs", "hardware", "twin", "README.md", "Taskfile.yml", "taskfiles")
 SUFFIXES = (".md", ".py", ".c", ".h", ".params", ".declaration", ".limits",
             ".tmpl", ".yml", ".yaml", ".csv", ".js", ".mjs", ".json", ".txt")
 
@@ -134,12 +134,13 @@ UNTRACKED_DIRECTORIES = {".git", ".pio", "__pycache__", "node_modules", "build",
 
 UNIT_READS = {
     "paths": [
-        "firmware/",
-        "docs/",
-        "twin/",
-        "hardware/**/*.md",
         "README.md",
         "Taskfile.yml",
+        "docs/",
+        "firmware/",
+        "hardware/**/*.md",
+        "taskfiles/",
+        "twin/",
     ],
     "tools": [
         "python",

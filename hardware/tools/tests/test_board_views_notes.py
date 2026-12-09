@@ -17,6 +17,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -33,7 +36,7 @@ class Documentation(unittest.TestCase):
     def test_the_command_its_views_and_its_tools_are_named_in_the_method_and_the_readme(self):
         """SOL-BOARD-REVIEW-RENDER-VIEWS.C1: One task-runner command renders every layout review view of a board from its design files."""
         readme, method = self.read("hardware", "README.md"), self.read("docs", "board-design-method.md")
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:views:"):]
         task = task[:task.index("\n\n")]
         for name, text in (("README", readme), ("method", method), ("task", task)):

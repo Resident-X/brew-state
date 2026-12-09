@@ -10,6 +10,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -38,7 +41,7 @@ class Documentation(unittest.TestCase):
                       "`UNREADABLE`", "`REFUSED`", "-r<row>c<column>"):
             with self.subTest(words=words):
                 self.assertIn(words, section)
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         task = taskfile[taskfile.index("  hw:placement:"):]
         task = task[:task.index("\n\n")]
         for words in ("board_placement.py", "RESVG", "KICAD_CLI", "resvg 0.47 or newer", "layout-plan.md"):

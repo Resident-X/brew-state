@@ -65,8 +65,16 @@ COMMAND = f"task docs:regenerate -- --machine {FOLDER}"
 
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", "firmware/params/", "firmware/tools/tests/"],
-    "tools": ["python", "git"],
+    "paths": [
+        "Taskfile.yml",
+        "firmware/params/",
+        "firmware/tools/tests/",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 
@@ -417,7 +425,7 @@ class OneCommandRendersAllFour(Project):
 
     def test_the_task_runner_declares_one_command_that_regenerates(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C1: One task-runner command renders all four documents from templates in the machine folder
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         for task, action in (("docs:regenerate", "regenerate"), ("docs:check", "check"), ("docs:reads", "reads")):
             command, *after = task_commands(taskfile, task)
@@ -3789,7 +3797,7 @@ class TheReport(Net):
 
     def test_it_is_an_argument_of_the_existing_tasks_and_no_task_of_its_own(self):
         # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C5: An argument of the existing component-document tasks selects a report and adds no task to the task runner
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         self.assertEqual(["docs:regenerate", "docs:check", "docs:reads"], re.findall(r"(?m)^  (docs:[a-z-]+):$", taskfile))
         for name in ("docs:regenerate", "docs:check"):

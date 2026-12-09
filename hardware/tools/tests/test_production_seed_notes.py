@@ -27,6 +27,7 @@ UNIT_READS = {
         "Taskfile.yml",
         "docs/board-design-method.md",
         "hardware/README.md",
+        "taskfiles/hardware.yml",
     ],
     "tools": [
         "python",
@@ -159,7 +160,7 @@ class TheMethodAndTheReadme(unittest.TestCase):
         self.assertIn("GERBONARA_PYTHON", text)
         proof = text[text.index("`hardware/proof/review-proof` proves"):]
         self.assertIn("task hw:production-seed", proof)
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         self.assertIn("hw:production-seed:", taskfile)
         self.assertIn('--gerbonara-python "{{.GERBONARA_PYTHON}}"', taskfile)

@@ -77,6 +77,9 @@ WORKMANSHIP = """\
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -1985,7 +1988,7 @@ class AMissingToolStopsTheCheck(Tree):
     def test_the_tools_and_their_minimums_are_named_where_the_check_is_documented(self):
         with open(os.path.join(REPO, "hardware", "README.md"), encoding="utf-8") as handle:
             readme = handle.read()
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         verify = taskfile[taskfile.index("  hw:verify:"):]
         verify = verify[: verify.index("\n\n")]
@@ -6001,7 +6004,7 @@ class TheRoundRunsTheToolingTestsWithoutTheSeededFaultProof(unittest.TestCase):
         self.assertEqual(found, {"test_asks": True, "test_runs": True, "test_proves": True, "test_does_not": False})
 
     def task_block(self, name: str) -> str:
-        with open(os.path.join(REPO, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index(f"  {name}:")
         block = []

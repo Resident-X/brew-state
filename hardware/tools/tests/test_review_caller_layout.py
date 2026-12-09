@@ -57,9 +57,9 @@ from review_caller_layout_fixtures import (  # noqa: E402,F401
 
 UNIT_READS = {
     "paths": [
-        "Taskfile.yml",
         "docs/board-design-method.md",
         "hardware/README.md",
+        "taskfiles/hardware.yml",
     ],
     "committed": [
         "docs/board-manufacturer-jlcpcb.md",
@@ -1323,8 +1323,8 @@ class Documentation(unittest.TestCase):
             self.assertIn(words, folder)
         caller = self.flat(notes[notes.index("**The layout caller.**"):].split("\n")[0])
         self.assertIn("the view or the document and the verdict reached", caller)
-        self.assertIn("--add-document <folder>", self.read("Taskfile.yml"))
-        self.assertNotIn(": ", self.read("Taskfile.yml").split("hw:review-folder:\n    desc: ")[1].split("\n")[0].split(" for example ")[0].replace("Pass the arguments after --", ""),
+        self.assertIn("--add-document <folder>", self.read("taskfiles", "hardware.yml"))
+        self.assertNotIn(": ", self.read("taskfiles", "hardware.yml").split("hw:review-folder:\n    desc: ")[1].split("\n")[0].split(" for example ")[0].replace("Pass the arguments after --", ""),
                          "a plain desc holds no colon and space")
 
     def test_the_sentence_that_a_proof_is_repeated_names_the_form_that_changed(self):
@@ -1375,12 +1375,12 @@ class Documentation(unittest.TestCase):
 
     def test_no_document_states_the_cost_multiple_as_twice_the_single_mean(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C8: Run the fanned-out form of the layout review once on a seeded copy of the layout review proof design, from the review folder the folder command assembles with the design from the seeded copy's repository and commit kept by the seeding command's opt-in flag, in sessions with no record of the seeds, at the full group count with the groups running together with the design-loop round's two replicas, a full and a hunt framing, both on the small-tier model, and judge it against the recorded single-reviewer runs by the kit's pooled criterion, the baseline key giving the same seed list and design as the single runs and the model they ran on, which is the mid-tier, and not the model of the fanned-out run, with a cost multiple of 1.25: the seeds found are no fewer than the fewest any recorded single run found, no seed every single run found is missed, the wall time is at most half the single mean and the cost at most 1.25 times its mean. The record gives every seeded defect reported as a finding against the catalogue item that covers it, the findings that match no seed, the verdicts item by item with a difference explained, each session's time, tokens read, written and generated, cost, first-call cache read and document retrievals with any that failed, any call refused for a rate limit, and the replicas that raised each seed; the layout caller's bound on groups at once is set from it. The pre-order round's three replicas, a full and a hunt framing on the mid-tier and the third on the small tier, are run once and their figures recorded and not bounded. The single reviewer is not run again. A seed not reported is closed where the gap lies, a catalogue amendment, a correction to the review step or to what it gives a reviewer, and the run repeated in a new session. The evidence names the exact model and the commit. Out of scope: the schematic, critical-routing and production-files proofs.
-        for path in (("Taskfile.yml",), ("hardware", "README.md"), ("docs", "board-design-method.md")):
+        for path in (("taskfiles", "hardware.yml"), ("hardware", "README.md"), ("docs", "board-design-method.md")):
             text = self.flat(self.read(*path)).lower()
             self.assertNotIn("twice its mean", text, f"{'/'.join(path)} says 'twice its mean'")
             self.assertIsNone(COST_MULTIPLE_OF_TWO.search(text),
                               f"{'/'.join(path)} says 'cost multiple of 2'; a multiple that only starts with 2, such as 2.25, is another figure")
-        self.assertIn("cost at most 1.25 times its mean", self.flat(self.read("Taskfile.yml")))
+        self.assertIn("cost at most 1.25 times its mean", self.flat(self.read("taskfiles", "hardware.yml")))
 
     def test_the_cost_multiple_check_refuses_a_multiple_of_2_and_not_one_that_only_begins_with_2(self):
         # SOL-HW-REVIEW-LAYOUT-COST-MULTIPLE-CHECK-TELLS-TWO-FROM-2-25.C1: Change the test so it refuses a document that states the layout review's cost multiple as 2 and does not refuse one that states another multiple beginning with 2, such as 2.25 or 20, so the board tier of the build round passes on the production-files proof's task description. Checked by running the test against the current documents, which pass, and against text carrying a multiple of 2, which it refuses. Out of scope: the figures the documents state, and any other check in that test module.
@@ -1394,7 +1394,7 @@ class Documentation(unittest.TestCase):
     def test_the_task_runner_names_the_new_commands_and_their_tests(self):
         # SOL-HW-REVIEW-FAN-OUT-LAYOUT.C7: The method's layout review section says that a round may be judged by unit and what the merge checks, that the round's fields come from whoever starts it, that the unit which raised a finding writes its Planning shortfall entry from the plan row, that a cannot judge is resolved by adding the view, or the document its Why asks for when the plan names no address to fetch it from, and re-running the unit with the row recording the cannot judge, the view or document and the verdict, that the merged round is appended below the earlier rounds and committed by whoever started the round at the end of the round, and that judging it with one reviewer stays valid; the sentence that a proof is repeated after the step changes names the form that changed; the hardware notes describe the layout caller and the folder command and what each needs. Checked by reading each place against these clauses. Out of scope: the routing section's critical-routing check.
         # SOL-LAYOUT-REVIEW-PROOF-BASELINES-RECORDED-FOR-THE-22-SEED-LIST.C1: The layout review's blind proof can record single-reviewer runs for a seed list through its own command, five runs one after another on the mid-tier model, in the baselines file under that list's key, and refuses nothing it could have recorded; a run that fails partway writes nothing and starts no fanned-out run, the dry mode on a list with no recorded runs prints one line saying none are recorded, that five single runs would be recorded and their predicted cost and wall time, five times the one-run prediction, so that a reader can decide whether to spend, with the same facts in the --json document as a single_recording object, a run that records adds a recorded_singles object with the key, count and each run's figures, and a failed recording reports the failure with nothing written, and a list the recorded runs were not made for is still refused when it is run against them. The recording leaves the existing twenty-one-seed group byte for byte as it is, shown on its serialised text, adds a seeds list to the group it records and keeps the file's top-level list, and the lookup matches the seed list, design and model, not the prompt hash. The test that pins the recorded baselines to the seed list, test_layout_review_proof's, pins the twenty-one-seed figures under their seeds hash, resolves the current list to a recorded key and refuses an edited list, so the criteria SOL-HW-REVIEW-FAN-OUT-LAYOUT.C9, SOL-HW-REVIEW-KIT-SESSIONS-HOLD-ONLY-THEIR-GROUP-IMAGES.C6 and SOL-BOARD-LAYOUT-WORKMANSHIP-ITEMS.C4 stay true when the list changes. The tests that assumed one recorded key, and the command's help, the task runner's description and the hardware notes' proof section that said the single reviewer is never run again, change with it. Out of scope, recording runs for a particular list, running the proof, and any file of the proof design.
-        taskfile = self.read("Taskfile.yml")
+        taskfile = self.read("taskfiles", "hardware.yml")
         folder = self.flat(taskfile[taskfile.index("  hw:review-folder:"):].splitlines()[1])
         proof = self.flat(taskfile[taskfile.index("  hw:review-proof:"):].splitlines()[1])
         for words in ("review_folder.py", "on demand", "neither the build round nor the nightly", "Needs git and Python 3.9 or newer, no KiCad and no model",

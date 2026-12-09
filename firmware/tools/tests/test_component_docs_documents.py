@@ -25,8 +25,18 @@ REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
 
 
 UNIT_READS = {
-    "paths": ["CLAUDE.md", "Taskfile.yml", ".github/workflows/nightly-verify.yml", "firmware/README.md", "firmware/tools/record_tests/", "firmware/tools/tests/"],
-    "tools": ["python"],
+    "paths": [
+        ".github/workflows/nightly-verify.yml",
+        "CLAUDE.md",
+        "Taskfile.yml",
+        "firmware/README.md",
+        "firmware/tools/record_tests/",
+        "firmware/tools/tests/",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -37,7 +47,7 @@ class TheRealRecordTestsRunWithTheCheckAndNotWithTheHostTier(unittest.TestCase):
 
     def test_the_check_runs_the_moved_module_through_the_runner_and_fw_test_does_not_discover_it(self):
         # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
-        taskfile = self.text("Taskfile.yml")
+        taskfile = self.text("taskfiles/firmware.yml")
         self.assertEqual(RECORD_TESTS_COMMAND, task_commands(taskfile, DOCS_CHECK)[1])
         tree = ast.parse(self.text(RECORD_TESTS_MODULE))
         classes = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
@@ -87,7 +97,7 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         self.assertEqual(DOCS_READS, words[words.index("--docs-reads") + 1])
         # Its own task: neither the host tier nor the closed-tree host run is handed it.
         self.assertNotIn(DOCS_CHECK, [words[i + 1] for i, word in enumerate(words) if word == "--host"])
-        (closure,) = task_commands(taskfile, "fw:host-closure")
+        (closure,) = task_commands(self.text("taskfiles/firmware.yml"), "fw:host-closure")
         self.assertNotIn("docs:", closure)
         self.assertIn(DOCS_CHECK, declared_gates(taskfile))
         nightly = self.text(".github/workflows/nightly-verify.yml")

@@ -25,7 +25,7 @@ import unit_reads_check  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 UNIT_READS = {
-    "paths": [".github/workflows/nightly-verify.yml", "Taskfile.yml", "firmware/tools/run_tool_tests.py",
+    "paths": [".github/workflows/nightly-verify.yml", "Taskfile.yml", "taskfiles/firmware.yml", "firmware/tools/run_tool_tests.py",
               "firmware/tools/unit_reads_check.py", "firmware/tools/unit_observe_hook/sitecustomize.py"],
     "tools": ["python", "git"],
 }
@@ -703,7 +703,8 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
             taskfile = handle.read()
         gates = round_gate_fixtures.declared_gates(taskfile)
         self.assertEqual("fw:unit-reads", gates[-1])
-        (command,) = round_gate_fixtures.task_commands(taskfile, "fw:unit-reads")
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
+            (command,) = round_gate_fixtures.task_commands(handle.read(), "fw:unit-reads")
         self.assertIn("tools/unit_reads_check.py", command)
 
 

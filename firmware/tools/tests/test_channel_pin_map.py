@@ -46,8 +46,19 @@ NO_INPUT = "SENSOR_INPUT_NONE"
 
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", "firmware/include/", "firmware/src/hw/stm32/hw_stm32.c", "firmware/tools/*.py", "firmware/tools/record_tests/", "firmware/tools/seeded/", "hardware/sunbeam-em7000/main-board/controller-input-map.yaml", "hardware/sunbeam-em7000/main-board/pin-allocation.yaml"],
-    "tools": ["python"],
+    "paths": [
+        "firmware/include/",
+        "firmware/src/hw/stm32/hw_stm32.c",
+        "firmware/tools/*.py",
+        "firmware/tools/record_tests/",
+        "firmware/tools/seeded/",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
@@ -219,7 +230,7 @@ class BothChecksPassOnTheRealBoard(unittest.TestCase):
 
 def check_target_pin_commands():
     """The two pin check commands exactly as the firmware check target states them."""
-    commands = task_commands(read(os.path.join(REPOSITORY, "Taskfile.yml")), "fw:check")
+    commands = task_commands(read(os.path.join(REPOSITORY, "taskfiles", "firmware.yml")), "fw:check")
     return [
         command for command in commands
         if "check_pin_assignment.py" in command or "check_sensor_assignment.py" in command

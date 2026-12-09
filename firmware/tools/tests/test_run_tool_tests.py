@@ -23,8 +23,16 @@ sys.path.insert(0, TOOLS)
 import run_tool_tests  # noqa: E402
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", ".github/workflows/*.yml", "firmware/tools/unit_observe_hook/sitecustomize.py"],
-    "tools": ["python", "git"],
+    "paths": [
+        ".github/workflows/*.yml",
+        "Taskfile.yml",
+        "firmware/tools/unit_observe_hook/sitecustomize.py",
+        "taskfiles/",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 PASSING = """
@@ -216,7 +224,7 @@ class TheRunnerRunsEveryModuleAndFailsOnNothingToRun(unittest.TestCase):
     def test_the_task_passes_the_callers_arguments_to_the_runner(self):
         """The Taskfile's test task hands its command-line arguments to the runner, so the worker count is settable through it."""
         # SOL-TOOL-TESTS-RUN-SIDE-BY-SIDE.C1: The task running the firmware tooling's tests runs each test module in a process of its own, side by side
-        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(REPOSITORY, "taskfiles", "firmware.yml"), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         start = lines.index("  fw:test:")
         commands = []
@@ -612,9 +620,10 @@ class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
         workflows = [os.path.join(folder, name) for name in sorted(os.listdir(folder))]
         self.assertIn(os.path.join(folder, "nightly-verify.yml"), workflows)
         taskfile = os.path.join(REPOSITORY, "Taskfile.yml")
-        self.assertEqual([("Taskfile.yml", "hw:test"), ("Taskfile.yml", "hw:test:round")], cache_users(taskfile, workflows))
+        self.assertEqual([("hardware.yml", "hw:test"), ("hardware.yml", "hw:test:round")], cache_users(taskfile, workflows))
+        group = os.path.join(REPOSITORY, "taskfiles", "hardware.yml")
         for task in ("hw:test", "hw:test:round"):
-            lines = [line for owner, line in declarations(taskfile, "tasks") if owner == task and names_the_cache(line)]
+            lines = [line for owner, line in declarations(group, "tasks") if owner == task and names_the_cache(line)]
             self.assertEqual(1, len(lines), lines)
             self.assertRegex(lines[0], r"^      - python3 \S+/tools/run_tool_tests\.py --tests \{\{\.HW_DIR\}\}/tools/tests .*\{\{\.CLI_ARGS\}\} --kicad-cache$")
 

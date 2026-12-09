@@ -1,0 +1,139 @@
+version: "3"
+
+# The graph tooling task group: the requirement engine, its skills, schema and
+# index, and the repository's git hooks.
+#
+# Included by the root Taskfile.yml, flattened, so every task keeps its own
+# name and reads the root's variables; a task's dir is resolved from the
+# repository root.
+
+tasks:
+  sc:install:
+    desc: Install/update the staircase binary into THIS repo (engine/staircase) via `go install` — repo-local GOBIN, never on global PATH (private module → GOPRIVATE + SSH rewrite applied inline)
+    env:
+      # Repo-local install: GOBIN puts the binary at ./engine/staircase, mirroring
+      # the dogfooding layout the skills expect. It is NOT on global PATH, so the
+      # staircase dev repo can never accidentally use this (possibly stale) copy —
+      # it keeps building its own ./engine/staircase from source.
+      GOBIN: "{{.ROOT_DIR}}/engine"
+      # Private module: bypass the public proxy/sumdb and fetch over SSH.
+      # Set inline so this works without mutating global git/go config.
+      GOPRIVATE: github.com/Resident-X/*
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: url.git@github.com:.insteadOf
+      GIT_CONFIG_VALUE_0: https://github.com/
+    cmds:
+      - go install {{.STAIRCASE_MODULE}}@{{.STAIRCASE_REF}}
+      - ./engine/staircase --version || true
+
+  sc:sync-skills:
+    desc: Install the upstream skills into .claude/skills at STAIRCASE_REF (verbatim; skills call ./engine/staircase). Replaces only skills a previous sync installed, so repo-local repo-* skills and the REPO_SKILLS this repository owns survive
+    cmds:
+      - |
+        set -euo pipefail
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        # Fetch by ref: the ref may be a branch or a commit SHA, which `git clone --branch` cannot take.
+        git init -q "$tmp"
+        git -C "$tmp" remote add origin {{.STAIRCASE_REPO}}
+        git -C "$tmp" fetch -q --depth 1 --filter=blob:none origin {{.STAIRCASE_REF}}
+        git -C "$tmp" sparse-checkout set .claude/skills
+        git -C "$tmp" checkout -q FETCH_HEAD
+        # Check the whole upstream set before touching anything installed.
+        names=()
+        for path in "$tmp"/.claude/skills/*; do
+          [ -e "$path" ] || { echo "no skills at {{.STAIRCASE_REF}}; nothing changed" >&2; exit 1; }
+          name=$(basename "$path")
+          case "$name" in
+            repo-*) echo "upstream ships $name, which collides with the repo-local repo-* prefix" >&2; exit 1 ;;
+          esac
+          case " {{.REPO_SKILLS}} " in
+            *" $name "*) echo "keeping this repository's own $name; upstream's is not installed" >&2; continue ;;
+          esac
+          names+=("$name")
+        done
+        mkdir -p .claude/skills
+        # The manifest names what the last sync installed, so a skill upstream
+        # removes is removed here too, and nothing outside the manifest is touched.
+        manifest=.claude/skills/.upstream-skills
+        if [ -f "$manifest" ]; then
+          while IFS= read -r name; do
+            case "$name" in ''|.|..|*/*) continue ;; esac
+            case " {{.REPO_SKILLS}} " in *" $name "*) continue ;; esac
+            rm -rf ".claude/skills/$name"
+          done < "$manifest"
+        fi
+        for name in "${names[@]}"; do
+          rm -rf ".claude/skills/$name"
+          cp -R "$tmp/.claude/skills/$name" ".claude/skills/$name"
+        done
+        # Written last, so an interrupted run leaves the previous manifest to clean up from.
+        printf '%s\n' "${names[@]}" > "$manifest.new" && mv "$manifest.new" "$manifest"
+        echo "skills synced verbatim from {{.STAIRCASE_REF}} (invoke via ./engine/staircase)"
+
+  sc:seed-schema:
+    desc: Seed .staircase/schema.yaml from STAIRCASE_REF ONCE (skipped if present — schema becomes brew-state-owned after seeding)
+    cmds:
+      - |
+        set -euo pipefail
+        if [ -f .staircase/schema.yaml ]; then
+          echo ".staircase/schema.yaml exists — leaving brew-state-owned copy untouched"; exit 0
+        fi
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        git init -q "$tmp"
+        git -C "$tmp" remote add origin {{.STAIRCASE_REPO}}
+        git -C "$tmp" fetch -q --depth 1 --filter=blob:none origin {{.STAIRCASE_REF}}
+        git -C "$tmp" sparse-checkout set --skip-checks .staircase/schema.yaml
+        git -C "$tmp" checkout -q FETCH_HEAD
+        mkdir -p .staircase && cp "$tmp/.staircase/schema.yaml" .staircase/schema.yaml
+        echo "schema.yaml seeded (now brew-state-owned; evolve it additively here)"
+
+  sc:embed:
+    desc: Link the shared machine-global embedder cache so `query --mode semantic|hybrid` works (else it degrades to lexical)
+    cmds:
+      - |
+        set -euo pipefail
+        cache="${STAIRCASE_MODEL_CACHE:-$HOME/.cache/staircase/models}"
+        if [ ! -d "$cache/potion-retrieval-32M" ]; then
+          echo "no embedder at $cache/potion-retrieval-32M — provision it (task sc:download-embed-model in the staircase repo) or drop the embedder block from .staircase/config.yaml"; exit 1
+        fi
+        ln -sfn "$cache" .staircase/models
+        echo "linked .staircase/models -> $cache"
+
+  sc:index:
+    desc: (Re)build the graph index from specs/ after manual edits or a git pull
+    cmds:
+      - ./engine/staircase build ./{{.SPECS_DIR}}
+
+  sc:init:
+    desc: One-shot bootstrap — install binary, sync skills, seed schema, link embedder, build index, arm git hooks
+    cmds:
+      - task: sc:install
+      - task: sc:sync-skills
+      - task: sc:seed-schema
+      - task: sc:embed
+      - task: sc:index
+      # Not staircase work, but this is the task a fresh clone runs, and a
+      # guardrail nobody arms is the state this one was already in.
+      - task: repo:hooks
+
+  sc:update:
+    desc: Update the binary + skills to STAIRCASE_REF (leaves your graph and schema untouched)
+    cmds:
+      - task: sc:install
+      - task: sc:sync-skills
+      # Idempotent, and it is what reaches the clones that were bootstrapped
+      # before the hooks existed — they will never run sc:init again.
+      - task: repo:hooks
+
+  # ---------------------------------------------------------------------------
+  # Repository hygiene. Not staircase and not firmware.
+  # ---------------------------------------------------------------------------
+
+  repo:hooks:
+    desc: Arm the tracked git hooks (pre-push refuses a direct push to main) by pointing core.hooksPath at .githooks
+    cmds:
+      # .git/hooks is not tracked, so a hook copied into it protects one clone
+      # and no other. Pointing core.hooksPath at a directory that IS tracked is
+      # what makes the guardrail travel with the repository.
+      - git config core.hooksPath .githooks
+      - echo "core.hooksPath -> .githooks (pre-push refuses pushes to main)"

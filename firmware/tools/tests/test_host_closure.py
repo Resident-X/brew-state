@@ -20,8 +20,16 @@ sys.path.insert(0, TOOLS)
 
 
 UNIT_READS = {
-    "paths": ["firmware/tools/host_closure.py", "Taskfile.yml", "CLAUDE.md"],
-    "tools": ["python", "git"],
+    "paths": [
+        "CLAUDE.md",
+        "Taskfile.yml",
+        "firmware/tools/host_closure.py",
+        "taskfiles/firmware.yml",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 GIT_ENVIRONMENT = {
@@ -511,7 +519,7 @@ def project_file(*path: str) -> str:
 class TheClosedTreesAccountsNameTheUnion(unittest.TestCase):
     def test_the_task_the_tool_and_the_project_instructions_name_the_union_not_the_round_gates_list(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
-        lines = project_file("Taskfile.yml").splitlines()
+        lines = project_file("taskfiles", "firmware.yml").splitlines()
         start = lines.index("  fw:host-closure:")
         description = next(line for line in lines[start + 1:] if line.strip().startswith("desc:"))
         commands = "\n".join(lines[start:lines.index("  fw:emulate:provision:")])

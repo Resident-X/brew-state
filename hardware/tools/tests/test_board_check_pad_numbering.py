@@ -32,6 +32,9 @@ from board_pad_numbering_fixtures import pad, part  # noqa: E402,F401
 
 
 UNIT_READS = {
+    "paths": [
+        "taskfiles/hardware.yml",
+    ],
     "tools": [
         "python",
     ],
@@ -224,7 +227,7 @@ class TheHardwareNotesStateTheRule(unittest.TestCase):
         repository = os.path.dirname(os.path.dirname(TOOLS))
         with open(os.path.join(repository, "hardware", "README.md"), encoding="utf-8") as handle:
             notes = handle.read()
-        with open(os.path.join(repository, "Taskfile.yml"), encoding="utf-8") as handle:
+        with open(os.path.join(repository, "taskfiles", "hardware.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         verify = taskfile[taskfile.index("  hw:verify:"):]
         verify = verify[: verify.index("\n\n")]
