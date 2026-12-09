@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2
+type: criterion
+title: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A press of the power key from ready, waiting (checking or retrying), load power not confirmed or checks that cannot run returns the machine to standby: proof-of-life edges stop and the contact opens, every load is off, retries are cancelled and every indicator and the buzzer are off; the next press runs the whole power-on sequence again, weld check first. From a load drawing while commanded off the power key does nothing until the fault is acknowledged. From a welded contact the press only silences the buzzer and the indication stays. Out of scope: switching off during a delivery, which later increments own.
+links:
+  - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3
+type: criterion
+title: A contact that closes late is not taken as confirmed with a load drawing while commanded off
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test steps simulated time to the post-close reading, the close and the end of the confirming pulse. Out of scope: a contact that never closes, which the retry leaf covers.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2
+type: criterion
+title: The highest-ranked active condition owns the panel, and a changed table entry changes what is shown with no code change
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Where more than one condition is active, only the highest-ranked one's entry sets the keys and sound; entries are never blended. An image built with one outcome's entry changed in the table, and no other change, shows the changed lights and sound for that outcome on the pins. Out of scope: the table's completeness and distinctness checks, which are already built.
+links:
+  - target: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE
+    type: criterion-of

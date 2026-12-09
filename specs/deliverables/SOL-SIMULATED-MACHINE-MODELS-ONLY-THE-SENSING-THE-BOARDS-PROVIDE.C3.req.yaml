@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
+type: criterion
+title: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Each channel the boards' records list as fitted but not committed (the load cells, the in-stream probes and the spare analogue inputs) is present in the models and reports absent to the firmware, and nothing in the machine reads, estimates from or faults on it: driving any of them to arbitrary values changes no switch-on outcome and raises no condition. Out of scope: committing any of them, which the sensor increment owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE
+    type: criterion-of

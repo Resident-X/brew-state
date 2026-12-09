@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C1
+type: criterion
+title: The models measure aggregate neutral current only, with no per-heater sense and no relay or valve readback
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Every channel the simulated machine presents to the firmware is enumerated against the boards' records, and none is a per-heater current, a relay contact readback or a valve readback: the aggregate neutral current, through the mains measurement chip, is the only observation of load power. Out of scope: sensing the boards would need to add, which hardware work owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE
+    type: criterion-of
