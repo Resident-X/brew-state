@@ -22,3 +22,10 @@ units:
     files: [twin/web/test/run.py]
     paths: [twin/web/, twin/model/common.py]
     tools: [node, python]
+
+# How the twin's units are run one by one: each test file through its task, told
+# which files to run, and the viewer's tests through theirs.
+runners:
+  - {kind: test-module, task: twin:test:model, run: task, select: ["--only", "{module}"]}
+  - {kind: test-module, task: twin:test:bridge, run: task, select: ["--only", "{module}"]}
+  - {kind: viewer-test, task: twin:test:viewer, run: task}

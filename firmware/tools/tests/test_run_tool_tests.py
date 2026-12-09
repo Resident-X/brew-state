@@ -77,6 +77,27 @@ class TheRunnerRunsEveryModuleAndFailsOnNothingToRun(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
 
+    def test_only_the_modules_named_run_and_a_name_it_does_not_hold_fails_naming_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        self.module("test_alpha", PASSING)
+        self.module("test_beta", FAILING)
+        self.module("test_gamma", PASSING)
+        outcome = self.run_runner("--only", "test_alpha", "--only", "test_gamma")
+        self.assertEqual(0, outcome.returncode, outcome.stdout + outcome.stderr)
+        self.assertIn("2 modules, 4 tests, 0 failed", outcome.stdout)
+        self.assertNotIn("test_beta", outcome.stdout)
+        outcome = self.run_runner("--only", "test_beta")
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("FAILED: 1 modules", outcome.stdout)
+        outcome = self.run_runner("--only", "test_alpha", "--only", "test_missing")
+        self.assertEqual(1, outcome.returncode)
+        self.assertIn("no test module test_missing", outcome.stderr)
+        self.assertNotIn("test_alpha", outcome.stdout)
+        # A run that is started still fails when the module it runs holds no test.
+        self.module("test_empty", NO_TEST)
+        outcome = self.run_runner("--only", "test_empty")
+        self.assertEqual(1, outcome.returncode)
+
     def test_passing_modules_pass_and_their_tests_are_counted_across_modules(self):
         """Two passing modules exit 0 and the closing line totals the tests of both."""
         # SOL-TOOL-TESTS-RUN-SIDE-BY-SIDE.C1: The task running the firmware tooling's tests runs each test module in a process of its own, side by side
@@ -813,6 +834,19 @@ class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
         done = self.run_runner(root)
         self.assertEqual(0, done.returncode, done.stdout + done.stderr)
         self.assertEqual(["built by one", "built by two"], sorted(self.built(root)))
+
+    def test_a_run_of_named_modules_builds_their_products_and_runs_only_them(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        import json  # noqa: PLC0415
+
+        root = self.setting()
+        done = self.run_runner(root, "--products", "--only", "test_two")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built as the product"], self.built(root))
+        self.assertIn("1 modules", done.stdout)
+        with open(os.path.join(root, "observations", "durations.jsonl"), encoding="utf-8") as handle:
+            ran = sorted(json.loads(line)["unit"] for line in handle)
+        self.assertEqual(sorted(["product:thing", os.path.join(root, "tests", "test_two.py")]), ran)
 
 if __name__ == "__main__":
     unittest.main()

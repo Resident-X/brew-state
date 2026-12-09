@@ -45,6 +45,12 @@ so a module reads a product rather than building it in its own setup. A product
 that cannot be built fails the run, naming it, before any module runs. The
 folder is removed when the run ends unless UNIT_PRODUCTS_DIR already named one.
 
+With --only MODULE, once for each module, the run runs only the modules named
+(by file name without its suffix), the way a build round runs only the modules
+it selects, and builds only the products they consume. A named module the
+directory does not hold fails the run, naming it, before any module runs. A run
+that is started still fails when it runs no test.
+
 When the run is started with UNIT_OBSERVE_DIR naming an observation folder, as
 the complete verification starts it, each module's process is observed as one
 unit (unit_observe): what it reads is logged in that folder, and its measured
@@ -202,6 +208,10 @@ def main(argv: list[str]) -> int:
         "--products", action="store_true",
         help="build the products the modules declare they consume first, once each, and hand them to the modules",
     )
+    parser.add_argument(
+        "--only", action="append", default=[], metavar="MODULE",
+        help="run only this module, named by its file name without .py (repeatable)",
+    )
     args = parser.parse_args(argv)
     if args.workers is None:
         args.workers = default_workers(os.cpu_count(), max(args.worker_cap, 1))
@@ -215,6 +225,12 @@ def main(argv: list[str]) -> int:
     if not modules:
         print(f"run_tool_tests: FAILED: no test module found in {directory}", file=sys.stderr)
         return 1
+    if args.only:
+        unknown = sorted(set(args.only) - set(modules))
+        if unknown:
+            print(f"run_tool_tests: FAILED: no test module {', '.join(unknown)} in {directory}", file=sys.stderr)
+            return 1
+        modules = [module for module in modules if module in args.only]
 
     cwd = os.path.abspath(args.cwd) if args.cwd else None
     started = time.monotonic()

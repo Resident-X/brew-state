@@ -63,3 +63,12 @@ units:
     paths: ["**/layout-plan.md", "**/*.kicad_pcb"]
     committed: ["**/layout-plan.md", "**/*.kicad_pcb"]
     tools: [git, python]
+
+# How each kind of board unit is run one by one. The frozen-pass check is its own
+# task; the board check takes one design at a time; the tooling's test files run
+# through the board tooling stage's task, told which files to run, so the task's
+# own environment (KiCad, the rasteriser and the rest) applies.
+runners:
+  - {kind: frozen-pass, task: hw:frozen-passes, run: task}
+  - {kind: design, task: hw:verify, run: command, command: board_check.py, select: ["--design", "{name}"], alone: true}
+  - {kind: test-module, task: hw:test:round, run: task, select: ["--only", "{module}"]}

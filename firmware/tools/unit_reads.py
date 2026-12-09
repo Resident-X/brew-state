@@ -31,6 +31,25 @@ What a declaration lists, under these keys and no others:
 - tools: the tools it needs, by name, from the closed list in TOOLS, each listed
   with the version a query for that tool gives, or "absent".
 
+A tier's declaration file also says how its units are run one by one, so a build
+round can run exactly the units it selects. Under runners, each entry names a
+unit kind and the task whose units of that kind it runs, and how:
+
+- run: own-command runs each selected unit's own command, the one of the task's
+  commands the unit was discovered from, as the task runner compiles it, in the
+  task's folder;
+- run: command runs the one command of the task holding the text under command,
+  as the task runner compiles it, in the task's folder, with the words under
+  select added once for each selected unit;
+- run: task runs the task itself, with the words under select added after its
+  "--" once for each selected unit, so the task's own environment applies.
+
+With alone: true each selected unit is run in a run of its own, as a tool that
+takes one unit at a time needs. In select, {name} is the unit's name (its id
+after the kind), {file} its own file and {module} that file's name without its
+folder and suffix. A new kind of
+unit so brings its runner with its declaration, and the gate does not change.
+
 A unit's inputs are its own file or files, the repository modules they import
 (followed transitively, through function-level and conditional imports and the
 folders a module adds to the import path), its declared paths and the inputs of
@@ -585,6 +604,30 @@ class Unit:
     dependencies: Optional[str] = None  # the folder a build leaves its compiler dependency output in
 
 
+#: How a runner runs the units it is declared for.
+RUNNER_MODES = ("own-command", "command", "task")
+
+
+@dataclasses.dataclass
+class Runner:
+    """How the units of one kind that one task runs are run one by one (see runners above)."""
+    kind: str
+    task: str
+    run: str
+    source: str
+    command: Optional[str] = None
+    select: List[str] = dataclasses.field(default_factory=list)
+    alone: bool = False
+
+    def words(self, unit: "Unit") -> List[str]:
+        """The words added for one unit, its placeholders filled in."""
+        name = unit.id.split(":", 1)[1] if ":" in unit.id else unit.id
+        own = unit.files[0] if unit.files else name
+        module = os.path.splitext(os.path.basename(own))[0]
+        return [word.replace("{name}", name).replace("{file}", own).replace("{module}", module)
+                for word in self.select]
+
+
 @dataclasses.dataclass
 class Product:
     name: str
@@ -635,6 +678,14 @@ class Catalogue:
     products: Dict[str, Product]
     refusals: List[Refused]
     tasks: Dict[str, dict]
+    runners: List[Runner] = dataclasses.field(default_factory=list)
+
+    def runner(self, unit: Unit) -> Optional[Runner]:
+        """The runner declared for a unit's kind and task, or None when none is."""
+        for runner in self.runners:
+            if runner.kind == unit.kind and runner.task == unit.task:
+                return runner
+        return None
 
 
 def _load_yaml():
@@ -644,6 +695,42 @@ def _load_yaml():
         sys.stderr.write("unit_reads: CANNOT RUN | PyYAML is not installed for this Python\n")
         raise SystemExit(2)
     return yaml
+
+
+def _runner(value, source: str, tasks: Dict[str, dict]) -> Runner:
+    """One runner entry of a tier's declaration file, read and checked against the tasks."""
+    if not isinstance(value, dict):
+        raise Refused(source, "runners", f"an entry is not a mapping ({value!r})")
+    kind, task, mode = value.get("kind"), value.get("task"), value.get("run")
+    label = f"runner {kind} of {task}"
+    extra = sorted(set(value) - {"kind", "task", "run", "command", "select", "alone"})
+    if extra:
+        raise Refused(label, extra[0], "is not a key of a runner (the keys are kind, task, run, command, select and "
+                                       "alone)")
+    alone = value.get("alone", False)
+    if not isinstance(alone, bool):
+        raise Refused(label, "alone", "is not true or false")
+    if not isinstance(kind, str) or not kind or not isinstance(task, str) or not task:
+        raise Refused(source, "runners", f"an entry names no kind or no task ({value!r})")
+    if task not in tasks:
+        raise Refused(label, "task", f"names a task no task file defines ({task})")
+    if mode not in RUNNER_MODES:
+        raise Refused(label, "run", f"is not one of {', '.join(RUNNER_MODES)} ({mode!r})")
+    select = value.get("select", [])
+    if not isinstance(select, list) or not all(isinstance(word, str) and word for word in select):
+        raise Refused(label, "select", "is not a list of non-empty strings")
+    command = value.get("command")
+    if mode == "command":
+        if not isinstance(command, str) or not command:
+            raise Refused(label, "command", "a runner that runs one of the task's commands names the text it holds")
+        matching = [line for line in tasks[task]["cmds"] if command in line]
+        if len(matching) != 1:
+            raise Refused(label, "command", f"{len(matching)} of {task}'s commands hold {command!r}, not exactly one")
+    elif command is not None:
+        raise Refused(label, "command", f"only a runner whose run is command names one ({mode} does not)")
+    if mode == "own-command" and select:
+        raise Refused(label, "select", "a runner that runs each unit's own command adds nothing to it")
+    return Runner(kind, task, mode, source, command, list(select), alone or mode == "own-command")
 
 
 def declaration_files(files: Files) -> List[str]:
@@ -668,6 +755,7 @@ def discover(root: str, yaml=None) -> Catalogue:
     products: Dict[str, Product] = {}
     suites: List[Tuple[dict, str]] = []
     rules: List[Tuple[dict, str]] = []
+    runners: List[Runner] = []
 
     for source in declaration_files(files):
         try:
@@ -679,12 +767,17 @@ def discover(root: str, yaml=None) -> Catalogue:
         if not isinstance(document, dict):
             refusals.append(Refused(source, DECLARATION_FILE, "is not a mapping"))
             continue
-        unknown = sorted(key for key in set(document) - {"suites", "products", "units", "discover"}
+        unknown = sorted(key for key in set(document) - {"suites", "products", "units", "discover", "runners"}
                          if not (isinstance(document[key], list) and all(isinstance(item, str) for item in document[key])))
         if unknown:
             refusals.append(Refused(source, unknown[0], "is not a key of a tier's declaration file "
-                                                        "(the keys are suites, products, units and discover, "
-                                                        "beside lists of paths kept for YAML anchors)"))
+                                                        "(the keys are suites, products, units, discover and "
+                                                        "runners, beside lists of paths kept for YAML anchors)"))
+        for value in document.get("runners") or []:
+            try:
+                runners.append(_runner(value, source, tasks))
+            except Refused as refusal:
+                refusals.append(refusal)
         for suite in document.get("suites") or []:
             suites.append((suite, source))
         for rule in document.get("discover") or []:
@@ -797,7 +890,14 @@ def discover(root: str, yaml=None) -> Catalogue:
             refusals.append(Refused(unit_id, source, "declares a unit nothing discovers: no rule of any tier "
                                                      "finds it among the tasks' commands or the files"))
 
-    catalogue = Catalogue(root, sorted(units.values(), key=lambda unit: unit.id), products, refusals, tasks)
+    seen_runners: Dict[Tuple[str, str], str] = {}
+    for runner in runners:
+        if (runner.kind, runner.task) in seen_runners:
+            refusals.append(Refused(f"runner {runner.kind} of {runner.task}", runner.source,
+                                    f"is declared again, first in {seen_runners[(runner.kind, runner.task)]}"))
+        seen_runners.setdefault((runner.kind, runner.task), runner.source)
+    catalogue = Catalogue(root, sorted(units.values(), key=lambda unit: unit.id), products, refusals, tasks,
+                          [runner for runner in runners if seen_runners[(runner.kind, runner.task)] == runner.source])
     if not catalogue.units:
         catalogue.refusals.append(Refused("(discovery)", "units", "no verification unit was found: no suite "
                                           "holds a test module and no rule finds a unit, and a reading that "
@@ -814,6 +914,15 @@ class Inputs:
     tools: Set[str]
     products: List[str]
     entries: List[str] = dataclasses.field(default_factory=list)  # the declared entries, the products' included
+    working: Set[str] = dataclasses.field(default_factory=set)  # the paths read from the working tree
+
+
+def _working(declaration: Declaration, files: Files) -> Set[str]:
+    """The paths a declaration reads from the working tree: its paths, not its committed entries."""
+    found: Set[str] = set()
+    for entry in declaration.paths:
+        found.update(expand(entry, files.working))
+    return found
 
 
 def _expand_declaration(owner: str, declaration: Declaration, files: Files) -> Dict[str, bool]:
@@ -854,8 +963,10 @@ class Resolver:
             if path not in self.files.working_set:
                 raise Refused(label, path, "names a path matching no file in the working tree")
             found[path] = found.get(path, False)
+        working = set(product.files) | _working(product.declaration, self.files)
         for path in import_closure(product.files, self.catalogue.root):
             found.setdefault(path, False)
+            working.add(path)
         tools = set(product.declaration.tools)
         consumed = []
         for inner in product.declaration.products:
@@ -863,11 +974,12 @@ class Resolver:
             for path, committed in inherited.files.items():
                 found[path] = found.get(path, False) or committed
             tools |= inherited.tools
+            working |= inherited.working
             consumed += [inner] + [item for item in inherited.products if item not in consumed]
         entries = list(product.declaration.paths) + list(product.declaration.committed)
         for inner in product.declaration.products:
             entries += self._products[inner].entries
-        self._products[name] = Inputs(found, tools, consumed, entries)
+        self._products[name] = Inputs(found, tools, consumed, entries, working)
         return self._products[name]
 
     def unit(self, unit: Unit) -> Inputs:
@@ -878,13 +990,17 @@ class Resolver:
             if path not in self.files.working_set:
                 raise Refused(unit.id, path, "names a path matching no file in the working tree")
             found[path] = False
+        working = set(unit.files)
         for path in import_closure(unit.files, self.catalogue.root, unit.search):
             found.setdefault(path, False)
+            working.add(path)
         for path, committed in _expand_declaration(unit.id, unit.declaration, self.files).items():
             found[path] = found.get(path, False) or committed
+        working |= _working(unit.declaration, self.files)
         if unit.listing:
             for path in self.listed(unit):
                 found.setdefault(path, False)
+                working.add(path)
         tools = set(unit.declaration.tools)
         consumed: List[str] = []
         entries = list(unit.declaration.paths) + list(unit.declaration.committed)
@@ -900,8 +1016,9 @@ class Resolver:
                 found[path] = found.get(path, False) or committed
             tools |= inherited.tools
             entries += inherited.entries
+            working |= inherited.working
             consumed += [name] + [item for item in inherited.products if item not in consumed]
-        return Inputs(dict(sorted(found.items())), tools, consumed, entries)
+        return Inputs(dict(sorted(found.items())), tools, consumed, entries, working)
 
     def listed(self, unit: Unit) -> List[str]:
         """The files a tool's own read listing gives for one unit, expanded against the working tree.
@@ -980,6 +1097,18 @@ def listing(catalogue: Catalogue, only: Sequence[str] = (), versions: bool = Tru
             unique.append(refusal)
     return {"units": units, "undeclared": undeclared, "products": products,
             "refusals": [refusal.record() for refusal in unique]}
+
+
+def inputs_of(root: str, unit_id: str) -> Dict[str, bool]:
+    """One unit's inputs, each marked True when read from the last commit; KeyError for a unit nothing
+    discovers, Refused for one whose declaration is missing or refused."""
+    catalogue = discover(root)
+    for unit in catalogue.units:
+        if unit.id == unit_id:
+            if unit.declaration is None:
+                raise Refused(unit_id, MODULE_VALUE, "the unit declares nothing it reads")
+            return Resolver(catalogue).unit(unit).files
+    raise KeyError(unit_id)
 
 
 def union(catalogue: Catalogue, tasks: Sequence[str]) -> Tuple[List[str], List[dict]]:

@@ -114,3 +114,8 @@ products:
       - firmware/src/
     tools: [python, cc]
     products: [build:native]
+
+# How the suite's modules are run one by one: through the suite's runner, told
+# which modules to run, which builds the products only those modules consume.
+runners:
+  - {kind: test-module, task: fw:emulate, run: command, command: run_tool_tests.py, select: ["--only", "{module}"]}

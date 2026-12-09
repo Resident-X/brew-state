@@ -423,3 +423,16 @@ units:
     files: [firmware/tools/check_sensor_assignment.py]
     paths: [firmware/include/, firmware/src/hw/stm32/hw_stm32.c, hardware/sunbeam-em7000/main-board/controller-input-map.yaml, hardware/sunbeam-em7000/main-board/pin-allocation.yaml]
     tools: [python]
+
+# How each kind of unit is run one by one, so a build round runs exactly the units
+# it selects (unit_reads.py describes the keys). A build and a build-time check
+# each run their own command from the task; the other kinds run through the
+# runner the task starts, told which units to run.
+runners:
+  - {kind: build, task: fw:build, run: own-command}
+  - {kind: check, task: fw:check, run: own-command}
+  - {kind: suite, task: fw:test, run: command, command: run_host_tests.py, select: ["--suite", "{name}"]}
+  - {kind: test-module, task: fw:test, run: command, command: run_tool_tests.py, select: ["--only", "{module}"]}
+  - {kind: host-run, task: fw:run, run: command, command: run_host_artefacts.py, select: ["--environment", "{name}"]}
+  - {kind: document-check, task: docs:check, run: command, command: generate_component_docs.py check}
+  - {kind: test-module, task: docs:check, run: command, command: record_tests, select: ["--only", "{module}"]}
