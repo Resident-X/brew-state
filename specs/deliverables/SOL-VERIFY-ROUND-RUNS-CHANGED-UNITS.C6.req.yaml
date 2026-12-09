@@ -12,7 +12,7 @@ text: |
   - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files.
   - Every unit whose reads include a changed file is selected.
 
-  The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the nightly's recorded durations.
+  The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads.
 
   Two live rounds are measured on the reference machine, each after a full round has recorded passes:
   - A round on a branch changing only a document that no unit reads runs no unit.

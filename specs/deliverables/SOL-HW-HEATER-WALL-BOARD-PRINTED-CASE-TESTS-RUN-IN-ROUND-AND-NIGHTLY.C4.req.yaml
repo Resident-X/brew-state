@@ -6,7 +6,7 @@ version: 2
 measurement_type: binary
 verification: test
 text: |
-  The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND carries the heavy marker. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+  The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
 links:
   - target: SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY
     type: criterion-of

@@ -21,13 +21,14 @@ text: |
   - Recording passes. A pass is recorded only after the unit passes in a round. It is never recorded for a failed, skipped or unreached unit.
   - The store. The records sit in one store under git's common directory, so every worktree of the clone shares it. Each record is written atomically, so two rounds running at once cannot corrupt it.
   - Starting fresh. The builder can run a round that disregards the store.
+  - Pruning. The store drops records older than the seven-day age limit.
   - Failing closed. The round runs every affected unit, and says why, when:
     - the store cannot be read;
     - a declaration cannot be read or names something missing;
     - the working tree's content cannot be read.
 
   Runners.
-  - Each tier's runner takes the list of selected units. These are the firmware tooling runner, the emulation suite, the board tooling stage, the firmware unit-test runner (which gains a subset mode, while its check that every suite is claimed stays in the nightly), the build-time checks, the builds, the host runs, the board check, one named design at a time, the twin's runners, which take the selected test files, and the printed case's runner, a CAD Python runner taking the selected case files, which SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY builds.
+  - Each tier's runner takes the list of selected units. The board tier runs, for each selected unit, the runner that the unit's kind declares, so a new kind of board unit brings its runner without the gate changing. These are the firmware tooling runner, the emulation suite, the board tooling stage, the firmware unit-test runner (which gains a subset mode, while its check that every suite is claimed stays in the nightly), the build-time checks, the builds, the host runs, the board check, one named design at a time, the twin's runners, which take the selected test files, and the printed case's runner, a CAD Python runner taking the selected case files, which SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY builds.
   - A product is built when any selected unit needs it, even when the product's own build unit is skipped.
   - A tier with no selected unit is not started, and the round says so. The firmware tooling runner's failure on an empty run stays for any run the round does start.
 
@@ -42,7 +43,7 @@ text: |
 
   Closing lines. For each tier the round states:
   - the units it ran;
-  - the units it skipped, each with the time of the pass the skip relied on and the time saved, taken from the durations of the last nightly that ran in full, since a night that carried an earlier pass records none;
+  - the units it skipped, each with the time of the pass the skip relied on and the time saved, taken from the per-unit durations file that the last nightly that ran in full published as an artifact, fetched by run id, since a night that carried an earlier pass records none;
   - the units not reached.
 
   These are plain statements a gate worker can report from directly.
