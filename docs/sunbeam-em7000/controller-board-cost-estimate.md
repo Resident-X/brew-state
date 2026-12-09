@@ -282,11 +282,13 @@ The fuse C22447845's footprint is a leaded body with its pads 24.0 mm apart, whe
 
 | Part | Price as read |
 |---|---|
-| Steam-path transducer, Ashcroft S1 | none found; by quotation |
-| Brew-path transducer, Ashcroft S1 | none found; by quotation |
+| Steam-path transducer, Ashcroft S1 | none public; by quotation |
+| Brew-path transducer, Ashcroft S1 | none public; by quotation |
 | Two brass tees | £34.63 excluding VAT for a pack of 5 |
-| Nuts, olives, inserts, plug, thread seals | not read |
-| Two transducer adaptors | £4.66 excluding VAT each, sold in tens |
+| Union, nuts, olives, inserts and plug | £4.81 union; £1.00 brass and £3.07 steel nuts; £0.39 brass and £1.60 steel olives; £0.56 inserts; £2.15 plug; each, excluding VAT |
+| Two copper washers | shown only to a signed-in buyer |
+| Two transducer adaptors | £6.74 excluding VAT each |
+| Stainless tube | not read |
 | PTFE tube, 10 m | NZ$121.75 |
 
 ## What the library class allows
