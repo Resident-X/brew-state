@@ -143,11 +143,16 @@ jobs:
     # one-run limit or a hung run is cancelled with the job and the night shows
     # cancelled rather than the failing design. The floor is the limit in
     # minutes plus an hour; the rest covers the emulation tier and a full
-    # design check, neither yet timed in a hosted run, and the machine twin's
-    # tools and tests (some 20 minutes more: the three-dimensional model library,
-    # Blender and Node.js installed, then the twin's three units). A larger limit
-    # needs a larger budget; a test holds the two together.
-    timeout-minutes: 260
+    # design check, and the machine twin's tools and tests (some 20 minutes
+    # more: the three-dimensional model library, Blender and Node.js installed,
+    # then the twin's three units). Two hosted runs of the same gates measured
+    # the verification step at 2 h 22 min (run 48166358787) and 3 h 50 min
+    # (run 48201352807): about 1.6 times slower from one runner to the next. The
+    # budget covers the slower with about 30 percent of margin and stays under
+    # the 360 minutes GitHub allows a job on a hosted runner, which would
+    # otherwise cut it short without notice. A larger limit needs a larger
+    # budget, and a budget above 360 is not honoured; a test holds both.
+    timeout-minutes: 340
     steps:
       # Actions are pinned to the commit a release points at rather than to the
       # tag, for the reason the sweep workflow gives beside its own pins.

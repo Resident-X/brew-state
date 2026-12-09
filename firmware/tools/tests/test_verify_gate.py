@@ -318,6 +318,15 @@ def one_run_limit_seconds(board_check_source: str) -> int:
     raise AssertionError("board_check.py assigns no module-level integer KICAD_TIMEOUT_S")
 
 
+HOSTED_JOB_CAP_MINUTES = 360
+
+
+def budget_within_hosted_cap(nightly_text: str) -> bool:
+    """Whether the gates job's timeout-minutes is at most what GitHub allows a hosted job."""
+    budget, _ = workflow_declarations.find(nightly_text, "jobs", "gates", "timeout-minutes")
+    return int(budget) <= HOSTED_JOB_CAP_MINUTES
+
+
 def budget_meets_floor(nightly_text: str, board_check_source: str) -> bool:
     """Whether the gates job's timeout-minutes is at least the one-run limit in minutes plus 60."""
     budget, _ = workflow_declarations.find(nightly_text, "jobs", "gates", "timeout-minutes")
@@ -870,12 +879,12 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
             "the gates job's timeout-minutes is below the one-run limit in minutes plus 60",
         )
         raised = re.sub(
-            r"(?m)^(KICAD_TIMEOUT_S = )\d+", lambda m: f"{m.group(1)}14400", board_check, count=1
+            r"(?m)^(KICAD_TIMEOUT_S = )\d+", lambda m: f"{m.group(1)}21600", board_check, count=1
         )
-        self.assertEqual(14400, one_run_limit_seconds(raised))
+        self.assertEqual(21600, one_run_limit_seconds(raised))
         self.assertFalse(
             budget_meets_floor(self.nightly, raised),
-            "raising the one-run limit to 14400 s with the budget unchanged must fail the floor",
+            "raising the one-run limit to 21600 s with the budget unchanged must fail the floor",
         )
         lowered = self.with_gates_budget(limit // 60 + 59)
         self.assertFalse(
@@ -884,6 +893,20 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         )
         at_floor = self.with_gates_budget(limit // 60 + 60)
         self.assertTrue(budget_meets_floor(at_floor, board_check), "the floor itself is met")
+
+    def test_the_gates_job_budget_stays_within_the_hosted_job_cap(self):
+        # SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER.C1: The gates job's budget covers the slowest measured hosted run with margin and stays under the hosted-job cap
+        self.assertTrue(
+            budget_within_hosted_cap(self.nightly),
+            "the gates job's timeout-minutes is above the 360 minutes a hosted job may run",
+        )
+        self.assertFalse(
+            budget_within_hosted_cap(self.with_gates_budget(361)),
+            "a budget of 361 minutes must fail the cap",
+        )
+        self.assertTrue(
+            budget_within_hosted_cap(self.with_gates_budget(360)), "the cap itself is met"
+        )
 
     def test_the_macos_job_ends_on_the_bare_build_task_that_builds_every_host_environment(self):
         # SOL-PLANT-FIXTURES-BUILD-CLEAN-UNDER-GCC.C2: A verification run builds the host tier with each supported host's default compiler
