@@ -384,8 +384,14 @@ The round also runs the component document check (`task docs:check`), a unit of
 the host group that is not a host-tier task, when the branch changes a path the
 document generator lists as read (`task docs:reads`, which holds every path the
 documents cite as well as every file they are drawn from, the tables of the machine's
-folder under `tables/` among them) or the round gate's
-selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
+folder under `tables/` among them, and the folder of the real-record tests) or the round gate's
+selection code, `Taskfile.yml`, `firmware/tools/run_tool_tests.py`, `CLAUDE.md` or
+this file (`DOCS_SELECTION`), and when that cannot be told. After its check of the
+documents the task runs the tests over the real machine record
+(`firmware/tools/record_tests`, through `run_tool_tests.py --tests`), which are
+not host-tier tests and which `fw:test` does not discover; their output goes to
+standard error, so `task docs:check -- --format json` still prints one JSON
+document. It needs PyYAML.
 
 The complete verification, `fw:verify`, runs nightly against `main`: the
 component document check unconditionally, every tier

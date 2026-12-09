@@ -17,7 +17,6 @@ import contextlib
 import io
 import json
 import os
-import re
 import shutil
 import stat
 import subprocess
@@ -35,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import generate_component_docs as generator  # noqa: E402
 import round_gate  # noqa: E402
+import run_tool_tests  # noqa: E402
 from test_round_gate import (  # noqa: E402
     BOARD, EMULATION, GIT_ENVIRONMENT, HOST, SyntheticRepository, declared_gates, task_commands,
 )
@@ -414,9 +414,12 @@ class OneCommandRendersAllFour(Project):
         with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
             taskfile = handle.read()
         for task, action in (("docs:regenerate", "regenerate"), ("docs:check", "check"), ("docs:reads", "reads")):
-            (command,) = task_commands(taskfile, task)
+            command, *after = task_commands(taskfile, task)
             self.assertIn(f"tools/generate_component_docs.py {action} --root .", command)
             self.assertTrue(command.endswith("{{.CLI_ARGS}}"), command)
+            # The generator's command is first and alone takes the task's arguments; the check's second
+            # command runs the tests over the real machine record and is the only command after any.
+            self.assertEqual([RECORD_TESTS_COMMAND] if task == "docs:check" else [], after, task)
         default = generator.Machine()
         self.assertEqual("task docs:regenerate", default.command)
         self.assertEqual(f"{default.folder}/templates/", default.templates)
@@ -1544,7 +1547,7 @@ class TheGeneratorListsWhatItReads(Project):
         # The machine's folder, whose every Markdown file a declared figure is held against.
         f"{FOLDER}/", GRADES, CHANNELS, f"{FOLDER}/tables/",
         *DOCUMENTS, f"{FOLDER}/templates/", *(template(d) for d in DOCUMENTS),
-        generator.GENERATOR, generator.TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
+        generator.GENERATOR, generator.TESTS, generator.RECORD_TESTS, "firmware/params/", DECLARATION, PARAMETERS, SOURCE, HEADER, BUILD,
         REFERENCE, PART, REQUIREMENT, FIRST, SECOND, DECISION,
     ))
 
@@ -2256,6 +2259,9 @@ class TheListingHoldsWhateverTheCheckDependsOn(Project):
 DOCS_CHECK = "docs:check"
 DOCS_READS = "docs:reads"
 UNIT = "component document check, a unit of the host group,"
+RECORD_TESTS_FOLDER = "firmware/tools/record_tests"
+RECORD_TESTS_MODULE = f"{RECORD_TESTS_FOLDER}/test_real_machine_record.py"
+RECORD_TESTS_COMMAND = f"python3 {{{{.FW_DIR}}}}/tools/run_tool_tests.py --tests {{{{.FW_DIR}}}}/tools/record_tests 1>&2"
 
 
 class RoundProject(unittest.TestCase):
@@ -2432,6 +2438,30 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
                 self.assertNotIn(DOCS_READS, asked)
                 self.repository.git("checkout", "-q", "--", ".")
 
+    def test_a_change_to_what_the_real_record_tests_open_or_run_selects_the_check(self):
+        # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
+        for path in (RECORD_TESTS_MODULE, f"{RECORD_TESTS_FOLDER}/helpers.py", CHANNELS, "firmware/tools/run_tool_tests.py",
+                     "CLAUDE.md", "firmware/README.md"):
+            with self.subTest(path=path):
+                write(self.repository.root, path, read(self.repository.root, path) + "# changed\n"
+                      if os.path.exists(os.path.join(self.repository.root, path)) else "changed\n")
+                closing = self.assert_ran(path)
+                self.assertIn(f"{DOCS_CHECK}", closing)
+                self.repository.git("checkout", "-q", "--", ".")
+                self.repository.git("clean", "-qfd")
+
+    def test_a_change_to_none_of_what_the_real_record_tests_open_or_run_leaves_the_check_unselected(self):
+        # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
+        for path in ("firmware/tools/record_tests_other.py", "firmware/tools/tests/test_other.py",
+                     "firmware/tools/run_host_tests.py", "firmware/NOTES.md", "README.md", UNRELATED):
+            with self.subTest(path=path):
+                write(self.repository.root, path, "changed\n")
+                result, asked = self.gate()
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertNotIn(DOCS_CHECK, asked)
+                self.assertIn(f"The {UNIT} was correctly SKIPPED", self.closing(result))
+                self.repository.git("clean", "-qfd")
+
     def test_a_change_that_cannot_be_told_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         self.repository.git("update-ref", "-d", "refs/remotes/origin/main")
@@ -2518,6 +2548,49 @@ class TheRoundChecksTheDocumentsWhenACitedPathChanges(RoundProject):
                 self.repository.git("checkout", "-q", "--", ".")
                 self.repository.git("clean", "-qfd")
 
+
+class TheRealRecordTestsRunWithTheCheckAndNotWithTheHostTier(unittest.TestCase):
+    def text(self, path: str) -> str:
+        with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_the_check_runs_the_moved_module_through_the_runner_and_fw_test_does_not_discover_it(self):
+        # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
+        taskfile = self.text("Taskfile.yml")
+        self.assertEqual(RECORD_TESTS_COMMAND, task_commands(taskfile, DOCS_CHECK)[1])
+        tree = ast.parse(self.text(RECORD_TESTS_MODULE))
+        classes = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
+        self.assertLessEqual({"TheRealMachineRecordRendersFromItsChannelTable",
+                              "TheTablesAreDescribedWhereTheCheckIsDescribed"}, classes)
+        # The runner finds the module in the folder the task names, and fw:test's folder holds neither it
+        # nor either class, nor does any command of fw:test name the folder.
+        self.assertEqual(["test_real_machine_record"],
+                         run_tool_tests.discover(os.path.join(REPOSITORY, RECORD_TESTS_FOLDER)))
+        discovered = run_tool_tests.discover(run_tool_tests.TESTS)
+        self.assertNotIn("test_real_machine_record", discovered)
+        for module in discovered:
+            source = self.text(f"firmware/tools/tests/{module}.py")
+            for name in classes:
+                self.assertNotIn(f"class {name}", source, module)
+        for command in task_commands(taskfile, "fw:test"):
+            self.assertNotIn("record_tests", command)
+
+    def test_the_moved_module_imports_nothing_the_selection_leaves_out(self):
+        # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
+        tree = ast.parse(self.text(RECORD_TESTS_MODULE))
+        imported = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import)
+                    for alias in node.names}
+        imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                     and node.module}
+        listed = set(round_gate.DOCS_SELECTION) | {generator.GENERATOR}
+        local = []
+        for name in sorted(imported):
+            found = [path for path in (f"firmware/tools/{name}.py", f"firmware/tools/tests/{name}.py")
+                     if os.path.exists(os.path.join(REPOSITORY, path))]
+            if found:
+                local.extend(found)
+                self.assertIn(found[0], listed, f"{name} is imported by the moved module and not selected")
+        self.assertEqual(["firmware/tools/generate_component_docs.py", "firmware/tools/round_gate.py"], sorted(local))
 
 class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
     def text(self, path: str) -> str:
@@ -3148,364 +3221,6 @@ class TheCountMarkerReadsTheCountColumn(Project):
         self.assert_error("value-absent", CHANNELS, "holds no whole number")
         os.remove(os.path.join(self.root, CHANNELS))
         self.assert_error("table-missing", CHANNELS, "is missing")
-
-
-#: Each count of channels or rows stated in the wording of a template, as read: none is a count of the
-#: enumeration's channels that the table holds, so each stays prose until the computed figures substitute it.
-READ_COUNTS_OF_ROWS = [
-    ("controller-io.md", "three channels"), ("controller-io.md", "Five rows"), ("controller-io.md", "three rows"),
-    ("controller-io.md", "Five channels"), ("controller-io.md", "two channels"), ("controller-io.md", "Three channels"),
-    ("controller-io.md", "two heater rows"), ("controller-io.md", "two pump rows"), ("controller-io.md", "five rows"),
-    ("component-specification.md", "four channels"), ("component-specification.md", "four channels"),
-    ("component-specification.md", "two relay-switched valve channels"),
-    ("component-specification.md", "two heater channels"), ("component-specification.md", "two heater channels"),
-    ("component-specification.md", "7 channel"),
-    ("component-specification.md", "two channels"), ("component-specification.md", "seven timer channels"),
-    ("component-specification.md", "One row"), ("component-specification.md", "one is a channel"),
-    ("component-specification.md", "seven channels"), ("component-specification.md", "three of four channels"),
-    ("component-specification.md", "nine channels"), ("component-specification.md", "Three PT1000 channels"),
-    ("component-specification.md", "one row"), ("component-specification.md", "Two rows"),
-]
-
-MACHINE = generator.DEFAULT_MACHINE
-REAL_TABLES = f"{MACHINE}/tables"
-REAL_DOCUMENTS = (f"{MACHINE}/controller-io.md", f"{MACHINE}/component-specification.md",
-                  f"{MACHINE}/controller-io-bom.csv", f"{MACHINE}/control-board-electrical-requirements.csv")
-
-
-def real_table(name: str) -> dict:
-    with open(os.path.join(REPOSITORY, REAL_TABLES, name + ".yaml"), encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
-
-
-def real_text(path: str) -> str:
-    with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
-        return handle.read()
-
-
-class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
-    """The one place the tests read the real machine folder: its table and what the table is rendered into."""
-
-    def test_the_check_over_the_real_machine_folder_passes(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
-        report = generator.run(REPOSITORY, write=False)
-        self.assertEqual(("pass", []), (report["verdict"], report["errors"]), report)
-        self.assertEqual({"current"}, {entry["status"] for entry in report["documents"]})
-        result = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY, "--format", "json"],
-                                capture_output=True, text=True, check=False)
-        self.assertEqual(0, result.returncode, result.stdout)
-        self.assertEqual("pass", json.loads(result.stdout)["verdict"])
-        text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
-                              capture_output=True, text=True, check=False)
-        self.assertIn("PASSED: 4 document(s) match regenerated output.", text.stdout)
-
-    def test_the_reads_listing_names_the_tables(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
-        listed, report = generator.reads(REPOSITORY)
-        self.assertEqual([], report["errors"])
-        for path in (f"{REAL_TABLES}/channels.yaml", f"{REAL_TABLES}/channel-figures.yaml", f"{REAL_TABLES}/",
-                     f"{MACHINE}/controller-board-design-constraints.md"):
-            self.assertIn(path, listed)
-        # A table added to the folder is selected by the folder, before any marker names it.
-        self.assertTrue(round_gate.reads(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertFalse(round_gate.reads("docs/unlisted/other.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/channel-figures.yaml", listed))
-        self.assertFalse(round_gate.reads_listed("docs/unlisted/other.yaml", listed))
-
-    def test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
-        table = real_table("channels")
-        rows = table["rows"]
-        self.assertEqual(32, len(rows))
-        self.assertEqual({"enumerated": 24, "allocated": 3, "anticipated": 3, "not fitted": 2},
-                         {status: [r["status"] for r in rows].count(status)
-                          for status in ("enumerated", "allocated", "anticipated", "not fitted")})
-        self.assertEqual(len({r["id"] for r in rows}), 32)
-        for column in ("channel", "direction", "signal", "peripheral class", "count", "retention", "safety-relevant",
-                       "accuracy", "resolution", "update rate", "source", "harness", "harness reason", "status",
-                       "signal kind", "header and controller pins", "controller hardware", "origin"):
-            self.assertIn(column, table["columns"])
-        for row in rows:
-            self.assertEqual(set(table["columns"]) | {"id", "provenance"}, set(row), row["id"])
-            if row["status"] in ("enumerated", "allocated"):
-                self.assertIn(row["harness"], ("harness", "no harness"), row["id"])
-                self.assertNotEqual("none", row["harness reason"], row["id"])
-                self.assertIsInstance(row["count"], int, row["id"])
-            if row["status"] != "allocated":
-                for extra in ("signal kind", "header and controller pins", "controller hardware", "origin"):
-                    self.assertEqual("none", row[extra], (row["id"], extra))
-            else:
-                self.assertEqual("none", row["signal"])
-            if row["status"] in ("anticipated", "not fitted"):
-                self.assertEqual("none", row["count"] if not isinstance(row["count"], int) else "none")
-
-    def test_the_four_channel_tables_of_the_enumeration_render_from_the_table_by_status(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
-        template_text = real_text(f"{MACHINE}/templates/controller-io.md.tmpl")
-        markers = [m.group(1) for m in generator.MARKER.finditer(template_text) if m.group(1).startswith("rows|")]
-        self.assertEqual(
-            ["rows|channels|status=enumerated;direction=Input|channel;signal;peripheral class;count+count note;"
-             "retention;safety-relevant;accuracy;resolution;update rate;source",
-             "rows|channels|status=enumerated;direction=Output|channel;signal;peripheral class;count+count note;"
-             "retention;safety-relevant;accuracy;resolution;update rate;source",
-             "rows|channels|status=allocated|channel;direction;signal kind;count;header and controller pins;"
-             "controller hardware;origin",
-             "rows|channels|status=anticipated,not fitted|channel;standing;source"], markers)
-        # No channel row is typed in the template any more.
-        for line in template_text.split("\n"):
-            self.assertFalse(line.startswith("| ") and line.count("|") > 6 and "{{device|" in line, line[:80])
-        rendered = generator.table_rows(real_text(f"{MACHINE}/controller-io.md"))
-        channels = real_table("channels")["rows"]
-        self.assertEqual(32, len(rendered))
-        shown = [generator.MARKER.sub(lambda m: m.group(1).split("|")[1] if m.group(1).startswith("device|") else "",
-                                      row["channel"]).strip()[:24] for row in channels]
-        self.assertEqual(shown, [row["Channel"].strip()[:24] for row in rendered])
-
-    def test_the_two_sheets_state_their_channel_figures_and_counts_through_the_tables(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
-        figures = {row["id"] for row in real_table("channel-figures")["rows"]}
-        for name in ("controller-io-bom.csv", "control-board-electrical-requirements.csv"):
-            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
-            used = {m.group(1).split("|")[2] for m in generator.MARKER.finditer(text) if m.group(1).startswith("row|channel-figures|")}
-            self.assertTrue(used, name)
-            self.assertLessEqual(used, figures)
-            self.assertNotIn("{{quote|row|", text)
-            self.assertIn("{{count|", text)
-
-    def test_no_template_anchors_a_channel_figure_or_reads_a_count_from_a_prose_cell(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4: No template anchors a channel figure or reads a count from a prose cell
-        ids = {row["id"] for row in real_table("channels")["rows"]}
-        for name in ("controller-io.md", "component-specification.md", "controller-io-bom.csv",
-                     "control-board-electrical-requirements.csv"):
-            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
-            self.assertNotIn("{{quote|row|", text, name)
-            for match in generator.MARKER.finditer(text):
-                fields = match.group(1).split("|")
-                terms = fields[1] if fields[0] == "count" else fields[3] if fields[:1] == ["pin"] and fields[2:3] == ["count"] else None
-                if terms is not None:
-                    for term in terms.split("+"):
-                        self.assertTrue(term.isdigit() or term in ids, (name, term))
-
-    def test_the_anchors_into_the_earlier_design_folder_that_stand_hold_no_channel_figure(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C4: No template anchors a channel figure or reads a count from a prose cell
-        channel_figures = set()
-        for table in ("channels", "channel-figures"):
-            for row in real_table(table)["rows"]:
-                for value in row.values():
-                    if isinstance(value, str):
-                        channel_figures |= {f.key for f in generator.figures(generator.MARKER.sub("", value))}
-                    elif isinstance(value, dict) and isinstance(value.get("value"), str):
-                        channel_figures |= {f.key for f in generator.figures(value["value"])}
-        rendered_enumeration = real_text(f"{MACHINE}/controller-io.md")
-        row_figures = set()
-        for row in generator.table_rows(rendered_enumeration):
-            for cell in row.values():
-                row_figures |= {f.key for f in generator.figures(cell)}
-        kept = 0
-        for name in ("controller-io.md", "component-specification.md"):
-            text = real_text(f"{MACHINE}/templates/{name}.tmpl")
-            for match in generator.MARKER.finditer(text):
-                fields = generator._fields(match.group(1))
-                if fields[:2] == ["quote", "file"] and fields[2].startswith("controller-design/"):
-                    kept += 1
-                    for found in generator.figures(fields[4]):
-                        self.assertNotIn(found.key, row_figures - {("10", "A")}, fields[4:5])
-        self.assertEqual(9, kept)
-
-    def test_a_count_of_channel_rows_stated_in_prose_is_read_and_stays_prose(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
-        words = "|".join(generator.NUMBER_WORDS)
-        pattern = re.compile(rf"(?<![\w.\-])(?:{words}|\d{{1,2}})(?![\w.%\-])(?:\s+[\w\-]+){{0,2}}?\s+(?:channels?|rows?)\b",
-                             re.IGNORECASE)
-        found = []
-        for name in ("controller-io.md", "component-specification.md", "controller-io-bom.csv",
-                     "control-board-electrical-requirements.csv"):
-            text = generator.MARKER.sub("\0", real_text(f"{MACHINE}/templates/{name}.tmpl"))
-            found += [(name, " ".join(m.group(0).split())) for m in pattern.finditer(text)]
-        self.assertEqual(sorted(READ_COUNTS_OF_ROWS), sorted(found))
-
-    def test_each_rows_provenance_is_one_the_row_names_and_a_decision_is_the_rows_own(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C6: Each channel row's provenance and each channel count in the documents this increment changes is read against its source
-        by_id = {row["id"]: row for row in real_table("channels")["rows"]}
-        rows = {table: real_table(table)["rows"] for table in ("channels", "channel-figures")}
-        row_ids = {f"{table}:{row['id']}" for table, listed in rows.items() for row in listed}
-        for table, listed in rows.items():
-            for row in listed:
-                given = row["provenance"]
-                self.assertEqual(1, len({"grade", "decision"} & set(given)), row["id"])
-                if "decision" in given:
-                    self.assertEqual({"decision"}, set(given), row["id"])
-                    self.assertRegex(given["decision"], r"^DEC-[A-Z0-9-]+$", row["id"])
-                    if table == "channels":
-                        self.assertTrue(given["decision"] in " ".join(str(v) for v in row.values()), row["id"])
-                    continue
-                self.assertTrue(given["basis"].strip(), row["id"])
-                if given["grade"] == "inferred":
-                    self.assertTrue(given.get("inputs"), row["id"])
-                    for item in given["inputs"]:
-                        self.assertIn(item, row_ids, row["id"])
-                        self.assertNotEqual(f"{table}:{row['id']}", item, row["id"])
-                else:
-                    self.assertNotIn("inputs", given, row["id"])
-        # A figure row is read against its own source, so the channel row that states it may be graded otherwise.
-        for row in rows["channel-figures"]:
-            self.assertIn(row["channel"].split(":")[1], by_id, row["id"])
-        graded = {row["id"]: row["provenance"].get("grade") for row in rows["channel-figures"]}
-        self.assertEqual("measured", graded["coffee-thermoblock-element-switching-signal-52-7-ohm"])
-        self.assertEqual("inferred", graded["coffee-thermoblock-element-switching-signal-4-80-a"])
-        self.assertEqual("schematic", graded["panel-buzzer-signal-1-kohm"])
-        self.assertEqual("parts list", graded["steam-wand-temperature-sensor-signal-em70024"])
-        self.assertNotEqual(by_id["coffee-thermoblock-element-switching"]["provenance"],
-                            [r for r in rows["channel-figures"]
-                             if r["id"] == "coffee-thermoblock-element-switching-signal-52-7-ohm"][0]["provenance"])
-        # Where the source says only that the owner remembers, or reads a thing off a drawing, the grade says that.
-        self.assertEqual("owner statement", by_id["panel-buzzer"]["provenance"]["grade"])
-        self.assertEqual("owner statement", by_id["steam-wand-temperature-sensor"]["provenance"]["grade"])
-        self.assertEqual("schematic", by_id["mains-zero-cross-detection"]["provenance"]["grade"])
-        self.assertEqual("DEC-IN-STREAM-PROBES-ANTICIPATED",
-                         by_id["brew-outlet-and-steam-outlet-temperature-probes"]["provenance"]["decision"])
-
-    def test_a_pending_cell_of_the_real_table_names_active_work_and_renders_the_mark(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
-        pending = [row for row in real_table("channel-figures")["rows"] if isinstance(row["token"], dict)]
-        self.assertEqual(["operator-panel-led-indicators-update-rate-pending"], [row["id"] for row in pending])
-        mark = ("pending (not yet read; it is read when the board carrying the device is designed, and does not "
-                "block the division of the circuitry into boards; `SOL-HW-MACHINE-AS-FOUND-FIT-RECORD.C4`)")
-        for document in (f"{MACHINE}/controller-io.md", f"{MACHINE}/control-board-electrical-requirements.csv"):
-            self.assertIn(mark, real_text(document), document)
-
-    def test_a_changed_channel_fact_regenerates_into_the_enumeration_and_each_of_the_two_sheets(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it
-        listed, _ = generator.reads(REPOSITORY)
-        with tempfile.TemporaryDirectory() as root:
-            for path in listed:
-                source = os.path.join(REPOSITORY, path)
-                if os.path.isdir(source):
-                    shutil.copytree(source, os.path.join(root, path), ignore=shutil.ignore_patterns("photos"),
-                                    dirs_exist_ok=True)
-                elif os.path.exists(source):
-                    os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
-                    shutil.copy(source, os.path.join(root, path))
-            self.assertEqual("pass", generator.run(root, write=False)["verdict"])
-            figures = f"{REAL_TABLES}/channel-figures.yaml"
-            row = "coffee-thermoblock-temperature-sensor-signal-100-kohm"
-            before = {d: real_text(d) for d in REAL_DOCUMENTS}
-            with open(os.path.join(root, figures), encoding="utf-8") as handle:
-                data = yaml.safe_load(handle)
-            (changed,) = [r for r in data["rows"] if r["id"] == row]
-            self.assertEqual("100 kΩ", changed["figure"])
-            changed["figure"] = "120 kΩ"
-            with open(os.path.join(root, figures), "w", encoding="utf-8") as handle:
-                yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
-            report = generator.run(root, write=False)
-            self.assertEqual("fail", report["verdict"])
-            reached = {e["document"] for e in report["documents"] if e["status"] == "differs"}
-            self.assertLessEqual({REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]}, reached)
-            for entry in report["documents"]:
-                if entry["document"] in (REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
-                    self.assertIn((figures, f'row "{row}", column figure'),
-                                  [(d["source"], d["locator"]) for d in entry["differences"]], entry["document"])
-                for difference in entry["differences"]:
-                    self.assertIn(difference["source"], (figures, f"{REAL_TABLES}/channels.yaml"))
-            generator.run(root, write=True)
-            for document in (REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
-                with open(os.path.join(root, document), encoding="utf-8") as handle:
-                    regenerated = handle.read()
-                self.assertIn("120 kΩ", regenerated, document)
-                self.assertLess(regenerated.count("100 kΩ"), before[document].count("100 kΩ"), document)
-            self.assertEqual("pass", generator.run(root, write=False)["verdict"])
-
-
-class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
-    def text(self, path: str) -> str:
-        with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
-            return handle.read()
-
-    def test_the_instructions_and_the_readme_name_the_tables_the_reads_listing_holds(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
-        listed, report = generator.reads(REPOSITORY)
-        self.assertEqual([], report["errors"])
-        folders = [path for path in listed if path.startswith(generator.DEFAULT_MACHINE) and path.endswith("/tables/")]
-        self.assertEqual([f"{generator.DEFAULT_MACHINE}/tables/"], folders)
-        instructions = " ".join(self.text("CLAUDE.md").split())
-        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
-        notes = " ".join(self.text("firmware/README.md").split())
-        readme = notes[notes.index("The round also runs the component document check"):]
-        for words in (gates, readme[:readme.index("The complete verification")]):
-            self.assertIn("`tables/`", words)
-        self.assertIn("tables", gates.split("(`task docs:reads`:")[1].split(")")[0])
-        # What each says the listing holds is in the listing the real machine gives.
-        self.assertIn(f"{generator.DEFAULT_MACHINE}/tables/channels.yaml", listed)
-
-    def test_the_task_runner_describes_the_regeneration_as_reading_the_tables(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
-        taskfile = self.text("Taskfile.yml")
-        (block,) = [part for part in taskfile.split("\n\n") if part.lstrip().startswith("docs:regenerate:")]
-        description = [line for line in block.split("\n") if line.strip().startswith("desc:")][0]
-        self.assertIn("tables of figures under docs/sunbeam-em7000/tables", description)
-
-    def test_the_markers_reference_documents_the_markers_this_increment_adds_and_changes(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
-        reference = generator.__doc__
-        for words in ("{{count|ROW+ROW}}", "{{row|TABLE|ROW|COLUMN}}", "{{rows|TABLE|SELECT|COLUMNS}}",
-                      "{{row|TABLE|ROW|COLUMN|words}}", "{{count|ROW+ROW|words}}", "figure-orphan",
-                      "{{quote|row|CHANNEL|COLUMN|FIGURE|SENTENCE}}", "pending (WORDS; `NODE-ID`)",
-                      "any marker of\nthis language but a quote of a row", "never a text cell of a\n"):
-            self.assertIn(words, reference)
-        self.assertNotIn("records held as tables rather than prose are not read", " ".join(reference.split()))
-        self.assertIn("tables of the machine's folder are read through the table\nform", reference)
-        self.assertNotIn("leading figures of the Count cells", reference)
-
-    def test_the_tables_readme_states_the_procedure_the_kinds_the_provenances_the_mark_and_every_refusal(self):
-        # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C11: The machine folder states the procedure for adding a figure
-        readme = self.text(f"{generator.DEFAULT_MACHINE}/tables/README.md")
-        steps = ("choose the table of its kind", "add the row", "substitute it", "task docs:regenerate", "task docs:check")
-        positions = [readme.lower().index(step.lower()) for step in steps]
-        self.assertEqual(sorted(positions), positions)
-        for words in ("`text`", "`count`", "`figure`", "`reference`", "A shared evidence grade", "A decision", "Pending",
-                      "controller-board-design-constraints.md", "owned by the shared evidence grades section",
-                      "pending (WORDS; `NODE-ID`)", "**pending** (WORDS; `NODE-ID`)", "`{{quote|row|...}}`",
-                      "{{row|TABLE|ROW|COLUMN}}", "{{rows|TABLE|SELECT|COLUMNS}}", "{{count|ROW+ROW}}",
-                      "{{row|TABLE|ROW|COLUMN|words}}", "{{count|ROW+ROW|words}}", "figure-orphan",
-                      "task docs:check -- --format json", "task docs:reads"):
-            self.assertIn(words, readme)
-        with open(generator.__file__, encoding="utf-8") as handle:
-            source = handle.read()
-        kinds = set(re.findall(r'"(table-[a-z\-]+)"', source)) | {
-            "row-missing", "column-missing", "count-from-prose", "value-absent", "source-malformed",
-            "figure-orphan", "words-column", "words-range"}
-        # Every kind the generator emits, from each place it constructs one.
-        kinds |= set(re.findall(r'Problem\(\s*"([a-z]+(?:-[a-z]+)+)"', source))
-        kinds |= set(re.findall(r'kind, said = "([a-z]+(?:-[a-z]+)+)"', source))
-        kinds |= set(re.findall(r'"kind": "([a-z]+(?:-[a-z]+)+)"', source))
-        # And from every call that passes a kind literal: a refusal built by Problem(kind, ...), by malformed(said, kind)
-        # on any line it spans, or by any call's kind= keyword.
-        # And from the second positional argument of every fail(table, kind, ...) call, as Tables.fail takes it.
-        shaped = re.compile(r"[a-z]+(?:-[a-z]+)+")
-        walked = set()
-        for call in (node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Call)):
-            name = getattr(call.func, "attr", None) or getattr(call.func, "id", "")
-            passed = [keyword.value for keyword in call.keywords if keyword.arg == "kind"]
-            if name == "malformed" and len(call.args) > 1:
-                passed.append(call.args[1])
-            if name == "Problem" and call.args:
-                passed.append(call.args[0])
-            if name == "fail" and len(call.args) > 1:
-                passed.append(call.args[1])
-            walked |= {value.value for value in passed
-                       if isinstance(value, ast.Constant) and isinstance(value.value, str) and shaped.fullmatch(value.value)}
-        self.assertIn("figure-orphan", walked)
-        self.assertIn("name-unresolved", walked)
-        kinds |= walked
-        self.assertIn("name-unresolved", kinds)
-        self.assertGreater(len(kinds), 45)
-        for kind in sorted(kinds):
-            self.assertIn(f"| `{kind}` |", readme, kind)
-            (fix,) = re.findall(rf"(?m)^\| `{kind}` \| (.+) \|$", readme)
-            self.assertGreater(len(fix.strip()), 10, kind)
-        # The grade vocabulary is read from the shared section: a grade it holds is not copied into the readme's rule.
-        self.assertNotIn("published unverified", readme)
 
 
 if __name__ == "__main__":

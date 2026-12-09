@@ -108,9 +108,12 @@ verification after.
 
 Beside the tiers the round has one unit of the host group that is not a host
 tier task: the check that the machine's generated component documents match
-what regeneration gives. It runs after the host tier, only when a changed path
-is one the generator lists as read, through a task of its own, or is the round
-gate's selection code or the task definition file (DOCS_SELECTION), and runs
+what regeneration gives, and, as the task's second command, the tests over the
+real machine record (firmware/tools/record_tests), which fw:test does not run.
+It runs after the host tier, only when a changed path is one the generator lists
+as read, through a task of its own, or is one DOCS_SELECTION adds (the round
+gate's selection code, the task definition file, the tests' folder, the test
+runner, CLAUDE.md and firmware/README.md, which those tests open), and runs
 when what changed or that listing cannot be told.
 
 Everything it decides is printed as a plain statement -- which tiers ran, which
@@ -347,13 +350,22 @@ TWIN_UNITS = (
     TwinUnit("bridge", "twin bridge unit", TWIN_BRIDGE_READS),
 )
 
-#: The paths that run the component document check by name: the round gate's
-#: selection code and the task definition file. Every other path that runs it is
-#: one the generator lists as read.
+#: The paths that run the component document check by name, beside the paths the
+#: generator lists as read: the round gate's selection code and the task
+#: definition file, and what the check's second command, the tests over the real
+#: machine record, opens or runs besides what the generator reads: their folder,
+#: the test runner that starts them, and the project instructions and the
+#: firmware notes the tests read. They are what the tests read rather than what
+#: the generator reads, and they are held here, not in HOST_READS, which the
+#: tests do not make grow.
 DOCS_SELECTION = (
     "firmware/tools/round_gate.py",
     "firmware/tools/task_gate.py",
     "Taskfile.yml",
+    "firmware/tools/record_tests/",
+    "firmware/tools/run_tool_tests.py",
+    "CLAUDE.md",
+    "firmware/README.md",
 )
 
 #: A file KiCad writes, wherever it sits: a project, a schematic, a layout, a
