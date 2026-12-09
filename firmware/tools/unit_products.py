@@ -93,6 +93,19 @@ def _builder(root: str, name: str, build: dict) -> Callable[[], object]:
     return lambda: target(**arguments)
 
 
+def _forget_imported(before: set, root: str) -> None:
+    """Drop the repository modules imported since `before`, so a product's build imports its helpers afresh.
+
+    A helper that reads a file as it is imported is observed only while it is imported; one left in
+    sys.modules by a previous product's build would hide that read from the next product's log.
+    """
+    prefix = os.path.realpath(root) + os.sep
+    for name in [name for name in sys.modules if name not in before]:
+        file = getattr(sys.modules[name], "__file__", None)
+        if file and os.path.realpath(file).startswith(prefix):
+            del sys.modules[name]
+
+
 def order(catalogue, wanted: Sequence[str]) -> List[str]:
     """The products to build, each after the products it consumes, every one once."""
     done: List[str] = []
@@ -126,11 +139,13 @@ def build_products(root: str, folder: str, names: Sequence[str], out=sys.stdout)
         return 1
     os.makedirs(folder, exist_ok=True)
     os.environ[PRODUCTS_DIR] = folder
+    baseline = set(sys.modules)
     for name in ordered:
         product = catalogue.products[name]
         if not product.build:
             print(f"unit_products: {name} is built by the units' own tasks, not here", file=out, flush=True)
             continue
+        _forget_imported(baseline, root)
         started = time.monotonic()
         try:
             with unit_observe.observe_into(os.environ.get(unit_observe.OBSERVE_DIR), PRODUCT_UNIT + name):

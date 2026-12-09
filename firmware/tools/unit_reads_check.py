@@ -80,7 +80,7 @@ OBSERVED_KINDS = ("test-module", "check", "document-check", "frozen-pass", "view
 BUILD_KINDS = ("build",)
 #: The kinds one process checks all of together: a single script log of the task's command, judged against
 #: the union of the inputs of every unit of the kind that the task covers.
-GROUP_KINDS = ("design",)
+GROUP_KINDS = ("design", "host-run")
 
 #: The variables a task's commands are written with that name a folder of the repository.
 TASK_FOLDERS = {"ROOT_DIR": "", "FW_DIR": "firmware", "HW_DIR": "hardware"}
@@ -393,7 +393,8 @@ def judge(root: str, folder: str) -> dict:
         relative = _relative(unit, root) if os.path.isabs(unit) else unit
         events.setdefault(relative or unit, []).extend(recorded)
     by_command = [unit for unit in catalogue.units if unit.command and unit.kind in OBSERVED_KINDS]
-    group_tasks = sorted({unit.task for unit in catalogue.units if unit.kind in GROUP_KINDS and unit.task})
+    group_kinds = {unit.task: unit.kind for unit in catalogue.units if unit.kind in GROUP_KINDS and unit.task}
+    group_tasks = sorted(group_kinds)
     for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
         header, recorded = read_log(path)
         argv, cwd = header.get("argv") or [], header.get("cwd") or root
@@ -416,7 +417,7 @@ def judge(root: str, folder: str) -> dict:
             definition = catalogue.tasks.get(task, {})
             if any(command_matches(command, definition.get("dir"), argv, cwd, root)
                    for command in definition.get("cmds", [])):
-                events.setdefault(group_name(task), []).extend(recorded)
+                events.setdefault(group_name(task, group_kinds[task]), []).extend(recorded)
                 break
     for line in _lines(os.path.join(folder, "durations.jsonl")):
         unit = str(line.get("unit", ""))
@@ -459,7 +460,7 @@ def judge(root: str, folder: str) -> dict:
                    and unit.id in coverage]
         if not members or task not in ran:
             continue
-        name = group_name(task)
+        name = group_name(task, group_kinds[task])
         files = set().union(*(resolved[unit.id].files for unit in members))
         entries = [entry for unit in members for entry in resolved[unit.id].entries]
         if name in events and has_reads(events[name]):
@@ -519,9 +520,10 @@ def judge(root: str, folder: str) -> dict:
     return {"failures": failures, "durations": record, "gates": ran, "units": len(catalogue.units)}
 
 
-def group_name(task: str) -> str:
+def group_name(task: str, kind: str = "design") -> str:
     """What the one process a task runs over every unit of a group kind is called in the verdict."""
-    return f"{task} (every design in one process)"
+    what = "host executable" if kind == "host-run" else kind
+    return f"{task} (every {what} in one process)"
 
 
 def product_consumers(catalogue) -> Dict[str, Set[str]]:

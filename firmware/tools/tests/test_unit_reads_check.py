@@ -57,6 +57,10 @@ TASKFILE = textwrap.dedent("""\
           - python3 tools/board.py --root .
       t:cases:
         cmds: [python3 run_cases.py]
+      t:hostrun:
+        dir: "{{.ROOT_DIR}}"
+        cmds:
+          - python3 tools/run_host.py --params params
     """)
 
 TIER = textwrap.dedent("""\
@@ -362,6 +366,49 @@ class AProductBuildIsObservedAsItsOwnUnitAndJudgedAgainstTheProductsInputs(unitt
         self.assertEqual([("product thing", "not observed", "thing")], findings(as_json))
 
 
+class AHelperImportedByTwoProductBuildsIsObservedForEachProduct(unittest.TestCase):
+    TIER_PRODUCTS = TIER + textwrap.dedent("""\
+        products:
+          one:
+            build: {module: tools/make_one.py, call: build}
+            files: [tools/make_one.py, tools/helper.py]
+            paths: [data/h.txt]
+          two:
+            build: {module: tools/make_two.py, call: build}
+            files: [tools/make_two.py, tools/helper.py]
+            paths: [%s]
+        """)
+    MAKE = "import helper\ndef build():\n    return 1\n"
+    HELPER = "import os\nopen(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'h.txt')).read()\n"
+    CONSUMER = unit("{'products': ['one', 'two']}",
+                    "import sys\nsys.path.insert(0, %r)\nimport unit_products\n"
+                    "assert unit_products.obtain('one', lambda: 0) == 1\n"
+                    "assert unit_products.obtain('two', lambda: 0) == 1" % TOOLS)
+
+    def judged(self, second_paths: str):
+        setting = Setting({
+            "verification-units.yaml": self.TIER_PRODUCTS % second_paths,
+            "tools/make_one.py": self.MAKE, "tools/make_two.py": self.MAKE, "tools/helper.py": self.HELPER,
+            "suite/test_consumer.py": self.CONSUMER, "data/h.txt": "h", "data/other.txt": "o",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        done = setting.run_suite("--products")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        return setting.judge()
+
+    def test_the_second_product_that_imports_the_same_helper_is_held_to_the_files_the_helper_reads(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("data/other.txt")
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("product two", "file", "data/h.txt")], findings(as_json))
+
+    def test_two_products_that_each_declare_the_files_their_shared_helper_reads_pass(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("data/h.txt")
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+
 class TheBoardChecksOwnReadsAreJudgedAgainstTheUnionOfTheDesignsInputs(unittest.TestCase):
     TIER_BOARD = TIER + textwrap.dedent("""\
         discover:
@@ -416,6 +463,63 @@ class TheBoardChecksOwnReadsAreJudgedAgainstTheUnionOfTheDesignsInputs(unittest.
         setting.ran("t:verify")
         as_text, as_json = setting.judge()
         self.assertEqual([("t:verify (every design in one process)", "not observed", "t:verify")], findings(as_json))
+
+
+class TheHostRunScriptIsJudgedAgainstTheUnionOfTheHostRunUnitsInputs(unittest.TestCase):
+    TIER_HOST = TIER + textwrap.dedent("""\
+        discover:
+          - glob: "**/*.hostenv"
+            kind: host-run
+            task: t:hostrun
+        units:
+          - id: host-run:envs/a.hostenv
+            files: [tools/run_host.py]
+            paths: [params/, envs/a.hostenv]
+          - id: host-run:envs/b.hostenv
+            files: [tools/run_host.py]
+            paths: [params/, envs/b.hostenv, data/ok.txt]
+        """)
+
+    def setting(self, script: str) -> Setting:
+        setting = Setting({
+            "verification-units.yaml": self.TIER_HOST,
+            "suite/test_alpha.py": unit("{}", "pass"),
+            "tools/run_host.py": script,
+            "envs/a.hostenv": "", "envs/b.hostenv": "", "params/p.yaml": "", "data/ok.txt": "", "data/bad.txt": "",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        return setting
+
+    def judged(self, script: str):
+        setting = self.setting(script)
+        environment = unit_observe.observed_environment(GIT_ENVIRONMENT, setting.observations)
+        subprocess.run(["python3", "tools/run_host.py", "--params", "params"], cwd=setting.root, env=environment,
+                       check=True)
+        setting.ran("t:hostrun")
+        return setting.judge()
+
+    def test_an_undeclared_read_by_the_host_run_script_fails_naming_the_script_and_the_file(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('params/p.yaml').read()\nopen('data/bad.txt').read()\n")
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("t:hostrun (every host executable in one process)", "file", "data/bad.txt")],
+                         findings(as_json))
+
+    def test_a_host_run_script_reading_what_any_host_run_unit_declares_passes(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('params/p.yaml').read()\nopen('data/ok.txt').read()\n")
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+    def test_a_host_run_task_that_ran_with_no_observed_process_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = self.setting("")
+        setting.ran("t:hostrun")
+        as_text, as_json = setting.judge()
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("t:hostrun (every host executable in one process)", "not observed", "t:hostrun")],
+                         findings(as_json))
 
 
 class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
