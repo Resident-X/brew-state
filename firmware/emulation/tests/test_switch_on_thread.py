@@ -974,9 +974,10 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
                          [(0, 10, False, 0), (1, 10, False, 0), (0, 10, True, 1)])
         self.assertEqual(sum(c[4] for c in crossings), 10)
         self.assertEqual(sum(c[5] for c in crossings), 0)
-        # Seven readings, each of the samples of four cycles of the 50 Hz
+        # Eight readings, the last the repeat all-off reading after the
+        # confirming draw, each of the samples of four cycles of the 50 Hz
         # supply, 80 ms of 256 us samples, taken just after a crossing.
-        self.assertEqual(len(readings), 7)
+        self.assertEqual(len(readings), 8)
         for at, count in readings:
             self.assertAlmostEqual(count * SAMPLE_US, 80000, delta=2 * SAMPLE_US)
             since = ((2 * math.pi * 50.0 * at / 1e6 + mains_plant.PHASE) % math.pi) \
