@@ -411,6 +411,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLATFORMIO_INI = os.path.join(os.path.dirname(os.path.dirname(HERE)), "firmware", "platformio.ini")
 BRIDGE_C = os.path.join(HERE, "bridge.c")
 SHARED_FLAG_KEYS = (("common", "base_flags"), ("native_base", "build_flags"), ("native_base", "build_src_flags"))
+NATIVE_ENV_FLAG_KEYS = ("build_flags", "build_src_flags")
 FEATURE_MACRO_DEFINE = re.compile(r"^-D\s*_[A-Z0-9_]*_SOURCE(=.*)?$")
 
 
@@ -426,6 +427,17 @@ def expand_flags(ini_text, section, key):
                       lambda m: expand(parser.get(m.group(1), m.group(2), fallback=""), depth + 1), value)
 
     return " ".join(expand(parser.get(section, key, fallback="")).split())
+
+
+def guarded_flag_keys(ini_text):
+    """The shared keys plus build_flags and build_src_flags of every [env:native*] environment."""
+    parser = configparser.RawConfigParser(interpolation=None)
+    parser.read_string(ini_text)
+    keys = list(SHARED_FLAG_KEYS)
+    for section in parser.sections():
+        if section.startswith("env:native"):
+            keys.extend((section, key) for key in NATIVE_ENV_FLAG_KEYS if parser.has_option(section, key))
+    return keys
 
 
 def flag_violations(flags):
@@ -457,10 +469,25 @@ class StrictCStandardHeld(unittest.TestCase):
         with open(PLATFORMIO_INI) as handle:
             text = handle.read()
         flags = {}
-        for section, key in SHARED_FLAG_KEYS:
+        for section, key in guarded_flag_keys(text):
             flags[(section, key)] = expand_flags(text, section, key)
             self.assertEqual(flag_violations(flags[(section, key)]), [], (section, key))
         self.assertIn("-std=c11", flags[("native_base", "build_flags")])
+
+    def test_flag_guard_reads_the_environment_the_bridge_builds_with(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        base = "[common]\nbase_flags = -std=c11\n[native_base]\nbuild_flags = -std=c11\n"
+        for bad in ("-D_GNU_SOURCE", "-std=gnu11", "${common.base_flags} -D_DEFAULT_SOURCE=1"):
+            for key in NATIVE_ENV_FLAG_KEYS:
+                ini = base + "[env:native]\n" + key + " = " + bad + "\n[env:stm32]\nbuild_flags = -D_GNU_SOURCE\n"
+                keys = guarded_flag_keys(ini)
+                self.assertIn(("env:native", key), keys)
+                self.assertNotIn(("env:stm32", "build_flags"), keys)
+                hits = [k for k in keys if flag_violations(expand_flags(ini, *k))]
+                self.assertEqual(hits, [("env:native", key)], bad)
+        clean = base + "[env:native]\nbuild_flags = -O1\n[env:native_fixture]\nbuild_src_flags = -Wall\n"
+        self.assertEqual([k for k in guarded_flag_keys(clean) if flag_violations(expand_flags(clean, *k))], [])
+        self.assertIn(("env:native_fixture", "build_src_flags"), guarded_flag_keys(clean))
 
     def test_bridge_states_its_posix_level_before_its_first_include(self):
         # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
