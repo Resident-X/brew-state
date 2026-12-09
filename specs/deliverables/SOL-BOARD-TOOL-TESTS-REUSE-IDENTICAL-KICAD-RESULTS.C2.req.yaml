@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2
+type: criterion
+title: Only the board tooling's test run enables the KiCad result cache
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Tests show the board check reading and writing no cache when no cache directory is named, and the shared tool test runner's cache option creating one directory per run, named to its workers and removed at the end even when a worker fails. A test reading the task runner file, every task file it includes, and the nightly workflow shows exactly hw:test and hw:test:round passing that option and no other task or job naming a cache directory, so the pre-order check, the round's board check and the nightly's run with none. Out of scope: the firmware tooling's tests.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of

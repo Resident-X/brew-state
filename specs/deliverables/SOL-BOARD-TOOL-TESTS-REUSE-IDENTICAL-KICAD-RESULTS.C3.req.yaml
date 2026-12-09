@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C3
+type: criterion
+title: Within one board check run, an identical KiCad command runs once
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Tests show that within one board check run a KiCad command whose command and inputs are byte-identical to one already run is not run again and its result is reused, with or without a cache directory, and that a command differing in any input is run. Out of scope: reuse across separate runs, which the cache covers.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of

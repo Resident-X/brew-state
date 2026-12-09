@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C6
+type: criterion
+title: The hardware notes describe the test-only KiCad result cache
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  hardware/README.md's notes on the board tooling's tests state that the test run enables a KiCad result cache, that nothing else does, and what its key covers. Checked against that section. Out of scope: other documents.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of

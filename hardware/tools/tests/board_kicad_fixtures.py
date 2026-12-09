@@ -69,6 +69,11 @@ def place_records(seed, design):
             shutil.copyfile(os.path.join(board_prove.REPO, found), target)
 
 
+def spacing_acceptances(lines):
+    """The report's ACCEPTED lines of kind spacing_exception, the kind spacing and net-pair acceptances print under."""
+    return [line for line in lines if line.startswith("ACCEPTED | ") and line.split(" | ")[2:3] == ["spacing_exception"]]
+
+
 def basis_record(seed, design):
     """The separation basis record the check holds `design` to, as (path in the seed's copy, whether it is a proof design's own record, one in the design's own folder of a design
     outside every machine folder; a machine design's own record carries that design's signed entries).

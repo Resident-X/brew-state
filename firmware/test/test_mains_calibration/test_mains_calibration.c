@@ -37,6 +37,11 @@
 
 #define WINDOW MAINS_WINDOW_SAMPLES
 
+/* Pi from ISO C alone: <math.h> declares M_PI only outside strict ISO C, so
+ * a -std=c11 build against glibc does not see it. These are the digits glibc
+ * and macOS give M_PI, so every synthesised sample is unchanged. */
+static const double PI = 3.14159265358979323846;
+
 static const mains_correction_t DRAWN_SCALE = { MAINS_GAIN_UNITY_PPM, 0 };
 
 void setUp(void)
@@ -460,7 +465,7 @@ void test_the_simulated_build_returns_the_value_a_test_sets_for_each_mains_chann
  */
 static double window_tolerance_milli(mains_channel_t channel, double frequency_hz, double rms_milli)
 {
-    const double delta = 2.0 * M_PI * frequency_hz / SAMPLE_RATE_HZ;
+    const double delta = 2.0 * PI * frequency_hz / SAMPLE_RATE_HZ;
     const double relative = 0.5 * fabs(sin((double)WINDOW * delta) / ((double)WINDOW * sin(delta)));
     return rms_milli * relative + milli_per_code(channel) + 0.5;
 }
@@ -471,7 +476,7 @@ static void assert_sine_rms(mains_channel_t channel, double frequency_hz, double
     int32_t samples[WINDOW];
     for (size_t i = 0u; i < WINDOW; i++) {
         samples[i] = (int32_t)lround(amplitude_codes *
-                                     sin(2.0 * M_PI * frequency_hz * (double)i / SAMPLE_RATE_HZ +
+                                     sin(2.0 * PI * frequency_hz * (double)i / SAMPLE_RATE_HZ +
                                          phase));
     }
     const double true_rms_milli = amplitude_codes / sqrt(2.0) * milli_per_code(channel);

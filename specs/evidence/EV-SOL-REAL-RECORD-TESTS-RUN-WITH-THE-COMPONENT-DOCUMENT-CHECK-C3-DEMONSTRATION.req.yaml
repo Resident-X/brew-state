@@ -1,0 +1,17 @@
+id: EV-SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK-C3-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C3
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:27:24.65987Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-04f6700756435818
+text: |-
+  Inspection of C3 against each clause of the criterion. (1) docs:check task description: Taskfile.yml (98ad2a8c, a9546d68) says docs:check runs the real machine record's tests after its check and names what selects it. (2) CLAUDE.md: gate description now lists docs:check running the record tests and DOCS_SELECTION's added files (the moved module's folder, the runner, CLAUDE.md, firmware/README.md); no host-tier line says it runs them. (3) firmware/README.md: summary and notes updated the same way (98ad2a8c, a9546d68). (4) Round gate comments and gate message in firmware/tools/round_gate.py name the record tests and DOCS_SELECTION's added files and do not say the host tier runs them (98ad2a8c, a9546d68). (5) Where a test already held one of those texts, it holds the new wording: firmware/tools/tests/test_component_docs.py was updated in 98ad2a8c. Each clause checked against the committed text; none states the host tier runs the moved tests. Verdict: satisfied.
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C3
+    type: satisfies

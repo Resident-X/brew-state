@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT-C1-TEST
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:24:44.822895Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_simulated_machine.py::test_a_build_that_cannot_start_is_one_error_record_under_the_hosted_marker
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-bc22bf90b7090899
+links:
+  - target: SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT.C1
+    type: satisfies

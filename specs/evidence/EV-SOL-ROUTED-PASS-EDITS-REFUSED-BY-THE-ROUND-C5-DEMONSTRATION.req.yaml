@@ -1,0 +1,17 @@
+id: EV-SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND-C5-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C5
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:55:16.570837Z"
+artifact:
+  kind: inline
+  artifact_version: 8a3f0ffac1f2fead9749dbbf3ad05bc19d8d3eb6
+attested_by: crun-ed9076d710b5b52c
+text: |-
+  Stated check against each clause of C5. Clause 1, the task runner file's round description adds that the round runs the frozen-pass check (task hw:frozen-passes) when its reads change: Taskfile.yml check:round desc and its round_gate.py invocation (--board hw:frozen-passes) say so, and task hw:frozen-passes is defined (commits 78002fb9, a96738f3, 4441582c). Clause 2, CLAUDE.md's Board tier bullet names the frozen-pass check: checked in CLAUDE.md line for the Board tier. Clause 3, hardware/README.md says that first in the board tier the round also runs the frozen-pass check, its own task hw:frozen-passes, and has a section for it. Clause 4, every statement that the round never runs the placement and critical routing history command stays and stays true: CLAUDE.md 'The round never runs hw:history:all' and the nightly's hw:history:all remain unedited, and the frozen-pass task runs board_history.py --frozen, a separate mode, not a task of the history command's full judgement; the existing tests asserting those statements (firmware/tools/tests/test_round_gate.py, test_verify_gate.py) pass unchanged, as the hosted nightly 48201352807 at 815aca41 ran them with every gate except fw:emulate passing. Other documents out of scope.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C5
+    type: satisfies

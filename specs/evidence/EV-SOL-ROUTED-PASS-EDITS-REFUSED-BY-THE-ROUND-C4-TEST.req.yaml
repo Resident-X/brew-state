@@ -1,0 +1,16 @@
+id: EV-SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND-C4-TEST
+type: evidence
+title: test evidence for SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:55:16.489791Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_round_gate.py::test_a_changed_plan_runs_it_before_the_kicad_units_and_the_closing_lines_say_it_passed
+  artifact_version: 8a3f0ffac1f2fead9749dbbf3ad05bc19d8d3eb6
+attested_by: crun-ed9076d710b5b52c
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4
+    type: satisfies

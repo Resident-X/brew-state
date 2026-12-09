@@ -1,0 +1,26 @@
+id: SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C
+type: deliverable
+category: solution
+title: The host firmware tests build under glibc at the project's strict C standard
+status: active
+version: 2
+text: |
+  The nightly full verification of main (run 47812234838, 2026-12-07) fails fw:test and fw:host-closure on its hosted Linux runner because firmware/test/test_mains_calibration/test_mains_calibration.c uses M_PI, which glibc's math.h does not declare when the build asks for strict ISO C (the native builds compile with -std=c11). macOS's math.h declares it regardless, so the test compiled on the author's machine and in every build round.
+
+  Settled for the build:
+    - The test defines the constant it needs from ISO C alone as a named file-scope constant holding the literal 3.14159265358979323846, the same digits glibc and macOS give M_PI, so every synthesised sample is bit-identical to what it was, and uses it at both places it now uses M_PI. No feature-test macro is added to the build flags: widening every native environment's library surface to fix one test would let further non-ISO names in unnoticed on either host.
+    - Every other use in firmware/src, firmware/include and firmware/test of a name the C standard library declares only outside strict ISO C must either be replaced by an ISO C equivalent or have the feature level it needs stated in its own file. At the time of writing the only other such use is test_host_report.c's fileno and dup2, which already states its POSIX level in its own file and stays as it is; the build confirms there is no other by searching.
+    - The test's assertions, tolerances and the signals it synthesises are unchanged.
+
+  Out of scope: other host-dependence in the nightly, and any change to how the round selects host units.
+rationale: |
+  Defect in sealed work: SOL-FW-MAINS-CHANNELS-APPLY-STORED-GAIN-AND-OFFSET's test of its reading path cannot build on the hosted Linux runner, so a clean checkout does not build its host tests on the host the project's own nightly uses. Its precedent is SOL-ROUND-GATE-NOTES-MISSING-TOOL-UNDER-HOSTED-RUNNER, a test that passed only on the author's host. A build round runs on the author's machine, so a host-dependent compile defect reaches main and is caught by the nightly a day later, which DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL accepts; the correction is made here rather than by a new round-time guard.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-OPEN-SOURCE-MAINTAINABILITY-001.C1
+    type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 independent brief reviewer
+  fingerprint: 8a4d4e6650e5c37e39100a0c8cdda7435ecb78e2c2cb57adcbbac3e19cfca524
+  gating_profile: ""

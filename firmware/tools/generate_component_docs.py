@@ -346,6 +346,8 @@ DEFAULT_MACHINE = "docs/sunbeam-em7000"
 SPECS = "specs"
 GENERATOR = "firmware/tools/generate_component_docs.py"
 TESTS = "firmware/tools/tests/test_component_docs.py"
+#: The folder of the tests over the real machine record, which the component document check runs.
+RECORD_TESTS = "firmware/tools/record_tests/"
 
 REGENERATE = "task docs:regenerate"
 FITTED_HEADING = "Already fitted"
@@ -3742,9 +3744,9 @@ def reads(root: str, folder: str = DEFAULT_MACHINE) -> tuple[list[str], dict]:
               "documents": [], "errors": compared["errors"]}
     machine = sources.machine
     listed = sources.consulted | set(machine.documents) | set(sources.note_templates().values()) | {
-        # The program and its tests, and what selects the check though no marker
+        # The program, its tests and the tests over the real machine record, and what selects the check though no marker
         # may draw on it: a new template, the configuration, the register and the part record.
-        machine.templates, GENERATOR, TESTS, machine.reference, machine.part_record,
+        machine.templates, GENERATOR, TESTS, RECORD_TESTS, machine.reference, machine.part_record,
         PARAMETER_FOLDER, machine.register,
     }
     return sorted(listed), report

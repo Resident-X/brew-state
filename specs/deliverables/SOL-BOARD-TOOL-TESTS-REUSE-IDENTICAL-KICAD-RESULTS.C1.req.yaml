@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C1
+type: criterion
+title: A KiCad result is reused only when the command and the files KiCad reads are identical apart from run paths and nonce
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Tests of the cache show a hit for a repeated board check whose KiCad commands and the files KiCad reads are identical apart from the run's paths and rule-marker nonce, restoring every file the command writes (the report or netlist, and a layout rewritten by --save-board) and its exit status with the current run's paths and nonce in them, and giving the same board check verdict as the first run; a hit for two checks that differ only in a record file KiCad does not read; and a miss for a one-byte change to the layout, the design rules, the project, the root schematic or a sub-sheet it reaches, a project library or library table, the command, or the KiCad version. A key that cannot be computed or an entry that cannot be read whole is a miss, a command that timed out is not stored, and two workers writing the same entry at once leave one whole entry. Out of scope: cache size limits.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of

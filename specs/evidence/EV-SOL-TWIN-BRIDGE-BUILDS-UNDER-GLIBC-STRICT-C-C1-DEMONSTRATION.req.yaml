@@ -1,0 +1,17 @@
+id: EV-SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C-C1-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:24:24.820124Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-60ba59f4934c20ca
+text: |-
+  Demonstration of SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1. Control: the failing hosted nightly 48166358787 at 4441582c (hosted Linux runner, glibc) failed twin:test:bridge because bridge.c used clock_gettime/CLOCK_MONOTONIC undeclared under -std=c11. Change: bridge.c now defines _POSIX_C_SOURCE 200809L before its first include; the firmware's native flags are unchanged. Hosted runs: nightly 48201352807 at 815aca41 on the hosted Linux runner passed every gate except fw:emulate's two failures (fixed by another leaf), so twin:test:bridge passed under glibc; probe run 48234161610 (H/I code, three tests on Linux with GITHUB_ACTIONS=true) 3/3 OK. Guard tests in twin/bridge/test_bridge.py (class StrictCStandardHeld) hold the define before the first include and the shared native flags free of feature-test macros and GNU standards, across every native environment: test_bridge_states_its_posix_level_before_its_first_include, test_source_check_catches_a_late_or_missing_define, test_shared_native_flags_name_no_feature_macro_and_no_gnu_standard, test_flag_guard_reads_the_environment_the_bridge_builds_with, test_flag_check_catches_feature_macros_and_gnu_standards, test_flag_expansion_follows_references_so_a_hidden_macro_is_seen; a fix moved into the flags fails them. Verdict: criterion met.
+links:
+  - target: SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1
+    type: satisfies

@@ -1,0 +1,12 @@
+id: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C1
+type: criterion
+title: The silk_unmeasured rule is shown to fail on a fault seeded for it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The seeded-fault proof holds a seed for silk_unmeasured that adds to a throwaway copy of the proof design a silkscreen line stating no stroke width, and the check run on that copy fails under silk_unmeasured naming the item, its layer and its position; the procedure test that holds every rule the check reports of its own to a seed passes. Out of scope: the proof design's own files.
+links:
+  - target: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES
+    type: criterion-of

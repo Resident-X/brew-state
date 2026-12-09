@@ -1,0 +1,12 @@
+id: SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1
+type: criterion
+title: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  On a glibc host, twin:test:bridge builds the bridge from the firmware's host sources with the firmware's own native flags and its tests pass; a Linux run of the unit (the hosted nightly or a Linux container) demonstrates it. A test holds bridge.c to stating its POSIX level before its first include and the firmware's shared native flags to naming no feature-test macro and no GNU language standard, so a fix moved into the flags fails. Out of scope: the bridge's behaviour.
+links:
+  - target: SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C
+    type: criterion-of

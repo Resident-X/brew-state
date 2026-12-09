@@ -1,0 +1,12 @@
+id: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C8
+type: criterion
+title: Only the board check's own design checks use the KiCad result cache
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Tests show that a KiCad run by a caller of the board check's runner other than the board check's own design checks, the layout review views tool and the locked copper check included, reads and writes no cache entry and is not reused within a run while a cache directory is named, and gives the same result as with none. Out of scope: those tools' own verdicts.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS
+    type: criterion-of
