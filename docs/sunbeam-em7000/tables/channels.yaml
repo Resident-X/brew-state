@@ -264,11 +264,11 @@ rows:
   channel: Steam-path pressure transducer
   status: enumerated
   direction: Input
-  signal: 'Digital — an {{row|channel-figures|steam-path-pressure-transducer-signal-xdb401|token}}-class transducer with a {{row|channel-figures|steam-path-pressure-transducer-signal-3-3-v|figure}} supply and an I²C output, not yet bought (`{{path|controller-board-function-forms.md}}` § Steam-path pressure sensing, settled by the operator 2026-10-23). The same sensor is made with a {{row|channel-figures|steam-path-pressure-transducer-signal-0-4-2-5-v|figure}} analogue output, the fallback. Tapped in the steam line between the steam block and the manual steam knob valve, behind a condensate leg that cools the steam to water so the element sees condensate. A tap on the cold feed side was considered and rejected: it adds an unmeasured, flow-dependent two-phase drop and cannot give the in-block pressure that a comparison with the block''s saturation temperature needs'
+  signal: 'Analogue — an Ashcroft S1 transducer, ratiometric on a {{authored|5 V|rail}} supply, selected and not yet bought (`{{path|steam-path-assembly.md}}` § Steam-path transducer). The operator preferred, on 2026-10-23, an {{row|channel-figures|steam-path-pressure-transducer-signal-xdb401|token}}-class transducer with a {{row|channel-figures|steam-path-pressure-transducer-signal-3-3-v|figure}} supply and an I²C output, made also with a {{row|channel-figures|steam-path-pressure-transducer-signal-0-4-2-5-v|figure}} analogue output; it publishes no withstand and no media temperature rating, so it is not selected. Tapped in the steam line between the steam block and the manual steam knob valve, behind a condensate leg that cools the steam to water so the element sees condensate. A tap on the cold feed side was considered and rejected: it adds an unmeasured, flow-dependent two-phase drop and cannot give the in-block pressure that a comparison with the block''s saturation temperature needs'
   signal kind: none
-  peripheral class: I²C bus as the baseline, UART possible on the same two signal lines; the analogue fallback is the board's separate spare analogue input, one conversion input
+  peripheral class: Analogue conversion, the board's separate spare analogue input (J523), one conversion input; the I²C bus (UART possible on the same two signal lines) stays provisioned on the board and unused by the selected part
   count: 1
-  count note: (an I²C bus, {{row|channel-figures|steam-path-pressure-transducer-count-two|count|words}} pins; the spare analogue input is the fallback)
+  count note: (the spare analogue input; the provisioned I²C bus, {{row|channel-figures|steam-path-pressure-transducer-count-two|count|words}} pins, is unused)
   retention: '**Added** — by `DEC-STEAM-PRESSURE-SENSOR-ADDED`, and not yet fitted'
   safety-relevant: 'No — the pressure guarantee is deliberately not permitted to depend on anything noticing (`{{path|reference-machine.md}}` § {{section|Protection}}, "Pressure note"). The steam over-pressure valve, not this sensor, is the mechanical answer, and only conditionally (Protective devices below). Nor does the transducer bound the block: its proof and burst targets, at least {{quote|file|controller-board-function-forms.md|The steam-path transducer|7.5|Proof pressure | At least 7.5 bar gauge}} and {{quote|file|controller-board-function-forms.md|The steam-path transducer|10|Burst pressure | At least 10 bar gauge}} bar gauge (`{{path|controller-board-function-forms.md}}` § The steam-path transducer), are below the roughly {{quote|machine|Protection|14.5|With the knob shut and liquid left in the block, block pressure is the saturation pressure at the casting temperature, about 1.3 bar gauge at 125 C, 2.6 at 140 C, 3.8 at 150 C, 5.2 at 160 C and 14.5 at 200 C.}} bar gauge an uncapped block reaches at its {{quote|machine|Protection|200|| Steam thermochamber thermostat | 200 °C ±5 (180–200 °C).}} °C trip'
   accuracy: '±{{quote|file|controller-board-design-constraints.md|Sensing accuracy|0.775 bar|| Steam-path pressure | ±0.775 bar | inferred (`@estimated` at its source) | `REQ-MEASUREMENT-001.C8`, `REQ-ELECTRICAL-INSTALL-001.C8` |}}, `@estimated` — half the {{authored|1550 milli-bar|derived}} between `{{param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|name}}` ({{pin|250|param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|value}} {{param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|unit}}) and `{{param|firmware/params/steam_control.declaration|draw-pressure-ceiling-bar|name}}` ({{pin|1800|param|firmware/params/steam_control.declaration|draw-pressure-ceiling-bar|value}} {{param|firmware/params/steam_control.declaration|draw-pressure-ceiling-bar|unit}}) in `{{path|firmware/params/steam_control.declaration}}`, both marked `@{{param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|kind}}` there and the marking carried across. The target the draw phase drives to is not declared as a figure of its own: that file states it as the middle of the band, where a loop holds with equal room either side, so an absolute error greater than half the span puts the state actually held outside the band the loop reads itself as holding. That rule bounds the error at the middle of the band only: ±{{quote|file|controller-board-design-constraints.md|Steam-path transducer pressure|0.775 bar|±0.775 bar is the ceiling and `controller-io.md` states that a part is chosen against the tighter ±0.25 bar where the floor is to be told from no pressure, so ±0.25 bar is the binding figure: 0.25 bar ÷ 0.01 = 25 bar. On ±0.775 bar alone the bound would be 77.5 bar, and it is not the one used.}} is three times the {{pin|250|param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|value}} {{param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|unit}} floor, so a part within it alone can read a block at the floor as at no pressure, and the derivation does not make the floor distinguishable from zero. Where the floor is to be told from no pressure, the part must hold within ±{{pin|0.25|param|firmware/params/steam_control.declaration|draw-pressure-floor-bar|scaled}} bar, a tighter figure than this one and not derived here; a part is chosen against that tighter figure and not against this one alone. Serves `REQ-MEASUREMENT-001.C8` — pressure in the steam path measured rather than inferred from temperature — since a reading that cannot be trusted to sit inside the band it is taken to assert has stopped measuring the divergence that criterion exists for. The same file''s `{{param|firmware/params/steam_control.declaration|ready-pressure-bar|name}}` ({{pin|2000|param|firmware/params/steam_control.declaration|ready-pressure-bar|value}} {{param|firmware/params/steam_control.declaration|ready-pressure-bar|unit}}) is not a pressure the loop holds but the threshold the shut block is judged against when the wand opens, and it lies {{authored|200 milli-bar|derived}} above the ceiling; the loop reads this channel against it once, on the step the wand opens, and a draw opened below it is not fed. The accuracy figure here is derived from the draw band and not from that use, and no figure is written for how finely that threshold has to be read. Displaced by a bench characterisation of the part actually fitted, or by a revision of the band'
@@ -280,7 +280,7 @@ rows:
   origin: none
   standing: none
   harness: harness
-  harness reason: The transducer is wired to the header J521 on the main board.
+  harness reason: The transducer is wired to the header J523 on the main board.
   provenance:
     decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
 - id: coffee-thermoblock-element-switching
@@ -623,7 +623,7 @@ rows:
   status: allocated
   direction: Input
   signal: none
-  signal kind: Serial bus, I2C, an XDB401-class part
+  signal kind: Analogue, an Ashcroft S1 ratiometric transducer
   peripheral class: none
   count: 1
   count note: none
@@ -633,12 +633,12 @@ rows:
   resolution: none
   update rate: none
   source: none
-  header and controller pins: J521 pins 3 and 4 on PB8 and PB9
-  controller hardware: First I2C interface
+  header and controller pins: J523 pin 4 on PC5 (J521 pins 3 and 4 on PB8 and PB9, allocated for a serial-bus part, are unused)
+  controller hardware: Analogue conversion
   origin: '`DEC-STEAM-PRESSURE-SENSOR-ADDED`'
   standing: none
   harness: harness
-  harness reason: The header J521 takes the transducer's lead.
+  harness reason: The header J523 takes the transducer's lead.
   provenance:
     decision: DEC-STEAM-PRESSURE-SENSOR-ADDED
 - id: brew-path-pressure-sensor
@@ -646,7 +646,7 @@ rows:
   status: allocated
   direction: Input
   signal: none
-  signal kind: Analogue, {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer output
+  signal kind: Analogue, {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer output, an Ashcroft S1
   peripheral class: none
   count: 1
   count note: none
@@ -682,7 +682,7 @@ rows:
   header and controller pins: none
   controller hardware: none
   origin: none
-  standing: 'Not fitted on the machine as found; `DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT` adds one. `REQ-MEASUREMENT-001.C7` requires brew pressure measured rather than inferred from pump drive and stays open until the sensor is fitted and read. An earlier overclaim that "pressure is still measured, on both paths" was corrected (`SOL-BREW-PRESSURE-RATIONALE-CORRECTED`). Its tap sits where it sees the pressure the block and puck get, which depends on the brew-path check-valve inspection (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`); the pump''s damper sits upstream, so the tap reads the damped pressure, and what that hides of the pump''s ripple is settled in commissioning. The drop across the tube, valve and block is estimated at hundredths of a bar at espresso flow, unmeasured. Its accuracy and resolution are not established: no declared figure bounds brew pressure measurement error, and the part''s own datasheet figure is the part''s, not a requirement figure. It is read once per control step. The sensor is an analogue {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer on header J524 and the controller''s PA6 conversion input (§ Allocated display and pressure channels)'
+  standing: 'Not fitted on the machine as found; `DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT` adds one. `REQ-MEASUREMENT-001.C7` requires brew pressure measured rather than inferred from pump drive and stays open until the sensor is fitted and read. An earlier overclaim that "pressure is still measured, on both paths" was corrected (`SOL-BREW-PRESSURE-RATIONALE-CORRECTED`). Its tap sits where it sees the pressure the block and puck get, which depends on the brew-path check-valve inspection (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`); the pump''s damper sits upstream, so the tap reads the damped pressure, and what that hides of the pump''s ripple is settled in commissioning. The drop across the tube, valve and block is estimated at hundredths of a bar at espresso flow, unmeasured. No declared figure bounds brew pressure measurement error; the selected part''s accuracy and resolution are recorded in `{{path|steam-path-assembly.md}}` § Brew-path transducer, and are the part''s figures, not a requirement figure. It is read once per control step. The sensor is an Ashcroft S1, selected and not yet bought, an analogue {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer on header J524 and the controller''s PA6 conversion input (§ Allocated display and pressure channels)'
   harness: none
   harness reason: none
   provenance:

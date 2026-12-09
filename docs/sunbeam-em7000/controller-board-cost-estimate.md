@@ -278,17 +278,16 @@ The fuse C22447845's footprint is a leaded body with its pads 24.0 mm apart, whe
 
 ## Steam-path assembly, owner-sourced
 
-The steam-path pressure transducer behind a drop leg, its tee and its thread adaptor (`controller-board-function-forms.md` § Steam-path pressure sensing; `docs/sunbeam-em7000/controller-design/control-system-bom.csv`). One a machine. **The owner sources it (statement 2, § What is settled before pricing): it is not on the manufacturer's order and not in the board orders' total.** It is kept here as a separate, labelled line because the division names it, and every total is shown without it and with it. Estimated from the earlier design's bill's prices, in Australian dollars. The bill's XDB401 line is a transducer of the preferred kind; the proving candidate, the Ashcroft S1, has no price or stock found (`controller-board-function-forms.md` § Availability and price) and is not priced.
+*Amended 2026-12-09.* The parts are selected (`steam-path-assembly.md` § What is bought, which holds the counts, sources and the day read), replacing the earlier design's XDB401-class transducer, tee, drop-leg tube and thread adaptor that this section priced from its bill. **The owner sources it (statement 2, § What is settled before pricing): it is not on the manufacturer's order and not in the board orders' total.** The assembly is **not totalled**: the transducer, its largest line, has no price found.
 
-| Part | AUD |
+| Part | Price as read |
 |---|---|
-| Transducer, XDB401-class, 3.3 V I²C | 30.00 |
-| Tee fitting for the pressure tap | 6.00 |
-| Drop-leg tube | 10.00 |
-| Thread adaptor to the transducer | 20.00 |
-| **Total** | **66.00** |
-
-66.00 × 0.70296 = **46.40 USD**. The transducer's withstand rating is absent, so it may not be fittable (`controller-board-function-forms.md`); the second-spin line allows for that.
+| Steam-path transducer, Ashcroft S1 | none found; by quotation |
+| Brew-path transducer, Ashcroft S1 | none found; by quotation |
+| Two brass tees | £34.63 excluding VAT for a pack of 5 |
+| Nuts, olives, inserts, plug, thread seals | not read |
+| Two transducer adaptors | £4.66 excluding VAT each, sold in tens |
+| PTFE tube, 10 m | NZ$121.75 |
 
 ## What the library class allows
 
@@ -409,7 +408,7 @@ The owner does not intend a second spin: the project's purpose is to get the boa
 
 - **Main board:** a full reorder of fabrication, the surface-mount assembly and parts at the first order's configuration (the on-board entry parts included), with one set of hand-fitted parts bought again: 95.72 + 21.55 = 117.27 USD. It carries the first controller board of the project, the mains barrier and the interlock; nothing on it is reusable once its copper changes.
 - **Wall board:** its fabrication and one set of parts again, fitted by the owner by hand: 4.00 + 2.88 = 6.88 USD. It is simple, all through-hole and has no sensing, so a respin changes copper and not parts (`controller-board-division.md` § The heater wall board).
-- **Steam-path assembly, owner-sourced:** the transducer bought again, 21.09 USD (30.00 AUD × 0.70296), because its withstand rating is absent and a first choice may not be fittable.
+- **Steam-path assembly, owner-sourced:** not priced (§ Steam-path assembly, owner-sourced; amended 2026-12-09).
 - **Mains entry:** nothing beyond the main board's reorder, which includes the entry parts.
 
 The two reorders ship in one parcel at the same 0.7 kg step, 11.93 USD, shared 11.27 and 0.66, and are taxed at the same 10 %: 0.10 × (124.15 + 11.93) = 13.61, shared 12.85 and 0.75. If the hand-fitted set is shipped apart, in its own parcel, the second spin adds the same 9.62 USD (Global Standard Direct Line at the 0.5 kg step) plus 10 % tax, 9.62 + 0.96 = 10.58 USD, as the first order's ship-apart case.
@@ -421,15 +420,15 @@ The two reorders ship in one parcel at the same 0.7 kg step, 11.93 USD, shared 1
 | Main board, with the mains-entry parts | 35.19 | 26.98 | 33.55 | 21.55 | 11.27 | 12.85 | **141.39** | **141.39** |
 | Heater wall board | 4.00 | none | none | 2.88 | 0.66 | 0.75 | **8.29** | **8.29** |
 | **The board orders** | | | | | | | **149.68** | **149.68** |
-| Steam-path assembly, owner-sourced | none | none | none | 46.40 | none | in the price | **46.40** | **21.09** |
-| **The board orders and the owner-sourced assembly** | | | | | | | **196.08** | **170.77** |
+| Steam-path assembly, owner-sourced | none | none | none | not totalled | none | not totalled | **not totalled** | **not priced** |
+| **The board orders and the owner-sourced assembly** | | | | | | | **not totalled** | **not totalled** |
 
 The hand-fitted set with its shipping and tax share is 24.43 + 2.35 + 2.68 = 29.46 USD (24.43 = 21.55 + 2.88; shipping 11.93 × 24.43 / 124.15 = 2.35; tax 0.10 × (24.43 + 2.35) = 2.68); the rest of the board orders, what the manufacturer's order places, is 149.68 − 29.46 = 120.22 USD, shared by the two machines the two assembled boards serve. **Per machine** is that 120.22 / 2 = 60.11 plus the one set in full, 29.46, plus the owner-sourced assembly in full where it is counted:
 
 | | First order | First order and likely second spin together |
 |---|---|---|
 | **The board orders** | 149.68; **89.57 a machine** (60.11 + 29.46) | 149.68 + 149.68 = **299.36**; **179.14 a machine** (89.57 + 89.57) |
-| **The board orders and the owner-sourced assembly** | 196.08; **135.97 a machine** (89.57 + 46.40) | 196.08 + 170.77 = **366.85**; **246.63 a machine** (135.97 + 89.57 + 21.09) |
+| **The board orders and the owner-sourced assembly** | not totalled | not totalled |
 
 Each figure above cites its source in the section that gives it. The figures that are estimates, and not reads, are: the main board's fabrication (inferred), the machine-placed joint count, the shunt, the headers, the unlisted passives, the wall board's resistors and header, the parts' mass, the chargeable weight and its 0.7 kg step, the import tax, the owner-sourced assembly and the second spin.
 
@@ -451,10 +450,10 @@ Each figure above cites its source in the section that gives it. The figures tha
 
 | Total | USD (a machine) | Against 250.00, if counted |
 |---|---|---|
-| The owner-sourced steam-path assembly alone, estimate | 46.40 | not counted |
-| The board orders and the owner-sourced assembly, first order | 196.08 (135.97) | 53.92 inside |
+| The owner-sourced steam-path assembly alone | not totalled | not counted |
+| The board orders and the owner-sourced assembly, first order | not totalled | not counted |
 | The board orders, first order and likely second spin | 299.36 (179.14) | 49.36 over |
-| The board orders and the owner-sourced assembly, first order and likely second spin | 366.85 (246.63) | 116.85 over |
+| The board orders and the owner-sourced assembly, first order and likely second spin | not totalled | not counted |
 
 **If the hand-fitted set ships apart.** The parcel is priced by the rule of § Shipping, the cheapest quoted method at the chargeable weight: at the 0.5 kg step that is Global Standard Direct Line, 9.62 USD. Taken as an addition to the 11.93 USD, with 10 % tax on it (an estimate with that basis), the first order rises by 9.62 + 0.96 = 10.58 USD: the board orders to 149.68 + 10.58 = 160.26, still 89.74 inside. The set's mass is about 0.19 kg (0.170 + 0.010 + 0.010), which takes the calculator's 0.5 kg step; the boards' own parcel, 0.443 kg, would be lighter and might price lower, so this is the upper figure.
 
