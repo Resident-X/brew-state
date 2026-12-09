@@ -133,7 +133,7 @@ def quantity_problems(sec: str, sign_off: str) -> List[str]:
 
 
 def script_output(path: str = SCRIPT) -> Tuple[int, str]:
-    done = subprocess.run([sys.executable, "-I", path], capture_output=True, text=True, cwd=os.path.dirname(path), check=False)
+    done = subprocess.run([sys.executable, "-s", path], capture_output=True, text=True, cwd=os.path.dirname(path), check=False)
     return done.returncode, done.stdout
 
 

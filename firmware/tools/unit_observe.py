@@ -21,6 +21,14 @@ folder of this module's sitecustomize first on PYTHONPATH for every task it runs
   repository scripts it starts in turn. Any other process is a tool and is not
   observed: reads made inside a tool a unit starts are not the unit's, and only
   the arguments the unit passes the tool are recorded.
+- A repository script started out of sight, with an environment that lacks the
+  hook folder on PYTHONPATH or the observation variables, or by an interpreter
+  given -I, -E or -S, is recorded as unobserved, with why, and with the tool
+  whose own interpreter runs it when it is one (KiCad's, as KICAD_PYTHON names
+  it): the judge fails the unit unless it declares that tool.
+- A unit that gives a process an observation folder of its own (observing
+  inside observing) hands on its log in UNIT_OBSERVE_OUTER, so a script of this
+  repository started that way records its reads there as well.
 
 What is recorded, through Python's audit hooks, is every file opened, every
 folder listed other than by the import system filling its own caches or by the
@@ -36,6 +44,7 @@ import hashlib
 import json
 import os
 import shlex
+import shutil
 import sys
 import time
 from typing import Optional
@@ -52,6 +61,9 @@ OBSERVE_INNER = "UNIT_OBSERVE_INNER"
 #: The repository whose tracked scripts are observed when an observed process starts them; this module's own
 #: repository when unset.
 OBSERVE_ROOT = "UNIT_OBSERVE_ROOT"
+#: The log of the observed process that gave another an observation of its own, to which a script of this repository
+#: started that way records its reads as well.
+OBSERVE_OUTER = "UNIT_OBSERVE_OUTER"
 
 #: The repository this module belongs to.
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -83,17 +95,25 @@ def observed_environment(base: dict, folder: str, root: Optional[str] = None) ->
     environment[OBSERVE_DIR] = folder
     if root is not None:
         environment[OBSERVE_ROOT] = os.path.abspath(root)
-    environment.pop(OBSERVE_INNER, None)
+    _hand_on(environment)
     environment.pop(OBSERVE_LOG, None)
     existing = environment.get("PYTHONPATH")
     environment["PYTHONPATH"] = HOOK_DIR + (os.pathsep + existing if existing else "")
     return environment
 
 
+def _hand_on(environment: dict) -> None:
+    """Take the starter's log out of OBSERVE_INNER, keeping it as the outer one."""
+    inner = environment.pop(OBSERVE_INNER, None)
+    if inner:
+        environment[OBSERVE_OUTER] = inner
+
+
 def unobserved_environment(base: dict) -> dict:
     """The environment with every trace of observing removed, for runs that are not to be observed."""
     environment = {key: value for key, value in base.items()
-                   if key not in (OBSERVE_DIR, OBSERVE_LOG, OBSERVE_UNIT, OBSERVE_INNER, OBSERVE_ROOT)}
+                   if key not in (OBSERVE_DIR, OBSERVE_LOG, OBSERVE_UNIT, OBSERVE_INNER, OBSERVE_ROOT,
+                                 OBSERVE_OUTER)}
     path = [part for part in environment.get("PYTHONPATH", "").split(os.pathsep)
             if part and os.path.abspath(part) != HOOK_DIR]
     if path:
@@ -117,7 +137,7 @@ def unit_environment(base: dict, unit: str) -> dict:
     environment = dict(base)
     environment[OBSERVE_LOG] = unit_log(folder, unit)
     environment[OBSERVE_UNIT] = unit
-    environment.pop(OBSERVE_INNER, None)
+    _hand_on(environment)
     existing = [part for part in environment.get("PYTHONPATH", "").split(os.pathsep) if part]
     if HOOK_DIR not in existing:
         environment["PYTHONPATH"] = os.pathsep.join([HOOK_DIR] + existing)
@@ -150,27 +170,36 @@ class _Appender:
 
 
 class _Observer:
-    def __init__(self, path: str, header: Optional[dict]):
+    def __init__(self, path: str, header: Optional[dict], also: Optional[str] = None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         self.path = path
         self.handle = _Appender(path)
+        self.also = _Appender(also) if also else None
         self.seen = set()
         self.busy = False
         self.started = time.monotonic()
         self.child = header is None
         self.kind = "child" if header is None else header.get("kind")
+        # KiCad's interpreter as this process was given it, which a test may afterwards hide from the environment.
+        self.kicad = os.environ.get("KICAD_PYTHON")
         if header is not None:
             self.write(header)
 
     def write(self, record: dict) -> None:
         self.handle.write(json.dumps(record) + "\n")
 
+    def event(self, record: dict) -> None:
+        """One read, recorded here and in the outer log when there is one."""
+        self.write(record)
+        if self.also is not None:
+            self.also.write(json.dumps(record) + "\n")
+
     def note(self, kind: str, value) -> None:
         key = (kind, value if not isinstance(value, list) else tuple(value))
         if key in self.seen:
             return
         self.seen.add(key)
-        self.write({kind: value})
+        self.event({kind: value})
 
     def hook(self, event: str, arguments) -> None:
         if self.busy:
@@ -217,6 +246,37 @@ class _Observer:
             argv = arguments[1]
         argv = [os.fsdecode(part) if isinstance(part, (bytes, os.PathLike)) else str(part) for part in argv or []]
         self.note("spawn", [os.path.abspath(cwd)] + argv)
+        if event == "subprocess.Popen":
+            environment = arguments[3]
+        elif event in ("os.posix_spawn", "os.exec"):
+            environment = arguments[2]
+        elif event == "os.spawn":
+            argv, environment = [os.fsdecode(part) for part in arguments[2]], arguments[3]
+        else:
+            environment = None
+        self._unseen(argv, os.path.abspath(cwd), environment)
+
+    def _unseen(self, argv: list, cwd: str, environment) -> None:
+        """Record a repository script this spawn starts where its reads cannot be observed."""
+        if not argv:
+            return
+        script, options = script_argument(argv), ""
+        if script is not None:
+            options = interpreter_options(argv)
+        elif argv[0].endswith(".py"):
+            script = argv[0]
+        else:
+            return
+        # Relative to the folder the child starts in, which need not be this process's.
+        script = os.path.join(cwd, script)
+        why = unseen_because(options, os.environ if environment is None else environment)
+        if why is None:
+            return
+        relative = repository_file(script, os.environ.get(OBSERVE_ROOT) or REPOSITORY)
+        if relative is None:
+            return
+        script = os.path.join(os.path.realpath(os.environ.get(OBSERVE_ROOT) or REPOSITORY), relative)
+        self.event({"unobserved": [script, why, tool_interpreter(argv[0], os.environ.get("KICAD_PYTHON"), self.kicad)]})
 
     def finish(self) -> None:
         self.busy = True
@@ -238,13 +298,13 @@ def observed_as_script() -> bool:
     return _OBSERVER is not None and _OBSERVER.kind == "script"
 
 
-def start(path: str, header: Optional[dict]) -> None:
+def start(path: str, header: Optional[dict], also: Optional[str] = None) -> None:
     """Observe this process's reads into the log at path, from now until it exits; with no header, as a
     repository script appending to the log of the observed process that started it."""
     global _OBSERVER
     if _OBSERVER is not None:
         return
-    _OBSERVER = _Observer(path, header)
+    _OBSERVER = _Observer(path, header, also)
     atexit.register(_OBSERVER.finish)
     sys.addaudithook(_OBSERVER.hook)
 
@@ -304,8 +364,8 @@ def observe_into(folder: Optional[str], unit: str) -> _Redirect:
 _VALUED_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
 
 
-def script_of(argv: list) -> Optional[str]:
-    """The script a Python interpreter's command line runs, as an absolute path, or None when the command is not a
+def script_argument(argv: list) -> Optional[str]:
+    """The script argument of a Python interpreter's command line, as written, or None when the command is not a
     Python interpreter running a script file (a module, a command, standard input, or another program)."""
     if not argv or not os.path.basename(str(argv[0])).lower().startswith("python"):
         return None
@@ -324,12 +384,66 @@ def script_of(argv: list) -> Optional[str]:
         break
     if index >= len(argv):
         return None
-    return os.path.abspath(str(argv[index]))
+    return str(argv[index])
+
+
+def script_of(argv: list) -> Optional[str]:
+    """The script a Python interpreter's command line runs, as an absolute path, or None."""
+    script = script_argument(argv)
+    return None if script is None else os.path.abspath(script)
+
+
+def interpreter_options(argv: list) -> str:
+    """The letters among -I, -E and -S a Python command line gives before its script."""
+    found = ""
+    skip = False
+    for part in map(str, argv[1:]):
+        if skip:
+            skip = False
+            continue
+        if part == "--" or not part.startswith("-") or part == "-":
+            break
+        if part.startswith("--"):
+            skip = part in _VALUED_OPTIONS
+            continue
+        for index, letter in enumerate(part[1:], 1):
+            if letter in "WX":
+                skip = index == len(part) - 1
+                break
+            if letter in "IES" and letter not in found:
+                found += letter
+    return found
+
+
+def unseen_because(options: str, environment) -> Optional[str]:
+    """Why a Python child with these interpreter options and this environment would not be observed, or None."""
+    if options:
+        return f"its interpreter is given {', '.join('-' + letter for letter in options)}, which keeps the hook out"
+    environment = {os.fsdecode(key): os.fsdecode(value) for key, value in environment.items()}
+    path = [os.path.abspath(part) for part in environment.get("PYTHONPATH", "").split(os.pathsep) if part]
+    if HOOK_DIR not in path:
+        return "its environment's PYTHONPATH lacks the observer's hook folder"
+    root = os.environ.get(OBSERVE_ROOT)
+    if (environment.get(OBSERVE_LOG)
+            or environment.get(OBSERVE_INNER) and (not root or environment.get(OBSERVE_ROOT) == root)
+            or environment.get(OBSERVE_OUTER) and environment.get(OBSERVE_DIR)):
+        return None
+    return f"its environment lacks {OBSERVE_INNER}, or {OBSERVE_ROOT} as its starter holds it"
+
+
+def tool_interpreter(program: str, *named: Optional[str]) -> str:
+    """The tool whose own interpreter the program is ("kicad" for KiCad's Python), or ""."""
+    found = os.path.realpath(shutil.which(program) or program)
+    return "kicad" if any(path and os.path.realpath(path) == found for path in named) else ""
 
 
 def repository_script(argv: list, root: str) -> Optional[str]:
     """The script argv runs, as a path in the repository at root, when it is a file the repository tracks."""
-    script = script_of(argv)
+    return repository_file(script_of(argv), root)
+
+
+def repository_file(script: Optional[str], root: str) -> Optional[str]:
+    """The file as a path in the repository at root, when the repository tracks it."""
     root = os.path.realpath(root)
     if script is None or not os.path.isfile(script):
         return None
@@ -358,7 +472,7 @@ def start_if_asked() -> None:
     unit = os.environ.pop(OBSERVE_UNIT, None)
     folder = os.environ.get(OBSERVE_DIR)
     inner = os.environ.get(OBSERVE_INNER)
-    if not log and not folder:
+    if not log and not folder and not inner:
         return
     # An interpreter older than 3.10 keeps no command line of its own: its script and arguments, after itself.
     argv = list(getattr(sys, "orig_argv", None) or [sys.executable] + list(sys.argv))
@@ -368,7 +482,7 @@ def start_if_asked() -> None:
             return
         if repository_script(argv, os.environ.get(OBSERVE_ROOT) or REPOSITORY) is None:
             return
-        start(inner, None)
+        start(inner, None, _outer(argv))
         return
     header = {"argv": argv, "cwd": os.getcwd(), "pid": os.getpid()}
     if log:
@@ -377,4 +491,12 @@ def start_if_asked() -> None:
         path, header = os.path.join(folder, "scripts", f"{os.getpid()}-{time.time_ns()}.jsonl"), \
             {"kind": "script", **header}
     os.environ[OBSERVE_INNER] = os.path.abspath(path)
-    start(path, header)
+    start(path, header, _outer(argv))
+
+
+def _outer(argv: list) -> Optional[str]:
+    """The outer log this process records to as well: when one was handed on and its script is this repository's."""
+    outer = os.environ.get(OBSERVE_OUTER)
+    if not outer or not os.path.isfile(outer) or repository_script(argv, REPOSITORY) is None:
+        return None
+    return outer

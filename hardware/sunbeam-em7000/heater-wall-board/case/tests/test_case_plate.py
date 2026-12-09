@@ -266,7 +266,7 @@ def narrower_section(out):
 
 
 def run_script():
-    done = subprocess.run([sys.executable, "-I", os.path.join(PROOF_DIR, "W_margins.py")], capture_output=True, text=True, cwd=PROOF_DIR, check=False)
+    done = subprocess.run([sys.executable, "-s", os.path.join(PROOF_DIR, "W_margins.py")], capture_output=True, text=True, cwd=PROOF_DIR, check=False)
     return done.returncode, done.stdout
 
 

@@ -33,7 +33,7 @@ UNIT_READS = {
 
 
 def run(root, script):
-    return subprocess.run([sys.executable, "-I", os.path.join(root, "circuit-proof", script)], capture_output=True, text=True, timeout=120)
+    return subprocess.run([sys.executable, "-s", os.path.join(root, "circuit-proof", script)], capture_output=True, text=True, timeout=120)
 
 
 def committed_references():

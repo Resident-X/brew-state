@@ -16,7 +16,10 @@ verification runs every unit anyway, so it observes them as it does
   starts, directly or through another process, is the unit's own code: its reads
   are observed into the unit's record and judged as the unit's. Reads made inside
   any other tool a unit starts are not observed; the arguments it passes the tool,
-  the program's own path among them, are.
+  the program's own path among them, are. A repository script a unit starts
+  where it cannot be observed (the hook or the observation variables left out of
+  its environment, or -I, -E or -S) fails, naming the script and why, unless the
+  interpreter is a tool's own (KiCad's Python) and the unit declares that tool.
 - Each build, including the builds the emulation suite consumes, against the
   compiler's own dependency output: a repository file a translation unit depended
   on outside the build's inputs fails, naming the build and the file.
@@ -146,8 +149,10 @@ class Tracked(set):
 class Coverage:
     """What one unit may read: its inputs, and the folders and globs it declared."""
 
-    def __init__(self, inputs: Iterable[str], entries: Iterable[str], tracked: Set[str]):
+    def __init__(self, inputs: Iterable[str], entries: Iterable[str], tracked: Set[str],
+                 tools: Iterable[str] = ()):
         self.inputs = set(inputs)
+        self.tools = set(tools)
         self.folders = [entry for entry in entries if entry.endswith("/") and not unit_reads.is_glob(entry)]
         self.globs = [entry for entry in entries if unit_reads.is_glob(entry)]
         self.tracked = tracked if isinstance(tracked, Tracked) else Tracked(tracked)
@@ -232,6 +237,11 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
             relative = _relative(event["list"], root)
             if relative is not None:
                 folder(relative, "listed")
+        elif "unobserved" in event:
+            script, why, tool = event["unobserved"]
+            relative = _relative(script, root)
+            if relative in coverage.tracked and not (tool and tool in coverage.tools):
+                fail("unobserved", relative, f"started out of the observer's sight: {why}")
         elif "spawn" in event:
             cwd, *argv = event["spawn"]
             git = bool(argv) and os.path.basename(argv[0]) == "git"
@@ -396,7 +406,7 @@ def judge(root: str, folder: str) -> dict:
         except unit_reads.Refused as refusal:
             failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
             continue
-        coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked)
+        coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked, inputs.tools)
         resolved[unit.id] = inputs
 
     durations: Dict[str, float] = {}
@@ -487,9 +497,10 @@ def judge(root: str, folder: str) -> dict:
         name = group_name(task, group_kinds[task])
         files = set().union(*(resolved[unit.id].files for unit in members))
         entries = [entry for unit in members for entry in resolved[unit.id].entries]
+        tools = set().union(*(resolved[unit.id].tools for unit in members))
         if name in events and has_reads(events[name]):
             observed_any = True
-            failures += judge_events(name, events[name], Coverage(files, entries, tracked), root)
+            failures += judge_events(name, events[name], Coverage(files, entries, tracked, tools), root)
         else:
             failures.append({"unit": name, "what": "not observed", "path": task,
                              "how": "its task ran in this verification but no observation of its process was recorded"})
@@ -504,7 +515,8 @@ def judge(root: str, folder: str) -> dict:
                 except unit_reads.Refused:
                     inputs = None
                 if inputs is not None:
-                    failures += judge_events(f"product {name}", log, Coverage(inputs.files, inputs.entries, tracked), root)
+                    failures += judge_events(f"product {name}", log,
+                                             Coverage(inputs.files, inputs.entries, tracked, inputs.tools), root)
             elif any(task in ran for task in consumers.get(name, ())):
                 failures.append({"unit": f"product {name}", "what": "not observed", "path": name,
                                  "how": "a task that consumes it ran in this verification but no observation of its "
@@ -593,6 +605,7 @@ LABELS = {
     "nothing observed": "NOTHING OBSERVED",
     "not a gate": "NOT A GATE",
     "not judged": "NOT JUDGED",
+    "unobserved": "UNOBSERVED REPOSITORY SCRIPT",
 }
 
 

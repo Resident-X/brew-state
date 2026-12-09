@@ -15,6 +15,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
@@ -765,6 +766,103 @@ class ARepositoryScriptAUnitStartsIsObservedAsTheUnits(unittest.TestCase):
         self.assertEqual(1, as_text.returncode)
         self.assertEqual([("suite/test_starts.py", "file", "tools/run.sh")], findings(as_json))
         self.assertIn("READ OUTSIDE ITS INPUTS | suite/test_starts.py | tools/run.sh | passed to run.sh", as_text.stdout)
+
+
+class ARepositoryScriptStartedOutOfTheObserversSightFailsItsUnit(unittest.TestCase):
+    """The unit starts tools/plain.py where its reads cannot be observed."""
+
+    FILES = {"tools/plain.py": "VALUE = 1\n"}
+
+    def judged(self, declaration: str, body: str, kicad_python: str | None = None):
+        setting = Setting({"suite/test_starts.py": unit(declaration, body), **self.FILES})
+        self.addCleanup(setting.directory.cleanup)
+        environment = unit_observe.observed_environment(GIT_ENVIRONMENT, setting.observations, setting.root)
+        environment.pop("KICAD_PYTHON", None)
+        if kicad_python is not None:
+            environment["KICAD_PYTHON"] = kicad_python
+        done = subprocess.run(
+            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(setting.root, "suite")],
+            capture_output=True, text=True, check=False, env=environment)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        setting.ran("t:test")
+        return setting.judge()
+
+    SCRIPT = "os.path.join(REPO, 'tools', 'plain.py')"
+    DECLARED = "{'paths': ['tools/plain.py']}"
+
+    def assert_unseen(self, as_text, as_json, why: str):
+        self.assertEqual(1, as_text.returncode, as_text.stdout)
+        self.assertEqual([("suite/test_starts.py", "unobserved", "tools/plain.py")], findings(as_json))
+        self.assertIn("UNOBSERVED REPOSITORY SCRIPT | suite/test_starts.py | tools/plain.py | "
+                      f"started out of the observer's sight: {why}", as_text.stdout)
+
+    def test_a_script_started_with_the_hook_stripped_from_its_environment_fails_the_unit_naming_it(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        for why, change in (("its environment's PYTHONPATH lacks", "env['PYTHONPATH'] = REPO"),
+                            ("its environment lacks UNIT_OBSERVE_INNER",
+                             "del env['UNIT_OBSERVE_INNER']\nenv.pop('UNIT_OBSERVE_OUTER', None)")):
+            with self.subTest(why=why):
+                body = f"import sys\nenv = dict(os.environ)\n{change}\nsubprocess.run([sys.executable, {self.SCRIPT}], check=True, env=env)"
+                as_text, as_json = self.judged(self.DECLARED, body)
+                self.assertEqual(1, as_text.returncode, as_text.stdout)
+                self.assertEqual([("suite/test_starts.py", "unobserved", "tools/plain.py")], findings(as_json))
+                self.assertIn(why, as_text.stdout)
+
+    def test_a_script_started_by_an_isolated_interpreter_fails_the_unit_naming_the_options(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        for options, why in (("'-I'", "-I"), ("'-E', '-B'", "-E"), ("'-BS'", "-S")):
+            with self.subTest(options=options):
+                body = f"import sys\nsubprocess.run([sys.executable, {options}, {self.SCRIPT}], check=True)"
+                as_text, as_json = self.judged(self.DECLARED, body)
+                self.assert_unseen(as_text, as_json, f"its interpreter is given {why},")
+
+    def test_a_script_run_directly_with_the_hook_stripped_fails_the_unit(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        body = ("import stat, sys\n"
+                f"script = {self.SCRIPT}\n"
+                "subprocess.run([script], check=False, env={'PATH': os.environ['PATH']})")
+        self.FILES = {"tools/plain.py": "#!/usr/bin/env python3\n"}
+        original = Setting.write
+
+        def executable(setting, path, content):
+            original(setting, path, content)
+            if path == "tools/plain.py":
+                os.chmod(os.path.join(setting.root, path), 0o755)
+
+        with mock.patch.object(Setting, "write", executable):
+            as_text, as_json = self.judged(self.DECLARED, body)
+        self.assert_unseen(as_text, as_json, "its environment's PYTHONPATH lacks")
+
+    def test_a_repository_script_given_an_observation_of_its_own_records_its_reads_to_its_starter_too(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        outer = tempfile.TemporaryDirectory()
+        self.addCleanup(outer.cleanup)
+        log = os.path.join(outer.name, "outer.jsonl")
+        open(log, "w", encoding="utf-8").close()
+        script = os.path.join(TOOLS, "unit_reads.py")
+        environment = unit_observe.observed_environment(
+            {**GIT_ENVIRONMENT, unit_observe.OBSERVE_INNER: log}, os.path.join(outer.name, "own"))
+        self.assertNotIn(unit_observe.OBSERVE_INNER, environment)
+        self.assertEqual(log, environment[unit_observe.OBSERVE_OUTER])
+        subprocess.run([sys.executable, script, "--help"], capture_output=True, check=True, env=environment)
+        with open(log, encoding="utf-8") as handle:
+            opened = [record.get("open") for record in map(json.loads, handle)]
+        self.assertIn(script, opened)
+
+    def test_a_unit_declaring_kicad_may_start_it_in_kicads_own_interpreter(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        body = f"import sys\nsubprocess.run([sys.executable, '-I', {self.SCRIPT}], check=True)"
+        declared = "{'paths': ['tools/plain.py'], 'tools': ['kicad']}"
+        as_text, as_json = self.judged(declared, body, kicad_python=sys.executable)
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+        # The interpreter the unit was given as KiCad's still is, when the unit hides the variable before the start.
+        hidden = f"import sys\nos.environ.pop('KICAD_PYTHON')\n{body.split(chr(10), 1)[1]}"
+        self.assertEqual([], findings(self.judged(declared, hidden, kicad_python=sys.executable)[1]))
+        # Neither the declaration without the interpreter being KiCad's, nor KiCad's without the declaration.
+        self.assert_unseen(*self.judged(declared, body), "its interpreter is given -I,")
+        self.assert_unseen(*self.judged(self.DECLARED, body, kicad_python=sys.executable),
+                           "its interpreter is given -I,")
 
 
 class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):

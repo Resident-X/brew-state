@@ -30,6 +30,9 @@ BAR = ("test:Bar", {"rects": [("bar", 0, -1, 10, 1)]})
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/part-bodies.yaml",
+    ],
     "tools": [
         "python",
     ],

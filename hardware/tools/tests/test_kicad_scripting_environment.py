@@ -28,6 +28,7 @@ TOOL_FILES = ("kicad_scripting.py", "zone_refill.py", "zone_fill_diff.py", "chai
 
 UNIT_READS = {
     "tools": [
+        "kicad",
         "python",
     ],
 }

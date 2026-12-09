@@ -219,6 +219,11 @@ def read(root: str, path: str) -> str:
         return handle.read().decode("utf-8")
 
 
+def ahead_of_the_path(folder: str) -> str:
+    """PYTHONPATH with the folder first, keeping what is already on it, so that a child stays observed."""
+    return os.pathsep.join(part for part in (folder, os.environ.get("PYTHONPATH")) if part)
+
+
 def run(root: str, action: str, *extra: str, env: dict | None = None):
     return subprocess.run(
         [sys.executable, SCRIPT, action, "--root", root, "--machine", FOLDER, *extra],
@@ -1579,7 +1584,7 @@ class TheVerdictNamesDocumentSourceAndCommand(Project):
     def test_a_missing_yaml_reader_is_reported_as_a_missing_tool(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C4: The verdict names the document, the source and the regenerating command, in text and JSON
         write(self.root, "shadow/yaml.py", "raise ImportError('absent')\n")
-        result = run(self.root, "check", env={**os.environ, "PYTHONPATH": os.path.join(self.root, "shadow")})
+        result = run(self.root, "check", env={**os.environ, "PYTHONPATH": ahead_of_the_path(os.path.join(self.root, "shadow"))})
         self.assertEqual(1, result.returncode)
         self.assertRegex(result.stderr, r"(?m)^CANNOT RUN \| PyYAML is needed")
 
@@ -2522,7 +2527,7 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         self.addCleanup(shadow.cleanup)
         write(shadow.name, "yaml.py", "raise ImportError('absent')\n")
         write(self.repository.root, SHEET, "by hand\n")
-        result, asked = self.gate(env={"PYTHONPATH": shadow.name})
+        result, asked = self.gate(env={"PYTHONPATH": ahead_of_the_path(shadow.name)})
         self.assertNotEqual(0, result.returncode)
         self.assertEqual([], asked)
         self.assertIn("CANNOT RUN | PyYAML is not installed", result.stderr)

@@ -723,7 +723,9 @@ class EachModuleIsObservedAsAUnitWhenTheRunIsObserved(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with open(os.path.join(folder, "test_a.py"), "w", encoding="utf-8") as handle:
                 handle.write(textwrap.dedent(PASSING))
-            environment = {key: value for key, value in os.environ.items() if not key.startswith("UNIT_OBSERVE")}
+            # No observation of the runner's own: only this unit's log stays, so the runner is observed into it.
+            environment = {key: value for key, value in os.environ.items()
+                           if key == "UNIT_OBSERVE_INNER" or not key.startswith("UNIT_OBSERVE")}
             done = subprocess.run([sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", folder],
                                   capture_output=True, text=True, check=False, env=environment)
             self.assertEqual(0, done.returncode, done.stdout + done.stderr)
@@ -788,8 +790,9 @@ class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
     def run_runner(self, root: str, *extra: str, **environment: str) -> subprocess.CompletedProcess:
         import unit_observe  # noqa: PLC0415
 
+        # This unit's own log is kept: the observation made here hands it on, so the runner stays observed.
         base = {key: value for key, value in os.environ.items()
-                if not key.startswith("UNIT_OBSERVE") and key != "UNIT_PRODUCTS_DIR"}
+                if (key == unit_observe.OBSERVE_INNER or not key.startswith("UNIT_OBSERVE")) and key != "UNIT_PRODUCTS_DIR"}
         observed = unit_observe.observed_environment(base, os.path.join(root, "observations"))
         return subprocess.run(
             [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(root, "tests"), *extra],

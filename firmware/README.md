@@ -751,8 +751,11 @@ hand against the branch.
    records what steps 2 and 3 describe and says it has no base for step 4.
 2. The run passes only when the gates job passes: no unit without a declaration,
    no repository file read outside a unit's inputs, no build whose compiler
-   dependency output names a file outside its declaration, and no failure of the
-   closed-tree run of the host tier. A failure names the unit and the file; fix
+   dependency output names a file outside its declaration, no repository script
+   started where it cannot be observed (its environment without the observer's
+   hook or variables, or `-I`, `-E` or `-S`, unless a tool's own interpreter runs
+   it for a unit declaring that tool), and no failure of the closed-tree run of
+   the host tier. A failure names the unit and the file; fix
    the declaration (or the unit), not the check, and start the run again.
 3. The `unit-durations` artifact of the run, looked up by run id, holds each
    unit's and each product's measured duration. Its `slow_with_fast_tests` list,
