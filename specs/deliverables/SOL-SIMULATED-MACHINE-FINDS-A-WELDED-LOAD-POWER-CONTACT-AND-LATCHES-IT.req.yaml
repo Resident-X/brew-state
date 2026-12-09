@@ -33,6 +33,8 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
     type: depends-on
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+    type: depends-on
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition
@@ -49,9 +51,9 @@ interfaces:
   - firmware/params/indication.declaration (indication table)
   - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
 locus:
-  - marking: created
+  - marking: existing
     ref: firmware switch-on sequence under firmware/src/control/
-  - marking: created
+  - marking: existing
     ref: host tests of the switch-on sequence under firmware/test/
   - marking: existing
     ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'

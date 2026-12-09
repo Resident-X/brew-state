@@ -51,9 +51,9 @@ interfaces:
   - firmware/params/indication.declaration (indication table)
   - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
 locus:
-  - marking: created
+  - marking: existing
     ref: firmware switch-on sequence under firmware/src/control/
-  - marking: created
+  - marking: existing
     ref: host tests of the switch-on sequence under firmware/test/
   - marking: existing
     ref: firmware/emulation/peripherals/spi3.py
