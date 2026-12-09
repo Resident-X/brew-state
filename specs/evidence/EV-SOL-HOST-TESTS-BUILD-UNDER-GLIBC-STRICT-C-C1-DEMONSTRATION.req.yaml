@@ -1,0 +1,17 @@
+id: EV-SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C-C1-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C.C1
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:23:44.007272Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-b507fa727815eddb
+text: |-
+  Change (commit 46f0eadc): firmware/test/test_mains_calibration/test_mains_calibration.c no longer uses M_PI, which glibc's math.h declares only outside strict ISO C; it defines a file-scope constant PI = 3.14159265358979323846 (the digits glibc and macOS give M_PI) and uses it at the two places M_PI was used (window_tolerance_milli and assert_sine_rms), so synthesised samples, assertions and tolerances are unchanged and no build flag changed. Hosted-runner demonstration on the nightly's hosted Linux runner (GCC with glibc, -std=c11): nightly run 48201352807 at 815aca41 (this change included) passed every gate, including fw:test and fw:host-closure, except fw:emulate's two failures that another leaf (H) fixes; the earlier nightly 48166358787 at 4441582c, taken before this change, is the control. Probe run 48234161610 (H/I code) ran H's three tests on Linux with GITHUB_ACTIONS=true, 3/3 OK, and the host tier built under the same toolchain. Verdict: the mains calibration suite compiles and every case passes under GCC with glibc at the project's C standard.
+links:
+  - target: SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C.C1
+    type: satisfies
