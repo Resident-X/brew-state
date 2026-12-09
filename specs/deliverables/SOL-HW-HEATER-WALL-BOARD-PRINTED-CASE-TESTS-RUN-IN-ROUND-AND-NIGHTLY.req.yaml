@@ -29,3 +29,7 @@ links:
     type: depends-on
   - target: SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor for run crun-74f9e5b54415a0c5)
+  fingerprint: 8746788a2e3c11e88dfb54d2b1f18ad015b5ac925cf3de67665a208e7fd7b432
+  gating_profile: ""
