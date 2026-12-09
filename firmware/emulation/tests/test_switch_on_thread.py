@@ -372,7 +372,8 @@ def reset_controller():
 
 def watch():
     try:
-        cues = open(r"%(cue)s").read().split("\\n")[:-1]
+        with open(r"%(cue)s") as handle:
+            cues = handle.read().split("\\n")[:-1]
     except IOError:
         cues = []
     for cue in cues[WATCH["done"]:]:
@@ -407,7 +408,8 @@ def watch_for_resets():
     done = 0
     while True:
         try:
-            asked = open(r"%(cue)s").read().split("\\n")[:-1].count("reset")
+            with open(r"%(cue)s") as handle:
+                asked = handle.read().split("\\n")[:-1].count("reset")
         except IOError:
             asked = 0
         if asked > done:
@@ -638,7 +640,7 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         # post-close reading's four cycles lie after the 200 ms settle.
         self.assertGreater(first, readings[4][0] - 1000)
         self.assertLess(first, readings[4][0] + 12000)
-        self.assertGreaterEqual(readings[5][0] - 80000, first + 200000 - 1000)
+        self.assertGreaterEqual(readings[5][0] - 80000, first + 200000)
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: A controller reset returns the machine to standby, never to a point inside the sequence. A power key already held when the controller comes up or is reset is not a press until it has been released and pressed again
     def test_a_reset_returns_to_standby_and_a_held_key_is_not_a_press(self):

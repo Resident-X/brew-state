@@ -66,6 +66,10 @@ static struct {
     bool read_at_edge[64];
     uint32_t last_edge_ms;
     uint32_t passes;
+    /* Time the contact-open all-off reading takes inside its pass, and how long
+     * after that pass began the next crossing comes; 0 leaves both alone. */
+    uint32_t open_read_ms;
+    uint32_t next_edge_after_open_read_ms;
 } supply;
 
 static bool contact_closed(void)
@@ -86,6 +90,11 @@ static hw_reading_t answer_reading(uint32_t cycles)
         supply.read_cycles[supply.reads] = cycles;
         supply.read_ms[supply.reads] = supply.now_ms;
         supply.read_at_edge[supply.reads] = supply.now_ms == supply.last_edge_ms;
+    }
+    if (supply.reads == 4u && supply.open_read_ms != 0u) {
+        supply.next_edge_ms = (double)(supply.now_ms + supply.next_edge_after_open_read_ms);
+        hw_sim_advance_millis(supply.open_read_ms);
+        supply.now_ms += supply.open_read_ms;
     }
     supply.reads++;
     if (halves > supply.halves) {
@@ -553,6 +562,27 @@ void test_load_power_is_never_commanded_without_a_passed_open_check(void)
     assert_released();
 }
 
+/// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: then load power commanded with every load commanded off, then after a 200 ms settle an all-off reading of equal length
+void test_the_settle_runs_from_the_first_edge_not_from_the_pass_that_commanded_it(void)
+{
+    /* The first edge comes 5 ms into the commanding pass. Half-cycles of 11 ms
+     * leave timer passes between crossings: crossings 191 and 202 ms after that
+     * pass began, with a timer pass at 201, where a settle timed from the pass
+     * would end and its reading would begin at 202, before the 205 that is due. */
+    start_supply(500.0 / 11.0);
+    supply.open_read_ms = 5u;
+    supply.next_edge_after_open_read_ms = 15u;
+    press_power();
+    run_ms(2000u);
+
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(7u, supply.reads);
+    TEST_ASSERT_EQUAL_UINT32(supply.read_ms[4] + 5u, supply.first_rise_ms);
+    TEST_ASSERT_TRUE(supply.read_at_edge[5]);
+    /* The reading's window is the four cycles, 88 ms, that end at it. */
+    TEST_ASSERT_TRUE(supply.read_ms[5] - 88u >= supply.first_rise_ms + 200u);
+}
+
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: after a 200 ms settle an all-off reading of equal length is compared with the contact-open all-off reading, and only then confirmation
 void test_the_post_close_reading_is_compared_with_the_contact_open_one(void)
 {
@@ -727,6 +757,7 @@ int main(void)
     RUN_TEST(test_a_casting_lost_during_the_quiet_wait_is_not_pulsed_open);
     RUN_TEST(test_a_heater_not_pulsed_open_does_not_confirm);
     RUN_TEST(test_load_power_is_never_commanded_without_a_passed_open_check);
+    RUN_TEST(test_the_settle_runs_from_the_first_edge_not_from_the_pass_that_commanded_it);
     RUN_TEST(test_the_post_close_reading_is_compared_with_the_contact_open_one);
     RUN_TEST(test_a_reading_that_cannot_be_trusted_ends_short_of_ready);
     RUN_TEST(test_edges_lost_during_a_pulse_leave_no_heater_on);

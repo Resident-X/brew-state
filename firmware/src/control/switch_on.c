@@ -241,7 +241,6 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
         if (edges - machine->mark_edges >= QUIET_EDGES &&
             read_current(machine, &machine->open_all_off_milli)) {
             machine->load_power = true;
-            machine->mark_millis = now;
             machine->state = SWITCH_ON_SETTLE;
         }
         break;
@@ -324,6 +323,7 @@ void switch_on_step(switch_on_t *machine)
         machine->last_edge_millis = now;
     }
 
+    const switch_on_state_t entered = machine->state;
     switch (machine->state) {
     case SWITCH_ON_STANDBY:
         if (power_pressed(machine, now)) {
@@ -341,5 +341,11 @@ void switch_on_step(switch_on_t *machine)
     show(machine, now);
     if (machine->load_power) {
         hw_proof_of_life_set(true);
+    }
+    /* The settle runs from the first of those edges, which is what commands
+     * load power, so its start is read only once that edge has been produced:
+     * the pass's own time is from before the reading it took. */
+    if (machine->state == SWITCH_ON_SETTLE && entered != SWITCH_ON_SETTLE) {
+        machine->mark_millis = hw_monotonic_millis();
     }
 }
