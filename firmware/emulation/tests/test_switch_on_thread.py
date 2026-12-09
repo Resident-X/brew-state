@@ -357,6 +357,96 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         self.assertTrue(any("pol_out" in f for f in faults), faults)
 
 
+class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: The plant's shorted-switch and stuck-contact currents draw only while the contact is closed
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command
+    def test_a_shorted_switch_or_stuck_contact_draws_with_the_contact_closed_whatever_the_drive(self):
+        expected = {"coffee-heater-switch-shorted": 4.364, "steam-heater-switch-shorted": 4.894,
+                    "pump-switch-shorted": mains_plant.PUMP_SHORTED_AMPS,
+                    "valve-contact-stuck": mains_plant.VALVE_STUCK_AMPS}
+        self.assertEqual(mains_plant.PUMP_SHORTED_AMPS, 0.46)
+        self.assertEqual(mains_plant.VALVE_STUCK_AMPS, 0.19)
+        for name, amps in sorted(expected.items()):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.supply.inject(name)
+                # Contact open: nothing draws, whatever is injected and driven.
+                bench.run(100000)
+                self.assertFalse(bench.supply.contact_closed)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                # Contact made, every drive off: the failed load draws.
+                bench.alive = True
+                bench.run(100000)
+                self.assertTrue(bench.supply.contact_closed)
+                self.assertEqual(bench.driven, [False, False])
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+                # Contact lost again: it stops with the contact, not with a drive.
+                bench.alive = False
+                bench.run(150000)
+                self.assertFalse(bench.supply.contact_closed)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                # Cleared, nothing draws with the contact closed.
+                bench.supply.clear(name)
+                bench.alive = True
+                bench.run(100000)
+                self.assertTrue(bench.supply.contact_closed)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: A shorted heater switch conducts whole half-cycles from a crossing and heats its casting
+    def test_a_shorted_heater_heats_its_casting_and_a_shorted_pump_does_not(self):
+        bench = Bench()
+        bench.supply.inject("steam-heater-switch-shorted")
+        self.assertTrue(bench.supply.is_shorted(mains_plant.STEAM))
+        self.assertFalse(bench.supply.is_shorted(mains_plant.COFFEE))
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.heats(mains_plant.STEAM))
+        self.assertEqual(bench.supply.element_amps(mains_plant.COFFEE), 0.0)
+        self.assertGreater(bench.supply.element_amps(mains_plant.STEAM), 4.0)
+        # Even an open element does not conduct behind a short.
+        bench.supply.inject("steam-heater-open")
+        bench.run(40000)
+        self.assertEqual(bench.supply.element_amps(mains_plant.STEAM), 0.0)
+
+        pump = Bench()
+        pump.supply.inject("pump-switch-shorted")
+        pump.alive = True
+        pump.run(100000)
+        self.assertFalse(pump.supply.is_shorted(mains_plant.COFFEE))
+        self.assertFalse(pump.supply.is_shorted(mains_plant.STEAM))
+        self.assertEqual(pump.supply.stretches, [[], []])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact closes after a delay the test states
+    def test_a_slow_closing_contact_closes_at_the_stated_delay_and_a_normal_one_in_15_ms(self):
+        def closes_after(slow, delay_us=None):
+            bench = Bench()
+            if slow:
+                bench.supply.inject("load-power-slow-to-close")
+                if delay_us is not None:
+                    bench.supply.slow_operate_us = delay_us
+            bench.alive = True
+            start = None
+            while not bench.supply.contact_closed and bench.now < 1000000:
+                bench.run(SAMPLE_US)
+                if start is None and bench.supply._run_since is not None:
+                    start = bench.supply._run_since
+            return bench.supply.closed_us - start
+
+        self.assertLess(closes_after(False), mains_plant.OPERATE_US + 2 * HALF_US)
+        self.assertGreaterEqual(closes_after(False), mains_plant.OPERATE_US)
+        self.assertGreaterEqual(closes_after(True), mains_plant.SLOW_OPERATE_US)
+        self.assertLess(closes_after(True), mains_plant.SLOW_OPERATE_US + 2 * HALF_US)
+        self.assertGreaterEqual(closes_after(True, 123456), 123456)
+        self.assertLess(closes_after(True, 123456), 123456 + 2 * HALF_US)
+
+        # Cleared, the contact is quick again.
+        bench = Bench()
+        bench.supply.inject("load-power-slow-to-close")
+        bench.supply.clear("load-power-slow-to-close")
+        self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
+
+
 class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every one of these channels is the one the boards' pin records name
@@ -385,8 +475,11 @@ class TheRunnersFailureCommands(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: the laptop runner gains the inject and clear command for load power will not make
     def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
         names = sorted(mains_plant.INJECTIONS)
-        self.assertEqual(names, ["coffee-heater-open", "load-power-contact-welded",
-                                 "load-power-will-not-make", "steam-heater-open"])
+        self.assertEqual(names, ["coffee-heater-open", "coffee-heater-switch-shorted",
+                                 "load-power-contact-welded", "load-power-slow-to-close",
+                                 "load-power-will-not-make", "pump-switch-shorted",
+                                 "steam-heater-open", "steam-heater-switch-shorted",
+                                 "valve-contact-stuck"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
             for name in names:
@@ -543,9 +636,12 @@ def watch():
             WATCH["armed"] = True
         elif cue == "reset":
             continue
+        elif cue.startswith("slow-close "):
+            mains_plant.attached().slow_operate_us = int(cue.split()[1])
         elif cue == "dump":
             with open(r"%(dump)s", "w") as handle:
-                handle.write("\\n".join(["first %%s" %% WATCH["first_edge"]]
+                handle.write("\\n".join(["first %%s" %% WATCH["first_edge"],
+                                        "closed %%s" %% mains_plant.attached().closed_us]
                     + ["crossing " + c for c in CROSSINGS]
                     + ["reading " + r for r in READINGS]) + "\\n")
             del CROSSINGS[:]
@@ -688,6 +784,8 @@ class Machine(object):
         with open(self.dumped, encoding="utf-8") as handle:
             lines = [line.split() for line in handle.read().split("\n") if line]
         first = None if lines[0][1] == "None" else int(lines[0][1])
+        closed = [line for line in lines if line[0] == "closed"]
+        self.closed_us = None if not closed or closed[0][1] == "None" else int(closed[0][1])
         crossings = [[int(v) for v in line[1:]] for line in lines if line[0] == "crossing"]
         readings = [[int(v) for v in line[1:]] for line in lines if line[0] == "reading"]
         return first, crossings, readings
@@ -1275,3 +1373,151 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
+
+    LIT = {"PWR", "PRG"}
+
+    def switched_on(self, *injections, slow_close_us=None):
+        machine = Machine(self)
+        for name in injections:
+            machine.session.send("inject " + name)
+        if slow_close_us is not None:
+            machine.cue_in("slow-close %d" % slow_close_us)
+        machine.after(0.5)
+        machine.tap()
+        return machine
+
+    def assert_found(self, machine, injected):
+        """The load-draws state the pins show once the checks have run: load power
+        released with the contact open, no load driven, and PWR and PRG flashing
+        with the fault sound, never the not-confirmed entry."""
+        record = machine.after(4.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        self.assertEqual(truth["injected"], sorted(injected))
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        # Nothing keeps coming: no proof-of-life edge a few seconds on.
+        last_edge = truth["proof_of_life_last_edge_s"]
+        record = machine.after(10.0)
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        lit = {n for n, on in record["indicators"].items() if on}
+        self.assertTrue(lit <= self.LIT)
+        return record
+
+    def assert_pins(self, machine, since_s):
+        changes = [r for r in machine.lines()
+                   if r.get("reason") == "change" and r["sim_s"] > since_s]
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        # The fault sound: two beeps once.
+        beeps = [r["sim_s"] for i, r in enumerate(changes)
+                 if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
+        self.assertEqual(len(beeps), 2)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares
+    def test_each_failed_closed_load_is_caught_at_switch_on_and_shown_as_a_load_drawing(self):
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck"):
+            with self.subTest(injected=name):
+                machine = self.switched_on(name)
+                started = machine.report()["sim_s"]
+                self.assert_found(machine, [name])
+                self.assert_pins(machine, started)
+                # No load ever ran behind the closed contact for long: the
+                # heaters were never pulsed with load power to confirm it once
+                # the short was seen, and nothing conducts now.
+                first, crossings, readings = machine.dump()
+                self.assertIsNotNone(first)
+                self.assertEqual(crossings[-1][4:6], [0, 0])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed
+    def test_a_shorted_coffee_heater_is_found_by_the_post_close_reading_before_any_confirming_pulse(self):
+        machine = self.switched_on("coffee-heater-switch-shorted")
+        self.assert_found(machine, ["coffee-heater-switch-shorted"])
+        first, crossings, readings = machine.dump()
+        # Only the two open pulses, then the post-close reading found it: six
+        # readings in all, and no pulse was begun with the contact commanded.
+        pulses = drive_pulses(crossings)
+        self.assertEqual(pulses, [(0, 10, False, 0), (1, 10, False, 0)])
+        self.assertEqual(len(readings), 6)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: it is found again at the next switch-on while the failure stands
+    def test_a_reset_drops_to_standby_the_next_press_finds_it_again_and_a_cleared_failure_runs_to_ready(self):
+        machine = self.switched_on("pump-switch-shorted")
+        self.assert_found(machine, ["pump-switch-shorted"])
+        machine.cue_in("reset")
+        record = machine.after(2.0)
+        self.assertIsNone(record["condition"])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        machine.tap()
+        self.assert_found(machine, ["pump-switch-shorted"])
+
+        machine.session.send("clear pump-switch-shorted")
+        machine.cue_in("reset")
+        machine.after(2.0)
+        machine.tap()
+        record = machine.after(4.0)
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.055)
+
+    def calibrated_delay_us(self):
+        """A close delay in the gap between the post-close reading and the end
+        of the confirming pulse, taken from the simulated times a normal switch-on
+        stamps: the all-off reading after load power, and the end of the pulse
+        that confirms it, both from the first proof-of-life edge."""
+        machine = self.switched_on()
+        machine.after(4.0)
+        first, crossings, readings = machine.dump()
+        post_close_us = readings[5][0]
+        pulse_end_us = self.pulse_end_us(crossings, post_close_us)
+        self.assertLess(post_close_us, pulse_end_us)
+        self.assertGreater(pulse_end_us - post_close_us, 50000)
+        return (post_close_us + pulse_end_us) // 2 - first
+
+    @staticmethod
+    def pulse_end_us(crossings, after_us):
+        """When the confirming pulse ends: the half-cycle after the last crossing
+        that found a heater drive high past `after_us`."""
+        driven = [c[0] for c in crossings if (c[1] or c[2]) and c[0] > after_us]
+        return driven[-1] + HALF_US
+
+    def assert_close_between(self, machine, bounds_after):
+        """Both bounds as the run stamped them: the end of the post-close
+        reading, the close, the end of the confirming pulse."""
+        first, crossings, readings = machine.dump()
+        post_close_us = readings[5][0]
+        pulse_end_us = self.pulse_end_us(crossings, post_close_us - 1)
+        closed_us = machine.closed_us
+        self.assertIsNotNone(closed_us)
+        self.assertLess(post_close_us, closed_us)
+        self.assertLess(closed_us, pulse_end_us)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test states both bounds from simulated times stamped at the end of the post-close reading, at the close and at the end of the confirming pulse, rather than from assumed delays, and steps simulated time to each
+    def test_a_late_closing_contact_with_a_short_behind_it_is_caught_and_load_power_is_not_kept(self):
+        delay_us = self.calibrated_delay_us()
+        for shorted in ("pump-switch-shorted", "steam-heater-switch-shorted"):
+            with self.subTest(shorted=shorted):
+                machine = self.switched_on("load-power-slow-to-close", shorted,
+                                           slow_close_us=delay_us)
+                started = machine.report()["sim_s"]
+                self.assert_found(machine, ["load-power-slow-to-close", shorted])
+                self.assert_close_between(machine, delay_us)
+                self.assert_pins(machine, started)
+                truth = machine.report()["simulator_truth"]
+                self.assertFalse(truth["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: A contact that closes late is not taken as confirmed with a load drawing while commanded off
+    def test_a_late_closing_contact_with_nothing_behind_it_is_not_a_load_drawing(self):
+        delay_us = self.calibrated_delay_us()
+        machine = self.switched_on("load-power-slow-to-close", slow_close_us=delay_us)
+        record = machine.after(8.0)
+        self.assertNotEqual(record["condition"], "load-draws-while-off")
+        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-slow-to-close"])

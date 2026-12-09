@@ -33,12 +33,26 @@ STEAM = 1
 # effect it has: `element` is the heater element it leaves drawing and heating
 # nothing, or None; `contact_open` holds the load-power contact open although
 # the proof-of-life edges arrive; `contact_welded` holds it closed whatever the
-# proof-of-life output does.
+# proof-of-life output does; `shorted` is the heater element whose switch has
+# failed closed, which conducts whenever the contact is closed whatever its
+# drive; `standing_amps` is a current drawn whenever the contact is closed;
+# `slow_close` makes the contact take the plant's `slow_operate_us` to close.
 class Effect(object):
-    def __init__(self, element=None, contact_open=False, contact_welded=False):
+    def __init__(self, element=None, contact_open=False, contact_welded=False,
+                 shorted=None, standing_amps=0.0, slow_close=False):
         self.element = element
         self.contact_open = contact_open
         self.contact_welded = contact_welded
+        self.shorted = shorted
+        self.standing_amps = standing_amps
+        self.slow_close = slow_close
+
+
+# What a pump whose switch has failed closed and a valve whose contact is stuck
+# draw from the supply at 230 V, root-mean-square: the estimates the load-power
+# decision records, about 460 mA for the pump and about 190 mA for a valve coil.
+PUMP_SHORTED_AMPS = 0.46
+VALVE_STUCK_AMPS = 0.19
 
 
 INJECTIONS = {
@@ -46,12 +60,21 @@ INJECTIONS = {
     "steam-heater-open": Effect(element=STEAM),
     "load-power-will-not-make": Effect(contact_open=True),
     "load-power-contact-welded": Effect(contact_welded=True),
+    "coffee-heater-switch-shorted": Effect(shorted=COFFEE),
+    "steam-heater-switch-shorted": Effect(shorted=STEAM),
+    "pump-switch-shorted": Effect(standing_amps=PUMP_SHORTED_AMPS),
+    "valve-contact-stuck": Effect(standing_amps=VALVE_STUCK_AMPS),
+    "load-power-slow-to-close": Effect(slow_close=True),
 }
 
 LOW_PHASE_MIN_US = 100
 HIGH_PHASE_MIN_US = 50
 # The relay's rated operate time, 15 ms at most (parts-specification.yaml).
 OPERATE_US = 15000
+# How long a contact injected slow to close takes, unless the harness sets
+# another: from the first edge, after the post-close reading of a switch-on and
+# before its confirming pulse ends.
+SLOW_OPERATE_US = 350000
 # From the last rising edge to the contact opening. The main board's circuit
 # proof holds the interlock's removal to at most 100 ms; this stands inside it.
 HOLD_US = 80000
@@ -81,6 +104,9 @@ class MainsPlant(object):
         self.drive = lambda element: False
         self.zero_cross = lambda level: None
         self.injected = set()
+        self.slow_operate_us = SLOW_OPERATE_US
+        # When the contact last closed.
+        self.closed_us = None
         # Whether the supply is connected: with it removed nothing is drawn,
         # nothing heats and there are no zero crossings.
         self.mains = True
@@ -126,8 +152,13 @@ class MainsPlant(object):
             self._run_since = None
         elif (not self.contact_closed and self._edges >= 2
               and not self.holds_contact_open()
-              and now_us - self._run_since >= OPERATE_US):
+              and now_us - self._run_since >= self.operate_us()):
             self.contact_closed = True
+            self.closed_us = now_us
+
+    def operate_us(self):
+        slow = any(INJECTIONS[name].slow_close for name in self.injected)
+        return self.slow_operate_us if slow else OPERATE_US
 
     def proof_of_life(self, level, now_us):
         """The proof-of-life output is `level` from `now_us`."""
@@ -202,6 +233,15 @@ class MainsPlant(object):
         """Whether an injection keeps the contact closed, edges or not."""
         return any(INJECTIONS[name].contact_welded for name in self.injected)
 
+    def is_shorted(self, element):
+        """Whether the element's switch has failed closed."""
+        return any(INJECTIONS[name].shorted == element for name in self.injected)
+
+    def failed_closed_amps(self):
+        """What the loads whose switch has failed closed draw while the contact
+        is closed, apart from the elements."""
+        return sum(INJECTIONS[name].standing_amps for name in self.injected)
+
     def heats(self, element):
         """Whether a driven element heats its casting."""
         return self.mains and self.contact_closed and not self.is_open(element)
@@ -213,7 +253,9 @@ class MainsPlant(object):
         """The aggregate neutral current, root-mean-square."""
         if not self.mains:
             return 0.0
-        return self.standing_amps + self.element_amps(COFFEE) + self.element_amps(STEAM)
+        failed = self.failed_closed_amps() if self.contact_closed else 0.0
+        return (self.standing_amps + failed + self.element_amps(COFFEE)
+                + self.element_amps(STEAM))
 
     # --- the supply, advanced sample by sample ----------------------------
 
@@ -239,7 +281,8 @@ class MainsPlant(object):
 
     def _switch(self, crossing_us):
         for element in (COFFEE, STEAM):
-            conducts = bool(self.drive(element)) and self.heats(element)
+            conducts = ((bool(self.drive(element)) or self.is_shorted(element))
+                        and self.heats(element))
             if conducts:
                 if not self.conducting[element]:
                     self.stretches[element].append([int(crossing_us), 0])

@@ -140,7 +140,7 @@ try:
     supply.zero_cross = lambda level: zero_port.OnGPIO(ZERO_CROSS_PIN[1], level)
     port_of(PROOF_OF_LIFE_PIN).Connections[PROOF_OF_LIFE_PIN[1]].AddStateChangedHook(
         Action[bool](lambda level: supply.proof_of_life(level, now_us())))
-    bridge.attach_heater_gate(supply.heats)
+    bridge.attach_heater_gate(supply.heats, supply.is_shorted)
 
     # How much simulated time an instruction takes, and how often the emulator's
     # time is synchronised with itself: both are set for the host to keep pace

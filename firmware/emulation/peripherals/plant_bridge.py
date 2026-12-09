@@ -177,6 +177,9 @@ class PlantBridge(object):
         # Whether a commanded plain output's element is powered; None where no
         # supply is simulated, and every commanded level then heats.
         self._powered = None
+        # Whether a heater's switch has failed closed, so that it heats at full
+        # whatever level is commanded; None where nothing can.
+        self._shorted = None
 
         # Converter counts for each converter input, refreshed on every step
         # and read by adc1.py in place of a value the harness injected by
@@ -217,7 +220,10 @@ class PlantBridge(object):
             commanded = self._commanded_levels()
             for plain in PLAIN_OUTPUT_CHANNELS:
                 powered = self._powered is None or self._powered(plain)
-                self.actuation_levels[plain] = commanded[plain] if powered else 0
+                level = commanded[plain] if powered else 0
+                if powered and self._shorted is not None and self._shorted(plain):
+                    level = ACTUATION_FULL_SCALE
+                self.actuation_levels[plain] = level
 
     def catch_up(self):
         """Bring a free-running model up to the simulated time now, whether or
@@ -280,10 +286,13 @@ class PlantBridge(object):
         """
         self._commanded_levels = reader
 
-    def attach_heater_gate(self, powered):
+    def attach_heater_gate(self, powered, shorted=None):
         """`powered(channel)` says whether a heater's element has power, asked
-        at each free-running advance."""
+        at each free-running advance; `shorted(channel)`, when given, whether
+        its switch has failed closed, which heats it at full whatever level is
+        commanded."""
         self._powered = powered
+        self._shorted = shorted
 
     def _bind(self):
         lib = self._lib

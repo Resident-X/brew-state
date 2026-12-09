@@ -274,10 +274,25 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     case SWITCH_ON_CONFIRM_PULSE:
         if (pulse_finished(machine, edges, machine->closed_all_off_milli, &draws)) {
             if (draws) {
-                machine->state = SWITCH_ON_READY;
+                /* The heater went off at the edge before this one: the quiet
+                 * wait is counted from there. */
+                wait_from_here(machine, SWITCH_ON_CONFIRMED_ALL_OFF, edges - 1u);
                 break;
             }
             next_confirm_pulse(machine, machine->heater + 1u, edges);
+        }
+        break;
+    case SWITCH_ON_CONFIRMED_ALL_OFF:
+        if (edges - machine->mark_edges >= QUIET_EDGES) {
+            int32_t milliamps = 0;
+            if (read_current(machine, &milliamps)) {
+                if (milliamps - machine->open_all_off_milli >=
+                    SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS) {
+                    hold_off(machine, SWITCH_ON_LOAD_DRAWS);
+                } else {
+                    machine->state = SWITCH_ON_READY;
+                }
+            }
         }
         break;
     default:

@@ -37,6 +37,7 @@ typedef struct {
     uint32_t half_cycles; /* crossings that found the pin high */
     bool contact_commanded; /* proof of life had risen by the time it started */
     uint32_t started_ms;
+    uint32_t ended_halves; /* crossings seen when the pin went low */
 } pulse_t;
 
 static struct {
@@ -48,6 +49,10 @@ static struct {
     bool welded;
     bool never_makes;
     int32_t off_load_ma;
+    /* A load that draws only from the pulse this many have been started
+     * (0: never), as a contact closing late behind one does. */
+    int32_t late_load_ma;
+    uint32_t late_load_after_pulses;
     hw_reading_status_t reading_status;
     int32_t history[HISTORY];
     uint32_t halves;
@@ -68,6 +73,7 @@ static struct {
     uint32_t reads;
     uint32_t read_cycles[64];
     uint32_t read_ms[64];
+    uint32_t read_halves[64];
     bool read_at_edge[64];
     uint32_t last_edge_ms;
     uint32_t passes;
@@ -94,6 +100,7 @@ static hw_reading_t answer_reading(uint32_t cycles)
     if (supply.reads < 64u) {
         supply.read_cycles[supply.reads] = cycles;
         supply.read_ms[supply.reads] = supply.now_ms;
+        supply.read_halves[supply.reads] = supply.halves;
         supply.read_at_edge[supply.reads] = supply.now_ms == supply.last_edge_ms;
     }
     if (supply.reads == 4u && supply.open_read_ms != 0u) {
@@ -139,6 +146,10 @@ static void crossing(void)
     }
     if (contact_closed()) {
         current += supply.off_load_ma;
+        if (supply.late_load_after_pulses != 0u &&
+            supply.pulse_count >= supply.late_load_after_pulses) {
+            current += supply.late_load_ma;
+        }
     }
     supply.conducting_ma = current;
 }
@@ -185,6 +196,9 @@ static void observe(void)
             pulse->half_cycles = 0u;
             pulse->contact_commanded = supply.commanded;
             pulse->started_ms = supply.now_ms;
+        }
+        if (!high && supply.pin[heater] && supply.pulse_count > 0u) {
+            supply.pulses[supply.pulse_count - 1u].ended_halves = supply.halves;
         }
         supply.pin[heater] = high;
     }
@@ -260,6 +274,16 @@ static void press_power(void)
     hw_sim_set_key(HW_PANEL_KEY_POWER, true);
     run_ms(60u);
     hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+}
+
+static uint32_t keys_in(uint32_t mask)
+{
+    uint32_t count = 0u;
+
+    for (; mask != 0u; mask >>= 1) {
+        count += mask & 1u;
+    }
+    return count;
 }
 
 static void assert_standby(void)
@@ -362,8 +386,9 @@ void test_the_press_runs_the_sequence_in_order(void)
     TEST_ASSERT_FALSE(supply.rose_with_a_load_on);
     TEST_ASSERT_TRUE(supply.first_rise_ms > supply.pulses[1].started_ms + 100u);
     /* Each open pulse's own baseline and reading, the contact-open all-off, the
-     * post-close all-off and the confirming reading, all over four cycles. */
-    TEST_ASSERT_EQUAL_UINT32(7u, supply.reads);
+     * post-close all-off, the confirming reading and the all-off after it, all
+     * over four cycles. */
+    TEST_ASSERT_EQUAL_UINT32(8u, supply.reads);
     for (uint32_t i = 0u; i < supply.reads; i++) {
         TEST_ASSERT_EQUAL_UINT32(4u, supply.read_cycles[i]);
         TEST_ASSERT_TRUE_MESSAGE(supply.read_at_edge[i], "a reading was not taken at a crossing");
@@ -591,7 +616,7 @@ void test_the_settle_runs_from_the_first_edge_not_from_the_pass_that_commanded_i
     run_ms(2000u);
 
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
-    TEST_ASSERT_EQUAL_UINT32(7u, supply.reads);
+    TEST_ASSERT_EQUAL_UINT32(8u, supply.reads);
     TEST_ASSERT_EQUAL_UINT32(supply.read_ms[4] + 5u, supply.first_rise_ms);
     TEST_ASSERT_TRUE(supply.read_at_edge[5]);
     /* The reading's window is the four cycles, 88 ms, that end at it. */
@@ -612,6 +637,129 @@ void test_the_post_close_reading_is_compared_with_the_contact_open_one(void)
     press_power();
     run_ms(2000u);
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: A step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off
+void test_a_step_of_50_ma_after_load_power_is_made_is_a_load_drawing_and_49_is_not(void)
+{
+    const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF];
+    bool sounded = false;
+
+    supply.off_load_ma = 50;
+    press_power();
+    for (uint32_t i = 0u; i < 2000u; i++) {
+        run_ms(1u);
+        sounded = sounded || hw_sim_buzzer();
+    }
+    /* Found before any heater was pulsed to confirm: the two open pulses only. */
+    TEST_ASSERT_EQUAL_UINT32(2u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.attempts_with_a_load_on);
+    assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    /* The entry the table declares for it: PWR and PRG, a sound once. */
+    TEST_ASSERT_EQUAL_UINT32(2u, keys_in(entry->keys));
+    TEST_ASSERT_EQUAL_INT(INDICATION_SOUND_FAULT, entry->sound);
+    TEST_ASSERT_TRUE(sounded);
+    TEST_ASSERT_EQUAL_UINT32(entry->keys, hw_sim_indicators() | entry->keys);
+    /* Held off, whatever time passes: nothing retried or commanded. */
+    run_ms(60000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(2u, supply.pulse_count);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+
+    setUp();
+    supply.off_load_ma = 49;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+void test_a_step_of_50_ma_after_a_confirming_draw_is_a_load_drawing_and_49_is_not(void)
+{
+    supply.late_load_ma = 50;
+    supply.late_load_after_pulses = 3u;
+    press_power();
+    run_ms(2000u);
+    /* The coffee heater confirmed the contact; the repeat reading then found the load. */
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[2].channel);
+    assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    /* Load power was kept while the pulse ran and is released now. */
+    TEST_ASSERT_TRUE(supply.pulses[2].contact_commanded);
+
+    setUp();
+    supply.late_load_ma = 49;
+    supply.late_load_after_pulses = 3u;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life());
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the repeat reading begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+void test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heaters_switch_off(void)
+{
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+    /* The confirming heater's 4.36 A is not in a reading that waited: it would
+     * read as a load drawing had it been taken at the switch-off. The last
+     * reading is the repeat one, 9 crossings (4 cycles and 1) after the heater
+     * was switched off. */
+    const uint32_t last = supply.reads - 1u;
+    TEST_ASSERT_EQUAL_UINT32(4u, supply.read_cycles[last]);
+    TEST_ASSERT_TRUE(supply.read_halves[last] - supply.pulses[2].ended_halves >= 9u);
+    TEST_ASSERT_TRUE(supply.read_halves[last] > supply.read_halves[last - 1u]);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off; it is found again at the next switch-on while the failure stands
+void test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_the_next_switch_on(void)
+{
+    supply.late_load_ma = 80;
+    supply.late_load_after_pulses = 3u;
+    press_power();
+    run_ms(2000u);
+    assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    run_ms(60000u);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+
+    /* A reset drops to standby; the press then finds it again. */
+    come_up();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    supply.late_load_after_pulses = 6u;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(6u, supply.pulse_count);
+
+    /* With the failure gone the next switch-on runs to ready. */
+    supply.late_load_ma = 0;
+    come_up();
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life; a reading that cannot be had for the repeat comparison does not show ready
+void test_a_repeat_reading_that_cannot_be_had_does_not_show_ready(void)
+{
+    press_power();
+    /* Run to the confirming pulse, then lose the reading. */
+    while (supply.pulse_count < 3u) {
+        run_ms(1u);
+    }
+    supply.reading_status = HW_READING_FAILED;
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: the aggregate mains current is read by the same reading operation that takes the all-off readings; with no reading to judge by, ready is never shown
@@ -951,16 +1099,6 @@ void test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table(voi
     TEST_ASSERT_FALSE(hw_sim_buzzer());
 }
 
-static uint32_t keys_in(uint32_t mask)
-{
-    uint32_t count = 0u;
-
-    for (; mask != 0u; mask >>= 1) {
-        count += mask & 1u;
-    }
-    return count;
-}
-
 static void tap_power(void)
 {
     hw_sim_set_key(HW_PANEL_KEY_POWER, true);
@@ -1202,6 +1340,11 @@ int main(void)
     RUN_TEST(test_load_power_is_never_commanded_without_a_passed_open_check);
     RUN_TEST(test_the_settle_runs_from_the_first_edge_not_from_the_pass_that_commanded_it);
     RUN_TEST(test_the_post_close_reading_is_compared_with_the_contact_open_one);
+    RUN_TEST(test_a_step_of_50_ma_after_load_power_is_made_is_a_load_drawing_and_49_is_not);
+    RUN_TEST(test_a_step_of_50_ma_after_a_confirming_draw_is_a_load_drawing_and_49_is_not);
+    RUN_TEST(test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heaters_switch_off);
+    RUN_TEST(test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_the_next_switch_on);
+    RUN_TEST(test_a_repeat_reading_that_cannot_be_had_does_not_show_ready);
     RUN_TEST(test_a_reading_that_cannot_be_trusted_ends_short_of_ready);
     RUN_TEST(test_edges_lost_during_a_pulse_leave_no_heater_on);
     RUN_TEST(test_a_refused_heater_command_ends_the_checks);

@@ -43,6 +43,9 @@ typedef enum {
     SWITCH_ON_CLOSED_ALL_OFF,
     /* Load power commanded: a heater pulse confirming it. */
     SWITCH_ON_CONFIRM_PULSE,
+    /* Load power commanded: the all-off reading after a confirming draw, held to
+     * the contact-open reading as the post-close one is. */
+    SWITCH_ON_CONFIRMED_ALL_OFF,
     SWITCH_ON_READY,
     /* No heater drew on confirmation: load power released, every load off, until
      * the retry interval from the release has passed and the whole sequence runs
