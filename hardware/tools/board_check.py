@@ -33,7 +33,9 @@ every design passes, 1 when any fails, 2 when the check cannot run at all.
 
 With --list-reads it runs no check and needs no KiCad and no PyYAML: it lists,
 one per line, every file the designs git tracks read, so a build round can tell
-whether a changed path reaches a board design.
+whether a changed path reaches a board design. With --design PROJECT beside it,
+it lists what that one design reads, the design named by its project file's
+repository path, which is how a design's verification unit is declared.
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import unicodedata
 from fractions import Fraction
@@ -10615,7 +10618,7 @@ DESIGN_RECORD_NAMES = (RECORD_NAME, PIN_RECORD_NAME, CONTROLLER_RECORD_NAME, PAR
                        MANUFACTURER_LIMITS_NAME)
 
 
-def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
+def design_reads(top: str, files: List[str], git: str = "git", only: Optional[str] = None) -> List[str]:
     """Every file, and every folder read whole, that a board design the repository tracks reads.
 
     For each design that is its own folder, written with a trailing slash so a
@@ -10629,6 +10632,8 @@ def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     designs, _, _ = discover(top, files)
     reads: Set[str] = set()
     for design in designs:
+        if only is not None and design.project != only:
+            continue
         reads.add(design.directory + "/" if design.directory else WHOLE_REPOSITORY)
         reads.update(design_files(design, repository)[0])
         for name in DESIGN_RECORD_NAMES:
@@ -10639,13 +10644,30 @@ def design_reads(top: str, files: List[str], git: str = "git") -> List[str]:
     return sorted(reads)
 
 
-def list_reads(root: str, git: str = "git", out=None) -> int:
-    """Print what the designs read, one entry per line, to `out` or standard output; the exit status."""
+def list_reads(root: str, git: str = "git", out=None, only: Optional[str] = None) -> int:
+    """Print what the designs read, or the one design `only` names, one entry per line, to `out`
+    or standard output; the exit status, 1 when `only` names no design the repository tracks."""
     require_python()
     top = require_git(git, root)
-    for entry in design_reads(top, tracked_files(git, top), git):
+    files = tracked_files(git, top)
+    if only is not None and only not in {design.project for design in discover(top, files)[0]}:
+        print(f"board_check: {only} is not the project file of a design git tracks", file=sys.stderr)
+        return 1
+    for entry in design_reads(top, files, git, only):
         print(entry, file=out)
     return 0
+
+
+def record_design_duration(top: str, project: str, seconds: float) -> None:
+    """Record how long one design's check took, as the duration of its verification unit,
+    when the complete verification observes its units (firmware/tools/unit_observe.py)."""
+    if not os.environ.get("UNIT_OBSERVE_DIR"):
+        return
+    tools = os.path.join(top, "firmware", "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import unit_observe  # noqa: PLC0415
+    unit_observe.record_duration(f"design:{project}", seconds)
 
 
 def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.date, yaml, out) -> int:
@@ -10665,8 +10687,10 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
         accepted: List[str] = []
         warnings: List[str] = []
         aged: List[str] = []
+        started = time.monotonic()
         results.append((design.project, check_design(design, repository, kicad_cli, yaml, today, problems[design.project],
                                                      read, accepted, warnings, aged)))
+        record_design_duration(top, design.project, time.monotonic() - started)
         old[design.project] = aged
         figures[design.project] = read
         exceptions[design.project] = accepted
@@ -10709,10 +10733,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--git", default="git", help="git (default: git on the search path)")
     parser.add_argument("--list-reads", action="store_true",
                         help="list every file the board designs read, one per line, without running the check or needing KiCad")
+    parser.add_argument("--design", default=None,
+                        help="with --list-reads, list only what this design reads, named by its project file's repository path")
     args = parser.parse_args(argv)
     try:
         if args.list_reads:
-            return list_reads(args.root, args.git)
+            return list_reads(args.root, args.git, only=args.design)
         return run(args.root, args.kicad_cli, args.git)
     except CannotRun as error:
         print(f"CANNOT RUN | {clean(str(error))}", file=sys.stderr)

@@ -1,0 +1,116 @@
+# The emulation tier's verification units and products, read by firmware/tools/unit_reads.py.
+#
+# Each test module of the emulation suite is a unit and declares its own reads in a
+# module-level UNIT_READS. The builds and simulation runs several modules share are
+# products, declared once here with their own reads and tools and with how each is
+# built (firmware/tools/unit_products.py), so the runner builds each once before
+# the modules that consume it run and its time counts to the product.
+
+suites:
+  - tests: firmware/emulation/tests
+    task: fw:emulate
+    search: [firmware/emulation/tests, firmware]
+
+products:
+  # The plant model's shared library, the closed-loop run's bridge to the host tier's own model.
+  build:plant-library:
+    build: {module: firmware/emulation/tools/run_closed_loop_check.py, call: build_plant_library_here, arguments: {}}
+    files: [firmware/emulation/tools/run_closed_loop_check.py]
+    paths:
+      - firmware/include/
+      - firmware/src/plant/
+    tools: [python, cc]
+    dependencies: firmware/.pio/build/plant_bridge/
+
+  # One full simulated draw of the target artefact under emulation, coupled to the plant model.
+  simulation:closed-loop:
+    build: {module: firmware/emulation/tools/run_closed_loop_check.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_closed_loop_check.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+      - firmware/emulation/peripherals/
+      - firmware/emulation/platform/
+      - firmware/emulation/scripts/
+      - firmware/emulation/tools/pins.json
+      - hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+      - hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+      - hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml
+      - docs/sunbeam-em7000/connector-pinouts.md
+    tools: [python, emulator, cc]
+    products: [build:stm32, build:plant-library]
+
+  # The emulated draw and the host tier's own loop put through the same commanded draw, and how far apart they are.
+  simulation:cross-tier:
+    build: {module: firmware/emulation/tools/run_cross_tier_check.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_cross_tier_check.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+      - firmware/emulation/peripherals/
+      - firmware/emulation/platform/
+      - firmware/emulation/scripts/
+      - firmware/emulation/tools/pins.json
+      - hardware/sunbeam-em7000/main-board/pin-allocation.yaml
+      - hardware/sunbeam-em7000/main-board/controller-input-map.yaml
+      - hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml
+      - docs/sunbeam-em7000/connector-pinouts.md
+    tools: [python, cc]
+    products: [simulation:closed-loop, build:native]
+
+  # The sweep of every coefficient carrying a declared error, both deliveries per end.
+  simulation:parameter-sweep:
+    build: {module: firmware/emulation/tools/run_parameter_sweep.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_parameter_sweep.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+    tools: [python, cc]
+    products: [build:native]
+
+  # The protection margin: a delivery at every corner of the declared error.
+  simulation:protection-margin:
+    build: {module: firmware/emulation/tools/run_protection_margin.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_protection_margin.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+    tools: [python, cc]
+    products: [build:native]
+
+  # Every corner of the declared error run to its settling horizon and checked for settling.
+  simulation:parameter-stability:
+    build: {module: firmware/emulation/tools/run_parameter_stability.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_parameter_stability.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+    tools: [python, cc]
+    products: [build:native]
+
+  # The sweep's determination of which coefficients the machine tells apart, in both readings; the second reading is a sweep of its own.
+  simulation:parameter-identifiability:
+    build: {module: firmware/emulation/tools/run_parameter_identifiability.py, call: run_analysis, arguments: {}}
+    files: [firmware/emulation/tools/run_parameter_identifiability.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+    tools: [python, cc]
+    products: [simulation:parameter-sweep]
+
+  # How hot each thermoblock's casting gets at every corner, over every phase.
+  simulation:casting-peak:
+    build: {module: firmware/emulation/tools/run_casting_peak.py, call: run, arguments: {}}
+    files: [firmware/emulation/tools/run_casting_peak.py]
+    paths:
+      - firmware/params/
+      - firmware/include/
+      - firmware/src/
+    tools: [python, cc]
+    products: [build:native]

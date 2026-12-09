@@ -1,0 +1,65 @@
+# The board tier's verification units, read by firmware/tools/unit_reads.py.
+#
+# Each test file of the board tooling and each test file of the heater wall
+# board's printed case is a unit and declares its own reads in a module-level
+# UNIT_READS. The pre-order check of each board design is a unit, found from the
+# designs git tracks; what a design reads is the board check's own read listing
+# for that design. The frozen-pass check is a unit of its own.
+
+suites:
+  - tests: hardware/tools/tests
+    task: hw:test:round
+    search: [hardware/tools/tests, "."]
+  - tests: hardware/sunbeam-em7000/heater-wall-board/case/tests
+    task: hw:case:test
+    modules: "test_case*.py"
+    support: [hardware/sunbeam-em7000/heater-wall-board/case/tests/conftest.py]
+
+discover:
+  - glob: "**/*.kicad_pro"
+    kind: design
+    task: hw:verify
+  - task: hw:frozen-passes
+    kind: frozen-pass
+    pattern: 'board_history\.py" --frozen'
+    name: frozen-pass-check
+
+units:
+  # Each design reads what the board check's own listing gives for it (its folder,
+  # sheets, libraries and the records it is held to); the reads made inside KiCad
+  # are declared through that listing and are not observed.
+  - id: design:hardware/proof/circuit-review-proof/circuit-review-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/gate-proof/gate-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/method-proof/method-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/record-keys-proof/record-keys-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/proof/review-proof/review-proof.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  - id: design:hardware/sunbeam-em7000/main-board/main-board.kicad_pro
+    files: [hardware/tools/board_check.py]
+    listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
+    tools: [kicad, git, python]
+  # The frozen-pass check reads every layout plan and board file, in the working
+  # tree and in the commits of their history.
+  - id: frozen-pass:frozen-pass-check
+    files: [hardware/tools/board_history.py]
+    paths: ["**/layout-plan.md", "**/*.kicad_pcb"]
+    committed: ["**/layout-plan.md", "**/*.kicad_pcb"]
+    tools: [git, python]

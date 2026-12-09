@@ -1,0 +1,24 @@
+# The machine twin's verification units, read by firmware/tools/unit_reads.py.
+#
+# Each test file of the model build and each test module of the bridge is a unit
+# and declares its own reads in a module-level UNIT_READS. The viewer's test file
+# runs on Node.js, not Python, so it is declared here.
+
+suites:
+  - tests: twin/model/tests
+    task: twin:test:model
+  - tests: twin/bridge
+    task: twin:test:bridge
+
+discover:
+  # The viewer's test files run together, in one Node.js run its launcher starts.
+  - task: twin:test:viewer
+    kind: viewer-test
+    pattern: 'twin/web/test/run\.py'
+    name: twin-viewer
+
+units:
+  - id: viewer-test:twin-viewer
+    files: [twin/web/test/run.py]
+    paths: [twin/web/, twin/model/common.py]
+    tools: [node, python]

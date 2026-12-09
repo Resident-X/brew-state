@@ -76,6 +76,13 @@ WORKMANSHIP = """\
 """
 
 
+UNIT_READS = {
+    "tools": [
+        "python",
+    ],
+}
+
+
 def none_project(**more) -> str:
     """A project file declaring no mains, carrying every workmanship figure."""
     return json.dumps({"text_variables": {"MAINS": "none", **FIGURES, **more}})
@@ -90,12 +97,7 @@ MAINS_RULE = """\
 """
 
 
-def write(root: str, path: str, text: str) -> str:
-    full = os.path.join(root, path)
-    os.makedirs(os.path.dirname(full) or root, exist_ok=True)
-    with open(full, "w", encoding="utf-8") as handle:
-        handle.write(text)
-    return path
+from board_check_test_fixtures import write, Tree, PinRecordTree, netlist_text  # noqa: E402,F401
 
 
 def schematic(*sheets: str) -> str:
@@ -110,28 +112,6 @@ def fake_tool(path: str, script: str, interpreter: str = "/bin/sh") -> str:
         handle.write(f"#!{interpreter}\n" + script + "\n")
     os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
     return path
-
-
-class Tree(unittest.TestCase):
-    """A synthetic repository in a temporary directory."""
-
-    def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(self.scratch.cleanup)
-        self.root = self.scratch.name
-
-    def write(self, path: str, text: str = "") -> str:
-        return write(self.root, path, text)
-
-    def everything(self) -> board_check.Repository:
-        """The tree as a repository tracking every file in it."""
-        files = [os.path.relpath(os.path.join(d, n), self.root).replace(os.sep, "/")
-                 for d, _, names in os.walk(self.root) for n in names]
-        return board_check.Repository(self.root, files)
-
-    def git(self, *args: str) -> None:
-        subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
-                       check=True, capture_output=True)
 
 
 # --- The S-expression reader ---------------------------------------------------
@@ -1618,7 +1598,6 @@ class MainsMembershipIsReadWhereverItIsDeclared(unittest.TestCase):
                  {"items": [{"description": "Track [/AC] on F.Cu, length 2 mm"}]}]
         self.assertEqual(board_check.probed_nets(probe, names), {"/AC] of R9 [x", "/AC"})
         self.assertEqual(board_check.probed_nets(probe[1:], set()), {"/AC"})
-
 
 
 class TheThreeStatementsOfMainsMustAgree(unittest.TestCase):
@@ -4776,6 +4755,28 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.assertIn("hw/tracked/", lines)
         self.assertFalse([line for line in lines if line.startswith("hw/loose")], lines)
 
+    def test_one_design_named_lists_only_what_that_design_reads(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: Each verification unit's inputs are read from its declaration, its imports and the products it names
+        self.design("hw/m/one")
+        self.design("hw/m/two")
+        self.write("hw/m/separation-basis.yaml", SIGNED_RECORD)
+        self.commit()
+        status, lines, error = self.listing("--design", "hw/m/one/board.kicad_pro")
+        self.assertEqual((status, error), (0, ""))
+        self.assertIn("hw/m/one/", lines)
+        self.assertIn("hw/m/separation-basis.yaml", lines)
+        self.assertFalse([line for line in lines if line.startswith("hw/m/two")], lines)
+        _, both, _ = self.listing()
+        self.assertTrue([line for line in both if line.startswith("hw/m/two")], both)
+
+    def test_naming_a_design_the_repository_does_not_track_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: Each verification unit's inputs are read from its declaration, its imports and the products it names
+        self.design("hw/m/one")
+        self.commit()
+        status, lines, error = self.listing("--design", "hw/m/gone/board.kicad_pro")
+        self.assertEqual((status, lines), (1, []))
+        self.assertIn("hw/m/gone/board.kicad_pro is not the project file of a design git tracks", error)
+
     def test_a_folder_that_is_not_a_git_work_tree_cannot_be_listed(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
         with tempfile.TemporaryDirectory() as outside:
@@ -4826,23 +4827,6 @@ channels:
     net: LED
     controller_pin: PB3
 """
-
-
-class PinRecordTree(Tree):
-    """A pin allocation record beside a design two folders down, read as the check reads it."""
-
-    design = board_check.Design("hardware/m/board/board.kicad_pro")
-
-    def record(self, text: str, not_for_manufacture: bool = False):
-        self.write("hardware/m/pin-allocation.yaml", text)
-        found = board_check.find_record(self.root, self.design.directory, name=board_check.PIN_RECORD_NAME)
-        return board_check.read_pin_record(board_check.require_yaml(), self.root, self.design, found, not_for_manufacture)
-
-    def assertFails(self, text: str, location_end: str, words: str, not_for_manufacture: bool = False):
-        channels, problems = self.record(text, not_for_manufacture)
-        self.assertIsNone(channels)
-        self.assertTrue(any(v.rule == "pin_allocation" and v.location.endswith(location_end) and words in v.message
-                            for v in problems), [(v.location, v.message) for v in problems])
 
 
 class ThePinAllocationRecordMustBeUsable(PinRecordTree):
@@ -4946,16 +4930,6 @@ class ThePinAllocationRecordMustBeUsable(PinRecordTree):
     def test_a_synthetic_mark_that_is_not_true_or_false_fails(self):
         # SOL-HW-CONNECTIVITY-CHECK.C3: A design with no usable pin allocation record fails, and a synthetic record passes only a design not for manufacture
         self.assertFails("synthetic: 'yes'\n" + PIN_RECORD, "synthetic", "synthetic is 'yes'", not_for_manufacture=True)
-
-
-def netlist_text(nets: dict) -> str:
-    """KiCad's netlist of the given nets, each name -> its (reference, pin number, pin name or None) nodes."""
-    parts = []
-    for code, (name, nodes) in enumerate(nets.items(), 1):
-        body = "".join(f'(node (ref "{ref}") (pin "{pin}")' + (f' (pinfunction "{function}")' if function else "") + ' (pintype "passive"))'
-                       for ref, pin, function in nodes)
-        parts.append(f'(net (code "{code}") (name "{name}") (class "Default") {body})')
-    return "(export (version \"E\") (nets " + " ".join(parts) + "))"
 
 
 #: A design that satisfies PIN_RECORD: the controller U1 names its pins as KiCad's netlist writes them, with the pin number appended.
