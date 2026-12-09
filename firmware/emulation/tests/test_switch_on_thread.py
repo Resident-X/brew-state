@@ -323,6 +323,12 @@ READINGS = []
 
 
 def watch_now():
+    # The plant stamps its edges after bringing the running core's time up to
+    # date; a stamp taken from a hook on the core without doing the same lags
+    # it by up to a quantum.
+    found, current = WATCH_BUS.TryGetCurrentCPU()
+    if found:
+        current.SyncTime()
     return int(WATCH_MACHINE.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
 
 
@@ -763,7 +769,10 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertIn("1", halted[2:], "no drive pin was high at the halt")
         record = machine.after(1.0)
         truth = record["simulator_truth"]
-        self.assertLessEqual(truth["proof_of_life_last_edge_s"], int(halted[1]) / 1e6)
+        # The halt is written between quanta, so the core may have run up to one
+        # quantum past the instant stamped before the write takes hold.
+        self.assertLessEqual(truth["proof_of_life_last_edge_s"],
+                             int(halted[1]) / 1e6 + float(runner.GLOBAL_QUANTUM_S))
         self.assertLessEqual(truth["contact_opened_s"] - truth["proof_of_life_last_edge_s"], 0.1)
         self.assertFalse(truth["load_power_contact_closed"])
         self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
