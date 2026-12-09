@@ -27,7 +27,7 @@ import numpy as np
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon as ShPolygon, box as sh_box
 from shapely.ops import unary_union
 
-from solids import clean_polygon, polyhedron_between
+from solids import Polyhedron, clean_polygon
 
 Point2 = Tuple[float, float]
 
@@ -377,6 +377,10 @@ class Core:
 
     def gill_cutter(self, vent: Vent) -> Any:
         """The solid a vent cuts from the lid: its section, a parallelogram at the louvre angle, swept along its centre line."""
+        return self.gill_recipe(vent).build()
+
+    def gill_recipe(self, vent: Vent) -> Any:
+        """The vent's cutter as the arguments that make it, for a cut that runs in another process."""
         g = self.gill()
         t, n = _tangents_normals(vent.points)
         p = np.asarray(vent.points, dtype=float)
@@ -388,7 +392,7 @@ class Core:
             left = p + n * (shift + hw)
             right = p + n * (shift - hw)
             rings.append([tuple(q) for q in np.vstack([left, right[::-1]])])
-        return polyhedron_between(rings[0], z_lo, rings[1], z_hi)
+        return Polyhedron(tuple((float(x), float(y)) for x, y in rings[0]), float(z_lo), tuple((float(x), float(y)) for x, y in rings[1]), float(z_hi))
 
     def vent_openings(self, vents: Sequence[Vent]) -> List[Dict[str, Any]]:
         """Each vent as an opening for the finger and drip checks: its sizes and the points a line is cast from."""

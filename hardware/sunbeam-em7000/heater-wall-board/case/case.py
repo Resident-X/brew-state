@@ -76,7 +76,7 @@ from shapely.ops import unary_union  # noqa: E402
 
 import board_geometry as bg  # noqa: E402
 import sexpr  # noqa: E402
-from solids import (box, ccw, chamfer_prism, chamfer_top, chamfered, cyl_v, cyl_z, fuse, offset_polygon, prism, prism_uz,  # noqa: E402,F401
+from solids import (CutDeadline, GeometryPrism, box, ccw, cut_bounded, geometry_cutter, chamfer_prism, chamfer_top, chamfered, cyl_v, cyl_z, fuse, offset_polygon, prism, prism_uz,  # noqa: E402,F401
                     prism_vz, tear_point_v, tear_v, to_mesh)
 from core import (Core, LOCATING_RIB_HALF, LOCATING_RIB_V, Outlet, OutlineRefused, Vent, aperture_boxes, boot_box, case_extent,  # noqa: E402,F401
                   gravity, lean_allowance, pilaster_u, pocket_profile, toe_profile, toe_u)
@@ -903,24 +903,26 @@ def build_lid(m: Model, form: str) -> None:
     if bad:
         raise OutlineRefused("vents break the core's rules: " + "; ".join(f"{k} {', '.join(v)}" for k, v in bad.items()))
     m.info["vents"] = vents
-    if vents:
-        lid = lid.cut(*[core.gill_cutter(v) for v in vents])
     # relief grooves: shallow recesses in the top face that are not through-openings
     grooves = skin.grooves(core)
     m.info["grooves"] = grooves
     m.info["far_end_block"] = skin.block(core).get("reason") if hasattr(skin, "block") else "the skin draws no block"
-    if grooves:
-        lid = lid.cut(*[groove_cutter(g, zt) for g in grooves])
     # lid screw: a 90 degree countersink and the clearance hole
     head_r = P("screws.lid_head_dia_mm") / 2
     hole_r = P("screws.lid_dia_mm") / 2 + 0.2
     depth = head_r + 0.01 - hole_r
     cone = Pos(uc, vc, zt - depth) * Solid.make_cone(hole_r, head_r + 0.01, depth, Plane.XY)
-    lid = lid - cyl_z(uc, vc, za - 3, zt + 1, hole_r) - cone
     # the logo, engraved: the same groove depth in both colour forms, no inlay part
     spec = skin.mark(core, vents)
     depth_m = P("logo.groove_depth_mm")
-    lid = lid - geometry_cutter(spec.geometry, zt - depth_m, zt + 1)
+    # the cutting stage runs under a wall-clock bound, since one native cut can fail to return
+    steps = [(False, [core.gill_recipe(v) for v in vents]), (False, [groove_cutter(g, zt) for g in grooves]),
+             (True, [cyl_z(uc, vc, za - 3, zt + 1, hole_r)]), (True, [cone]), (True, [GeometryPrism(spec.geometry, zt - depth_m, zt + 1)])]
+    try:
+        lid = cut_bounded(lid, steps, P("lid.cut_bound_s"))
+    except CutDeadline as exc:
+        raise OutlineRefused(f"the {skin.name} skin's lid did not finish cutting within the bound of {P('lid.cut_bound_s'):g} s, "
+                             f"with the edge land at {P.S('lines.edge_land_mm'):g} mm; the cutting child was ended") from exc
     m.parts[f"lid_{form}"] = lid
     m.info["mark_geometry"] = spec.geometry
     m.info["logo_outline"] = spec.outline
@@ -956,23 +958,6 @@ def swap_bands(m: Model) -> Dict[str, Tuple[float, float]]:
     thick = P("forms.two.swap_layers") * P("printer.layer_mm")
     zt, zb = P("case.z_lid_top_mm"), m.z_floor_bottom
     return {"lid": (zt - start - thick, zt - start), "tray": (zb + start, zb + start + thick)}
-
-
-def geometry_cutter(shape: Any, z0: float, z1: float) -> Any:
-    """A prism of a shapely geometry (polygons with holes) from z0 to z1, each polygon built as one face with its holes and extruded."""
-    from build123d import Face, Vector, Wire
-    polys = list(shape.geoms) if hasattr(shape, "geoms") else [shape]
-    solids = []
-    for poly in polys:
-        if poly.is_empty or poly.area < 1e-4:
-            continue
-        outer = Wire.make_polygon([Vector(x, y, z0) for x, y in ccw(list(poly.exterior.coords)[:-1])], close=True)
-        inners = [Wire.make_polygon([Vector(x, y, z0) for x, y in ccw(list(ring.coords)[:-1])[::-1]], close=True) for ring in poly.interiors]
-        solid = extrude(Face(outer, inners), z1 - z0)
-        if abs(solid.volume - poly.area * (z1 - z0)) > 1e-3 * poly.area * (z1 - z0) + 1e-6:
-            raise SystemExit(f"a prism of a {poly.area:.2f} mm2 polygon came out with volume {solid.volume:.3f}, not {poly.area * (z1 - z0):.3f}")
-        solids.append(solid)
-    return fuse(solids)
 
 
 def groove_cutter(g: Any, zt: float) -> Any:
@@ -1167,6 +1152,7 @@ def colour_solids(m: Model, form: str) -> Dict[str, Any]:
 def write_3mf(m: Model, form: str, path: str) -> str:
     """One 3MF per colour form, every part a separate object with its own colour."""
     import lib3mf
+    import uuid
     wrapper = lib3mf.Wrapper()
     model = wrapper.CreateModel()
     model.SetUnit(lib3mf.ModelUnit.MilliMeter)
@@ -1181,6 +1167,7 @@ def write_3mf(m: Model, form: str, path: str) -> str:
         mesh = physical_mesh(to_mesh(shapes[name], tolerance=0.01))
         obj = model.AddMeshObject()
         obj.SetName(name)
+        obj.SetUUID(str(uuid.uuid5(uuid.NAMESPACE_URL, f"case-{form}-{name}")))   # a fixed identity, so a repeated build writes the same bytes
         positions, triangles = [], []
         for x, y, z in mesh.vertices:
             p = lib3mf.Position()
@@ -1192,7 +1179,8 @@ def write_3mf(m: Model, form: str, path: str) -> str:
             triangles.append(t)
         obj.SetGeometry(positions, triangles)
         obj.SetObjectLevelProperty(group.GetResourceID(), index[name])
-        model.AddBuildItem(obj, wrapper.GetIdentityTransform())
+        model.AddBuildItem(obj, wrapper.GetIdentityTransform()).SetUUID(str(uuid.uuid5(uuid.NAMESPACE_URL, f"case-{form}-{name}-item")))
+    model.SetBuildUUID(str(uuid.uuid5(uuid.NAMESPACE_URL, f"case-{form}-build")))
     model.QueryWriter("3mf").WriteToFile(path)
     return path
 
