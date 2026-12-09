@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-09T05:03:09.041248Z"
+artifact:
+  kind: external
+  reference: 'docs/sunbeam-em7000/steam-path-assembly.md § Brew run: PTFE tube burst 140 x 0.53 = 74.2 bar >= 60 bar at 113 degC; washer 200 bar working >= 15 bar (flat-face condition recorded); the adaptor joint, and its nut, insert and stud adaptor which the maker rates only as assemblies (550 bar steel, 230 bar copper, 40 bar polyamide tubing, none on PTFE), accepted on the factory precedent (owner, 2026-12-09); the whole run blanked off for a 19.5 bar cold test (1.3 x 15, under the tube''s 20 bar room-temperature working figure), the hot watch and SERTO''s pulsation note recorded; the tap fitting is owned by DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7 and the transducer is not fitted until it is selected'
+  artifact_version: 43122e78307fcbca52b3ea5baabd9c538e06342c
+attested_by: crun-f8f16d292cabfd19
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C4
+    type: satisfies
