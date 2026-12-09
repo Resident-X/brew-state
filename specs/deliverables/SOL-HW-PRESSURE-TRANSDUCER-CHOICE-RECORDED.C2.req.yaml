@@ -1,0 +1,12 @@
+id: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED.C2
+type: criterion
+title: The constraints record's marks on the steam-path transducer actually fitted are ended with sourced figures
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Every row of the constraints record that names this leaf as the work that ends it is ended: the fitted steam-path transducer's proof pressure, burst pressure and full scale checked against the basis from its own datasheet, its media temperature rating checked against the temperature its leg delivers, its insulation as published, and its price and stock with where it is bought, each with its figure and source and the pending mark removed. The list of readings left open no longer names the steam-path transducer. A mark on insulation carried to bring-up ends on the stated measurement and its limit. Out of scope: rows that name other work, the brew-path transducer's among them.
+links:
+  - target: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED
+    type: criterion-of

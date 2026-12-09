@@ -1,13 +1,13 @@
 id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7
 type: criterion
-title: The fitting that opens the brew path for the transducer's tap is selected once the tap's siting is established and judged as the joining parts are
+title: The fitting that opens the brew path for the transducer's tap is selected once the inspected check-valve finding sites the tap, and judged as the joining parts are
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 closes_by: cascade
-text: |-
-  The fitting that opens the brew path for the brew-path transducer's tap, a tee or a port in the line or on the block, is selected once the brew-path inspection has established where the tap is sited, and is judged as the parts joining the transducer to the brew path are judged: against the brew pump's maximum pressure at the coffee side's highest water temperature, from its maker's current document, or, where it is a compression joint on PTFE tube of the factory line's form, on the factory precedent with the bring-up test. Until it is selected the brew-path transducer is not fitted.
+text: |
+  The fitting that opens the brew path for the brew-path transducer's tap, a tee or a port in the line or on the block, is selected once the brew-path inspection has established whether a check valve lies between the brew pump's outlet and the block (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2), and so where the tap is sited by the rule DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT records. It is judged as the parts joining the transducer to the brew path are judged: against the brew pump's maximum pressure at the coffee side's highest water temperature, from its maker's current document, or, where it is a compression joint on PTFE tube of the factory line's form, on the factory precedent with the bring-up test. Until it is selected the brew-path transducer is not fitted.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
     type: criterion-of
