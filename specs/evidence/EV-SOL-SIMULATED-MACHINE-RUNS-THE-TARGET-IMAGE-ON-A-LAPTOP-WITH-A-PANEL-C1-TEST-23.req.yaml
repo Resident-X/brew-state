@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL-C1-TEST-23
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-08T09:55:23.169053Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_simulated_machine.py::test_a_commanded_heater_warms_the_plant_and_what_the_firmware_converts
+  artifact_version: fe0c4932e1cc938465c722598637bc00da7f86a0
+attested_by: crun-59e1d04ab1e0a6c0
+links:
+  - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1
+    type: satisfies

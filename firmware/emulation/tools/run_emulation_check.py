@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 import provision  # noqa: E402  (path is set immediately above)
 import register_map  # noqa: E402
 import seam_channels  # noqa: E402
+import simulated_channels  # noqa: E402
 
 # The environment whose artefact is the one that would be flashed, and the file
 # that environment's build writes. Held here rather than passed in, because a
@@ -46,6 +47,9 @@ SCRIPT_TEMPLATE = os.path.join(EMULATION_DIR, "scripts", "emulation_check.resc.i
 EXERCISE = os.path.join(EMULATION_DIR, "scripts", "exercise.py")
 STRAY_STORES = os.path.join(EMULATION_DIR, "scripts", "stray_stores.py")
 PERIPHERALS = os.path.join(EMULATION_DIR, "peripherals")
+# Where the panel ports' models import their shared module from, in any run of
+# the emulator started from this tier's tooling.
+os.environ.setdefault("BREW_STATE_PANEL_MODEL_DIR", PERIPHERALS)
 
 DEFAULT_PIO = os.path.expanduser(os.environ.get("PIO", "~/.platformio/penv/bin/pio"))
 
@@ -96,29 +100,13 @@ def render(template_path, destination, substitutions):
     return destination
 
 
-#: The main board's pin allocation record, which names the mains measurement
-#: chip's select, data-ready and reset pins, and the record's names for them.
-PIN_RECORD = os.path.abspath(os.path.join(
-    FIRMWARE_DIR, "..", "hardware", "sunbeam-em7000", "main-board", "pin-allocation.yaml"))
-MAINS_CHIP_PINS = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
-
-
-def mains_chip_pins(record=PIN_RECORD):
+def mains_chip_pins(record=simulated_channels.PIN_RECORD):
     """{"select" | "data_ready" | "reset": (port letter, pin number)} for the mains
     measurement chip, as the board's pin allocation record gives them."""
-    import yaml
-
-    with open(record, encoding="utf-8") as handle:
-        channels = yaml.safe_load(handle).get("channels") or []
-    by_name = dict((entry.get("channel"), entry.get("controller_pin")) for entry in channels)
-    pins = {}
-    for role, name in MAINS_CHIP_PINS.items():
-        pin = by_name.get(name)
-        matched = re.match(r"^P([A-K])([0-9]{1,2})$", str(pin or ""))
-        if matched is None:
-            raise EmulationError("%s gives no controller pin for %s" % (record, name))
-        pins[role] = (matched.group(1), int(matched.group(2)))
-    return pins
+    try:
+        return simulated_channels.mains_chip_pins(record)
+    except simulated_channels.RecordError as error:
+        raise EmulationError(str(error))
 
 
 def pin_number(pin):
@@ -177,11 +165,18 @@ CHECKED_PERIPHERALS = {
     "syscfg": "SYSCFG",
     "exti": "EXTI",
     "gpioPortA": "GPIOA",
+    "gpioPortB": "GPIOB",
     "gpioPortC": "GPIOC",
     "gpioPortD": "GPIOD",
+    "gpioPortE": "GPIOE",
     "flashController": "Flash",
     "fmcBank1Control": "FMC",
 }
+
+#: The checked peripherals the artefact does not yet touch: the panel's two ports,
+#: which are on the machine for the simulated panel to press keys at and read
+#: indicators from. An access to one is held to the part's offsets like any other.
+UNDRIVEN_PERIPHERALS = ("gpioPortB", "gpioPortE")
 
 #: The debug block is not in the part's register description, so the one
 #: register modelled of it is declared here: the identity register, from the
@@ -196,6 +191,12 @@ def access_log_commands():
         for name in sorted(list(CHECKED_PERIPHERALS) + [DEBUG_PERIPHERAL]))
 
 
+#: The part's two banks of flash, and where its memory map leaves flash for RAM.
+FLASH_BASE = 0x08000000
+FLASH_BYTES = 0x200000
+RAM_BASE = 0x20000000
+
+
 def image_of(elf_path, base, length):
     """The bytes the emulator will hold in `length` bytes of flash from `base`.
 
@@ -205,6 +206,52 @@ def image_of(elf_path, base, length):
     both sides are derived from the same file, by different routes.
     """
     image = bytearray(length)
+    for physical, contents in load_segments(elf_path):
+        start = physical - base
+        # A segment reaching past the window gives it the part that lies inside.
+        first, last = max(start, 0), min(start + len(contents), length)
+        if first < last:
+            image[first:last] = contents[first - start:last - start]
+    return bytes(image)
+
+
+def image_span(elf_path, base=FLASH_BASE, length=FLASH_BYTES):
+    """How many bytes from `base` the artefact's flash segments occupy.
+
+    Taken from where the segments end, not from what they hold: a segment ending
+    in zero bytes is loaded to its end like any other. A flash segment reaching
+    past `length` is refused, so that no comparison covers only part of the image.
+    """
+    span = 0
+    for physical, contents in load_segments(elf_path):
+        if base <= physical < RAM_BASE:
+            end = physical - base + len(contents)
+            if end > length:
+                raise EmulationError(
+                    "%s loads to 0x%08X, past the %d bytes of flash at 0x%08X"
+                    % (elf_path, base + end, length, base))
+            span = max(span, end)
+    if not span:
+        raise EmulationError("%s loads nothing at 0x%08X" % (elf_path, base))
+    return span
+
+
+def expected_image_digest(elf_path, reported):
+    """The digest the emulator's `reported` image has to carry.
+
+    Over the artefact's whole span, whatever the run says it read: a run that
+    read any other range has compared something else and is refused.
+    """
+    length = image_span(elf_path)
+    if (reported["base"], reported["length"]) != (FLASH_BASE, length):
+        raise EmulationError(
+            "the run compared %d bytes from 0x%08X, but %s occupies %d bytes from 0x%08X"
+            % (reported["length"], reported["base"], elf_path, length, FLASH_BASE))
+    return fnv1a64(image_of(elf_path, FLASH_BASE, length))
+
+
+def load_segments(elf_path):
+    """(physical address, bytes) of each loadable segment the artefact holds."""
     with open(elf_path, "rb") as handle:
         data = handle.read()
     if data[:4] != b"\x7fELF":
@@ -227,11 +274,7 @@ def image_of(elf_path, base, length):
         file_size = word(entry + 0x10, 4)
         if file_size == 0:
             continue
-        start = physical - base
-        if start < 0 or start + file_size > length:
-            continue
-        image[start:start + file_size] = data[file_offset:file_offset + file_size]
-    return bytes(image)
+        yield physical, data[file_offset:file_offset + file_size]
 
 
 def fnv1a64(data):
@@ -462,6 +505,7 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
         {"PLATFORM": platform_file, "ELF": artefact["path"], "LOG": log_file,
          "SVD": tooling["svd"], "EXERCISE": EXERCISE,
          "CHANNEL_MAP": machine_setup_commands(), "ACCESS_LOG": access_log_commands(),
+         "PERIPHERALS": PERIPHERALS, "IMAGE_LENGTH": str(image_span(artefact["path"])),
          "AFTERWARDS": "include @%s" % STRAY_STORES if stray_stores else ""})
 
     completed = subprocess.run(
@@ -492,9 +536,8 @@ def run(pio=DEFAULT_PIO, build=True, stray_stores=False):
             "the emulation run did not finish. Emulator output follows:\n%s\n%s"
             % (completed.stdout[-8000:], completed.stderr[-4000:]))
 
-    expected = findings["image"]
-    findings["expected_image_fnv1a64"] = fnv1a64(
-        image_of(artefact["path"], expected["base"], expected["length"]))
+    findings["expected_image_fnv1a64"] = expected_image_digest(
+        artefact["path"], findings["image"])
     return findings
 
 

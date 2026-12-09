@@ -13,6 +13,7 @@
 # in tightly-coupled data memory that the artefact never branches to of its own accord.
 # Reaching a channel therefore means the artefact's own instructions reached it.
 
+
 from Antmicro.Renode.Peripherals.CPU import RegisterValue
 
 machine = monitor.Machine
@@ -25,10 +26,10 @@ cpu = machine["sysbus.cpu"]
 CALL_TRAP = 0x20000100
 CALL_SCRATCH = 0x20000200
 
-# The window of flash whose loaded contents are reported back, so that what ran
-# can be compared against the artefact on disk rather than taken on trust.
+# The flash whose loaded contents are reported back, so that what ran can be
+# compared against the artefact on disk rather than taken on trust. How far the
+# artefact reaches is IMAGE_LENGTH, which the emulator script defines.
 IMAGE_BASE = 0x08000000
-IMAGE_LENGTH = 0x20000
 
 ADC1_BASE = 0x40022000
 ADC1_INJECT = ADC1_BASE + 0xF0

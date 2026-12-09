@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4
 type: criterion
 title: Every channel the simulated machine models is one the boards' records name
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  Every pin and converter channel the simulated machine models is resolved from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record, and a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give. A channel the records do not name is absent from the models. Out of scope: adding the models of channels the later leaves need.
+  Every pin and converter channel the simulated machine models is resolved from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record, and a check over the whole set of modelled channels fails for one the records do not name or one wired to a pin other than the records give. A channel the records do not name is absent from the models. The panel's key names are the words the indication declaration uses (PWR, MAN, ONE, TWO, PRG), held in one name table that pins each name to the record's key channel, with no field added to the board records, and a check fails when a name is pinned to a channel other than the one the panel connector pin gives it, the pin-to-word map being the one in the machine's connector pinout record. The round gate's emulation read list names every record the runner or its checks read, so a change to one selects the emulation tier. Out of scope: adding the models of channels the later leaves need.
 links:
   - target: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL
     type: criterion-of

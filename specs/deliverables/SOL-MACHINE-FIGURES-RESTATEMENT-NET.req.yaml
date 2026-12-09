@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: 'A figure a table row holds has one owner: the restatement net, dated readings, the register of dated records and the report'
 status: active
-version: 1
+version: 2
 text: |
   The second step of the first increment of DEC-MACHINE-FIGURES-ARE-YAML-TABLES-DOCUMENTS-SUBSTITUTE (the channels the controller serves), on the table form, provenance, row marker and channel table SOL-MACHINE-FIGURES-CHANNEL-TABLE delivers, which it uses unchanged. It gives the generator the restatement net, so that a figure a table row holds has one owner in every document and note of the machine's folder, and it lands the net on the real machine record for the channel rows. Its successor SOL-MACHINE-FIGURES-COMPUTED-FIGURES, and the increments after it, add rows, tables and computed figures that the net then also covers.
 
@@ -19,6 +19,8 @@ text: |
 
   What it retires. A figure the net finds in a note of the machine folder is substituted, declared a coincidence or marked a dated reading, and the check over the machine folder passes with the register and every note template in the reads listing, so the round's existing selection runs the check when one changes and the nightly runs it always. Every refusal, listing and report prints in text and in JSON; each refusal names the fix, the row to substitute or the declaration to add. tables/README.md and the generator's top-of-file marker reference gain the dated-reading marker, the register, the report and every net refusal; the description of the component document check in the project instructions and the firmware README names the register and the note templates.
 
+  Settled before the build. Four of the machine folder's notes need a ruling of their own, because the net finds each restating a channel row's figure. The cost estimate (controller-board-cost-estimate.md) is declared a dated record in the register by this increment, with its amendment trail, and is not made a template; SOL-MACHINE-FIGURES-PARTS-AND-COST-TABLES keeps that declaration rather than adding it. The reference machine declaration (reference-machine.md) and the wiring record (connector-pinouts.md) become note templates under the restatement rule only; each joins the closed-world record documents in the increment that makes it a record document (SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES and SOL-MACHINE-FIGURES-HARNESS-TABLE), and until then a channel figure row whose basis cites the declaration owns that figure and the declaration substitutes it. The design constraints record (controller-board-design-constraints.md), from which the table check reads the shared evidence grades, becomes a note template whose evidence grades section holds no marker: the grades are read from that section of the template, so the table check never depends on its own rendering, and a marker inside that section is refused, naming its line. The procedure tables/README.md is not made a template: its examples are rewritten to figures no row holds, and it stays under the restatement rule as any note. A bare integer of three or more digits is verbatim only to a count cell holding the same number. A record document's figure declared authored with the supply-rail reason stays as the in-flight rule has it until SOL-MACHINE-FIGURES-CONFIGURATION-AND-DEVICE-TABLES makes each rail a row; in a note or a note template a rail spelling that a row holds is a match like any other and is substituted or declared a coincidence. A note with a template is read by the net through its template, never through its rendered file, and every rendered note stays a source for the generator's existing guard against a figure a source states. A committed rendered note that differs from what its template renders fails the check, naming the note, its template and the regenerate command, and regeneration rewrites it.
+
   It advances, and does not complete, the requirement criterion that what is derived from the record agrees with it, which the parts and cost increment completes. Out of scope: computed figures and their provenance, which SOL-MACHINE-FIGURES-COMPUTED-FIGURES delivers; the configuration, device, harness, parts and cost rows, which the later increments add; the board design records under hardware/; the kept-history copies under controller-design/; selecting any part.
 links:
   - target: DEL-MACHINE-FIGURES-HELD-IN-TABLES.C1
@@ -29,3 +31,7 @@ links:
     type: depends-on
   - target: REQ-MACHINE-RECORD-001.C6
     type: targets
+brief_confirmation:
+  confirmer: claude-sonnet-5-5 (independent brief reviewer, run crun-ad99ac6472cfdf66)
+  fingerprint: 08f7f17141f90bc8b9a57b6185e14be8c9a60de6f0bc65038ee6751a43a0418a
+  gating_profile: ""

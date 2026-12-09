@@ -1,0 +1,23 @@
+# The simulated machine, as the emulator is given it: the same machine and the
+# same artefact as every other run of this tier, left to run free.
+
+# Errors only: the run is paced to real time, and an error here is a model or the
+# emulator failing, which the runner reports.
+logFile @{{LOG}} true
+logLevel 3
+
+mach create "brew-state-simulated"
+
+machine LoadPlatformDescription @{{PLATFORM}}
+
+# The artefact itself: the file the target build wrote, handed to the emulator as
+# it stands.
+sysbus LoadELF @{{ELF}}
+cpu VectorTableOffset 0x08000000
+
+sysbus ApplySVD @{{SVD}}
+
+python "SETTINGS_FILE = r'{{SETTINGS}}'"
+include @{{CONTROLLER}}
+
+quit

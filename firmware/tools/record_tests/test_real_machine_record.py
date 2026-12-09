@@ -85,7 +85,7 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         self.assertEqual("pass", json.loads(result.stdout)["verdict"])
         text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
                               capture_output=True, text=True, check=False)
-        self.assertIn("PASSED: 4 document(s) match regenerated output.", text.stdout)
+        self.assertIn("PASSED: 8 document(s) match regenerated output.", text.stdout)
 
     def test_the_reads_listing_names_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
@@ -195,6 +195,8 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
             text = real_text(f"{MACHINE}/templates/{name}.tmpl")
             for match in generator.MARKER.finditer(text):
                 fields = generator._fields(match.group(1))
+                if fields[:2] == ["quote", "coincidence"]:
+                    fields = ["quote", *fields[3:]]
                 if fields[:2] == ["quote", "file"] and fields[2].startswith("controller-design/"):
                     kept += 1
                     for found in generator.figures(fields[4]):
@@ -277,13 +279,15 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
                     shutil.copy(source, os.path.join(root, path))
             self.assertEqual("pass", generator.run(root, write=False)["verdict"])
             figures = f"{REAL_TABLES}/channel-figures.yaml"
-            row = "coffee-thermoblock-temperature-sensor-signal-100-kohm"
+            # A row no anchor quotes and no coincidence names: a change to one that is would
+            # be refused until those are read again.
+            row = "operator-panel-keys-signal-47-ohm"
             before = {d: real_text(d) for d in REAL_DOCUMENTS}
             with open(os.path.join(root, figures), encoding="utf-8") as handle:
                 data = yaml.safe_load(handle)
             (changed,) = [r for r in data["rows"] if r["id"] == row]
-            self.assertEqual("100 kΩ", changed["figure"])
-            changed["figure"] = "120 kΩ"
+            self.assertEqual("47 Ω", changed["figure"])
+            changed["figure"] = "68 Ω"
             with open(os.path.join(root, figures), "w", encoding="utf-8") as handle:
                 yaml.safe_dump(data, handle, sort_keys=False, allow_unicode=True, width=10**9)
             report = generator.run(root, write=False)
@@ -300,8 +304,8 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
             for document in (REAL_DOCUMENTS[0], REAL_DOCUMENTS[2], REAL_DOCUMENTS[3]):
                 with open(os.path.join(root, document), encoding="utf-8") as handle:
                     regenerated = handle.read()
-                self.assertIn("120 kΩ", regenerated, document)
-                self.assertLess(regenerated.count("100 kΩ"), before[document].count("100 kΩ"), document)
+                self.assertIn("68 Ω", regenerated, document)
+                self.assertLess(regenerated.count("47 Ω"), before[document].count("47 Ω"), document)
             self.assertEqual("pass", generator.run(root, write=False)["verdict"])
 
 
@@ -436,6 +440,65 @@ class TheCheckTaskPrintsOneJsonDocumentWhileTheRecordTestsRun(unittest.TestCase)
         self.assertEqual("", outputs[1].stdout)
         self.assertIn("PASSED: 1 modules, 1 tests", outputs[1].stderr)
         self.assertEqual("pass", json.loads("".join(output.stdout for output in outputs))["verdict"])
+
+
+class TheRealRecordAgreesWithTheNet(unittest.TestCase):
+    def test_the_register_declares_the_two_dated_records_and_the_generated_note(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: The real machine record regenerates in agreement with the net
+        rows = {row["file"]: row for row in real_table("dated-records")["rows"]}
+        self.assertEqual("dated record", rows["controller-board-division.md"]["kind"])
+        self.assertEqual("dated record", rows["controller-board-cost-estimate.md"]["kind"])
+        made = rows["converter-resolution-and-settling.md"]
+        self.assertEqual(("generated", "firmware/tools/converter_resolution.py"), (made["kind"], made["tool"]))
+        self.assertEqual(3, len(rows))
+
+    def test_every_note_stating_a_channel_figure_is_a_template_and_no_undeclared_anchor_remains(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: every note the restatement rule found stating a channel row's figure is a template and no anchor whose figure a channel row holds remains
+        report = generator.run(REPOSITORY, write=False)
+        self.assertEqual(("pass", []), (report["verdict"], report["errors"]))
+        notes = {f"{MACHINE}/{name}.md" for name in (
+            "reference-machine", "connector-pinouts", "controller-board-design-constraints",
+            "controller-board-function-forms")}
+        self.assertLessEqual(notes, {e["document"] for e in report["documents"]})
+        sources = generator.Sources(REPOSITORY, generator.Machine())
+        held = sources.held()
+        for renderer in generator.render_all(sources):
+            standing = generator.figures(renderer.output, renderer.document.endswith(".csv"), integers=True)
+            for start in renderer.anchors:
+                (end,) = {e for s, e, _, _ in renderer.spans if s == start}
+                if renderer.anchored_keys(start, end, standing) & set(held):
+                    self.assertTrue(start in renderer.excused or start in renderer.dated,
+                                    (renderer.template, renderer.output[start:end]))
+
+    def test_the_tables_readme_documents_the_dated_record_input_and_the_fix_for_each_of_its_refusals(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C8: tables/README.md gives each net refusal's message with the fix it names
+        (row,) = [line for line in real_text(f"{MACHINE}/tables/README.md").splitlines()
+                  if line.startswith("| `table-inputs` |")]
+        self.assertIn('{record: dated-records:ROW, section: ..., date: "YYYY-MM-DD"}', row)
+        for words in ("names no dated record the register holds", "names no section of the record",
+                      "names no reading or amendment date", "has no key"):
+            self.assertIn(f"`{words}`", row)
+            self.assertIn(words, " ".join(real_text("firmware/tools/generate_component_docs.py").replace(
+                '"\n                      "', "").split()))
+
+    def test_the_reads_listing_and_the_descriptions_name_the_register_and_the_note_templates(self):
+        # SOL-MACHINE-FIGURES-RESTATEMENT-NET.C7: the reads listing names the register and every note template, and the descriptions name them
+        listed, report = generator.reads(REPOSITORY)
+        self.assertEqual([], report["errors"])
+        self.assertIn(f"{MACHINE}/tables/dated-records.yaml", listed)
+        templates = os.listdir(os.path.join(REPOSITORY, MACHINE, "templates"))
+        note_templates = [name for name in templates if name.endswith(".md.tmpl")
+                          and f"{MACHINE}/{name[:-5]}" not in REAL_DOCUMENTS]
+        self.assertEqual(4, len(note_templates))
+        for name in note_templates:
+            self.assertIn(f"{MACHINE}/templates/{name}", listed)
+        instructions = " ".join(real_text("CLAUDE.md").split())
+        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        notes = " ".join(real_text("firmware/README.md").split())
+        readme = notes[notes.index("The round also runs the component document check"):]
+        for words in (gates, readme[:readme.index("The complete verification")]):
+            self.assertIn("the register of dated records (`tables/dated-records.yaml`)", words)
+            self.assertIn("the note templates", words)
 
 
 if __name__ == "__main__":

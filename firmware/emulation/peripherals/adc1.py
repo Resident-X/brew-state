@@ -432,6 +432,8 @@ elif request.IsRead:
         registers[ISR] = registers.get(ISR, 0) & ~ISR_EOC
         index = _selected_input()
         bridge = _plant_bridge()
+        if bridge is not None:
+            bridge.on_converter_read()
         if index is None:
             request.Value = 0
         elif bridge is not None:

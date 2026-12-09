@@ -2,11 +2,11 @@ id: SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED.C2
 type: criterion
 title: Each transducer candidate the record cites is checked against that media temperature
 status: active
-version: 1
+version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  The check that closes the basis against the chosen part includes the part's own datasheet media temperature rating, recorded against the part with its source and revision or read date. Each candidate the record already cites is checked against the stated temperature, or, where the chosen form places the part behind a condensate leg, against the temperature the leg's design delivers to the part; a candidate whose rating falls short of the temperature it meets, such as one limited to 125 degC media exposed to the steam directly, is recorded as unfit, and a candidate whose datasheet gives no media temperature is recorded as absent, not adequate. Out of scope: choosing the part, which the board design task does against the recorded basis.
+  The check that closes the basis against the chosen part includes the part's own datasheet media temperature rating, recorded against the part with its source and revision or read date. Each candidate the constraints record cites, the Ashcroft S1 and the XDB401, is checked against the stated temperature, the steam met directly: the Ashcroft S1, limited to 125 degC media, is recorded as unfit for bare steam, and the XDB401, whose cited source gives no media temperature, is recorded as absent, not adequate. Out of scope: the condensate leg, the temperature it delivers to the part and the check of the part actually fitted against that temperature, and choosing the part, all of which the steam-path assembly's design task does against the recorded basis.
 links:
   - target: SOL-HW-STEAM-TRANSDUCER-MEDIA-TEMPERATURE-RECORDED
     type: criterion-of

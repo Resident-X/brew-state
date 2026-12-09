@@ -10,8 +10,11 @@ import hashlib
 import json
 import os
 import re
+import signal
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -19,11 +22,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
 FIRMWARE_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, HERE)
 
 import build_plant_library  # noqa: E402
 import register_map  # noqa: E402
 import run_closed_loop_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
+from synthetic_elf import run_over_a_large_artefact  # noqa: E402
 
 FINDINGS = None
 
@@ -381,6 +386,62 @@ class ClosedLoopRunsAFullSimulatedDraw(unittest.TestCase):
             FINDINGS["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"],
             "flash under emulation does not hold the loadable segments of the artefact")
 
+    # SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C4: the run is evidence
+    # about the artefact actually built
+    def test_the_comparison_covers_the_whole_of_the_artefact(self):
+        artefact = FINDINGS["artefact"]["path"]
+        self.assertEqual(FINDINGS["image"]["length"], runner.base.image_span(artefact))
+        with mock.patch.object(runner.build_plant_library, "build", return_value="none"):
+            findings, contents = run_over_a_large_artefact(self, runner, runner.base)
+            self.assertEqual(findings["image"]["length"], len(contents))
+            self.assertEqual(findings["expected_image_fnv1a64"], runner.base.fnv1a64(contents))
+            with self.assertRaisesRegex(runner.base.EmulationError, "compared 131072 bytes"):
+                run_over_a_large_artefact(self, runner, runner.base, reads=0x20000)
+
+    # SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT.C4: the run is evidence
+    # about the artefact actually built
+    def test_the_finished_script_run_by_hand_compares_the_whole_image(self):
+        # With the three variables the notes name and no other, up to the line
+        # reporting the image; the run after it is the one already made.
+        environment = {name: value for name, value in os.environ.items()
+                       if not name.startswith("BREW_STATE_")}
+        environment.update(
+            BREW_STATE_PLANT_LIBRARY=FINDINGS["plant_library"],
+            BREW_STATE_PLANT_PARAMETERS=runner.PLANT_PARAMETERS,
+            BREW_STATE_EMULATION_PERIPHERALS_DIR=runner.PERIPHERALS)
+        with tempfile.TemporaryDirectory() as directory:
+            by_hand = os.path.join(directory, "by_hand.resc")
+            with open(FINDINGS["script"], encoding="utf-8") as handle:
+                script = handle.read().replace(
+                    FINDINGS["log"], os.path.join(directory, "by_hand.log"))
+            with open(by_hand, "w", encoding="utf-8") as handle:
+                handle.write(script)
+            emulator = subprocess.Popen(
+                [FINDINGS["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
+                 by_hand], cwd=directory, env=environment, stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                start_new_session=True)
+            stop = lambda: os.killpg(emulator.pid, signal.SIGKILL)
+            watchdog = threading.Timer(300, stop)
+            watchdog.start()
+            said, image = [], None
+            try:
+                for line in emulator.stdout:
+                    said.append(line)
+                    if line.startswith("EMU image "):
+                        image = [int(v) for v in line.split()[2:]]
+                        break
+            finally:
+                watchdog.cancel()
+                if emulator.poll() is None:
+                    stop()
+                emulator.wait()
+                emulator.stdout.close()
+        self.assertEqual(
+            image, [runner.base.FLASH_BASE,
+                    runner.base.image_span(FINDINGS["artefact"]["path"]),
+                    FINDINGS["expected_image_fnv1a64"]], "".join(said[-40:]))
+
 
 class TheLoopRunsUnderTheRecordedAcquisitionSettings(unittest.TestCase):
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C5: Calibration and sampling changes stay behind the hardware seam and the closed loop still runs
@@ -433,7 +494,8 @@ class TheDrawsAccessesAreHeldToTheSelectedPart(unittest.TestCase):
         self.assertEqual(FINDINGS["unanswered_reads"], [self.SECOND_CONVERTER_CONTROL])
         self.assertEqual(
             set(FINDINGS["accesses"]),
-            set(runner.base.CHECKED_PERIPHERALS) | {runner.base.DEBUG_PERIPHERAL},
+            (set(runner.base.CHECKED_PERIPHERALS) - set(runner.base.UNDRIVEN_PERIPHERALS))
+            | {runner.base.DEBUG_PERIPHERAL},
             "a peripheral the check covers was never seen being accessed during the draw, "
             "so the checks above say nothing about it")
 

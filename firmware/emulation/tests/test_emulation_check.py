@@ -7,6 +7,7 @@ produced; none of them reaches for the emulator itself.
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,10 +15,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, HERE)
 
 import register_map  # noqa: E402
 import run_emulation_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
+from synthetic_elf import run_over_a_large_artefact  # noqa: E402
 
 FINDINGS = None
 
@@ -154,6 +157,46 @@ class TargetBinaryIdentity(unittest.TestCase):
         self.assertNotEqual(
             runner.fnv1a64(bytes(image)), FINDINGS["image"]["fnv1a64"],
             "the comparison cannot tell the artefact from an altered copy of it")
+
+    # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: Provenance is established
+    # by comparing the artefact loaded into the harness against the target
+    # build's own output for the same commit.
+    def test_the_comparison_covers_the_whole_of_the_artefact(self):
+        artefact = FINDINGS["artefact"]["path"]
+        self.assertEqual(FINDINGS["image"]["length"], runner.image_span(artefact))
+        findings, contents = run_over_a_large_artefact(self, runner, runner)
+        self.assertEqual(findings["image"]["length"], len(contents))
+        self.assertEqual(findings["expected_image_fnv1a64"], runner.fnv1a64(contents))
+        with self.assertRaisesRegex(runner.EmulationError, "compared 131072 bytes"):
+            run_over_a_large_artefact(self, runner, runner, reads=0x20000)
+
+    # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: Provenance is established
+    # by comparing the artefact loaded into the harness against the target
+    # build's own output for the same commit.
+    def test_the_finished_script_run_by_hand_compares_the_whole_image(self):
+        with open(FINDINGS["script"], encoding="utf-8") as handle:
+            script = handle.read().rstrip()
+        self.assertTrue(script.endswith("quit"))
+        with tempfile.TemporaryDirectory() as directory:
+            by_hand = os.path.join(directory, "by_hand.resc")
+            with open(by_hand, "w", encoding="utf-8") as handle:
+                # The same script, logging elsewhere, with a read of a panel port
+                # added: its model answers only if the script says where it is.
+                handle.write(script[:-len("quit")].replace(
+                    FINDINGS["log"], os.path.join(directory, "by_hand.log"))
+                    + "sysbus ReadDoubleWord 0x58020400\nquit\n")
+            environment = {name: value for name, value in os.environ.items()
+                           if not name.startswith("BREW_STATE_")}
+            completed = subprocess.run(
+                [FINDINGS["emulator"], "--disable-xwt", "--console", "--hide-log", "--plain",
+                 by_hand], cwd=directory, env=environment, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=600)
+        findings = runner.parse_findings(completed.stdout)
+        self.assertTrue(findings["completed"], completed.stdout[-4000:])
+        self.assertEqual(findings["image"]["length"],
+                         runner.image_span(FINDINGS["artefact"]["path"]))
+        self.assertEqual(findings["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"])
+        self.assertIn("0xFFFFFEBF", completed.stdout)
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: The emulation harness
     # loads the same compiled image the target environment produces for the
@@ -645,7 +688,8 @@ class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
         self.assertEqual(FINDINGS["undeclared_accesses"], [])
         self.assertEqual(
             set(FINDINGS["accesses"]),
-            set(runner.CHECKED_PERIPHERALS) | {runner.DEBUG_PERIPHERAL},
+            (set(runner.CHECKED_PERIPHERALS) - set(runner.UNDRIVEN_PERIPHERALS))
+            | {runner.DEBUG_PERIPHERAL},
             "a peripheral the check covers was never seen being accessed, so the check "
             "above says nothing about it")
 

@@ -2,12 +2,12 @@ id: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C2
 type: criterion
 title: Simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |
-  The run covers the thread and at least 60 s beyond it. A hosted runner records the ratio and reports the assertion skipped, with the reason.
+text: |-
+  The run covers the thread and at least 60 s beyond it. A hosted runner records the ratio and reports the assertion skipped, with the reason. On the laptop, a run whose one-minute load average at the stop exceeds the laptop's processor count measures the other work sharing it, not the emulator: it records the ratio and the load and reports the assertion not judged, and a run at or below that load is judged; the figure is not relaxed.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON
     type: criterion-of

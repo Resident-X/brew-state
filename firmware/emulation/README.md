@@ -64,17 +64,70 @@ complete emulator script beside the artefact:
 ```
 
 Both scripts name absolute paths, and the converter channels the seam's table
-wires are written into them, so each reproduces its run on its own. The emulator's own log of a run is beside its script, in
+wires, the length of the image and the models' directory are written into them, so each reproduces its run on its own. The emulator's own log of a run is beside its script, in
 `emulation_check.log` or `closed_loop.log`. The closed-loop run additionally
 needs `BREW_STATE_PLANT_LIBRARY`, `BREW_STATE_PLANT_PARAMETERS` and
 `BREW_STATE_EMULATION_PERIPHERALS_DIR` set in its environment — see
 `tools/run_closed_loop_check.py`, which sets all three before launching it.
+
+## The simulated machine
+
+```
+task fw:emulate:provision    # once per checkout
+task sim:run                 # add -- --format text to read it as text
+```
+
+One command builds the target environment and runs the artefact that build wrote, as it stands, in the emulator: no simulation build flag, patch or alternative source, and the image the emulator holds is compared with the file before its first instruction. The core runs free at real-time pace, the plant model is coupled through the converter and timer models and is advanced by simulated time (at each converter read and timer write, whenever it has otherwise fallen one 10 ms step behind, and at every `report` and the stop), and the mains measurement chip's model raises data-ready every 256 µs with samples of a 230 V 50 Hz supply and an idle current of 0.055 A. The calibration store starts erased, as a new part's does, and nothing is retained between runs: each start begins at simulated time zero and no clock or date is given to the firmware.
+
+The emulated core executes 32 million instructions per second of simulated time (the part runs at 64 MHz) so that a laptop keeps pace; this tier says nothing about timing on the target. The pace test holds simulated time to within 2 % of the wall clock on the builder's laptop; on a hosted runner, or on a laptop whose one-minute load average at the stop exceeds its processor count, it records the ratio and the load and reports the run not judged, since such a run measures the other work, not the emulator.
+
+The run exits zero after `stop` or the end of the commands, and non-zero, with an `error` line, when the build fails, a board record differs from what is modelled, the emulator cannot start or ends early, a peripheral model fails, the emulator does not answer a command within 120 s, or the plant refuses a step. Each run keeps its settings, the emulator's log and its console in a directory of its own, `firmware/.pio/build/stm32/emulation/simulated_machine-*`, so runs at the same time share none of them; the directory is removed when the run ends, and an `error` line carries what was logged.
+
+### Commands
+
+One command to a line on standard input, taking effect in the order received. Key names are the indication declaration's words: `PWR`, `MAN`, `ONE`, `TWO`, `PRG`.
+
+| command | what it does |
+| --- | --- |
+| `press KEY` | holds the key down until released; any number may be held. Pressing a held key changes nothing |
+| `release KEY` | lets the key up. Releasing a key that is not held changes nothing |
+| `report` | writes a state line |
+| `stop` | ends the run and writes the stopped line; commands after it are not read |
+| `inject …`, `clear …` | refused: no failure is modelled yet |
+
+An empty line, an unknown command, a wrong number of words or an unknown key name is answered with a refusal naming it and changes nothing. The commands are read from the runner's standard input only; nothing of them is reachable over the controller's own protocol.
+
+A key is a line pulled up on the replacement main board: released it reads high, and pressed it reads low only while the shared anode rail is off. A pin given to a timer still reads its line. As on the part, only a pin the firmware has left analogue, which is how port E comes out of reset, reads low whatever the key does. A key's indicator is lit by the controller driving that key line low as a plain output, the low-water indicator by driving its line high, each only while the anode gate line is driven high as a plain output; the buzzer sounds while its line is driven high. Indicators and buzzer are decoded from the pins alone over a window of 10 ms.
+
+### Lines
+
+Each line of standard output is one JSON object with a `type`. With `--format text` the same content is written as a readable line.
+
+- `started` — the image is about to run: `artefact` (the file the build wrote) and its `sha256`.
+- `state` — in answer to `report`, and on every change of a decoded indicator or the buzzer:
+  - `reason`: `report` or `change`
+  - `sim_s`: simulated time in seconds since the image's first instruction; on a change, the time of the change
+  - `wall_s`: seconds of the host's monotonic clock since the same moment
+  - `keys_held`: the keys the commands are holding down
+  - `indicators`: `PWR`, `MAN`, `ONE`, `TWO`, `PRG`, `LOW_WATER`, each true while lit, as decoded from the pins
+  - `buzzer`: true while sounding, as decoded from the pins
+  - `simulator_truth`: the simulator's own figures, which the firmware does not see, with a `label` saying so: `brew_temperature_c`, `steam_temperature_c`, `brew_pressure_bar`, `steam_pressure_bar`, `supply_voltage_v_rms`, `current_a_rms`
+- `refusal` — `command` as received and the `reason`.
+- `stopped` — `sim_s` and `wall_s` from the first instruction to the stop command, `pace` (their ratio), the host's `load_average` (1, 5 and 15 minutes), `plant_s` (how far the plant model has been advanced), `plant_steps_refused`, `plant_lag_s` (the longest the plant model was found behind simulated time during the run, taken each time before it was brought up to date, the stop's included), `mains_samples_raised` and `mains_samples_read` (the samples the chip's model signalled and those the firmware clocked out).
+- `error` — `message`: why the run failed.
+
+### Where its channels come from
+
+Every pin and converter channel modelled is read from the main board's pin allocation and converter-input records and the heater wall board's pin allocation record (`tools/simulated_channels.py`), and the run is refused when a modelled channel is not one the records name, is wired otherwise, or sits where no model answers for it: the panel's lines on ports other than B and E, or data-ready on a pin the machine wires to no interrupt. The key names are held in one table there, checked against the panel pin map in `docs/sunbeam-em7000/connector-pinouts.md`.
 
 ## What is here
 
 | path | what it is |
 | --- | --- |
 | `platform/brew_state_stm32h743.repl.in` | the emulated machine, with the location of the Python models left to the runner to fill in; its interrupt controller is the emulator's own, with only the mains chip's data-ready line wired through |
+| `peripherals/panel.py`, `gpiob.py`, `gpioe.py` | the operator panel's lines on ports B and E: what the key lines read, and what the indicators and buzzer show |
+| `tools/run_simulated_machine.py`, `scripts/simulated_machine.py` | the simulated machine: the runner and its command loop, and the emulator's side of it |
+| `tools/simulated_channels.py` | every channel the simulated machine models, resolved from the boards' records, and the key name table |
 | `peripherals/adc1.py` | the first converter, behind the seam's sensor channels, as a register model |
 | `peripherals/adc12_common.py` | the control block the first two converters share, as plain storage |
 | `peripherals/rcc.py` | the reset and clock controller: storage, with the ready flags and clock switch the vendor's code waits on |
