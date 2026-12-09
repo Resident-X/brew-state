@@ -35,6 +35,10 @@ links:
     type: depends-on
   - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5-brief3-holds
+  fingerprint: fc701dcccbd5cc1f81dd6fb794ef8e3abfc8954e586d37e955fd84d34781768b
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition
