@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C1-TEST
+type: evidence
+title: test evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:27:51.720123Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_kicad_cache.py::test_a_rules_check_that_saves_the_board_restores_the_report_the_board_and_the_settings_with_this_runs_words,test_a_netlist_restores_this_runs_schematic_path,test_one_byte_in_the_layout_rules_project_sheets_libraries_or_library_tables,test_the_command,test_the_kicad_version
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C1
+    type: satisfies

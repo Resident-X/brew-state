@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C6-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C6
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:27:52.172975Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+text: |-
+  Inspection of the delivered artefact (hardware/README.md, the hardware notes section the criterion names) against each clause of the criterion, recorded as a demonstration because no test exists for an inspection criterion: Inspection of hardware/README.md's board tooling tests section, changed in commit aefcb75a: it states the test run enables a KiCad result cache, that nothing else does, and what the key covers.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C6
+    type: satisfies
