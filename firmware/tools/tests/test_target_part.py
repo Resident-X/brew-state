@@ -134,15 +134,17 @@ class TheTargetNamesTheSelectedPart(unittest.TestCase):
 
         self.assertEqual(["startup_stm32h743xx.s"], re.findall(r"startup_\w+\.s", source))
         # The startup file gives 148 handler names a weak default; SysTick has a
-        # handler of its own, the mains measurement chip's data-ready line has
-        # one beside the rest of that chip's driver, and every other one is
-        # listed once.
-        self.assertEqual(146, len(listed))
-        self.assertEqual(146, len(set(listed)))
+        # handler of its own, the mains measurement chip's data-ready line and
+        # the zero-crossing line each have one in the seam's driver, and every
+        # other one is listed once.
+        self.assertEqual(145, len(listed))
+        self.assertEqual(145, len(set(listed)))
         self.assertNotIn("SysTick_Handler", listed)
         self.assertIn("void SysTick_Handler(void)", source)
         self.assertNotIn("EXTI9_5_IRQHandler", listed)
         self.assertIn("void EXTI9_5_IRQHandler(void)", read(SEAM, "hw_stm32.c"))
+        self.assertNotIn("EXTI15_10_IRQHandler", listed)
+        self.assertIn("void EXTI15_10_IRQHandler(void)", read(SEAM, "hw_stm32.c"))
         for vector in ("PVD_AVD_IRQHandler", "FDCAN1_IT0_IRQHandler", "ADC3_IRQHandler",
                        "DMAMUX1_OVR_IRQHandler", "WAKEUP_PIN_IRQHandler"):
             self.assertIn(vector, listed)

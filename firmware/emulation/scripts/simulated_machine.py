@@ -8,7 +8,8 @@
 #
 # The runner defines SETTINGS_FILE before including this: a file of Python
 # literals naming the socket's PORT, the PERIPHERALS directory, the register
-# WRITES that wire the models, the PANEL wiring, the STORE_SYMBOL, the IMAGE_BASE
+# WRITES that wire the models, the SUPPLY's figures, the PROOF_OF_LIFE_PIN,
+# ZERO_CROSS_PIN and HEATER_PINS, the PANEL wiring, the STORE_SYMBOL, the IMAGE_BASE
 # and IMAGE_LENGTH the artefact occupies, the PERFORMANCE_MIPS and
 # GLOBAL_QUANTUM_S the emulator runs at, and the host-side windows SOURCE_RAISED,
 # SAMPLES_READ and CONVERTER_LOG.
@@ -28,6 +29,7 @@ exec(open(SETTINGS_FILE).read())
 if PERIPHERALS not in sys.path:
     sys.path.insert(0, PERIPHERALS)
 
+import mains_plant
 import panel
 import plant_bridge
 
@@ -39,7 +41,7 @@ for assembly in ("System.Net.Sockets", "System.Net.Primitives", "System.Security
     except Exception:
         pass
 
-from System import BitConverter
+from System import Action, BitConverter
 from System.Collections.Concurrent import ConcurrentQueue
 from System.Diagnostics import Stopwatch
 from System.IO import StreamReader, StreamWriter, TextWriter
@@ -54,6 +56,12 @@ bus = machine.SystemBus
 cpu = machine["sysbus.cpu"]
 
 TICK_US = 1000
+
+# The ports' register window (RM0433), read for the heater drive pins.
+GPIO_BASE = 0x58020000
+GPIO_STRIDE = 0x400
+GPIO_MODER = 0x00
+GPIO_ODR = 0x14
 
 # The flash controller's bank 2 registers (RM0433), used from the host side only,
 # to put the calibration store sector into the erased state a new part ships in.
@@ -113,6 +121,27 @@ try:
     board = panel.get()
     board.configure(PANEL["keys"], PANEL["low_water"], PANEL["anode"], PANEL["buzzer"])
 
+    # The simulated supply, wired to the pins the records name: it watches the
+    # proof-of-life output and the heater drives and drives the zero-crossing
+    # input.
+    supply = mains_plant.attach(mains_plant.MainsPlant(**SUPPLY))
+
+    def port_of(pin):
+        return machine["sysbus.gpioPort%s" % pin[0]]
+
+    def driven(element):
+        port, pin = HEATER_PINS[element]
+        start = GPIO_BASE + GPIO_STRIDE * (ord(port) - ord("A"))
+        return ((bus.ReadDoubleWord(start + GPIO_MODER) >> (2 * pin)) & 3 == 1
+                and (bus.ReadDoubleWord(start + GPIO_ODR) >> pin) & 1 == 1)
+
+    supply.drive = driven
+    zero_port = port_of(ZERO_CROSS_PIN)
+    supply.zero_cross = lambda level: zero_port.OnGPIO(ZERO_CROSS_PIN[1], level)
+    port_of(PROOF_OF_LIFE_PIN).Connections[PROOF_OF_LIFE_PIN[1]].AddStateChangedHook(
+        Action[bool](lambda level: supply.proof_of_life(level, now_us())))
+    bridge.attach_heater_gate(supply.heats)
+
     # How much simulated time an instruction takes, and how often the emulator's
     # time is synchronised with itself: both are set for the host to keep pace
     # with the models answering in Python.
@@ -132,7 +161,16 @@ try:
         return int(wall.Elapsed.TotalMilliseconds * 1000)
 
     def state(reason, sim_us, decoded):
+        supply.update(now_us())
         send("state", reason=reason, sim_us=sim_us, wall_us=wall_us(),
+             contact=int(supply.contact_closed),
+             coffee_a=supply.element_amps(mains_plant.COFFEE),
+             steam_a=supply.element_amps(mains_plant.STEAM),
+             current_a=supply.current_amps(),
+             pol_us=-1 if supply.last_edge_us is None else supply.last_edge_us,
+             pol_gap_us=supply.longest_gap_us,
+             opened_us=-1 if supply.opened_us is None else supply.opened_us,
+             injected=",".join(sorted(supply.injected)),
              keys=",".join(sorted(board.held)),
              shows=",".join("%s:%d" % (name, shown) for name, shown in sorted(decoded.items())),
              brew_c=bridge.quantity(plant_bridge.PLANT_QUANTITY_BREW_TEMPERATURE_C),
@@ -150,6 +188,10 @@ try:
             board.press(words[1])
         elif words[0] == "release":
             board.release(words[1])
+        elif words[0] == "inject":
+            supply.inject(words[1])
+        elif words[0] == "clear":
+            supply.clear(words[1])
         elif words[0] == "report":
             bridge.catch_up()
             state("report", now, board.decoded())

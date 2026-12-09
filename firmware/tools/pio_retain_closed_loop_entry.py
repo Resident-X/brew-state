@@ -2,15 +2,16 @@
 artefact.
 
 Nothing under src/app/stm32 commands a delivery -- main() only brings the
-control path up and steps it forever, which is everything the machine itself
-needs but leaves the entry points
+control path up and runs the switch-on step, which is everything the machine
+itself needs but leaves the entry points
 SOL-EMULATED-FIRMWARE-CLOSED-LOOP-WITH-PLANT's closed-loop harness needs
 unreached: something with no target hardware present has no other route to
 ask the artefact for a delivery at all. The linker discards code nothing
 reaches, so without this the harness's calls into the artefact from outside
 its own call graph resolve to no symbol.
 
-Two of them, because a draw is two commands. A temperature alone leaves the
+The delivery control step is one, since main() runs it only for a delivery and
+nothing asks for one yet. Two commands, because a draw is two commands. A temperature alone leaves the
 pump off for the whole run, which leaves the water on its way to the group
 reaching the block by conduction alone -- and a loop that never moves water
 holds the heater at its limit for every interval a run of emulable length can
@@ -24,6 +25,7 @@ harness with no target hardware needs to reach in from outside.
 Import("env")  # noqa: F821
 
 env.Append(LINKFLAGS=[  # noqa: F821
+    "-Wl,--undefined=control_step",
     "-Wl,--undefined=control_command_temperature",
     "-Wl,--undefined=control_command_flow",
 ])

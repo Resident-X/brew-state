@@ -1,0 +1,190 @@
+# The supply side of the simulated machine: the mains and its zero-crossing
+# signal, the load-power contact, the two heater elements and the aggregate
+# neutral current.
+#
+# A plain module, like plant_bridge.py: the serial port's model takes the mains
+# chip's samples from it, the plant bridge asks it which elements are heating,
+# and the driving script wires it to the pins the boards' records name. It also
+# imports under the host's Python, so it is tested without an emulator.
+#
+# It is advanced by the mains chip model's sample source, so the zero-crossing
+# edges, the switching of the elements and the samples all stand on one clock
+# and one phase.
+#
+# The contact follows the proof-of-life output as the main board's interlock
+# does: rising edges keep it closed and nothing else does. A rising edge counts
+# only if the low phase before it lasted at least 100 us and the high phase
+# before that at least 50 us, the least the interlock's drive needs. It closes
+# once edges have been arriving for the relay's operate time and opens a fixed
+# hold after the last of them.
+#
+# Each element is switched at the supply's zero crossings, as the heater wall
+# board's zero-cross switching does: what its drive pin is at a crossing decides
+# the half-cycle that follows. It conducts only while the contact is closed and
+# it is not injected open.
+
+import math
+
+COFFEE = 0
+STEAM = 1
+
+INJECTIONS = {"coffee-heater-open": COFFEE, "steam-heater-open": STEAM}
+
+LOW_PHASE_MIN_US = 100
+HIGH_PHASE_MIN_US = 50
+# The relay's rated operate time, 15 ms at most (parts-specification.yaml).
+OPERATE_US = 15000
+# From the last rising edge to the contact opening. The main board's circuit
+# proof holds the interlock's removal to at most 100 ms; this stands inside it.
+HOLD_US = 80000
+# The zero-crossing signal falls this long after the true crossing, inside the
+# 0.07 to 0.76 ms the main board's circuit proof gives its front end, and rises
+# this long before the next.
+FALL_AFTER_US = 200
+RISE_BEFORE_US = 250
+# Where the supply's sine stands at time zero, in radians.
+PHASE = 1.3
+
+
+class MainsPlant(object):
+    """The supply, contact and elements. `amps` is each element's current at
+    the supply, root-mean-square; `standing_amps` what is drawn whatever is
+    switched."""
+
+    def __init__(self, hertz, volts, standing_amps, amps, codes_per_volt=1.0,
+                 codes_per_amp=1.0):
+        self.hertz = float(hertz)
+        self.volts = float(volts)
+        self.standing_amps = float(standing_amps)
+        self.amps = tuple(amps)
+        self.codes_per_volt = codes_per_volt
+        self.codes_per_amp = codes_per_amp
+        self._radians_per_us = 2.0 * math.pi * self.hertz / 1000000.0
+        self.drive = lambda element: False
+        self.zero_cross = lambda level: None
+        self.injected = set()
+
+        self.contact_closed = False
+        self.opened_us = None
+        self.last_edge_us = None
+        self.longest_gap_us = 0
+        self._run_since = None
+        self._edges = 0
+        self._level = False
+        self._rose_us = None
+        self._fell_us = None
+        self._high_us = None
+
+        self.conducting = [False, False]
+        # Each element's conducting stretches, as [start_us, half-cycles].
+        self.stretches = [[], []]
+        self._half = None
+        self._zero_level = None
+
+    # --- the contact ------------------------------------------------------
+
+    def update(self, now_us):
+        """Bring the contact up to `now_us`."""
+        if self._run_since is None:
+            return
+        if now_us - self.last_edge_us >= HOLD_US:
+            if self.contact_closed:
+                self.contact_closed = False
+                self.opened_us = self.last_edge_us + HOLD_US
+                self.conducting = [False, False]
+            self._run_since = None
+        elif (not self.contact_closed and self._edges >= 2
+              and now_us - self._run_since >= OPERATE_US):
+            self.contact_closed = True
+
+    def proof_of_life(self, level, now_us):
+        """The proof-of-life output is `level` from `now_us`."""
+        self.update(now_us)
+        if bool(level) == self._level:
+            return
+        self._level = bool(level)
+        if not level:
+            self._high_us = now_us - self._rose_us
+            self._fell_us = now_us
+            return
+        low_enough = self._fell_us is None or now_us - self._fell_us >= LOW_PHASE_MIN_US
+        high_enough = self._high_us is None or self._high_us >= HIGH_PHASE_MIN_US
+        self._rose_us = now_us
+        if not (low_enough and high_enough):
+            return
+        if self._run_since is None:
+            self._run_since = now_us
+            self._edges = 0
+            self.longest_gap_us = 0
+        else:
+            self.longest_gap_us = max(self.longest_gap_us, now_us - self.last_edge_us)
+        self._edges += 1
+        self.last_edge_us = now_us
+
+    # --- the elements -----------------------------------------------------
+
+    def inject(self, name):
+        element = INJECTIONS[name]
+        self.injected.add(name)
+        self.conducting[element] = False
+
+    def clear(self, name):
+        if name not in INJECTIONS:
+            raise KeyError(name)
+        self.injected.discard(name)
+
+    def is_open(self, element):
+        return any(INJECTIONS[name] == element for name in self.injected)
+
+    def heats(self, element):
+        """Whether a driven element heats its casting."""
+        return self.contact_closed and not self.is_open(element)
+
+    def element_amps(self, element):
+        return self.amps[element] if self.conducting[element] else 0.0
+
+    def current_amps(self):
+        """The aggregate neutral current, root-mean-square."""
+        return self.standing_amps + self.element_amps(COFFEE) + self.element_amps(STEAM)
+
+    # --- the supply, advanced sample by sample ----------------------------
+
+    def sample(self, now_us):
+        """Advance to `now_us`; the current and voltage channels' codes."""
+        self.update(now_us)
+        angle = self._radians_per_us * now_us + PHASE
+        half = int(angle // math.pi)
+        since = (angle - half * math.pi) / self._radians_per_us
+        until = math.pi / self._radians_per_us - since
+        if self._half is not None and half != self._half:
+            self._switch(now_us - since)
+        self._half = half
+        level = since < FALL_AFTER_US or until <= RISE_BEFORE_US
+        if level != self._zero_level:
+            self._zero_level = level
+            self.zero_cross(level)
+        wave = math.sqrt(2.0) * math.sin(angle)
+        return (int(round(self.current_amps() * wave * self.codes_per_amp)),
+                int(round(self.volts * wave * self.codes_per_volt)))
+
+    def _switch(self, crossing_us):
+        for element in (COFFEE, STEAM):
+            conducts = bool(self.drive(element)) and self.heats(element)
+            if conducts:
+                if not self.conducting[element]:
+                    self.stretches[element].append([int(crossing_us), 0])
+                self.stretches[element][-1][1] += 1
+            self.conducting[element] = conducts
+
+
+_attached = None
+
+
+def attach(plant):
+    global _attached
+    _attached = plant
+    return plant
+
+
+def attached():
+    return _attached

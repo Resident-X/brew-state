@@ -1,0 +1,341 @@
+#include "switch_on.h"
+
+#include <stddef.h>
+
+#include "control.h"
+#include "hw_interface.h"
+#include "steam_control.h"
+
+/* A pulse is this many whole mains cycles, and every reading taken is over the
+ * last few of them. */
+#define SWITCH_ON_PULSE_CYCLES 5u
+#define SWITCH_ON_READING_CYCLES 4u
+#define SWITCH_ON_EDGES_PER_CYCLE 2u
+
+/* A rise this large over the all-off reading is a heater drawing, and a step
+ * this large after load power is commanded is a load drawing while off. */
+#define SWITCH_ON_DRAW_MILLIAMPS 1000
+#define SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS 50
+
+#define SWITCH_ON_SETTLE_MS 200u
+#define SWITCH_ON_KEY_SETTLED_MS 20u
+#define SWITCH_ON_EDGE_LOST_MS 25u
+
+#define PULSE_EDGES (SWITCH_ON_PULSE_CYCLES * SWITCH_ON_EDGES_PER_CYCLE)
+/* A heater switched off stops at the next crossing, so an all-off reading
+ * begins one edge after the wait does. */
+#define QUIET_EDGES (SWITCH_ON_READING_CYCLES * SWITCH_ON_EDGES_PER_CYCLE + 1u)
+
+static const hw_output_channel_t heater_channel[SWITCH_ON_HEATER_COUNT] = {
+    ACTUATION_CHANNEL_BREW_HEATER, ACTUATION_CHANNEL_STEAM_HEATER
+};
+static const hw_sensor_channel_t heater_casting[SWITCH_ON_HEATER_COUNT] = {
+    HW_SENSOR_BREW_TEMPERATURE, HW_SENSOR_STEAM_TEMPERATURE
+};
+
+static bool all_loads_off(void)
+{
+    bool accepted = true;
+
+    for (int channel = 0; channel < (int)ACTUATION_CHANNEL_COUNT; channel++) {
+        accepted = hw_output_set((hw_output_channel_t)channel, 0u) && accepted;
+    }
+    return accepted;
+}
+
+/* Whether a heater's casting temperature is established and below the trip
+ * point of its thermoblock. */
+static bool heater_may_be_pulsed(uint32_t heater)
+{
+    const float trip_c =
+        heater == 0u ? CONTROL_PROTECTION_TRIP_C : STEAM_CONTROL_PROTECTION_TRIP_C;
+    const hw_reading_t reading = hw_sensor_read(heater_casting[heater]);
+
+    return reading.status == HW_READING_VALID && (float)reading.value_milli < trip_c * 1000.0f;
+}
+
+/* Stop short of ready: load power released and every load off. */
+static void hold_off(switch_on_t *machine)
+{
+    machine->load_power = false;
+    machine->heater_on = false;
+    (void)all_loads_off();
+    machine->state = SWITCH_ON_HELD_OFF;
+}
+
+/* The mains current over the reading's cycles; holds the machine off and
+ * returns false when there is no reading to judge by. */
+static bool read_current(switch_on_t *machine, int32_t *milliamps)
+{
+    const hw_reading_t reading = hw_mains_current_over_cycles(SWITCH_ON_READING_CYCLES);
+
+    if (reading.status != HW_READING_VALID) {
+        hold_off(machine);
+        return false;
+    }
+    *milliamps = reading.value_milli;
+    return true;
+}
+
+static void wait_from_here(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
+{
+    machine->state = state;
+    machine->mark_edges = edges;
+}
+
+static void start_pulse(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
+{
+    if (!hw_output_set(heater_channel[machine->heater], ACTUATION_FULL_SCALE)) {
+        hold_off(machine);
+        return;
+    }
+    machine->heater_on = true;
+    wait_from_here(machine, state, edges);
+}
+
+/* The next heater to pulse with load power open from `heater` on, or the
+ * all-off reading when none is left. */
+static void next_open_pulse(switch_on_t *machine, uint32_t heater, uint32_t edges)
+{
+    for (; heater < SWITCH_ON_HEATER_COUNT; heater++) {
+        if (heater_may_be_pulsed(heater)) {
+            machine->heater = heater;
+            wait_from_here(machine, SWITCH_ON_OPEN_PULSE_QUIET, edges);
+            return;
+        }
+    }
+    for (uint32_t i = 0u; i < SWITCH_ON_HEATER_COUNT; i++) {
+        if (machine->pulsed_open[i]) {
+            wait_from_here(machine, SWITCH_ON_OPEN_ALL_OFF, edges);
+            return;
+        }
+    }
+    /* Nothing could be checked, so load power is not commanded. */
+    hold_off(machine);
+}
+
+/* The next heater to confirm load power with, from `heater` on: one pulsed with
+ * load power open that may still be pulsed. None left releases load power. */
+static void next_confirm_pulse(switch_on_t *machine, uint32_t heater, uint32_t edges)
+{
+    for (; heater < SWITCH_ON_HEATER_COUNT; heater++) {
+        if (machine->pulsed_open[heater] && heater_may_be_pulsed(heater)) {
+            machine->heater = heater;
+            start_pulse(machine, SWITCH_ON_CONFIRM_PULSE, edges);
+            return;
+        }
+    }
+    hold_off(machine);
+}
+
+/*
+ * A pulse in progress: the heater off once its cycles have been counted, and
+ * the reading taken one edge later, which is where the last cycle it commanded
+ * ends. True once the reading is in `draws`.
+ */
+static bool pulse_finished(switch_on_t *machine, uint32_t edges, int32_t baseline, bool *draws)
+{
+    const uint32_t counted = edges - machine->mark_edges;
+
+    if (machine->heater_on && counted >= PULSE_EDGES) {
+        if (!hw_output_set(heater_channel[machine->heater], 0u)) {
+            hold_off(machine);
+            return false;
+        }
+        machine->heater_on = false;
+    }
+    if (counted < PULSE_EDGES + 1u) {
+        return false;
+    }
+    int32_t milliamps = 0;
+    if (!read_current(machine, &milliamps)) {
+        return false;
+    }
+    *draws = milliamps - baseline >= SWITCH_ON_DRAW_MILLIAMPS;
+    return true;
+}
+
+/* Whether the power key has just been pressed, having been released since the
+ * machine came up. */
+static bool power_pressed(switch_on_t *machine, uint32_t now)
+{
+    const bool down = hw_panel_key_down(HW_PANEL_KEY_POWER);
+
+    if (down != machine->key_sample) {
+        machine->key_sample = down;
+        machine->key_sample_millis = now;
+        return false;
+    }
+    if (now - machine->key_sample_millis < SWITCH_ON_KEY_SETTLED_MS) {
+        return false;
+    }
+    if (!down) {
+        machine->key_seen_released = true;
+        return false;
+    }
+    const bool pressed = machine->key_seen_released;
+    machine->key_seen_released = false;
+    return pressed;
+}
+
+static void begin(switch_on_t *machine, uint32_t now, uint32_t edges)
+{
+    for (uint32_t i = 0u; i < SWITCH_ON_HEATER_COUNT; i++) {
+        machine->pulsed_open[i] = false;
+    }
+    machine->last_edge_millis = now;
+    if (!all_loads_off()) {
+        hold_off(machine);
+        return;
+    }
+    next_open_pulse(machine, 0u, edges);
+}
+
+/* The sequence's part of a pass, for the states that wait on the supply. */
+static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new_edge)
+{
+    bool draws = false;
+
+    if (now - machine->last_edge_millis > SWITCH_ON_EDGE_LOST_MS) {
+        hold_off(machine);
+        return;
+    }
+    if (machine->state == SWITCH_ON_SETTLE) {
+        /* Strictly more ticks than the settle, so that the whole of it has
+         * passed whatever part of a tick it began in. */
+        if (now - machine->mark_millis > SWITCH_ON_SETTLE_MS) {
+            wait_from_here(machine, SWITCH_ON_CLOSED_ALL_OFF, edges);
+        }
+        return;
+    }
+    /* Every other wait is counted in edges, and acts only on the pass an edge
+     * arrived for, so a heater switched here changes at the next crossing and a
+     * reading taken here ends at the latest one. */
+    if (!new_edge) {
+        return;
+    }
+
+    switch (machine->state) {
+    case SWITCH_ON_OPEN_PULSE_QUIET:
+        if (edges - machine->mark_edges >= QUIET_EDGES &&
+            read_current(machine, &machine->pulse_baseline_milli)) {
+            start_pulse(machine, SWITCH_ON_OPEN_PULSE, edges);
+        }
+        break;
+    case SWITCH_ON_OPEN_PULSE:
+        if (pulse_finished(machine, edges, machine->pulse_baseline_milli, &draws)) {
+            if (draws) {
+                /* Current with load power open: it cannot be removed. */
+                hold_off(machine);
+                break;
+            }
+            machine->pulsed_open[machine->heater] = true;
+            next_open_pulse(machine, machine->heater + 1u, edges);
+        }
+        break;
+    case SWITCH_ON_OPEN_ALL_OFF:
+        if (edges - machine->mark_edges >= QUIET_EDGES &&
+            read_current(machine, &machine->open_all_off_milli)) {
+            machine->load_power = true;
+            machine->mark_millis = now;
+            machine->state = SWITCH_ON_SETTLE;
+        }
+        break;
+    case SWITCH_ON_CLOSED_ALL_OFF:
+        if (edges - machine->mark_edges >= QUIET_EDGES &&
+            read_current(machine, &machine->closed_all_off_milli)) {
+            if (machine->closed_all_off_milli - machine->open_all_off_milli >=
+                SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS) {
+                hold_off(machine);
+                break;
+            }
+            next_confirm_pulse(machine, 0u, edges);
+        }
+        break;
+    case SWITCH_ON_CONFIRM_PULSE:
+        if (pulse_finished(machine, edges, machine->closed_all_off_milli, &draws)) {
+            if (draws) {
+                machine->state = SWITCH_ON_READY;
+                break;
+            }
+            next_confirm_pulse(machine, machine->heater + 1u, edges);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+static void show(switch_on_t *machine, uint32_t now)
+{
+    bool active[INDICATION_CONDITION_COUNT] = { false };
+
+    if (machine->state == SWITCH_ON_READY) {
+        active[INDICATION_CONDITION_READY] = true;
+    } else if (machine->state != SWITCH_ON_STANDBY) {
+        active[INDICATION_CONDITION_CHECKING_OR_RETRYING] = true;
+    }
+    indication_render_step(&machine->render, machine->indication, active, now);
+}
+
+void switch_on_init(switch_on_t *machine, const indication_table_t *table)
+{
+    if (machine == NULL) {
+        return;
+    }
+    *machine = (switch_on_t){ 0 };
+    machine->state = SWITCH_ON_STANDBY;
+    machine->indication = table;
+    hw_proof_of_life_set(false);
+    (void)all_loads_off();
+    indication_render_init(&machine->render);
+    machine->seen_edges = hw_zero_cross_count();
+    machine->key_sample = hw_panel_key_down(HW_PANEL_KEY_POWER);
+    machine->key_sample_millis = hw_monotonic_millis();
+}
+
+bool switch_on_due(const switch_on_t *machine)
+{
+    if (machine == NULL) {
+        return false;
+    }
+    return !machine->stepped || hw_zero_cross_count() != machine->seen_edges ||
+           hw_monotonic_millis() - machine->last_step_millis >= CONTROL_STEP_INTERVAL_MS;
+}
+
+void switch_on_step(switch_on_t *machine)
+{
+    if (machine == NULL) {
+        return;
+    }
+    hw_proof_of_life_set(false);
+
+    const uint32_t now = hw_monotonic_millis();
+    const uint32_t edges = hw_zero_cross_count();
+    const bool new_edge = edges != machine->seen_edges;
+    machine->stepped = true;
+    machine->last_step_millis = now;
+    machine->seen_edges = edges;
+    if (new_edge) {
+        machine->last_edge_millis = now;
+    }
+
+    switch (machine->state) {
+    case SWITCH_ON_STANDBY:
+        if (power_pressed(machine, now)) {
+            begin(machine, now, edges);
+        }
+        break;
+    case SWITCH_ON_READY:
+    case SWITCH_ON_HELD_OFF:
+        break;
+    default:
+        advance(machine, now, edges, new_edge);
+        break;
+    }
+
+    show(machine, now);
+    if (machine->load_power) {
+        hw_proof_of_life_set(true);
+    }
+}

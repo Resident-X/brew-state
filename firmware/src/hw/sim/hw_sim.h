@@ -120,4 +120,25 @@ void hw_sim_set_output_refused(bool refused);
  */
 void hw_sim_set_output_channel_refused(hw_output_channel_t channel, bool refused);
 
+/* The proof-of-life output's level, and how many times it has risen. */
+bool hw_sim_proof_of_life(void);
+uint32_t hw_sim_proof_of_life_rises(void);
+
+/* Present one more zero-crossing edge. */
+void hw_sim_zero_cross(void);
+
+/*
+ * Answer hw_mains_current_over_cycles with `answer`, so a suite can stand a
+ * mains current up that depends on what has been driven. NULL withdraws it, and
+ * the reading is then absent.
+ */
+void hw_sim_on_cycles_read(hw_reading_t (*answer)(uint32_t cycles));
+
+/* Hold or release a panel key. A key outside the set is ignored. */
+void hw_sim_set_key(uint32_t key, bool down);
+
+/* The indicators last lit, and whether the buzzer is sounding. */
+uint32_t hw_sim_indicators(void);
+bool hw_sim_buzzer(void);
+
 #endif /* HW_SIM_H */

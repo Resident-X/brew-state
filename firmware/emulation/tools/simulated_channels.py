@@ -55,6 +55,10 @@ MODELLED_PORTS = ("A", "B", "C", "D", "E")
 MAINS_CHIP = {"select": "amc_cs", "data_ready": "amc_drdy", "reset": "amc_reset"}
 PANEL = {"anode": "anode_gate", "buzzer": "buzzer", "low_water": "lowwater_k"}
 
+#: The interlock's proof-of-life output and the zero-crossing input, which the
+#: simulated supply stands behind.
+SUPPLY = {"proof_of_life": "pol_out", "zero_cross": "zc_in"}
+
 #: The serial bus the mains chip's model answers on.
 MAINS_BUS = {"clock": "spi3_sck", "data_in": "spi3_miso", "data_out": "spi3_mosi"}
 
@@ -197,6 +201,8 @@ def wiring(records=None):
         add("mains_" + role, channel)
     for role, channel in sorted(MAINS_BUS.items()):
         add("mains_" + role, channel)
+    for role, channel in sorted(SUPPLY.items()):
+        add(role, channel)
     for role, channel in sorted(PANEL.items()):
         add("panel_" + role, channel)
     for name, channel in KEY_NAMES:
@@ -239,7 +245,7 @@ def wiring_faults(modelled, records=None):
             elif entry["role"] in PANEL_ROLES and pin[0] not in panel.PORTS:
                 faults.append("%s is on P%s%d, and no panel model serves port %s"
                               % ((channel,) + pin + (pin[0],)))
-            elif entry["role"] == "mains_data_ready" and pin not in interrupt_pins():
+            elif entry["role"] in ("mains_data_ready", "zero_cross") and pin not in interrupt_pins():
                 faults.append("%s is on P%s%d, which the machine wires to no interrupt"
                               % ((channel,) + pin))
             if "converter_channel" in entry:

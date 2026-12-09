@@ -29,8 +29,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "peripherals"))
 
 import build_plant_library  # noqa: E402
+import mains_plant  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
 import run_closed_loop_check as closed_loop  # noqa: E402
@@ -44,11 +46,16 @@ CONTROLLER = os.path.join(base.EMULATION_DIR, "scripts", "simulated_machine.py")
 #: run's own files for as long as it runs.
 RUN_PREFIX = "simulated_machine-"
 
-#: The supply fed to the mains measurement chip's model, and the current drawn
-#: with nothing commanded.
+#: The simulated supply, and what the machine draws from it with every load off.
 SUPPLY_VOLTS_RMS = 230.0
 IDLE_AMPS_RMS = 0.055
 SUPPLY_HZ = 50.0
+#: The supply the thermoblocks' declared element powers are stated at.
+ELEMENT_REFERENCE_VOLTS = 230.0
+#: The declared power of each element, in the plant's element order.
+ELEMENT_POWERS = ("brew.heater_power_w", "steam.heater_power_w")
+#: The record channel of each element's drive, in the same order.
+HEATER_CHANNELS = ("heat_c_drv", "heat_s_drv")
 
 #: The instructions the emulated core executes in a second of simulated time, in
 #: millions. The part's core runs at 64 MHz here; the figure is set below that so
@@ -92,8 +99,8 @@ class CommandLoop(object):
         self.register("release", lambda words: self._key("release", words))
         self.register("report", lambda words: self._bare("report", words))
         self.register("stop", lambda words: self._bare("stop", words))
-        for name in ("inject", "clear"):
-            self.register(name, self._unmodelled(name))
+        self.register("inject", lambda words: self._failure("inject", words))
+        self.register("clear", lambda words: self._failure("clear", words))
 
     def register(self, name, handler):
         self.commands[name] = handler
@@ -112,10 +119,13 @@ class CommandLoop(object):
             raise Refused("%s takes nothing after it" % command)
         return command
 
-    def _unmodelled(self, name):
-        def refuse(words):
-            raise Refused("%s is refused: no failure is modelled yet" % name)
-        return refuse
+    def _failure(self, command, words):
+        names = " ".join(sorted(mains_plant.INJECTIONS))
+        if len(words) != 1:
+            raise Refused("%s takes one failure name, one of %s" % (command, names))
+        if words[0] not in mains_plant.INJECTIONS:
+            raise Refused("unknown failure name %s; the failures are %s" % (words[0], names))
+        return "%s %s" % (command, words[0])
 
     def handle(self, line):
         words = line.split()
@@ -144,6 +154,10 @@ def state_record(fields):
     shows = dict((name, value == "1") for name, value in
                  (part.split(":") for part in fields["shows"].split(",")))
     buzzer = shows.pop("BUZZER")
+
+    def when(name):
+        return None if int(fields[name]) < 0 else seconds(fields[name])
+
     return {
         "type": "state",
         "reason": fields["reason"],
@@ -159,7 +173,14 @@ def state_record(fields):
             "brew_pressure_bar": round(float(fields["brew_bar"]), 3),
             "steam_pressure_bar": round(float(fields["steam_bar"]), 3),
             "supply_voltage_v_rms": SUPPLY_VOLTS_RMS,
-            "current_a_rms": IDLE_AMPS_RMS,
+            "load_power_contact_closed": fields["contact"] == "1",
+            "coffee_heater_current_a_rms": round(float(fields["coffee_a"]), 3),
+            "steam_heater_current_a_rms": round(float(fields["steam_a"]), 3),
+            "current_a_rms": round(float(fields["current_a"]), 3),
+            "proof_of_life_last_edge_s": when("pol_us"),
+            "proof_of_life_longest_gap_s": seconds(fields["pol_gap_us"]),
+            "contact_opened_s": when("opened_us"),
+            "injected": [name for name in fields["injected"].split(",") if name],
         },
     }
 
@@ -193,15 +214,26 @@ def as_text(record):
     if kind == "state":
         truth = record["simulator_truth"]
         lit = [name for name, shown in sorted(record["indicators"].items()) if shown]
+
+        def when(value):
+            return "never" if value is None else "%.6f s" % value
+
         return (
             "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s | %s: brew %.3f C "
-            "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, current %.3f A"
+            "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, contact %s, coffee heater %.3f A, "
+            "steam heater %.3f A, current %.3f A, last proof-of-life edge %s, longest gap "
+            "%.6f s, contact opened %s, injected %s"
             % (record["reason"], record["sim_s"], record["wall_s"],
                " ".join(record["keys_held"]) or "none", " ".join(lit) or "none",
                "on" if record["buzzer"] else "off", truth["label"],
                truth["brew_temperature_c"], truth["brew_pressure_bar"],
                truth["steam_temperature_c"], truth["steam_pressure_bar"],
-               truth["supply_voltage_v_rms"], truth["current_a_rms"]))
+               truth["supply_voltage_v_rms"],
+               "closed" if truth["load_power_contact_closed"] else "open",
+               truth["coffee_heater_current_a_rms"], truth["steam_heater_current_a_rms"],
+               truth["current_a_rms"], when(truth["proof_of_life_last_edge_s"]),
+               truth["proof_of_life_longest_gap_s"], when(truth["contact_opened_s"]),
+               " ".join(truth["injected"]) or "none"))
     return (
         "stopped at %.3f s simulated, %.3f s wall (pace %s, load %s); plant at %.3f s, %d steps "
         "refused, largest lag %.3f s; mains samples raised %d, read %d"
@@ -213,6 +245,21 @@ def as_text(record):
 
 def peak_code(rms, chip_channel):
     return int(round(rms * 1000.0 * math.sqrt(2.0) / mains.MILLI_PER_CODE[chip_channel]))
+
+
+def element_amps(path=closed_loop.PLANT_PARAMETERS, volts=SUPPLY_VOLTS_RMS):
+    """Each heater element's current at `volts`, from the resistance its
+    thermoblock's declared power gives at the supply it is stated at."""
+    powers = {}
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            name, sign, rest = line.partition("=")
+            if sign and name.strip() in ELEMENT_POWERS:
+                powers[name.strip()] = float(rest.split()[0])
+    missing = [name for name in ELEMENT_POWERS if name not in powers]
+    if missing:
+        raise SimulationFailed("%s declares no %s" % (path, " or ".join(missing)))
+    return tuple(volts * powers[name] / ELEMENT_REFERENCE_VOLTS ** 2 for name in ELEMENT_POWERS)
 
 
 def settings(wiring, svd):
@@ -238,8 +285,22 @@ def settings(wiring, svd):
         # Last: it starts the source.
         (spi_base + spi["SOURCE_PERIOD_US"], int(round(1000000.0 / mains.SAMPLE_RATE_HZ))),
     ]
+    heaters = dict((entry["channel"], entry["pin"]) for entry in wiring
+                   if entry.get("drive") == "output")
     return {
         "WRITES": writes,
+        "SUPPLY": {
+            "hertz": SUPPLY_HZ,
+            "volts": SUPPLY_VOLTS_RMS,
+            "standing_amps": IDLE_AMPS_RMS,
+            "amps": element_amps(),
+            "codes_per_volt": 1000.0 / mains.MILLI_PER_CODE[mains.CHIP_VOLTAGE],
+            "codes_per_amp": 1000.0 / mains.MILLI_PER_CODE[mains.CHIP_CURRENT],
+        },
+        "PROOF_OF_LIFE_PIN": tuple(by_role["proof_of_life"]),
+        "ZERO_CROSS_PIN": tuple(by_role["zero_cross"]),
+        # The coffee element's drive, then the steam element's.
+        "HEATER_PINS": [tuple(heaters[channel]) for channel in HEATER_CHANNELS],
         "PANEL": {
             "keys": dict((e["name"], tuple(e["pin"])) for e in wiring if e["role"] == "key"),
             "anode": tuple(by_role["panel_anode"]),

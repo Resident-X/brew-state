@@ -219,4 +219,49 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille);
  */
 uint32_t hw_monotonic_millis(void);
 
+/*
+ * The proof-of-life output the load-power interlock is held closed by. Load
+ * power exists only while rising edges keep arriving, so the caller produces
+ * them by raising and lowering this output itself; nothing else drives it. Each
+ * phase is held for at least the interlock drive's minimum before it is ended
+ * here -- 50 us high, 100 us low -- so a caller that changes it sooner is held
+ * until the minimum has passed rather than producing a phase the interlock
+ * cannot see. Asking for the level it already has changes nothing.
+ */
+void hw_proof_of_life_set(bool high);
+
+/*
+ * The supply zero-crossing edges seen since start: one falling edge of the
+ * board's zero-crossing signal per half-cycle, so two to a mains cycle. It is
+ * counted rather than assumed from a nominal supply frequency. Wraps at the
+ * width of the type.
+ */
+uint32_t hw_zero_cross_count(void);
+
+/*
+ * The root-mean-square of the aggregate mains current over the last
+ * `cycles` whole mains cycles, ending at the latest zero-crossing edge, in
+ * milliamps, from the same samples and stored calibration as
+ * HW_SENSOR_MAINS_CURRENT. Absent while that many cycles of edges and samples
+ * do not yet exist, or for a count of nothing or more than the samples held;
+ * failed when a sample cannot be trusted.
+ */
+hw_reading_t hw_mains_current_over_cycles(uint32_t cycles);
+
+/*
+ * The operator panel's keys, in the order the indication declaration names
+ * them, the power key first. Bit n of an indicator word is key n's indicator.
+ */
+#define HW_PANEL_KEY_POWER 0u
+#define HW_PANEL_KEY_COUNT 5u
+
+/* Whether a panel key is down now. A key outside the set is not. */
+bool hw_panel_key_down(uint32_t key);
+
+/* Light exactly the indicators whose bits are set, and no other. */
+void hw_panel_indicators_set(uint32_t lit);
+
+/* Sound the buzzer, or silence it. */
+void hw_buzzer_set(bool sounding);
+
 #endif /* HW_INTERFACE_H */
