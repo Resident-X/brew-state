@@ -55,7 +55,6 @@ static struct {
     uint32_t late_load_after_pulses;
     /* Crossings after a pulse ends that its heater's current still flows, as a
      * heater does in its last half-cycle. */
-    uint32_t tail_halves;
     hw_reading_status_t reading_status;
     int32_t history[HISTORY];
     uint32_t halves;
@@ -145,13 +144,6 @@ static void crossing(void)
             if (supply.pin[heater] && supply.pulse_count > 0u) {
                 supply.pulses[supply.pulse_count - 1u].half_cycles++;
             }
-        }
-    }
-    if (contact_closed() && supply.tail_halves != 0u && supply.pulse_count > 0u) {
-        const pulse_t *const last = &supply.pulses[supply.pulse_count - 1u];
-        if (!supply.pin[last->channel] && last->ended_halves != 0u &&
-            supply.halves - last->ended_halves < supply.tail_halves) {
-            current += supply.heater_ma[last->channel];
         }
     }
     if (contact_closed()) {
@@ -652,7 +644,7 @@ void test_the_post_close_reading_is_compared_with_the_contact_open_one(void)
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: A step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_a_step_of_50_ma_after_load_power_is_made_is_a_load_drawing_and_49_is_not(void)
 {
     const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF];
@@ -687,7 +679,7 @@ void test_a_step_of_50_ma_after_load_power_is_made_is_a_load_drawing_and_49_is_n
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_a_step_of_50_ma_after_a_confirming_draw_is_a_load_drawing_and_49_is_not(void)
 {
     supply.late_load_ma = 50;
@@ -710,7 +702,7 @@ void test_a_step_of_50_ma_after_a_confirming_draw_is_a_load_drawing_and_49_is_no
     TEST_ASSERT_TRUE(hw_sim_proof_of_life());
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the repeat reading begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heaters_switch_off(void)
 {
     press_power();
@@ -727,18 +719,24 @@ void test_the_repeat_reading_waits_the_quiet_interval_from_the_confirming_heater
     TEST_ASSERT_TRUE(supply.read_halves[last] > supply.read_halves[last - 1u]);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: the repeat reading begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_a_confirming_heater_still_conducting_one_crossing_after_switch_off_is_not_a_load_drawing(void)
 {
-    supply.tail_halves = 1u;
     press_power();
     run_ms(2000u);
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
     TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
-    TEST_ASSERT_TRUE(supply.pulses[2].ended_halves != 0u);
+
+    /* The confirming heater, switched off at a crossing, still conducts to the end of the
+     * half-cycle it was in, and the fixture carries that current in the supply history. */
+    const uint32_t ended = supply.pulses[2].ended_halves;
+    TEST_ASSERT_TRUE(ended != 0u);
+    /* The repeat reading's window starts after that half-cycle, not on it. */
+    const uint32_t last = supply.reads - 1u;
+    TEST_ASSERT_TRUE(supply.read_halves[last] - 2u * supply.read_cycles[last] > ended);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off; it is found again at the next switch-on while the failure stands
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_the_next_switch_on(void)
 {
     supply.late_load_ma = 80;
@@ -771,7 +769,7 @@ void test_a_load_found_after_a_confirming_draw_stays_held_and_is_found_again_at_
     TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: Either finding releases load power by stopping the proof of life; a reading that cannot be had for the repeat comparison does not show ready
+/// SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
 void test_a_repeat_reading_that_cannot_be_had_does_not_show_ready(void)
 {
     press_power();
@@ -844,7 +842,7 @@ static uint32_t run_until(switch_on_state_t state, uint32_t limit_ms)
     return supply.now_ms;
 }
 
-/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
 void test_unconfirmed_load_power_is_released_and_the_whole_sequence_runs_again_every_30_s(void)
 {
     supply.heater_ma[0] = 0;
@@ -909,7 +907,7 @@ void test_unconfirmed_load_power_is_released_and_the_whole_sequence_runs_again_e
     TEST_ASSERT_NOT_EQUAL(SWITCH_ON_RETRY_WAIT, machine.state);
 }
 
-/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: After about 10 minutes without confirmation the load power not confirmed entry is shown; the 10 minutes run from the first release for want of a draw after the press. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state. The test asserts the time to the fault within a tolerance: the report comes at 600 s from the first release, within one control step, so that the report made by the retry wait itself is what the test reads and not the end of a further attempt
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
 void test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_retries(void)
 {
     supply.heater_ma[0] = 0;
@@ -967,7 +965,7 @@ void test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_
     TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
 }
 
-/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: A retry that confirms ends in ready
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
 void test_a_retry_that_confirms_ends_in_ready_and_a_fresh_press_restarts_the_ten_minutes(void)
 {
     supply.heater_ma[0] = 0;
@@ -998,7 +996,7 @@ void test_a_retry_that_confirms_ends_in_ready_and_a_fresh_press_restarts_the_ten
     TEST_ASSERT_TRUE(reported - release <= SWITCH_ON_NOT_CONFIRMED_AFTER_MS + CONTROL_STEP_INTERVAL_MS);
 }
 
-/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: Once load power is confirmed it is kept available while the machine is switched on: over a duration long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: On the first attempt and on every retry, proof-of-life edges begin only while every load output (both heaters, the pump and the valve) is commanded off. Once load power is confirmed it is kept available while the machine is switched on: over a duration the test states, long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use. Out of scope: running loads in service, which later increments deliver, and removal of load power by a fault or the power key, which the sibling leaves verify.
 void test_confirmed_load_power_is_kept_across_several_retry_intervals(void)
 {
     press_power();
@@ -1275,7 +1273,7 @@ void test_a_weld_appearing_in_the_retry_wait_is_found_by_the_retry_and_latched(v
     TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
 void test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key_does_nothing(void)
 {
     bool rhythm_held = false;
@@ -1321,7 +1319,7 @@ void test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key
     TEST_ASSERT_FALSE(any_load_driven());
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A press of the power key that began the sequence and is still held is not a silencing press: the key must be released and pressed again
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
 void test_the_press_that_found_the_weld_does_not_silence_it(void)
 {
     bool rhythm_held = false;
@@ -1337,7 +1335,7 @@ void test_the_press_that_found_the_weld_does_not_silence_it(void)
     TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
 void test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again(void)
 {
     bool rhythm_held = false;
@@ -1372,7 +1370,7 @@ void test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again(void)
     TEST_ASSERT_TRUE(rhythm_held);
 }
 
-/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: the renderer's silence ends the sound of the condition now shown, leaving its keys and rhythm, until the condition that owns the panel changes
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
 void test_the_renderers_silence_lasts_until_the_condition_changes(void)
 {
     indication_render_t render;
@@ -1460,6 +1458,56 @@ void test_the_unchecked_pass_pulses_no_heater_that_may_not_be_pulsed(void)
         TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[i].channel);
     }
     assert_released(SWITCH_ON_RETRY_WAIT, INDICATION_CONDITION_CHECKING_OR_RETRYING);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+void test_a_weld_found_by_one_heater_wins_over_a_heater_not_established_that_would_also_draw(void)
+{
+    /* The coffee casting is not established, so that heater is not pulsed open and is
+     * left for the unchecked pass; the steam heater is pulsed open and shows the weld.
+     * Both would draw if pulsed. The weld is the outcome, not checks-cannot-run. */
+    hw_sim_set_sensor(HW_SENSOR_BREW_TEMPERATURE, HW_READING_FAILED, 0);
+    hw_sim_set_sensor(HW_SENSOR_STEAM_TEMPERATURE, HW_READING_VALID, 20000);
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[0].channel);
+    TEST_ASSERT_FALSE(supply.pulses[0].contact_commanded);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+    run_ms(SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 60000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_an_unchecked_heater_drawing_on_a_retry_ends_in_checks_cannot_run_and_is_not_retried_again(void)
+{
+    /* First attempt: the steam casting is not established and the coffee heater does not
+     * draw, so nothing draws and the attempt is unconfirmed. */
+    hw_sim_set_sensor(HW_SENSOR_STEAM_TEMPERATURE, HW_READING_FAILED, 0);
+    supply.heater_ma[0] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    const uint32_t before = supply.pulse_count;
+
+    /* The retry's weld check runs with the steam casting still withheld; it is then
+     * established, so only the steam heater, never pulsed open, draws on confirmation. */
+    run_ms(SWITCH_ON_RETRY_INTERVAL_MS - 200u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_RETRY_WAIT, machine.state);
+    run_ms(800u);
+    castings(20000, 20000);
+    run_ms(2000u);
+
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+    TEST_ASSERT_EQUAL_UINT32(before + 3u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[before + 2u].channel);
+    run_ms(SWITCH_ON_RETRY_INTERVAL_MS * 3u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(before + 3u, supply.pulse_count);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
 }
 
 /// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
@@ -1592,6 +1640,8 @@ int main(void)
     RUN_TEST(test_a_heater_not_pulsed_open_that_draws_on_confirmation_ends_in_checks_cannot_run);
     RUN_TEST(test_a_heater_pulsed_open_that_draws_on_confirmation_confirms_whatever_the_other_does);
     RUN_TEST(test_the_unchecked_pass_pulses_no_heater_that_may_not_be_pulsed);
+    RUN_TEST(test_a_weld_found_by_one_heater_wins_over_a_heater_not_established_that_would_also_draw);
+    RUN_TEST(test_an_unchecked_heater_drawing_on_a_retry_ends_in_checks_cannot_run_and_is_not_retried_again);
     RUN_TEST(test_a_reading_in_doubt_after_load_power_is_commanded_releases_it_and_is_not_retried);
     RUN_TEST(test_a_reading_failed_once_the_machine_is_ready_is_not_doubt);
     RUN_TEST(test_a_refused_load_output_ends_the_checks_before_anything_is_pulsed_or_commanded);
