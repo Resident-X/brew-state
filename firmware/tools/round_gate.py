@@ -1481,7 +1481,8 @@ def gate(
                 _say(
                     f"ROUND GATE FAILED: the {DOCS_UNIT} failed at {docs} (exit status {status}). "
                     "The task's output above names each document, source and the command that "
-                    "regenerates it."
+                    "regenerates it; a failing test over the real machine record instead shows as "
+                    "a test failure on standard error."
                 )
             if chosen_host.run:
                 _say(f"The host tier ran and passed ({', '.join(host)}).")

@@ -269,7 +269,7 @@ task fw:check      # the build-time checks only
 task fw:test       # the control-logic and plant-model tests, and the tests covering the checks
 task fw:run        # every host executable, against the descriptions its structure ships
 task fw:emulate    # the target build's own artefact, executed against models of the peripherals it drives
-task docs:check    # the generated component documents against regenerated output; task docs:regenerate rewrites them
+task docs:check    # the generated component documents against regenerated output, then the real machine record's tests; task docs:regenerate rewrites the documents
 ```
 
 The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
