@@ -17,7 +17,8 @@ that is missing, or an environment at another version, writes a line beginning
 round or a nightly that reaches it stops naming the tool and never skips the file.
 
 The tests marked heavy are left out unless --heavy is given. A file that runs no
-test fails, as does a count that cannot be read and a file with any test skipped.
+test fails, as does a count that cannot be read and a file with any test skipped,
+and with --heavy a file with any test deselected.
 
 A line is printed as each file finishes, the output of every file that did not
 pass follows, and the closing line gives the totals. With --only MODULE, once for
@@ -141,12 +142,13 @@ def run_module(module: str, directory: str, interpreter: str, heavy: bool) -> di
     extra = {"test_seconds": timed} if timed is not None else {}
     unit_observe.record_duration(unit, time.monotonic() - started, environment.get(unit_observe.OBSERVE_DIR), **extra)
     return {"module": module, "status": status, "tests": counts.get("passed", 0),
-            "skipped": counts.get("skipped", 0),
+            "skipped": counts.get("skipped", 0), "heavy": heavy, "deselected": counts.get("deselected", 0),
             "seconds": time.monotonic() - started, "output": output}
 
 
 def passed(result: dict) -> bool:
-    return result["status"] == 0 and result["tests"] > 0 and result.get("skipped", 0) == 0
+    left_out = result.get("deselected", 0) if result.get("heavy") else 0
+    return result["status"] == 0 and result["tests"] > 0 and result.get("skipped", 0) == 0 and left_out == 0
 
 
 def main(argv: list[str]) -> int:
@@ -197,6 +199,9 @@ def main(argv: list[str]) -> int:
             print("the file ran no test")
         if result["skipped"]:
             print(f"the file skipped {result['skipped']} test(s); a skipped test is a failure here")
+        if result["heavy"] and result["deselected"]:
+            print(f"the file deselected {result['deselected']} test(s) though the heavy tests were asked for; "
+                  "none may be left out")
     total = sum(result["tests"] for result in results)
     summary = (f"{len(results)} files, {total} tests, {len(failed)} failed, {time.monotonic() - started:.1f}s, one file at "
                f"a time, heavy tests {'included' if arguments.heavy else 'left out'}")

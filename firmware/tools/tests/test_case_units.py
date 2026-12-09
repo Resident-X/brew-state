@@ -79,6 +79,7 @@ case "$*" in
   *"$CASE_FAIL"*) [ -n "$CASE_FAIL" ] && { echo "1 failed in 0.1s"; exit 1; } ;;
 esac
 if [ -n "$CASE_NOISE" ]; then echo "3 skipped"; echo "9 failed in 9.9s"; fi
+if [ -n "$CASE_DESELECT" ]; then echo "3 passed, 2 deselected in 0.1s"; exit 0; fi
 if [ -n "$CASE_SKIP" ]; then echo "2 passed, 1 skipped in 0.1s"; exit 0; fi
 if [ -n "$CASE_EMPTY" ]; then echo "no tests ran in 0.1s"; exit 5; fi
 echo "3 passed in 0.1s"
@@ -268,6 +269,25 @@ class CaseRounds(unittest.TestCase):
         self.assertIn(f"{CASE_A} (in the board tier) RAN and PASSED", result.stdout)
         self.assertIn("twin/test_twin.py (in the twin tier) was NOT REACHED", result.stdout)
         self.assertEqual(before, self.passes(CASE_B))
+
+    def test_a_heavy_run_with_a_deselected_test_fails_naming_the_file(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        heavy = self.run_task(CASE_HEAVY="1", CASE_DESELECT="1")
+        self.assertNotEqual(0, heavy.returncode, heavy.stdout)
+        self.assertIn("FAILED test_case_a", heavy.stdout)
+        self.assertIn("deselected 2 test(s) though the heavy tests were asked for", heavy.stdout)
+        # Without the heavy tests asked for, deselecting them is how they are left out.
+        plain = self.run_task(CASE_DESELECT="1")
+        self.assertEqual(0, plain.returncode, plain.stdout + plain.stderr)
+
+    def test_a_skipped_case_unit_says_why_no_time_saved_is_given(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C1: The printed case's test files are verification units. Each carries the declaration of its reads that SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN writes, and this solution writes no second set. The build round's gate runs a case unit when no pass is recorded for the content it reads, and does not select it by the paths a branch changes from the merge-base with main. A branch changing nothing a case unit reads runs no case unit and needs no CAD environment. A selected case unit on a machine that lacks the CAD environment, or has it at a version other than the pin, stops the round naming it. The case units report under the board tier and run one at a time, after the board tooling stage, with the pins taken from the single pin file, and the closing lines say which ran and which were skipped. Tests over a synthetic repository show a case unit selected when one of its reads changes, not selected when none does, stopping the round when the CAD environment is missing or at another version, and reported under the board tier. Out of scope: the content of the case tests, the board check's units, and the nightly workflow (the next criterion).
+        self.repository.durations(7, {"build:alpha": 4.0})
+        result = self.round()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        (line,) = [line for line in result.stdout.splitlines() if line.startswith(f"{CASE_A} (in the board tier)")]
+        self.assertIn("include the heavy tests and so do not measure what the round saves", line)
+        self.assertNotIn("recorded no duration", line)
 
     def test_a_case_file_that_runs_no_test_fails_instead_of_passing(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.

@@ -707,12 +707,15 @@ class Durations:
             except daily_status.Unreadable as reason:
                 self._problem = str(reason)
 
-    def saved(self, unit: str) -> str:
+    def saved(self, unit: str, case: bool = False) -> str:
         self.read()
         if self._answer is None:
             return f"the time this saved is unknown, because the nightly's durations could not be read ({self._problem})"
         seconds = self._answer["units"].get(unit)
         run = f"run {self._answer['run']}"
+        if seconds is None and case:
+            return "the time this saved is not given, because the nightly's durations for the printed case's tests " \
+                   "include the heavy tests and so do not measure what the round saves"
         if seconds is None:
             return f"the time this saved is unknown, because the last nightly that ran in full ({run}) recorded no " \
                    "duration for this unit"
@@ -739,7 +742,8 @@ def statement(outcome: Outcome, durations: Durations) -> list[str]:
         lines.append(f"{unit} ({where}) COULD NOT RUN, so it neither passed nor failed: {outcome.detail} It was "
                      f"selected to run because {choice.reason}.")
     elif outcome.state == "skipped":
-        lines.append(f"{unit} ({where}) was SKIPPED, because {choice.reason}; {durations.saved(unit)}.")
+        case = any(tool.get("name") == "cad-python" for tool in choice.tools)
+        lines.append(f"{unit} ({where}) was SKIPPED, because {choice.reason}; {durations.saved(unit, case)}.")
     else:
         lines.append(f"{unit} ({where}) was NOT REACHED, so it neither passed nor failed; it was selected to run "
                      f"because {choice.reason}.")
