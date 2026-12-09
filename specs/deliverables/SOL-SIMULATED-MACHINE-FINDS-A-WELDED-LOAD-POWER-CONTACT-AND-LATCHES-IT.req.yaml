@@ -3,9 +3,17 @@ type: deliverable
 category: solution
 title: A welded load-power contact is found at every switch-on before load power is commanded and stays indicated as disconnect at the wall
 status: active
-version: 1
+version: 2
 text: |-
   The weld check's finding is acted on: a rise of 1.0 A or more on a heater pulsed with the contact commanded open holds every load off, never commands load power and shows the contact welded entry; the laptop runner gains the inject and clear command for load power contact welded; the indication latches until mains is removed, the power key only silences the buzzer, a controller reset drops to standby and the weld is found again at the next switch-on.
+
+  Settlements. The runner gains the commands mains off and mains on beside inject and clear: simulator-side commands, never reachable over the controller's protocol. Mains off stops the supply's zero crossings and current, darkens the panel and holds the core; mains on cold-starts the image, resetting the core from its vector table as the emulation's mains check does; injections stand across both. A controller reset without removal of mains stays a test-harness act, the existing reset stand-in, because the panel has no reset key and the real machine's reset is not an operator act. Silencing the buzzer is a renderer input and not a table field and not a per-state buzzer write: the table declares sounds, and a press of the power key is a key action, so the renderer gains a silence input that ends the current sound until the owning condition changes, leaving the lit keys and rhythm as they were; a second press does not resume the sound while the welded condition remains the owner, and PRG does nothing in this state. The latch is RAM state: reset and power loss both clear it and the next switch-on finds the weld again.
+
+  Code locus. Firmware switch-on sequence: the open-pulse weld branch becomes a hold-off with the welded condition into a terminal welded state that nothing in the sequence step leaves, in which a debounced power press (reusing the press detection) only silences; firmware/include/indication_render.h and firmware/src/panel/indication_render.c gain the silence input, extending the existing sound-done mechanism. Emulation: the contact model in firmware/emulation/peripherals/mains_plant.py gains the welded injection, which keeps the contact closed whatever the proof-of-life output does from the inject onward, and its registry entry; the runner and its emulator-side script gain the injection name and mains off and mains on. Tests: host tests in the switch-on test file, a new class on the emulation harness, and the runner's failure-command, bad-command-refusal, documented-fields and no-protocol-port tests.
+
+  Placement. Extend the existing seams, on the outcome refactor the retry leaf lands. Rejected: a buzzer write from the switch-on sequence, which would hold showing outside the table path and fight the renderer; a latch in retained storage, which no node asks for and which the drop to standby on reset forbids.
+
+  Build order on this branch: the retry leaf lands the shared refactor (a hold-off that records its outcome as a terminal state, the injection registry generalised from name to element into name to effect, and the state line's condition field); the weld, load-drawing and cannot-run leaves, in that order, add to it and do not rework it.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C15
     type: derives-from
@@ -25,6 +33,12 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
     type: depends-on
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+    type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5-brief4-weld
+  fingerprint: d272ce1532918accd9438c9db9f611a2e08311c5c98dce9a86e622f0f529280c
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition
@@ -41,14 +55,20 @@ interfaces:
   - firmware/params/indication.declaration (indication table)
   - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
 locus:
-  - marking: created
+  - marking: existing
     ref: firmware switch-on sequence under firmware/src/control/
-  - marking: created
+  - marking: existing
     ref: host tests of the switch-on sequence under firmware/test/
   - marking: existing
     ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
   - marking: existing
     ref: firmware/emulation/tests/test_simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py (contact model and injection registry)
+  - marking: existing
+    ref: firmware/include/indication_render.h and firmware/src/panel/indication_render.c (silence input)
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py (emulation harness)
 plan_provenance:
   approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
   target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

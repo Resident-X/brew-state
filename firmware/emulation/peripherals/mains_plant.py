@@ -21,19 +21,79 @@
 # Each element is switched at the supply's zero crossings, as the heater wall
 # board's zero-cross switching does: what its drive pin is at a crossing decides
 # the half-cycle that follows. It conducts only while the contact is closed and
-# it is not injected open.
+# it is not injected open, and while no injection holds the contact open.
 
 import math
 
 COFFEE = 0
 STEAM = 1
 
-INJECTIONS = {"coffee-heater-open": COFFEE, "steam-heater-open": STEAM}
+# What a named injection does to the plant. An injection is a name and its
+# effect, and a further failure is a further entry of INJECTIONS carrying the
+# effect it has: `element` is the heater element it leaves drawing and heating
+# nothing, or None; `contact_open` holds the load-power contact open although
+# the proof-of-life edges arrive; `contact_welded` holds it closed whatever the
+# proof-of-life output does; `shorted` is the heater element whose switch has
+# failed closed, which conducts whenever the contact is closed whatever its
+# drive; `standing_amps` is a current drawn whenever the contact is closed;
+# `slow_close` makes the contact take the plant's `slow_operate_us` to close;
+# `chip_fault` is the bits of the mains chip model's fault word it sets, which
+# spi3.py names; `zero_cross_lost` stops the zero-crossing edges while the
+# supply's current and everything else keep running; `casting_unestablished`
+# is the heater whose casting temperature is made not established.
+CHIP_FAULT_SILENT = 1
+CHIP_FAULT_FROZEN = 2
+CHIP_FAULT_CLIPPED = 4
+
+
+class Effect(object):
+    def __init__(self, element=None, contact_open=False, contact_welded=False,
+                 shorted=None, standing_amps=0.0, slow_close=False, chip_fault=0,
+                 zero_cross_lost=False, casting_unestablished=None):
+        self.element = element
+        self.contact_open = contact_open
+        self.contact_welded = contact_welded
+        self.shorted = shorted
+        self.standing_amps = standing_amps
+        self.slow_close = slow_close
+        self.chip_fault = chip_fault
+        self.zero_cross_lost = zero_cross_lost
+        self.casting_unestablished = casting_unestablished
+
+
+# What a pump whose switch has failed closed and a valve whose contact is stuck
+# draw from the supply at 230 V, root-mean-square: the estimates the load-power
+# decision records, about 460 mA for the pump and about 190 mA for a valve coil.
+PUMP_SHORTED_AMPS = 0.46
+VALVE_STUCK_AMPS = 0.19
+
+
+INJECTIONS = {
+    "coffee-heater-open": Effect(element=COFFEE),
+    "steam-heater-open": Effect(element=STEAM),
+    "load-power-will-not-make": Effect(contact_open=True),
+    "load-power-contact-welded": Effect(contact_welded=True),
+    "coffee-heater-switch-shorted": Effect(shorted=COFFEE),
+    "steam-heater-switch-shorted": Effect(shorted=STEAM),
+    "pump-switch-shorted": Effect(standing_amps=PUMP_SHORTED_AMPS),
+    "valve-contact-stuck": Effect(standing_amps=VALVE_STUCK_AMPS),
+    "load-power-slow-to-close": Effect(slow_close=True),
+    "mains-current-reading-absent": Effect(chip_fault=CHIP_FAULT_SILENT),
+    "mains-current-reading-stuck": Effect(chip_fault=CHIP_FAULT_FROZEN),
+    "mains-current-reading-out-of-range": Effect(chip_fault=CHIP_FAULT_CLIPPED),
+    "zero-crossing-reference-lost": Effect(zero_cross_lost=True),
+    "coffee-casting-temperature-not-established": Effect(casting_unestablished=COFFEE),
+    "steam-casting-temperature-not-established": Effect(casting_unestablished=STEAM),
+}
 
 LOW_PHASE_MIN_US = 100
 HIGH_PHASE_MIN_US = 50
 # The relay's rated operate time, 15 ms at most (parts-specification.yaml).
 OPERATE_US = 15000
+# How long a contact injected slow to close takes, unless the harness sets
+# another: from the first edge, after the post-close reading of a switch-on and
+# before its confirming pulse ends.
+SLOW_OPERATE_US = 350000
 # From the last rising edge to the contact opening. The main board's circuit
 # proof holds the interlock's removal to at most 100 ms; this stands inside it.
 HOLD_US = 80000
@@ -63,6 +123,12 @@ class MainsPlant(object):
         self.drive = lambda element: False
         self.zero_cross = lambda level: None
         self.injected = set()
+        self.slow_operate_us = SLOW_OPERATE_US
+        # When the contact last closed.
+        self.closed_us = None
+        # Whether the supply is connected: with it removed nothing is drawn,
+        # nothing heats and there are no zero crossings.
+        self.mains = True
 
         self.contact_closed = False
         self.opened_us = None
@@ -88,8 +154,15 @@ class MainsPlant(object):
 
     def update(self, now_us):
         """Bring the contact up to `now_us`."""
+        if self.holds_contact_welded():
+            self.contact_closed = True
+            return
         if self._run_since is None:
             return
+        if self.contact_closed and self.holds_contact_open():
+            self.contact_closed = False
+            self.opened_us = now_us
+            self.conducting = [False, False]
         if now_us - self.last_edge_us >= HOLD_US:
             if self.contact_closed:
                 self.contact_closed = False
@@ -97,8 +170,14 @@ class MainsPlant(object):
                 self.conducting = [False, False]
             self._run_since = None
         elif (not self.contact_closed and self._edges >= 2
-              and now_us - self._run_since >= OPERATE_US):
+              and not self.holds_contact_open()
+              and now_us - self._run_since >= self.operate_us()):
             self.contact_closed = True
+            self.closed_us = now_us
+
+    def operate_us(self):
+        slow = any(INJECTIONS[name].slow_close for name in self.injected)
+        return self.slow_operate_us if slow else OPERATE_US
 
     def proof_of_life(self, level, now_us):
         """The proof-of-life output is `level` from `now_us`."""
@@ -133,34 +212,94 @@ class MainsPlant(object):
     # --- the elements -----------------------------------------------------
 
     def inject(self, name):
-        element = INJECTIONS[name]
+        effect = INJECTIONS[name]
         self.injected.add(name)
-        self.conducting[element] = False
+        if effect.element is not None:
+            self.conducting[effect.element] = False
+        if effect.contact_welded:
+            self.contact_closed = True
 
     def clear(self, name):
         if name not in INJECTIONS:
             raise KeyError(name)
         self.injected.discard(name)
+        if INJECTIONS[name].contact_welded and not self.holds_contact_welded():
+            # The contact follows the proof-of-life output again from here.
+            self.contact_closed = False
+
+    def mains_off(self, now_us):
+        """The supply is removed at `now_us`: the proof-of-life output is gone
+        with the controller, and the contact stays closed only if welded."""
+        self.proof_of_life(False, now_us)
+        self.mains = False
+        self.conducting = [False, False]
+        self._run_since = None
+        self._half = None
+        self._zero_level = None
+        self.contact_closed = self.holds_contact_welded()
+
+    def mains_on(self):
+        self.mains = True
 
     def is_open(self, element):
-        return any(INJECTIONS[name] == element for name in self.injected)
+        return any(INJECTIONS[name].element == element for name in self.injected)
+
+    def holds_contact_open(self):
+        """Whether an injection keeps the contact from closing, edges or not."""
+        return any(INJECTIONS[name].contact_open for name in self.injected)
+
+    def holds_contact_welded(self):
+        """Whether an injection keeps the contact closed, edges or not."""
+        return any(INJECTIONS[name].contact_welded for name in self.injected)
+
+    def is_shorted(self, element):
+        """Whether the element's switch has failed closed."""
+        return any(INJECTIONS[name].shorted == element for name in self.injected)
+
+    def chip_fault_bits(self):
+        """The mains chip faults the injections hold, as spi3.py's fault bits."""
+        bits = 0
+        for name in self.injected:
+            bits |= INJECTIONS[name].chip_fault
+        return bits
+
+    def zero_cross_lost(self):
+        """Whether an injection has stopped the zero-crossing edges."""
+        return any(INJECTIONS[name].zero_cross_lost for name in self.injected)
+
+    def casting_unestablished(self, element):
+        """Whether an injection makes the element's casting temperature not
+        established."""
+        return any(INJECTIONS[name].casting_unestablished == element
+                   for name in self.injected)
+
+    def failed_closed_amps(self):
+        """What the loads whose switch has failed closed draw while the contact
+        is closed, apart from the elements."""
+        return sum(INJECTIONS[name].standing_amps for name in self.injected)
 
     def heats(self, element):
         """Whether a driven element heats its casting."""
-        return self.contact_closed and not self.is_open(element)
+        return self.mains and self.contact_closed and not self.is_open(element)
 
     def element_amps(self, element):
         return self.amps[element] if self.conducting[element] else 0.0
 
     def current_amps(self):
         """The aggregate neutral current, root-mean-square."""
-        return self.standing_amps + self.element_amps(COFFEE) + self.element_amps(STEAM)
+        if not self.mains:
+            return 0.0
+        failed = self.failed_closed_amps() if self.contact_closed else 0.0
+        return (self.standing_amps + failed + self.element_amps(COFFEE)
+                + self.element_amps(STEAM))
 
     # --- the supply, advanced sample by sample ----------------------------
 
     def sample(self, now_us):
         """Advance to `now_us`; the current and voltage channels' codes."""
         self.update(now_us)
+        if not self.mains:
+            return (0, 0)
         angle = self._radians_per_us * now_us + PHASE
         half = int(angle // math.pi)
         since = (angle - half * math.pi) / self._radians_per_us
@@ -169,7 +308,10 @@ class MainsPlant(object):
             self._switch(now_us - since)
         self._half = half
         level = since < FALL_AFTER_US or until <= RISE_BEFORE_US
-        if level != self._zero_level:
+        # With the edges lost the pin stays where it was, and the level is not
+        # taken as seen, so the first edge after the injection is cleared comes
+        # when the signal next changes.
+        if level != self._zero_level and not self.zero_cross_lost():
             self._zero_level = level
             self.zero_cross(level)
         wave = math.sqrt(2.0) * math.sin(angle)
@@ -178,7 +320,8 @@ class MainsPlant(object):
 
     def _switch(self, crossing_us):
         for element in (COFFEE, STEAM):
-            conducts = bool(self.drive(element)) and self.heats(element)
+            conducts = ((bool(self.drive(element)) or self.is_shorted(element))
+                        and self.heats(element))
             if conducts:
                 if not self.conducting[element]:
                     self.stretches[element].append([int(crossing_us), 0])
