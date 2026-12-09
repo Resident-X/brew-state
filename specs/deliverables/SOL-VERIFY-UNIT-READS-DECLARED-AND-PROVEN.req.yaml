@@ -21,10 +21,10 @@ text: |
   - one test module of the emulation suite;
   - one test file of the board tooling;
   - the pre-order check of one board design;
-  - one test file of the machine twin's model build, the twin viewer's test file, and the twin bridge's test module;
+  - one test file of the machine twin's model build, the twin viewer's test file, and the twin bridge's test modules;
   - the component-document check, and each module under the firmware tooling's record tests;
   - the frozen-pass check;
-  - one test file of the printed case's test suite for the heater wall board.
+  - one test file of the printed case's test suite for the heater wall board. This solution writes the declarations for these files; the case solution adds none.
 
   These are not units: the full-sweep shards, the changed-lines sweep, the host tier's closed-tree run and the seeded-fault proof. The nightly-only checks that a round never selects are not units either: the board placement and critical routing history, the circuit proof and the signal study.
 
@@ -33,7 +33,7 @@ text: |
   - What it lists:
     - repository paths: a file, a folder taken whole, or a glob;
     - named products;
-    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter, for the twin's units the modelling tool and the JavaScript runtime, and for the printed case's units the case's CAD Python environment, the pinned environment that the hardware task group's CAD setup provisions.
+    - the tools the unit needs, by name, from a closed list the reader knows how to ask for a version: the C compiler, the build system and its platform, the CAD tool, the rasteriser, the gerber library, the emulator, git and the interpreter, for the twin's units the modelling tool and the JavaScript runtime, and for the printed case's units the case's CAD Python environment. The environment's pins live in one pin file that the hardware task group's CAD setup installs from and reads back, and the closed tool list reads the environment's version from that file, not from a second copy of the pins.
   - Commit-read inputs. An input the unit reads from the last commit rather than from the working tree is marked so. The proof-design tests read their designs this way.
   - Code a unit loads. The repository code a Python unit loads is found from its imports, not declared by hand. That covers module-level, function-level and conditional imports, and modules found through a folder the unit adds to the import path. It is followed transitively through repository modules.
   - Products. A product is a shared, expensive output that several units consume: each host and target build, each simulation run the emulation modules share, and the native build the analysis records regenerate from. A product is declared once, with its own reads and tools. A unit that names a product inherits those, transitively.
@@ -51,7 +51,7 @@ text: |
     - the checks of the hardware notes and the task definitions in the board tooling and review-kit tests;
     - the cutover check that scans the hardware and documentation folders.
   - Simulation runs move to the classes that need them. Six emulation modules run a simulation in their module-level setup even for classes that do not use it: the sweep, protection-margin, stability, identifiability, closed-loop and cross-tier modules. They obtain the run through the product, and only in the classes that need it.
-  - Helpers move out of test modules. Helpers that one test module imports from another move into fixture modules. The cases found are:
+  - Helpers move out of test modules. Helpers that one test module imports from another move into fixture modules. The cases include the following, retaken when the declarations are written:
     - the plant-checks helpers, imported by six tooling test modules: gate coverage, estimator limits, pin assignment, mutation sweep, sensor assignment and target model;
     - the task helpers that the mutation-sweep, daily-status and verify-gate tests import from the round-gate tests;
     - the review-caller modules that the layout, critical-routing, production-files and schematic proof tests import for fixtures;
@@ -60,8 +60,8 @@ text: |
   Nightly check. The nightly runs every unit on every night main has changed, so a declaration that misses a read costs a day after the change merges, not a defect on main. This check makes the miss visible, and it is kept cheap.
   - Observed reads. Each Python unit runs at night with its reads observed: files opened, folders listed, and the repository paths passed to processes it starts. A repository file read outside the unit's inputs fails the nightly, naming the unit and the file. Reads outside the repository, of the interpreter and installed packages, and of temporary folders the unit creates are not judged.
   - Compiled units. The builds, including the builds the emulation suite consumes, are judged against the compiler's own dependency output.
-  - Closed tree. The existing closed-tree run of the host tier takes its path set from the union of the host units' declared inputs, instead of from the round gate's single list.
-  - Reads inside tools. Reads made inside a tool that a board or emulation unit starts, such as the CAD tool following a library table or the emulator loading its scripts, are declared through the products and through the board check's own read listing. They are not proven separately.
+  - Closed tree. The existing closed-tree run of the host tier takes its path set from the union of the host units' declared inputs, instead of from the round gate's single list. The closed-tree task's description and the project instructions' nightly paragraph, which say the closed tree comes from that list, are rewritten to say so.
+  - Reads inside tools. Reads made inside a tool that a board or emulation unit starts, such as the CAD tool following a library table or the emulator loading its scripts, are declared through the products and through the board check's own read listing. The twin's Node.js and Blender runs and the bridge's compile are such tools too. Reads inside them are not observed; the process arguments the Python launchers pass them are. None of these is proven separately.
   - Undeclared units. A unit without a declaration fails the nightly, naming it.
   - Durations. The nightly records each unit's duration.
 

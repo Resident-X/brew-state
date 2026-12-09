@@ -2,7 +2,7 @@ id: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6
 type: criterion
 title: Over the last thirty merged pull requests no unit that read a changed file is skipped
 status: active
-version: 1
+version: 2
 measurement_type: threshold
 verification: demonstration
 text: |
@@ -16,7 +16,7 @@ text: |
 
   Two live rounds are measured on the reference machine, each after a full round has recorded passes:
   - A round on a branch changing only a document that no unit reads runs no unit.
-  - A round changing only a document that document checks read completes in at most two minutes.
+  - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle.
 
   Out of scope: rounds on a clean clone with no recorded pass.
 links:

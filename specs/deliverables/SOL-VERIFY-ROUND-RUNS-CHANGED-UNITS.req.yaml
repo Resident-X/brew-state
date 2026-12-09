@@ -27,7 +27,7 @@ text: |
     - the working tree's content cannot be read.
 
   Runners.
-  - Each tier's runner takes the list of selected units. These are the firmware tooling runner, the emulation suite, the board tooling stage, the firmware unit-test runner (which gains a subset mode, while its check that every suite is claimed stays in the nightly), the build-time checks, the builds, the host runs, and the board check, one named design at a time.
+  - Each tier's runner takes the list of selected units. These are the firmware tooling runner, the emulation suite, the board tooling stage, the firmware unit-test runner (which gains a subset mode, while its check that every suite is claimed stays in the nightly), the build-time checks, the builds, the host runs, the board check, one named design at a time, the twin's runners, which take the selected test files, and the printed case's runner, a CAD Python runner taking the selected case files, which SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY builds.
   - A product is built when any selected unit needs it, even when the product's own build unit is skipped.
   - A tier with no selected unit is not started, and the round says so. The firmware tooling runner's failure on an empty run stays for any run the round does start.
 
@@ -67,7 +67,7 @@ text: |
   - the descriptions and comments of the round-gate and daily-verification tasks;
   - the mutation sweep's task description.
 
-  Tiers. The tiers whose units the round selects are the host tier, the component-document check with its real-record tests, the emulation tier, the board tier with the frozen-pass check and the printed case's test units (the case units report under the board tier), the twin's three units and the changed-lines sweep.
+  Tiers. The tiers whose units the round selects are the host tier, the component-document check with its real-record tests, the emulation tier, the board tier with the frozen-pass check and the printed case's test units (the case units report under the board tier), the twin's units, one per test file, and the changed-lines sweep.
 
   Close-out. When this solution's work lands, two engine supersessions run, in this order. The previews on 2026-10-23 named exactly these edges.
 
@@ -85,7 +85,8 @@ text: |
   - SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3, the component-document check selected by the generator's read listing.
   - SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2, the real-record tests selected with that check.
   - SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3 and .C4, the frozen-pass check selected by its read set and run first in the board tier.
-  - SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9, the twin's three units selected by changed path.
+  - SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C6, whose round half, the board tasks handed to the round from the nightly declaration, is the tier-from-declaration hand-off that selection by unit removes; its nightly half is carried by this solution's last criterion.
+  - SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9, the twin's units selected by changed path.
 
   The carried-forward behaviour:
   - the host documentation criterion and the board documentation criterion become this solution's documentation criterion;
