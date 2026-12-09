@@ -68,10 +68,14 @@ UNIT_READS = {
     "paths": [
         "Taskfile.yml",
         "firmware/params/",
+        "firmware/tools/record_tests/",
         "firmware/tools/round_gate.py",
         "firmware/tools/run_tool_tests.py",
         "firmware/tools/tests/",
         "taskfiles/firmware.yml",
+    ],
+    "products": [
+        "unit-declarations",
     ],
     "tools": [
         "python",
@@ -2313,7 +2317,9 @@ class RoundProject(unittest.TestCase):
         self.repository.git("checkout", "-q", "main")
         for path, content in PROJECT.items():
             write(root, path, content)
-        write(root, generator.GENERATOR, "# stands where the generator sits\n")
+        # The round runs only a script the repository holds, so the generator's place holds one that runs the real one.
+        write(root, generator.GENERATOR, f"import runpy, sys\nsys.path.insert(0, {TOOLS!r})\n"
+                                         f"runpy.run_path({SCRIPT!r}, run_name='__main__')\n")
         write(root, "check.py", "import os, sys\nsys.exit(3 if os.environ.get('FAIL_CHECK') else 0)\n")
         write(root, "sweep.py", "import json, os, sys\na = sys.argv[1:]\n"
               "json.dump({'state': 'skipped', 'outcome': 'skipped'}, open(a[a.index('--changed-lines-result') + 1], 'w'))\n"
@@ -2326,7 +2332,7 @@ class RoundProject(unittest.TestCase):
             "      - python3 check.py declaration\n"
             f"  {DOCS_CHECK}:\n"
             "    cmds:\n"
-            f"      - {sys.executable} {SCRIPT} check --root . --machine {FOLDER}\n"
+            f"      - {sys.executable} {generator.GENERATOR} check --root . --machine {FOLDER}\n"
             "  fw:sweep:\n"
             "    cmds:\n"
             "      - python3 sweep.py {{.CLI_ARGS}}\n"))
@@ -2463,14 +2469,16 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
         # The real machine record's tests are units of the component-document check's task, each selected by
         # what it declares it reads, the instructions and the firmware notes among them.
-        for unit in sorted(name for name in os.listdir(os.path.join(REPOSITORY, RECORD_TESTS_FOLDER))
-                           if name.startswith("test") and name.endswith(".py")):
-            inputs = unit_reads.inputs_of(REPOSITORY, f"{RECORD_TESTS_FOLDER}/{unit}")
-            for path in (f"{RECORD_TESTS_FOLDER}/{unit}", "CLAUDE.md", "firmware/README.md",
+        units = sorted(f"{RECORD_TESTS_FOLDER}/{name}"
+                       for name in os.listdir(os.path.join(REPOSITORY, RECORD_TESTS_FOLDER))
+                       if name.startswith("test") and name.endswith(".py"))
+        for unit in units:
+            inputs = unit_reads.inputs_of(REPOSITORY, unit)
+            for path in (unit, "CLAUDE.md", "firmware/README.md",
                          "docs/sunbeam-em7000/tables/channels.yaml"):
                 with self.subTest(unit=unit, path=path):
                     self.assertIn(path, inputs)
-        catalogue = unit_reads.discover(REPOSITORY)
+        catalogue = unit_reads.discover(REPOSITORY, modules=set(units))
         tasks = {unit.task for unit in catalogue.units if unit.id.startswith(RECORD_TESTS_FOLDER + "/")}
         self.assertEqual({DOCS_CHECK}, tasks)
 

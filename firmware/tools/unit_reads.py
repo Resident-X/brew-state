@@ -793,8 +793,10 @@ def _unit_id(kind: str, name: str) -> str:
     return f"{kind}:{name}"
 
 
-def discover(root: str, yaml=None) -> Catalogue:
-    """Every unit of every kind, with its declaration or none, and every product."""
+def discover(root: str, yaml=None, modules: Optional[Set[str]] = None) -> Catalogue:
+    """Every unit of every kind, with its declaration or none, and every product. A caller that asks about
+    particular test modules names them in modules, and only those test modules are read and listed, so asking
+    about one unit does not read every other's declaration."""
     yaml = yaml or _load_yaml()
     root = os.path.abspath(root)
     files = Files(root)
@@ -874,6 +876,8 @@ def discover(root: str, yaml=None) -> Catalogue:
             if os.path.dirname(path) != folder or not fnmatch.fnmatch(os.path.basename(path), pattern):
                 continue
             unit_id = path
+            if modules is not None and unit_id not in modules:
+                continue
             try:
                 declaration = module_declaration(os.path.join(root, path), unit_id)
             except Refused as refusal:
@@ -1164,7 +1168,7 @@ def listing(catalogue: Catalogue, only: Sequence[str] = (), versions: bool = Tru
 def inputs_of(root: str, unit_id: str) -> Dict[str, bool]:
     """One unit's inputs, each marked True when read from the last commit; KeyError for a unit nothing
     discovers, Refused for one whose declaration is missing or refused."""
-    catalogue = discover(root)
+    catalogue = discover(root, modules={unit_id})
     for unit in catalogue.units:
         if unit.id == unit_id:
             if unit.declaration is None:

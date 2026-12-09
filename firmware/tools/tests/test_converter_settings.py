@@ -24,6 +24,7 @@ import unit_reads  # noqa: E402
 
 UNIT_READS = {
     "paths": ["docs/sunbeam-em7000/converter-resolution-and-settling.json", "firmware/platformio.ini", "firmware/emulation/peripherals/adc1.py", "firmware/src/hw/stm32/hw_stm32.c"],
+    "products": ["unit-declarations"],
     "tools": ["python"],
 }
 

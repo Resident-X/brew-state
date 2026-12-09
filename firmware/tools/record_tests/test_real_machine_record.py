@@ -351,12 +351,12 @@ class TheTablesAreDescribedWhereTheCheckIsDescribed(unittest.TestCase):
         folders = [path for path in listed if path.startswith(generator.DEFAULT_MACHINE) and path.endswith("/tables/")]
         self.assertEqual([f"{generator.DEFAULT_MACHINE}/tables/"], folders)
         instructions = " ".join(self.text("CLAUDE.md").split())
-        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        gates = instructions[instructions.index("**component documents**"):instructions.index("**Nightly.**")]
         notes = " ".join(self.text("firmware/README.md").split())
-        readme = notes[notes.index("The round also runs the component document check"):]
+        readme = notes[notes.index("The component document check (`task docs:check`)"):]
         for words in (gates, readme[:readme.index("The complete verification")]):
             self.assertIn("`tables/`", words)
-        self.assertIn("tables", gates.split("(`task docs:reads`:")[1].split(")")[0])
+        self.assertIn("tables", gates.split("`task docs:reads` (")[1].split(")")[0])
         # What each says the listing holds is in the listing the real machine gives.
         self.assertIn(f"{generator.DEFAULT_MACHINE}/tables/channels.yaml", listed)
 
@@ -523,9 +523,9 @@ class TheRealRecordAgreesWithTheNet(unittest.TestCase):
         for name in note_templates:
             self.assertIn(f"{MACHINE}/templates/{name}", listed)
         instructions = " ".join(real_text("CLAUDE.md").split())
-        gates = instructions[instructions.index("**Component documents**"):instructions.index("**Nightly.**")]
+        gates = instructions[instructions.index("**component documents**"):instructions.index("**Nightly.**")]
         notes = " ".join(real_text("firmware/README.md").split())
-        readme = notes[notes.index("The round also runs the component document check"):]
+        readme = notes[notes.index("The component document check (`task docs:check`)"):]
         for words in (gates, readme[:readme.index("The complete verification")]):
             self.assertIn("the register of dated records (`tables/dated-records.yaml`)", words)
             self.assertIn("the note templates", words)

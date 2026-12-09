@@ -30,9 +30,14 @@ UNIT_READS = {
         "CLAUDE.md",
         "Taskfile.yml",
         "firmware/README.md",
+        "firmware/tools/generate_component_docs.py",
         "firmware/tools/record_tests/",
+        "firmware/tools/run_tool_tests.py",
         "firmware/tools/tests/",
         "taskfiles/firmware.yml",
+    ],
+    "products": [
+        "unit-declarations",
     ],
     "tools": [
         "python",
@@ -98,7 +103,7 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         # The check's unit reads what the generator lists as read, through the same listing docs:reads gives.
         (reads,) = task_commands(self.text("taskfiles/firmware.yml"), DOCS_READS)
         self.assertIn("generate_component_docs.py reads --root .", reads)
-        catalogue = unit_reads.discover(REPOSITORY)
+        catalogue = unit_reads.discover(REPOSITORY, modules=set())
         (unit,) = [unit for unit in catalogue.units if unit.task == DOCS_CHECK and unit.kind == "document-check"]
         self.assertIn("generate_component_docs.py reads --root .", unit.listing)
         # Its own task: neither the host tier nor the closed-tree host run is handed it.

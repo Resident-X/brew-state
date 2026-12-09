@@ -34,6 +34,7 @@ PUBLISHED_NS = {0: 10.0, 1: 2.8, 2: 1.8, 3: 1.5}
 
 UNIT_READS = {
     "paths": ["firmware/platformio.ini", "hardware/sunbeam-em7000/main-board/pin-allocation.yaml"],
+    "products": ["unit-declarations"],
     "tools": ["python"],
 }
 

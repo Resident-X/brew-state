@@ -84,6 +84,10 @@ build-scripts: &build-scripts
   - firmware/tools/check_indication_table.py
 
 products:
+  # What reading the unit catalogue opens besides the test modules: the task definitions and every tier's
+  # declaration file. A test that asks unit_reads about a unit consumes it, so an edit to either selects it.
+  unit-declarations:
+    paths: [Taskfile.yml, taskfiles/, "**/verification-units.yaml"]
   build:native:
     build: {module: firmware/emulation/tools/run_cross_tier_check.py, call: _build_host}
     files: *build-scripts

@@ -192,15 +192,17 @@ def _holds_tracked(folder: str, tracked: Set[str]) -> bool:
     return any(path.startswith(prefix) for path in tracked)
 
 
-def _candidates(argument: str, cwd: str, root: str) -> List[Tuple[str, bool]]:
-    """The repository paths one process argument may name: (absolute path, named from the top of the repository)."""
+def _candidates(argument: str, cwd: str, root: str, revisions: bool = False) -> List[Tuple[str, bool]]:
+    """The repository paths one process argument may name: (absolute path, named from the top of the repository).
+    Only git, for which revisions is set, reads a path out of a revision:path argument; any other program's
+    colon, such as a task name's, names no path."""
     found = []
     pieces = {argument}
     if "=" in argument:
         pieces.add(argument.split("=", 1)[1])
     for piece in list(pieces):
         revision = re.match(r"^(?:HEAD|[0-9a-f]{7,40}|[A-Za-z0-9_./-]+)?:(?!/)(.+)$", piece)
-        if revision and not os.path.isabs(piece):
+        if revisions and revision and not os.path.isabs(piece):
             found.append((os.path.join(root, revision.group(1)), True))
         found.append((piece if os.path.isabs(piece) else os.path.join(cwd, piece), False))
     return found
@@ -232,8 +234,9 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
                 folder(relative, "listed")
         elif "spawn" in event:
             cwd, *argv = event["spawn"]
+            git = bool(argv) and os.path.basename(argv[0]) == "git"
             for argument in argv:
-                for path, _top in _candidates(argument, cwd, root):
+                for path, _top in _candidates(argument, cwd, root, git):
                     relative = _relative(path, root)
                     if relative is None:
                         continue

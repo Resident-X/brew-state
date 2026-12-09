@@ -33,6 +33,7 @@ SCRIPT = os.path.join(TOOLS, "converter_resolution.py")
 
 UNIT_READS = {
     "paths": ["docs/sunbeam-em7000/converter-resolution-and-settling.json", "docs/sunbeam-em7000/converter-resolution-and-settling.md", "firmware/src/control/control.h", "hardware/sunbeam-em7000/main-board/controller-input-map.yaml", "hardware/sunbeam-em7000/main-board/parts-specification.yaml", "hardware/sunbeam-em7000/main-board/pin-allocation.yaml", "hardware/sunbeam-em7000/main-board/circuit-proof/C_front_end_constants.py", "hardware/sunbeam-em7000/main-board/circuit-proof/C_gen_sheets.py"],
+    "products": ["unit-declarations"],
     "tools": ["python"],
 }
 
