@@ -2,7 +2,7 @@ id: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-
 type: criterion
 title: Each cause of checks that cannot run is injected from outside the firmware and shown on the simulated panel
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
