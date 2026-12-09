@@ -95,6 +95,7 @@ One command to a line on standard input, taking effect in the order received. Ke
 | `stop` | ends the run and writes the stopped line; commands after it are not read |
 | `inject NAME` | injects a failure into the simulated supply: `coffee-heater-open` or `steam-heater-open`, the element drawing and heating nothing, or `load-power-will-not-make`, the load-power contact held open although proof-of-life edges arrive, or `load-power-contact-welded`, the contact held closed whatever the proof-of-life output does, or `load-power-slow-to-close`, the contact taking 350 ms from the first proof-of-life edge to close, or `coffee-heater-switch-shorted` or `steam-heater-switch-shorted`, the element conducting whenever the contact is closed whatever its drive, or `pump-switch-shorted` or `valve-contact-stuck`, a pump's current of about 460 mA or a valve's of about 190 mA drawn whenever the contact is closed, or `mains-current-reading-absent`, the mains chip not answering, `mains-current-reading-stuck`, its converted codes frozen at the last one, or `mains-current-reading-out-of-range`, its codes clipped to the ends of its 24-bit word, or `zero-crossing-reference-lost`, the zero-crossing edges stopped while the supply's current and the panel keep running, or `coffee-casting-temperature-not-established` or `steam-casting-temperature-not-established`, that casting's temperature reading unusable whatever the casting's temperature. Any other name is refused, listing these |
 | `clear NAME` | removes an injected failure |
+| `drive CHANNEL VALUE` | holds a channel that is fitted but not committed, or reserved, at a value; no sensor stands behind any of them and the firmware reads none, so it changes nothing the machine does. `wt1_data`, `wt1_clk`, `wt2_data`, `wt2_clk` (the load cells' lines) and `mains_pres_c`, `mains_pres_s` (the reserved mains-presence inputs) take 0 or 1, the level on the line. `spare_an2`, `curr1_an`, `curr2_an` (spare analogue inputs; the two current-sensing headers carry no plant current) take 0 to 4294967295, the converter's result for that input. `pt1_cs`, `pt2_cs` take 0 to 255, the byte the probe converter behind that select answers while it is selected. A line left analogue reads low whatever it is held at, as on the part. Any other channel or value is refused |
 | `mains off` | removes the simulated supply: no current, no zero crossings and no heating, the controller stopped where it is and the panel dark; an injected failure keeps standing |
 | `mains on` | restores the supply and starts the controller cold, from the image's vector table, in standby |
 
@@ -249,6 +250,14 @@ access to one of them by the firmware is reported like any other undeclared one:
   them.
 - **RCC `+0x3F0`** a crystal that does not start, and **the debug block
   `+0x3F0`** the silicon revision the part reports.
+- **ADC1 `+0x44`, `+0x48`, `+0x2C`** the figure a converter input with no
+  sensor behind it answers, set by channel number, and how many conversions
+  have been started on such an input.
+- **GPIOD `+0x140`…** the level a port D line is held at from outside the
+  controller.
+- **SPI3 `+0x3C8`…`+0x3D8`** the two probe converters' select pins, the byte
+  each answers while selected, and how many bytes have been exchanged with
+  either; `spi3.py` lists them.
 - **ADC1 `+0xF0`…** the conversion result to hand back for each converter
   input. Written before the artefact runs, so each channel gets a figure no
   other channel gets and a channel reading the wrong input is caught reporting

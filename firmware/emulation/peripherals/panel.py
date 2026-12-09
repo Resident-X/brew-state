@@ -70,6 +70,7 @@ class Panel(object):
         self.signals = {}    # signal name -> (port, pin, level driven)
         self.rail = None     # (port, pin)
         self.held = set()
+        self.external = {}   # (port, pin) -> level a line is held at from outside
         self.listener = None
         self._driven = {}    # signal -> the condition holds now
         self._ended = {}     # signal -> when it last stopped holding
@@ -116,6 +117,8 @@ class Panel(object):
                 level = 1
             elif pin in key_pins and self._mode(port, pin) != MODE_ANALOGUE:
                 level = 0 if key_pins[pin] in self.held and not self.rail_on() else 1
+            elif (port, pin) in self.external and self._mode(port, pin) != MODE_ANALOGUE:
+                level = self.external[(port, pin)]
             else:
                 level = 0
             value |= level << pin
@@ -152,6 +155,10 @@ class Panel(object):
         if name not in self.keys:
             raise KeyError(name)
         self.held.discard(name)
+
+    def drive_line(self, port, pin, level):
+        """Hold a line that is no key's at a level from outside the controller."""
+        self.external[(port, pin)] = 1 if level else 0
 
     # --- decoding --------------------------------------------------------
 

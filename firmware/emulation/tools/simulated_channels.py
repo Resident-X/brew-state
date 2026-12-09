@@ -62,18 +62,36 @@ SUPPLY = {"proof_of_life": "pol_out", "zero_cross": "zc_in"}
 #: The serial bus the mains chip's model answers on.
 MAINS_BUS = {"clock": "spi3_sck", "data_in": "spi3_miso", "data_out": "spi3_mosi"}
 
+#: What the main board's pin allocation record lists as fitted but not committed:
+#: the load cells' lines, the in-stream probes' converter selects and the spare
+#: analogue inputs, the two current-sensing headers among them. Each is an input
+#: with no sensor behind it, which only a simulator-side command drives.
+LOAD_CELL_LINES = ("wt1_data", "wt1_clk", "wt2_data", "wt2_clk")
+PROBE_SELECTS = ("pt1_cs", "pt2_cs")
+SPARE_ANALOGUE = ("spare_an2", "curr1_an", "curr2_an")
+#: The mains-presence inputs the record reserves, held on the same terms.
+MAINS_PRESENCE_LINES = ("mains_pres_c", "mains_pres_s")
+
+#: The roles of those channels, and the two of them that are lines of a port.
+LINE_ROLES = ("uncommitted_line", "presence_line")
+UNSENSED_ROLES = LINE_ROLES + ("uncommitted_select", "uncommitted_analogue")
+
+#: The ports whose models can hold a line at a level from outside.
+LINE_PORTS = ("B", "D", "E")
+
 #: The platform's own models that stand for blocks inside the controller, with
 #: no line to the board.
 INTERNAL_MODELS = ("adc12Common", "dbgmcu", "rcc", "syscfg")
 
 #: Which modelled channels each other model of this project's stands behind.
 MODEL_CHANNELS = {
-    "adc1": lambda e: e["role"] == "sensor",
+    "adc1": lambda e: e["role"] in ("sensor", "uncommitted_analogue"),
     "tim1": lambda e: str(e.get("drive")).startswith("TIM1_"),
-    "gpioPortB": lambda e: e["role"] in PANEL_ROLES and e["pin"][0] == "B",
-    "gpioPortD": lambda e: e.get("drive") == "output" and e["pin"][0] == "D",
-    "gpioPortE": lambda e: e["role"] in PANEL_ROLES and e["pin"][0] == "E",
-    "spi3": lambda e: e["role"].startswith("mains_"),
+    "gpioPortB": lambda e: e["role"] in PANEL_ROLES + LINE_ROLES and e["pin"][0] == "B",
+    "gpioPortD": lambda e: e["pin"][0] == "D" and (
+        e.get("drive") == "output" or e["role"] in LINE_ROLES + ("uncommitted_select",)),
+    "gpioPortE": lambda e: e["role"] in PANEL_ROLES + LINE_ROLES and e["pin"][0] == "E",
+    "spi3": lambda e: e["role"].startswith("mains_") or e["role"] == "uncommitted_select",
 }
 
 #: The roles only the panel's port models answer: on another port the machine's
@@ -207,6 +225,15 @@ def wiring(records=None):
         add("panel_" + role, channel)
     for name, channel in KEY_NAMES:
         add("key", channel, name=name)
+    for channel in LOAD_CELL_LINES:
+        add("uncommitted_line", channel)
+    for channel in MAINS_PRESENCE_LINES:
+        add("presence_line", channel)
+    for index, channel in enumerate(PROBE_SELECTS):
+        add("uncommitted_select", channel, probe=index)
+    for channel in SPARE_ANALOGUE:
+        add("uncommitted_analogue", channel,
+            converter_channel=records.converter_channel(channel))
     return modelled
 
 
@@ -244,6 +271,9 @@ def wiring_faults(modelled, records=None):
                               % (channel, pin[0]))
             elif entry["role"] in PANEL_ROLES and pin[0] not in panel.PORTS:
                 faults.append("%s is on P%s%d, and no panel model serves port %s"
+                              % ((channel,) + pin + (pin[0],)))
+            elif entry["role"] in LINE_ROLES and pin[0] not in LINE_PORTS:
+                faults.append("%s is on P%s%d, and no model holds a line of port %s"
                               % ((channel,) + pin + (pin[0],)))
             elif entry["role"] in ("mains_data_ready", "zero_cross") and pin not in interrupt_pins():
                 faults.append("%s is on P%s%d, which the machine wires to no interrupt"
