@@ -77,13 +77,16 @@ class TheBarrierPasteAndPourRules(Proved):
 
 
 class TheSilkscreenLegendMinimums(Proved):
-    """A silkscreen line under the fabricator's line width and a silkscreen text under its text height each fail on a
-    fault seeded for it in a throwaway copy of the gate's proof design, which passes both rules clean."""
+    """A silkscreen line under the fabricator's line width, one stating no stroke width and a silkscreen text under its
+    text height each fail on a fault seeded for it in a throwaway copy of the gate's proof design, which passes the
+    rules clean."""
 
     FAULTS = {"a silkscreen line under the fabricator's line width": "silk_line_width",
-              "a silkscreen text under the fabricator's text height": "silk_text_height"}
+              "a silkscreen text under the fabricator's text height": "silk_text_height",
+              "a silkscreen line stating no stroke width": "silk_unmeasured"}
 
     def test_each_silk_rule_fails_on_its_seeded_fault_and_names_where(self):
+        # SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C1: The seeded-fault proof holds a seed for silk_unmeasured that adds to a throwaway copy of the proof design a silkscreen line stating no stroke width, and the check run on that copy fails under silk_unmeasured naming the item, its layer and its position; the procedure test that holds every rule the check reports of its own to a seed passes. Out of scope: the proof design's own files.
         # SOL-PRE-ORDER-CHECK-MEASURES-SILK-TEXT-HEIGHT-AND-STROKE-WIDTH.C1: The pre-order check fails an unfilled silkscreen stroke or text that prints with a line width under 0.15 mm, and a silkscreen text under 1.0 mm high, the fabricator's published legend minimums held in one place in board_check.py with their source, a line naming the item, its layer, its position, the stated figure, the minimum and the name of the figure it reads, the rules being silk_text_height and silk_line_width and the figures SILK_TEXT_HEIGHT_MM and SILK_LINE_WIDTH_MM; both rule names join ACCEPTABLE_WORKMANSHIP, whose count goes from nineteen to twenty-one, the test test_the_closed_set_is_nineteen_names_and_side_fiducials_is_not_one_of_them keeping its name with its assertion updated to 21. A filled shape is not judged by the line-width rule, hidden text is skipped, and a text with no stated thickness is read at KiCad's default thickness. A design's workmanship acceptance record states an acceptance whose scope is that figure name, with a count and its reason, and the check passes up to the count; the check's other rules and its report form are unchanged. Tests build a synthetic design with a text under the height, an unfilled stroke under the width and a text under the width, and show each fails with the stated line; show a filled shape at 0.10 mm, a hidden text and a text with no stated thickness at the default pass; and show a text under the height passes with the stated acceptance and everything at the minimums passes, each in the report's text. Out of scope: silkscreen clearance to pads and edges, which the layout rule check reports, and any change to a board's silkscreen.
         self.assertCaught(*self.FAULTS)
         found = outcomes()

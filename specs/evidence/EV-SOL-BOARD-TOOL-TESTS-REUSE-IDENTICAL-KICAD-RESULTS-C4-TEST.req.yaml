@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C4-TEST
+type: evidence
+title: test evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:27:51.991371Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_main_board_clamp_and_side.py::test_both_readers_of_the_full_check_share_one_run_in_an_empty_user_configuration_and_each_fails_on_a_result_lacking_its_property
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C4
+    type: satisfies

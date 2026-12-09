@@ -1,0 +1,12 @@
+id: SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C.C1
+type: criterion
+title: The host firmware tests compile and pass under GCC with glibc at the project's C standard
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  On the hosted Linux runner the nightly uses, fw:test and fw:host-closure build every native test suite, the mains calibration suite included, and every case passes. The mains calibration test uses no name the C standard library declares only outside strict ISO C, and its assertions, tolerances and synthesised signals are unchanged. Out of scope: the build flags of any native environment.
+links:
+  - target: SOL-HOST-TESTS-BUILD-UNDER-GLIBC-STRICT-C
+    type: criterion-of

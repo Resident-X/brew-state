@@ -85,6 +85,33 @@ clone, and a board it cannot read.
 
     board_history.py --board B.kicad_pcb [--routed] [--json]
     board_history.py --all [--json]
+    board_history.py --frozen [--json]
+
+With --frozen, run from inside the repository, the command judges one thing, and
+runs on a working tree that differs from the last commit: no critical routing
+pass whose router has run is changed or removed, committed or not. What is frozen
+is read from the plan's history: each pass any commit of it holds is taken with
+the router commit found from the pass as the commit that first recorded it gave
+it, a record whose Board judged names no commit holding the board giving nothing
+to find one from, a router counting only when it comes after the commit that
+recorded that value and the values recorded next being tried otherwise, and, when
+there is a router commit, the pass in the working tree
+is held to the pass in the commit before it, the board's folder name excused as
+above. The boards judged are those of every layout-plan.md the last commit holds a
+`## Placement` heading in, and every other board whose plan's history holds a
+routed pass. A routed pass missing from the working tree fails, and so does a
+board with one whose board file, plan or placement heading is gone; a board
+removed whole, its board file and plan both gone, is retired and does not fail. A
+pass with no router copper after it, a new pass among them, does not fail; one
+whose router cannot be told, its router copper first on more than one line of
+history or in a merge commit, is held as routed to its text before every such
+commit, and stays held after any later router. A board
+file deleted and added again, or replaced by a board of another name, is a new
+board whose predecessor's passes are not held to it. The working tree's plan is read in the folder git detects the board
+renamed to, if any. A shallow clone, a repository with no commit, no board to
+judge, and a plan with a placement heading beside no board or two are refused. A
+board or working plan that cannot be read, or whose lines of history give it two
+paths, fails; an earlier version of a plan that cannot be read records nothing.
 
 With --all, run from inside the repository, the command judges in plain mode and
 in routed mode the board of every layout-plan.md the repository tracks that holds
@@ -161,12 +188,13 @@ def field(name: str):
 
 
 class History:
-    """The commits reachable from HEAD, and the files they hold, read through git."""
+    """The commits reachable from `head`, HEAD unless given, and the files they hold, read through git."""
 
-    def __init__(self, git: str, root: str, work: str, board: Optional[str] = None, plan: Optional[str] = None):
+    def __init__(self, git: str, root: str, work: str, board: Optional[str] = None, plan: Optional[str] = None,
+                 head: str = "HEAD"):
         self.git, self.root, self.work = git, root, work
         self.layouts: Dict[str, list] = {}
-        listed = self.run("rev-list", "--topo-order", "--reverse", "--parents", "HEAD").split("\n")
+        listed = self.run("rev-list", "--topo-order", "--reverse", "--parents", head).split("\n")
         self.order = [line.split()[0] for line in listed if line]
         self.parents = {line.split()[0]: line.split()[1:] for line in listed if line}
         self.board, self.plan = board, plan
@@ -223,17 +251,16 @@ class History:
 
     def renamed_from(self, parent: str, commit: str, path: str, suffix: str) -> Optional[str]:
         """The path `parent` holds the file `commit` holds at `path` at, when git detects `commit` renames it there."""
-        tokens = self.run("diff-tree", "-r", "-M", "--name-status", "-z", "--no-commit-id", parent, commit, "--",
-                          f"*{suffix}").split("\0")
-        index = 0
-        while index < len(tokens) and tokens[index]:
-            status = tokens[index]
-            width = 3 if status[0] in "RC" else 2
-            names = tokens[index + 1:index + width]
-            if status[0] == "R" and len(names) == 2 and names[1] == path:
-                return names[0]
-            index += width
-        return None
+        found = renames(self.run("diff-tree", "-r", "-M", "--name-status", "-z", "--no-commit-id", parent, commit,
+                                 "--", f"*{suffix}"))
+        return next((old for old, new in found if new == path), None)
+
+    def moved_to(self, path: str) -> str:
+        """Where the working tree holds the file HEAD holds at `path`: the path git detects it renamed to, staged or
+        not, and `path` itself when it detects none."""
+        found = renames(self.run("diff-index", "-r", "-M", "--name-status", "-z", "HEAD", "--",
+                                 f"*{os.path.splitext(path)[1]}"))
+        return next((new for old, new in found if old == path), path)
 
     def locate(self, commit: str, path: str) -> Optional[str]:
         """The path `commit` holds what `path` names at, None where it holds none. The board is read at the path the
@@ -329,6 +356,20 @@ class History:
 
     def copper(self, commit: str, path: str) -> List[dict]:
         return locked_copper.copper(self.layout(commit, path), f"{path} at {commit}")
+
+
+def renames(listed: str) -> List[Tuple[str, str]]:
+    """Each rename, as (old, new), of a NUL-separated `--name-status` listing."""
+    tokens = listed.split("\0")
+    found, index = [], 0
+    while index < len(tokens) and tokens[index]:
+        status = tokens[index]
+        width = 3 if status[0] in "RC" else 2
+        names = tokens[index + 1:index + width]
+        if status[0] == "R" and len(names) == 2:
+            found.append((names[0], names[1]))
+        index += width
+    return found
 
 
 def tracks(items: List[dict]) -> List[dict]:
@@ -954,6 +995,56 @@ def difference(old: List[str], new: List[str]) -> str:
     return longer[min(len(old), len(new))] if len(old) != len(new) else ""
 
 
+def board_judged(history: History, name: str, given: Dict[str, Tuple[int, str]]) -> Tuple[Optional[str], List[str]]:
+    """The commit a pass's Board judged field cites, when it is on HEAD's line of history, and why not when it is
+    not."""
+    if "Board judged" not in given or cited(given["Board judged"][1]) is None:
+        return None, [f"{name} names no commit in a **Board judged** field"]
+    commit = cited(given["Board judged"][1])
+    judged = history.resolve(commit)
+    if judged is None:
+        return None, [f"{name}'s Board judged commit {commit} is not in this repository: a squash, rebase or "
+                      "force-push leaves the commits a record cites out of its history"]
+    if not history.is_ancestor(judged, history.order[-1]):
+        return None, [f"{name}'s Board judged commit {commit} is not in this repository's history from HEAD: "
+                      "it is on another branch, or a squash, rebase or force-push left it off this one"]
+    return judged, []
+
+
+def router_commits(history: History, board: str, judged: str) -> List[str]:
+    """Where unlocked copper the Board judged commit does not hold first appears after it, on each line of history: the
+    router's commit when there is one."""
+    base = unlocked(history.copper(judged, board))
+    after = history.ancestry(judged, history.order[-1])
+    blobs = history.blobs(after, board)
+    added: Dict[str, bool] = {}
+
+    def holds(commit: str) -> bool:
+        # One reading for each version of the board; a commit holding none is read, and refused, as it is.
+        blob = blobs[commit]
+        if blob is None or blob not in added:
+            added[blob] = bool(unlocked(history.copper(commit, board)) - base)
+        return added[blob]
+
+    return first_holding(history, after, holds)
+
+
+def before_router(history: History, plan: str, number: int, text: List[str], router: str,
+                  folder: Optional[str], stood: Optional[str] = None) -> List[str]:
+    """How pass `number`, now reading `text` for a board in the folder named `folder`, differs from the pass in the
+    commit before its router commit, or in `stood` when that is given."""
+    name, stood = f"pass {number}", stood or history.parents[router][0]
+    then = dict(subsections(section(history.text(stood, plan), CRITICAL) or [""], PASS)[1])
+    if number not in then:
+        return [f"{name} is not in {plan} in the commit before the router's, {short(router)}^, so it was not recorded "
+                "before the router ran"]
+    stood_text = in_present_folder(then[number], history.folder(stood), folder)
+    if stood_text != text:
+        return [f"{name} now differs from the pass in the commit before the router's, {short(router)}^, first at "
+                f"'{clean(difference(stood_text, text))}'"]
+    return []
+
+
 def judge_critical(history: History, board: str, plan: str, tracked: bool, routed: bool, report: Report) -> None:
     head = history.order[-1]
     lines = section(history.text(head, plan), CRITICAL)
@@ -985,19 +1076,7 @@ def judge_critical(history: History, board: str, plan: str, tracked: bool, route
         name = f"pass {number}"
         last = index == len(passes) - 1
         given = fields(text, ["Board judged", "Views"])
-        faults, judged = [], None
-        if "Board judged" not in given or cited(given["Board judged"][1]) is None:
-            faults.append(f"{name} names no commit in a **Board judged** field")
-        else:
-            commit = cited(given["Board judged"][1])
-            judged = history.resolve(commit)
-            if judged is None:
-                faults.append(f"{name}'s Board judged commit {commit} is not in this repository: a squash, rebase or "
-                              "force-push leaves the commits a record cites out of its history")
-            elif not history.is_ancestor(judged, head):
-                faults.append(f"{name}'s Board judged commit {commit} is not in this repository's history from HEAD: "
-                              "it is on another branch, or a squash, rebase or force-push left it off this one")
-                judged = None
+        judged, faults = board_judged(history, name, given)
         if "Views" not in given:
             faults.append(f"{name} has no **Views** field giving the commands that rendered its views")
         if judged is not None and index == 0:
@@ -1039,9 +1118,7 @@ def judge_critical(history: History, board: str, plan: str, tracked: bool, route
         faults, routers = [], []
         if judged is not None:
             try:
-                base = unlocked(history.copper(judged, board))
-                routers = first_holding(history, history.ancestry(judged, head),
-                                        lambda commit: bool(unlocked(history.copper(commit, board)) - base))
+                routers = router_commits(history, board, judged)
             except Unreadable as error:
                 faults.append(f"the board after {name}'s Board judged commit cannot be read: {error}")
         if len(routers) > 1:
@@ -1068,15 +1145,7 @@ def judge_critical(history: History, board: str, plan: str, tracked: bool, route
                 report.add(f"{name} before router", [f"{name} has no router commit after its Board judged commit, and "
                                                      "only the last pass may have none"], "")
         elif router is not None and not faults:
-            then = dict(subsections(section(history.text(stood, plan), CRITICAL) or [""], PASS)[1])
-            if number not in then:
-                faults.append(f"{name} is not in {plan} in the commit before the router's, {short(router)}^, so it "
-                              "was not recorded before the router ran")
-            else:
-                stood_text = in_present_folder(then[number], history.folder(stood), history.folder(head))
-                if stood_text != text:
-                    faults.append(f"{name} now differs from the pass in the commit before the router's, "
-                                  f"{short(router)}^, first at '{clean(difference(stood_text, text))}'")
+            faults = before_router(history, plan, number, text, router, history.folder(head))
             report.add(f"{name} before router", faults, f"the pass is as it stood before the router's commit "
                                                         f"{short(router)}")
         else:
@@ -1128,7 +1197,178 @@ def judge_verdicts(history: History, plan: str, name: str, text: List[str], judg
                                            "or listed once, every fail put right before the router")
 
 
+# --- The frozen passes ----------------------------------------------------------------------
+
+#: What every refused change says to do instead.
+APPEND = "a re-route is recorded by appending the next pass, never by editing a routed one"
+
+
+def passes_of(text: Optional[str]) -> List[Tuple[int, List[str]]]:
+    """Each critical routing pass of a layout plan, as (number, lines)."""
+    return subsections(section(text, CRITICAL) or [""], PASS)[1]
+
+
+def working_text(root: str, path: str) -> Optional[str]:
+    """The file the working tree holds at `path`, None when it holds none."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError) as error:
+        raise Unreadable(f"the working tree's {path} cannot be read ({error})") from error
+
+
+def recorded_routers(history: History, board: str, plan: str) -> Tuple[Dict[int, List[str]], Dict[int, List[str]]]:
+    """Every critical routing pass any commit of the plan's history holds, by number, with its router commits: none
+    when no router has run after it. The history read is that of the commits holding the board. A pass's router is
+    found from its Board judged field as the commit that first recorded it gave it, on each line of history, a record
+    whose field names no commit holding this board giving nothing to find it from. A router counts only when it comes
+    after the commit that recorded the field's value; when none of the first values has such a router, the values
+    recorded next are tried; so no edit after the router moves it. Beside them, by number, the commits where a router
+    may have run that the history command cannot take for one router commit: copper first appearing on more than one
+    line of history after the record, or in a merge commit. Such a pass has no router it can be compared before, and
+    is held as routed, and stays so: no later value or router moves it."""
+    commits = [commit for commit in history.order if commit in history.paths]
+    blobs = history.blobs(commits, plan)
+    versions: Dict[str, List[Tuple[int, List[str]]]] = {}
+    judged_by: Dict[str, Optional[str]] = {}
+    records: Dict[str, Dict[int, set]] = {}
+    numbers = set()
+    for commit in commits:
+        blob = blobs[commit]
+        if blob is None:
+            continue
+        if blob not in versions:
+            try:
+                versions[blob] = passes_of(history.text(commit, plan))
+            except Unreadable:
+                versions[blob] = []  # a version that cannot be read records nothing
+        for number, text in versions[blob]:
+            numbers.add(number)
+            given = fields(text, ["Board judged"])
+            value = given["Board judged"][1] if given else ""
+            if value not in judged_by:
+                judged, _ = board_judged(history, f"pass {number}", given)
+                judged_by[value] = judged if judged in history.paths else None
+            if judged_by[value] is not None:
+                records.setdefault(commit, {}).setdefault(number, set()).add(judged_by[value])
+    after: Dict[str, List[str]] = {}
+    found = {}
+    undecided: Dict[int, List[str]] = {}
+    for number in sorted(numbers):
+        routers: List[str] = []
+        tried: set = set()
+        while not routers and number not in undecided:
+            untried = {commit: held[number] - tried for commit, held in records.items() if number in held}
+            firsts = first_holding(history, history.order, lambda commit: bool(untried.get(commit)))
+            if not firsts:
+                break
+            for commit in firsts:
+                for judged in sorted(untried[commit]):
+                    tried.add(judged)
+                    if judged not in after:
+                        after[judged] = router_commits(history, board, judged)
+                    run = [router for router in after[judged]
+                           if router != commit and history.is_ancestor(commit, router)]
+                    if len(run) == 1 and len(history.parents[run[0]]) == 1:
+                        if run[0] not in routers:
+                            routers.append(run[0])
+                    elif run:
+                        undecided.setdefault(number, []).extend(
+                            router for router in run if router not in undecided.get(number, []))
+        found[number] = routers
+    return found, undecided
+
+
+def judge_frozen(history: History, board: str, plan: str, report: Report) -> bool:
+    """Every critical routing pass the plan's history or the working tree holds: one whose router has run is held, as
+    the working tree has it, to the pass in the commit before the router's. A board with such a pass also keeps its
+    board file, its plan and the plan's placement heading, unless its board file and plan are both gone, when it is
+    retired and nothing of it is held. Whether the history holds such a pass."""
+    now_board = history.moved_to(board)
+    now_plan = os.path.join(os.path.dirname(now_board), os.path.basename(plan))
+    held, undecided = recorded_routers(history, board, plan)
+    working = working_text(history.root, now_plan)
+    now = passes_of(working)
+    routed = [number for number, routers in held.items() if routers or number in undecided]
+    if routed:
+        gone = []
+        there = os.path.isfile(os.path.join(history.root, now_board))
+        if not there and working is None:
+            report.add("retired", [], f"{now_board} and {now_plan} are both gone, so the board is retired")
+            return True
+        if not there:
+            gone.append(f"the board file {now_board} is gone")
+        if working is None:
+            gone.append(f"{now_plan} is gone")
+        elif not any(line.rstrip() == f"## {PLACEMENT}" for line in working.splitlines()):
+            gone.append(f"{now_plan} holds no `## {PLACEMENT}` heading")
+        if gone:
+            which = ", ".join(str(number) for number in routed)
+            report.add("frozen plan", [f"{now_board}: {why} while the history holds routed pass {which}; {APPEND}"
+                                       for why in gone], "")
+    numbers = sorted(set(held) | {number for number, _ in now})
+    if not numbers:
+        report.add("frozen passes", [], f"{now_plan} holds no critical routing pass")
+    for number in numbers:
+        name = f"pass {number}"
+        routers = held.get(number, [])
+        if number in undecided:
+            copies = [text for found, text in now if found == number]
+            missing = "" if copies else f"{name} is missing from the working tree's {now_plan}: "
+            candidates = undecided[number] + [r for r in routers if r not in undecided[number]]
+            why = (f"the router's copper first appears on {len(candidates)} separate lines of history, at "
+                   f"{', '.join(short(c) for c in candidates)}" if len(candidates) > 1 else
+                   f"the router's copper first appears in the merge commit {short(candidates[0])}")
+            faults, compared = [], False
+            for candidate in candidates:
+                for parent in history.parents[candidate]:
+                    if number not in dict(passes_of(history.text(parent, plan))):
+                        continue
+                    compared = True
+                    for text in copies or [[]]:
+                        faults += before_router(history, plan, number, text, candidate,
+                                                os.path.basename(os.path.dirname(now_board)), parent)
+            if not compared:
+                faults.append(f"{name} is in no commit before those where its router may have run")
+            faults = list(dict.fromkeys(faults))
+            report.add(f"{name} frozen", [
+                f"{now_board}: {missing}{fault}; the router of {name} cannot be told from history ({why}), so the "
+                f"pass is held as routed; {APPEND}" for fault in faults],
+                f"the pass is as it stood before each commit where its router may have run, "
+                f"{', '.join(short(c) for c in candidates)}")
+            continue
+        if not routers:
+            report.add(f"{name} frozen", [], f"no one router commit follows {name} as it was first recorded, so it is "
+                                             "not frozen")
+            continue
+        copies = [text for found, text in now if found == number]
+        missing = "" if copies else f"{name} is missing from the working tree's {now_plan}: "
+        faults = []
+        for router in routers:
+            for text in copies or [[]]:
+                faults += before_router(history, plan, number, text, router,
+                                        os.path.basename(os.path.dirname(now_board)))
+        report.add(f"{name} frozen", [f"{now_board}: {missing}{fault}; {APPEND}" for fault in faults],
+                   f"the pass is as it stood before the router's commit {', '.join(short(r) for r in routers)}")
+    return bool(routed)
+
+
 # --- Running it -----------------------------------------------------------------------------
+
+
+def repository_refusals(git: str, root: str) -> List[Tuple[str, str]]:
+    """Why the repository's history cannot be judged at all: a shallow clone, or no commit."""
+    shallow = subprocess.run([git, "-C", root, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
+    if shallow.stdout.strip() == "true":
+        return [(root, "the repository is a shallow clone, which lacks the commits the records cite and the first "
+                       "track's; fetch its whole history (git fetch --unshallow)")]
+    if shallow.stdout.strip() != "false":
+        return [(root, "git could not say whether the repository is a shallow clone (git 2.15 or newer can)")]
+    if subprocess.run([git, "-C", root, "rev-parse", "--verify", "--quiet", "HEAD"], capture_output=True).returncode:
+        return [(root, "the repository has no commit")]
+    return []
 
 
 def refusals(git: str, board: str) -> Tuple[Optional[str], List[Tuple[str, str]]]:
@@ -1138,14 +1378,9 @@ def refusals(git: str, board: str) -> Tuple[Optional[str], List[Tuple[str, str]]
         root = os.path.realpath(board_check.require_git(git, os.path.dirname(os.path.abspath(board))))
     except CannotRun as error:
         return None, [("git", str(error))]
-    shallow = subprocess.run([git, "-C", root, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
-    if shallow.stdout.strip() == "true":
-        return root, [(root, "the repository is a shallow clone, which lacks the commits the records cite and the first "
-                             "track's; fetch its whole history (git fetch --unshallow)")]
-    if shallow.stdout.strip() != "false":
-        return root, [(root, "git could not say whether the repository is a shallow clone (git 2.15 or newer can)")]
-    if subprocess.run([git, "-C", root, "rev-parse", "--verify", "--quiet", "HEAD"], capture_output=True).returncode:
-        return root, [(root, "the repository has no commit")]
+    unjudgeable = repository_refusals(git, root)
+    if unjudgeable:
+        return root, unjudgeable
     rel = os.path.relpath(os.path.realpath(board), root)
     repository = board_check.Repository(root, board_check.tracked_files(git, root), git)
     found = []
@@ -1202,18 +1437,25 @@ def verdict(report: Report, refused: List[Tuple[str, str]]) -> Tuple[str, int, s
     return "PASS", 0, f"all {len(report.checks)} checks passed"
 
 
-def with_placement(git: str, root: str) -> Tuple[List[str], List[Tuple[str, str]]]:
+def with_placement(git: str, root: str, commit: Optional[str] = None) -> Tuple[List[str], List[Tuple[str, str]]]:
     """The board of every layout plan the repository tracks that holds a `## Placement` heading, as paths from the
-    root, and why a plan that holds one names no board: the one tracked `.kicad_pcb` file in the plan's own folder."""
-    tracked = subprocess.run([git, "-C", root, "ls-files", "-z"], capture_output=True, text=True, check=True)
+    root, and why a plan that holds one names no board: the one tracked `.kicad_pcb` file in the plan's own folder. The
+    files and the plans' text are the working tree's, or with `commit` those that commit holds."""
+    listing = ["ls-files", "-z"] if commit is None else ["ls-tree", "-r", "-z", "--name-only", commit]
+    tracked = subprocess.run([git, "-C", root, *listing], capture_output=True, text=True, check=True)
     files = [name for name in tracked.stdout.split("\0") if name]
     boards, unresolved = [], []
     for name in sorted(files):
         if os.path.basename(name) != board_placement.PLAN:
             continue
         try:
-            with open(os.path.join(root, name), encoding="utf-8") as handle:
-                holds = any(line.rstrip() == f"## {PLACEMENT}" for line in handle.read().splitlines())
+            if commit is None:
+                with open(os.path.join(root, name), encoding="utf-8") as handle:
+                    text = handle.read()
+            else:
+                text = subprocess.run([git, "-C", root, "cat-file", "blob", f"{commit}:{name}"], capture_output=True,
+                                      check=True).stdout.decode("utf-8")
+            holds = any(line.rstrip() == f"## {PLACEMENT}" for line in text.splitlines())
         except (OSError, UnicodeDecodeError):
             holds = False
         if not holds:
@@ -1237,6 +1479,103 @@ def run_all(git: str) -> Tuple[int, str, str, List[dict]]:
         boards, unresolved = with_placement(git, root)
     except CannotRun as error:
         boards, unresolved, root = [], [("git", str(error))], os.getcwd()
+    runs = unjudged_runs(root, boards, unresolved)
+    for board in boards:
+        for routed in (False, True):
+            judged, report, refused = judge(git, os.path.join(root, board), routed)
+            runs.append(board_run(board, "routed" if routed else "plain", report, refused))
+    return overall(runs)
+
+
+def history_paths(git: str, root: str, spec: str) -> List[str]:
+    """Every path matching `spec` that any commit of HEAD's history changes."""
+    listed = subprocess.run([git, "-C", root, "log", "--full-history", "--no-renames", "--format=", "--name-only", "-z",
+                             "HEAD", "--", spec], capture_output=True, text=True, check=True).stdout
+    return sorted({name.lstrip("\n") for name in listed.split("\0") if name.strip()})
+
+
+def plans_with_passes(git: str, root: str) -> List[str]:
+    """Every layout plan path any commit has given a critical routing pass heading."""
+    found = []
+    for plan in history_paths(git, root, f":(glob)**/{board_placement.PLAN}"):
+        if subprocess.run([git, "-C", root, "log", "--full-history", "-1", "--format=%H", "-S### Pass ", "HEAD", "--",
+                           plan], capture_output=True, text=True, check=True).stdout.strip():
+            found.append(plan)
+    return found
+
+
+def frozen_board(git: str, root: str, board: str, head: str = "HEAD") -> Tuple[dict, bool, set]:
+    """One board's frozen passes, its history read from `head`: its run, whether the run must be reported (its history
+    holds a routed pass, or it could not be judged), and the folders its history has had it in."""
+    report, refused, routed, folders = Report(), [], False, {os.path.dirname(board)}
+    plan = os.path.join(os.path.dirname(board), board_placement.PLAN)
+    with tempfile.TemporaryDirectory(prefix="board-history-") as work:
+        try:
+            history = History(git, root, work, board, plan, head)
+            folders |= {os.path.dirname(path) for path in history.paths.values()}
+            if history.conflicts:
+                report.add("board path", [f"{board}: the lines of history through {short(commit)} give the board "
+                                          f"the paths {' and '.join(paths)}" for commit, paths in
+                                          sorted(history.conflicts.items())], "")
+            else:
+                routed = judge_frozen(history, board, plan, report)
+        except CannotRun as error:
+            report, refused = Report(), [(root, str(error))]
+        except Unreadable as error:
+            report.add("history", [f"{board}: {error}"], "")
+    return board_run(board, "frozen", report, refused), bool(routed or refused or report.failed()), folders
+
+
+def run_frozen(git: str) -> Tuple[int, str, str, List[dict]]:
+    """The frozen passes of every board whose layout plan the last commit holds a placement section in, and of every
+    other board whose plan's history holds a routed pass, its plan, heading or board file since removed or not; judged
+    from the work tree this runs in, uncommitted changes and all. The returns are those of run_all."""
+    runs, unresolved, root = [], [], os.getcwd()
+    try:
+        board_check.require_python()
+        root = os.path.realpath(board_check.require_git(git, os.getcwd()))
+        refused = repository_refusals(git, root)
+        if refused:
+            return overall([board_run("-", "frozen", Report(), refused)])
+        placed, unresolved = with_placement(git, root, "HEAD")
+        tracked = subprocess.run([git, "-C", root, "ls-tree", "-r", "-z", "--name-only", "HEAD"], capture_output=True,
+                                 text=True, check=True).stdout.split("\0")
+        folders = {os.path.dirname(plan) for plan in plans_with_passes(git, root)}
+        covered = set()
+        others = [name for name in tracked if name.endswith(".kicad_pcb") and os.path.dirname(name) in folders]
+        for board in placed + sorted(set(others) - set(placed)):
+            run, report_it, held = frozen_board(git, root, board)
+            covered |= held
+            if board in placed or report_it:
+                runs.append(run)
+        # A folder no board's history reaches any longer: its board is gone, and is read as it was last committed.
+        for folder in sorted(folders):
+            if folder in covered:
+                continue
+            for board in history_paths(git, root, f":(glob){os.path.join(folder, '*.kicad_pcb')}"):
+                last = subprocess.run([git, "-C", root, "log", "--full-history", "-1", "--format=%H",
+                                       "--diff-filter=AMT", "--no-renames", "HEAD", "--", board], capture_output=True,
+                                      text=True, check=True).stdout.strip()
+                if not last:
+                    continue
+                run, report_it, held = frozen_board(git, root, board, last)
+                covered |= held
+                if report_it:
+                    runs.append(run)
+    except CannotRun as error:
+        runs, unresolved = [], [("git", str(error))]
+    return overall(unjudged_runs(root, [run["board"] for run in runs], unresolved) + runs)
+
+
+def board_run(board: str, mode: str, report: Report, refused: List[Tuple[str, str]]) -> dict:
+    result, status, detail = verdict(report, refused)
+    return {"board": board, "mode": mode, "result": result, "detail": "; ".join([detail] + report.notes),
+            "checks": report.checks, "status": status,
+            "refusals": [{"what": what, "why": why} for what, why in refused]}
+
+
+def unjudged_runs(root: str, boards: List[str], unresolved: List[Tuple[str, str]]) -> List[dict]:
+    """A refused run for each plan that names no board, and one when there is no board at all."""
     runs = []
     for what, why in unresolved:
         runs.append({"board": what, "mode": "-", "result": "REFUSED", "detail": why, "checks": [],
@@ -1247,17 +1586,15 @@ def run_all(git: str) -> Tuple[int, str, str, List[dict]]:
                                "whose history is judged",
                      "refusals": [{"what": root, "why": f"no tracked {board_placement.PLAN} holds a `## {PLACEMENT}` "
                                                         "heading"}]})
-    for board in boards:
-        for routed in (False, True):
-            judged, report, refused = judge(git, os.path.join(root, board), routed)
-            result, status, detail = verdict(report, refused)
-            runs.append({"board": board, "mode": "routed" if routed else "plain", "result": result,
-                         "detail": "; ".join([detail] + report.notes), "checks": report.checks, "status": status,
-                         "refusals": [{"what": what, "why": why} for what, why in refused]})
+    return runs
+
+
+def overall(runs: List[dict]) -> Tuple[int, str, str, List[dict]]:
+    """The worst exit status of `runs`, its result word, its detail and the runs."""
     status = max(run["status"] for run in runs)
-    overall = {0: "PASS", 1: "FAIL", 2: "REFUSED"}[status]
+    result = {0: "PASS", 1: "FAIL", 2: "REFUSED"}[status]
     detail = f"{len(runs)} run{'s' if len(runs) != 1 else ''}, {sum(1 for run in runs if run['status'] == 0)} passed"
-    return status, overall, detail, runs
+    return status, result, detail, runs
 
 
 def main(argv: Optional[List[str]] = None, out=sys.stdout) -> int:
@@ -1267,15 +1604,19 @@ def main(argv: Optional[List[str]] = None, out=sys.stdout) -> int:
     parser.add_argument("--all", action="store_true",
                         help="judge, in plain mode and in routed mode, the board of every layout-plan.md the repository "
                              "this runs in tracks that holds a `## Placement` heading, instead of one --board")
+    parser.add_argument("--frozen", action="store_true",
+                        help="judge only that no critical routing pass whose router has run is changed or removed in the "
+                             "working tree, for every board with a placement section at the last commit; uncommitted "
+                             "changes are judged, not refused")
     parser.add_argument("--routed", action="store_true",
                         help="the router has run: a last pass with no router commit, or no critical routing section, "
                              "fails")
     parser.add_argument("--json", action="store_true", help="print the verdicts as one JSON document")
     args = parser.parse_args(argv)
-    if args.all == (args.board is not None) or (args.all and args.routed):
-        parser.error("give --board for one board, or --all, which judges both modes, alone")
-    if args.all:
-        status, result, detail, runs = run_all(args.git)
+    if (args.all + args.frozen + (args.board is not None) != 1) or ((args.all or args.frozen) and args.routed):
+        parser.error("give --board for one board, or --all, which judges both modes, alone, or --frozen alone")
+    if args.all or args.frozen:
+        status, result, detail, runs = (run_all if args.all else run_frozen)(args.git)
         if args.json:
             json.dump({"result": result, "detail": detail, "runs": [
                 {key: value for key, value in run.items() if key != "status"} for run in runs]}, out, indent=1)

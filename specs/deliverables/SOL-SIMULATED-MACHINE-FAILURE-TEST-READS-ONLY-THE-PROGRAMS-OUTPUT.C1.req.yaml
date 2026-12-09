@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT.C1
+type: criterion
+title: A build that cannot start is reported as one error record with a non-zero exit wherever the test runs
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  test_a_build_that_fails_or_cannot_start_is_reported_and_exits_non_zero passes on GitHub's hosted Linux runner (a targeted run of the emulation test module on that runner demonstrates it) and on a laptop with GITHUB_ACTIONS=true set, its assertions unchanged; a test shows the task's standard output under that marker is exactly the program's one error record. Out of scope: the task runner's own lines on standard error.
+links:
+  - target: SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT
+    type: criterion-of

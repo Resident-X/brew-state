@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+type: criterion
+title: An injected welded contact is caught before load power is commanded and shown as disconnect at the wall
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator, the next press of the power key finds the weld again while the injection stands. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT
+    type: criterion-of

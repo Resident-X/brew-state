@@ -1,0 +1,12 @@
+id: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C2
+type: criterion
+title: The tracked-design tests of spacing and net-pair exceptions refuse only acceptances of the kind they judge
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The spacing-exception and net-pair-exception tests that hold every tracked design passing fail when a proof design prints an ACCEPTED line of kind spacing_exception, and pass when its only ACCEPTED lines are workmanship acceptances; their assertions that the proof designs' records hold no spacing or net-pair exception are kept. Out of scope: workmanship acceptances' own tests.
+links:
+  - target: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES
+    type: criterion-of

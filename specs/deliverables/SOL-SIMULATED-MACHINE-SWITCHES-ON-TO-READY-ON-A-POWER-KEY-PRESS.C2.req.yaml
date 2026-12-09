@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2
+type: criterion
+title: Load power is confirmed by a five-cycle heater pulse and a rise of at least 1.0 A on the aggregate mains current
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |-
+  A pulse commands one heater for five whole mains cycles starting at a supply zero crossing, with every other load off, and the aggregate mains current is read over the last four cycles, ending at a zero crossing, by the same reading operation that takes the all-off readings. Cycles are counted from the zero-crossing edges the main board presents, two falling edges per mains cycle as its supply-timing front end records, so a whole cycle is two counted edges; they are never assumed from a nominal supply frequency, and a test holds the five-cycle pulse and the four-cycle reading to simulated time at the plant's supply frequency. A rise of at least 1.0 A over the post-close all-off reading of equal length, taken after load power is commanded and has settled, is a confirming draw. The heaters pulsed with the contact open are pulsed first to confirm, the coffee heater first and the steam heater only where the coffee heater does not draw, and only their draw confirms; a heater is pulsed only where its casting temperature is established (its reading carries a valid status) and below the existing protection trip point for that thermoblock; a heater not pulsed with the contact open is pulsed, if at all, only after none of those draws, and its draw never confirms (that later pulse and the outcome it gives are delivered by the cannot-run leaf). With the coffee heater injected open, load power is still confirmed by the steam heater where it was pulsed with the contact open. Where no pulsed heater gives a confirming draw (both heaters injected open), load power is released and the ready entry is never shown. A confirmed run ends with the ready entry shown on the indicator and buzzer pins: switched on, checks passed and load power confirmed with every load off, with no thermal claim. Out of scope: what follows when no heater draws, which the retry leaf delivers, and the cases where the checks cannot run.
+links:
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
+    type: criterion-of

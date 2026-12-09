@@ -1,0 +1,29 @@
+id: SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER
+type: deliverable
+category: solution
+title: The nightly gates job's budget covers a slow hosted runner, under the hosted-job cap
+status: active
+version: 1
+text: |
+  Two hand-started nightly full verifications of this branch on GitHub's hosted Linux runner (runs 48166358787 and 48201352807, 2026-12-09) ran the same gates in a verification step of 2 h 22 min and of 3 h 50 min, the job's setup steps adding a few minutes to each: every gate ran about 1.6 times slower on the second runner, from fw:build to hw:history:all. The gates job's timeout-minutes of 260, set by SOL-NIGHTLY-VERIFY-JOB-BUDGET-FITS-THE-BOARD-CHECK-RUN-LIMIT and raised since for the machine twin, left about 13 percent of margin on the slower runner, so a slow runner alone can cancel the night and leave it with no verdict.
+
+  Settled for the build:
+    - The gates job's timeout-minutes in .github/workflows/nightly-verify.yml becomes 340, below the 360 minutes GitHub allows a job on a hosted runner, giving about 30 percent of margin over the slowest measured run.
+    - The comment above it is rewritten to state the floor it keeps (the board check's one-run limit plus an hour), the two measured verification-step times and the runner-to-runner spread, and the hosted-job cap it stays under.
+    - test_verify_gate.py, which already holds the budget to its floor, also holds it to at most 360 minutes, so a budget GitHub would not honour fails the test rather than being cut silently.
+    - Nothing else in the workflow changes; the gates stay declared once in task fw:verify.
+
+  Out of scope: making any gate faster, and every other job's timeout.
+rationale: |
+  The nightly is the only full verification of main (DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL), so a night cancelled for a slow runner leaves main unverified; the budget is sized from hosted measurements now that two exist, under the cap GitHub enforces.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C7
+    type: targets
+  - target: DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL
+    type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-5 (independent brief reviewer)
+  fingerprint: 1473b4cdeb2d76fbaee886a7e5f36f675450566f1360fd14e4ec26ca58a05d63
+  gating_profile: ""

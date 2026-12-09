@@ -1,0 +1,54 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT
+type: deliverable
+category: solution
+title: A welded load-power contact is found at every switch-on before load power is commanded and stays indicated as disconnect at the wall
+status: active
+version: 1
+text: |-
+  The weld check's finding is acted on: a rise of 1.0 A or more on a heater pulsed with the contact commanded open holds every load off, never commands load power and shows the contact welded entry; the laptop runner gains the inject and clear command for load power contact welded; the indication latches until mains is removed, the power key only silences the buzzer, a controller reset drops to standby and the weld is found again at the next switch-on.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C15
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C24
+    type: derives-from
+  - target: REQ-SAFETY-CHAIN-001.C9
+    type: targets
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: DEC-CHAIN-FAULT-BOUNDED-BY-INDEPENDENT-ELEMENT
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: consumer-intent
+interfaces:
+  - the switch-on sequence, contact model and buzzer output SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS creates
+  - firmware/params/indication.declaration (indication table)
+  - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+locus:
+  - marking: created
+    ref: firmware switch-on sequence under firmware/src/control/
+  - marking: created
+    ref: host tests of the switch-on sequence under firmware/test/
+  - marking: existing
+    ref: 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+  - marking: existing
+    ref: firmware/emulation/tests/test_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

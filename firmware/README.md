@@ -226,7 +226,7 @@ fails a check rather than the one that ships.
 | `params/` | Parameter descriptions, and the statement of what each represents. Read at run time. The host builds open the one they are given; the target has no filesystem to open one from, so its build compiles the description it declares into the artefact and the entry point reads those bytes back through the same loader. Each is named for the structure it describes — `<structure>.params`, or `<structure>-<variant>.params` where a structure ships several — which is how the task that runs the host artefacts knows what to run each against. A description no structure claims is reported rather than left unrun. A description that claims a real machine accounts for every value it carries and is accompanied by `<structure>.md`, which says what those quantities are and how they relate. |
 | `params/robustness.declaration` | The behaviours the design commits to, each classified as one that must survive an arbitrarily wrong model or one permitted to degrade with it. Carried with the descriptions because it is the other half of the same design input: a declared range of model error says nothing without a statement of which behaviours are not allowed to depend on it. |
 | `src/app/native/` | Host entry point: drives the control path and the model, including their error paths, and exits. |
-| `src/app/stm32/` | Target entry point: brings the peripherals up, turns the description the artefact carries into a parameter record, then runs the same control path. It also holds the one translation unit that compiles the description the build generates. |
+| `src/app/stm32/` | Target entry point: brings the peripherals up, turns the description the artefact carries into a parameter record, brings the control path up, then runs the switch-on step: standby until the power key is pressed, then the checks on the mains current, ending ready. It also holds the one translation unit that compiles the description the build generates. |
 | `test/test_control/` | The control logic exercised against the simulated implementation. |
 | `test/test_converter_scaling/` | The target implementation's count-to-value conversion, driven on the host: full scale yields the quantity it did on the narrower converter, and mid-scale one within one of that converter's counts of it. |
 | `test/test_plant/` | The plant model exercised through the seam, naming no structure symbol. |
@@ -269,7 +269,7 @@ task fw:check      # the build-time checks only
 task fw:test       # the control-logic and plant-model tests, and the tests covering the checks
 task fw:run        # every host executable, against the descriptions its structure ships
 task fw:emulate    # the target build's own artefact, executed against models of the peripherals it drives
-task docs:check    # the generated component documents against regenerated output; task docs:regenerate rewrites them
+task docs:check    # the generated component documents against regenerated output, then the real machine record's tests; task docs:regenerate rewrites the documents
 ```
 
 The emulation tier (`task fw:emulate`, and `check:round` and `fw:verify` when they run it) needs the emulator and the pinned register description first: run `task fw:emulate:provision` once in a fresh checkout. The runners refuse a missing or changed description and name that task; only provisioning fetches.
@@ -328,15 +328,15 @@ After emulation the round runs the board tier, which holds every board design
 the repository tracks to KiCad's own rule checks (`task hw:verify`) and runs the
 tests of the board tooling without those that run the check's seeded-fault proof
 (`task hw:test:round`). It runs only when the branch changes a tracked KiCad file
-anywhere, anything under `hardware/`, anything a board design reads, the round
-gate's own code, or `Taskfile.yml` taken whole, as the emulation tier takes it,
+anywhere, anything under `hardware/`, anything a board design reads, the shared
+tool test runner (`tools/run_tool_tests.py`), the round gate's own code, or `Taskfile.yml` taken whole, as the emulation tier takes it,
 so a firmware branch that edits that file also runs the board tier. That
 decision is declared as `BOARD_READS` in [`tools/round_gate.py`](tools/round_gate.py),
 with the files the designs read listed by `task hw:reads`. It is judged on the
 changed paths alone: it runs when they cannot be told or when that listing
 fails, and not on unknown changed lines, which emulation also runs on. A branch
 that changes none of those paths, a firmware-only branch that leaves
-`Taskfile.yml` alone included, skips the tier and needs no KiCad, rasteriser or
+`Taskfile.yml` and the test runner alone included, skips the tier and needs no KiCad, rasteriser or
 font. A KiCad design file in the working tree that git does not track fails the
 round, naming it, because the check finds only tracked designs. A missing or
 too-old KiCad, rasteriser or monospaced font stops the round naming the tool
@@ -385,8 +385,14 @@ the host group that is not a host-tier task, when the branch changes a path the
 document generator lists as read (`task docs:reads`, which holds every path the
 documents cite as well as every file they are drawn from, the tables of the machine's
 folder under `tables/` among them, the register of dated records
-(`tables/dated-records.yaml`), and the note templates under `templates/`) or the round gate's
-selection code or `Taskfile.yml`, and when that cannot be told. It needs PyYAML.
+(`tables/dated-records.yaml`), the note templates under `templates/`, and the folder of the real-record tests) or the round gate's
+selection code, `Taskfile.yml`, `firmware/tools/run_tool_tests.py`, `CLAUDE.md` or
+this file (`DOCS_SELECTION`), and when that cannot be told. After its check of the
+documents the task runs the tests over the real machine record
+(`firmware/tools/record_tests`, through `run_tool_tests.py --tests`), which are
+not host-tier tests and which `fw:test` does not discover; their output goes to
+standard error, so `task docs:check -- --format json` still prints one JSON
+document. It needs PyYAML.
 
 The complete verification, `fw:verify`, runs nightly against `main`: the
 component document check unconditionally, every tier

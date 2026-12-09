@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4
+type: criterion
+title: The round runs the frozen-pass check before its KiCad units and reports its verdict
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

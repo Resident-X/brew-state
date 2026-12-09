@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C3-TEST
+type: evidence
+title: test evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:27:51.906044Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_kicad_cache.py::test_with_no_cache_folder_and_with_one,test_a_command_differing_in_any_input_is_run
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C3
+    type: satisfies

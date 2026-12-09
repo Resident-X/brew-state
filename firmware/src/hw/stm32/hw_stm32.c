@@ -243,6 +243,45 @@ _Static_assert(HSE_VALUE == (unsigned long)SERIAL_BUS_CLOCK_MHZ * 1000000ul * SE
 #define MAINS_RESET_PORT GPIOC
 #define MAINS_RESET_PIN GPIO_PIN_8
 
+/*
+ * The lines of the switch-on checks and the operator panel, as the main board's
+ * pin allocation record gives them: the proof-of-life output, the zero-crossing
+ * input, the five key lines (each also its indicator's sink), the gate of the
+ * indicators' shared anode rail and the buzzer.
+ */
+static const port_pin_t proof_of_life_pin = { GPIOC, GPIO_PIN_7 }; /* POL_OUT */
+static const port_pin_t zero_cross_pin = { GPIOA, GPIO_PIN_10 };   /* ZC_IN */
+#define ZERO_CROSS_IRQ EXTI15_10_IRQn
+static const port_pin_t panel_key_pin[HW_PANEL_KEY_COUNT] = {
+    { GPIOE, GPIO_PIN_2 }, /* KEY1, PWR */
+    { GPIOE, GPIO_PIN_3 }, /* KEY2, MAN */
+    { GPIOE, GPIO_PIN_4 }, /* KEY3, ONE */
+    { GPIOE, GPIO_PIN_5 }, /* KEY4, TWO */
+    { GPIOE, GPIO_PIN_6 }  /* KEY5, PRG */
+};
+static const port_pin_t anode_gate_pin = { GPIOB, GPIO_PIN_5 }; /* ANODE_GATE */
+static const port_pin_t buzzer_pin = { GPIOB, GPIO_PIN_2 };     /* BUZZER */
+
+/*
+ * The shortest phases the main board's interlock drive sees, and how long the
+ * key lines are given to settle once the anode rail is off. Each is timed on the
+ * core's system timer.
+ */
+#define PROOF_OF_LIFE_HIGH_US 50u
+#define PROOF_OF_LIFE_LOW_US 100u
+#define KEY_SETTLE_US 100u
+
+static bool proof_of_life_high;
+
+/* The zero-crossing edges counted, and how many mains samples had been taken at
+ * each of the latest of them. */
+#define ZERO_CROSS_KEPT 32u
+static volatile uint32_t zero_cross_edges;
+static uint32_t zero_cross_samples[ZERO_CROSS_KEPT];
+
+/* How many sound mains samples have been taken since start. */
+static uint32_t mains_samples_taken;
+
 static ADC_HandleTypeDef adc;
 static SPI_HandleTypeDef serial_bus;
 static bool peripherals_ready;
@@ -951,6 +990,7 @@ static void mains_take_sample(void)
     }
     mains_window.sampling = true;
     mains_window.last_sample_tick = HAL_GetTick();
+    mains_samples_taken++;
 }
 
 void EXTI9_5_IRQHandler(void)
@@ -1014,6 +1054,227 @@ static hw_reading_t read_mains(hw_sensor_channel_t channel)
     return reading;
 }
 
+/* Wait at least `micros`, counted off the system timer, which runs at the
+ * core's clock and reloads each millisecond. */
+static void spin_micros(uint32_t micros)
+{
+    const uint32_t period = SysTick->LOAD + 1u;
+    const uint32_t wanted = micros * (SystemCoreClock / 1000000u);
+    uint32_t last = SysTick->VAL;
+    uint32_t passed = 0u;
+
+    while (passed < wanted) {
+        const uint32_t now = SysTick->VAL;
+        passed += (last + period - now) % period; /* the timer counts down */
+        last = now;
+    }
+}
+
+void hw_proof_of_life_set(bool high)
+{
+    if (!peripherals_ready || high == proof_of_life_high) {
+        return;
+    }
+    /* The phase being ended has lasted at least this long after the wait. */
+    spin_micros(proof_of_life_high ? PROOF_OF_LIFE_HIGH_US : PROOF_OF_LIFE_LOW_US);
+    HAL_GPIO_WritePin(proof_of_life_pin.port, proof_of_life_pin.pin,
+                      high ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    proof_of_life_high = high;
+}
+
+void EXTI15_10_IRQHandler(void)
+{
+    if (__HAL_GPIO_EXTI_GET_IT(zero_cross_pin.pin) != 0u) {
+        __HAL_GPIO_EXTI_CLEAR_IT(zero_cross_pin.pin);
+        zero_cross_samples[zero_cross_edges % ZERO_CROSS_KEPT] = mains_samples_taken;
+        zero_cross_edges++;
+    }
+}
+
+uint32_t hw_zero_cross_count(void)
+{
+    return zero_cross_edges;
+}
+
+hw_reading_t hw_mains_current_over_cycles(uint32_t cycles)
+{
+    const mains_calibration_t in_use = mains_calibration_now();
+    hw_reading_t reading = { HW_READING_FAILED, 0, in_use.state };
+
+    if (!peripherals_ready || !mains_chip_ready) {
+        return reading;
+    }
+    if (cycles == 0u || cycles > (ZERO_CROSS_KEPT - 1u) / 2u) {
+        reading.status = HW_READING_ABSENT;
+        return reading;
+    }
+    const uint32_t intervals = 2u * cycles;
+
+    HAL_NVIC_DisableIRQ(ZERO_CROSS_IRQ);
+    HAL_NVIC_DisableIRQ(MAINS_DRDY_IRQ);
+    const uint32_t edges = zero_cross_edges;
+    const bool faulted = mains_window.faulted;
+    const bool sampling = mains_window.sampling;
+    const uint32_t last_sample_tick = mains_window.last_sample_tick;
+    uint32_t count = 0u;
+    if (edges > intervals) {
+        const uint32_t from = zero_cross_samples[(edges - 1u - intervals) % ZERO_CROSS_KEPT];
+        const uint32_t to = zero_cross_samples[(edges - 1u) % ZERO_CROSS_KEPT];
+        /* How far back the span starts, which the ring must still hold. */
+        const uint32_t behind = mains_samples_taken - from;
+        if (behind <= mains_window.filled) {
+            count = to - from;
+            const uint32_t first =
+                (mains_window.next + MAINS_WINDOW_SAMPLES - behind) % MAINS_WINDOW_SAMPLES;
+            for (uint32_t i = 0u; i < count; i++) {
+                mains_samples[i] = mains_window.samples[MAINS_CHANNEL_CURRENT]
+                                                       [(first + i) % MAINS_WINDOW_SAMPLES];
+            }
+        }
+    }
+    HAL_NVIC_EnableIRQ(MAINS_DRDY_IRQ);
+    HAL_NVIC_EnableIRQ(ZERO_CROSS_IRQ);
+
+    if (faulted || (sampling && HAL_GetTick() - last_sample_tick > MAINS_SAMPLE_STALE_MS)) {
+        return reading;
+    }
+    if (count == 0u) {
+        reading.status = HW_READING_ABSENT;
+        return reading;
+    }
+    int32_t rms_milli = 0;
+    if (!mains_rms_milli(MAINS_CHANNEL_CURRENT, mains_samples, count,
+                         &in_use.correction[MAINS_CHANNEL_CURRENT], &rms_milli)) {
+        return reading;
+    }
+    reading.value_milli = rms_milli;
+    reading.status = HW_READING_VALID;
+    return reading;
+}
+
+static bool anode_rail_on(void)
+{
+    return (anode_gate_pin.port->ODR & anode_gate_pin.pin) != 0u;
+}
+
+/* Where a pin's two mode bits sit in its port's mode register. */
+static uint32_t line_mode_shift(const port_pin_t *line)
+{
+    uint32_t index = 0u;
+    while (index < 15u && (line->pin & (1u << index)) == 0u) {
+        index++;
+    }
+    return 2u * index;
+}
+
+static uint32_t line_mode(const port_pin_t *line)
+{
+    return (line->port->MODER >> line_mode_shift(line)) & 3u;
+}
+
+/* Change a pin's mode alone, leaving its output data bit as it stands. */
+static void set_line_mode(const port_pin_t *line, uint32_t mode)
+{
+    MODIFY_REG(line->port->MODER, 3u << line_mode_shift(line), mode << line_mode_shift(line));
+}
+
+bool hw_panel_key_down(uint32_t key)
+{
+    if (!peripherals_ready || key >= HW_PANEL_KEY_COUNT) {
+        return false;
+    }
+    const port_pin_t *const line = &panel_key_pin[key];
+    const bool rail = anode_rail_on();
+    const uint32_t mode = line_mode(line);
+
+    /* A key reads only with the shared rail off and its own line not driven;
+     * both are put back as they were. */
+    if (rail) {
+        HAL_GPIO_WritePin(anode_gate_pin.port, anode_gate_pin.pin, GPIO_PIN_RESET);
+    }
+    if (mode != GPIO_MODE_INPUT) {
+        set_line_mode(line, GPIO_MODE_INPUT);
+    }
+    if (rail || mode != GPIO_MODE_INPUT) {
+        spin_micros(KEY_SETTLE_US);
+    }
+    const bool down = HAL_GPIO_ReadPin(line->port, line->pin) == GPIO_PIN_RESET;
+    if (mode != GPIO_MODE_INPUT) {
+        set_line_mode(line, mode);
+    }
+    if (rail) {
+        HAL_GPIO_WritePin(anode_gate_pin.port, anode_gate_pin.pin, GPIO_PIN_SET);
+    }
+    return down;
+}
+
+void hw_panel_indicators_set(uint32_t lit)
+{
+    if (!peripherals_ready) {
+        return;
+    }
+    bool any = false;
+    for (uint32_t key = 0u; key < HW_PANEL_KEY_COUNT; key++) {
+        const port_pin_t *const line = &panel_key_pin[key];
+        const bool on = (lit & (1u << key)) != 0u;
+        /* An indicator is lit by sinking its key line; its output data bit is
+         * left low, so making the line an output lights it. */
+        HAL_GPIO_WritePin(line->port, line->pin, GPIO_PIN_RESET);
+        set_line_mode(line, on ? GPIO_MODE_OUTPUT_PP : GPIO_MODE_INPUT);
+        any = any || on;
+    }
+    HAL_GPIO_WritePin(anode_gate_pin.port, anode_gate_pin.pin,
+                      any ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+void hw_buzzer_set(bool sounding)
+{
+    if (peripherals_ready) {
+        HAL_GPIO_WritePin(buzzer_pin.port, buzzer_pin.pin,
+                          sounding ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    }
+}
+
+/*
+ * The proof-of-life output low before it drives, the panel dark and silent with
+ * its key lines as inputs, and the zero-crossing edge taken as an interrupt.
+ */
+static void init_switch_on_lines(void)
+{
+    GPIO_InitTypeDef pins = { 0 };
+    const port_pin_t *const outputs[] = { &proof_of_life_pin, &anode_gate_pin, &buzzer_pin };
+
+    HAL_NVIC_DisableIRQ(ZERO_CROSS_IRQ);
+    zero_cross_edges = 0u;
+    proof_of_life_high = false;
+
+    pins.Mode = GPIO_MODE_OUTPUT_PP;
+    pins.Pull = GPIO_NOPULL;
+    pins.Speed = GPIO_SPEED_FREQ_LOW;
+    for (size_t i = 0u; i < sizeof outputs / sizeof outputs[0]; i++) {
+        enable_port_clock(outputs[i]->port);
+        HAL_GPIO_WritePin(outputs[i]->port, outputs[i]->pin, GPIO_PIN_RESET);
+        pins.Pin = outputs[i]->pin;
+        HAL_GPIO_Init(outputs[i]->port, &pins);
+    }
+
+    pins.Mode = GPIO_MODE_INPUT;
+    for (uint32_t key = 0u; key < HW_PANEL_KEY_COUNT; key++) {
+        enable_port_clock(panel_key_pin[key].port);
+        pins.Pin = panel_key_pin[key].pin;
+        HAL_GPIO_Init(panel_key_pin[key].port, &pins);
+    }
+
+    enable_port_clock(zero_cross_pin.port);
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    pins.Pin = zero_cross_pin.pin;
+    pins.Mode = GPIO_MODE_IT_FALLING;
+    HAL_GPIO_Init(zero_cross_pin.port, &pins);
+    __HAL_GPIO_EXTI_CLEAR_IT(zero_cross_pin.pin);
+    HAL_NVIC_SetPriority(ZERO_CROSS_IRQ, 0u, 0u);
+    HAL_NVIC_EnableIRQ(ZERO_CROSS_IRQ);
+}
+
 hw_store_state_t hw_calibration_store_state(void)
 {
     return mains_calibration_store_state();
@@ -1046,6 +1307,7 @@ bool hw_stm32_init(void)
     /* A chip that does not come up fails its own two channels, not the start:
      * every other channel and every output is still the machine's to use. */
     (void)init_mains_chip();
+    init_switch_on_lines();
 
     peripherals_ready = true;
     return true;

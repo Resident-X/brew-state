@@ -1,0 +1,16 @@
+id: EV-SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER-C1-TEST
+type: evidence
+title: test evidence for SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:25:06.277197Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_verify_gate.py::test_the_gates_job_budget_stays_within_the_hosted_job_cap
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2d2bd4cc6994117a
+links:
+  - target: SOL-NIGHTLY-GATES-BUDGET-COVERS-A-SLOW-HOSTED-RUNNER.C1
+    type: satisfies

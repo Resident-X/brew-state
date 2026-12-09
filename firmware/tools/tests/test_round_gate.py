@@ -39,6 +39,8 @@ import task_gate  # noqa: E402
 HOST = ["fw:build", "fw:check", "fw:test", "fw:run"]
 EMULATION = ["fw:emulate"]
 BOARD = ["hw:verify", "hw:test:round"]
+#: The board task that is the frozen-pass check, handed over ahead of the other board tasks.
+FROZEN = "hw:frozen-passes"
 #: The twin tier's units, in the order the round runs them: the model build's, the viewer's and the bridge's tests.
 TWIN = ["twin:test:model", "twin:test:viewer", "twin:test:bridge"]
 HISTORY = "hw:history:all"
@@ -285,6 +287,8 @@ def run_gate(
     task: str | None = None,
     runner: FakeTaskRunner | None = None,
     twin: bool = False,
+    board: list[str] = BOARD,
+    docs: tuple[str, str] | None = None,
 ):
     if runner is None:
         runner_directory = tempfile.TemporaryDirectory()
@@ -298,9 +302,11 @@ def run_gate(
         arguments += ["--host", name]
     for name in EMULATION:
         arguments += ["--emulation", name]
-    for name in BOARD:
+    for name in board:
         arguments += ["--board", name]
     arguments += ["--board-reads", BOARD_READS, "--sweep", SWEEP]
+    if docs:
+        arguments += ["--docs", docs[0], "--docs-reads", docs[1]]
     if twin:
         for unit, name in zip(round_gate.TWIN_UNITS, TWIN):
             arguments += [f"--twin-{unit.key}", name]
@@ -1785,6 +1791,33 @@ class TheBoardTierIsJudgedOnChangedPathsAlone(unittest.TestCase):
         self.assertIn("exited with status 127", problem)
 
 
+class AChangeToTheTestRunnerOrTheCacheModuleSelectsTheUnitsThatRunThem(unittest.TestCase):
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+
+    def chosen(self, path):
+        """(the board scope, the twin model unit's) for a branch changing only `path`."""
+        self.repository.change_and_commit(path)
+        scope = TheBoardTierIsJudgedOnChangedPathsAlone.scope(self)
+        units = TheTwinUnitsAreEachJudgedOnThePathsTheyRead.chosen(self)
+        return scope, units["model"]
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C7: The round gate's selection tests show the board tier's tests selected for a branch changing only the shared tool test runner or only the new cache module, and the twin model unit selected for a branch changing only the cache module. Out of scope: the other units' selection.
+    def test_the_shared_test_runner_alone_selects_the_board_tier(self):
+        board, _ = self.chosen("firmware/tools/run_tool_tests.py")
+        self.assertTrue(board.run, board.reason)
+        self.assertEqual(["firmware/tools/run_tool_tests.py"], board.judged)
+
+    # SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C7: The round gate's selection tests show the board tier's tests selected for a branch changing only the shared tool test runner or only the new cache module, and the twin model unit selected for a branch changing only the cache module. Out of scope: the other units' selection.
+    def test_the_cache_module_alone_selects_the_board_tier_and_the_twin_model_unit(self):
+        board, model = self.chosen("hardware/tools/kicad_cache.py")
+        self.assertTrue(board.run, board.reason)
+        self.assertEqual(["hardware/tools/kicad_cache.py"], board.judged)
+        self.assertTrue(model.run, model.reason)
+        self.assertEqual(["hardware/tools/kicad_cache.py"], model.judged)
+
+
 class TheBoardTierRunsAfterTheOtherTiersAndBeforeTheSweep(unittest.TestCase):
     def setUp(self):
         self.repository = SyntheticRepository()
@@ -2583,6 +2616,249 @@ class TheDocumentsStateTheTwinTierAndItsTools(unittest.TestCase):
         self.assertIn("`kicad-packages3d`", needs)
 
 
+PLAN_PATH = "hardware/m/board/layout-plan.md"
+
+
+class TheFrozenPassCheckIsSelectedByTheFilesItReads(unittest.TestCase):
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+
+    def chosen(self) -> round_gate.FrozenScope:
+        return round_gate.frozen_scope(round_gate.changed(self.repository.root))
+
+    def restore(self) -> None:
+        self.repository.git("reset", "-q", "--hard", "origin/main")
+        self.repository.git("clean", "-fdq")
+
+    def test_a_change_to_any_file_of_the_declared_reads_selects_the_check_and_is_named(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        paths = [
+            PLAN_PATH, "hardware/proof/m/layout-plan.md", "elsewhere/layout-plan.md", "layout-plan.md",
+            "hardware/tools/board_history.py", "hardware/tools/board_check.py", "hardware/tools/board_geometry.py",
+            "hardware/tools/board_placement.py", "hardware/tools/board_views.py", "hardware/tools/kicad_cache.py",
+            "hardware/tools/locked_copper.py",
+            "hardware/tools/sexpr.py", "hardware/tools/tests/test_board_history_critical.py",
+            "hardware/tools/tests/test_board_history_frozen.py", "hardware/tools/tests/test_board_history_new.py",
+            "hardware/tools/tests/board_history_fixtures.py", "hardware/tools/tests/board_fixtures.py",
+            "firmware/tools/round_gate.py", "firmware/tools/task_gate.py", "Taskfile.yml",
+        ]
+        for path in paths:
+            with self.subTest(path=path):
+                self.repository.write(path, "changed again\n")
+                self.repository.git("add", "-A")
+                decision = self.chosen()
+                self.restore()
+                self.assertTrue(decision.run, decision.reason)
+                self.assertEqual([path], decision.judged)
+
+    def test_a_committed_edit_and_a_deletion_of_a_tracked_plan_select_the_check(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        self.repository.write(PLAN_PATH, "a plan\n")
+        self.repository.commit("the plan on main")
+        self.repository.track("HEAD")
+        self.repository.write(PLAN_PATH, "edited\n")
+        self.assertEqual([PLAN_PATH], self.chosen().judged)
+        self.repository.commit("edited")
+        self.assertTrue(self.chosen().run)
+        os.remove(os.path.join(self.repository.root, PLAN_PATH))
+        self.repository.commit("removed")
+        self.repository.track("HEAD~1")
+        self.assertTrue(self.chosen().run)
+
+    def test_a_branch_changing_none_of_them_skips_the_check_and_names_what_it_judged(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        paths = [
+            "hardware/m/board/board.kicad_pcb", "hardware/m/board/layout-review.md",
+            "hardware/m/board/old-layout-plan.md", "hardware/m/board/layout-plan.md.orig",
+            "hardware/tools/board_review_history.py", "hardware/tools/tests/test_board_review_history.py",
+            "hardware/tools/tests/test_board_history_critical.pyc", "hardware/README.md",
+            "firmware/src/control/loop.c", "firmware/tools/verify_gate.py", "docs/note.md",
+        ]
+        for path in paths:
+            self.repository.write(path, "changed again\n")
+        self.repository.git("add", "-A")
+        decision = self.chosen()
+        self.assertFalse(decision.run, decision.reason)
+        self.assertEqual(sorted(paths), decision.judged)
+        self.restore()
+        empty = self.chosen()
+        self.assertFalse(empty.run)
+        self.assertIn("the branch changes nothing", empty.reason)
+
+    def test_a_layout_plan_git_does_not_track_does_not_select_it(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        self.repository.write("scratch/layout-plan.md")
+        self.assertFalse(self.chosen().run)
+
+    def test_changes_that_cannot_be_told_select_it_and_say_why(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3: The round gate's selection test shows the frozen-pass unit selected for a branch changing any file of its declared read set (a tracked layout plan, the history command, each tooling module the history command imports, the history command's tests and fixtures, the round gate's own selection code, or the task runner file), and not selected for a branch changing none of them. Out of scope: selection of the other board units.
+        repository = SyntheticRepository(with_tracking=False)
+        self.addCleanup(repository.cleanup)
+        decision = round_gate.frozen_scope(round_gate.changed(repository.root))
+        self.assertTrue(decision.run)
+        self.assertIn("could not tell what changed", decision.reason)
+
+
+class TheFrozenPassCheckRunsFirstInTheBoardTierAndIsReported(unittest.TestCase):
+    TASKS = [FROZEN] + BOARD
+
+    def setUp(self):
+        self.repository = SyntheticRepository()
+        self.addCleanup(self.repository.cleanup)
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+
+    def gate(self, failing=(), twin=False, board=None, docs=None, **runner_options):
+        runner = FakeTaskRunner(self.directory.name, failing, **runner_options)
+        if os.path.exists(runner.log):
+            os.remove(runner.log)
+        return run_gate(self.repository, runner=runner, twin=twin, board=board or self.TASKS, docs=docs)
+
+    def closing(self, result) -> str:
+        output = result.stdout
+        return output[output.rindex("\nROUND GATE "):]
+
+    def test_a_changed_plan_runs_it_before_the_kicad_units_and_the_closing_lines_say_it_passed(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.write(PLAN_PATH)
+        self.repository.commit("plan")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual([FROZEN] + BOARD + [SWEEP], [name for name in asked if name != BOARD_READS])
+        closing = self.closing(result)
+        self.assertIn(f"the board tier ran and passed ({FROZEN}, hw:verify, hw:test:round)", closing)
+        self.assertIn(f"The frozen-pass check ran and passed ({FROZEN}), because", closing)
+        self.assertIn(PLAN_PATH, closing)
+        self.assertIn(f"frozen-pass check ({FROZEN}), first in the board tier and needing no KiCad, WILL RUN",
+                      result.stdout)
+
+    def test_a_board_change_outside_its_reads_skips_it_and_says_so(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit("hardware/m/board/board.kicad_pcb")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertNotIn(FROZEN, asked)
+        closing = self.closing(result)
+        self.assertIn("the board tier ran and passed (hw:verify, hw:test:round)", closing)
+        self.assertIn("The frozen-pass check was correctly SKIPPED, because", closing)
+
+    def test_a_branch_reaching_no_board_unit_skips_both_and_runs_neither(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit("docs/note.md")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual([], [name for name in asked if name in self.TASKS])
+        closing = self.closing(result)
+        self.assertIn("The board tier was correctly SKIPPED", closing)
+        self.assertIn("The frozen-pass check was correctly SKIPPED", closing)
+
+    def test_a_plan_no_other_board_unit_reads_runs_it_alone(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit("elsewhere/layout-plan.md")
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual([FROZEN], [name for name in asked if name in self.TASKS])
+        closing = self.closing(result)
+        self.assertIn(f"the board tier ran and passed ({FROZEN})", closing)
+        self.assertIn("The board tier's other units were correctly SKIPPED", closing)
+        self.assertNotIn("The board tier was correctly SKIPPED", closing)
+
+    def test_its_failure_fails_the_board_tier_before_any_kicad_unit_even_with_kicad_missing(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        result, asked = self.gate(failing=(FROZEN,), missing_tool={"hw:verify": "kicad-cli was not found"})
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual([FROZEN], [name for name in asked if name in self.TASKS + [SWEEP]])
+        closing = self.closing(result)
+        self.assertIn(f"ROUND GATE FAILED: the board tier failed at {FROZEN} (exit status 3)", closing)
+        self.assertIn("The frozen-pass check ran because", closing)
+        self.assertIn("The board tier's other units (hw:verify, hw:test:round) were NOT REACHED", closing)
+        self.assertIn("they would have run", closing)
+        self.assertIn("The mutation sweep was NOT REACHED", closing)
+
+    def test_a_missing_kicad_still_reports_the_verdict_it_reached(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        result, asked = self.gate(missing_tool={"hw:verify": "kicad-cli was not found"})
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual([FROZEN, "hw:verify"], [name for name in asked if name in self.TASKS])
+        closing = self.closing(result)
+        self.assertIn("the board tier COULD NOT RUN at hw:verify", closing)
+        self.assertIn(f"The frozen-pass check ran and passed ({FROZEN}), because", closing)
+
+    def test_a_missing_kicad_when_the_check_is_skipped_says_it_was_skipped(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit("hardware/m/board/board.kicad_pcb")
+        result, _ = self.gate(missing_tool={"hw:verify": "kicad-cli was not found"})
+        self.assertIn("The frozen-pass check was correctly SKIPPED", self.closing(result))
+
+    def test_a_tool_it_needs_missing_stops_the_round_naming_it(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        result, asked = self.gate(missing_tool={FROZEN: "git was not found"})
+        self.assertEqual(1, result.returncode, result.stdout)
+        closing = self.closing(result)
+        self.assertIn(f"the board tier COULD NOT RUN at {FROZEN}", closing)
+        self.assertIn("git was not found", closing)
+        self.assertNotIn("hw:verify", asked)
+
+    def test_an_earlier_failure_says_it_was_not_reached_and_what_it_would_have_done(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        for changed, would in ((PLAN_PATH, "run"), ("docs/note.md", "been skipped")):
+            for failing, after, docs in (
+                ("fw:test", "the host tier", None),
+                ("fw:emulate", "the emulation tier", None),
+                ("docs:check", "the check", ("docs:check", "docs:reads")),
+            ):
+                with self.subTest(failing=failing, changed=changed):
+                    self.repository.git("reset", "-q", "--hard", "origin/main")
+                    self.repository.write("firmware/src/control/loop.c")
+                    if docs:
+                        self.repository.write("Taskfile.yml")
+                    self.repository.write(changed)
+                    self.repository.commit("changes")
+                    result, asked = self.gate(failing=(failing,), docs=docs)
+                    self.assertEqual(1, result.returncode, result.stdout)
+                    self.assertNotIn(FROZEN, asked)
+                    closing = self.closing(result)
+                    self.assertIn(f"The frozen-pass check ({FROZEN}) was NOT REACHED", closing)
+                    expected = "run" if docs else would
+                    self.assertIn(f"Had {after} passed, it would have {expected}, because", closing.split(
+                        "The frozen-pass check (")[1])
+
+    def test_a_later_twin_failure_reports_it_ran_and_passed(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        self.repository.change_and_commit("twin/web/core.js")
+        result, _ = self.gate(failing=("twin:test:viewer",), twin=True)
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn(f"The frozen-pass check ran and passed ({FROZEN})", self.closing(result))
+
+    def test_an_untracked_design_fails_the_round_after_the_check_gave_its_verdict(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        self.repository.write("hardware/m/new/new.kicad_pro")
+        result, asked = self.gate()
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual([FROZEN], [name for name in asked if name in self.TASKS])
+        self.assertIn(f"The frozen-pass check ran and passed ({FROZEN})", self.closing(result))
+
+    def test_a_change_that_cannot_be_told_runs_it_first_of_the_board_tier(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        repository = SyntheticRepository(with_tracking=False)
+        self.addCleanup(repository.cleanup)
+        self.repository = repository
+        result, asked = self.gate()
+        self.assertEqual([FROZEN] + BOARD, [name for name in asked if name in self.TASKS])
+
+    def test_a_round_not_handed_the_task_says_nothing_of_the_check(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C4: The round gate's tests show that a selected frozen-pass unit is run by the round before any board unit that needs KiCad, that its failure fails the board tier as any board unit's failure does under the round's existing tier rules, and that the closing lines report it as ran, skipped or not reached as they report the other units, including when KiCad is missing. Out of scope: the KiCad units' own reporting.
+        self.repository.change_and_commit(PLAN_PATH)
+        result, asked = self.gate(board=BOARD)
+        self.assertNotIn("frozen-pass", result.stdout)
+
+
 class TheGateNotesAMarkerLineBehindAnEscapeSequence(unittest.TestCase):
     def run_noting_lines(self, lines):
         process = mock.Mock()
@@ -2693,17 +2969,18 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
             [
                 name for name in self.verify
                 if name not in ("fw:host-closure", "docs:check", "fw:emulate", "fw:sweep", CIRCUIT_PROOF, SIGNAL_STUDY, HISTORY)
-                + tuple(BOARD) + tuple(TWIN)
+                + (FROZEN,) + tuple(BOARD) + tuple(TWIN)
             ],
             self.tasks_given("--host"),
         )
         self.assertEqual(["fw:emulate"], self.tasks_given("--emulation"))
 
     def test_the_round_hands_over_the_board_gates_the_complete_verification_declares(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C6: The complete verification's declaration lists hw:frozen-passes beside the other board gates, so the nightly runs it, and the round gate's test of the board tasks it is handed shows them equal to the declaration's board gates less the history command's, the frozen-pass check included and handed first. Out of scope: the nightly's other gates.
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
         # The same two tasks, in the same order, and the tooling tests are the
         # ones without the seeded-fault proof, which neither hands over.
-        self.assertEqual(BOARD, self.tasks_given("--board"))
+        self.assertEqual([FROZEN] + BOARD, self.tasks_given("--board"))
         # The history gate is the nightly's alone: the round never hands it over.
         self.assertEqual([name for name in self.verify if name.startswith("hw:") and name != HISTORY],
                          self.tasks_given("--board"))
@@ -2713,7 +2990,7 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertEqual([BOARD_READS], self.tasks_given("--board-reads"))
         self.assertNotIn("hw:prove", self.round_arguments() + self.verify)
         self.assertNotIn("hw:test", self.round_arguments() + self.verify)
-        self.assertEqual(self.verify.index("fw:emulate") + 1, self.verify.index(BOARD[0]))
+        self.assertEqual(self.verify.index("fw:emulate") + 1, self.verify.index(FROZEN))
         # The twin tier's units come between the board gates and the sweep, as in the round.
         self.assertEqual(self.verify.index(SWEEP) - 1 - len(TWIN), self.verify.index(BOARD[-1]))
         self.assertNotIn(BOARD_READS, self.verify)
@@ -2741,6 +3018,19 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertIn("on demand", description("hw:prove"))
         self.assertIn("hw:test:round", description("hw:test"))
 
+    def test_the_frozen_pass_task_the_round_knows_by_name_is_the_one_declared_and_it_runs_the_frozen_mode(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C6: The complete verification's declaration lists hw:frozen-passes beside the other board gates, so the nightly runs it, and the round gate's test of the board tasks it is handed shows them equal to the declaration's board gates less the history command's, the frozen-pass check included and handed first. Out of scope: the nightly's other gates.
+        # The gate picks the check out of the board tasks by name, so a rename in either place would leave it run as
+        # a KiCad unit under the board tier's reads.
+        self.assertEqual(FROZEN, round_gate.FROZEN_PASS_TASK)
+        self.assertEqual(FROZEN, self.tasks_given("--board")[0])
+        self.assertIn(FROZEN, self.verify)
+        self.assertNotIn("hw:history", FROZEN)
+        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+            (command,) = task_commands(handle.read(), FROZEN)
+        self.assertRegex(command, r'board_history\.py"? --frozen\b')
+        self.assertNotIn("kicad", command.lower())
+
     def test_the_round_hands_over_the_sweep_only_as_its_sweep_step(self):
         # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
         # The sweep reaches the round only as the gate's sweep step, which
@@ -2766,12 +3056,13 @@ class TheTaskRunnerDeclaresTheRound(unittest.TestCase):
         self.assertNotIn("never part of a build round", sweep_description)
 
     def test_the_complete_verification_keeps_its_declaration_of_every_gate(self):
+        # SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C6: The complete verification's declaration lists hw:frozen-passes beside the other board gates, so the nightly runs it, and the round gate's test of the board tasks it is handed shows them equal to the declaration's board gates less the history command's, the frozen-pass check included and handed first. Out of scope: the nightly's other gates.
         # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         self.assertEqual(
             [
                 "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check",
-                "fw:emulate", "hw:verify", "hw:test:round", "twin:test:model", "twin:test:viewer",
+                "fw:emulate", "hw:frozen-passes", "hw:verify", "hw:test:round", "twin:test:model", "twin:test:viewer",
                 "twin:test:bridge", "fw:sweep", "sim:circuit-proof", "sim:signal-study", "hw:history:all",
             ],
             self.verify,

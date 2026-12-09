@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2
+type: criterion
+title: An injected shorted heater switch, shorted pump switch and stuck valve contact are each caught at switch-on
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON
+    type: criterion-of

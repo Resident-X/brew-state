@@ -21,7 +21,7 @@ sys.path.insert(0, TOOLS)
 
 import board_prove  # noqa: E402
 from board_kicad_fixtures import load_tests, setUpModule  # noqa: E402,F401
-from board_kicad_fixtures import Copy, Proved, basis_record, outcomes, KICAD_CLI  # noqa: E402
+from board_kicad_fixtures import Copy, Proved, basis_record, outcomes, spacing_acceptances, KICAD_CLI  # noqa: E402
 
 entry = board_prove.exception_entry
 #: The three shortfalls the seeded layouts leave: the mains-to-mains clearance between the two pads of J1, and the
@@ -203,6 +203,7 @@ class TheExceptionsKeepTheTrackedDesignsPassing(unittest.TestCase):
 
     def test_every_tracked_design_passes_and_none_of_them_holds_an_exception(self):
         # SOL-PRE-ORDER-CHECK-JUDGES-SIGNED-SPACING-EXCEPTIONS.C6: Every tracked design passes the check, in the build round for board changes and nightly on main. The hardware notes' record-key list, checks table and adopter section state accepted_exceptions, spacing_exception and the report line, and say that an exception is signed by the record's owner and that an adopter writes their own. The exceptions of the machine's own record are out of scope; the record leaf adds them.
+        # SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C2: The spacing-exception and net-pair-exception tests that hold every tracked design passing fail when a proof design prints an ACCEPTED line of kind spacing_exception, and pass when its only ACCEPTED lines are workmanship acceptances; their assertions that the proof designs' records hold no spacing or net-pair exception are kept. Out of scope: workmanship acceptances' own tests.
         tracked = sorted(subprocess.run(["git", "ls-files", "*.kicad_pro"], cwd=board_prove.REPO, capture_output=True,
                                         text=True, check=True).stdout.split())
         self.assertTrue(tracked)
@@ -221,8 +222,8 @@ class TheExceptionsKeepTheTrackedDesignsPassing(unittest.TestCase):
                 self.assertEqual(status, 0, lines)
                 self.assertEqual([line for line in lines if line.startswith("VIOLATION")], [])
                 if own:
-                    # a proof design accepts nothing; the signed acceptances of a machine design are its own leaf's to test
-                    self.assertEqual([line for line in lines if line.startswith("ACCEPTED")], [])
+                    # a proof design accepts no spacing shortfall; the signed acceptances of a machine design are its own leaf's to test
+                    self.assertEqual(spacing_acceptances(lines), [])
 
 
 connector = board_prove.connector_entry

@@ -196,7 +196,9 @@ class TargetBinaryIdentity(unittest.TestCase):
         self.assertEqual(findings["image"]["length"],
                          runner.image_span(FINDINGS["artefact"]["path"]))
         self.assertEqual(findings["image"]["fnv1a64"], FINDINGS["expected_image_fnv1a64"])
-        self.assertIn("0xFFFFFEBF", completed.stdout)
+        # Port B's mode as the artefact leaves it: its reset value with the buzzer
+        # (PB2) and the anode gate (PB5) made outputs.
+        self.assertIn("0xFFFFF69F", completed.stdout)
 
     # SOL-EMULATED-BINARY-AND-MODELLED-PERIPHERALS.C1: The emulation harness
     # loads the same compiled image the target environment produces for the
@@ -688,7 +690,7 @@ class EveryModelledAccessIsOneThePartDeclares(unittest.TestCase):
         self.assertEqual(FINDINGS["undeclared_accesses"], [])
         self.assertEqual(
             set(FINDINGS["accesses"]),
-            (set(runner.CHECKED_PERIPHERALS) - set(runner.UNDRIVEN_PERIPHERALS))
+            set(runner.CHECKED_PERIPHERALS)
             | {runner.DEBUG_PERIPHERAL},
             "a peripheral the check covers was never seen being accessed, so the check "
             "above says nothing about it")

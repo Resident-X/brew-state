@@ -1,0 +1,17 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C5-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C5
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:27:52.080465Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+text: |-
+  Hosted runs: nightly 48201352807 (hosted Linux runner, 815aca41), every gate passed except fw:emulate's two failures that leaf H fixes; probe run 48234161610 (H/I code, H's three tests on Linux with GITHUB_ACTIONS=true, 3/3 OK); earlier nightly 48166358787 at 4441582c. Each gate's wall time is stated in the run records; the board tooling's tests are compared with the 2 h 40 min to 2 h 52 min before this change.
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C5
+    type: satisfies

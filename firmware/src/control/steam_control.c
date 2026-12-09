@@ -32,20 +32,6 @@
  */
 
 /*
- * The temperature at which the hardware protection fitted to the steam block
- * removes power from its element, in degrees Celsius.
- *
- * Declared on this side of the plant seam for the reason the coffee side's own
- * trip point is: the structures behind that seam model no protective device
- * and will run a block straight past this figure, so nothing can be asked of
- * them about it. It is the earliest the fitted device may open rather than its
- * nominal point, on the same reasoning -- a margin exists to survive a trip
- * that comes early, and sizing against nominal would leave it short by the
- * device's own tolerance.
- */
-#define STEAM_CONTROL_PROTECTION_TRIP_C 195.0f
-
-/*
  * How far the steam channel's own reading may be wrong by, in degrees Celsius,
  * carried into the commanded margin per DEC-SENSING-ERROR-ADDS-TO-COMMANDED-MARGIN.
  *

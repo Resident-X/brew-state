@@ -1,0 +1,12 @@
+id: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C3
+type: criterion
+title: The recorded list of the board check's KiCad tests holds every test the divided files yield
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The recorded KiCad test list holds the silk legend minimums test, marked as needing the proof, and the division test that compares the divided files with the recorded list passes. Out of scope: other recorded lists.
+links:
+  - target: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES
+    type: criterion-of

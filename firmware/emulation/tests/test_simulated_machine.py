@@ -35,7 +35,9 @@ sys.path.insert(0, HERE)
 
 import yaml  # noqa: E402
 
+import mains_plant  # noqa: E402
 import panel  # noqa: E402
+import plant_bridge as base_plant  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
 import round_gate  # noqa: E402
@@ -184,9 +186,15 @@ PROBE_BUS = PROBE_MACHINE.SystemBus
 PROBE_WINDOW = PROBE_BUS.GetSymbolAddress("mains_window")
 PROBE_COMMANDED = PROBE_BUS.GetSymbolAddress("output_commanded_permille")
 PROBE_DONE = [0]
+PROBE_POWER = [False]
 
 
 def probe():
+    if PROBE_POWER[0]:
+        import mains_plant
+        now = int(PROBE_MACHINE.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds)
+        mains_plant.attached().proof_of_life(False, now - 200)
+        mains_plant.attached().proof_of_life(True, now)
     try:
         cues = open(r"%(cue)s").read().split("\\n")[:-1]
     except IOError:
@@ -199,6 +207,8 @@ def probe():
             PROBE_MACHINE["sysbus.cpu"].IsHalted = words[1] == "1"
         elif words[0] == "command":
             PROBE_BUS.WriteWord(PROBE_COMMANDED + 2 * int(words[1]), int(words[2]))
+        elif words[0] == "power":
+            PROBE_POWER[0] = words[1] == "1"
         else:
             values = [PROBE_BUS.ReadDoubleWord(PROBE_WINDOW + 4 * i) for i in range(int(words[1]))]
             with open(r"%(dump)s", "w") as handle:
@@ -266,8 +276,13 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
     def _task(self, *arguments, stdin=subprocess.PIPE):
         task = shutil.which("task")
         self.assertIsNotNone(task, "the sim:run task needs the task runner")
+        # The task runner writes its own `::error` annotation to standard output when it
+        # sees GITHUB_ACTIONS (any value), as it does under a hosted runner. These tests
+        # are about the program's output, so the task starts without the marker.
+        environment = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
         process = subprocess.Popen([task, "sim:run"] + list(arguments), cwd=REPOSITORY,
-                                   stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                   stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   env=environment)
         self.addCleanup(self._end, process)
         return process
 
@@ -336,6 +351,16 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 self.assertEqual([r["type"] for r in records], ["error"])
                 self.assertTrue(records[0]["message"])
         self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT.C1: A build that cannot start is reported as one error record with a non-zero exit wherever the test runs
+    def test_a_build_that_cannot_start_is_one_error_record_under_the_hosted_marker(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            process = self._task("--", "--pio", "/nonexistent/pio", stdin=subprocess.DEVNULL)
+            stdout, _ = process.communicate(timeout=120)
+        self.assertNotEqual(process.returncode, 0)
+        lines = stdout.splitlines()
+        self.assertEqual(len(lines), 1, stdout)
+        self.assertEqual(json.loads(lines[0])["type"], "error")
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
     def test_the_task_writes_text_when_asked(self):
@@ -413,6 +438,11 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
 
         session = Session(self, factory=lambda a, e: runner.SimulatedMachine(
             a, e, peripherals=broken))
+        session.output.next_of("started")
+        # Standby converts nothing: the power key has the firmware read the
+        # castings, which is the access the broken model fails on.
+        wait_for_sim(session.send, session.output, 0.5)
+        session.send("press PWR")
         session.thread.join(120)
         self.assertEqual(session.finish(), 1)
         self.assertEqual(json.loads(session.output.all[-1])["type"], "error")
@@ -498,21 +528,23 @@ class TheLiveRunIsCoupledToThePlant(unittest.TestCase):
         session = Session(self, factory=lambda a, e: runner.SimulatedMachine(
             a, e, peripherals=watched, controller=probe.script))
         session.output.next_of("started")
+        cold = wait_for_sim(session.send, session.output, 0.5)
+        cold_count = base_plant._quantity_to_counts(cold["simulator_truth"]["brew_temperature_c"])
+        # The firmware in standby commands nothing, so the level written stays
+        # the one commanded, and the element has power while the contact is held
+        # closed by the edges the probe gives it.
+        probe.tell("power 1", "command 0 1000")
+        warm = wait_for_sim(session.send, session.output, cold["sim_s"] + 5.0)
+        self.assertGreater(warm["simulator_truth"]["brew_temperature_c"],
+                           cold["simulator_truth"]["brew_temperature_c"] + 0.1)
+        probe.tell("command 0 0", "power 0")
+        # The power key has the firmware read the castings, and it is handed the
+        # warmed figure.
+        session.send("press PWR")
         deadline = time.monotonic() + 600
         while not brew_counts() and time.monotonic() < deadline:
             time.sleep(0.5)
         self.assertTrue(brew_counts(), "the firmware converted nothing")
-        cold_count = brew_counts()[-1]
-        # The core is held so that the level written stays the one commanded:
-        # the firmware would otherwise command its own at the next interval.
-        probe.tell("halt 1", "command 0 1000")
-        cold = wait_for_sim(session.send, session.output, 0.0)
-        warm = wait_for_sim(session.send, session.output, cold["sim_s"] + 5.0)
-        self.assertGreater(warm["simulator_truth"]["brew_temperature_c"],
-                           cold["simulator_truth"]["brew_temperature_c"] + 0.1)
-        probe.tell("halt 0")
-        while brew_counts()[-1] <= cold_count and time.monotonic() < deadline:
-            time.sleep(0.5)
         self.assertGreater(brew_counts()[-1], cold_count)
         probe.tell("halt 1")
         session.send("stop")
@@ -557,7 +589,11 @@ class FakeMachine(object):
             if line == "report":
                 self.events.put(("message", "state reason=report sim_us=1500000 wall_us=1600000 "
                                  "keys=MAN,PWR shows=BUZZER:1,LOW_WATER:0,MAN:0,ONE:1,PRG:0,"
-                                 "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0"))
+                                 "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0 "
+                                 "contact=1 coffee_a=4.364 steam_a=0.0 current_a=4.419 "
+                                 "pol_us=1495000 pol_gap_us=11000 pol_high_us=9000 pol_low_us=120 "
+                                 "opened_us=-1 "
+                                 "injected=steam-heater-open"))
             self.events.put(("message", "ok"))
 
     def new_errors(self):
@@ -902,6 +938,7 @@ COUPLING_CALLS = {
     ("tim1.py", "on_compare_write"): 1,
     ("simulated_machine.py", "attach_commanded_levels"): 1,
     ("simulated_machine.py", "run_free"): 1,
+    ("simulated_machine.py", "attach_heater_gate"): 1,
     # The tick, a report and the stop.
     ("simulated_machine.py", "catch_up"): 3,
 }
@@ -1014,6 +1051,7 @@ class ControllerRig(object):
         plant = sys.modules["plant_bridge"]
         with mock.patch.dict(sys.modules, modules), mock.patch.object(sys, "path", list(sys.path)), \
                 mock.patch.object(panel, "get", return_value=panel.Panel()), \
+                mock.patch.object(mains_plant, "_attached", None), \
                 mock.patch.object(plant, "_bridge", self.bridge):
             exec(code, self.names)
         failed = [line for line, _ in self.sent if line.startswith("fail")]
@@ -1128,6 +1166,7 @@ class TheCouplingInventory(unittest.TestCase):
             # A plain output's level reaches the plant from the firmware's own
             # commanded levels, through the reader the shipped script attaches.
             def scenario(rig):
+                mains_plant.attached().contact_closed = True
                 rig.commanded[channel] = level
                 rig.clock[0] = 10000
                 rig.tick()
@@ -1328,7 +1367,8 @@ class TheCouplingInventory(unittest.TestCase):
         self.assertEqual(dict(found), COUPLING_CALLS)
         self.assertEqual(len(of["trigger"]),
                          sum(count for (_, method), count in COUPLING_CALLS.items()
-                             if method not in ("attach_commanded_levels", "run_free")))
+                             if method not in ("attach_commanded_levels", "run_free",
+                                           "attach_heater_gate")))
 
         self.assertEqual(sorted(getattr(module, "ACTUATION_CHANNEL_%s" % n) for n in of["actuation"]),
                          list(range(module.ACTUATION_CHANNEL_COUNT)))
@@ -1659,6 +1699,9 @@ class TheCommandsReachTheEmulatedPins(unittest.TestCase):
         probe = Probe(self)
         session = Session(self, factory=probe.factory)
         session.output.next_of("started")
+        # The core held, so that the firmware does not answer the power key by
+        # driving the panel while its lines are read.
+        probe.tell("halt 1")
         pins = panel_wiring()["keys"]
         inputs = panel.MODER_RESET["E"]
         for _, pin in pins.values():
@@ -1686,6 +1729,8 @@ class TheCommandsReachTheEmulatedPins(unittest.TestCase):
         probe = Probe(self)
         session = Session(self, factory=probe.factory)
         session.output.next_of("started")
+        # The core held, so that nothing but this test drives the ports.
+        probe.tell("halt 1")
         wiring = panel_wiring()
         session.send("press MAN")
 
@@ -1727,6 +1772,7 @@ class TheCommandsReachTheEmulatedPins(unittest.TestCase):
 class StateIsOneJsonObjectToALine(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: Each state line is one JSON object carrying simulated time, wall-clock time, the keys held, the indicators and buzzer as decoded from the pins, and the simulator's own truth under a separate, labelled member
+    # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every state line, in both the JSON and the text output, carries the indicators and buzzer, simulated and wall time, and the simulator's truth of contact state and of each current, with its unit, labelled apart from what the firmware sees
     def test_a_report_carries_its_members_with_the_truth_apart(self):
         status, lines, _ = converse_with(b"report\n")
         self.assertEqual(status, 0)
@@ -1741,16 +1787,25 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                 "label": runner.TRUTH_LABEL, "brew_temperature_c": 20.5,
                 "steam_temperature_c": 21.0, "brew_pressure_bar": 0.25,
                 "steam_pressure_bar": 0.0, "supply_voltage_v_rms": 230.0,
-                "current_a_rms": 0.055}})
+                "load_power_contact_closed": True, "coffee_heater_current_a_rms": 4.364,
+                "steam_heater_current_a_rms": 0.0, "current_a_rms": 4.419,
+                "proof_of_life_last_edge_s": 1.495, "proof_of_life_longest_gap_s": 0.011,
+                "proof_of_life_shortest_high_s": 0.009, "proof_of_life_shortest_low_s": 0.00012,
+                "contact_opened_s": None, "injected": ["steam-heater-open"]}})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
+    # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every state line, in both the JSON and the text output, carries the indicators and buzzer, simulated and wall time, and the simulator's truth of contact state and of each current, with its unit, labelled apart from what the firmware sees
     def test_the_text_form_says_what_the_json_line_does(self):
         status, lines, _ = converse_with(b"report\nbogus\n", text=True)
         self.assertEqual(status, 0)
         self.assertTrue(lines[0].startswith("started: "))
         for said in ("report at 1.500 s", "wall 1.600 s", "keys held MAN PWR", "lit ONE",
                      "buzzer on", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
-                     "steam 21.000 C 0.000 bar", "supply 230.0 V", "current 0.055 A"):
+                     "steam 21.000 C 0.000 bar", "supply 230.0 V", "contact closed",
+                     "coffee heater 4.364 A", "steam heater 0.000 A", "current 4.419 A",
+                     "last proof-of-life edge 1.495000 s", "longest gap 0.011000 s",
+                     "shortest high phase 0.009000 s", "shortest low phase 0.000120 s",
+                     "contact opened never", "injected steam-heater-open"):
             self.assertIn(said, lines[1])
         self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")
         self.assertIn("stopped at 2.000 s simulated", lines[3])
@@ -1764,8 +1819,8 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             "": "empty command", "   ": "empty command", "pres PWR": "pres",
             "PRESS PWR": "PRESS", "press": "press", "press PWR MAN": "press",
             "press pwr": "pwr", "release FOUR": "FOUR", "release": "release",
-            "report now": "report", "stop now": "stop", "inject welded": "inject",
-            "clear welded": "clear", "inject": "inject", "�\x00": "�",
+            "report now": "report", "stop now": "stop", "inject welded": "welded",
+            "clear welded": "welded", "inject": "inject", "�\x00": "�",
         }
         commands = "".join(c + "\n" for c in bad).encode("utf-8") + b"\xff\xfe\n"
         status, lines, machine = converse_with(commands)
@@ -1876,7 +1931,7 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
             {entry["channel"] for entry in wiring},
             {"ntc_cof", "ntc_stm", "brew_an", "stmp_an", "pump_c_gate", "pump_s_gate",
              "heat_c_drv", "heat_s_drv", "amc_cs", "amc_drdy", "amc_reset", "anode_gate",
-             "spi3_sck", "spi3_miso", "spi3_mosi",
+             "spi3_sck", "spi3_miso", "spi3_mosi", "pol_out", "zc_in",
              "buzzer", "lowwater_k", "key1", "key2", "key3", "key4", "key5"})
         for entry in wiring:
             self.assertEqual(tuple(entry["pin"]), pins[entry["channel"]], entry["channel"])
@@ -2007,7 +2062,7 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
                     if "import panel" in handle.read():
                         given.append(port)
         self.assertEqual(tuple(given), panel.PORTS)
-        self.assertEqual(channels.interrupt_pins(), {("C", 6)})
+        self.assertEqual(channels.interrupt_pins(), {("A", 10), ("C", 6)})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: A channel the records do not name is absent from the models
     def test_a_record_that_drops_a_channel_leaves_nothing_to_model_it_by(self):
@@ -2164,6 +2219,8 @@ class ThePaceIsHeld(unittest.TestCase):
         # The panel reporting, change lines included: a flashing indicator.
         wiring = panel_wiring()
         anode, pwr = wiring["anode"][1], wiring["keys"]["PWR"][1]
+        # Once the firmware has set the panel's lines up and left them in standby.
+        wait_for_sim(session.send, session.output, 0.5)
         probe.write(GPIOB + panel.BSRR, 1 << anode)
         probe.write(GPIOB + panel.MODER,
                     (panel.MODER_RESET["B"] & ~(3 << 2 * anode)) | (1 << 2 * anode))

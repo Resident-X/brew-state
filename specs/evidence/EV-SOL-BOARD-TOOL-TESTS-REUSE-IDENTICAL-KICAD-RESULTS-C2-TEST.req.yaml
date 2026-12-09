@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS-C2-TEST
+type: evidence
+title: test evidence for SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:27:51.814843Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_run_tool_tests.py::test_every_worker_is_named_one_folder_which_is_gone_when_the_run_ends,test_the_folder_is_removed_with_what_it_holds_when_a_worker_fails,test_without_the_option_no_folder_is_named,test_exactly_the_two_board_test_tasks_pass_the_option_and_nothing_else_names_a_folder
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-2abf49ca93fabef8
+links:
+  - target: SOL-BOARD-TOOL-TESTS-REUSE-IDENTICAL-KICAD-RESULTS.C2
+    type: satisfies

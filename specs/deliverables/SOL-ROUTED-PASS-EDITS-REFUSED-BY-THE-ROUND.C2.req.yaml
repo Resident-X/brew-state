@@ -1,0 +1,12 @@
+id: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C2
+type: criterion
+title: The round refuses a change to a critical routing pass its router has run after
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  On synthetic repositories, the frozen-pass check fails a plan whose routed pass differs from its text at its router's parent, or from which a routed pass is missing, whether the change is uncommitted or committed on the branch, with a message naming the board, the pass and the first differing line and saying that a re-route is recorded by appending the next pass rather than by editing a routed one; it also fails a plan or placement heading removed while the board's layout remains and its history holds a routed pass. It passes an unchanged pass, a pass whose only difference is the board's folder renamed, a pass with no router commit, a newly appended pass, a pass first committed with a Board judged field copied from an earlier pass and then corrected before any router ran, and a board removed whole, with changes uncommitted or committed. A pass's router is taken from the Board judged field as the plan's history recorded it, counting only a router after the commit that recorded that value, so editing the pass's own fields cannot move its comparison point. A pass whose router cannot be told from history, its router copper first appearing on more than one line of history or in a merge commit, is held as routed and stays held after any later router: it passes only while it equals its text at the parent of every such commit, and otherwise fails with a message saying its router cannot be told, as the history command fails that history. It still refuses a shallow clone and a repository with no commit, each with its own exit status distinct from a failed check, as the history command does. Out of scope: placement section checks, and a board file deleted and re-added or replaced under another name, which the history command treats as a new board.
+links:
+  - target: SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND
+    type: criterion-of

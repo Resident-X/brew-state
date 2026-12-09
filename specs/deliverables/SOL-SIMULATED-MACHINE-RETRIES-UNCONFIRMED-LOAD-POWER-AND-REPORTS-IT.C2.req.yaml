@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2
+type: criterion
+title: Unconfirmed load power is released, retried about every 30 s through the whole sequence and reported after about 10 minutes
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line reports that load power to the loads was not confirmed, naming no failed part. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
+links:
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+    type: criterion-of

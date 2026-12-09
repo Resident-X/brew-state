@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES-C3-TEST
+type: evidence
+title: test evidence for SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:24:05.676073Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_kicad_division.py::test_the_divided_files_yield_exactly_the_tests_the_one_file_held_each_once
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-84813a8413075baa
+links:
+  - target: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C3
+    type: satisfies

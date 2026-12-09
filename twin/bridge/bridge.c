@@ -25,6 +25,9 @@
  * Commands on stdin, one per line: power_on power_off brew_start brew_stop
  * steam_on steam_off hot_water_on hot_water_off quit.
  */
+/* The monotonic clock (clock_gettime, CLOCK_MONOTONIC) is POSIX, which a strict C standard hides unless asked for. */
+#define _POSIX_C_SOURCE 200809L
+
 #include <errno.h>
 #include <math.h>
 #include <poll.h>

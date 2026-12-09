@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS-C1-TEST-2
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T06:04:32.123212Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_reset_returns_to_standby_and_a_held_key_is_not_a_press
+  artifact_version: 4d0c869148d17b57ddfa21cd1bd12e68461449ac
+attested_by: crun-73e8926c2afe4cf2
+links:
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1
+    type: satisfies

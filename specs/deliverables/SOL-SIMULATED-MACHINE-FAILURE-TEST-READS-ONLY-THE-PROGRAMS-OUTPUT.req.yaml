@@ -1,0 +1,28 @@
+id: SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT
+type: deliverable
+category: solution
+title: The simulated machine's failure-report test reads only the program's output under a hosted runner
+status: active
+version: 1
+text: |
+  The hand-started nightly full verification of this branch (run 48201352807, 2026-12-09) fails fw:emulate in test_a_build_that_fails_or_cannot_start_is_reported_and_exits_non_zero (firmware/emulation/tests/test_simulated_machine.py), which SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1 is verified by, and it passes on a laptop. The test starts `task sim:run` and reads its standard output as JSON lines. When the task exits non-zero under GitHub's hosted runner (GITHUB_ACTIONS=true in the environment), the task runner itself writes a workflow annotation line, `::error title=Task 'sim:run' failed::exit status 1`, to standard output after the program's one error record, and the test reads that line as the program's. Reproduced on a laptop by setting GITHUB_ACTIONS=true. The program's own output is correct.
+
+  Settled for the build:
+    - The test's helper that starts the task passes it a copy of its own environment with GITHUB_ACTIONS removed, with a comment saying why, so standard output holds only what the program wrote wherever the test runs. Every test that starts the task through that helper gets the same environment; a test that judges by the hosted marker in the test process itself (the pace judgement) is unaffected because the marker is read from the test's own environment, not the task's.
+    - The program, the Taskfile and every existing assertion are unchanged.
+    - A test starts the task with GITHUB_ACTIONS=true set in the invoking environment and a build that cannot start, and shows one error record and a non-zero exit, so the hosted case is held on a laptop too.
+
+  Out of scope: the task runner's own annotation and standard-error lines, other tests' warnings, and how the nightly reads its logs.
+rationale: |
+  The defect is in where the test reads from, not in the simulated machine: removing the hosted-runner marker from the child's environment keeps the test about the program's output and restores the criterion's evidence on the hosted runner, without loosening any assertion.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-SIMULATED-MACHINE-001.C2
+    type: targets
+  - target: OBL-VERIFICATION-DISCIPLINE-001.C7
+    type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-e53bf579bb7fb0f4)
+  fingerprint: effeba134329cdfe011786b9a25de4e6571996aaa095b910b41d944873c1f575
+  gating_profile: ""
