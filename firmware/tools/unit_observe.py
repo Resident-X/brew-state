@@ -14,8 +14,12 @@ folder of this module's sitecustomize first on PYTHONPATH for every task it runs
 - A Python script a task starts directly, such as a build-time check or the build
   system itself, is observed as a script: its log is kept under scripts/ with the
   command it was started with, so the judge can tell which unit it was.
-- Every process an observed process starts is marked in UNIT_OBSERVE_INNER and is
-  not observed: reads made inside a tool a unit starts are not the unit's, and only
+- Every process an observed process starts is marked in UNIT_OBSERVE_INNER with
+  the observed process's log. A Python process among them whose script is a file
+  the repository tracks is repository code the unit runs, so it is observed too,
+  its reads appended to that same log and judged as the unit's own; so are the
+  repository scripts it starts in turn. Any other process is a tool and is not
+  observed: reads made inside a tool a unit starts are not the unit's, and only
   the arguments the unit passes the tool are recorded.
 
 What is recorded, through Python's audit hooks, is every file opened, every
@@ -42,8 +46,15 @@ OBSERVE_DIR = "UNIT_OBSERVE_DIR"
 OBSERVE_LOG = "UNIT_OBSERVE_LOG"
 #: The unit a runner names beside its log.
 OBSERVE_UNIT = "UNIT_OBSERVE_UNIT"
-#: Set in every process an observed process starts, so it is not observed in turn.
+#: Set in every process an observed process starts, to the log its reads are recorded in: a repository script among
+#: them is observed into that log, and any other process is not observed.
 OBSERVE_INNER = "UNIT_OBSERVE_INNER"
+#: The repository whose tracked scripts are observed when an observed process starts them; this module's own
+#: repository when unset.
+OBSERVE_ROOT = "UNIT_OBSERVE_ROOT"
+
+#: The repository this module belongs to.
+REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 #: The folder holding the sitecustomize that starts observing.
 HOOK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "unit_observe_hook")
@@ -65,10 +76,13 @@ def _listed_by_machinery(filename: str) -> bool:
     return filename in IMPORT_FRAMES or filename.endswith(RUNNER_FRAMES[0]) or RUNNER_FRAMES[1] in filename
 
 
-def observed_environment(base: dict, folder: str) -> dict:
-    """The environment a task runs in when its units are observed into the folder."""
+def observed_environment(base: dict, folder: str, root: Optional[str] = None) -> dict:
+    """The environment a task runs in when its units are observed into the folder; root names the repository
+    whose tracked scripts are observed when an observed process starts them, this module's own by default."""
     environment = dict(base)
     environment[OBSERVE_DIR] = folder
+    if root is not None:
+        environment[OBSERVE_ROOT] = os.path.abspath(root)
     environment.pop(OBSERVE_INNER, None)
     environment.pop(OBSERVE_LOG, None)
     existing = environment.get("PYTHONPATH")
@@ -79,7 +93,7 @@ def observed_environment(base: dict, folder: str) -> dict:
 def unobserved_environment(base: dict) -> dict:
     """The environment with every trace of observing removed, for runs that are not to be observed."""
     environment = {key: value for key, value in base.items()
-                   if key not in (OBSERVE_DIR, OBSERVE_LOG, OBSERVE_UNIT, OBSERVE_INNER)}
+                   if key not in (OBSERVE_DIR, OBSERVE_LOG, OBSERVE_UNIT, OBSERVE_INNER, OBSERVE_ROOT)}
     path = [part for part in environment.get("PYTHONPATH", "").split(os.pathsep)
             if part and os.path.abspath(part) != HOOK_DIR]
     if path:
@@ -122,14 +136,31 @@ def record_duration(unit: str, seconds: float, folder: str | None = None, **extr
         handle.write(line)
 
 
+class _Appender:
+    """Appends whole lines to a log another process writes too: each line one write, so lines never interleave."""
+
+    def __init__(self, path: str):
+        self.descriptor = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+
+    def write(self, text: str) -> None:
+        os.write(self.descriptor, text.encode("utf-8"))
+
+    def close(self) -> None:
+        os.close(self.descriptor)
+
+
 class _Observer:
-    def __init__(self, path: str, header: dict):
+    def __init__(self, path: str, header: Optional[dict]):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        self.handle = open(path, "a", encoding="utf-8", buffering=1)
+        self.path = path
+        self.handle = _Appender(path)
         self.seen = set()
         self.busy = False
         self.started = time.monotonic()
-        self.write(header)
+        self.child = header is None
+        self.kind = "child" if header is None else header.get("kind")
+        if header is not None:
+            self.write(header)
 
     def write(self, record: dict) -> None:
         self.handle.write(json.dumps(record) + "\n")
@@ -190,7 +221,9 @@ class _Observer:
     def finish(self) -> None:
         self.busy = True
         try:
-            self.write({"seconds": round(time.monotonic() - self.started, 3)})
+            if not self.child:
+                # A repository script observed into its starter's log adds reads to it, not a duration.
+                self.write({"seconds": round(time.monotonic() - self.started, 3)})
             self.handle.close()
         except Exception:  # noqa: BLE001
             pass
@@ -199,8 +232,15 @@ class _Observer:
 _OBSERVER = None
 
 
-def start(path: str, header: dict) -> None:
-    """Observe this process's reads into the log at path, from now until it exits."""
+def observed_as_script() -> bool:
+    """Whether this process is observed as a script a task started directly, rather than as a unit a runner
+    started, a repository script another observed process started, or not at all."""
+    return _OBSERVER is not None and _OBSERVER.kind == "script"
+
+
+def start(path: str, header: Optional[dict]) -> None:
+    """Observe this process's reads into the log at path, from now until it exits; with no header, as a
+    repository script appending to the log of the observed process that started it."""
     global _OBSERVER
     if _OBSERVER is not None:
         return
@@ -220,10 +260,12 @@ class _Redirect:
         if observer is None:
             return self
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        self.saved = (observer.handle, observer.seen)
-        observer.handle = open(self.path, "a", encoding="utf-8", buffering=1)
+        self.saved = (observer.handle, observer.seen, os.environ.get(OBSERVE_INNER))
+        observer.handle = _Appender(self.path)
         observer.seen = set()
         observer.write(self.header)
+        # A repository script started while the block runs is the redirected unit's, not the process's.
+        os.environ[OBSERVE_INNER] = self.path
         return self
 
     def __exit__(self, *_exc):
@@ -235,7 +277,11 @@ class _Redirect:
             observer.write({"seconds": 0.0})
             observer.handle.close()
         finally:
-            observer.handle, observer.seen = self.saved
+            observer.handle, observer.seen, inner = self.saved
+            if inner is None:
+                os.environ.pop(OBSERVE_INNER, None)
+            else:
+                os.environ[OBSERVE_INNER] = inner
             observer.busy = False
         return False
 
@@ -254,22 +300,81 @@ def observe_into(folder: Optional[str], unit: str) -> _Redirect:
                                               "pid": os.getpid()})
 
 
-def start_if_asked() -> None:
-    """Start observing when a runner named this process's log, or a task started this script directly.
+#: The interpreter options that take the next argument as their value.
+_VALUED_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
 
-    Either way every process this one starts is marked as started inside an
-    observed one, and is not observed itself.
+
+def script_of(argv: list) -> Optional[str]:
+    """The script a Python interpreter's command line runs, as an absolute path, or None when the command is not a
+    Python interpreter running a script file (a module, a command, standard input, or another program)."""
+    if not argv or not os.path.basename(str(argv[0])).lower().startswith("python"):
+        return None
+    index = 1
+    while index < len(argv):
+        part = str(argv[index])
+        if part in ("-c", "-m", "-") or (part.startswith("-") and part[1:2] in ("c", "m") and len(part) > 2
+                                          and not part.startswith("--")):
+            return None
+        if part == "--":
+            index += 1
+            break
+        if part.startswith("-"):
+            index += 2 if part in _VALUED_OPTIONS else 1
+            continue
+        break
+    if index >= len(argv):
+        return None
+    return os.path.abspath(str(argv[index]))
+
+
+def repository_script(argv: list, root: str) -> Optional[str]:
+    """The script argv runs, as a path in the repository at root, when it is a file the repository tracks."""
+    script = script_of(argv)
+    root = os.path.realpath(root)
+    if script is None or not os.path.isfile(script):
+        return None
+    real = os.path.realpath(script)
+    if not real.startswith(root + os.sep):
+        return None
+    relative = os.path.relpath(real, root)
+    import subprocess  # noqa: PLC0415 - only a started repository script pays for it
+    try:
+        done = subprocess.run(["git", "-C", root, "ls-files", "--error-unmatch", "--", relative],
+                              capture_output=True, check=False, env=unobserved_environment(dict(os.environ)))
+    except OSError:
+        return None
+    return relative.replace(os.sep, "/") if done.returncode == 0 else None
+
+
+def start_if_asked() -> None:
+    """Start observing when a runner named this process's log, or a task started this script directly, or an
+    observed process started this repository script.
+
+    Every process this one starts is marked with the log its reads go to. Of those,
+    a Python process whose script the repository tracks is observed into that log;
+    any other is a tool and is not observed.
     """
     log = os.environ.pop(OBSERVE_LOG, None)
     unit = os.environ.pop(OBSERVE_UNIT, None)
     folder = os.environ.get(OBSERVE_DIR)
     inner = os.environ.get(OBSERVE_INNER)
-    if not log and (not folder or inner):
+    if not log and not folder:
         return
-    os.environ[OBSERVE_INNER] = "1"
-    argv = list(getattr(sys, "orig_argv", sys.argv))
+    # An interpreter older than 3.10 keeps no command line of its own: its script and arguments, after itself.
+    argv = list(getattr(sys, "orig_argv", None) or [sys.executable] + list(sys.argv))
+    if not log and inner:
+        # Started inside an observed process: a repository script is that process's code, a tool is not.
+        if not os.path.isabs(inner) or not os.path.isfile(inner):
+            return
+        if repository_script(argv, os.environ.get(OBSERVE_ROOT) or REPOSITORY) is None:
+            return
+        start(inner, None)
+        return
     header = {"argv": argv, "cwd": os.getcwd(), "pid": os.getpid()}
     if log:
-        start(log, {"kind": "unit", "unit": unit, **header})
+        path, header = log, {"kind": "unit", "unit": unit, **header}
     else:
-        start(os.path.join(folder, "scripts", f"{os.getpid()}-{time.time_ns()}.jsonl"), {"kind": "script", **header})
+        path, header = os.path.join(folder, "scripts", f"{os.getpid()}-{time.time_ns()}.jsonl"), \
+            {"kind": "script", **header}
+    os.environ[OBSERVE_INNER] = os.path.abspath(path)
+    start(path, header)

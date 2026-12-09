@@ -11,7 +11,9 @@ not the rules a design is judged by.
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
+import json
 import os
 import subprocess
 import sys
@@ -24,7 +26,23 @@ sys.path.insert(0, TOOLS)
 
 import board_check  # noqa: E402
 
+
+def _load_unit_observe():
+    """The observing module, loaded without joining this process's modules, where the check would take it for its
+    own code (tool_code)."""
+    path = os.path.join(os.path.dirname(os.path.dirname(TOOLS)), "firmware", "tools", "unit_observe.py")
+    spec = importlib.util.spec_from_file_location("unit_observe_for_tests", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+unit_observe = _load_unit_observe()
+
 UNIT_READS = {
+    "paths": [
+        "firmware/tools/unit_observe.py",
+    ],
     "tools": [
         "git",
         "python",
@@ -191,6 +209,52 @@ class OrphanDiscoveryIsAUnitOfItsOwn(ANamedDesignIsCheckedAlone):
             with self.subTest(extra=extra), self.assertRaises(SystemExit) as stop:
                 self.orphans(*extra)
             self.assertEqual(2, stop.exception.code)
+
+
+class TheFullRunObservedByTheNightlyObservesTheOrphansOnlyRunAsItsUnit(Repository):
+    """The nightly runs the whole check in one process; the orphans-only run the round makes alone is run inside it
+    too, its reads recorded as the orphan discovery unit's own so that unit's declaration is held to them."""
+
+    def observe(self, as_unit: bool):
+        folder = os.path.join(self.root, ".observations")
+        environment = unit_observe.observed_environment(dict(os.environ), folder)
+        if as_unit:
+            environment = unit_observe.unit_environment(environment, "some/test_module.py")
+        code = (f"import sys\nsys.path.insert(0, {TOOLS!r})\nimport board_check\n"
+                f"board_check.observe_orphan_discovery({self.root!r}, 'kicad-cli', 'git')\n")
+        done = subprocess.run([sys.executable, "-c", code], cwd=self.root, env=environment, capture_output=True,
+                              text=True, check=False)
+        self.assertEqual(0, done.returncode, done.stderr)
+        return folder, unit_observe.unit_log(folder, board_check.ORPHAN_UNIT)
+
+    def records(self, log: str) -> list:
+        with open(log, encoding="utf-8") as handle:
+            return [json.loads(line) for line in handle]
+
+    def test_the_orphans_only_run_is_observed_into_the_orphan_discovery_units_own_log(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        self.design("hw/m/one")
+        self.write("hw/m/stray/loose.kicad_sch", SCHEMATIC)
+        self.track()
+        folder, log = self.observe(as_unit=False)
+        header, *events = self.records(log)
+        self.assertEqual(("unit", "orphans:orphan-discovery"), (header["kind"], header["unit"]))
+        opened = {event["open"] for event in events if "open" in event}
+        self.assertIn(os.path.join(self.root, "hw/m/one/board.kicad_sch"), opened)
+        self.assertTrue(any(event["spawn"][1] == "git" for event in events if "spawn" in event), events)
+        with open(os.path.join(folder, "durations.jsonl"), encoding="utf-8") as handle:
+            self.assertIn("orphans:orphan-discovery", [json.loads(line)["unit"] for line in handle])
+
+    def test_a_process_observed_as_a_unit_or_not_at_all_runs_no_second_orphans_check(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        self.design("hw/m/one")
+        self.track()
+        _, log = self.observe(as_unit=True)
+        self.assertFalse(os.path.exists(log))
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("UNIT_OBSERVE_DIR", None)
+            with mock.patch.object(board_check, "run", side_effect=AssertionError("no second run")):
+                board_check.observe_orphan_discovery(self.root, "kicad-cli", "git")
 
 
 class EachDesignsReadsAreListedApartAndTheSharedOnesMarked(Repository):

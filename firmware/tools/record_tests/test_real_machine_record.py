@@ -77,6 +77,7 @@ UNIT_READS = {
         "firmware/src/control/steam_control.c",
         "firmware/src/hw/stm32/hw_stm32.c",
         "firmware/src/hw/stm32/hw_stm32_vectors.c",
+        "firmware/tools/run_tool_tests.py",
         "firmware/tools/tests/test_component_docs.py",
         "hardware/sunbeam-em7000/",
         "specs/",

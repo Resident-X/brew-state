@@ -22,7 +22,7 @@ sys.path.insert(0, TOOLS)
 import unit_reads  # noqa: E402
 
 UNIT_READS = {
-    "paths": ["Taskfile.yml", "hardware/cad-environment.txt"],
+    "paths": ["Taskfile.yml", "hardware/cad-environment.txt", "taskfiles/"],
     "tools": ["python", "git"],
 }
 
@@ -179,6 +179,45 @@ class TheImportsAUnitLoadsAreFollowed(unittest.TestCase):
             })
             found = inputs(repository.read(), "suite/test_alpha.py")
         self.assertEqual({"suite/test_alpha.py"}, set(found))
+
+    def test_a_script_the_unit_declares_brings_its_own_imports_into_the_units_inputs(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.
+        repository = self.setting({
+            "suite/test_alpha.py": "UNIT_READS = {'paths': ['tools/tool.py', 'docs/']}\n",
+            "tools/tool.py": "import helper\n",
+            "tools/helper.py": "import deeper\n",
+            "tools/deeper.py": "VALUE = 1\n",
+            "tools/unrelated.py": "VALUE = 2\n",
+            "docs/notes.py": "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))\n"
+                             "import unrelated\n",
+        })
+        found = inputs(repository.read(), "suite/test_alpha.py")
+        # The started script's imports are inputs; a .py file inside a declared folder is data, not a started script.
+        self.assertEqual({"suite/test_alpha.py", "tools/tool.py", "tools/helper.py", "tools/deeper.py",
+                          "docs/notes.py"}, set(found))
+        listed = repository.cli("--unit", "suite/test_alpha.py")
+        self.assertEqual(0, listed.returncode, listed.stdout + listed.stderr)
+        self.assertIn("    tools/helper.py", listed.stdout.splitlines())
+
+    def test_a_module_the_unit_loads_that_cannot_be_parsed_refuses_the_unit_naming_the_module(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.
+        for owner, files in (
+                ("imported", {"suite/test_alpha.py": "import helper\nUNIT_READS = {}\n"}),
+                ("started", {"suite/test_alpha.py": "UNIT_READS = {'paths': ['tools/tool.py']}\n",
+                             "tools/tool.py": "import helper\n"})):
+            with self.subTest(owner=owner):
+                where = "suite" if owner == "imported" else "tools"
+                repository = self.setting({**files, f"{where}/helper.py": "def broken(:\n"})
+                result = repository.cli("--format", "json")
+                answer = json.loads(result.stdout)
+                self.assertEqual(1, result.returncode)
+                unit_id, entry, reason = refusal(answer)
+                self.assertEqual(("suite/test_alpha.py", f"{where}/helper.py"), (unit_id, entry))
+                self.assertIn("cannot be parsed", reason)
+                self.assertEqual([], answer["units"])
+                text = repository.cli()
+                self.assertEqual(1, text.returncode)
+                self.assertIn(f"{where}/helper.py", text.stdout)
 
 
 class TheDeclaredPathsAreExpanded(unittest.TestCase):

@@ -12,8 +12,11 @@ verification runs every unit anyway, so it observes them as it does
   fails unless a declared folder or glob covers it or every file in it is an
   input. Reads outside the repository, of the interpreter and installed packages,
   of files git does not track (build output, caches) and of the temporary folders a
-  unit creates are not judged. Reads made inside a tool a unit starts are not
-  observed; the arguments it passes the tool are.
+  unit creates are not judged. A Python script the repository tracks that a unit
+  starts, directly or through another process, is the unit's own code: its reads
+  are observed into the unit's record and judged as the unit's. Reads made inside
+  any other tool a unit starts are not observed; the arguments it passes the tool,
+  the program's own path among them, are.
 - Each build, including the builds the emulation suite consumes, against the
   compiler's own dependency output: a repository file a translation unit depended
   on outside the build's inputs fails, naming the build and the file.
@@ -24,7 +27,8 @@ verification runs every unit anyway, so it observes them as it does
   unless the gate was left out on purpose (the verification records those as it starts); a gate left out
   skips its units silently.
 - A unit with no declaration fails, naming it; so does a declaration the reader
-  refuses.
+  refuses, and so does a declared unit of a kind the judge has no way to hold to
+  what it reads, naming the kind.
 - A check that observed nothing does not pass: discovery that finds no unit fails,
   and so does a unit whose task ran but whose observation records no read at all,
   or which was not observed, and a build whose task ran that left no dependency
@@ -81,6 +85,12 @@ BUILD_KINDS = ("build",)
 #: The kinds one process checks all of together: a single script log of the task's command, judged against
 #: the union of the inputs of every unit of the kind that the task covers.
 GROUP_KINDS = ("design", "host-run", "suite")
+#: The kinds a group's one process runs a part of and observes into a log of the unit's own (unit_observe.observe_into):
+#: judged against the unit's own declaration, and counted in the union its group's process is judged against.
+IN_PROCESS_KINDS = ("orphans",)
+#: Every kind the judge holds to what it reads. A declared unit of any other kind fails, naming its kind, so a kind
+#: added later is never passed by being left out of the lists above.
+JUDGED_KINDS = OBSERVED_KINDS + BUILD_KINDS + GROUP_KINDS + IN_PROCESS_KINDS
 
 #: The variables a task's commands are written with that name a folder of the repository.
 TASK_FOLDERS = {"ROOT_DIR": "", "FW_DIR": "firmware", "HW_DIR": "hardware"}
@@ -222,7 +232,7 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
                 folder(relative, "listed")
         elif "spawn" in event:
             cwd, *argv = event["spawn"]
-            for argument in argv[1:]:
+            for argument in argv:
                 for path, _top in _candidates(argument, cwd, root):
                     relative = _relative(path, root)
                     if relative is None:
@@ -395,7 +405,10 @@ def judge(root: str, folder: str) -> dict:
         relative = _relative(unit, root) if os.path.isabs(unit) else unit
         events.setdefault(relative or unit, []).extend(recorded)
     by_command = [unit for unit in catalogue.units if unit.command and unit.kind in OBSERVED_KINDS]
-    group_kinds = {unit.task: unit.kind for unit in catalogue.units if unit.kind in GROUP_KINDS and unit.task}
+    group_kinds: Dict[str, str] = {}
+    for unit in catalogue.units:
+        if unit.kind in GROUP_KINDS and unit.task:
+            group_kinds.setdefault(unit.task, unit.kind)
     group_tasks = sorted(group_kinds)
     for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
         header, recorded = read_log(path)
@@ -432,13 +445,19 @@ def judge(root: str, folder: str) -> dict:
     for unit in catalogue.units:
         if unit.id not in coverage:
             continue
+        if unit.kind not in JUDGED_KINDS or (unit.kind in BUILD_KINDS and not unit.dependencies):
+            why = ("it is a build that names no dependency output folder" if unit.kind in BUILD_KINDS
+                   else f"no judgement holds a unit of the kind {unit.kind} to what it reads")
+            failures.append({"unit": unit.id, "what": "not judged", "path": unit.kind,
+                             "how": f"{why}, so its declaration is never compared with its reads"})
+            continue
         task_ran = unit.task in ran
         if unit.task and not task_ran and unit.task not in left_out:
             failures.append({"unit": unit.id, "what": "not a gate", "path": unit.task,
                              "how": "its task is not a gate of the complete verification, so the unit is never "
                                     "run observed there, and was not left out on purpose"})
             continue
-        if unit.kind in OBSERVED_KINDS:
+        if unit.kind in OBSERVED_KINDS + IN_PROCESS_KINDS:
             if unit.id in events:
                 observed_any = True
                 if not has_reads(events[unit.id]):
@@ -458,8 +477,8 @@ def judge(root: str, folder: str) -> dict:
                 failures.append({"unit": unit.id, "what": "nothing observed", "path": unit.dependencies,
                                  "how": "its build ran in this verification but left no compiler dependency output"})
     for task in group_tasks:
-        members = [unit for unit in catalogue.units if unit.task == task and unit.kind in GROUP_KINDS
-                   and unit.id in coverage]
+        members = [unit for unit in catalogue.units if unit.task == task
+                   and unit.kind in GROUP_KINDS + IN_PROCESS_KINDS and unit.id in coverage]
         if not members or task not in ran:
             continue
         name = group_name(task, group_kinds[task])
@@ -570,6 +589,7 @@ LABELS = {
     "not observed": "NOT OBSERVED",
     "nothing observed": "NOTHING OBSERVED",
     "not a gate": "NOT A GATE",
+    "not judged": "NOT JUDGED",
 }
 
 

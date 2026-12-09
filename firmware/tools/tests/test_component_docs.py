@@ -68,6 +68,8 @@ UNIT_READS = {
     "paths": [
         "Taskfile.yml",
         "firmware/params/",
+        "firmware/tools/round_gate.py",
+        "firmware/tools/run_tool_tests.py",
         "firmware/tools/tests/",
         "taskfiles/firmware.yml",
     ],

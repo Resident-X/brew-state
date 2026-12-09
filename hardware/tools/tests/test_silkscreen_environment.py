@@ -27,6 +27,7 @@ COMMAND = os.path.join(TOOLS, "silkscreen.py")
 
 UNIT_READS = {
     "paths": [
+        "hardware/tools/silkscreen.py",
         "hardware/tools/tests/*",
     ],
     "tools": [

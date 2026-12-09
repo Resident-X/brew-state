@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import io
 import json
 import math
 import os
@@ -10611,6 +10612,8 @@ def run(root: str, kicad_cli: str, git: str = "git", out=None,
     yaml = require_yaml()
     if only is not None and not tracked_design(top, tracked_files(git, top), only):
         return 1
+    if only is None:
+        observe_orphan_discovery(top, kicad_cli, git)
     version = require_kicad(kicad_cli)
     today = today or datetime.date.today()
     global KICAD_ENVIRONMENT
@@ -10659,13 +10662,20 @@ def design_reads(top: str, files: List[str], git: str = "git", only: Optional[st
     return sorted(reads)
 
 
+#: The modules the complete verification loads into every process it observes (firmware/tools/unit_observe.py and its
+#: start-up hook), as repository paths: not the check's code, though a process it observes holds them.
+OBSERVER_CODE = ("firmware/tools/unit_observe.py", "firmware/tools/unit_observe_hook/sitecustomize.py")
+
+
 def tool_code(top: str) -> List[str]:
     """The check's own code: this module and every module of the repository it has imported, as repository paths."""
     found = set()
     prefix = os.path.realpath(top) + os.sep
+    observer = {os.path.realpath(os.path.join(top, path)) for path in OBSERVER_CODE}
     for module in list(sys.modules.values()):
         path = getattr(module, "__file__", None)
-        if path and path.endswith(".py") and os.path.realpath(path).startswith(prefix):
+        if path and path.endswith(".py") and os.path.realpath(path).startswith(prefix) \
+                and os.path.realpath(path) not in observer:
             found.add(os.path.relpath(os.path.realpath(path), os.path.realpath(top)).replace(os.sep, "/"))
     return sorted(found)
 
@@ -10715,6 +10725,29 @@ def list_reads(root: str, git: str = "git", out=None, only: Optional[str] = None
         for entry in entries:
             print(f"{project} | {entry}", file=out)
     return 0
+
+
+#: The verification unit the orphans-only run is, as firmware/tools/unit_reads.py names it.
+ORPHAN_UNIT = "orphans:orphan-discovery"
+
+
+def observe_orphan_discovery(top: str, kicad_cli: str, git: str) -> None:
+    """When the complete verification observes this whole run as the script its task starts, run the orphans-only
+    check the build round runs on its own as well, its reads observed as that unit's own (firmware/tools/unit_observe.py), so its
+    declaration is held to what that run reads. Its report is not printed: this run reports the orphans itself."""
+    folder = os.environ.get("UNIT_OBSERVE_DIR")
+    if not folder:
+        return
+    tools = os.path.join(top, "firmware", "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import unit_observe  # noqa: PLC0415
+    if not unit_observe.observed_as_script():
+        return
+    started = time.monotonic()
+    with unit_observe.observe_into(folder, ORPHAN_UNIT):
+        run(top, kicad_cli, git, out=io.StringIO(), orphans_only=True)
+    unit_observe.record_duration(ORPHAN_UNIT, time.monotonic() - started)
 
 
 def record_design_duration(top: str, project: str, seconds: float) -> None:

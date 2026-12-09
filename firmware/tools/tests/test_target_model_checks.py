@@ -150,7 +150,7 @@ INDICATION_REFUSAL = (
 
 
 UNIT_READS = {
-    "paths": ["firmware/tools/check_embedded_description.py", "firmware/tools/check_indication_table.py", "firmware/tools/check_machine_build_settings.py", "firmware/tools/check_machine_structure_selected.py", "firmware/tools/check_selection_refused.py", "firmware/tools/check_target_carries_model.py", "firmware/tools/pio_embed_description.py"],
+    "paths": ["firmware/include/", "firmware/src/panel/indication_declaration.c", "firmware/tools/check_embedded_description.py", "firmware/tools/check_indication_table.py", "firmware/tools/check_machine_build_settings.py", "firmware/tools/check_machine_structure_selected.py", "firmware/tools/check_selection_refused.py", "firmware/tools/check_target_carries_model.py", "firmware/tools/pio_embed_description.py"],
     "tools": ["python", "cc"],
 }
 

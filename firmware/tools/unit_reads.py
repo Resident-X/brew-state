@@ -398,6 +398,7 @@ def _dotted(node: ast.AST) -> str:
 class _ModuleFacts:
     imports: List[Tuple[str, int, Tuple[str, ...]]]  # (module, level, names imported from it)
     added_paths: List[str]  # absolute folders the module adds to the import path
+    error: Optional[str] = None  # why the module could not be read or parsed, when it could not
 
 
 _FACTS: Dict[str, _ModuleFacts] = {}
@@ -414,8 +415,8 @@ def _read_module_facts(path: str) -> _ModuleFacts:
     try:
         with open(path, encoding="utf-8") as handle:
             tree = ast.parse(handle.read(), filename=path)
-    except (OSError, SyntaxError, ValueError):
-        return _ModuleFacts([], [])
+    except (OSError, SyntaxError, ValueError) as error:
+        return _ModuleFacts([], [], f"{error.__class__.__name__}: {error}")
     names: Dict[str, object] = {}
     imports: List[Tuple[str, int, Tuple[str, ...]]] = []
     added: List[str] = []
@@ -479,13 +480,17 @@ def _find_module(name: str, search: Sequence[str]) -> List[str]:
     return []
 
 
-def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = ()) -> List[str]:
+def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = (),
+                   owner: Optional[str] = None) -> List[str]:
     """The repository modules the files import, transitively, as repository paths.
 
     Each module's imports are resolved against the folders it and the modules that
     led to it add to the import path, its own folder and the folders given, in
     that order, the first folder holding the module winning as Python's does. A
-    module found outside the repository is not followed.
+    module found outside the repository is not followed. When an owner is named, a
+    module on the way that cannot be read or parsed refuses the owner, naming the
+    module, since its imports cannot be told and the closure would be narrower than
+    what runs.
     """
     root = os.path.abspath(root)
     seen: Set[str] = set()
@@ -501,6 +506,10 @@ def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = 
             continue
         seen.add(path)
         facts = _module_facts(path)
+        if facts.error is not None and owner is not None:
+            raise Refused(owner, os.path.relpath(path, root).replace(os.sep, "/"),
+                          f"is a module the unit loads that cannot be parsed ({facts.error}), so what it imports "
+                          "cannot be told")
         search = tuple(reversed(facts.added_paths)) + (os.path.dirname(path),) + inherited
         package_dir = os.path.dirname(path)
         for name, level, imported in facts.imports:
@@ -982,6 +991,13 @@ def _expand_declaration(owner: str, declaration: Declaration, files: Files) -> D
     return inputs
 
 
+def declared_scripts(declaration: Declaration, files: Files) -> List[str]:
+    """The repository Python files a declaration names one by one in its paths: the scripts a unit or product
+    starts, whose own imports it loads in the process it starts and are therefore its inputs too."""
+    return [entry for entry in declaration.paths
+            if entry.endswith(".py") and not is_glob(entry) and entry in files.working_set]
+
+
 class Resolver:
     """Works out each unit's and product's inputs and tools from a catalogue."""
 
@@ -1005,7 +1021,8 @@ class Resolver:
                 raise Refused(label, path, "names a path matching no file in the working tree")
             found[path] = found.get(path, False)
         working = set(product.files) | _working(product.declaration, self.files)
-        for path in import_closure(product.files, self.catalogue.root):
+        for path in import_closure(list(product.files) + declared_scripts(product.declaration, self.files),
+                                   self.catalogue.root, owner=label):
             found.setdefault(path, False)
             working.add(path)
         tools = set(product.declaration.tools)
@@ -1032,11 +1049,15 @@ class Resolver:
                 raise Refused(unit.id, path, "names a path matching no file in the working tree")
             found[path] = False
         working = set(unit.files)
-        for path in import_closure(unit.files, self.catalogue.root, unit.search):
+        for path in import_closure(unit.files, self.catalogue.root, unit.search, owner=unit.id):
             found.setdefault(path, False)
             working.add(path)
         for path, committed in _expand_declaration(unit.id, unit.declaration, self.files).items():
             found[path] = found.get(path, False) or committed
+        for path in import_closure(declared_scripts(unit.declaration, self.files), self.catalogue.root,
+                                   owner=unit.id):
+            found.setdefault(path, False)
+            working.add(path)
         working |= _working(unit.declaration, self.files)
         if unit.listing:
             for path in self.listed(unit):
