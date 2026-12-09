@@ -169,6 +169,8 @@ try:
              current_a=supply.current_amps(),
              pol_us=-1 if supply.last_edge_us is None else supply.last_edge_us,
              pol_gap_us=supply.longest_gap_us,
+             pol_high_us=-1 if supply.shortest_high_us is None else supply.shortest_high_us,
+             pol_low_us=-1 if supply.shortest_low_us is None else supply.shortest_low_us,
              opened_us=-1 if supply.opened_us is None else supply.opened_us,
              injected=",".join(sorted(supply.injected)),
              keys=",".join(sorted(board.held)),

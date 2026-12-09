@@ -576,7 +576,8 @@ class FakeMachine(object):
                                  "keys=MAN,PWR shows=BUZZER:1,LOW_WATER:0,MAN:0,ONE:1,PRG:0,"
                                  "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0 "
                                  "contact=1 coffee_a=4.364 steam_a=0.0 current_a=4.419 "
-                                 "pol_us=1495000 pol_gap_us=11000 opened_us=-1 "
+                                 "pol_us=1495000 pol_gap_us=11000 pol_high_us=9000 pol_low_us=120 "
+                                 "opened_us=-1 "
                                  "injected=steam-heater-open"))
             self.events.put(("message", "ok"))
 
@@ -1774,6 +1775,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                 "load_power_contact_closed": True, "coffee_heater_current_a_rms": 4.364,
                 "steam_heater_current_a_rms": 0.0, "current_a_rms": 4.419,
                 "proof_of_life_last_edge_s": 1.495, "proof_of_life_longest_gap_s": 0.011,
+                "proof_of_life_shortest_high_s": 0.009, "proof_of_life_shortest_low_s": 0.00012,
                 "contact_opened_s": None, "injected": ["steam-heater-open"]}})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
@@ -1787,6 +1789,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                      "steam 21.000 C 0.000 bar", "supply 230.0 V", "contact closed",
                      "coffee heater 4.364 A", "steam heater 0.000 A", "current 4.419 A",
                      "last proof-of-life edge 1.495000 s", "longest gap 0.011000 s",
+                     "shortest high phase 0.009000 s", "shortest low phase 0.000120 s",
                      "contact opened never", "injected steam-heater-open"):
             self.assertIn(said, lines[1])
         self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")

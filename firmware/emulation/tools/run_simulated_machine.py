@@ -179,6 +179,8 @@ def state_record(fields):
             "current_a_rms": round(float(fields["current_a"]), 3),
             "proof_of_life_last_edge_s": when("pol_us"),
             "proof_of_life_longest_gap_s": seconds(fields["pol_gap_us"]),
+            "proof_of_life_shortest_high_s": when("pol_high_us"),
+            "proof_of_life_shortest_low_s": when("pol_low_us"),
             "contact_opened_s": when("opened_us"),
             "injected": [name for name in fields["injected"].split(",") if name],
         },
@@ -222,7 +224,7 @@ def as_text(record):
             "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s | %s: brew %.3f C "
             "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, contact %s, coffee heater %.3f A, "
             "steam heater %.3f A, current %.3f A, last proof-of-life edge %s, longest gap "
-            "%.6f s, contact opened %s, injected %s"
+            "%.6f s, shortest high phase %s, shortest low phase %s, contact opened %s, injected %s"
             % (record["reason"], record["sim_s"], record["wall_s"],
                " ".join(record["keys_held"]) or "none", " ".join(lit) or "none",
                "on" if record["buzzer"] else "off", truth["label"],
@@ -232,7 +234,9 @@ def as_text(record):
                "closed" if truth["load_power_contact_closed"] else "open",
                truth["coffee_heater_current_a_rms"], truth["steam_heater_current_a_rms"],
                truth["current_a_rms"], when(truth["proof_of_life_last_edge_s"]),
-               truth["proof_of_life_longest_gap_s"], when(truth["contact_opened_s"]),
+               truth["proof_of_life_longest_gap_s"],
+               when(truth["proof_of_life_shortest_high_s"]),
+               when(truth["proof_of_life_shortest_low_s"]), when(truth["contact_opened_s"]),
                " ".join(truth["injected"]) or "none"))
     return (
         "stopped at %.3f s simulated, %.3f s wall (pace %s, load %s); plant at %.3f s, %d steps "

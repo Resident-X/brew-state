@@ -68,6 +68,9 @@ class MainsPlant(object):
         self.opened_us = None
         self.last_edge_us = None
         self.longest_gap_us = 0
+        # The shortest phases the output has shown, refreshing or not.
+        self.shortest_high_us = None
+        self.shortest_low_us = None
         self._run_since = None
         self._edges = 0
         self._level = False
@@ -105,8 +108,14 @@ class MainsPlant(object):
         self._level = bool(level)
         if not level:
             self._high_us = now_us - self._rose_us
+            if self.shortest_high_us is None or self._high_us < self.shortest_high_us:
+                self.shortest_high_us = self._high_us
             self._fell_us = now_us
             return
+        if self._fell_us is not None:
+            low = now_us - self._fell_us
+            if self.shortest_low_us is None or low < self.shortest_low_us:
+                self.shortest_low_us = low
         low_enough = self._fell_us is None or now_us - self._fell_us >= LOW_PHASE_MIN_US
         high_enough = self._high_us is None or self._high_us >= HIGH_PHASE_MIN_US
         self._rose_us = now_us

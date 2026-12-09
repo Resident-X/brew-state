@@ -574,6 +574,17 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
         self.assertEqual(truth["current_a_rms"], 0.055)
 
+    # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C3: The firmware commands load power only by producing those edges from completed control steps, one rising edge per completed pass of the machine step in the main loop and at least one every 12 ms, the output raised at the end of one pass and lowered at the start of the next with each high phase at least 50 µs and each low phase at least 100 µs, as the main board's interlock drive needs
+    def test_each_proof_of_life_phase_from_the_press_to_ready_is_long_enough(self):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(2.5)
+        truth = record["simulator_truth"]
+        self.assertGreaterEqual(truth["proof_of_life_shortest_high_s"], 50e-6)
+        self.assertGreaterEqual(truth["proof_of_life_shortest_low_s"], 100e-6)
+        self.assert_ready(record)
+
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: with no key pressed after it comes up, the firmware image stays in standby: no proof-of-life edges, every load commanded off, every indicator and the buzzer off; a press and release of the power key runs the switch-on sequence in order
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: A pulse commands one heater for five whole mains cycles; the aggregate mains current is read over the last four cycles; a test holds both to simulated time at the plant's supply frequency
     def test_standby_is_held_until_the_press_which_runs_the_checks_to_ready(self):
