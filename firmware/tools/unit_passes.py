@@ -51,6 +51,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -310,8 +311,62 @@ def selection_digest(folder: str = HERE) -> str:
     return digest.hexdigest()
 
 
-def _declaration(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, products: Sequence[str]) -> dict:
+_SCRIPT = re.compile(r"[^\s\"'=]+\.py\b")
+_VARIABLE = re.compile(r"\{\{\s*\.(\w+)\s*\}\}")
+
+
+def _task_scripts(task: dict, root: str) -> List[str]:
+    """The Python scripts a task's commands start, as repository paths of files that exist, the task file's
+    plain variables filled in where a command writes them."""
+    scope = task.get("scope") or {}
+    plain = {str(key): value for layer in ((scope.get("root") or {}).get("vars") or {}, scope.get("vars") or {},
+                                           task.get("vars") or {})
+             for key, value in layer.items() if isinstance(value, str) and "{{" not in value}
+    folder = _VARIABLE.sub(lambda match: plain.get(match.group(1), "."), str(task.get("dir") or ""))
+    if os.path.isabs(folder):
+        folder = ""
+    found = []
+    for command in task.get("cmds") or []:
+        for word in _SCRIPT.findall(command):
+            word = _VARIABLE.sub(lambda match: plain.get(match.group(1), match.group(0)), word)
+            if "{{" in word:
+                continue
+            for base in (folder, ""):
+                path = os.path.normpath(os.path.join(base, word)).replace(os.sep, "/")
+                if not os.path.isabs(word) and os.path.isfile(os.path.join(root, path)):
+                    if path not in found:
+                        found.append(path)
+                    break
+    return found
+
+
+def _execution(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, content: "Content") -> dict:
+    """Everything that decides how the round runs a unit besides what the unit reads: the task it belongs to,
+    the runner its kind declares, the task that runner starts and the scripts that task runs with the
+    modules they import."""
+    runner = catalogue.runner(unit)
+    names = [unit.task] + ([runner.task] if runner is not None else [])
+    tasks = {name: catalogue.tasks.get(name) for name in dict.fromkeys(name for name in names if name)}
+    scripts = sorted({path for task in tasks.values() if task for path in _task_scripts(task, catalogue.root)})
+    if scripts:
+        scripts = sorted(set(scripts) | set(unit_reads.import_closure(scripts, catalogue.root)))
+    return {"runner": dataclasses.asdict(runner) if runner is not None else None, "tasks": tasks,
+            "scripts": [[path, content.working(path)] for path in scripts]}
+
+
+def _declaration(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, products: Sequence[str],
+                 content: "Content") -> dict:
     own = dataclasses.asdict(unit.declaration) if unit.declaration else None
+    by_name = {candidate.id: candidate for candidate in catalogue.units}
+    return {
+        # How the round runs this unit and each product it builds first.
+        "execution": {name: _execution(candidate, catalogue, content)
+                      for name, candidate in [(unit.id, unit)] + [(name, by_name[name]) for name in products
+                                                                  if name in by_name]},
+        **_declared(unit, catalogue, products, own)}
+
+
+def _declared(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, products: Sequence[str], own) -> dict:
     return {
         "unit": unit.id, "kind": unit.kind, "task": unit.task, "command": unit.command, "files": unit.files,
         "listing": unit.listing, "search": list(unit.search), "declaration": own,
@@ -347,11 +402,11 @@ def unit_key(unit: unit_reads.Unit, inputs: unit_reads.Inputs, catalogue: unit_r
             changes.append(path)
         entries.append([path, here, there, path in content.tracked])
     body = {
-        "declaration": _declaration(unit, catalogue, inputs.products),
+        "declaration": _declaration(unit, catalogue, inputs.products, content),
         "inputs": entries,
         "selection": selection,
     }
-    content_key = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    content_key = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
     versions = {name: (tools[name].get("version") if tools[name].get("state") == "present" else None)
                 for name in sorted(inputs.tools)}
     key = hashlib.sha256((content_key + json.dumps(versions, sort_keys=True)).encode()).hexdigest()

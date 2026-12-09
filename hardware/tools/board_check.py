@@ -10601,11 +10601,14 @@ def check_design_lines(design: Design, repository: Repository, kicad_cli: str, y
 
 
 def run(root: str, kicad_cli: str, git: str = "git", out=None,
-        today: Optional[datetime.date] = None, only: Optional[str] = None) -> int:
+        today: Optional[datetime.date] = None, only: Optional[str] = None, orphans_only: bool = False) -> int:
     out = out or sys.stdout
     require_python()
-    yaml = require_yaml()
     top = require_git(git, root)
+    if orphans_only:
+        # Judging which tracked layouts and schematics belong to no design needs git alone.
+        return report(top, kicad_cli, git, "", datetime.date.today(), None, out, orphans_only=True)
+    yaml = require_yaml()
     if only is not None and not tracked_design(top, tracked_files(git, top), only):
         return 1
     version = require_kicad(kicad_cli)
@@ -10727,16 +10730,22 @@ def record_design_duration(top: str, project: str, seconds: float) -> None:
 
 
 def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.date, yaml, out,
-           only: Optional[str] = None) -> int:
-    """Check every design under `top`, or only the one `only` names, and print the report; the exit status."""
+           only: Optional[str] = None, orphans_only: bool = False) -> int:
+    """Check every design under `top`, or only the one `only` names, or only for layouts and schematics
+    that belong to no design, and print the report; the exit status."""
     files = tracked_files(git, top)
     repository = Repository(top, files, git)
     designs, orphans, problems = discover(top, files)
+    discovered = bool(designs)
     if only is not None:
         designs = [design for design in designs if design.project == only]
         orphans = []
-    print(f"Checking board designs under {top} with KiCad {version}"
-          + (f", the one design {only}" if only is not None else ""), file=out)
+    if orphans_only:
+        designs = []
+        print(f"Checking the tracked layouts and schematics under {top} for any that belong to no board design", file=out)
+    else:
+        print(f"Checking board designs under {top} with KiCad {version}"
+              + (f", the one design {only}" if only is not None else ""), file=out)
 
     results: List[Tuple[str, List[Violation]]] = []
     figures: Dict[str, List[Tuple[str, str, str]]] = {}
@@ -10758,7 +10767,7 @@ def report(top: str, kicad_cli: str, git: str, version: str, today: datetime.dat
         warned[design.project] = warnings
     for orphan in orphans:
         results.append((orphan.design, [orphan]))
-    if not designs:
+    if not designs and not discovered:
         results.append(("(repository)", [Violation(
             "(repository)", "design_discovery", top,
             "no board design was found: no project file (.kicad_pro) is tracked anywhere in the repository, "
@@ -10797,11 +10806,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--design", default=None,
                         help="check, or with --list-reads list what is read by, only this design, named by its project "
                              "file's repository path")
+    parser.add_argument("--orphans-only", action="store_true",
+                        help="check only that every tracked layout and schematic belongs to a board design, which "
+                             "--design leaves to this mode; needs git and Python, not KiCad")
     args = parser.parse_args(argv)
+    if args.orphans_only and (args.design is not None or args.list_reads):
+        parser.error("--orphans-only cannot be combined with --design or --list-reads")
     try:
         if args.list_reads:
             return list_reads(args.root, args.git, only=args.design)
-        return run(args.root, args.kicad_cli, args.git, only=args.design)
+        return run(args.root, args.kicad_cli, args.git, only=args.design, orphans_only=args.orphans_only)
     except CannotRun as error:
         print(f"CANNOT RUN | {clean(str(error))}", file=sys.stderr)
         return 2

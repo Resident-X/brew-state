@@ -182,6 +182,12 @@ def _cad_python(root: str, environment: Dict[str, str]) -> Tuple[str, str]:
     return "present", " ".join(f"{name}=={version}" for name, version in pins)
 
 
+#: The task file's variables the tool queries read from the environment, which the task file gives
+#: defaults. A round hands the task file's resolved value of each to the gate, so a tool found only
+#: through the default is found as the tasks will find it.
+TOOL_VARIABLES = ("CC", "PIO", "KICAD_CLI", "RESVG", "GERBONARA_PYTHON", "BLENDER", "NODE", "CAD_PYTHON")
+
+
 #: Every tool a unit may name, and the query that asks it its version. The list is
 #: closed: a name not here is refused, because nothing would know how to ask it.
 TOOLS: Dict[str, Callable[[str, Dict[str, str]], Tuple[str, str]]] = {
@@ -529,12 +535,15 @@ def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = 
 
 
 def task_definitions(root: str, yaml) -> Dict[str, dict]:
-    """Every task the task files define, by the name it is run under: {name: {"file", "dir", "cmds"}}.
+    """Every task the task files define, by the name it is run under:
+    {name: {"file", "dir", "cmds", "env", "vars", "deps", "scope"}}, where "scope" is the variables and
+    environment the task's file and the root task file declare for every task they hold.
 
     The top task file is Taskfile.yml at the root; a task file it includes adds its
     tasks under the include's namespace (none when flattened), read the same way.
     """
     definitions: Dict[str, dict] = {}
+    root_scope: Dict[str, object] = {}
 
     def read(path: str, namespace: str, seen: Tuple[str, ...]) -> None:
         if path in seen:
@@ -545,12 +554,20 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
         except (OSError, yaml.YAMLError):
             return
         folder = os.path.dirname(path)
+        if not seen:
+            root_scope.update(vars=document.get("vars") or {}, env=document.get("env") or {})
+        scope = {"vars": document.get("vars") or {}, "env": document.get("env") or {}, "root": root_scope}
         for name, task in (document.get("tasks") or {}).items():
             full = f"{namespace}:{name}" if namespace else str(name)
+            body = task if isinstance(task, dict) else {}
             definitions.setdefault(full, {
                 "file": os.path.relpath(path, root).replace(os.sep, "/"),
-                "dir": (task or {}).get("dir") if isinstance(task, dict) else None,
+                "dir": body.get("dir"),
                 "cmds": _commands(task),
+                "env": body.get("env") or {},
+                "vars": body.get("vars") or {},
+                "deps": body.get("deps") or [],
+                "scope": scope,
             })
         for key, include in (document.get("includes") or {}).items():
             target = include if isinstance(include, str) else (include or {}).get("taskfile")

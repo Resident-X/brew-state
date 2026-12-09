@@ -134,6 +134,65 @@ class ANamedDesignIsCheckedAlone(Repository):
                 self.assertIn(f"{name} is not the project file of a design git tracks", listed_error)
 
 
+class OrphanDiscoveryIsAUnitOfItsOwn(ANamedDesignIsCheckedAlone):
+    """--orphans-only judges the tracked layouts and schematics that belong to no design, which --design drops."""
+
+    def orphans(self, *arguments: str):
+        with mock.patch.object(board_check, "require_kicad", side_effect=AssertionError("KiCad is not needed")), \
+                mock.patch.object(board_check, "check_design", side_effect=AssertionError("no design is checked")):
+            return self.main("--orphans-only", *arguments)
+
+    def test_a_tracked_layout_beside_no_project_fails_the_orphans_only_mode_naming_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8: The board check accepts the name of one tracked design and checks only that design, giving the verdict and findings the full run gives for it. It refuses, naming it, a design that is not tracked. Its read listing states each design's reads apart from the others, and marks as shared the reads every design has: the tool code, the manufacturer record and other records found above the designs. Tests over synthetic designs drive each of the following, and each test fails if the designs checked or the reads attributed are wrong: - a named design; - an untracked name; - two designs sharing a record; - a design-local record. Out of scope: the design rules the check applies.
+        self.design("hw/m/one")
+        self.write("hw/m/stray/loose.kicad_pcb", "(kicad_pcb)\n")
+        self.track()
+        status, lines, error = self.orphans()
+        self.assertEqual((1, ""), (status, error))
+        self.assertIn("DESIGN | hw/m/stray/loose.kicad_pcb | FAIL | 1 violation", lines)
+        self.assertTrue(any("a layout is tracked without being part of any board design" in line for line in lines))
+        self.assertEqual("RESULT | FAIL | 1 of 1 designs failed", lines[-1])
+        # --design leaves the orphan to this mode, as the full run's verdict on one design does.
+        status, lines, _, checked, _ = self.check("--design", "hw/m/one/board.kicad_pro")
+        self.assertEqual((0, ["hw/m/one/board.kicad_pro"]), (status, checked))
+
+    def test_deleting_a_designs_project_file_fails_on_its_orphaned_layout_and_schematic(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8: The board check accepts the name of one tracked design and checks only that design, giving the verdict and findings the full run gives for it. It refuses, naming it, a design that is not tracked. Its read listing states each design's reads apart from the others, and marks as shared the reads every design has: the tool code, the manufacturer record and other records found above the designs. Tests over synthetic designs drive each of the following, and each test fails if the designs checked or the reads attributed are wrong: - a named design; - an untracked name; - two designs sharing a record; - a design-local record. Out of scope: the design rules the check applies.
+        self.design("hw/m/one")
+        two = self.design("hw/m/two")
+        self.track()
+        self.git("rm", "-q", "-f", two)
+        status, lines, error = self.orphans()
+        self.assertEqual((1, ""), (status, error))
+        self.assertEqual({"hw/m/two/board.kicad_pcb", "hw/m/two/board.kicad_sch"},
+                         {line.split(" | ")[1] for line in lines if line.startswith("DESIGN | ") and " | FAIL" in line})
+        self.assertEqual("RESULT | FAIL | 2 of 2 designs failed", lines[-1])
+
+    def test_every_layout_and_schematic_belonging_to_a_design_passes_without_asking_kicad(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8: The board check accepts the name of one tracked design and checks only that design, giving the verdict and findings the full run gives for it. It refuses, naming it, a design that is not tracked. Its read listing states each design's reads apart from the others, and marks as shared the reads every design has: the tool code, the manufacturer record and other records found above the designs. Tests over synthetic designs drive each of the following, and each test fails if the designs checked or the reads attributed are wrong: - a named design; - an untracked name; - two designs sharing a record; - a design-local record. Out of scope: the design rules the check applies.
+        self.design("hw/m/one")
+        self.track()
+        status, lines, error = self.orphans()
+        self.assertEqual((0, "", "RESULT | PASS | all 0 designs passed"), (status, error, lines[-1]))
+
+    def test_a_repository_tracking_no_design_still_fails_as_the_full_run_does(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8: The board check accepts the name of one tracked design and checks only that design, giving the verdict and findings the full run gives for it. It refuses, naming it, a design that is not tracked. Its read listing states each design's reads apart from the others, and marks as shared the reads every design has: the tool code, the manufacturer record and other records found above the designs. Tests over synthetic designs drive each of the following, and each test fails if the designs checked or the reads attributed are wrong: - a named design; - an untracked name; - two designs sharing a record; - a design-local record. Out of scope: the design rules the check applies.
+        self.write("notes.md", "x\n")
+        self.track()
+        status, lines, _ = self.orphans()
+        self.assertEqual(1, status)
+        self.assertTrue(any("no board design was found" in line for line in lines))
+
+    def test_the_mode_is_refused_beside_a_design_name_or_a_listing(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C8: The board check accepts the name of one tracked design and checks only that design, giving the verdict and findings the full run gives for it. It refuses, naming it, a design that is not tracked. Its read listing states each design's reads apart from the others, and marks as shared the reads every design has: the tool code, the manufacturer record and other records found above the designs. Tests over synthetic designs drive each of the following, and each test fails if the designs checked or the reads attributed are wrong: - a named design; - an untracked name; - two designs sharing a record; - a design-local record. Out of scope: the design rules the check applies.
+        one = self.design("hw/m/one")
+        self.track()
+        for extra in (("--design", one), ("--list-reads",)):
+            with self.subTest(extra=extra), self.assertRaises(SystemExit) as stop:
+                self.orphans(*extra)
+            self.assertEqual(2, stop.exception.code)
+
+
 class EachDesignsReadsAreListedApartAndTheSharedOnesMarked(Repository):
     def listing(self, *arguments: str):
         with mock.patch.object(board_check, "require_kicad", side_effect=AssertionError("KiCad is not needed to list")):

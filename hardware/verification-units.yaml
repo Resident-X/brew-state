@@ -3,8 +3,9 @@
 # Each test file of the board tooling and each test file of the heater wall
 # board's printed case is a unit and declares its own reads in a module-level
 # UNIT_READS. The pre-order check of each board design is a unit, found from the
-# designs git tracks; what a design reads is the board check's own read listing
-# for that design. The frozen-pass check is a unit of its own.
+# designs git tracks, and so are the layouts and schematics no design names,
+# together; what a design reads is the board check's own read listing for that
+# design. The frozen-pass check is a unit of its own.
 
 suites:
   - tests: hardware/tools/tests
@@ -19,6 +20,13 @@ discover:
   - glob: "**/*.kicad_pro"
     kind: design
     task: hw:verify
+  # A layout or schematic no project names escapes every design's check, so
+  # finding them is a unit of its own: it reads every KiCad file, and a file
+  # added or deleted changes what it reads.
+  - task: hw:verify
+    kind: orphans
+    pattern: 'board_check\.py'
+    name: orphan-discovery
   - task: hw:frozen-passes
     kind: frozen-pass
     pattern: 'board_history\.py" --frozen'
@@ -56,6 +64,12 @@ units:
     files: [hardware/tools/board_check.py]
     listing: python3 hardware/tools/board_check.py --root . --list-reads --design {name}
     tools: [kicad, git, python]
+  # Orphan discovery reads every KiCad file the repository holds: which layouts
+  # and schematics a project names is read from the files themselves.
+  - id: orphans:orphan-discovery
+    files: [hardware/tools/board_check.py]
+    paths: ["**/*.kicad_*"]
+    tools: [git, python]
   # The frozen-pass check reads every layout plan and board file, in the working
   # tree and in the commits of their history.
   - id: frozen-pass:frozen-pass-check
@@ -71,4 +85,5 @@ units:
 runners:
   - {kind: frozen-pass, task: hw:frozen-passes, run: task}
   - {kind: design, task: hw:verify, run: command, command: board_check.py, select: ["--design", "{name}"], alone: true}
+  - {kind: orphans, task: hw:verify, run: command, command: board_check.py, select: ["--orphans-only"], alone: true}
   - {kind: test-module, task: hw:test:round, run: task, select: ["--only", "{module}"]}

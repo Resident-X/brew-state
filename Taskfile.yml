@@ -123,7 +123,10 @@ tasks:
       # sweep is handed over as the same task fw:verify runs, restricted to the
       # changed lines through the task's own arguments. Arguments after -- reach
       # the gate, so task check:round -- --fresh disregards the recorded passes.
-      - python3 {{.FW_DIR}}/tools/round_gate.py --task "{{.TASK_EXE}}" --host fw:build --host fw:check --host fw:test --host fw:run --docs docs:check --emulation fw:emulate --board hw:frozen-passes --board hw:verify --board hw:test:round --twin twin:test:model --twin twin:test:viewer --twin twin:test:bridge --sweep fw:sweep {{.CLI_ARGS}}
+      # The tool variables are handed over as the task file resolves them, so the
+      # tool versions that decide which units run are those of the tools the tasks
+      # start, not of whatever the search path holds.
+      - CC="{{.CC}}" PIO="{{.PIO}}" KICAD_CLI="{{.KICAD_CLI}}" RESVG="{{.RESVG}}" GERBONARA_PYTHON="{{.GERBONARA_PYTHON}}" BLENDER="{{.BLENDER}}" NODE="{{.NODE}}" CAD_PYTHON="{{.CAD_PYTHON}}" python3 {{.FW_DIR}}/tools/round_gate.py --task "{{.TASK_EXE}}" --host fw:build --host fw:check --host fw:test --host fw:run --docs docs:check --emulation fw:emulate --board hw:frozen-passes --board hw:verify --board hw:test:round --twin twin:test:model --twin twin:test:viewer --twin twin:test:bridge --sweep fw:sweep {{.CLI_ARGS}}
 
   check:daily:
     desc: The latest nightly verification of main, read first by an operator session — the first output line is green, red, none (no run has completed) or unknown (the history could not be read), then the conclusion, the commit it verified and a link to the run. Cancelled, skipped and neutral runs and runs still in progress are passed over for an older completed run. A night that carried an earlier full pass (the nightly ends early when main is unchanged since a pass at most seven days old) reads as green with that pass's commit and link and a line saying it was carried; one whose carried pass cannot be found reads as unknown. Exits zero whenever a result was read, red included, and non-zero only for unknown. Needs the GitHub command-line tool (gh), signed in, and Python 3.9 or newer; a missing or signed-out gh reads as unknown and names it

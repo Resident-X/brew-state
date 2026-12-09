@@ -1032,7 +1032,15 @@ def whole_round(task: str, tiers: dict[str, list[str]], sweep: str, top: str, ch
     for refusal in unattached:
         _say(f"    {refusal['unit']} ({refusal['entry']}): {refusal['reason']}")
     done: list[str] = []
+    designs = untracked_designs(change)
     for tier, _, name in TIERS:
+        if tier == "board" and designs:
+            _say()
+            _say(f"ROUND GATE FAILED: {untracked_failure(designs)}. It ran whole because a declaration cannot be read.")
+            if done:
+                _say(f"These tasks ran whole and passed first: {', '.join(done)}.")
+            _say(NOT_REACHED)
+            return 1
         for name_of_task in tiers.get(tier, []):
             status, missing = task_gate.run_noting(task, name_of_task, top, LABEL, name, MISSING_TOOL)
             if status != 0:

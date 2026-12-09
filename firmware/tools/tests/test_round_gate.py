@@ -15,6 +15,7 @@ import ast
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,7 +32,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import round_gate  # noqa: E402
 import task_gate  # noqa: E402
 import unit_passes  # noqa: E402
-from round_gate_fixtures import EVERY_UNIT, GIT_ENVIRONMENT, SyntheticRepository, UnitRepository  # noqa: E402
+from round_gate_fixtures import (  # noqa: E402
+    EVERY_UNIT, GIT_ENVIRONMENT, SYNTHETIC_TIERS, SyntheticRepository, UnitRepository, task_commands)
 
 UNIT_READS = {
     "paths": [".gitattributes", "firmware/**/*.c", "firmware/**/*.h"],
@@ -258,6 +260,52 @@ class AUnitRunsOnlyWhenNoPassIsRecordedForWhatItReads(Rounds):
         with open(os.path.join(self.repository.store(), "torn.json"), "w", encoding="utf-8") as handle:
             handle.write("{")
         self.assertEqual(0, self.runs()[0].returncode)
+
+
+    def edit(self, path: str, old: str, new: str) -> None:
+        with open(os.path.join(self.repository.root, path), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn(old, text)
+        self.repository.write(path, text.replace(old, new, 1))
+
+    def test_a_changed_runner_script_runs_every_unit_the_script_runs(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        with open(os.path.join(self.repository.root, "log.py"), encoding="utf-8") as handle:
+            script = handle.read()
+        self.repository.write("log.py", script + "# the runner counts differently now\n")
+        result, ran = self.runs()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(set(EVERY_UNIT), ran)
+
+    def test_a_changed_runner_task_environment_runs_only_the_units_that_task_runs(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "  t:emulate:\n    cmds:", "  t:emulate:\n    env:\n      ROUND_MODE: serial\n    cmds:")
+        self.assertEqual({"emu/test_emu.py"}, self.runs()[1])
+
+    def test_a_changed_runner_entry_runs_only_the_units_of_that_runner(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("verification-units.yaml", "{kind: test-module, task: t:emulate, run: task, select:",
+                  "{kind: test-module, task: t:emulate, run: task, alone: true, select:")
+        self.assertEqual({"emu/test_emu.py"}, self.runs()[1])
+
+    def test_a_changed_task_of_a_product_a_unit_consumes_runs_the_consumer(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "  t:build:\n    dir:", "  t:build:\n    env:\n      ROUND_MODE: serial\n    dir:")
+        result, ran = self.runs()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        # check:one runs its own task, which did not change, and reads build:alpha only as a product.
+        self.assertLessEqual({"build:alpha", "build:beta", "check:one", "host-run:alpha"}, ran)
+        self.assertNotIn("check:two", ran)
+
+    def test_a_truncated_record_runs_its_unit_and_the_closing_line_says_the_record_cannot_be_read(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        (key,) = self.repository.records()["check:two"]
+        with open(os.path.join(self.repository.store(), key + ".json"), "w", encoding="utf-8") as handle:
+            handle.write("{")
+        result, ran = self.runs()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual({"check:two"}, ran)
+        self.assertIn("its recorded pass cannot be read", self.line_of(result, "check:two"))
 
 
 class AUnitWhoseDeclarationCannotBeReadRunsInEveryRoundAndIsNamed(Rounds):
@@ -528,6 +576,87 @@ class EachTierRunsExactlyItsSelectedUnits(Rounds):
         result, ran = self.runs("--fresh")
         self.assertEqual(1, result.returncode)
         self.assertIn("no runner is declared for widget units of t:widget", self.closing(result)[0])
+
+
+    def whole_round_repository(self) -> None:
+        """A declaration file with a runner entry the reader refuses, so the units it declares cannot be found."""
+        with open(os.path.join(self.repository.root, "verification-units.yaml"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.repository.write("verification-units.yaml", text + "  - {kind: widget, task: t:widget, run: task, extra: 1}\n")
+
+    def logged_words(self) -> set[str]:
+        with open(self.repository.log, encoding="utf-8") as handle:
+            return {line.split()[0] for line in handle if line.strip()}
+
+    def test_a_refused_declaration_makes_every_tier_run_whole_and_the_sweep_follow(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        self.whole_round_repository()
+        result, _ = self.runs()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual({"build", "check", "suite", "module", "host-run", "document", "record", "emulation", "frozen",
+                           "design", "boardtest", "widget", "twin", "sweep"}, self.logged_words())
+        self.assertIn("a declaration cannot be read", result.stdout)
+        self.assertIn("ROUND GATE PASSED: every tier's tasks ran whole and passed", result.stdout)
+
+    def test_an_untracked_design_fails_a_whole_round_naming_it_before_any_board_task(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        self.whole_round_repository()
+        self.repository.write("boards/c/c.kicad_sch", "(kicad_sch)\n")
+        result, _ = self.runs()
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("ROUND GATE FAILED: the working tree holds 1 KiCad design file(s) git does not track: "
+                      "boards/c/c.kicad_sch", result.stdout)
+        self.assertEqual({"build", "check", "suite", "module", "host-run", "document", "record", "emulation"},
+                         self.logged_words())
+        self.assertEqual(round_gate.NOT_REACHED, result.stdout.splitlines()[-1])
+        self.repository.git("add", "boards/c/c.kicad_sch")
+        self.assertEqual(0, self.runs()[0].returncode)
+
+    def round_through_the_task_file(self, handed: bool):
+        """One round started as the project's check:round starts it, through the task runner, with the tool
+        variable set nowhere but in the task file's default, and the units' passes not yet recorded."""
+        arguments = [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", shutil.which("task") or "task",
+                     "--sweep", "t:sweep", "--gh", self.repository.gh]
+        for option, name in SYNTHETIC_TIERS:
+            arguments += [option, name]
+        prefix = 'KICAD_CLI="{{.KICAD_CLI}}" ' if handed else ""
+        self.repository.write("round.yml", "version: '3'\nvars:\n  KICAD_CLI: '{{.KICAD_CLI | default \"%s\"}}'\n"
+                              "tasks:\n  round:\n    cmds:\n      - '%s%s'\n"
+                              % (self.repository.kicad, prefix, " ".join(arguments)))
+        environment = {name: value for name, value in self.repository.environment().items() if name != "KICAD_CLI"}
+        return subprocess.run([shutil.which("task") or "task", "-t", "round.yml", "round"], cwd=self.repository.root,
+                              capture_output=True, text=True, check=False, env={**os.environ, **environment})
+
+    def test_a_tool_found_only_through_the_task_files_default_is_present_not_absent(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        found = self.round_through_the_task_file(handed=True)
+        self.assertEqual(0, found.returncode, found.stdout + found.stderr)
+        self.assertNotIn("a tool this machine lacks", found.stdout)
+        self.assertIn("ROUND GATE PASSED", found.stdout)
+        # The same round with the variable not handed over looks for kicad-cli on the search path alone.
+        shutil.rmtree(self.repository.store())
+        with mock.patch.dict(os.environ, {"PATH": os.pathsep.join(
+                [os.path.dirname(shutil.which("task") or "task"), os.path.dirname(sys.executable), "/usr/bin", "/bin"])}):
+            blind = self.round_through_the_task_file(handed=False)
+        self.assertNotEqual(0, blind.returncode, blind.stdout)
+        self.assertIn("a tool this machine lacks: kicad", blind.stdout)
+
+    def test_the_project_hands_the_gate_every_tool_variable_the_task_file_defaults(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C3: Each tier's runner runs exactly the units the round selected: the firmware tooling, the emulation suite, the board tooling stage, the firmware unit-test suites, the build-time checks, the builds, the host runs, the board check design by design, the twin's units, one per test file, with runners that take the selected files, the component-document check with its real-record tests, the frozen-pass check and the printed case's test units, which report under the board tier. The board tier runs, for each selected unit, the runner that the unit's kind declares, and the printed case's runner is the one SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY declares. The frozen-pass check runs before any selected board unit that needs the CAD tool; it needs only git and the interpreter, so it reports even when the CAD tool is missing. A tier with no selected unit is not started. A failing tier stops the round, with later tiers and the sweep reported as not reached. A selected unit needing a missing or too-old tool stops the round naming the tool, and a round selecting no unit that needs a tool runs without it. An untracked board design file fails the round naming it. The exit status is the verdict. The closing lines state, for each tier, the units run, the units skipped with the time of the pass each relied on and the time saved from the per-unit durations file of the last nightly that ran in full, fetched by run id, and the units not reached. Each closing statement can be read on its own, naming the unit, what happened to it and why, with no knowledge of the selection code. Tests drive a tier with none selected, a failing unit, a missing tool needed and not needed, an untracked design and a mixed round, a board unit of a synthetic kind that brings its own runner, and each fails if the units run, the verdict or a closing statement is wrong. Out of scope: the order of tests within a unit. When the nightly's durations cannot be read, the closing line says the time saved is unknown and says why, and the round does not fail on it. The daily-status tool's run-history reading, which lists run-level fields only, is extended to fetch the durations file.
+        import unit_reads  # noqa: PLC0415
+
+        with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:
+            taskfile = handle.read()
+        (command,) = [line for line in task_commands(taskfile, "check:round") if "round_gate.py" in line]
+        for variable in unit_reads.TOOL_VARIABLES:
+            with self.subTest(variable=variable):
+                self.assertIn(f'{variable}="{{{{.{variable}}}}}"', command)
+                self.assertRegex(taskfile, rf"(?m)^  {variable}:")
+        # Every variable a tool query reads from the environment is one of them, or one the task file does not default.
+        with open(os.path.join(TOOLS, "unit_reads.py"), encoding="utf-8") as handle:
+            source = handle.read()
+        read = set(re.findall(r'_executable\(env, "(\w+)"', source))
+        self.assertEqual(set(), read - set(unit_reads.TOOL_VARIABLES))
 
 
 class TheRunnerAUnitsKindDeclaresIsReadFromItsTiersFile(unittest.TestCase):
