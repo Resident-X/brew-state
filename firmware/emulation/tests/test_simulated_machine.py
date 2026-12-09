@@ -40,7 +40,7 @@ import panel  # noqa: E402
 import plant_bridge as base_plant  # noqa: E402
 import provision  # noqa: E402
 import register_map  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 import run_emulation_check as base  # noqa: E402
 import run_mains_check as mains  # noqa: E402
 import run_simulated_machine as runner  # noqa: E402
@@ -56,6 +56,12 @@ GPIOE = 0x58021000
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/sunbeam-em7000/connector-pinouts.md",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    ],
     "products": ["build:stm32"],
     "tools": ["python"],
 }
@@ -1875,12 +1881,14 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C4: The round gate's emulation read list names every record the runner or its checks read, so a change to one selects the emulation tier
     def test_every_record_read_selects_the_emulation_tier(self):
+        # This module is the unit that runs the machine, so its declared inputs hold every record it reads.
+        inputs = unit_reads.inputs_of(REPOSITORY, os.path.relpath(os.path.abspath(__file__), REPOSITORY))
         read = (channels.PIN_RECORD, channels.INPUT_MAP, channels.WALL_RECORD,
                 channels.CONNECTOR_PINOUTS)
         for path in read:
             relative = os.path.relpath(path, REPOSITORY)
             with self.subTest(record=relative):
-                self.assertIn(relative, round_gate.EMULATION_READS)
+                self.assertIn(relative, inputs)
 
 
 # --- C5: no clock is kept --------------------------------------------------------

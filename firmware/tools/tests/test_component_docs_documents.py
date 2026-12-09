@@ -3,7 +3,7 @@
 
 Each case reads the repository's own Taskfile, nightly workflow, project instructions or
 firmware notes, or the real machine record's test module, and holds what they say to the
-round gate's and the generator's declarations. None builds a synthetic project.
+units' declarations and the generator's. None builds a synthetic project.
 """
 
 import ast
@@ -12,13 +12,12 @@ import unittest
 
 import round_gate_fixtures  # noqa: F401  -- puts the tools folder on the path
 from component_docs_fixtures import (  # noqa: E402
-    DECISION, DOCS_CHECK, DOCS_READS, ENUMERATION, RECORD_TESTS_COMMAND, RECORD_TESTS_FOLDER, RECORD_TESTS_MODULE,
+    DOCS_CHECK, DOCS_READS, RECORD_TESTS_COMMAND, RECORD_TESTS_FOLDER, RECORD_TESTS_MODULE,
 )
 from round_gate_fixtures import declared_gates, task_commands  # noqa: E402
 
-import generate_component_docs as generator  # noqa: E402
-import round_gate  # noqa: E402
 import run_tool_tests  # noqa: E402
+import unit_reads  # noqa: E402
 
 TOOLS = round_gate_fixtures.TOOLS
 REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
@@ -73,15 +72,16 @@ class TheRealRecordTestsRunWithTheCheckAndNotWithTheHostTier(unittest.TestCase):
                     for alias in node.names}
         imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
                      and node.module}
-        listed = set(round_gate.DOCS_SELECTION) | {generator.GENERATOR}
+        # The module is a unit of its own, and every repository module it imports is among its inputs.
+        inputs = unit_reads.inputs_of(REPOSITORY, RECORD_TESTS_MODULE)
         local = []
         for name in sorted(imported):
             found = [path for path in (f"firmware/tools/{name}.py", f"firmware/tools/tests/{name}.py")
                      if os.path.exists(os.path.join(REPOSITORY, path))]
             if found:
                 local.extend(found)
-                self.assertIn(found[0], listed, f"{name} is imported by the moved module and not selected")
-        self.assertEqual(["firmware/tools/generate_component_docs.py", "firmware/tools/round_gate.py"], sorted(local))
+                self.assertIn(found[0], inputs, f"{name} is imported by the moved module and not among its inputs")
+        self.assertEqual(["firmware/tools/generate_component_docs.py", "firmware/tools/unit_reads.py"], sorted(local))
 
 class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
     def text(self, path: str) -> str:
@@ -94,7 +94,12 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         (command,) = task_commands(taskfile, "check:round")
         words = command.split()
         self.assertEqual(DOCS_CHECK, words[words.index("--docs") + 1])
-        self.assertEqual(DOCS_READS, words[words.index("--docs-reads") + 1])
+        # The check's unit reads what the generator lists as read, through the same listing docs:reads gives.
+        (reads,) = task_commands(self.text("taskfiles/firmware.yml"), DOCS_READS)
+        self.assertIn("generate_component_docs.py reads --root .", reads)
+        catalogue = unit_reads.discover(REPOSITORY)
+        (unit,) = [unit for unit in catalogue.units if unit.task == DOCS_CHECK and unit.kind == "document-check"]
+        self.assertIn("generate_component_docs.py reads --root .", unit.listing)
         # Its own task: neither the host tier nor the closed-tree host run is handed it.
         self.assertNotIn(DOCS_CHECK, [words[i + 1] for i, word in enumerate(words) if word == "--host"])
         (closure,) = task_commands(self.text("taskfiles/firmware.yml"), "fw:host-closure")
@@ -103,7 +108,7 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         nightly = self.text(".github/workflows/nightly-verify.yml")
         self.assertNotIn(f"--leave-out {DOCS_CHECK}", nightly)
         self.assertRegex(nightly, r'"python3-yaml=\$\{YAML_VERSION\}"')
-        self.assertFalse(any(round_gate.reads(path, round_gate.HOST_READS) for path in (ENUMERATION, DECISION)))
+        self.assertIsNotNone(catalogue.runner(unit))
 
     def test_the_project_instructions_say_what_the_round_and_the_nightly_do(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -111,20 +116,15 @@ class TheDeclarationsAndTheInstructionsSayWhenTheCheckRuns(unittest.TestCase):
         gates = text[text.index("**Gates.**"): text.index("**Generated records pin their inputs.**")]
         round_part, nightly_part = gates.split("**Nightly.**")
         for words in (
-            "**Component documents** (`docs:check`, a unit of the host group and not a host-tier task)",
-            "a path the generator lists as read (`task docs:reads`", "the graph node files of the cited ids", "their templates in the machine's folder",
-            "it runs when what changed or that listing cannot be told, and is skipped otherwise",
-            "`task docs:regenerate`",
+            "the **component documents** (`docs:check`", "every file the generator lists as read with `task docs:reads`",
+            "`task docs:regenerate`", "`firmware/tools/record_tests`", "is a unit of its own beside it",
         ):
             self.assertIn(words, round_part)
-        # Every path the round selects the check by, as the gate declares them.
-        for path in round_gate.DOCS_SELECTION:
-            self.assertIn(f"`{path}`", round_part)
-        self.assertIn("the component document check (`docs:check`) unconditionally", nightly_part)
+        self.assertIn("the component document check (`docs:check`) with the real machine record's tests it runs",
+                      nightly_part)
         notes = " ".join(self.text("firmware/README.md").split())
-        for words in ("`task docs:check`", "`task docs:reads`", "the component document check unconditionally"):
+        for words in ("`task docs:check`", "`task docs:reads`", "the component document check, the host tier"):
             self.assertIn(words, notes)
-
 
 if __name__ == "__main__":
     unittest.main()

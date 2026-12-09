@@ -8,8 +8,8 @@ files it reads, and these read what the component document check reads. They
 live in a folder of their own that the firmware tooling's tests (fw:test) do
 not discover, and the component document check (docs:check) runs them with
 firmware/tools/run_tool_tests.py --tests, after its check of the real folder.
-The round selects that check when a path the generator reads, this folder or
-what the cases open besides changes (DOCS_SELECTION in round_gate.py).
+Each test module here is a verification unit of that task and declares what it
+reads, so the round runs it when one of those files changes since it last passed.
 
 The cases that run the generator over a synthetic project stay in
 firmware/tools/tests/test_component_docs.py.
@@ -34,7 +34,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(TOOLS))
 sys.path.insert(0, TOOLS)
 
 import generate_component_docs as generator  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 
 SCRIPT = os.path.join(TOOLS, "generate_component_docs.py")
 
@@ -121,12 +121,14 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         for path in (f"{REAL_TABLES}/channels.yaml", f"{REAL_TABLES}/channel-figures.yaml", f"{REAL_TABLES}/",
                      f"{MACHINE}/controller-board-design-constraints.md"):
             self.assertIn(path, listed)
-        # A table added to the folder is selected by the folder, before any marker names it.
-        self.assertTrue(round_gate.reads(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertFalse(round_gate.reads("docs/unlisted/other.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/another.yaml", listed))
-        self.assertTrue(round_gate.reads_listed(f"{REAL_TABLES}/channel-figures.yaml", listed))
-        self.assertFalse(round_gate.reads_listed("docs/unlisted/other.yaml", listed))
+        # A table added to the folder is selected by the folder, before any marker names it, as the
+        # component-document check's unit expands its listing (unit_reads.expand).
+        def selected(path):
+            return any(unit_reads.expand(entry, [path]) for entry in listed)
+
+        self.assertTrue(selected(f"{REAL_TABLES}/another.yaml"))
+        self.assertTrue(selected(f"{REAL_TABLES}/channel-figures.yaml"))
+        self.assertFalse(selected("docs/unlisted/other.yaml"))
 
     def test_the_channel_table_holds_every_channel_the_enumeration_lists_with_its_harness_and_status(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C3: The enumeration renders its channel rows from the channel table, and the purchase list and electrical requirements sheet take each channel fact from it

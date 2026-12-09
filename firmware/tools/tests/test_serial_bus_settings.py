@@ -22,7 +22,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import check_serial_bus_settings as check  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 
 judged = check.judged
 
@@ -229,10 +229,13 @@ class TheCheckReportsInTextAndByExitStatus(_Seeded):
 
     # SOL-FW-SPI2-PORT-RUNS-SLOW-EDGES-AND-A-LOW-CLOCK.C1: A test of the firmware's configuration of the SPI3 port, reading what the target image applies, fails a configuration whose SCK or MOSI edge is faster than 5 ns at the pin, judged by the selected controller's published maximum output rise and fall time for the speed setting chosen at the datasheet table's lightest load row with the high-speed-at-low-voltage option off, and fails a clock above 4 MHz, judged as the kernel clock over the prescaler; the configuration the firmware ships passes, and a seeded faster speed setting, the high-speed-at-low-voltage option on, a prescaler giving more than 4 MHz and a kernel clock left on the phase-locked loop each fail. Out of scope are the signal study's figures and the readings on the built board, which the bring-up task carries.
     def test_the_round_runs_this_check_for_a_change_to_what_it_reads(self):
+        # This test module is the unit that runs the check, so its declared inputs hold what the check reads.
+        unit = os.path.relpath(os.path.abspath(__file__), check.REPOSITORY).replace(os.sep, "/")
+        inputs = unit_reads.inputs_of(check.REPOSITORY, unit)
         for path in (check.BUILD, check.PIN_RECORD, judged.__file__):
             relative = os.path.relpath(os.path.abspath(path), check.REPOSITORY).replace(os.sep, "/")
             with self.subTest(path=relative):
-                self.assertTrue(round_gate.reads(relative, round_gate.HOST_READS))
+                self.assertIn(relative, inputs)
 
 
 if __name__ == "__main__":

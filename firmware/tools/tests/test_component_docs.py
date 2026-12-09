@@ -33,7 +33,7 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import generate_component_docs as generator  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 from component_docs_fixtures import (  # noqa: E402
     DECISION, DOCS_CHECK, DOCS_READS, ENUMERATION, FOLDER, RECORD_TESTS_COMMAND, RECORD_TESTS_FOLDER,
     RECORD_TESTS_MODULE,
@@ -1222,7 +1222,7 @@ class AFigureFromAnotherProseFileIsAnchored(Project):
         self.assertIn(WIRING, result.stdout.splitlines())
         machine = run(self.root, "reads", "--format", "json")
         self.assertIn(WIRING, json.loads(machine.stdout)["reads"])
-        self.assertTrue(round_gate.reads_listed(WIRING, result.stdout.splitlines()))
+        self.assertTrue(any(unit_reads.expand(entry, [WIRING]) for entry in result.stdout.splitlines()))
 
 
 BUS = "firmware/src/tst_bus.h"
@@ -2243,7 +2243,7 @@ def recorded(root: str):
 
 
 def covered(path: str, listed: list[str]) -> bool:
-    return round_gate.reads_listed(path, listed) or path + "/" in listed
+    return any(entry == "./" or unit_reads.expand(entry, [path]) for entry in listed) or path + "/" in listed
 
 
 class TheListingHoldsWhateverTheCheckDependsOn(Project):
@@ -2294,14 +2294,17 @@ class TheListingHoldsWhateverTheCheckDependsOn(Project):
 
 # --- The round's selection ---------------------------------------------------
 
-UNIT = "component document check, a unit of the host group,"
+UNIT = "document-check:component-documents"
 
 
 class RoundProject(unittest.TestCase):
-    """A synthetic repository holding the synthetic project on its main, and a task
-    runner whose document tasks run the real generator over it."""
+    """A synthetic repository holding the synthetic project on its main, declared as the project's own
+    units are, and the real task runner, whose document check runs the real generator over it. A first
+    round records a pass for every unit, so what a later round runs follows from what changed."""
 
     def setUp(self):
+        if shutil.which("task") is None:
+            self.fail("the task runner is not installed; the round gate starts every unit through it")
         self.repository = SyntheticRepository()
         self.addCleanup(self.repository.cleanup)
         root = self.repository.root
@@ -2309,49 +2312,55 @@ class RoundProject(unittest.TestCase):
         for path, content in PROJECT.items():
             write(root, path, content)
         write(root, generator.GENERATOR, "# stands where the generator sits\n")
+        write(root, "check.py", "import os, sys\nsys.exit(3 if os.environ.get('FAIL_CHECK') else 0)\n")
+        write(root, "sweep.py", "import json, os, sys\na = sys.argv[1:]\n"
+              "json.dump({'state': 'skipped', 'outcome': 'skipped'}, open(a[a.index('--changed-lines-result') + 1], 'w'))\n"
+              "sys.exit(3 if os.environ.get('FAIL_SWEEP') else 0)\n")
+        write(root, "Taskfile.yml", (
+            'version: "3"\n'
+            "tasks:\n"
+            "  fw:check:\n"
+            "    cmds:\n"
+            "      - python3 check.py declaration\n"
+            f"  {DOCS_CHECK}:\n"
+            "    cmds:\n"
+            f"      - {sys.executable} {SCRIPT} check --root . --machine {FOLDER}\n"
+            "  fw:sweep:\n"
+            "    cmds:\n"
+            "      - python3 sweep.py {{.CLI_ARGS}}\n"))
+        write(root, "verification-units.yaml", (
+            "discover:\n"
+            f"  - {{task: \"{DOCS_CHECK}\", kind: document-check, pattern: 'generate_component_docs\\.py check', "
+            "name: component-documents}\n"
+            "  - {task: \"fw:check\", kind: check, pattern: 'check\\.py (\\S+)$'}\n"
+            "units:\n"
+            f"  - {{id: \"{UNIT}\", files: [{generator.GENERATOR}], tools: [python],\n"
+            f"     listing: \"python3 {SCRIPT} reads --root . --machine {FOLDER}\"}}\n"
+            f"  - {{id: \"check:declaration\", paths: [{DECLARATION}]}}\n"
+            "runners:\n"
+            f"  - {{kind: document-check, task: \"{DOCS_CHECK}\", run: command, command: generate_component_docs.py}}\n"
+            "  - {kind: check, task: \"fw:check\", run: own-command}\n"))
         self.assertEqual("pass", generate(root, True)["verdict"])
         self.repository.commit("the synthetic project")
         self.repository.track("main")
         self.repository.git("checkout", "-q", "-B", "feature")
-        scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(scratch.cleanup)
-        self.log = os.path.join(scratch.name, "asked.log")
-        self.failing = os.path.join(scratch.name, "failing")
-        self.task = os.path.join(scratch.name, "task")
-        with open(self.task, "w", encoding="utf-8") as handle:
-            handle.write(
-                "#!/bin/sh\n"
-                f'echo "$1" >> "{self.log}"\n'
-                f'if [ "$1" = "{DOCS_READS}" ] && [ -f "{self.failing}.empty" ]; then exit 0; fi\n'
-                f'if [ -f "{self.failing}" ] && grep -qx "$1" "{self.failing}"; then exit 3; fi\n'
-                f'case "$1" in\n'
-                f'  {DOCS_READS}) exec "{sys.executable}" "{SCRIPT}" reads --root . --machine {FOLDER} ;;\n'
-                f'  {DOCS_CHECK}) exec "{sys.executable}" "{SCRIPT}" check --root . --machine {FOLDER} ;;\n'
-                "  fw:sweep)\n"
-                '    while [ $# -gt 0 ]; do [ "$1" = "--changed-lines-result" ] && '
-                'echo \'{"state": "skipped", "outcome": "skipped"}\' > "$2"; shift; done ;;\n'
-                "esac\n"
-                "exit 0\n"
-            )
-        os.chmod(self.task, os.stat(self.task).st_mode | stat.S_IEXEC)
+        result, asked = self.gate()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(["check:declaration", UNIT], asked)
 
-    def gate(self, failing: tuple[str, ...] = (), env: dict | None = None):
-        if os.path.exists(self.log):
-            os.remove(self.log)
-        with open(self.failing, "w", encoding="utf-8") as handle:
-            handle.write("".join(f"{name}\n" for name in failing))
-        arguments = [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", self.task]
-        for option, names in (("--host", HOST), ("--emulation", EMULATION), ("--board", BOARD)):
-            for name in names:
-                arguments += [option, name]
-        arguments += ["--board-reads", "hw:reads", "--sweep", "fw:sweep",
-                      "--docs", DOCS_CHECK, "--docs-reads", DOCS_READS]
+    def gate(self, env: dict | None = None):
+        """Run the round gate once; what it printed and the units it ran, in order."""
+        arguments = [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", shutil.which("task"),
+                     "--host", "fw:check", "--docs", DOCS_CHECK, "--sweep", "fw:sweep",
+                     "--gh", os.path.join(self.repository.root, "no-gh")]
         result = subprocess.run(
             arguments, cwd=self.repository.root, capture_output=True, text=True, check=False,
             env={**GIT_ENVIRONMENT, **(env or {})},
         )
-        with open(self.log, encoding="utf-8") as handle:
-            return result, handle.read().split()
+        started = [line[len("round gate: running "):] for line in result.stdout.splitlines()
+                   if line.startswith("round gate: running ") and " unit(s)" not in line
+                   and "(mutation sweep)" not in line]
+        return result, [unit for line in started for unit in line.split(", ")]
 
     def closing(self, result) -> str:
         start = result.stdout.rfind("ROUND GATE ")
@@ -2361,11 +2370,14 @@ class RoundProject(unittest.TestCase):
     def assert_ran(self, path: str) -> str:
         result, asked = self.gate()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(DOCS_CHECK, asked)
+        self.assertEqual([UNIT], asked, path)
         closing = self.closing(result)
-        self.assertIn(f"The {UNIT} ran and passed (docs:check), because", closing)
-        self.assertIn(f"    {path}", closing.split(f"The {UNIT}")[1])
+        self.assertIn(f"{UNIT} (in the component-document group) RAN and PASSED; it ran because no pass is "
+                      "recorded for the content it reads now.", closing)
         return closing
+
+    def assert_skipped(self, result) -> None:
+        self.assertIn(f"{UNIT} (in the component-document group) was SKIPPED, because a pass at ", self.closing(result))
 
 
 class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
@@ -2374,39 +2386,36 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         write(self.repository.root, DECLARATION, PROJECT[DECLARATION].replace("1500", "2500"))
         result, asked = self.gate()
         self.assertEqual(1, result.returncode, result.stdout)
-        self.assertEqual(HOST + [DOCS_CHECK], [a for a in asked if a not in ("hw:reads", DOCS_READS)])
+        self.assertEqual(["check:declaration", UNIT], asked)
         closing = self.closing(result)
-        self.assertIn(f"ROUND GATE FAILED: the {UNIT} failed at docs:check", closing)
-        self.assertIn(f"    {DECLARATION}", closing)
-        self.assertIn("The emulation tier was NOT REACHED", closing)
-        self.assertIn("The board tier was NOT REACHED", closing)
+        self.assertIn(f"ROUND GATE FAILED: {UNIT} failed", closing)
+        self.assertIn(f"{UNIT} (in the component-document group) RAN and FAILED", closing)
         self.assertIn("The mutation sweep was NOT REACHED", closing)
         self.assertIn(f"{ENUMERATION} DIFFERS", result.stdout)
-        self.assertNotIn("PASSED:", closing)
+        self.assertNotIn("PASSED", closing.splitlines()[0])
 
     def test_a_hand_edited_document_runs_the_check_with_the_host_tier_skipped(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, SHEET, "by hand\n")
         result, asked = self.gate()
-        self.assertEqual(1, result.returncode)
-        self.assertEqual([DOCS_CHECK], [a for a in asked if a not in ("hw:reads", DOCS_READS)])
-        self.assertIn("The host tier was correctly SKIPPED", self.closing(result))
+        self.assertEqual((1, [UNIT]), (result.returncode, asked))
+        self.assertIn("The host tier was not started: none of its 1 unit(s) was selected.", self.closing(result))
 
     def test_a_changed_table_file_selects_the_check_and_a_file_no_listing_holds_does_not(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
         text = read(self.repository.root, CHANNELS)
         write(self.repository.root, CHANNELS, text.replace("the synthetic parts list", "the synthetic parts list again"))
-        self.assert_ran(CHANNELS)
+        result, asked = self.gate()
+        self.assertEqual([UNIT], asked)
         self.repository.git("checkout", "-q", "--", ".")
         write(self.repository.root, f"{FOLDER}/tables/new.yaml", "columns: {a: text}\nrows: []\n")
         self.assert_ran(f"{FOLDER}/tables/new.yaml")
-        self.repository.git("checkout", "-q", "--", ".")
         os.remove(os.path.join(self.repository.root, f"{FOLDER}/tables/new.yaml"))
         write(self.repository.root, "docs/other-machine/tables/unrelated.yaml", "columns: {a: text}\nrows: []\n")
         result, asked = self.gate()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn(DOCS_CHECK, asked)
-        self.assertIn(f"The {UNIT} was correctly SKIPPED", self.closing(result))
+        self.assertEqual([], asked)
+        self.assert_skipped(result)
 
     def test_a_changed_generator_file_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -2427,61 +2436,41 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         os.remove(os.path.join(self.repository.root, DECISION))
         result, asked = self.gate()
-        self.assertEqual(1, result.returncode)
-        self.assertIn(DOCS_CHECK, asked)
-        self.assertIn("could not list the files the document generator reads", self.closing(result))
+        self.assertEqual((1, [UNIT]), (result.returncode, asked))
+        self.assertIn("its declaration is refused (listing: exited", self.closing(result))
         self.assertIn("DEC-TEST-001 does not resolve", result.stdout)
 
     def test_an_unrelated_changed_graph_node_does_not_run_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, UNRELATED, node("DEC-TEST-099", "Reworded"))
         result, asked = self.gate()
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(DOCS_READS, asked)
-        self.assertNotIn(DOCS_CHECK, asked)
-        closing = self.closing(result)
-        self.assertIn(f"The {UNIT} was correctly SKIPPED, because none of the 1 changed path(s)", closing)
-        self.assertIn(f"    {UNRELATED}", closing.split(f"The {UNIT}")[1])
+        self.assertEqual((0, []), (result.returncode, asked), result.stdout + result.stderr)
+        self.assert_skipped(result)
 
     def test_an_unreadable_listing_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
-        write(self.repository.root, UNRELATED, node("DEC-TEST-099", "Reworded"))
-        result, asked = self.gate(failing=(DOCS_READS,))
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(DOCS_CHECK, asked)
-        self.assertIn("could not list the files the document generator reads", self.closing(result))
-        self.assertIn(f"{DOCS_READS} exited with status 3", self.closing(result))
-
-    def test_a_listing_that_succeeds_and_names_no_file_runs_the_check(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
-        write(self.repository.root, UNRELATED, node("DEC-TEST-099", "Reworded"))
-        write(os.path.dirname(self.failing), os.path.basename(self.failing) + ".empty", "")
+        text = read(self.repository.root, "verification-units.yaml")
+        write(self.repository.root, "verification-units.yaml",
+              text.replace(f"python3 {SCRIPT} reads", "python3 -c 'import sys; sys.exit(3)' reads"))
         result, asked = self.gate()
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn(DOCS_CHECK, asked)
-        self.assertIn("the listing succeeded and named no file", self.closing(result))
-
-    def test_the_selection_code_and_the_task_runner_file_run_the_check_without_a_listing(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
-        for path in ("firmware/tools/round_gate.py", "firmware/tools/task_gate.py", "Taskfile.yml"):
-            with self.subTest(path=path):
-                write(self.repository.root, path, "changed\n")
-                self.assert_ran(path)
-                result, asked = self.gate()
-                self.assertNotIn(DOCS_READS, asked)
-                self.repository.git("checkout", "-q", "--", ".")
+        self.assertEqual((0, [UNIT]), (result.returncode, asked), result.stdout + result.stderr)
+        self.assertIn("listing: exited 3", self.closing(result))
+        self.assertIn("runs in every round until that is corrected", self.closing(result))
 
     def test_a_change_to_what_the_real_record_tests_open_or_run_selects_the_check(self):
         # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
-        for path in (RECORD_TESTS_MODULE, f"{RECORD_TESTS_FOLDER}/helpers.py", CHANNELS, "firmware/tools/run_tool_tests.py",
-                     "CLAUDE.md", "firmware/README.md"):
-            with self.subTest(path=path):
-                write(self.repository.root, path, read(self.repository.root, path) + "# changed\n"
-                      if os.path.exists(os.path.join(self.repository.root, path)) else "changed\n")
-                closing = self.assert_ran(path)
-                self.assertIn(f"{DOCS_CHECK}", closing)
-                self.repository.git("checkout", "-q", "--", ".")
-                self.repository.git("clean", "-qfd")
+        # The real machine record's tests are units of the component-document check's task, each selected by
+        # what it declares it reads, the instructions and the firmware notes among them.
+        for unit in sorted(name for name in os.listdir(os.path.join(REPOSITORY, RECORD_TESTS_FOLDER))
+                           if name.startswith("test") and name.endswith(".py")):
+            inputs = unit_reads.inputs_of(REPOSITORY, f"{RECORD_TESTS_FOLDER}/{unit}")
+            for path in (f"{RECORD_TESTS_FOLDER}/{unit}", "CLAUDE.md", "firmware/README.md",
+                         "docs/sunbeam-em7000/tables/channels.yaml"):
+                with self.subTest(unit=unit, path=path):
+                    self.assertIn(path, inputs)
+        catalogue = unit_reads.discover(REPOSITORY)
+        tasks = {unit.task for unit in catalogue.units if unit.id.startswith(RECORD_TESTS_FOLDER + "/")}
+        self.assertEqual({DOCS_CHECK}, tasks)
 
     def test_a_change_to_none_of_what_the_real_record_tests_open_or_run_leaves_the_check_unselected(self):
         # SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2: The real machine record's tests run with the component document check and are selected by what the generator reads
@@ -2490,46 +2479,32 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
             with self.subTest(path=path):
                 write(self.repository.root, path, "changed\n")
                 result, asked = self.gate()
-                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-                self.assertNotIn(DOCS_CHECK, asked)
-                self.assertIn(f"The {UNIT} was correctly SKIPPED", self.closing(result))
+                self.assertEqual((0, []), (result.returncode, asked), result.stdout + result.stderr)
+                self.assert_skipped(result)
                 self.repository.git("clean", "-qfd")
-
-    def test_a_change_that_cannot_be_told_runs_the_check(self):
-        # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
-        self.repository.git("update-ref", "-d", "refs/remotes/origin/main")
-        result, asked = self.gate()
-        self.assertIn(DOCS_CHECK, asked)
-        self.assertIn(f"The {UNIT} ran and passed", self.closing(result))
+                self.repository.git("checkout", "-q", "--", ".")
 
     def test_an_empty_change_skips_the_check_without_a_listing(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         result, asked = self.gate()
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertNotIn(DOCS_CHECK, asked)
-        self.assertNotIn(DOCS_READS, asked)
-        self.assertIn(f"The {UNIT} was correctly SKIPPED, because the branch changes nothing", self.closing(result))
+        self.assertEqual((0, []), (result.returncode, asked), result.stdout + result.stderr)
+        self.assert_skipped(result)
 
     def test_a_host_failure_says_the_check_was_not_reached(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, DECLARATION, PROJECT[DECLARATION] + "\n")
-        result, asked = self.gate(failing=("fw:check",))
-        self.assertEqual(1, result.returncode)
-        self.assertNotIn(DOCS_CHECK, asked)
+        result, asked = self.gate(env={"FAIL_CHECK": "1"})
+        self.assertEqual((1, ["check:declaration"]), (result.returncode, asked))
         closing = self.closing(result)
-        self.assertIn(f"The {UNIT} was NOT REACHED", closing)
-        self.assertIn("it would have run, because", closing.split(f"The {UNIT}")[1])
+        self.assertIn(f"{UNIT} (in the component-document group) was NOT REACHED, so it neither passed nor failed; "
+                      "it was selected to run because", closing)
 
     def test_a_later_failure_still_says_the_check_passed(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
         write(self.repository.root, DECLARATION, PROJECT[DECLARATION] + "\n")
-        for failing in ("fw:emulate", "hw:verify", "fw:sweep", None):
-            with self.subTest(failing=failing):
-                write(self.repository.root, "hardware/m/board/board.kicad_pcb", "changed\n")
-                result, asked = self.gate(failing=(failing,) if failing else ())
-                self.assertEqual(1 if failing else 0, result.returncode, result.stdout + result.stderr)
-                self.assertIn("fw:sweep" if failing in ("fw:sweep", None) else failing, asked)
-                self.assertIn(f"The {UNIT} ran and passed (docs:check)", self.closing(result))
+        result, asked = self.gate(env={"FAIL_SWEEP": "1"})
+        self.assertEqual((1, ["check:declaration", UNIT]), (result.returncode, asked), result.stdout)
+        self.assertIn(f"{UNIT} (in the component-document group) RAN and PASSED", self.closing(result))
 
     def test_a_missing_yaml_reader_stops_the_round_naming_it(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -2537,21 +2512,18 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         self.addCleanup(shadow.cleanup)
         write(shadow.name, "yaml.py", "raise ImportError('absent')\n")
         write(self.repository.root, SHEET, "by hand\n")
-        result, _ = self.gate(env={"PYTHONPATH": shadow.name})
-        self.assertEqual(1, result.returncode)
-        closing = self.closing(result)
-        self.assertIn(f"the {UNIT} COULD NOT RUN at docs:check", closing)
-        self.assertIn("    CANNOT RUN | PyYAML is needed", closing)
+        result, asked = self.gate(env={"PYTHONPATH": shadow.name})
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual([], asked)
+        self.assertIn("CANNOT RUN | PyYAML is not installed", result.stderr)
 
 
 class TheRoundChecksTheDocumentsWhenACitedPathChanges(RoundProject):
     def setUp(self):
         super().setUp()
-        self.repository.git("checkout", "-q", "main")
         cite(self.repository.root)
         self.repository.commit("cited paths")
-        self.repository.track("main")
-        self.repository.git("checkout", "-q", "-B", "feature")
+        self.assert_ran("the cited paths")
 
     def test_a_changed_cited_file_or_a_path_under_a_cited_folder_runs_the_check(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3: The divergence check runs in the round when the documents or their sources change, and nightly
@@ -2575,8 +2547,7 @@ class TheRoundChecksTheDocumentsWhenACitedPathChanges(RoundProject):
                 else:
                     shutil.rmtree(os.path.dirname(full))
                 result, asked = self.gate()
-                self.assertEqual(1, result.returncode, result.stdout)
-                self.assertIn(DOCS_CHECK, asked)
+                self.assertEqual((1, [UNIT]), (result.returncode, asked), result.stdout)
                 self.assertIn(f"the cited path {named} does not exist", result.stdout)
                 self.repository.git("checkout", "-q", "--", ".")
                 self.repository.git("clean", "-qfd")

@@ -25,7 +25,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import converter_resolution as tool  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 
 REPOSITORY = tool.REPOSITORY
 SCRIPT = os.path.join(TOOLS, "converter_resolution.py")
@@ -762,9 +762,13 @@ class TheRecordIsGeneratedAndPinned(unittest.TestCase):
 
     def test_a_change_to_any_pinned_input_or_to_the_record_runs_the_host_tier(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own
+        # This test module is the unit that holds the record to its inputs, so its declared inputs hold them all.
+        repository = os.path.dirname(os.path.dirname(TOOLS))
+        unit = os.path.relpath(os.path.abspath(__file__), repository).replace(os.sep, "/")
+        inputs = unit_reads.inputs_of(repository, unit)
         for path in [pinned for pinned, _ in tool.PINNED] + [tool.RECORD, tool.DATA]:
             with self.subTest(path=path):
-                self.assertTrue(round_gate.reads(path, round_gate.HOST_READS))
+                self.assertIn(path, inputs)
 
     def test_the_machine_readable_file_states_each_channels_resolution_by_pin(self):
         # SOL-FW-CONVERTER-RESOLUTION-AND-SETTLING-ESTABLISHED.C5: The figures are a generated record that states each channel's resolution in machine-readable form, pins its inputs and reads on its own

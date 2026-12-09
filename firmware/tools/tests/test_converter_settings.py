@@ -19,7 +19,7 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import check_converter_settings as check  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 
 
 UNIT_READS = {
@@ -76,10 +76,13 @@ class TheTreeAgreesWithTheRecord(_Seeded):
 
     # SOL-FW-CONVERTER-CALIBRATED-AND-SET-AS-ANALYSED.C4: A check fails when the firmware's acquisition settings drift from the record
     def test_the_round_runs_this_check_for_a_change_to_the_tables_or_the_record(self):
+        # This test module is the unit that runs the check, so its declared inputs hold both files.
+        unit = os.path.relpath(os.path.abspath(__file__), check.REPOSITORY).replace(os.sep, "/")
+        inputs = unit_reads.inputs_of(check.REPOSITORY, unit)
         for path in (check.RECORD, check.SOURCE):
             relative = os.path.relpath(path, check.REPOSITORY).replace(os.sep, "/")
             with self.subTest(path=relative):
-                self.assertTrue(round_gate.reads(relative, round_gate.HOST_READS))
+                self.assertIn(relative, inputs)
 
 
 class AChannelWithNoEntryInTheRecordFails(_Seeded):

@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TOOLS)
 
 import build_environments  # noqa: E402
-import round_gate  # noqa: E402
+import unit_reads  # noqa: E402
 from round_gate_fixtures import declared_gates, task_commands  # noqa: E402
 import workflow_declarations  # noqa: E402
 
@@ -466,7 +466,10 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
         ]
         self.assertEqual(["fw:sweep"], re.findall(r"--leave-out (\S+)", " ".join(script)))
         self.assertNotIn("host-closure", " ".join(script))
-        self.assertIn(".github/workflows/", round_gate.HOST_READS)
+        # The host tier's tooling tests read the workflow declarations, this module among them, so a change to one
+        # runs them in a round.
+        inputs = unit_reads.inputs_of(REPOSITORY, "firmware/tools/tests/test_verify_gate.py")
+        self.assertIn(".github/workflows/nightly-verify.yml", inputs)
 
     def test_the_complete_verification_runs_the_history_command_on_every_board_with_a_placement_section_and_the_round_does_not(self):
         # SOL-BOARD-HISTORY-CHECK-PASSES-ON-THE-MAIN-BOARD-AFTER-ITS-FOLDER-RENAME.C5: The complete verification that runs nightly against main runs the placement and critical routing history command in plain and in routed mode on every board whose tracked layout plan holds a placement section heading, today the main board, the heater wall board and the method proof, so a later commit that moves a board or breaks a record the command judges fails that run and is seen, and a board that adds such a plan joins without a further edit. The nightly job's checkout carries the repository's full history, so the command is not refused for a shallow clone there; when a run's clone is shallow the command refuses, naming the shallow clone, and the run does not read it as met. The build round's gate is stated not to run it, because the command refuses a board or plan that differs from the last commit and a working tree in a round may differ, in the places that state when the board check runs. Out of scope: the build round's gate.
@@ -1084,7 +1087,7 @@ class TheVerificationNeedsOnlyTheStandardLibrary(unittest.TestCase):
     def test_the_driver_and_its_tests_import_only_the_standard_library(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
         local = (
-            "__future__", "build_environments", "round_gate", "task_gate", "round_gate_fixtures",
+            "__future__", "build_environments", "unit_reads", "task_gate", "round_gate_fixtures",
             "workflow_declarations", "unit_observe", "unit_reads_check",
         )
         for path in (
