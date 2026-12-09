@@ -1,0 +1,60 @@
+id: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
+type: deliverable
+category: solution
+title: Every switch-on ends ready or held off, and the power and service keys leave each outcome as the panel mapping states
+status: active
+version: 1
+text: |-
+  Every switch-on run ends in ready or a held-off outcome told apart on the power indicator; the power key returns ready, waiting, load power not confirmed and checks that cannot run to standby with load power removed and retries cancelled, a load drawing while commanded off is left only by holding the service key for 2 s, and a welded contact is never left by a key.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C11
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C17
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C27
+    type: derives-from
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
+    type: depends-on
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT
+    type: depends-on
+  - target: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN
+    type: depends-on
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON
+    type: depends-on
+  - target: REQ-STARTUP-STATE-001.C6
+    type: targets
+  - target: REQ-ACTUATION-CONFIRMATION-001.C7
+    type: targets
+design_question_answers:
+  - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    class: consumer-intent
+interfaces:
+  - the switch-on sequence and its outcomes the sibling leaves of this task create
+  - firmware/emulation/peripherals/panel.py (key pins)
+  - 'firmware/emulation/tools/run_simulated_machine.py (laptop runner: text commands, JSON state lines)'
+locus:
+  - marking: created
+    ref: firmware switch-on sequence under firmware/src/control/
+  - marking: created
+    ref: host tests of the switch-on sequence under firmware/test/
+  - marking: existing
+    ref: firmware/emulation/tests/test_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

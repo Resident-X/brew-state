@@ -1,0 +1,52 @@
+id: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE
+type: deliverable
+category: solution
+title: The six switch-on outcomes show their declared lights and sounds on the emulated pins from the table, and the whole thread keeps real-time pace
+status: active
+version: 1
+text: |-
+  The six switch-on outcomes are observed on the indicator and buzzer pins exactly as their indication table entries declare, the highest-ranked active condition owning the panel, a changed entry changes what is shown with no code change, and simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop.
+links:
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C20
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C23
+    type: derives-from
+  - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C2
+    type: derives-from
+  - target: REQ-SIMULATED-MACHINE-001.C2
+    type: targets
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    type: justified-by
+  - target: DEC-EMULATION-TIER-RENODE
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C1
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C1
+    class: served-statement
+  - answered_by: DEC-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-IN-THE-EMULATION-TIER
+    class: existing-capability
+  - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    class: consumer-intent
+interfaces:
+  - firmware/params/indication.declaration (indication table)
+  - firmware/src/panel/indication_declaration.c
+  - firmware/emulation/peripherals/panel.py (indicator and buzzer pins)
+locus:
+  - marking: existing
+    ref: firmware/emulation/tests/test_simulated_machine.py
+  - marking: existing
+    ref: firmware/emulation/tools/run_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON-ROUND-2
+  target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON

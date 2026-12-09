@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C2
+type: criterion
+title: A reserved mains-presence input is never read as a confirmation of power
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The firmware's confirmation uses the mains current reading alone: driving each reserved mains-presence input to either level, in every switch-on outcome's run, changes no outcome and no reading the confirmation takes. Out of scope: fitting or using the mains-presence inputs, which no current decision does.
+links:
+  - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE
+    type: criterion-of

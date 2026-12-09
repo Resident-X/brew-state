@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3
+type: criterion
+title: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  In the load-draws-while-commanded-off fault, holding the service key (PRG) for 2 s returns the machine to standby with load power removed and every load off, and the next press of the power key runs the whole power-on sequence again. The 2 s count from when the fault is shown; a key already held when the fault appears must be released and held again; a press shorter than 2 s does not acknowledge; the welded-contact indication is never acknowledged this way. Tested end to end on the simulated panel. Out of scope: acknowledging faults found in service and the retained fault record, which the heater-fault increment owns.
+links:
+  - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
+    type: criterion-of
