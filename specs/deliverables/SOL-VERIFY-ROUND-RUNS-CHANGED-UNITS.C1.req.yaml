@@ -14,7 +14,7 @@ text: |
   - the gate's selection code;
   - the versions of the tools its declaration names.
 
-  It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. The gate keeps no path list of its own.
+  It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own.
 
   Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong:
   - a second round with nothing changed;
@@ -33,7 +33,10 @@ text: |
   - two rounds recording at once;
   - a round that disregards the store;
   - an unreadable store;
-  - an unreadable declaration.
+  - an unreadable declaration;
+  - a declaration naming a path that does not exist;
+  - a declaration naming an unknown product;
+  - a unit with no declaration.
 
   Out of scope: sharing records between machines, and the content of the declarations.
 links:
