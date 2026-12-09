@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT-C1-TEST-2
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:03:00.330732Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-d678e6646568f01d
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+    type: satisfies

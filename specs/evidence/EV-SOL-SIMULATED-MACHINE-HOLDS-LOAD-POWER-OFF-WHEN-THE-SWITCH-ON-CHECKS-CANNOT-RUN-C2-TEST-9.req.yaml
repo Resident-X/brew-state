@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN-C2-TEST-9
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:02:57.037613Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_stuck_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-9e832237fd0780ec
+links:
+  - target: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2
+    type: satisfies
