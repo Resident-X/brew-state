@@ -1,0 +1,12 @@
+id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C5
+type: criterion
+title: The brew class's temperature rating follows the run's delivered temperature and every affected candidate is re-judged, with price and stock for each that qualifies
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The brew-path class takes its temperature rating as the temperature the run delivers to the port, with a stated margin, by the same rule for wetted parts and seals the class already uses, and judges each candidate's published accuracy with its thermal error at that temperature. Every brew candidate the record lists is re-judged against the revised class, candidates the revised rating newly admits are sought and judged, and each steam-path candidate whose verdict rests on a figure the revision changes is re-judged. For each candidate that qualifies, its order code, price, pack, stock, where it is bought and the day read are recorded from the seller's current listing, so that the owner chooses from priced options. Every document that restates the brew-path transducer's temperature rating figure, the candidates' verdicts or the owner's priced options is brought to agree, found by searching the repository and listed. Out of scope: choosing the part.
+links:
+  - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
+    type: criterion-of

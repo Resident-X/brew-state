@@ -1,0 +1,12 @@
+id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C4
+type: criterion
+title: The brew run is designed as a drop leg and the temperature it delivers to the transducer's port is worked with its arithmetic at the block-side siting
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |
+  The assembly record designs the brew run as a drop leg, the tube running down from the tap to the brew-path transducer, hung below it with its pressure port upward and no rise along the run, and states its least fall and length, the most gas it may hold once filled and the rule for mounting the transducer low and away from the castings. It works the temperature delivered to the transducer's port with its arithmetic and the source of each input, by the method of the steam-path leg's analysis: the tap taken at the block side with water at the coffee thermostat's upper trip bound, 113 °C, at the run's top, so the figure holds wherever the tap is later sited; the coffee casting's peak as shipped worked beside it and stated without failing; the water carried down the run as the gas left in it is compressed by each rise to the brew pump's maximum pressure; and the vibratory pump's pressure pulsation, with the record stating how it bears on the heat carried down and how that is bounded. The air round the run is the enclosure figure the steam-path leg uses, stated as an assumption the result moves with. Out of scope: the tap's siting and its fitting, and the rating of the run's tube and fittings, which stay judged at 15 bar and 113 °C.
+links:
+  - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
+    type: criterion-of

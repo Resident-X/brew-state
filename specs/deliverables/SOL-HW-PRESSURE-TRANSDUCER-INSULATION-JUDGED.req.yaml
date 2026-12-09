@@ -1,20 +1,22 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
 type: deliverable
 category: solution
-title: Each channel's chosen pressure transducer is recorded with its insulation as published and its bring-up limit, and the assembly's pending marks are ended
+title: The brew run is designed as a drop leg and the brew candidates re-judged against what it delivers, each candidate's bring-up insulation limit is stated, and the constraints record states that no transducer is chosen
 status: active
-version: 2
-text: |-
-  Records, for each channel, the pressure transducer the owner chooses from the class the steam-path assembly record specifies, with its circuit-to-body insulation as its maker publishes it; records that both pressure sensors' wetted bodies sit in earth-referenced water, so that insulation is functional and not a barrier (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); states the limit the fitted part's bring-up measurement is held to; and ends every pending mark the constraints record holds against the steam-path assembly.
+version: 3
+text: |
+  Designs the brew run as a drop leg, like the steam-path condensate leg, and works the temperature it delivers to the brew-path transducer's port at the hotter tap siting; revises the brew-path class's temperature rating to that delivered temperature and re-judges the candidates against it, so the owner's choice has priced options; states, for every candidate on each channel, the limit its bring-up insulation measurement is held to; records that both pressure sensors' wetted bodies sit in earth-referenced water, so their insulation is functional and not a barrier (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); and corrects the constraints record where it states a transducer is selected, handing its marks on the fitted part to the leaf that records the owner's choice. Nothing here waits on that choice or on the inspection that sites the brew tap.
+
+  Settled for the build:
+  - The work extends the existing steam-path assembly record and its template (docs/sunbeam-em7000/templates/steam-path-assembly.md.tmpl and the controller-board-design-constraints.md.tmpl beside it); the documents are regenerated from those templates and held by the component document check.
+  - The brew run's tube and fittings stay judged at 15 bar and 113 °C, the water at the top of the run. Only the transducer's own temperature rating follows the delivered temperature.
+  - The method of the steam-path leg's analysis (§ Temperature delivered to the transducer port: the tube as a fin ending insulated, the gas compression that carries water down, the air round the leg at the enclosure figure) is reused, with the brew run's inputs.
+  - The owner's choice of part is not made here, and no candidate is chosen by the builder.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C3
     type: derives-from
-  - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C4
-    type: derives-from
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C5
     type: derives-from
-  - target: REQ-ELECTRICAL-INSTALL-001.C9
-    type: targets
   - target: DEC-BOARD-SEPARATION-BASIS-RECORD
     type: justified-by
   - target: DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP
@@ -23,23 +25,34 @@ links:
     type: depends-on
   - target: DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL
     type: justified-by
+  - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C8
+    type: derives-from
+  - target: REQ-MEASUREMENT-001.C7
+    type: targets
 design_question_answers:
-  - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
+  - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C5
     class: whole-set
-  - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
+  - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C4
     class: served-statement
+  - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C4
+    class: existing-capability
   - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
     class: consumer-intent
   - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
     class: consumer-self-sufficiency
 interfaces:
-  - hardware/sunbeam-em7000/separation-basis.yaml barrier pressure-sensor-water-path
+  - docs/sunbeam-em7000/steam-path-assembly.md section Temperature delivered to the transducer port (the steam-path leg's method, reused)
   - docs/sunbeam-em7000/controller-board-function-forms.md section Barrier parts
+  - hardware/sunbeam-em7000/separation-basis.yaml comment stating the pressure sensors' insulation is not a barrier
+  - DEL-HW-BRING-UP.C27 bench insulation check, which holds each fitted part to the limit stated here
+  - DEL-HW-BRING-UP.C26 brew run pressure test, unchanged
 locus:
-  - marking: created
-    ref: docs/sunbeam-em7000/steam-path-assembly.md (insulation judgement section)
   - marking: existing
-    ref: docs/sunbeam-em7000/controller-board-design-constraints.md section Pending marks
+    ref: docs/sunbeam-em7000/templates/steam-path-assembly.md.tmpl and the generated steam-path-assembly.md, sections Brew-path transducer (The class, The candidates, Brew run) and Insulation between circuit and wetted body
+  - marking: existing
+    ref: docs/sunbeam-em7000/templates/controller-board-design-constraints.md.tmpl and the generated controller-board-design-constraints.md, sections Steam-path transducer pressure, Pending marks and Readings left open
+  - marking: existing
+    ref: every other document restating the brew-path transducer's temperature rating or candidate verdicts, found by search (for example docs/sunbeam-em7000/controller-board-cost-estimate.md)
 plan_provenance:
   approved_plan_id: PLAN-DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED-01
   target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED

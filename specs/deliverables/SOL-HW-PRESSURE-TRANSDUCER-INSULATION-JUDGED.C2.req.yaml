@@ -1,12 +1,12 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
 type: criterion
-title: Each channel's chosen transducer is recorded with its insulation as published and the limit its bring-up measurement is held to
+title: For every candidate on each channel, the limit its bring-up insulation measurement is held to is stated with its arithmetic
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: analysis
-text: |-
-  For each channel, the steam-path and the brew-path, the record names the part the owner chooses from the candidates the steam-path assembly record lists for that channel's class, with the order code and the day chosen, and its circuit-to-body insulation as its maker publishes it: a withstand with its test voltage, duration, test points and rated working isolation voltage where published, an insulation resistance where that is what is published, each recorded as such, and nothing where nothing is published. It states the limit the fitted part's bring-up measurement is held to, with its arithmetic: the insulation resistance between the part's circuit and its body at the insulation tester's 500 V range, no lower than the figure the maker publishes or, where none is published, a stated figure, and the part's signal ground confirmed isolated from its body, a part whose signal ground is tied to its body not being fitted. The record can be followed by a builder holding only the repository and the public documents it cites. Out of scope: specifying the class and judging the candidates, which the steam-path assembly record holds, and the mains-to-low-voltage barriers of the boards.
+text: |
+  For every candidate the steam-path assembly record lists as qualifying or conditional on each channel, the steam-path and the brew-path, as that list stands after the brew class is revised to the run's delivered temperature, the record states the limit the part's bring-up measurement is held to, with its arithmetic: the insulation resistance between the part's circuit, all its leads joined, and its body, at the insulation tester's 500 V range. Where the maker publishes an insulation resistance, the limit is no lower than that figure, and where the maker's test voltage differs from 500 V the record states how the figure is carried to the 500 V reading. Where nothing is published, the limit is a stated figure with its reason. The part's signal ground is confirmed isolated from its body, and a part whose signal ground is tied to its body is not fitted. The record can be followed by a builder holding only the repository and the public documents it cites. Out of scope: choosing the part, and the mains-to-low-voltage barriers of the boards.
 links:
   - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
     type: criterion-of
