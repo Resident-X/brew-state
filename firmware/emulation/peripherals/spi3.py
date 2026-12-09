@@ -33,6 +33,8 @@
 # instead: every sample period of simulated time it takes a new sample of a
 # supply voltage and a current, both sinusoids at the supply frequency, marks it
 # ready and pulses its data-ready pin low, as the part does at its output rate.
+# Where a simulated supply is attached (mains_plant.py) the samples are its own,
+# the current following what it has switched.
 #
 # It keeps the part's rules that decide whether the port comes up as set: the two
 # configuration registers do not take a write while the port is enabled, and
@@ -290,7 +292,18 @@ if request.IsInit:
 
     def _start_source():
         import math
+        import os
+        import sys
         from Antmicro.Renode.Time import ClockEntry
+
+        directory = os.environ.get("BREW_STATE_EMULATION_PERIPHERALS_DIR")
+        if directory and directory not in sys.path:
+            sys.path.insert(0, directory)
+        try:
+            import mains_plant
+        except ImportError:
+            # A runner that names no directory attaches no supply either.
+            mains_plant = None
 
         machine = self.GetMachine()
         port = machine["sysbus.gpioPort%s" % "ABCDEFGHIJK"[source["pin"] // 16]]
@@ -299,11 +312,17 @@ if request.IsInit:
         radians = 2.0 * math.pi * source["millihertz"] / 1000.0 * period / 1000000.0
 
         def sample():
+            # A simulated supply, where one is attached, runs on whatever the
+            # chip is doing: its zero-crossing edges do not stop with the chip.
+            supply = mains_plant.attached() if mains_plant is not None else None
+            if supply is not None:
+                source["ticks"] += 1
+                codes = supply.sample(source["ticks"] * period)
             # A chip held in reset or silent converts nothing and pulses nothing.
             if not _chip_running():
                 return
             for channel in (0, 1):
-                chip["samples"][channel] = int(round(
+                chip["samples"][channel] = codes[channel] if supply is not None else int(round(
                     source["peaks"][channel]
                     * math.sin(radians * source["raised"] + SOURCE_PHASES[channel])))
             chip["ready"] = True
@@ -344,7 +363,7 @@ if request.IsInit:
             "in": [], "samples": [0, 0], "ready": False, "carries_sample": False,
             "samples_read": 0, "frames": 0, "fault": 0, "select": 0, "select_pin": -1,
             "reset_pin": -1, "supply_fault_latched": True, "last_command": 0}
-    source = {"pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0}
+    source = {"pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0, "ticks": 0}
 
 elif request.IsWrite:
     offset = request.Offset

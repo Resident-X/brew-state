@@ -174,6 +174,9 @@ class PlantBridge(object):
         # Reads the seam's commanded levels out of the emulated firmware; set
         # by the driving script, which alone holds the machine's bus.
         self._commanded_levels = None
+        # Whether a commanded plain output's element is powered; None where no
+        # supply is simulated, and every commanded level then heats.
+        self._powered = None
 
         # Converter counts for each converter input, refreshed on every step
         # and read by adc1.py in place of a value the harness injected by
@@ -213,7 +216,8 @@ class PlantBridge(object):
         if self._commanded_levels is not None:
             commanded = self._commanded_levels()
             for plain in PLAIN_OUTPUT_CHANNELS:
-                self.actuation_levels[plain] = commanded[plain]
+                powered = self._powered is None or self._powered(plain)
+                self.actuation_levels[plain] = commanded[plain] if powered else 0
 
     def catch_up(self):
         """Bring a free-running model up to the simulated time now, whether or
@@ -275,6 +279,11 @@ class PlantBridge(object):
         step, for the plain outputs, whose pins say only on or off.
         """
         self._commanded_levels = reader
+
+    def attach_heater_gate(self, powered):
+        """`powered(channel)` says whether a heater's element has power, asked
+        at each free-running advance."""
+        self._powered = powered
 
     def _bind(self):
         lib = self._lib

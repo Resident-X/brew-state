@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1
 type: criterion
 title: The machine stays in standby until the power key is pressed, and the press runs the whole switch-on sequence
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  Run in the simulated machine with no key pressed after it comes up, the firmware image stays in standby for a duration the test states, long enough to show standby is held with no key press and no sequence step begun: no proof-of-life edges, every load commanded off, every indicator and the buzzer off. A press and release of the power key at its pin starts the switch-on sequence in the order the load-power decision states: a brief pulse of each heater that may be pulsed with the load-power contact commanded open, then load power commanded with every load commanded off, then after a 200 ms settle an all-off reading of equal length compared with the contact-open all-off reading, then confirmation. The checking entry of the indication table is shown while the sequence runs. A controller reset returns the machine to standby, never to a point inside the sequence. Out of scope: the outcomes other than ready (load power not confirmed, contact welded, checks that cannot run, a load drawing while commanded off), which sibling leaves deliver, and any readiness for a drink, which this leaf does not claim.
+  Run in the simulated machine with no key pressed after it comes up, the firmware image stays in standby for a duration the test states, long enough to show standby is held with no key press and no sequence step begun: no proof-of-life edges, every load commanded off, every indicator and the buzzer off. A press and release of the power key at its pin starts the switch-on sequence in the order the load-power decision states: a brief pulse of each heater that may be pulsed with the load-power contact commanded open, then load power commanded with every load commanded off, then after a 200 ms settle an all-off reading of equal length compared with the contact-open all-off reading, then confirmation. The checking entry of the indication table is shown while the sequence runs. A controller reset returns the machine to standby, never to a point inside the sequence. A power key already held when the controller comes up or is reset is not a press until it has been released and pressed again. Out of scope: the outcomes other than ready (load power not confirmed, contact welded, checks that cannot run, a load drawing while commanded off), which sibling leaves deliver, and any readiness for a drink, which this leaf does not claim.
 links:
   - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS
     type: criterion-of

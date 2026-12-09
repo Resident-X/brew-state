@@ -5,7 +5,7 @@
  * takes the parameter description the artefact carries and turns it into a
  * parameter record, hands that record to the control-logic entry path so the
  * state estimator behind it reconstructs from the same figures, and then runs
- * the same entry path the host build runs. The control logic it calls is compiled from the same sources,
+ * the machine's switch-on step. The control logic it calls is compiled from the same sources,
  * unchanged: the only difference between this build and the host build is
  * which implementation of the seam is linked behind it.
  *
@@ -34,7 +34,7 @@
  *
  * The indication table travels the same way and is of another kind again: it
  * says how each condition the firmware can raise is shown on the panel. The
- * control path does not read it, but a machine that cannot show its conditions
+ * switch-on step shows its conditions from it, and a machine that cannot show its conditions
  * is not brought up, so a refused table stops the machine here as a refused
  * description does, before the control path starts.
  *
@@ -56,6 +56,7 @@
 #include "reference_limits.h"
 #include "reference_pump_trim.h"
 #include "reference_tolerance.h"
+#include "switch_on.h"
 
 int main(void)
 {
@@ -184,12 +185,30 @@ int main(void)
      * All four records go in through the control path rather than reaching the
      * estimator by a route of their own, so the machine drives from the same
      * description, the same bounds, the same band and the same trim it was
-     * verified against. A refusal here leaves the heater commanded off and the
-     * fault latched, and the loop below keeps it there.
+     * verified against.
      */
-    (void)control_init(&state, &parameters, &budget, &limits, &tolerance, &pump_trim);
+    if (!control_init(&state, &parameters, &budget, &limits, &tolerance, &pump_trim)) {
+        /*
+         * The control path refused what it was given. The switch-on step does
+         * not consult the control state, so stop before it: every load stays
+         * commanded off and no proof of life is ever produced.
+         */
+        for (;;) {
+        }
+    }
+
+    /*
+     * The machine comes up in standby and the switch-on step is the whole loop:
+     * it alone writes the load outputs and produces the proof of life. Nothing
+     * holds a delivery target, so the delivery control step, whose idle path
+     * commands every output off, is not run beside it.
+     */
+    static switch_on_t machine;
+    switch_on_init(&machine, &indication);
 
     for (;;) {
-        (void)control_step(&state);
+        if (switch_on_due(&machine)) {
+            switch_on_step(&machine);
+        }
     }
 }
