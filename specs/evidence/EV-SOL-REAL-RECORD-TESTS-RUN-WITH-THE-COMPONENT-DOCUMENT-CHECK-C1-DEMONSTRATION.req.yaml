@@ -1,0 +1,17 @@
+id: EV-SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK-C1-DEMONSTRATION
+type: evidence
+title: demonstration evidence for SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C1
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2026-12-09T05:27:24.481358Z"
+artifact:
+  kind: inline
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-04f6700756435818
+text: |-
+  Demonstration of C1 (fw:host-closure passes, host tier in a tree holding only HOST_READS files, no path added to HOST_READS). Commit 98ad2a8c moves the two real-machine-record test classes to firmware/tools/record_tests/, which fw:test does not discover and which opens files outside HOST_READS; HOST_READS gains no path (round_gate.py change only widens DOCS_SELECTION). Hosted Linux runs: nightly 48166358787 at 4441582c failed fw:host-closure because those tests read files outside HOST_READS; nightly 48201352807 (hosted Linux runner, 815aca41, containing the move) passed every gate except fw:emulate's two failures, which leaf H fixes, so fw:host-closure passed. Probe run 48234161610 (H/I code, H's three tests on Linux with GITHUB_ACTIONS=true) 3/3 OK. Verdict: satisfied.
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C1
+    type: satisfies

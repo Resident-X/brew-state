@@ -1,0 +1,16 @@
+id: EV-SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK-C2-TEST
+type: evidence
+title: test evidence for SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:27:24.572166Z"
+artifact:
+  kind: external
+  reference: firmware/tools/tests/test_component_docs.py::test_a_change_to_what_the_real_record_tests_open_or_run_selects_the_check,test_a_change_to_none_of_what_the_real_record_tests_open_or_run_leaves_the_check_unselected,test_the_check_runs_the_moved_module_through_the_runner_and_fw_test_does_not_discover_it,test_the_moved_module_imports_nothing_the_selection_leaves_out,test_standard_output_of_the_json_check_parses_as_one_document_while_the_record_tests_run
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-04f6700756435818
+links:
+  - target: SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2
+    type: satisfies
