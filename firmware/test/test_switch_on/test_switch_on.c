@@ -737,7 +737,7 @@ void test_unconfirmed_load_power_is_released_and_the_whole_sequence_runs_again_e
     TEST_ASSERT_NOT_EQUAL(SWITCH_ON_RETRY_WAIT, machine.state);
 }
 
-/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: After about 10 minutes without confirmation the load power not confirmed entry is shown; the 10 minutes run from the first release for want of a draw after the press. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state. The test asserts the time to the fault within a tolerance: the report comes at 600 s from the first release, or at the end of the attempt then running, which is under 3 s
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: After about 10 minutes without confirmation the load power not confirmed entry is shown; the 10 minutes run from the first release for want of a draw after the press. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state. The test asserts the time to the fault within a tolerance: the report comes at 600 s from the first release, within one control step, so that the report made by the retry wait itself is what the test reads and not the end of a further attempt
 void test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_retries(void)
 {
     supply.heater_ma[0] = 0;
@@ -747,7 +747,8 @@ void test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_
     const uint32_t reported = run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
 
     TEST_ASSERT_TRUE(reported - first_release >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS);
-    TEST_ASSERT_TRUE(reported - first_release < SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 3000u);
+    TEST_ASSERT_TRUE(reported - first_release <=
+                     SWITCH_ON_NOT_CONFIRMED_AFTER_MS + CONTROL_STEP_INTERVAL_MS);
     /* An attempt about every 30 s and a half through the ten minutes. */
     TEST_ASSERT_TRUE(supply.attempts >= 19u && supply.attempts <= 20u);
     TEST_ASSERT_EQUAL_UINT32(0u, supply.attempts_with_a_load_on);
@@ -822,7 +823,7 @@ void test_a_retry_that_confirms_ends_in_ready_and_a_fresh_press_restarts_the_ten
     const uint32_t release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
     const uint32_t reported = run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
     TEST_ASSERT_TRUE(reported - release >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS);
-    TEST_ASSERT_TRUE(reported - release < SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 3000u);
+    TEST_ASSERT_TRUE(reported - release <= SWITCH_ON_NOT_CONFIRMED_AFTER_MS + CONTROL_STEP_INTERVAL_MS);
 }
 
 /// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: Once load power is confirmed it is kept available while the machine is switched on: over a duration long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use
