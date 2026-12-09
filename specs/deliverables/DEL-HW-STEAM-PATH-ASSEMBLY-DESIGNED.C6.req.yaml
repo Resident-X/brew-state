@@ -1,0 +1,13 @@
+id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C6
+type: criterion
+title: Each part added to join the brew-path transducer to the brew path is rated for the brew pump's maximum pressure at the coffee side's highest water temperature
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  The brew-path transducer joins the brew path through parts this task adds: the PTFE tube, its fittings, any adaptor to the transducer's thread and the seal on that thread. Each such part holds the brew pump's water at whatever tap position the brew-path inspection gives, so each is rated, from its maker's current document, at or above the brew pump's own maximum pressure at the coffee side's highest water temperature, with both figures and their sources recorded beside the rating. Where a maker publishes figures that disagree, the lower governs, and a rating that cannot be sourced fails. The tap's siting is not judged here.
+links:
+  - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
+    type: criterion-of

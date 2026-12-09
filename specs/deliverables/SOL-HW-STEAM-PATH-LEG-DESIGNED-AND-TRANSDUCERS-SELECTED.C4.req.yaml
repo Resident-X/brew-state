@@ -1,0 +1,12 @@
+id: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C4
+type: criterion
+title: Each part joining the brew-path transducer to the brew path is rated at or above 15 bar at 113 degC from its maker's document
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Every part this leaf selects to join the brew-path transducer to the brew path (the PTFE tube, its nut, olive and insert, the adaptor to the transducer's thread and the seal on that thread) is rated, from its maker's current document, at or above the brew pump's maximum pressure, 15 bar (the machine record's section Protection, coffee side), at the coffee thermostat's upper trip bound, 113 degC, the brew-path part's media temperature basis in C2. The rating's arithmetic is shown where it is derived (a working pressure taken from a burst figure, or a temperature reduction factor), and where a maker publishes figures that disagree, both are recorded and the lower governs; a temperature between two tabulated reduction factors takes the factor of the next tabulated temperature above it. A rating that cannot be sourced, or that falls below either figure, fails. Out of scope: the brew tap's siting and fitting on the machine.
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED
+    type: criterion-of
