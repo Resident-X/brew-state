@@ -430,17 +430,39 @@ monitor.Parse(r"include @%(controller)s")
 '''
 
 
+#: Run ahead of the watching stand-in: as main is entered, control_init is made
+#: to return false at once (movs r0, #0; bx lr), as it does for a description it
+#: refuses. The image is patched only once the runner has checked it.
+REFUSE = '''
+REFUSE_BUS = monitor.Machine.SystemBus
+
+
+def refuse_control(cpu, address):
+    entry = REFUSE_BUS.GetSymbolAddress("control_init")
+    REFUSE_BUS.WriteWord(entry, 0x2000)
+    REFUSE_BUS.WriteWord(entry + 2, 0x4770)
+    with open(r"%(refused)s", "a") as handle:
+        handle.write("refused\\n")
+
+
+monitor.Machine["sysbus.cpu"].AddHook(REFUSE_BUS.GetSymbolAddress("main"), refuse_control)
+'''
+
+
 class Machine(object):
     """The runner on the target artefact, with the watching stand-in."""
 
-    def __init__(self, test):
+    def __init__(self, test, refuse_control=False):
         directory = tempfile.mkdtemp()
         test.addCleanup(shutil.rmtree, directory, True)
         self.cue = os.path.join(directory, "cue")
         self.ack = os.path.join(directory, "ack")
         self.dumped = os.path.join(directory, "dump")
+        self.refused = os.path.join(directory, "refused")
         script = os.path.join(directory, "watch.py")
         with open(script, "w", encoding="utf-8") as handle:
+            if refuse_control:
+                handle.write(REFUSE % {"refused": self.refused})
             handle.write(WATCH % {"peripherals": base.PERIPHERALS, "cue": self.cue,
                                   "ack": self.ack, "dump": self.dumped,
                                   "controller": runner.CONTROLLER})
@@ -646,6 +668,21 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assert_standby(later)
         self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"],
                          record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+    # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: A pulse commands one heater for five whole mains cycles starting at a supply zero crossing, with every other load off, and the aggregate mains current is read over the last four cycles, ending at a zero crossing, by the same reading operation that takes the all-off readings. Cycles are counted from the zero-crossing edges the main board presents, two falling edges per mains cycle as its supply-timing front end records, so a whole cycle is two counted edges; they are never assumed from a nominal supply frequency, and a test holds the five-cycle pulse and the four-cycle reading to simulated time at the plant's supply frequency. A rise of at least 1.0 A over the post-close all-off reading of equal length, taken after load power is commanded and has settled, is a confirming draw. The heaters pulsed with the contact open are pulsed first to confirm, the coffee heater first and the steam heater only where the coffee heater does not draw, and only their draw confirms; a heater is pulsed only where its casting temperature is established (its reading carries a valid status) and below the existing protection trip point for that thermoblock; a heater not pulsed with the contact open is pulsed, if at all, only after none of those draws, and its draw never confirms (that later pulse and the outcome it gives are delivered by the cannot-run leaf). With the coffee heater injected open, load power is still confirmed by the steam heater where it was pulsed with the contact open. Where no pulsed heater gives a confirming draw (both heaters injected open), load power is released and the ready entry is never shown. A confirmed run ends with the ready entry shown on the indicator and buzzer pins: switched on, checks passed and load power confirmed with every load off, with no thermal claim. Out of scope: what follows when no heater draws, which the retry leaf delivers, and the cases where the checks cannot run.
+    def test_a_refused_control_description_never_starts_the_switch_on(self):
+        machine = Machine(self, refuse_control=True)
+        machine.after(0.5)
+        self.assertTrue(os.path.exists(machine.refused), "control_init was not made to refuse")
+        machine.tap()
+        record = machine.after(2.5)
+        self.assert_standby(record)
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        first, crossings, readings = machine.dump()
+        self.assertIsNone(first)
+        self.assertEqual(readings, [])
+        self.assertEqual(drive_pulses(crossings), [])
+        self.assertEqual([r for r in machine.lines() if r.get("reason") == "change"], [])
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: With the coffee heater injected open, load power is still confirmed by the steam heater. Where no pulsed heater gives a confirming draw (both heaters injected open), load power is released and the ready entry is never shown
     def test_the_injected_heaters_are_confirmed_by_the_other_or_never_ready(self):

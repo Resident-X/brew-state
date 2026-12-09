@@ -185,10 +185,17 @@ int main(void)
      * All four records go in through the control path rather than reaching the
      * estimator by a route of their own, so the machine drives from the same
      * description, the same bounds, the same band and the same trim it was
-     * verified against. A refusal here leaves the heater commanded off and the
-     * fault latched.
+     * verified against.
      */
-    (void)control_init(&state, &parameters, &budget, &limits, &tolerance, &pump_trim);
+    if (!control_init(&state, &parameters, &budget, &limits, &tolerance, &pump_trim)) {
+        /*
+         * The control path refused what it was given. The switch-on step does
+         * not consult the control state, so stop before it: every load stays
+         * commanded off and no proof of life is ever produced.
+         */
+        for (;;) {
+        }
+    }
 
     /*
      * The machine comes up in standby and the switch-on step is the whole loop:
