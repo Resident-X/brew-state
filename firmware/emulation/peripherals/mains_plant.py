@@ -21,14 +21,29 @@
 # Each element is switched at the supply's zero crossings, as the heater wall
 # board's zero-cross switching does: what its drive pin is at a crossing decides
 # the half-cycle that follows. It conducts only while the contact is closed and
-# it is not injected open.
+# it is not injected open, and while no injection holds the contact open.
 
 import math
 
 COFFEE = 0
 STEAM = 1
 
-INJECTIONS = {"coffee-heater-open": COFFEE, "steam-heater-open": STEAM}
+# What a named injection does to the plant. An injection is a name and its
+# effect, and a further failure is a further entry of INJECTIONS carrying the
+# effect it has: `element` is the heater element it leaves drawing and heating
+# nothing, or None; `contact_open` holds the load-power contact open although
+# the proof-of-life edges arrive.
+class Effect(object):
+    def __init__(self, element=None, contact_open=False):
+        self.element = element
+        self.contact_open = contact_open
+
+
+INJECTIONS = {
+    "coffee-heater-open": Effect(element=COFFEE),
+    "steam-heater-open": Effect(element=STEAM),
+    "load-power-will-not-make": Effect(contact_open=True),
+}
 
 LOW_PHASE_MIN_US = 100
 HIGH_PHASE_MIN_US = 50
@@ -90,6 +105,10 @@ class MainsPlant(object):
         """Bring the contact up to `now_us`."""
         if self._run_since is None:
             return
+        if self.contact_closed and self.holds_contact_open():
+            self.contact_closed = False
+            self.opened_us = now_us
+            self.conducting = [False, False]
         if now_us - self.last_edge_us >= HOLD_US:
             if self.contact_closed:
                 self.contact_closed = False
@@ -97,6 +116,7 @@ class MainsPlant(object):
                 self.conducting = [False, False]
             self._run_since = None
         elif (not self.contact_closed and self._edges >= 2
+              and not self.holds_contact_open()
               and now_us - self._run_since >= OPERATE_US):
             self.contact_closed = True
 
@@ -133,9 +153,10 @@ class MainsPlant(object):
     # --- the elements -----------------------------------------------------
 
     def inject(self, name):
-        element = INJECTIONS[name]
+        effect = INJECTIONS[name]
         self.injected.add(name)
-        self.conducting[element] = False
+        if effect.element is not None:
+            self.conducting[effect.element] = False
 
     def clear(self, name):
         if name not in INJECTIONS:
@@ -143,7 +164,11 @@ class MainsPlant(object):
         self.injected.discard(name)
 
     def is_open(self, element):
-        return any(INJECTIONS[name] == element for name in self.injected)
+        return any(INJECTIONS[name].element == element for name in self.injected)
+
+    def holds_contact_open(self):
+        """Whether an injection keeps the contact from closing, edges or not."""
+        return any(INJECTIONS[name].contact_open for name in self.injected)
 
     def heats(self, element):
         """Whether a driven element heats its casting."""

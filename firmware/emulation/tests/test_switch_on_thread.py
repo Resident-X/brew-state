@@ -156,7 +156,10 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         bench.run(100000)
         self.assertEqual(bench.supply.current_amps(), 0.055)
 
-        for name, element in sorted(mains_plant.INJECTIONS.items()):
+        for name, effect in sorted(mains_plant.INJECTIONS.items()):
+            element = effect.element
+            if element is None:
+                continue
             with self.subTest(injected=name):
                 bench = Bench()
                 bench.alive = True
@@ -169,6 +172,40 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
                 bench.supply.clear(name)
                 bench.run(20000)
                 self.assertGreater(bench.supply.element_amps(element), 4.0)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. Clearing the injection lets the next retry confirm
+    def test_a_contact_that_will_not_make_stays_open_while_edges_arrive_and_closes_when_cleared(self):
+        self.assertTrue(mains_plant.INJECTIONS["load-power-will-not-make"].contact_open)
+        bench = Bench()
+        bench.driven = [True, True]
+        bench.supply.inject("load-power-will-not-make")
+        bench.alive = True
+        bench.run(300000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0) or bench.supply.heats(1))
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertGreater(bench.supply.last_edge_us, bench.now - 20000)
+        self.assertEqual(bench.supply.injected, {"load-power-will-not-make"})
+
+        bench.supply.clear("load-power-will-not-make")
+        bench.run(40000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertGreater(bench.supply.current_amps(), 8.0)
+
+        # Injected while it is closed, it opens at once and the elements stop.
+        bench.supply.inject("load-power-will-not-make")
+        bench.run(40000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertIsNotNone(bench.supply.opened_us)
+
+        # Together with a heater injected open it takes the heater's effect too.
+        bench.supply.inject("coffee-heater-open")
+        bench.supply.clear("load-power-will-not-make")
+        bench.run(40000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0))
+        self.assertTrue(bench.supply.heats(1))
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The plant gains the supply voltage and zero crossing; the zero-crossing input is driven by the plant as two falling edges per supply cycle
     def test_the_zero_crossing_falls_twice_a_cycle_just_after_each_crossing(self):
@@ -244,17 +281,21 @@ class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 class TheRunnersFailureCommands(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands for coffee heater open and steam heater open, and refuses an unknown failure name, listing the names it accepts
-    def test_inject_and_clear_take_the_two_failures_and_refuse_any_other_by_listing_them(self):
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: the laptop runner gains the inject and clear command for load power will not make
+    def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
+        names = sorted(mains_plant.INJECTIONS)
+        self.assertEqual(names, ["coffee-heater-open", "load-power-will-not-make",
+                                 "steam-heater-open"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
-            for name in ("coffee-heater-open", "steam-heater-open"):
+            for name in names:
                 self.assertEqual(loop.handle("%s %s" % (command, name)),
                                  "%s %s" % (command, name))
             for line in (command, command + " pump-open", command + " coffee-heater-open x"):
                 with self.subTest(line=line):
                     with self.assertRaises(runner.Refused) as refused:
                         loop.handle(line)
-                    self.assertIn("coffee-heater-open steam-heater-open", str(refused.exception))
+                    self.assertIn(" ".join(names), str(refused.exception))
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: refuses an unknown failure name, listing the names it accepts, in both the JSON and the text output
     def test_a_refusal_lists_the_failures_in_both_outputs(self):
@@ -262,7 +303,7 @@ class TheRunnersFailureCommands(unittest.TestCase):
             status, lines, machine = rig.converse_with(b"inject welded\n", text=text)
             self.assertEqual(status, 0)
             self.assertEqual(machine.sent, ["start", "stop"])
-            self.assertIn("coffee-heater-open steam-heater-open", lines[1])
+            self.assertIn(" ".join(sorted(mains_plant.INJECTIONS)), lines[1])
             self.assertIn("welded", lines[1])
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands; injection is never reachable over the controller's protocol
@@ -271,7 +312,8 @@ class TheRunnersFailureCommands(unittest.TestCase):
 
         def scenario(emulator):
             for line in ("inject coffee-heater-open", "inject steam-heater-open",
-                         "clear coffee-heater-open", "report"):
+                         "inject load-power-will-not-make", "clear coffee-heater-open",
+                         "clear load-power-will-not-make", "report"):
                 emulator.command(line)
             seen.append(sorted(emulator.names["supply"].injected))
             emulator.command("stop")
@@ -783,6 +825,160 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertGreater(len(after), 20)
         self.assertTrue(all(c[1] or c[2] for c in after), "the drive pin did not stay high")
         self.assertEqual(sum(c[4] + c[5] for c in after), 0)
+
+
+class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
+
+    def assert_ready(self, record):
+        truth = record["simulator_truth"]
+        self.assertEqual([n for n, on in record["indicators"].items() if on], ["PWR"])
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+
+    @staticmethod
+    def attempts(samples):
+        """(release, first sighting) of each attempt after the first, from the
+        reports' proof-of-life truth: an attempt is the proof-of-life edges coming
+        back after at least 10 s without them. The release is the last edge before
+        the stall; the sighting is the report that first showed the edges back."""
+        found = []
+        previous = None
+        for sim_s, last_edge_s in samples:
+            if last_edge_s is None:
+                continue
+            if previous is not None and last_edge_s != previous and sim_s - previous > 10.0:
+                found.append((previous, sim_s))
+            previous = last_edge_s
+        return found
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field reads load power not confirmed. Once that entry is shown no further attempt is made
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; the state line's condition field reads the checking or retrying condition while waiting and load power not confirmed after the ten minutes
+    def test_a_contact_that_will_not_make_is_retried_about_every_30_s_and_reported_after_10_minutes(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        samples = []
+        conditions = []
+        record = machine.after(0.5)
+        # 10 minutes from the first release, the attempt then running, and a minute
+        # of the machine left alone after the report.
+        deadline = None
+        while deadline is None or record["sim_s"] < deadline:
+            record = machine.after(0.5)
+            truth = record["simulator_truth"]
+            samples.append((record["sim_s"], truth["proof_of_life_last_edge_s"]))
+            conditions.append((record["sim_s"], record["condition"]))
+            self.assertFalse(truth["load_power_contact_closed"])
+            self.assertEqual(truth["injected"], ["load-power-will-not-make"])
+            self.assertEqual(truth["current_a_rms"], 0.055)
+            if deadline is None and record["sim_s"] > 5.0:
+                first_release = self.attempts_first_release(samples)
+                if first_release is not None:
+                    deadline = first_release + 600.0 + 60.0
+        first_release = self.attempts_first_release(samples)
+
+        # The retrying entry while waiting, from the pins: PWR flashing slowly.
+        waiting = [c for at, c in conditions if first_release + 3.0 < at < first_release + 25.0]
+        self.assertTrue(waiting)
+        self.assertEqual(set(waiting), {"checking-or-retrying"})
+
+        # An attempt about every 30 s from each release: the 30 s, the 0.55 s the
+        # sequence takes before its first edge, and a reporting step of under a
+        # second and a half.
+        attempts = self.attempts(samples)
+        self.assertGreaterEqual(len(attempts), 18)
+        self.assertLessEqual(len(attempts), 20)
+        for release, seen in attempts:
+            self.assertGreaterEqual(seen - release, 30.0)
+            self.assertLessEqual(seen - release, 33.0)
+
+        # The fault: the first sound the buzzer makes, which the retrying entry
+        # never makes, 600 s after the first release or at the end of the attempt
+        # then running, which takes under 3 s.
+        lines = [r for r in machine.lines() if r.get("reason") == "change"]
+        sounding = [r for r in lines if r["buzzer"]]
+        self.assertTrue(sounding, "the needs-you sound was never heard")
+        reported = sounding[0]["sim_s"]
+        self.assertGreaterEqual(reported - first_release, 600.0)
+        self.assertLessEqual(reported - first_release, 603.0)
+        # Three beeps, one every 250 ms, each lit for 125 ms (and the 10 ms window).
+        beeps = [r["sim_s"] for i, r in enumerate(lines)
+                 if r["buzzer"] and (i == 0 or not lines[i - 1]["buzzer"])
+                 and r["sim_s"] < reported + 5.0]
+        self.assertEqual(len(beeps), 3)
+        self.assertAlmostEqual(beeps[1] - beeps[0], 0.25, delta=0.04)
+        self.assertAlmostEqual(beeps[2] - beeps[1], 0.25, delta=0.04)
+
+        # From then on the entry reads load power not confirmed, the key flashing
+        # fast, and nothing more is attempted: no proof-of-life edge, contact open.
+        later = [c for at, c in conditions if at > reported + 3.0]
+        self.assertTrue(later)
+        self.assertEqual(set(later), {"load-power-not-confirmed"})
+        after = [r for r in lines if r["sim_s"] > reported + 1.0]
+        pwr = [r for r in after if r["indicators"]["PWR"]]
+        self.assertTrue(pwr and any(not r["indicators"]["PWR"] for r in after))
+        self.assertAlmostEqual(after[1]["sim_s"] - after[0]["sim_s"], 0.125, delta=0.03)
+        released = [last for at, last in samples if at > reported + 1.0]
+        self.assertEqual(len(set(released)), 1)
+        self.assertEqual([r for r in lines if r["sim_s"] > reported + 5.0 and r["buzzer"]], [])
+
+    @staticmethod
+    def attempts_first_release(samples):
+        """The last proof-of-life edge before the first stall of 5 s: the first
+        release for want of a draw."""
+        previous = None
+        for sim_s, last_edge_s in samples:
+            if last_edge_s is None:
+                continue
+            if previous is not None and sim_s - last_edge_s > 5.0:
+                return last_edge_s
+            previous = last_edge_s
+        return None
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: Clearing the injection lets the next retry confirm and end in ready
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: A retry that confirms ends in ready
+    def test_clearing_the_injection_lets_the_next_retry_confirm_and_end_in_ready(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(6.0)
+        truth = record["simulator_truth"]
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertIsNotNone(truth["proof_of_life_last_edge_s"])
+        self.assertEqual(record["condition"], "checking-or-retrying")
+        self.assertFalse(record["buzzer"])
+
+        machine.session.send("clear load-power-will-not-make")
+        record = machine.after(2.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(record["condition"], "checking-or-retrying")
+
+        # The retry is 30 s after the release, a little over 2 s after the press.
+        record = machine.after(34.0)
+        self.assert_ready(record)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        sounding = [r for r in machine.lines() if r.get("reason") == "change" and r["buzzer"]]
+        self.assertTrue(sounding)
+        self.assertGreater(sounding[0]["sim_s"], 30.0)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: Once load power is confirmed it is kept available while the machine is switched on: over a duration long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens
+    def test_confirmed_load_power_is_kept_through_several_retry_intervals(self):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        self.assert_ready(machine.after(2.5))
+        # More than three retry intervals of the 30 s a release would have cost.
+        record = machine.after(100.0)
+        truth = record["simulator_truth"]
+        self.assert_ready(record)
+        self.assertIsNone(truth["contact_opened_s"])
+        self.assertLessEqual(truth["proof_of_life_longest_gap_s"], 0.012)
+        self.assertGreater(truth["proof_of_life_last_edge_s"], record["sim_s"] - 0.05)
+        self.assertEqual(truth["injected"], [])
 
 
 if __name__ == "__main__":

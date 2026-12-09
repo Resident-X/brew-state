@@ -27,7 +27,7 @@
 #define HISTORY 64u
 #define PWR_BIT 1u
 #define HOLD_MS 100u
-#define PULSES_MAX 16u
+#define PULSES_MAX 128u
 
 static indication_table_t table;
 static switch_on_t machine;
@@ -57,6 +57,11 @@ static struct {
     uint32_t first_rise_ms;
     uint32_t longest_gap_ms;
     bool rose_with_a_load_on;
+    /* Each attempt's first proof-of-life edge, and how many came with a load on. */
+    uint32_t attempts;
+    uint32_t attempts_with_a_load_on;
+    /* Whether the attempt running has commanded load power yet. */
+    bool commanded;
     pulse_t pulses[PULSES_MAX];
     uint32_t pulse_count;
     bool pin[2];
@@ -155,11 +160,21 @@ static void observe(void)
         if (supply.rises == 0u) {
             supply.first_rise_ms = supply.now_ms;
             supply.rose_with_a_load_on = any_load_driven();
+        }
+        if (supply.rises == 0u || supply.now_ms - supply.last_rise_ms > HOLD_MS) {
+            supply.attempts++;
+            supply.commanded = true;
+            if (any_load_driven()) {
+                supply.attempts_with_a_load_on++;
+            }
         } else if (supply.now_ms - supply.last_rise_ms > supply.longest_gap_ms) {
             supply.longest_gap_ms = supply.now_ms - supply.last_rise_ms;
         }
         supply.rises = rises;
         supply.last_rise_ms = supply.now_ms;
+    }
+    if (machine.state == SWITCH_ON_RETRY_WAIT) {
+        supply.commanded = false;
     }
     for (uint32_t heater = 0u; heater < 2u; heater++) {
         const bool high = hw_sim_output((hw_output_channel_t)heater) != 0u;
@@ -168,7 +183,7 @@ static void observe(void)
             pulse_t *const pulse = &supply.pulses[supply.pulse_count++];
             pulse->channel = heater;
             pulse->half_cycles = 0u;
-            pulse->contact_commanded = supply.rises > 0u;
+            pulse->contact_commanded = supply.commanded;
             pulse->started_ms = supply.now_ms;
         }
         supply.pin[heater] = high;
@@ -258,16 +273,16 @@ static void assert_standby(void)
     TEST_ASSERT_FALSE(hw_sim_buzzer());
 }
 
-static void assert_released(void)
+static void assert_released(switch_on_state_t outcome, indication_condition_t condition)
 {
-    TEST_ASSERT_EQUAL_INT(SWITCH_ON_HELD_OFF, machine.state);
+    TEST_ASSERT_EQUAL_INT(outcome, machine.state);
     TEST_ASSERT_FALSE(any_load_driven());
     const uint32_t rises = hw_sim_proof_of_life_rises();
     run_ms(500u);
     TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
     TEST_ASSERT_FALSE(hw_sim_proof_of_life());
     TEST_ASSERT_FALSE(any_load_driven());
-    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CHECKING_OR_RETRYING, machine.render.condition);
+    TEST_ASSERT_EQUAL_INT(condition, machine.render.condition);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: with no key pressed after it comes up, the firmware stays in standby: no proof-of-life edges, every load commanded off, every indicator and the buzzer off
@@ -410,7 +425,7 @@ void test_no_draw_releases_load_power_and_never_shows_ready(void)
         TEST_ASSERT_FALSE(hw_sim_buzzer());
     }
     TEST_ASSERT_TRUE(supply.rises > 0u);
-    assert_released();
+    assert_released(SWITCH_ON_RETRY_WAIT, INDICATION_CONDITION_CHECKING_OR_RETRYING);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: A rise of at least 1.0 A over the post-close all-off reading of equal length is a confirming draw
@@ -426,7 +441,7 @@ void test_a_rise_of_exactly_one_amp_confirms_and_less_does_not(void)
     supply.heater_ma[1] = 990;
     press_power();
     run_ms(2000u);
-    TEST_ASSERT_EQUAL_INT(SWITCH_ON_HELD_OFF, machine.state);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_RETRY_WAIT, machine.state);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: a heater is pulsed only where its casting temperature is established and below the existing protection trip point; only the draw of a heater pulsed with the contact open confirms
@@ -536,7 +551,7 @@ void test_a_heater_not_pulsed_open_does_not_confirm(void)
     run_ms(600u);
     castings(20000, 20000);
     run_ms(1500u);
-    assert_released();
+    assert_released(SWITCH_ON_RETRY_WAIT, INDICATION_CONDITION_CHECKING_OR_RETRYING);
     for (uint32_t i = 0u; i < supply.pulse_count; i++) {
         TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[i].channel);
     }
@@ -550,7 +565,7 @@ void test_load_power_is_never_commanded_without_a_passed_open_check(void)
     run_ms(2000u);
     TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
     TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
-    assert_released();
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
 
     setUp();
     hw_sim_set_sensor(HW_SENSOR_BREW_TEMPERATURE, HW_READING_FAILED, 0);
@@ -559,7 +574,7 @@ void test_load_power_is_never_commanded_without_a_passed_open_check(void)
     run_ms(2000u);
     TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
     TEST_ASSERT_EQUAL_UINT32(0u, supply.pulse_count);
-    assert_released();
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: then load power commanded with every load commanded off, then after a 200 ms settle an all-off reading of equal length
@@ -590,7 +605,7 @@ void test_the_post_close_reading_is_compared_with_the_contact_open_one(void)
     press_power();
     run_ms(2000u);
     TEST_ASSERT_EQUAL_UINT32(2u, supply.pulse_count);
-    assert_released();
+    assert_released(SWITCH_ON_LOAD_DRAWS, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF);
 
     setUp();
     supply.off_load_ma = 49;
@@ -611,7 +626,7 @@ void test_a_reading_that_cannot_be_trusted_ends_short_of_ready(void)
         run_ms(2000u);
         TEST_ASSERT_EQUAL_UINT32(0u, supply.pulse_count);
         TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
-        assert_released();
+        assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
     }
 
     setUp();
@@ -621,7 +636,7 @@ void test_a_reading_that_cannot_be_trusted_ends_short_of_ready(void)
     }
     supply.reading_status = HW_READING_FAILED;
     run_ms(1000u);
-    assert_released();
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: a pulse is counted from zero-crossing edges, so edges that stop leave no heater commanded
@@ -633,7 +648,7 @@ void test_edges_lost_during_a_pulse_leave_no_heater_on(void)
     }
     supply.edges_lost = true;
     run_ms(40u);
-    assert_released();
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: A pulse commands one heater with every other load off; a command the seam refuses ends the checks with nothing driven
@@ -642,8 +657,204 @@ void test_a_refused_heater_command_ends_the_checks(void)
     hw_sim_set_output_channel_refused(ACTUATION_CHANNEL_BREW_HEATER, true);
     press_power();
     run_ms(2000u);
-    TEST_ASSERT_EQUAL_INT(SWITCH_ON_HELD_OFF, machine.state);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
     TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+}
+
+/* Run until the machine is in `state`, for at most `limit_ms`; the time it was
+ * first seen in it. */
+static uint32_t run_until(switch_on_state_t state, uint32_t limit_ms)
+{
+    for (uint32_t i = 0u; i < limit_ms && machine.state != state; i++) {
+        run_ms(1u);
+    }
+    TEST_ASSERT_EQUAL_INT(state, machine.state);
+    return supply.now_ms;
+}
+
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release
+void test_unconfirmed_load_power_is_released_and_the_whole_sequence_runs_again_every_30_s(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    const uint32_t first_release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    TEST_ASSERT_TRUE(rises > 0u);
+    TEST_ASSERT_EQUAL_UINT32(4u, supply.pulse_count);
+
+    /* The wait: load power released, nothing driven, and the retrying entry, which
+     * flashes. Left alone, a pump the sequence did not command stays off at the
+     * retry because the sequence commands every load off before it begins. */
+    bool lit = false;
+    bool dark = false;
+    while (supply.now_ms - first_release < SWITCH_ON_RETRY_INTERVAL_MS - 100u) {
+        run_ms(10u);
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_RETRY_WAIT, machine.state);
+        TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CHECKING_OR_RETRYING,
+                              machine.render.condition);
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+        TEST_ASSERT_FALSE(any_load_driven());
+        TEST_ASSERT_FALSE(hw_sim_buzzer());
+        lit = lit || hw_sim_indicators() == PWR_BIT;
+        dark = dark || hw_sim_indicators() == 0u;
+    }
+    TEST_ASSERT_TRUE(lit && dark);
+    TEST_ASSERT_FALSE(contact_closed());
+    (void)hw_output_set(ACTUATION_CHANNEL_PUMP, ACTUATION_FULL_SCALE);
+    (void)hw_output_set(ACTUATION_CHANNEL_STEAM_PUMP, ACTUATION_FULL_SCALE);
+
+    /* The retry begins 30 s after the release, within the pass that finds the
+     * interval over: a pass is at most the control step interval, plus the
+     * millisecond this test steps in. */
+    uint32_t started = supply.now_ms;
+    while (machine.state == SWITCH_ON_RETRY_WAIT) {
+        run_ms(1u);
+        started = supply.now_ms;
+    }
+    TEST_ASSERT_TRUE(started - first_release >= SWITCH_ON_RETRY_INTERVAL_MS);
+    TEST_ASSERT_TRUE(started - first_release <= SWITCH_ON_RETRY_INTERVAL_MS + CONTROL_STEP_INTERVAL_MS + 1u);
+    TEST_ASSERT_FALSE(any_load_driven());
+
+    /* The second attempt is the whole sequence: the weld pulse of each heater with
+     * the contact open, the all-off check after closing, then each confirmation. */
+    const uint32_t second_release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(8u, supply.pulse_count);
+    for (uint32_t i = 4u; i < 8u; i++) {
+        TEST_ASSERT_EQUAL_UINT32(i % 2u, supply.pulses[i].channel);
+        TEST_ASSERT_EQUAL(i >= 6u, supply.pulses[i].contact_commanded);
+    }
+    TEST_ASSERT_EQUAL_UINT32(2u, supply.attempts);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.attempts_with_a_load_on);
+    TEST_ASSERT_TRUE(second_release - started < 3000u);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > rises);
+
+    /* And the interval runs from this release, not from the first. */
+    run_ms(SWITCH_ON_RETRY_INTERVAL_MS - 200u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_RETRY_WAIT, machine.state);
+    run_ms(400u);
+    TEST_ASSERT_NOT_EQUAL(SWITCH_ON_RETRY_WAIT, machine.state);
+}
+
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: After about 10 minutes without confirmation the load power not confirmed entry is shown; the 10 minutes run from the first release for want of a draw after the press. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state. The test asserts the time to the fault within a tolerance: the report comes at 600 s from the first release, or at the end of the attempt then running, which is under 3 s
+void test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_retries(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    const uint32_t first_release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    const uint32_t reported = run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+
+    TEST_ASSERT_TRUE(reported - first_release >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS);
+    TEST_ASSERT_TRUE(reported - first_release < SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 3000u);
+    /* An attempt about every 30 s and a half through the ten minutes. */
+    TEST_ASSERT_TRUE(supply.attempts >= 19u && supply.attempts <= 20u);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.attempts_with_a_load_on);
+    TEST_ASSERT_EQUAL_UINT32(4u * supply.attempts, supply.pulse_count);
+
+    const indication_entry_t *const entry =
+        &table.entries[INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED];
+    const indication_sound_t *const sound = &table.sounds[entry->sound];
+    TEST_ASSERT_EQUAL_INT(INDICATION_SOUND_NEEDS_YOU, entry->sound);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED, machine.render.condition);
+
+    /* The needs-you pattern on the buzzer, sampled in the middle of each beep and
+     * of each gap, played once; and the entry's keys on its rhythm. */
+    const uint32_t period = sound->on_ms + sound->off_ms;
+    bool lit = false;
+    bool dark = false;
+    uint32_t t = 0u;
+    for (uint32_t beep = 0u; beep <= sound->beeps; beep++) {
+        run_ms(beep * period + sound->on_ms / 2u - t);
+        t = beep * period + sound->on_ms / 2u;
+        TEST_ASSERT_EQUAL(beep < sound->beeps, hw_sim_buzzer());
+        run_ms(sound->on_ms);
+        t += sound->on_ms;
+        TEST_ASSERT_FALSE(hw_sim_buzzer());
+    }
+    for (uint32_t i = 0u; i < 2u * (table.rhythms[entry->rhythm].on_ms + table.rhythms[entry->rhythm].off_ms); i++) {
+        lit = lit || hw_sim_indicators() == entry->keys;
+        dark = dark || hw_sim_indicators() == 0u;
+        run_ms(1u);
+    }
+    TEST_ASSERT_TRUE(lit && dark);
+
+    /* Nothing more is attempted, however long it is left. */
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t pulses = supply.pulse_count;
+    for (int i = 0; i < 120; i++) {
+        run_ms(1000u);
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_NOT_CONFIRMED, machine.state);
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        TEST_ASSERT_FALSE(any_load_driven());
+        TEST_ASSERT_FALSE(contact_closed());
+    }
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+}
+
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: A retry that confirms ends in ready
+void test_a_retry_that_confirms_ends_in_ready_and_a_fresh_press_restarts_the_ten_minutes(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    run_ms(10000u);
+    supply.heater_ma[0] = 4360;
+    const uint32_t before = supply.pulse_count;
+    run_until(SWITCH_ON_READY, 40000u);
+    /* The retry's weld pulse came first, with the contact open. */
+    TEST_ASSERT_FALSE(supply.pulses[before].contact_commanded);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[before].channel);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_READY, machine.render.condition);
+    TEST_ASSERT_TRUE(contact_closed());
+
+    /* A second unconfirmed run after a reset and press counts its ten minutes from
+     * its own first release, not from an earlier one's. */
+    come_up();
+    supply.heater_ma[0] = 0;
+    run_ms(100u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_ms(60u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+    const uint32_t release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    const uint32_t reported = run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+    TEST_ASSERT_TRUE(reported - release >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS);
+    TEST_ASSERT_TRUE(reported - release < SWITCH_ON_NOT_CONFIRMED_AFTER_MS + 3000u);
+}
+
+/// SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: Once load power is confirmed it is kept available while the machine is switched on: over a duration long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use
+void test_confirmed_load_power_is_kept_across_several_retry_intervals(void)
+{
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t passes = supply.passes;
+    const uint32_t pulses = supply.pulse_count;
+    const uint32_t attempts = supply.attempts;
+    uint32_t longest_gap_ms = 0u;
+    uint32_t last_rise_ms = supply.now_ms;
+    uint32_t seen = rises;
+
+    for (uint32_t i = 0u; i < 4u * SWITCH_ON_RETRY_INTERVAL_MS; i++) {
+        run_ms(1u);
+        if (hw_sim_proof_of_life_rises() != seen) {
+            seen = hw_sim_proof_of_life_rises();
+            if (supply.now_ms - last_rise_ms > longest_gap_ms) {
+                longest_gap_ms = supply.now_ms - last_rise_ms;
+            }
+            last_rise_ms = supply.now_ms;
+        }
+        TEST_ASSERT_TRUE(contact_closed());
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    }
+    TEST_ASSERT_TRUE(longest_gap_ms <= 12u);
+    TEST_ASSERT_EQUAL_UINT32(supply.passes - passes, hw_sim_proof_of_life_rises() - rises);
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(attempts, supply.attempts);
+    TEST_ASSERT_FALSE(any_load_driven());
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C3: one rising edge per completed pass of the machine step and at least one every 12 ms, the output raised at the end of one pass and lowered at the start of the next
@@ -762,6 +973,10 @@ int main(void)
     RUN_TEST(test_a_reading_that_cannot_be_trusted_ends_short_of_ready);
     RUN_TEST(test_edges_lost_during_a_pulse_leave_no_heater_on);
     RUN_TEST(test_a_refused_heater_command_ends_the_checks);
+    RUN_TEST(test_unconfirmed_load_power_is_released_and_the_whole_sequence_runs_again_every_30_s);
+    RUN_TEST(test_the_report_comes_after_10_minutes_from_the_first_release_and_ends_the_retries);
+    RUN_TEST(test_a_retry_that_confirms_ends_in_ready_and_a_fresh_press_restarts_the_ten_minutes);
+    RUN_TEST(test_confirmed_load_power_is_kept_across_several_retry_intervals);
     RUN_TEST(test_each_pass_under_load_power_raises_the_proof_of_life_once);
     RUN_TEST(test_no_edge_is_produced_without_a_pass);
     RUN_TEST(test_checking_is_shown_from_the_table_while_the_sequence_runs);

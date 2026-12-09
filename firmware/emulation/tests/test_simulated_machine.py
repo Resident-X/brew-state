@@ -558,7 +558,9 @@ class TheLiveRunIsCoupledToThePlant(unittest.TestCase):
 class FakeMachine(object):
     """The runner's side of an emulator that says what a test scripts."""
 
-    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False, wedged=None):
+    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False, wedged=None,
+                 shown=()):
+        self.shown = shown
         self.artefact = artefact
         self.events = events
         self.sent = []
@@ -568,6 +570,15 @@ class FakeMachine(object):
         self.wedged = wedged
         self.process = type("Process", (), {"poll": staticmethod(lambda: None)})()
         self.closed = False
+
+    @staticmethod
+    def state_message(reason, at_us, shows):
+        """A state line whose indicators are `shows`, the lit ones' names."""
+        names = ("BUZZER", "LOW_WATER", "MAN", "ONE", "PRG", "PWR", "TWO")
+        return ("state reason=%s sim_us=%d wall_us=%d keys= shows=%s brew_c=20.0 steam_c=20.0 "
+                "brew_bar=0.0 steam_bar=0.0 contact=0 coffee_a=0.0 steam_a=0.0 current_a=0.055 "
+                "pol_us=-1 pol_gap_us=0 pol_high_us=-1 pol_low_us=-1 opened_us=-1 injected="
+                % (reason, at_us, at_us, ",".join("%s:%d" % (n, n in shows) for n in names)))
 
     def start(self):
         if self.wedged == "ready":
@@ -586,7 +597,10 @@ class FakeMachine(object):
             self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 plant_lag_ms=10 "
                              "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
         elif line != "start":
-            if line == "report":
+            if line == "report" and self.shown:
+                for reason, at_us, shows in self.shown:
+                    self.events.put(("message", self.state_message(reason, at_us, shows)))
+            elif line == "report":
                 self.events.put(("message", "state reason=report sim_us=1500000 wall_us=1600000 "
                                  "keys=MAN,PWR shows=BUZZER:1,LOW_WATER:0,MAN:0,ONE:1,PRG:0,"
                                  "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0 "
@@ -624,6 +638,125 @@ def converse_with(commands, text=False, changed_artefact=False, **machine):
         status = runner.run(io.BytesIO(commands), output, text=text,
                             build=lambda pio: built, machine_factory=factory)
     return status, output.getvalue().splitlines(), made[0]
+
+
+
+class TheConditionIsDecodedFromThePins(unittest.TestCase):
+    """The state line's condition: the indication-table condition the decoded
+    indicators match, read from the lines alone."""
+
+    def decoder(self):
+        return runner.ConditionDecoder(*runner.read_indication_table())
+
+    @staticmethod
+    def flash(decoder, keys, on_s, off_s, start_s, cycles):
+        """Feed `cycles` flashes of `keys` as the panel decodes them, its window
+        of 10 ms keeping a key shown that long after the pin stops; return the
+        time the run has reached."""
+        at = start_s
+        for _ in range(cycles):
+            decoder.observe(dict((key, True) for key in keys), at)
+            at += on_s + 0.01
+            decoder.observe(dict((key, False) for key in keys), at)
+            at += off_s - 0.01
+        return at
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: the state line's documented condition field, which names the indication-table condition the decoded pins match
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes
+    def test_each_entry_is_read_from_its_keys_and_rhythm(self):
+        entries, rhythms = runner.read_indication_table()
+        self.assertEqual(entries["checking-or-retrying"], (frozenset({"PWR"}), "slow"))
+        self.assertEqual(entries["load-power-not-confirmed"], (frozenset({"PWR"}), "fast"))
+        self.assertEqual(rhythms["slow"], (0.5, 0.5))
+        self.assertEqual(rhythms["fast"], (0.125, 0.125))
+        self.assertEqual(rhythms["steady"], (1.0, 0.0))
+
+        for name, (keys, rhythm) in sorted(entries.items()):
+            with self.subTest(condition=name):
+                decoder = self.decoder()
+                on, off = rhythms[rhythm]
+                if off:
+                    at = self.flash(decoder, keys, on, off, 1.0, 4)
+                    decoder.observe(dict((key, True) for key in keys), at)
+                    self.assertEqual(decoder.read(at), name)
+                    self.assertEqual(decoder.read(at + on), name)
+                else:
+                    decoder.observe(dict((key, True) for key in keys), 1.0)
+                    self.assertEqual(decoder.read(3.0), name)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes
+    def test_a_slow_flash_becomes_a_fast_one_and_the_condition_follows(self):
+        decoder = self.decoder()
+        at = self.flash(decoder, ["PWR"], 0.5, 0.5, 0.0, 6)
+        decoder.observe({"PWR": True}, at)
+        self.assertEqual(decoder.read(at), "checking-or-retrying")
+        decoder.observe({"PWR": False}, at + 0.51)
+        at = self.flash(decoder, ["PWR"], 0.125, 0.125, at + 1.0, 5)
+        decoder.observe({"PWR": True}, at)
+        self.assertEqual(decoder.read(at), "load-power-not-confirmed")
+        # Dark in the middle of a fast flash, still the same.
+        decoder.observe({"PWR": False}, at + 0.135)
+        self.assertEqual(decoder.read(at + 0.135 + 0.1), "load-power-not-confirmed")
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: the field is null when the pins match no entry
+    def test_nothing_lit_or_not_yet_told_apart_or_matching_no_entry_is_none(self):
+        decoder = self.decoder()
+        decoder.observe({}, 0.0)
+        self.assertIsNone(decoder.read(5.0))
+
+        # Just lit, with no rhythm seen yet.
+        decoder.observe({"PWR": True}, 6.0)
+        self.assertIsNone(decoder.read(6.05))
+
+        # Keys no entry lights together, or flashing at different rhythms.
+        decoder = self.decoder()
+        at = self.flash(decoder, ["MAN"], 0.5, 0.5, 0.0, 4)
+        decoder.observe({"MAN": True}, at)
+        self.assertIsNone(decoder.read(at))
+        decoder = self.decoder()
+        lit = {"PWR": False, "MAN": False}
+        events = sorted([(k * 1.0 + edge, "PWR", edge == 0.0) for k in range(4) for edge in (0.0, 0.51)]
+                        + [(k * 0.25 + edge, "MAN", edge == 0.0) for k in range(16)
+                           for edge in (0.0, 0.135)])
+        for at, key, value in events:
+            lit[key] = value
+            decoder.observe(dict(lit), at)
+        lit["PWR"] = lit["MAN"] = True
+        decoder.observe(dict(lit), 4.5)
+        self.assertIsNone(decoder.read(4.5))
+
+        # A flash that has stopped for longer than its dark time is no longer shown.
+        decoder = self.decoder()
+        at = self.flash(decoder, ["PWR"], 0.5, 0.5, 0.0, 4)
+        self.assertEqual(decoder.read(at - 0.4), "checking-or-retrying")
+        self.assertIsNone(decoder.read(at + 3.0))
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: a flash whose lit time is outside the rhythm is not read as it
+    def test_a_lit_stretch_off_every_rhythm_is_not_a_condition(self):
+        decoder = self.decoder()
+        self.flash(decoder, ["PWR"], 0.3, 0.3, 0.0, 4)
+        decoder.observe({"PWR": True}, 3.0)
+        self.assertIsNone(decoder.read(3.0))
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's state line carries the documented condition field, labelled as decoded from the pins
+    def test_the_state_line_carries_the_condition_in_both_outputs(self):
+        slow = []
+        at = 0
+        for _ in range(4):
+            slow += [("change", at, {"PWR"}), ("change", at + 510000, set())]
+            at += 1000000
+        slow.append(("report", at, {"PWR"}))
+        for text in (False, True):
+            status, lines, _ = converse_with(b"report\n", text=text, shown=slow)
+            self.assertEqual(status, 0)
+            if text:
+                self.assertIn("condition checking-or-retrying", lines[-2])
+                self.assertIn("condition none", lines[1])
+            else:
+                records = [json.loads(line) for line in lines if '"state"' in line]
+                self.assertEqual([r["condition"] for r in records[:2]], [None, None])
+                self.assertEqual(records[-1]["condition"], "checking-or-retrying")
+                self.assertEqual(records[-1]["reason"], "report")
 
 
 class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
@@ -1783,6 +1916,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             "indicators": {"LOW_WATER": False, "MAN": False, "ONE": True, "PRG": False,
                            "PWR": False, "TWO": False},
             "buzzer": True,
+            "condition": None,
             "simulator_truth": {
                 "label": runner.TRUTH_LABEL, "brew_temperature_c": 20.5,
                 "steam_temperature_c": 21.0, "brew_pressure_bar": 0.25,
@@ -1800,7 +1934,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertTrue(lines[0].startswith("started: "))
         for said in ("report at 1.500 s", "wall 1.600 s", "keys held MAN PWR", "lit ONE",
-                     "buzzer on", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
+                     "buzzer on", "condition none", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
                      "steam 21.000 C 0.000 bar", "supply 230.0 V", "contact closed",
                      "coffee heater 4.364 A", "steam heater 0.000 A", "current 4.419 A",
                      "last proof-of-life edge 1.495000 s", "longest gap 0.011000 s",

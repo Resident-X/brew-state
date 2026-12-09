@@ -54,13 +54,28 @@ static bool heater_may_be_pulsed(uint32_t heater)
     return reading.status == HW_READING_VALID && (float)reading.value_milli < trip_c * 1000.0f;
 }
 
-/* Stop short of ready: load power released and every load off. */
-static void hold_off(switch_on_t *machine)
+/* Stop short of ready in `outcome`: load power released and every load off. */
+static void hold_off(switch_on_t *machine, switch_on_state_t outcome)
 {
     machine->load_power = false;
     machine->heater_on = false;
     (void)all_loads_off();
-    machine->state = SWITCH_ON_HELD_OFF;
+    machine->state = outcome;
+}
+
+/* No heater drew on confirmation: released, to be tried again, or reported once
+ * the first release is long enough ago. */
+static void release_unconfirmed(switch_on_t *machine)
+{
+    if (!machine->unconfirmed) {
+        machine->unconfirmed = true;
+        machine->first_release_millis = machine->pass_millis;
+    }
+    machine->release_millis = machine->pass_millis;
+    hold_off(machine, machine->pass_millis - machine->first_release_millis >=
+                              SWITCH_ON_NOT_CONFIRMED_AFTER_MS
+                          ? SWITCH_ON_NOT_CONFIRMED
+                          : SWITCH_ON_RETRY_WAIT);
 }
 
 /* The mains current over the reading's cycles; holds the machine off and
@@ -70,7 +85,7 @@ static bool read_current(switch_on_t *machine, int32_t *milliamps)
     const hw_reading_t reading = hw_mains_current_over_cycles(SWITCH_ON_READING_CYCLES);
 
     if (reading.status != HW_READING_VALID) {
-        hold_off(machine);
+        hold_off(machine, SWITCH_ON_CANNOT_RUN);
         return false;
     }
     *milliamps = reading.value_milli;
@@ -86,7 +101,7 @@ static void wait_from_here(switch_on_t *machine, switch_on_state_t state, uint32
 static void start_pulse(switch_on_t *machine, switch_on_state_t state, uint32_t edges)
 {
     if (!hw_output_set(heater_channel[machine->heater], ACTUATION_FULL_SCALE)) {
-        hold_off(machine);
+        hold_off(machine, SWITCH_ON_CANNOT_RUN);
         return;
     }
     machine->heater_on = true;
@@ -111,11 +126,12 @@ static void next_open_pulse(switch_on_t *machine, uint32_t heater, uint32_t edge
         }
     }
     /* Nothing could be checked, so load power is not commanded. */
-    hold_off(machine);
+    hold_off(machine, SWITCH_ON_CANNOT_RUN);
 }
 
 /* The next heater to confirm load power with, from `heater` on: one pulsed with
- * load power open that may still be pulsed. None left releases load power. */
+ * load power open that may still be pulsed. None left releases load power to be
+ * retried. */
 static void next_confirm_pulse(switch_on_t *machine, uint32_t heater, uint32_t edges)
 {
     for (; heater < SWITCH_ON_HEATER_COUNT; heater++) {
@@ -125,7 +141,7 @@ static void next_confirm_pulse(switch_on_t *machine, uint32_t heater, uint32_t e
             return;
         }
     }
-    hold_off(machine);
+    release_unconfirmed(machine);
 }
 
 /*
@@ -139,7 +155,7 @@ static bool pulse_finished(switch_on_t *machine, uint32_t edges, int32_t baselin
 
     if (machine->heater_on && counted >= PULSE_EDGES) {
         if (!hw_output_set(heater_channel[machine->heater], 0u)) {
-            hold_off(machine);
+            hold_off(machine, SWITCH_ON_CANNOT_RUN);
             return false;
         }
         machine->heater_on = false;
@@ -185,7 +201,7 @@ static void begin(switch_on_t *machine, uint32_t now, uint32_t edges)
     }
     machine->last_edge_millis = now;
     if (!all_loads_off()) {
-        hold_off(machine);
+        hold_off(machine, SWITCH_ON_CANNOT_RUN);
         return;
     }
     next_open_pulse(machine, 0u, edges);
@@ -197,7 +213,7 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     bool draws = false;
 
     if (now - machine->last_edge_millis > SWITCH_ON_EDGE_LOST_MS) {
-        hold_off(machine);
+        hold_off(machine, SWITCH_ON_CANNOT_RUN);
         return;
     }
     if (machine->state == SWITCH_ON_SETTLE) {
@@ -230,7 +246,7 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
         if (pulse_finished(machine, edges, machine->pulse_baseline_milli, &draws)) {
             if (draws) {
                 /* Current with load power open: it cannot be removed. */
-                hold_off(machine);
+                hold_off(machine, SWITCH_ON_WELDED);
                 break;
             }
             machine->pulsed_open[machine->heater] = true;
@@ -249,7 +265,7 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
             read_current(machine, &machine->closed_all_off_milli)) {
             if (machine->closed_all_off_milli - machine->open_all_off_milli >=
                 SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS) {
-                hold_off(machine);
+                hold_off(machine, SWITCH_ON_LOAD_DRAWS);
                 break;
             }
             next_confirm_pulse(machine, 0u, edges);
@@ -269,14 +285,43 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     }
 }
 
+/* The retry wait: the whole sequence again once the interval has passed since
+ * the release, or the report once the first release is long enough ago. */
+static void retry_wait(switch_on_t *machine, uint32_t now, uint32_t edges)
+{
+    if (now - machine->first_release_millis >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS) {
+        hold_off(machine, SWITCH_ON_NOT_CONFIRMED);
+    } else if (now - machine->release_millis >= SWITCH_ON_RETRY_INTERVAL_MS) {
+        begin(machine, now, edges);
+    }
+}
+
+/* The condition each state shows, in the order the states are declared. */
 static void show(switch_on_t *machine, uint32_t now)
 {
     bool active[INDICATION_CONDITION_COUNT] = { false };
 
-    if (machine->state == SWITCH_ON_READY) {
+    switch (machine->state) {
+    case SWITCH_ON_STANDBY:
+        break;
+    case SWITCH_ON_READY:
         active[INDICATION_CONDITION_READY] = true;
-    } else if (machine->state != SWITCH_ON_STANDBY) {
+        break;
+    case SWITCH_ON_NOT_CONFIRMED:
+        active[INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED] = true;
+        break;
+    case SWITCH_ON_WELDED:
+        active[INDICATION_CONDITION_CONTACT_WELDED] = true;
+        break;
+    case SWITCH_ON_LOAD_DRAWS:
+        active[INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF] = true;
+        break;
+    case SWITCH_ON_CANNOT_RUN:
+        active[INDICATION_CONDITION_CHECKS_CANNOT_RUN] = true;
+        break;
+    default:
         active[INDICATION_CONDITION_CHECKING_OR_RETRYING] = true;
+        break;
     }
     indication_render_step(&machine->render, machine->indication, active, now);
 }
@@ -316,6 +361,7 @@ void switch_on_step(switch_on_t *machine)
     const uint32_t now = hw_monotonic_millis();
     const uint32_t edges = hw_zero_cross_count();
     const bool new_edge = edges != machine->seen_edges;
+    machine->pass_millis = now;
     machine->stepped = true;
     machine->last_step_millis = now;
     machine->seen_edges = edges;
@@ -327,11 +373,18 @@ void switch_on_step(switch_on_t *machine)
     switch (machine->state) {
     case SWITCH_ON_STANDBY:
         if (power_pressed(machine, now)) {
+            machine->unconfirmed = false;
             begin(machine, now, edges);
         }
         break;
+    case SWITCH_ON_RETRY_WAIT:
+        retry_wait(machine, now, edges);
+        break;
     case SWITCH_ON_READY:
-    case SWITCH_ON_HELD_OFF:
+    case SWITCH_ON_NOT_CONFIRMED:
+    case SWITCH_ON_WELDED:
+    case SWITCH_ON_LOAD_DRAWS:
+    case SWITCH_ON_CANNOT_RUN:
         break;
     default:
         advance(machine, now, edges, new_edge);
