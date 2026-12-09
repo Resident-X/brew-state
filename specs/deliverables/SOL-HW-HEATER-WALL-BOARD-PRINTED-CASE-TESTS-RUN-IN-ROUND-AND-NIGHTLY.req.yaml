@@ -3,11 +3,13 @@ type: deliverable
 category: solution
 title: The printed case's tests run in the build round for case changes and nightly on main
 status: active
-version: 2
+version: 3
 text: |
-  The printed case's tests run at the same two cadences as the rest of the project's verification. The build round's gate runs the case tests whenever the branch changes anything under the case folder, anything the case tests read (the board's STEP model's inputs, the slicer settings, the logo artwork and the record the tests check), the case tooling's task definitions, or the round gate's own code, measured from the branch's merge-base with main in the same way the round already decides whether to run the emulation and board tiers, and it runs the tier anyway when it cannot tell what changed. A round that changes none of those paths needs neither the CAD environment nor the slicer. The complete verification's single declaration lists the case tests, so the nightly run of main runs them unconditionally on a hosted runner that has the CAD environment and the slicer at the versions the case tooling pins. A selected tier that needs a tool the machine lacks, or has at too old a version, stops the round naming the tool; it is never skipped.
+  The printed case's tests are verification units, selected as the rest of the project's units are. Each case test file is a unit that declares what it reads: the case folder's sources, the case's parameters file, the board's layout file, the committed board-model STEP file and its sidecar, the separation basis record, the logo artwork, the committed slice files, the case record and the hardware task group. These units are declared in the same form as every other unit, by SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN, so the nightly declaration check stays green when they land. The build round runs a case unit only when what it reads differs from the last time it passed, as DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL states, with no selection by changed path from the merge-base. A selected case unit on a machine that lacks the case's CAD environment, or has it at a version other than the pin, stops the round naming it; it is never skipped. The case units report under the board tier. The tests read committed slice files and never run the slicer, and the tooling pins no slicer version, so neither cadence needs the slicer. The nightly runs every case unit unconditionally, to completion even after another gate fails, on a hosted runner that provisions the CAD environment through the hardware task group's CAD setup, whose read-back fails on a version other than the pin.
+
+  The split between the cadences follows the tests' own heavy marker, which the case test suite's collection hook deselects unless asked. Tests marked heavy, the extreme seating-range rebuilds that take about eighty minutes, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The lid-cutting refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy.
 rationale: |
-  The printed case holds the board's pollution-degree credit and its creepage barrier, and its tests are the only check that the delivered geometry still meets those criteria. Run by hand they stop running when nobody remembers, which is the failure OBL-VERIFICATION-DISCIPLINE-001.C7 names. No existing node asks for them in either gate, found by searching the graph for the board check's sibling solutions; this one mirrors SOL-HW-GATE-IN-ROUND-AND-NIGHTLY for the case folder.
+  The printed case holds the board's pollution-degree credit and its creepage barrier, and its tests are the only check that the delivered geometry still meets those criteria. Run by hand they stop running when nobody remembers, which is the failure OBL-VERIFICATION-DISCIPLINE-001.C7 names. No existing node asks for them in either gate, found by searching the graph for the board check's sibling solutions. The round's selection by unit is SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS, which this solution builds on rather than mirroring a path-selected board gate.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
@@ -19,7 +21,9 @@ links:
     type: justified-by
   - target: SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON
     type: depends-on
-  - target: SOL-HW-GATE-IN-ROUND-AND-NIGHTLY
-    type: depends-on
   - target: SOL-VERIFY-NIGHTLY-FULL-ON-MAIN
+    type: depends-on
+  - target: SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS
+    type: depends-on
+  - target: SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND
     type: depends-on

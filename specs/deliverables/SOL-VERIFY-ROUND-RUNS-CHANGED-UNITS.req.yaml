@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: A build round runs only the verification units whose inputs changed since they last passed
 status: active
-version: 2
+version: 3
 text: |
   Why this exists. A build round selects whole tiers by changed path. A sentence changed in the hardware notes runs the host tier and every board tooling test, about forty-five minutes, to repeat checks of that file that take under a second. Any edit to the firmware tree runs the twenty-minute emulation tier. A second round after a one-line fix pays the whole cost again. DEC-VERIFICATION-ROUND-TARGETED-NIGHTLY-FULL now has the round run only the verification units whose inputs changed since they last passed. SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN supplies every unit's declared inputs and tools. This solution makes the round use them.
 
@@ -38,11 +38,11 @@ text: |
   - the named-tool stops, now raised only when a selected unit needs the tool;
   - the exit status as the verdict.
 
-  What goes. The round gate's own path lists are removed: the host reads, the emulation reads, the board reads and the board file names. Selection reads the declarations alone.
+  What goes. Every path list the round gate keeps today is removed: the host reads, the emulation reads, the board reads, the board file names, the frozen-pass reads, the three twin reads lists and the component-document selection, all in the round gate's module. Selection reads the declarations alone, and the gate keeps no path list of its own. Change measuring stays only for the changed-lines sweep.
 
   Closing lines. For each tier the round states:
   - the units it ran;
-  - the units it skipped, each with the time of the pass the skip relied on and the time saved, taken from the nightly's last recorded duration;
+  - the units it skipped, each with the time of the pass the skip relied on and the time saved, taken from the durations of the last nightly that ran in full, since a night that carried an earlier pass records none;
   - the units not reached.
 
   These are plain statements a gate worker can report from directly.
@@ -67,6 +67,8 @@ text: |
   - the descriptions and comments of the round-gate and daily-verification tasks;
   - the mutation sweep's task description.
 
+  Tiers. The tiers whose units the round selects are the host tier, the component-document check with its real-record tests, the emulation tier, the board tier with the frozen-pass check and the printed case's test units (the case units report under the board tier), the twin's three units and the changed-lines sweep.
+
   Close-out. When this solution's work lands, two engine supersessions run, in this order. The previews on 2026-10-23 named exactly these edges.
 
   1. Supersede SOL-HW-GATE-IN-ROUND-AND-NIGHTLY with this solution:
@@ -78,6 +80,12 @@ text: |
   2. Supersede SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH with this solution:
      - keep DEL-MAINTENANCE.C1, which this solution already contributes to;
      - retarget SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS's dependency to this solution. That sweep solution's behaviour, measured from the merge-base, is unchanged.
+
+  The selection criteria of four more finished solutions are superseded by this solution. They state a selection by changed path that the declarations now replace, and the behaviour each still carries is this solution's. The finished solutions are not edited.
+  - SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C3, the component-document check selected by the generator's read listing.
+  - SOL-REAL-RECORD-TESTS-RUN-WITH-THE-COMPONENT-DOCUMENT-CHECK.C2, the real-record tests selected with that check.
+  - SOL-ROUTED-PASS-EDITS-REFUSED-BY-THE-ROUND.C3 and .C4, the frozen-pass check selected by its read set and run first in the board tier.
+  - SOL-TWIN-MACHINE-MODEL-AND-RENDERER-BUILT-AHEAD-OF-THE-STATE-STREAM.C9, the twin's three units selected by changed path.
 
   The carried-forward behaviour:
   - the host documentation criterion and the board documentation criterion become this solution's documentation criterion;
