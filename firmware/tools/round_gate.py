@@ -117,7 +117,6 @@ import datetime
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -599,84 +598,8 @@ def _say(line: str = "") -> None:
     task_gate.say(line)
 
 
-class RunnerProblem(Exception):
-    """A unit's runner cannot be put together; the message says why."""
-
-
-class Compiler:
-    """The task runner's own compilation of a task's commands and the folder each task runs in."""
-
-    def __init__(self, task: str, repo: str, catalogue: unit_reads.Catalogue):
-        self.task, self.repo, self.catalogue = task, repo, catalogue
-        self._compiled: dict[str, list[str]] = {}
-        self._variables: dict[str, str] | None = None
-
-    def commands(self, name: str) -> list[str]:
-        """The task's commands as the task runner compiles them (`task --dry`), in order."""
-        if name not in self._compiled:
-            try:
-                done = subprocess.run([self.task, "--dry", name], cwd=self.repo, capture_output=True, text=True,
-                                      errors="replace", check=False)
-            except OSError as error:
-                raise RunnerProblem(f"the task runner could not be started to compile {name} ({error})") from None
-            if done.returncode != 0:
-                raise RunnerProblem(f"the task runner could not compile {name} (exit status {done.returncode}: "
-                                    f"{' '.join(done.stderr.split())[:300]})")
-            prefix = f"task: [{name}] "
-            lines = [task_gate.ESCAPE.sub("", line) for line in (done.stdout + done.stderr).splitlines()]
-            compiled = [line[len(prefix):] for line in lines if line.startswith(prefix)]
-            declared = self.catalogue.tasks.get(name, {}).get("cmds", [])
-            if len(compiled) != len(declared):
-                raise RunnerProblem(f"the task runner compiled {len(compiled)} command(s) of {name}, which declares "
-                                    f"{len(declared)}, so its commands cannot be told apart")
-            self._compiled[name] = compiled
-        return self._compiled[name]
-
-    def variables(self) -> dict[str, str]:
-        """The root task file's variables that are plain text, which a task's folder may be written with."""
-        if self._variables is None:
-            import yaml  # noqa: PLC0415 - the reader has already needed it
-
-            try:
-                with open(os.path.join(self.repo, "Taskfile.yml"), encoding="utf-8") as handle:
-                    found = (yaml.safe_load(handle) or {}).get("vars") or {}
-            except (OSError, yaml.YAMLError) as error:
-                raise RunnerProblem(f"the task file cannot be read ({error})") from None
-            plain = {str(key): value for key, value in found.items() if isinstance(value, str) and "{{" not in value}
-            plain.update(ROOT_DIR=self.repo, TASKFILE_DIR=self.repo, USER_WORKING_DIR=self.repo)
-            self._variables = plain
-        return self._variables
-
-    def folder(self, name: str) -> str:
-        """The folder a task's commands run in."""
-        written = self.catalogue.tasks.get(name, {}).get("dir") or ""
-        variables = self.variables()
-
-        def fill(match: re.Match) -> str:
-            if match.group(1) not in variables:
-                raise RunnerProblem(f"{name} runs in {written!r}, which names a variable that is not plain text "
-                                    f"({match.group(1)})")
-            return variables[match.group(1)]
-
-        resolved = re.sub(r"\{\{\s*\.(\w+)\s*\}\}", fill, written)
-        return os.path.normpath(os.path.join(self.repo, resolved)) if resolved else self.repo
-
-    def plan(self, runner: unit_reads.Runner, units: list[unit_reads.Unit]) -> tuple[list[str], str | None]:
-        """What to start for the units: the arguments, and the folder when run by the shell (None: through the task)."""
-        words = [word for unit in units for word in runner.words(unit)]
-        if runner.run == "task":
-            return [self.task, runner.task, *(["--"] + words if words else [])], None
-        compiled = self.commands(runner.task)
-        declared = self.catalogue.tasks[runner.task]["cmds"]
-        if runner.run == "own-command":
-            (unit,) = units
-            if unit.command not in declared:
-                raise RunnerProblem(f"{unit.id} was discovered from a command {runner.task} no longer declares")
-            line = compiled[declared.index(unit.command)]
-        else:
-            (index,) = [position for position, command in enumerate(declared) if runner.command in command]
-            line = compiled[index]
-        return ["sh", "-c", line + "".join(" " + shlex.quote(word) for word in words)], self.folder(runner.task)
+RunnerProblem = unit_passes.RunnerProblem
+Compiler = unit_passes.Compiler
 
 
 @dataclass
@@ -829,7 +752,9 @@ def gate(task: str, tiers: dict[str, list[str]], sweep: str, repo: str, fresh: b
         store_place = store.folder
     except unit_passes.Unreadable as error:
         store, store_place = None, f"nowhere ({error})"
-    selection = unit_passes.select(catalogue, by_task, store, fresh)
+    # One compilation of each task serves both the keys and the runs.
+    compiler = Compiler(task, top, catalogue)
+    selection = unit_passes.select(catalogue, by_task, store, fresh, compiler=compiler)
     outcomes = [Outcome(choice, by_task[choice.unit.task]) for choice in selection.choices]
     for outcome in outcomes:
         if not outcome.choice.run:
@@ -848,7 +773,6 @@ def gate(task: str, tiers: dict[str, list[str]], sweep: str, repo: str, fresh: b
         _say(f"{LABEL}: the {name} runs {len(chosen)} of its {len(mine)} unit(s)"
              + ("." if chosen or not mine else ", so it will not be started."))
 
-    compiler = Compiler(task, top, catalogue)
     built: set[str] = set()
     failure = ""
     designs = untracked_designs(change)

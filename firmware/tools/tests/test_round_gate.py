@@ -37,7 +37,7 @@ from round_gate_fixtures import (  # noqa: E402
     EVERY_UNIT, GIT_ENVIRONMENT, SYNTHETIC_TIERS, SyntheticRepository, UnitRepository, task_commands)
 
 UNIT_READS = {
-    "paths": [".gitattributes", "firmware/**/*.c", "firmware/**/*.h"],
+    "paths": [".gitattributes", "firmware/**/*.c", "firmware/**/*.h", "Taskfile.yml", "taskfiles/*.yml"],
     "tools": ["python", "git"],
 }
 
@@ -518,6 +518,181 @@ class ExecutionKey(unittest.TestCase):
         self.assertIn("missing.py", choices["check:a"].reason)
         self.assertIn("cannot be resolved", choices["check:a"].reason)
         self.assertNotIn("cannot be resolved", choices["check:b"].reason)
+
+    def test_a_shell_variable_a_command_names_is_keyed_as_written_and_followed_through_what_it_names(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "  OTHER: one\n", "  OTHER: one\n  BASE: here\n  TOOL:\n    sh: echo {{.BASE}}/tool\n")
+        self.edit("Taskfile.yml", "      - python3 check_a.py\n", "      - TOOL={{.TOOL}} python3 check_a.py\n")
+        before = self.keys()
+        self.assertFalse(any("cannot" in choice.reason for choice in before.values()), before)
+        self.edit("Taskfile.yml", "sh: echo {{.BASE}}/tool", "sh: echo {{.BASE}}/tool; true")
+        edited = self.keys()
+        self.assertNotEqual(before["check:a"].key, edited["check:a"].key)
+        self.assertEqual(before["check:b"].key, edited["check:b"].key)
+        self.edit("Taskfile.yml", "BASE: here", "BASE: there")
+        nested = self.keys()
+        self.assertNotEqual(edited["check:a"].key, nested["check:a"].key)
+        self.assertEqual(edited["check:b"].key, nested["check:b"].key)
+
+    def test_the_root_environment_is_keyed_for_every_command_of_the_file(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        before = self.keys()
+        self.edit("Taskfile.yml", "vars:\n", "env:\n  MODE: serial\nvars:\n")
+        after = self.keys()
+        for unit in ("check:a", "check:b"):
+            self.assertNotEqual(before[unit].key, after[unit].key)
+
+    def test_a_definition_in_a_form_the_key_cannot_follow_runs_the_unit_and_says_why(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "  OTHER: one\n", "  OTHER: one\n  ODD:\n    shell: echo odd\n")
+        self.edit("Taskfile.yml", "      - python3 check_a.py\n", "      - ODD={{.ODD}} python3 check_a.py\n")
+        choices = self.keys()
+        self.assertTrue(choices["check:a"].run)
+        self.assertIn("variable ODD, which t:check names, is written in a form the key cannot follow", choices["check:a"].reason)
+        self.assertNotIn("cannot follow", choices["check:b"].reason)
+
+    def test_an_expression_reaching_the_whole_variable_scope_runs_the_unit_and_says_why(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "      - python3 check_a.py\n", "      - X={{index . \"OTHER\"}} python3 check_a.py\n")
+        choices = self.keys()
+        self.assertTrue(choices["check:a"].run)
+        self.assertIn("reaches the whole variable scope", choices["check:a"].reason)
+        self.assertNotIn("whole variable scope", choices["check:b"].reason)
+
+    def test_a_task_the_task_runner_cannot_compile_runs_its_units_and_says_why(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "      - python3 check_b.py\n", "      - Y={{.OTHER | nosuchfunction}} python3 check_b.py\n")
+        choices = self.keys()
+        for unit in ("check:a", "check:b"):
+            self.assertTrue(choices[unit].run)
+            self.assertIn("how it is run cannot be compiled", choices[unit].reason)
+
+    def test_a_command_written_over_several_lines_is_compiled_whole_and_each_line_keyed(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        self.edit("Taskfile.yml", "      - python3 check_b.py\n",
+                  "      - |\n        echo {{.OTHER}}\n        python3 check_b.py\n")
+        catalogue = unit_reads.discover(self.repository.root)
+        compiler = unit_passes.Compiler(shutil.which("task"), self.repository.root, catalogue)
+        self.assertEqual(["python3 check_a.py", "echo one\npython3 check_b.py"], compiler.commands("t:check"))
+        before = self.keys()
+        self.edit("Taskfile.yml", "OTHER: one", "OTHER: two")
+        after = self.keys()
+        self.assertNotEqual(before["check:b"].key, after["check:b"].key)
+        self.assertEqual(before["check:a"].key, after["check:a"].key)
+
+    def test_each_task_is_compiled_once_for_a_round_whatever_number_of_units_it_runs(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C2: Over a synthetic repository holding units of every kind, with products shared between them, tests drive a change to each of the following and fail if the round runs any unit that does not read the changed file or skips one that does: - a document no unit reads; - a document read only by a document check; - one tool module, which runs its tests and every unit importing it; - one board design, which runs that design's check and the units reading it; - the board check's code, which checks every design; - a firmware source, which runs the builds, checks, suites, host runs and emulation modules whose inputs include it, building the products they need; - one task group's file; - a product's input, which runs every consumer of that product; - a test fixture module; - a change and then a fix to one unit's input, where the second round runs only that unit. Out of scope: the mutation sweep's changed-lines selection.
+        catalogue = unit_reads.discover(self.repository.root)
+        compiler = unit_passes.Compiler(shutil.which("task"), self.repository.root, catalogue)
+        with mock.patch.object(unit_passes.subprocess, "run", wraps=subprocess.run) as started:
+            selection = unit_passes.select(catalogue, ["t:check"], None, compiler=compiler)
+        self.assertEqual(2, len(selection.choices))
+        compiled = [call for call in started.call_args_list if "--dry" in call.args[0]]
+        self.assertEqual([["--dry", "t:check"]], [call.args[0][1:] for call in compiled])
+
+
+class EveryDefinitionTheRealTaskFilesHoldIsKeyed(unittest.TestCase):
+    """The project's own task files, copied: each definition of a variable or an environment entry, in each
+    form it is written in, is edited in turn, and what the task files say of how each task runs, as the key
+    holds it for a task that is run whole, must change for exactly the tasks that name it."""
+
+    TASK_FILES = ["Taskfile.yml", "taskfiles/graph.yml", "taskfiles/firmware.yml", "taskfiles/hardware.yml"]
+
+    def setUp(self):
+        import yaml  # noqa: PLC0415
+
+        self.yaml = yaml
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.documents = {}
+        for path in self.TASK_FILES:
+            with open(os.path.join(REPOSITORY, path), encoding="utf-8") as handle:
+                self.documents[path] = yaml.safe_load(handle)
+        top = self.documents["Taskfile.yml"]
+        included = sorted(os.path.normpath(entry["taskfile"] if isinstance(entry, dict) else entry)
+                          for entry in (top.get("includes") or {}).values())
+        self.assertEqual(sorted(self.TASK_FILES[1:]), included, "the test copies every task file the root includes")
+
+    def held(self, documents: dict) -> dict:
+        for path, document in documents.items():
+            os.makedirs(os.path.dirname(os.path.join(self.folder, path)), exist_ok=True)
+            with open(os.path.join(self.folder, path), "w", encoding="utf-8") as handle:
+                self.yaml.safe_dump(document, handle, sort_keys=False)
+        tasks = unit_reads.task_definitions(self.folder, self.yaml)
+        return {name: json.dumps(unit_passes.written(task, name, [], True), sort_keys=True, default=str)
+                for name, task in tasks.items()}
+
+    def naming(self, documents: dict) -> dict:
+        """Which variables each task names, told the plain way: every `.NAME` written anywhere in the task, its
+        environment or the definitions those reach, whatever form each is written in."""
+        named = re.compile(r"(?<![\w.)\]])\.([A-Za-z_]\w*)")
+        top = documents["Taskfile.yml"]
+        found = {}
+        for path, document in documents.items():
+            for name, body in (document.get("tasks") or {}).items():
+                body = body if isinstance(body, dict) else {"cmds": [body]}
+                layers = [body.get("vars") or {}, document.get("vars") or {}, top.get("vars") or {}]
+                seeds = [body, document.get("env") or {}, top.get("env") or {}]
+                pending = [hit for seed in seeds for hit in named.findall(self.yaml.safe_dump(seed))]
+                seen = set()
+                while pending:
+                    variable = pending.pop()
+                    if variable in seen:
+                        continue
+                    seen.add(variable)
+                    for layer in layers:
+                        if variable in layer:
+                            pending += named.findall(self.yaml.safe_dump(layer[variable]))
+                found[name] = seen
+        return found
+
+    @staticmethod
+    def edited(value):
+        if isinstance(value, dict) and len(value) == 1:
+            ((form, body),) = value.items()
+            return {form: EveryDefinitionTheRealTaskFilesHoldIsKeyed.edited(body)}
+        if isinstance(value, bool):
+            return not value
+        if isinstance(value, (int, float)):
+            return value + 1
+        return f"{value} # edited"
+
+    def test_editing_each_definition_changes_the_key_of_exactly_the_tasks_that_name_it(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
+        import copy  # noqa: PLC0415
+
+        baseline, naming = self.held(self.documents), self.naming(self.documents)
+        edits = []
+        for path, document in self.documents.items():
+            for variable in document.get("vars") or {}:
+                edits.append((path, ("vars", variable), {task for task, names in naming.items() if variable in names}
+                              if path == "Taskfile.yml" else None))
+            for variable in document.get("env") or {}:
+                edits.append((path, ("env", variable), None))
+            for task, body in (document.get("tasks") or {}).items():
+                for layer in ("vars", "env"):
+                    for variable in (body.get(layer) or {}) if isinstance(body, dict) else {}:
+                        edits.append((path, ("tasks", task, layer, variable), None))
+        for path, where, expected in edits:
+            documents = copy.deepcopy(self.documents)
+            holder = documents[path]
+            for step in where[:-1]:
+                holder = holder[step]
+            value = holder[where[-1]]
+            holder[where[-1]] = self.edited(value)
+            after = self.held(documents)
+            changed = {task for task in baseline if baseline[task] != after[task]}
+            if expected is None:
+                tasks_of_file = set(documents[path].get("tasks") or {})
+                if where[0] == "tasks":
+                    # A task that is run whole is keyed as written, its own variables and environment included.
+                    expected = {where[1]}
+                elif where[0] == "env":
+                    expected = tasks_of_file
+                else:
+                    expected = {task for task in tasks_of_file if where[1] in naming[task]}
+            self.assertEqual(sorted(expected), sorted(changed), f"editing {path} {'/'.join(where)}")
+        self.assertTrue(edits)
 
 
 # --- Each tier runs exactly the units the round selected (C3) ----------------------------

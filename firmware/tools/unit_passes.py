@@ -12,6 +12,12 @@ key over everything that can change its verdict:
 - the expanded list of its inputs, so a file added to, removed from or renamed
   within a declared folder changes the key;
 - its declaration, and those of the products it consumes;
+- how it is run: the runner its kind declares, the commands that run it as the
+  task runner compiles them (`task --dry`, once per task for a round), the task's
+  folder, the environment in every layer, and every variable those name,
+  followed through the definitions that name further ones, each as written in
+  whatever form; a form or reference that cannot be followed, or a task that
+  cannot be compiled, runs the unit and says why;
 - the selection code: the round gate's own modules and the declaration reader;
 - the versions of the tools its declaration names.
 
@@ -52,6 +58,8 @@ import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -311,112 +319,319 @@ def selection_digest(folder: str = HERE) -> str:
     return digest.hexdigest()
 
 
+# --- How a unit is run: the task runner's compilation and every definition it names --------
+
+
+class RunnerProblem(Exception):
+    """A unit's runner cannot be put together; the message says why."""
+
+
+#: A line of the task runner's dry run that starts a command: the task it belongs to and its first line.
+_DRY_LINE = re.compile(r"^task: \[([^\]]+)\] ?(.*)$")
+
+
+class Compiler:
+    """The task runner's own compilation of a task's commands and the folder each task runs in, made once per
+    task for a round and shared by the keys and the runs."""
+
+    def __init__(self, task: str, repo: str, catalogue: unit_reads.Catalogue):
+        self.task, self.repo, self.catalogue = task, repo, catalogue
+        self._dry: Dict[str, List[Tuple[str, str]]] = {}
+        self._variables: Optional[Dict[str, str]] = None
+
+    def dry(self, name: str) -> List[Tuple[str, str]]:
+        """Every command `task --dry` prints for a task, its dependencies' and the tasks it calls among them,
+        as (task, command) in the order printed, a command written over several lines kept whole."""
+        if name not in self._dry:
+            try:
+                done = subprocess.run([self.task, "--dry", name], cwd=self.repo, capture_output=True, text=True,
+                                      errors="replace", check=False)
+            except OSError as error:
+                raise RunnerProblem(f"the task runner could not be started to compile {name} ({error})") from None
+            if done.returncode != 0:
+                raise RunnerProblem(f"the task runner could not compile {name} (exit status {done.returncode}: "
+                                    f"{' '.join(_ESCAPE.sub('', done.stderr).split())[:300]})")
+            entries: List[Tuple[str, str]] = []
+            for stream in (done.stderr, done.stdout):
+                current: Optional[List[str]] = None
+                for line in stream.splitlines():
+                    plain = _ESCAPE.sub("", line)
+                    found = _DRY_LINE.match(plain)
+                    if found:
+                        current = [found.group(1), found.group(2)]
+                        entries.append(current)  # type: ignore[arg-type]
+                    elif current is not None:
+                        current[1] += "\n" + plain
+            self._dry[name] = [(task, command.rstrip("\n")) for task, command in entries]
+        return self._dry[name]
+
+    def commands(self, name: str) -> List[str]:
+        """The task's own commands as the task runner compiles them, in order, one for each it declares."""
+        compiled = [command for task, command in self.dry(name) if task == name]
+        declared = self.catalogue.tasks.get(name, {}).get("cmds", [])
+        if len(compiled) != len(declared):
+            raise RunnerProblem(f"the task runner compiled {len(compiled)} command(s) of {name}, which declares "
+                                f"{len(declared)}, so its commands cannot be told apart")
+        for number, (written, made) in enumerate(zip(declared, compiled), 1):
+            if written.count("\n") != made.count("\n"):
+                raise RunnerProblem(f"command {number} of {name} is written over {written.count(chr(10)) + 1} "
+                                    f"line(s) but compiles to {made.count(chr(10)) + 1}, so where it ends "
+                                    "cannot be told")
+        return compiled
+
+    def variables(self) -> Dict[str, str]:
+        """The root task file's variables that are plain text, which a task's folder may be written with."""
+        if self._variables is None:
+            import yaml  # noqa: PLC0415 - the reader has already needed it
+
+            try:
+                with open(os.path.join(self.repo, "Taskfile.yml"), encoding="utf-8") as handle:
+                    found = (yaml.safe_load(handle) or {}).get("vars") or {}
+            except (OSError, yaml.YAMLError) as error:
+                raise RunnerProblem(f"the task file cannot be read ({error})") from None
+            plain = {str(key): value for key, value in found.items() if isinstance(value, str) and "{{" not in value}
+            plain.update(ROOT_DIR=self.repo, TASKFILE_DIR=self.repo, USER_WORKING_DIR=self.repo)
+            self._variables = plain
+        return self._variables
+
+    def folder(self, name: str) -> str:
+        """The folder a task's commands run in."""
+        written = self.catalogue.tasks.get(name, {}).get("dir") or ""
+        variables = self.variables()
+
+        def fill(match: re.Match) -> str:
+            if match.group(1) not in variables:
+                raise RunnerProblem(f"{name} runs in {written!r}, which names a variable that is not plain text "
+                                    f"({match.group(1)})")
+            return variables[match.group(1)]
+
+        resolved = re.sub(r"\{\{\s*\.(\w+)\s*\}\}", fill, written)
+        return os.path.normpath(os.path.join(self.repo, resolved)) if resolved else self.repo
+
+    def plan(self, runner: unit_reads.Runner, units: List[unit_reads.Unit]) -> Tuple[List[str], Optional[str]]:
+        """What to start for the units: the arguments, and the folder when run by the shell (None: through the task)."""
+        words = [word for unit in units for word in runner.words(unit)]
+        if runner.run == "task":
+            return [self.task, runner.task, *(["--"] + words if words else [])], None
+        compiled = self.commands(runner.task)
+        declared = self.catalogue.tasks[runner.task]["cmds"]
+        if runner.run == "own-command":
+            (unit,) = units
+            if unit.command not in declared:
+                raise RunnerProblem(f"{unit.id} was discovered from a command {runner.task} no longer declares")
+            line = compiled[declared.index(unit.command)]
+        else:
+            (index,) = [position for position, command in enumerate(declared) if runner.command in command]
+            line = compiled[index]
+        return ["sh", "-c", line + "".join(" " + shlex.quote(word) for word in words)], self.folder(runner.task)
+
+
+_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 _SCRIPT = re.compile(r"[^\s\"'=]+\.py\b")
-_VARIABLE = re.compile(r"\{\{\s*\.(\w+)\s*\}\}")
 _LEADING_CD = re.compile(r"^\s*cd\s+(\S+)\s*&&")
+#: A template action, `{{ ... }}`, and the string literals inside one, which name nothing.
+_ACTION = re.compile(r"\{\{(.*?)\}\}", re.S)
+_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"|`[^`]*`')
+#: A variable a template expression names: `.NAME`, or `$.NAME`, not a field of something else (`.A.b`).
+_NAMED = re.compile(r"(?<![\w.)\]])\.([A-Za-z_]\w*)")
+#: The whole scope, `.` or `$` standing alone, through which an expression can reach any variable.
+_WHOLE_SCOPE = re.compile(r"(?<![\w.)\]])\.(?![A-Za-z_])|\$(?![\w.])")
+#: The forms a definition is written in besides plain values: a shell command, a reference, a map.
+_FORMS = {"sh": str, "ref": str, "map": dict}
+#: The variable layers a name is looked up in, nearest first.
+_LAYERS = ("task", "include", "file", "root")
 
 
-def _scope_variables(task: dict, root: str) -> Dict[str, object]:
-    """The variables a task's commands can name, the task's own over its file's over the root file's, with the
-    two folder variables the task runner fills in."""
+def _expression_names(expression: str, where: str) -> List[str]:
+    """The variables a template expression names; Unreadable when it reaches the whole scope."""
+    bare = _LITERAL.sub('""', expression)
+    if _WHOLE_SCOPE.search(bare):
+        raise Unreadable(f"{where} reaches the whole variable scope ({expression.strip()[:80]!r}), so which "
+                         "variables it names cannot be told")
+    return _NAMED.findall(bare)
+
+
+def _text_names(text: str, where: str) -> List[str]:
+    """The variables the template actions of a text name."""
+    return [name for action in _ACTION.findall(text) for name in _expression_names(action, where)]
+
+
+def _leaves(value, where: str) -> List[str]:
+    """The variables named by every text held anywhere in a structure written in a task file."""
+    if isinstance(value, str):
+        return _text_names(value, where)
+    if isinstance(value, dict):
+        return [name for key, inner in value.items() for name in _leaves(key, where) + _leaves(inner, where)]
+    if isinstance(value, list):
+        return [name for inner in value for name in _leaves(inner, where)]
+    return []
+
+
+def _definition_names(value, where: str) -> List[str]:
+    """The variables one variable or environment definition names, in every form the task runner accepts:
+    plain text or another plain value, a list of them, `sh:`, `ref:` or `map:`. A form not among those is
+    Unreadable, since what it names cannot be told."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return _leaves(value, where)
+    if isinstance(value, list) and all(inner is None or isinstance(inner, (bool, int, float, str)) for inner in value):
+        return _leaves(value, where)
+    if isinstance(value, dict) and len(value) == 1:
+        ((form, body),) = value.items()
+        if form in _FORMS and isinstance(body, _FORMS[form]):
+            return _expression_names(body, where) if form == "ref" else _leaves(body, where)
+    raise Unreadable(f"{where} is written in a form the key cannot follow ({str(value)[:80]!r}), so what it "
+                     "names cannot be told")
+
+
+def _layers(task: dict) -> Dict[str, dict]:
+    """The variables a task sees, by layer: its own, its file's include entry's, its file's and the root's."""
     scope = task.get("scope") or {}
-    found: Dict[str, object] = {}
-    for layer in ((scope.get("root") or {}).get("vars") or {}, scope.get("vars") or {}, task.get("vars") or {}):
-        found.update({str(key): value for key, value in layer.items()})
-    found.update(ROOT_DIR=root, TASKFILE_DIR=root)
-    return found
+    return {"task": task.get("vars") or {}, "include": (scope.get("include") or {}).get("vars") or {},
+            "file": scope.get("vars") or {}, "root": (scope.get("root") or {}).get("vars") or {}}
 
 
-def _render(text: str, variables: Dict[str, object], used: Optional[Set[str]] = None, depth: int = 0) -> str:
-    """The text with each plain variable it names filled in, those it cannot fill left written as they are."""
-    def fill(match: re.Match) -> str:
-        value = variables.get(match.group(1))
-        if not isinstance(value, str) or depth > 8:
-            return match.group(0)
-        if used is not None:
-            used.add(match.group(1))
-        return _render(value, variables, used, depth + 1)
-    return _VARIABLE.sub(fill, text)
+def _environments(task: dict) -> Dict[str, dict]:
+    """The environment a task's commands run with, by layer, each as written."""
+    scope = task.get("scope") or {}
+    return {"task": task.get("env") or {}, "file": scope.get("env") or {},
+            "root": (scope.get("root") or {}).get("env") or {}}
 
 
-def _command_scripts(command: str, folder: str, variables: Dict[str, object], root: str) -> List[str]:
-    """The Python scripts one command starts, as repository paths of files that exist; Unreadable when a script
-    word cannot be resolved to one, since the unit would then run something the key does not hold."""
-    rendered = _render(command, variables)
-    start = os.path.normpath(os.path.join(root, folder))
-    leading = _LEADING_CD.match(rendered)
+def definitions(task: dict, name: str, seeds: Sequence[object]) -> Dict[str, Dict[str, object]]:
+    """Every variable the written seeds name, followed through the definitions that name further ones, each
+    with its definition in every layer as written (none when no layer defines it, as for the variables the task
+    runner fills in). The environment, in every layer, is always followed."""
+    layers = _layers(task)
+    pending = [found for seed in seeds for found in _leaves(seed, f"{name}'s commands")]
+    for layer, environment in _environments(task).items():
+        for key, value in environment.items():
+            pending += _definition_names(value, f"{name}'s {layer} environment {key}")
+    held: Dict[str, Dict[str, object]] = {}
+    while pending:
+        variable = pending.pop()
+        if variable in held:
+            continue
+        held[variable] = {layer: layers[layer][variable] for layer in _LAYERS if variable in layers[layer]}
+        for layer, value in held[variable].items():
+            pending += _definition_names(value, f"the {layer} variable {variable}, which {name} names,")
+    return held
+
+
+def written(task: dict, name: str, commands: Sequence[object], whole: bool) -> dict:
+    """What a task's files say of how it runs a unit, as written: the task whole when the task is what runs,
+    else the commands that run it, with its folder, its file's include entry, the environment in every layer
+    and every variable those name."""
+    seeds = [task.get("body")] if whole else [*commands, task.get("dir")]
+    scope = task.get("scope") or {}
+    return {"file": task.get("file"), "task": task.get("body") if whole else list(commands),
+            "dir": task.get("dir"), "include": scope.get("include"), "env": _environments(task),
+            "vars": definitions(task, name, seeds)}
+
+
+def _command_scripts(command: str, folder: str, root: str) -> List[str]:
+    """The Python scripts one compiled command starts, as repository paths of files that exist; Unreadable when
+    a script word cannot be resolved to one, since the unit would then run something the key does not hold."""
+    start = folder
+    leading = _LEADING_CD.match(command)
     if leading:
         start = os.path.normpath(os.path.join(start, leading.group(1)))
     found = []
-    for word in _SCRIPT.findall(rendered):
+    for word in _SCRIPT.findall(command):
         path = None
-        if "{{" not in word:
-            for base in (start, root):
-                candidate = os.path.normpath(os.path.join(base, word))
-                if os.path.isfile(candidate) and os.path.commonpath([root, candidate]) == root:
-                    path = os.path.relpath(candidate, root).replace(os.sep, "/")
-                    break
+        for base in (start, root):
+            candidate = os.path.normpath(os.path.join(base, word))
+            if os.path.isfile(candidate) and os.path.commonpath([root, candidate]) == root:
+                path = os.path.relpath(candidate, root).replace(os.sep, "/")
+                break
         if path is None:
-            raise Unreadable(f"the script {word} that the command `{command}` starts cannot be resolved to a "
+            raise Unreadable(f"the script {word} that the command `{command[:200]}` starts cannot be resolved to a "
                              "file of the repository")
         if path not in found:
             found.append(path)
     return found
 
 
-def _run_commands(unit: unit_reads.Unit, task: dict, runner: Optional[unit_reads.Runner]) -> List[str]:
-    """The commands of the task that run this unit: its own command, the one command a command runner adds
-    words to, or all of the task's commands when the task is what runs."""
+def _run_indexes(unit: unit_reads.Unit, task: dict, runner: Optional[unit_reads.Runner]) -> Optional[List[int]]:
+    """Which of the task's commands run this unit: its own command, or the one a command runner adds words to;
+    None when the task itself is what runs, so all of it does."""
     commands = list(task.get("cmds") or [])
     if runner is not None and runner.run == "own-command" or runner is None and unit.command:
-        return [unit.command] if unit.command in commands else commands
+        if unit.command in commands:
+            return [commands.index(unit.command)]
+        return None
     if runner is not None and runner.run == "command":
-        return [command for command in commands if runner.command and runner.command in command] or commands
-    return commands
+        chosen = [index for index, command in enumerate(commands) if runner.command and runner.command in command]
+        return chosen or None
+    return None
 
 
 def _task_entry(unit: unit_reads.Unit, name: str, catalogue: unit_reads.Catalogue, content: "Content",
-                runner: Optional[unit_reads.Runner]) -> Optional[dict]:
-    """What one task contributes to how a unit runs: its folder, the commands that run the unit, the
-    environment, the variables those name and the scripts they start with the modules those import."""
+                runner: Optional[unit_reads.Runner], compiler: Compiler) -> dict:
+    """How one task runs a unit: what its files say, as written, and the commands as the task runner compiles
+    them, with the scripts those start and the modules those import. When the task is what runs, every task
+    its dry run shows running is held the same way."""
     task = catalogue.tasks.get(name)
     if not task:
-        return None
-    commands = _run_commands(unit, task, runner)
-    variables = _scope_variables(task, catalogue.root)
-    used: Set[str] = set()
-    texts = [str(task.get("dir") or "")] + commands + [str(value) for value in (task.get("env") or {}).values()]
-    folder = _render(str(task.get("dir") or ""), variables, used)
-    folder = os.path.relpath(folder, catalogue.root) if os.path.isabs(folder) else folder
-    for text in texts:
-        _render(text, variables, used)
-    scripts = sorted({path for command in commands
-                      for path in _command_scripts(command, folder, variables, catalogue.root)})
-    if scripts:
-        scripts = sorted(set(scripts) | set(unit_reads.import_closure(scripts, catalogue.root)))
-    return {"file": task.get("file"), "dir": task.get("dir"), "cmds": commands, "env": task.get("env") or {},
-            "deps": task.get("deps") or [], "vars": {key: variables[key] for key in sorted(used) if key in variables
-                                                      and key not in ("ROOT_DIR", "TASKFILE_DIR")},
-            "scripts": [[path, content.working(path)] for path in scripts]}
+        raise Unreadable(f"the task {name} that runs it is not defined by the task files")
+    root = catalogue.root
+    real = os.path.realpath(root)
+    indexes = _run_indexes(unit, task, runner)
+    # What the task file says is read before the task runner compiles it, so a definition the key cannot follow
+    # is named as such rather than as whatever the task runner makes of it.
+    own_written = written(task, name, (task.get("cmds") or []) if indexes is None
+                          else [task["cmds"][index] for index in indexes], indexes is None)
+    try:
+        if indexes is None:
+            dry = compiler.dry(name)
+            compiler.commands(name)
+            running = list(dict.fromkeys([name] + [task_name for task_name, _ in dry]))
+            compiled = {task_name: [command for owner, command in dry if owner == task_name]
+                        for task_name in running}
+        else:
+            own = compiler.commands(name)
+            running, compiled = [name], {name: [own[index] for index in indexes]}
+        folders = {task_name: compiler.folder(task_name) for task_name in running}
+    except RunnerProblem as problem:
+        raise Unreadable(f"how it is run cannot be compiled: {problem}") from None
+    entry: Dict[str, object] = {}
+    scripts: Set[str] = set()
+    for task_name in running:
+        definition = catalogue.tasks.get(task_name)
+        if not definition:
+            raise Unreadable(f"{name} runs the task {task_name}, which the task files do not define")
+        whole = indexes is None
+        commands = (definition.get("cmds") or []) if whole else [task["cmds"][index] for index in indexes]
+        for command in compiled[task_name]:
+            scripts.update(_command_scripts(command, folders[task_name], root))
+        entry[task_name] = {
+            "written": own_written if task_name == name else written(definition, task_name, commands, whole),
+            # The checkout's own place is no part of how a unit runs, so sibling worktrees share their passes.
+            "compiled": [command.replace(real, "{{ROOT}}").replace(root, "{{ROOT}}")
+                         for command in compiled[task_name]]}
+    paths = sorted(scripts)
+    if paths:
+        paths = sorted(set(paths) | set(unit_reads.import_closure(paths, root)))
+    return {"tasks": entry, "scripts": [[path, content.working(path)] for path in paths]}
 
 
-def _execution(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, content: "Content") -> dict:
+def _execution(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, content: "Content",
+               compiler: Compiler) -> dict:
     """Everything that decides how the round runs a unit besides what the unit reads: the runner its kind
     declares and the part of the task it is run by that runs it."""
     runner = catalogue.runner(unit)
     names = [unit.task] + ([runner.task] if runner is not None else [])
     return {"runner": dataclasses.asdict(runner) if runner is not None else None,
-            "tasks": {name: _task_entry(unit, name, catalogue, content, runner)
+            "tasks": {name: _task_entry(unit, name, catalogue, content, runner, compiler)
                       for name in dict.fromkeys(name for name in names if name)}}
 
 
 def _declaration(unit: unit_reads.Unit, catalogue: unit_reads.Catalogue, products: Sequence[str],
-                 content: "Content") -> dict:
+                 content: "Content", compiler: Compiler) -> dict:
     own = dataclasses.asdict(unit.declaration) if unit.declaration else None
     by_name = {candidate.id: candidate for candidate in catalogue.units}
     return {
         # How the round runs this unit and each product it builds first.
-        "execution": {name: _execution(candidate, catalogue, content)
+        "execution": {name: _execution(candidate, catalogue, content, compiler)
                       for name, candidate in [(unit.id, unit)] + [(name, by_name[name]) for name in products
                                                                   if name in by_name]},
         **_declared(unit, catalogue, products, own)}
@@ -445,7 +660,7 @@ class Keyed:
 
 
 def unit_key(unit: unit_reads.Unit, inputs: unit_reads.Inputs, catalogue: unit_reads.Catalogue, content: Content,
-             selection: str, tools: Dict[str, dict]) -> Keyed:
+             selection: str, tools: Dict[str, dict], compiler: Compiler) -> Keyed:
     """The key of one unit's verdict over everything that can change it, and the committed inputs changed since."""
     entries, changes = [], []
     for path, committed in sorted(inputs.files.items()):
@@ -458,7 +673,7 @@ def unit_key(unit: unit_reads.Unit, inputs: unit_reads.Inputs, catalogue: unit_r
             changes.append(path)
         entries.append([path, here, there, path in content.tracked])
     body = {
-        "declaration": _declaration(unit, catalogue, inputs.products, content),
+        "declaration": _declaration(unit, catalogue, inputs.products, content, compiler),
         "inputs": entries,
         "selection": selection,
     }
@@ -508,13 +723,16 @@ def unattached_refusals(catalogue: unit_reads.Catalogue) -> List[dict]:
 
 
 def select(catalogue: unit_reads.Catalogue, tasks: Iterable[str], store: Optional[Store], fresh: bool = False,
-           environment: Optional[Dict[str, str]] = None) -> Selection:
+           environment: Optional[Dict[str, str]] = None, compiler: Optional[Compiler] = None) -> Selection:
     """Whether each unit the tasks run runs in this round, and why. `store` None with fresh False means
-    the store's place could not be found; the reason is then given in the store's stead."""
+    the store's place could not be found; the reason is then given in the store's stead. `compiler` compiles
+    each task once for the round; one using the task runner found on the search path is made when none is given."""
     wanted = set(tasks)
     root = catalogue.root
     resolver = unit_reads.Resolver(catalogue)
     content = Content(root)
+    if compiler is None:
+        compiler = Compiler(shutil.which("task") or "task", root, catalogue)
     cache: Dict[str, dict] = {}
     selection = Selection([], unreadable_declarations=unattached_refusals(catalogue))
     store_problem = ""
@@ -557,10 +775,11 @@ def select(catalogue: unit_reads.Catalogue, tasks: Iterable[str], store: Optiona
                                             "so whether it changed cannot be told", inputs=inputs, tools=tools))
             continue
         try:
-            keyed = unit_key(unit, inputs, catalogue, content, digest, {tool["name"]: tool for tool in tools})
+            keyed = unit_key(unit, inputs, catalogue, content, digest, {tool["name"]: tool for tool in tools},
+                             compiler)
         except Unreadable as error:
-            selection.choices.append(Choice(unit, True, f"the content it reads cannot be read ({error}), so "
-                                            "whether it changed cannot be told", inputs=inputs, tools=tools))
+            selection.choices.append(Choice(unit, True, f"what it reads or how it is run cannot be read ({error}), "
+                                            "so whether it changed cannot be told", inputs=inputs, tools=tools))
             continue
         choice = Choice(unit, True, "", keyed.key, None, keyed.committed_changes, inputs, tools, keyed)
         if store_problem:
@@ -616,6 +835,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=".", help="the repository root (default: here)")
     parser.add_argument("--fresh", action="store_true", help="disregard the recorded passes")
+    parser.add_argument("--task", default=shutil.which("task") or "task", help="the task runner (default: on the path)")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("tasks", nargs="*", help="the tasks whose units are judged (default: every unit's)")
     arguments = parser.parse_args(argv)
@@ -625,7 +845,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         store: Optional[Store] = Store(store_folder(catalogue.root))
     except Unreadable:
         store = None
-    selection = select(catalogue, tasks, store, arguments.fresh)
+    selection = select(catalogue, tasks, store, arguments.fresh,
+                       compiler=Compiler(arguments.task, catalogue.root, catalogue))
     if arguments.format == "json":
         json.dump({"store_problem": selection.store_problem,
                    "refused": selection.unreadable_declarations,

@@ -536,8 +536,9 @@ def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = 
 
 def task_definitions(root: str, yaml) -> Dict[str, dict]:
     """Every task the task files define, by the name it is run under:
-    {name: {"file", "dir", "cmds", "env", "vars", "deps", "scope"}}, where "scope" is the variables and
-    environment the task's file and the root task file declare for every task they hold.
+    {name: {"file", "dir", "cmds", "env", "vars", "deps", "body", "scope"}}, where "body" is the task as its
+    file writes it and "scope" is the variables and environment the task's file and the root task file declare
+    for every task they hold, with the include entry that brought the file in ("include", None for the root).
 
     The top task file is Taskfile.yml at the root; a task file it includes adds its
     tasks under the include's namespace (none when flattened), read the same way.
@@ -545,7 +546,7 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
     definitions: Dict[str, dict] = {}
     root_scope: Dict[str, object] = {}
 
-    def read(path: str, namespace: str, seen: Tuple[str, ...]) -> None:
+    def read(path: str, namespace: str, seen: Tuple[str, ...], entry=None) -> None:
         if path in seen:
             return
         try:
@@ -556,7 +557,8 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
         folder = os.path.dirname(path)
         if not seen:
             root_scope.update(vars=document.get("vars") or {}, env=document.get("env") or {})
-        scope = {"vars": document.get("vars") or {}, "env": document.get("env") or {}, "root": root_scope}
+        scope = {"vars": document.get("vars") or {}, "env": document.get("env") or {}, "root": root_scope,
+                 "include": entry}
         for name, task in (document.get("tasks") or {}).items():
             full = f"{namespace}:{name}" if namespace else str(name)
             body = task if isinstance(task, dict) else {}
@@ -567,6 +569,7 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
                 "env": body.get("env") or {},
                 "vars": body.get("vars") or {},
                 "deps": body.get("deps") or [],
+                "body": task,
                 "scope": scope,
             })
         for key, include in (document.get("includes") or {}).items():
@@ -578,7 +581,7 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
             if os.path.isdir(target):
                 target = os.path.join(target, "Taskfile.yml")
             inner = namespace if flatten else (f"{namespace}:{key}" if namespace else str(key))
-            read(os.path.normpath(target), inner, seen + (path,))
+            read(os.path.normpath(target), inner, seen + (path,), include)
 
     read(os.path.join(root, "Taskfile.yml"), "", ())
     return definitions
