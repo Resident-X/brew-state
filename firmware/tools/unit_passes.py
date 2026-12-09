@@ -423,7 +423,37 @@ class Compiler:
         else:
             (index,) = [position for position, command in enumerate(declared) if runner.command in command]
             line = compiled[index]
-        return ["sh", "-c", line + "".join(" " + shlex.quote(word) for word in words)], self.folder(runner.task)
+        shell = ["sh", "-c", line + "".join(" " + shlex.quote(word) for word in words)]
+        environment = [f"{key}={value}" for key, value in self.environment(runner.task).items()]
+        return (["env", *environment, *shell] if environment else shell), self.folder(runner.task)
+
+    def environment(self, name: str) -> Dict[str, str]:
+        """The environment the task runner gives a task's commands: the root task file's, the task's file's and
+        the task's own, the nearer over the farther. A value that is not plain text, or names a variable that is
+        not, cannot be given to a command run by the shell, so the runner is refused."""
+        task = self.catalogue.tasks.get(name, {})
+        variables = self.variables()
+        layers = _environments(task)
+        merged: Dict[str, str] = {}
+        for layer in ("root", "file", "task"):
+            for key, value in layers[layer].items():
+                if not isinstance(value, (str, bool, int, float)):
+                    raise RunnerProblem(f"the {layer} environment variable {key} of {name} is not plain text, so "
+                                        "it cannot be given to a command the round runs itself")
+                text = str(value).lower() if isinstance(value, bool) else str(value)
+
+                def fill(match: re.Match) -> str:
+                    if match.group(1) not in variables:
+                        raise RunnerProblem(f"the {layer} environment variable {key} of {name} names a variable "
+                                            f"that is not plain text ({match.group(1)})")
+                    return variables[match.group(1)]
+
+                text = re.sub(r"\{\{\s*\.(\w+)\s*\}\}", fill, text)
+                if "{{" in text:
+                    raise RunnerProblem(f"the {layer} environment variable {key} of {name} is a template the round "
+                                        "cannot fill, so it cannot be given to a command the round runs itself")
+                merged[str(key)] = text
+        return merged
 
 
 _ESCAPE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
@@ -521,8 +551,17 @@ def written(task: dict, name: str, commands: Sequence[object], whole: bool) -> d
     """What a task's files say of how it runs a unit, as written: the task whole when the task is what runs,
     else the commands that run it, with its folder, its file's include entry, the environment in every layer
     and every variable those name."""
-    seeds = [task.get("body")] if whole else [*commands, task.get("dir")]
     scope = task.get("scope") or {}
+    for refused in (scope.get("refused"), (scope.get("root") or {}).get("refused")):
+        if refused:
+            raise Unreadable(f"the task file of {name} cannot be keyed: {refused}")
+    body = task.get("body")
+    if not whole and isinstance(body, dict):
+        unheld = sorted(str(key) for key in body if key not in ("cmds", "dir", "env", "vars", *unit_reads.TASK_NOTES))
+        if unheld:
+            raise Unreadable(f"{name} sets {', '.join(unheld)}, which the commands that run a unit of it leave "
+                             "out, so how it runs cannot be told")
+    seeds = [task.get("body")] if whole else [*commands, task.get("dir")]
     return {"file": task.get("file"), "task": task.get("body") if whole else list(commands),
             "dir": task.get("dir"), "include": scope.get("include"), "env": _environments(task),
             "vars": definitions(task, name, seeds)}

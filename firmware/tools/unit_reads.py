@@ -534,6 +534,13 @@ def import_closure(own: Sequence[str], root: str, extra_search: Sequence[str] = 
 # --- Task files --------------------------------------------------------------------
 
 
+#: The top-level settings of a task file that the key holds; any other changes how tasks run and is refused.
+TASK_FILE_KEYS = ("version", "vars", "env", "includes", "tasks")
+#: The settings of a task a command runner leaves out of its run besides those the key holds (commands, folder,
+#: environment, variables): documentation and output only, which change nothing a command does.
+TASK_NOTES = ("desc", "summary", "aliases", "label", "silent", "interactive", "internal")
+
+
 def task_definitions(root: str, yaml) -> Dict[str, dict]:
     """Every task the task files define, by the name it is run under:
     {name: {"file", "dir", "cmds", "env", "vars", "deps", "body", "scope"}}, where "body" is the task as its
@@ -555,10 +562,13 @@ def task_definitions(root: str, yaml) -> Dict[str, dict]:
         except (OSError, yaml.YAMLError):
             return
         folder = os.path.dirname(path)
+        unknown = sorted(str(key) for key in document if key not in TASK_FILE_KEYS)
+        refused = (f"{os.path.relpath(path, root).replace(os.sep, '/')} sets {', '.join(unknown)}, which the key "
+                   "does not hold and the round's runs do not apply") if unknown else None
         if not seen:
-            root_scope.update(vars=document.get("vars") or {}, env=document.get("env") or {})
+            root_scope.update(vars=document.get("vars") or {}, env=document.get("env") or {}, refused=refused)
         scope = {"vars": document.get("vars") or {}, "env": document.get("env") or {}, "root": root_scope,
-                 "include": entry}
+                 "include": entry, "refused": refused}
         for name, task in (document.get("tasks") or {}).items():
             full = f"{namespace}:{name}" if namespace else str(name)
             body = task if isinstance(task, dict) else {}
