@@ -15,3 +15,7 @@ links:
     type: targets
   - target: SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMENTS-THE-BOARD-RELIES-ON
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (executor for crun-8ac99026a2f3f3a6)
+  fingerprint: 329f3e753b043a21a6fed869f8c3aa7e78b3b91ea13532c1ebc863b11e4ba6fb
+  gating_profile: ""
