@@ -130,12 +130,25 @@ static void next_open_pulse(switch_on_t *machine, uint32_t heater, uint32_t edge
 }
 
 /* The next heater to confirm load power with, from `heater` on: one pulsed with
- * load power open that may still be pulsed. None left releases load power to be
- * retried. */
+ * load power open that may still be pulsed. None of those left, a heater not
+ * pulsed with it open is pulsed in its place, to find the one that would draw
+ * though it never confirms; and none of those left either releases load power
+ * to be retried. */
 static void next_confirm_pulse(switch_on_t *machine, uint32_t heater, uint32_t edges)
 {
-    for (; heater < SWITCH_ON_HEATER_COUNT; heater++) {
+    for (; !machine->unchecked_pass && heater < SWITCH_ON_HEATER_COUNT; heater++) {
         if (machine->pulsed_open[heater] && heater_may_be_pulsed(heater)) {
+            machine->heater = heater;
+            start_pulse(machine, SWITCH_ON_CONFIRM_PULSE, edges);
+            return;
+        }
+    }
+    if (!machine->unchecked_pass) {
+        machine->unchecked_pass = true;
+        heater = 0u;
+    }
+    for (; heater < SWITCH_ON_HEATER_COUNT; heater++) {
+        if (!machine->pulsed_open[heater] && heater_may_be_pulsed(heater)) {
             machine->heater = heater;
             start_pulse(machine, SWITCH_ON_CONFIRM_PULSE, edges);
             return;
@@ -199,6 +212,7 @@ static void begin(switch_on_t *machine, uint32_t now, uint32_t edges)
     for (uint32_t i = 0u; i < SWITCH_ON_HEATER_COUNT; i++) {
         machine->pulsed_open[i] = false;
     }
+    machine->unchecked_pass = false;
     machine->last_edge_millis = now;
     if (!all_loads_off()) {
         hold_off(machine, SWITCH_ON_CANNOT_RUN);
@@ -273,6 +287,13 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
         break;
     case SWITCH_ON_CONFIRM_PULSE:
         if (pulse_finished(machine, edges, machine->closed_all_off_milli, &draws)) {
+            if (draws && machine->unchecked_pass) {
+                /* Only a heater that was not pulsed with load power open
+                 * draws: what it draws never confirms load power, and the
+                 * checks cannot be relied on. */
+                hold_off(machine, SWITCH_ON_CANNOT_RUN);
+                break;
+            }
             if (draws) {
                 /* The heater went off at the edge before this one: the quiet
                  * wait is counted from there. */

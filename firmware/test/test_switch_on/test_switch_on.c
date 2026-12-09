@@ -572,14 +572,17 @@ void test_a_heater_not_pulsed_open_does_not_confirm(void)
 {
     hw_sim_set_sensor(HW_SENSOR_STEAM_TEMPERATURE, HW_READING_FAILED, 0);
     supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
     press_power();
     run_ms(600u);
     castings(20000, 20000);
     run_ms(1500u);
+    /* It was pulsed, and drew nothing: no heater drew at all. */
     assert_released(SWITCH_ON_RETRY_WAIT, INDICATION_CONDITION_CHECKING_OR_RETRYING);
-    for (uint32_t i = 0u; i < supply.pulse_count; i++) {
-        TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[i].channel);
-    }
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[0].channel);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[1].channel);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[2].channel);
+    TEST_ASSERT_TRUE(supply.pulses[2].contact_commanded);
 }
 
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C1: load power is commanded only after the open pulses: a heater that draws with the contact commanded open, or none that may be pulsed, leaves load power uncommanded
@@ -1382,6 +1385,130 @@ void test_the_renderers_silence_lasts_until_the_condition_changes(void)
     TEST_ASSERT_TRUE(sounded);
 }
 
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_heater_not_pulsed_open_that_draws_on_confirmation_ends_in_checks_cannot_run(void)
+{
+    const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_CHECKS_CANNOT_RUN];
+
+    hw_sim_set_sensor(HW_SENSOR_STEAM_TEMPERATURE, HW_READING_FAILED, 0);
+    supply.heater_ma[0] = 0;
+    press_power();
+    run_ms(600u);
+    castings(20000, 20000);
+    run_ms(1500u);
+
+    /* The coffee heater was pulsed open and then to confirm; neither drew. The steam
+     * heater, never pulsed open, was pulsed last and drew: its draw does not confirm. */
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[0].channel);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[1].channel);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[2].channel);
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+    TEST_ASSERT_EQUAL_UINT32(entry->keys, hw_sim_indicators() | entry->keys);
+
+    /* Not retried: nothing more is pulsed or commanded however long it is left. */
+    run_ms(SWITCH_ON_RETRY_INTERVAL_MS * 3u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_heater_pulsed_open_that_draws_on_confirmation_confirms_whatever_the_other_does(void)
+{
+    /* The coffee heater drew when pulsed to confirm, so the unchecked steam heater is
+     * not pulsed at all and load power is confirmed. */
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(3u, supply.pulse_count);
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_the_unchecked_pass_pulses_no_heater_that_may_not_be_pulsed(void)
+{
+    hw_sim_set_sensor(HW_SENSOR_STEAM_TEMPERATURE, HW_READING_FAILED, 0);
+    supply.heater_ma[0] = 0;
+    press_power();
+    run_ms(2000u);
+    /* The steam casting stays not established: it is never pulsed, so nothing it would
+     * draw is seen and no heater drew. */
+    for (uint32_t i = 0u; i < supply.pulse_count; i++) {
+        TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[i].channel);
+    }
+    assert_released(SWITCH_ON_RETRY_WAIT, INDICATION_CONDITION_CHECKING_OR_RETRYING);
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_reading_in_doubt_after_load_power_is_commanded_releases_it_and_is_not_retried(void)
+{
+    const switch_on_state_t states[] = { SWITCH_ON_CLOSED_ALL_OFF, SWITCH_ON_CONFIRM_PULSE,
+                                       SWITCH_ON_CONFIRMED_ALL_OFF };
+
+    for (size_t i = 0u; i < 3u; i++) {
+        setUp();
+        press_power();
+        run_until(states[i], 2000u);
+        TEST_ASSERT_TRUE(hw_sim_proof_of_life() || supply.rises > 0u);
+        supply.reading_status = HW_READING_FAILED;
+        run_ms(1500u);
+        assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+        run_ms(SWITCH_ON_RETRY_INTERVAL_MS + 5000u);
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_refused_load_output_ends_the_checks_before_anything_is_pulsed_or_commanded(void)
+{
+    hw_sim_set_output_channel_refused(ACTUATION_CHANNEL_PUMP, true);
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_refused_all_off_after_a_confirming_draw_releases_load_power(void)
+{
+    press_power();
+    run_until(SWITCH_ON_CONFIRM_PULSE, 2000u);
+    hw_sim_set_output_channel_refused(ACTUATION_CHANNEL_BREW_HEATER, true);
+    run_ms(1500u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_the_checks_run_again_at_every_switch_on_and_on_every_retry(void)
+{
+    supply.reading_status = HW_READING_FAILED;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_CANNOT_RUN, machine.state);
+
+    /* Another switch-on with the reading back runs the whole sequence to ready. */
+    supply.reading_status = HW_READING_VALID;
+    come_up();
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+
+    /* A retry runs it again too: doubt that appears only then ends the retries. */
+    setUp();
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    supply.reading_status = HW_READING_FAILED;
+    run_ms(SWITCH_ON_RETRY_INTERVAL_MS + 3000u);
+    assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -1428,5 +1555,12 @@ int main(void)
     RUN_TEST(test_the_press_that_found_the_weld_does_not_silence_it);
     RUN_TEST(test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again);
     RUN_TEST(test_the_renderers_silence_lasts_until_the_condition_changes);
+    RUN_TEST(test_a_heater_not_pulsed_open_that_draws_on_confirmation_ends_in_checks_cannot_run);
+    RUN_TEST(test_a_heater_pulsed_open_that_draws_on_confirmation_confirms_whatever_the_other_does);
+    RUN_TEST(test_the_unchecked_pass_pulses_no_heater_that_may_not_be_pulsed);
+    RUN_TEST(test_a_reading_in_doubt_after_load_power_is_commanded_releases_it_and_is_not_retried);
+    RUN_TEST(test_a_refused_load_output_ends_the_checks_before_anything_is_pulsed_or_commanded);
+    RUN_TEST(test_a_refused_all_off_after_a_confirming_draw_releases_load_power);
+    RUN_TEST(test_the_checks_run_again_at_every_switch_on_and_on_every_retry);
     return UNITY_END();
 }

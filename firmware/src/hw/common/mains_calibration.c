@@ -183,6 +183,21 @@ int64_t mains_corrected_codes(int32_t code, const mains_correction_t *correction
     return divide_rounded(centred * (int64_t)correction->gain_ppm, MAINS_GAIN_UNITY_PPM);
 }
 
+bool mains_window_in_doubt(const int32_t *samples, size_t count)
+{
+    if (samples == NULL || count == 0u) {
+        return false;
+    }
+    bool stuck = true;
+    for (size_t i = 0u; i < count; i++) {
+        if (samples[i] <= MAINS_CODE_MIN || samples[i] >= MAINS_CODE_MAX) {
+            return true;
+        }
+        stuck = stuck && samples[i] == samples[0];
+    }
+    return stuck;
+}
+
 bool mains_rms_milli(mains_channel_t channel, const int32_t *samples, size_t count,
                      const mains_correction_t *correction, int32_t *rms_milli)
 {

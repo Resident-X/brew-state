@@ -884,6 +884,65 @@ void test_a_mains_reading_absent_or_failed_carries_the_calibration_state_the_sto
     }
 }
 
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_window_is_stuck_only_when_every_sample_is_equal(void)
+{
+    const int32_t flat[] = { 17400, 17400, 17400, 17400 };
+    const int32_t one_apart[] = { 17400, 17400, 17401, 17400 };
+    const int32_t last_apart[] = { 5, 5, 5, 6 };
+    const int32_t alternating[] = { 0, 17400, 0, -17400 };
+    const int32_t zeros[] = { 0, 0, 0 };
+
+    TEST_ASSERT_TRUE(mains_window_in_doubt(flat, 4u));
+    TEST_ASSERT_TRUE(mains_window_in_doubt(zeros, 3u));
+    /* A single sample cannot show any variation. */
+    TEST_ASSERT_TRUE(mains_window_in_doubt(flat, 1u));
+    TEST_ASSERT_FALSE(mains_window_in_doubt(one_apart, 4u));
+    TEST_ASSERT_FALSE(mains_window_in_doubt(last_apart, 4u));
+    TEST_ASSERT_FALSE(mains_window_in_doubt(alternating, 4u));
+    /* Only the first `count` samples are the window. */
+    TEST_ASSERT_TRUE(mains_window_in_doubt(one_apart, 2u));
+    TEST_ASSERT_FALSE(mains_window_in_doubt(one_apart, 3u));
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_window_is_out_of_range_when_any_sample_sits_at_a_code_limit(void)
+{
+    int32_t window[] = { 100, -2000, 30000, -400, 5 };
+
+    TEST_ASSERT_FALSE(mains_window_in_doubt(window, 5u));
+    for (size_t at = 0u; at < 5u; at++) {
+        const int32_t kept = window[at];
+        window[at] = MAINS_CODE_MAX;
+        TEST_ASSERT_TRUE(mains_window_in_doubt(window, 5u));
+        window[at] = MAINS_CODE_MIN;
+        TEST_ASSERT_TRUE(mains_window_in_doubt(window, 5u));
+        window[at] = MAINS_CODE_MAX - 1;
+        TEST_ASSERT_FALSE(mains_window_in_doubt(window, 5u));
+        window[at] = MAINS_CODE_MIN + 1;
+        TEST_ASSERT_FALSE(mains_window_in_doubt(window, 5u));
+        window[at] = kept;
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+void test_a_window_with_no_samples_judges_nothing_and_the_rms_reading_is_unchanged(void)
+{
+    const int32_t flat[] = { 1000, 1000, 1000, 1000 };
+    int32_t before = 0;
+    int32_t after = 0;
+
+    TEST_ASSERT_FALSE(mains_window_in_doubt(flat, 0u));
+    TEST_ASSERT_FALSE(mains_window_in_doubt(NULL, 4u));
+    /* The judgement reads nothing the reading is made from: a flat window still has
+     * its root-mean-square, as it had before the judgement existed. */
+    TEST_ASSERT_TRUE(mains_window_in_doubt(flat, 4u));
+    TEST_ASSERT_TRUE(mains_rms_milli(MAINS_CHANNEL_CURRENT, flat, 4u, &DRAWN_SCALE, &before));
+    TEST_ASSERT_TRUE(mains_rms_milli(MAINS_CHANNEL_CURRENT, flat, 4u, &DRAWN_SCALE, &after));
+    TEST_ASSERT_EQUAL_INT32(before, after);
+    TEST_ASSERT_TRUE(before > 0);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -914,5 +973,8 @@ int main(void)
     RUN_TEST(test_a_failed_verification_ends_without_a_restart_when_a_later_write_verifies);
     RUN_TEST(test_every_channel_but_the_mains_channels_reports_not_applicable_whatever_its_status);
     RUN_TEST(test_a_mains_reading_absent_or_failed_carries_the_calibration_state_the_store_gives_it);
+    RUN_TEST(test_a_window_is_stuck_only_when_every_sample_is_equal);
+    RUN_TEST(test_a_window_is_out_of_range_when_any_sample_sits_at_a_code_limit);
+    RUN_TEST(test_a_window_with_no_samples_judges_nothing_and_the_rms_reading_is_unchanged);
     return UNITY_END();
 }

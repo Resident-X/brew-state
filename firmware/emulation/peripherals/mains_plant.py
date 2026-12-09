@@ -36,16 +36,29 @@ STEAM = 1
 # proof-of-life output does; `shorted` is the heater element whose switch has
 # failed closed, which conducts whenever the contact is closed whatever its
 # drive; `standing_amps` is a current drawn whenever the contact is closed;
-# `slow_close` makes the contact take the plant's `slow_operate_us` to close.
+# `slow_close` makes the contact take the plant's `slow_operate_us` to close;
+# `chip_fault` is the bits of the mains chip model's fault word it sets, which
+# spi3.py names; `zero_cross_lost` stops the zero-crossing edges while the
+# supply's current and everything else keep running; `casting_unestablished`
+# is the heater whose casting temperature is made not established.
+CHIP_FAULT_SILENT = 1
+CHIP_FAULT_FROZEN = 2
+CHIP_FAULT_CLIPPED = 4
+
+
 class Effect(object):
     def __init__(self, element=None, contact_open=False, contact_welded=False,
-                 shorted=None, standing_amps=0.0, slow_close=False):
+                 shorted=None, standing_amps=0.0, slow_close=False, chip_fault=0,
+                 zero_cross_lost=False, casting_unestablished=None):
         self.element = element
         self.contact_open = contact_open
         self.contact_welded = contact_welded
         self.shorted = shorted
         self.standing_amps = standing_amps
         self.slow_close = slow_close
+        self.chip_fault = chip_fault
+        self.zero_cross_lost = zero_cross_lost
+        self.casting_unestablished = casting_unestablished
 
 
 # What a pump whose switch has failed closed and a valve whose contact is stuck
@@ -65,6 +78,12 @@ INJECTIONS = {
     "pump-switch-shorted": Effect(standing_amps=PUMP_SHORTED_AMPS),
     "valve-contact-stuck": Effect(standing_amps=VALVE_STUCK_AMPS),
     "load-power-slow-to-close": Effect(slow_close=True),
+    "mains-current-reading-absent": Effect(chip_fault=CHIP_FAULT_SILENT),
+    "mains-current-reading-stuck": Effect(chip_fault=CHIP_FAULT_FROZEN),
+    "mains-current-reading-out-of-range": Effect(chip_fault=CHIP_FAULT_CLIPPED),
+    "zero-crossing-reference-lost": Effect(zero_cross_lost=True),
+    "coffee-casting-temperature-not-established": Effect(casting_unestablished=COFFEE),
+    "steam-casting-temperature-not-established": Effect(casting_unestablished=STEAM),
 }
 
 LOW_PHASE_MIN_US = 100
@@ -237,6 +256,23 @@ class MainsPlant(object):
         """Whether the element's switch has failed closed."""
         return any(INJECTIONS[name].shorted == element for name in self.injected)
 
+    def chip_fault_bits(self):
+        """The mains chip faults the injections hold, as spi3.py's fault bits."""
+        bits = 0
+        for name in self.injected:
+            bits |= INJECTIONS[name].chip_fault
+        return bits
+
+    def zero_cross_lost(self):
+        """Whether an injection has stopped the zero-crossing edges."""
+        return any(INJECTIONS[name].zero_cross_lost for name in self.injected)
+
+    def casting_unestablished(self, element):
+        """Whether an injection makes the element's casting temperature not
+        established."""
+        return any(INJECTIONS[name].casting_unestablished == element
+                   for name in self.injected)
+
     def failed_closed_amps(self):
         """What the loads whose switch has failed closed draw while the contact
         is closed, apart from the elements."""
@@ -272,7 +308,10 @@ class MainsPlant(object):
             self._switch(now_us - since)
         self._half = half
         level = since < FALL_AFTER_US or until <= RISE_BEFORE_US
-        if level != self._zero_level:
+        # With the edges lost the pin stays where it was, and the level is not
+        # taken as seen, so the first edge after the injection is cleared comes
+        # when the signal next changes.
+        if level != self._zero_level and not self.zero_cross_lost():
             self._zero_level = level
             self.zero_cross(level)
         wave = math.sqrt(2.0) * math.sin(angle)

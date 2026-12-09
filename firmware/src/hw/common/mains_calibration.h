@@ -107,6 +107,15 @@ int64_t mains_corrected_codes(int32_t code, const mains_correction_t *correction
 #define MAINS_CODE_MAX 8388607
 
 /*
+ * Whether a window of raw samples cannot be trusted as a reading: stuck, when
+ * every sample in it is equal, or out of its range, when any sample sits at the
+ * converter's code limit, so that its input is clipped. An empty window, or a
+ * missing one, judges nothing. It reads the raw codes and applies no
+ * correction, and mains_rms_milli's reading does not depend on it.
+ */
+bool mains_window_in_doubt(const int32_t *samples, size_t count);
+
+/*
  * The root-mean-square of `count` samples of one channel, each corrected before
  * it is squared, in the seam's thousandths of the channel's unit: millivolts for
  * the voltage channel, milliamps for the current channel, written to `rms_milli`.

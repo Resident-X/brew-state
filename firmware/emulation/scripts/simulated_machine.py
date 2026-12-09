@@ -141,6 +141,10 @@ try:
     port_of(PROOF_OF_LIFE_PIN).Connections[PROOF_OF_LIFE_PIN[1]].AddStateChangedHook(
         Action[bool](lambda level: supply.proof_of_life(level, now_us())))
     bridge.attach_heater_gate(supply.heats, supply.is_shorted)
+    # Converter inputs 0 and 1 are the coffee and steam casting temperatures, in
+    # the plant's element order.
+    bridge.attach_unusable_inputs(
+        lambda converter_input: supply.casting_unestablished(converter_input))
 
     # How much simulated time an instruction takes, and how often the emulator's
     # time is synchronised with itself: both are set for the host to keep pace

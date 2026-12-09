@@ -1072,6 +1072,7 @@ COUPLING_CALLS = {
     ("simulated_machine.py", "attach_commanded_levels"): 1,
     ("simulated_machine.py", "run_free"): 1,
     ("simulated_machine.py", "attach_heater_gate"): 1,
+    ("simulated_machine.py", "attach_unusable_inputs"): 1,
     # The tick, a report and the stop.
     ("simulated_machine.py", "catch_up"): 3,
 }
@@ -1501,7 +1502,7 @@ class TheCouplingInventory(unittest.TestCase):
         self.assertEqual(len(of["trigger"]),
                          sum(count for (_, method), count in COUPLING_CALLS.items()
                              if method not in ("attach_commanded_levels", "run_free",
-                                           "attach_heater_gate")))
+                                           "attach_heater_gate", "attach_unusable_inputs")))
 
         self.assertEqual(sorted(getattr(module, "ACTUATION_CHANNEL_%s" % n) for n in of["actuation"]),
                          list(range(module.ACTUATION_CHANNEL_COUNT)))

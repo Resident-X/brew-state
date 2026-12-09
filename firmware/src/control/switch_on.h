@@ -88,6 +88,8 @@ typedef struct {
      * edge or time the present wait began at. */
     uint32_t heater;
     bool pulsed_open[SWITCH_ON_HEATER_COUNT];
+    /* Confirming with the heaters not pulsed open, after those did not draw. */
+    bool unchecked_pass;
     bool heater_on;
     uint32_t mark_edges;
     uint32_t mark_millis;

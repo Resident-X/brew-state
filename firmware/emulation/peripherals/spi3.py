@@ -72,7 +72,9 @@
 #   0x38C   how many frames have carried a new sample. Writing it sets the count.
 #   0x390   how many whole frames the chip has exchanged.
 #   0x394   faults to inject, as the bits CHIP_FAULT_* name: a chip that does not
-#           answer, every byte coming back as the idle line.
+#           answer, every byte coming back as the idle line; a chip whose
+#           converted codes are frozen at the last one; a chip whose converted
+#           codes are clipped, driven to the ends of its 24-bit word.
 #   0x398   a chip register's address, for the window below.
 #   0x39C   that register's value as the chip holds it.
 #   0x3A0   the chip's select pin, as port number times 16 plus pin (PA15 is 15).
@@ -162,6 +164,13 @@ if request.IsInit:
     SOURCE_PHASES = (0.4, 1.3)
 
     CHIP_FAULT_SILENT = 1
+    CHIP_FAULT_FROZEN = 2
+    CHIP_FAULT_CLIPPED = 4
+    # What clipping multiplies a code by before the word's ends cut it off: far
+    # beyond what the supply's codes reach, so every swing past zero is clipped.
+    CLIP_GAIN = 4096
+    CODE_MAX = 0x7FFFFF
+    CODE_MIN = -0x800000
 
     CHIP_WINDOWS = (CHIP_SAMPLE_0, CHIP_SAMPLE_1, CHIP_SAMPLE_READY, CHIP_SAMPLES_READ, CHIP_FRAMES,
                     CHIP_FAULT, CHIP_REGISTER_SELECT, CHIP_REGISTER_VALUE, CHIP_SELECT_PIN,
@@ -210,7 +219,11 @@ if request.IsInit:
 
     def _chip_running():
         return (_pin_mode(chip["reset_pin"]) == 1 and _pin_level(chip["reset_pin"], GPIO_ODR) == 1
-                and not chip["fault"] & CHIP_FAULT_SILENT)
+                and not _faults() & CHIP_FAULT_SILENT)
+
+    def _faults():
+        # What the harness wrote, and what an injection into the simulated supply holds.
+        return chip["fault"] | source["supply_faults"]
 
     def _crc(data):
         crc = 0xFFFF
@@ -318,13 +331,22 @@ if request.IsInit:
             if supply is not None:
                 source["ticks"] += 1
                 codes = supply.sample(source["ticks"] * period)
+                source["supply_faults"] = supply.chip_fault_bits()
             # A chip held in reset or silent converts nothing and pulses nothing.
             if not _chip_running():
                 return
+            faults = _faults()
             for channel in (0, 1):
-                chip["samples"][channel] = codes[channel] if supply is not None else int(round(
+                code = codes[channel] if supply is not None else int(round(
                     source["peaks"][channel]
                     * math.sin(radians * source["raised"] + SOURCE_PHASES[channel])))
+                if faults & CHIP_FAULT_FROZEN:
+                    # A converter that has stopped converting presents its last code.
+                    continue
+                if faults & CHIP_FAULT_CLIPPED:
+                    code *= CLIP_GAIN
+                # The chip's word is 24 bits: no code leaves it.
+                chip["samples"][channel] = max(CODE_MIN, min(CODE_MAX, code))
             chip["ready"] = True
             source["raised"] += 1
             port.OnGPIO(pin, False)
@@ -363,7 +385,7 @@ if request.IsInit:
             "in": [], "samples": [0, 0], "ready": False, "carries_sample": False,
             "samples_read": 0, "frames": 0, "fault": 0, "select": 0, "select_pin": -1,
             "reset_pin": -1, "supply_fault_latched": True, "last_command": 0}
-    source = {"pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0, "ticks": 0}
+    source = {"supply_faults": 0, "pin": 0, "peaks": [0, 0], "millihertz": 0, "period": 0, "raised": 0, "ticks": 0}
 
 elif request.IsWrite:
     offset = request.Offset

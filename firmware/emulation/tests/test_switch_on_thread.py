@@ -447,6 +447,89 @@ class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
         self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
 
 
+class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_each_reading_fault_names_the_chip_fault_it_sets_and_clears_with_it(self):
+        spi3 = os.path.join(base.PERIPHERALS, "spi3.py")
+        with open(spi3, encoding="utf-8") as handle:
+            source = handle.read()
+        bits = {name: int(value) for name, value in
+                re.findall(r"^    CHIP_FAULT_(SILENT|FROZEN|CLIPPED) = ([0-9]+)$", source, re.M)}
+        self.assertEqual(bits, {"SILENT": mains_plant.CHIP_FAULT_SILENT,
+                                "FROZEN": mains_plant.CHIP_FAULT_FROZEN,
+                                "CLIPPED": mains_plant.CHIP_FAULT_CLIPPED})
+        supply = plant()
+        self.assertEqual(supply.chip_fault_bits(), 0)
+        for name, bit in (("mains-current-reading-absent", mains_plant.CHIP_FAULT_SILENT),
+                          ("mains-current-reading-stuck", mains_plant.CHIP_FAULT_FROZEN),
+                          ("mains-current-reading-out-of-range", mains_plant.CHIP_FAULT_CLIPPED)):
+            with self.subTest(injected=name):
+                supply.inject(name)
+                self.assertEqual(supply.chip_fault_bits(), bit)
+                supply.clear(name)
+                self.assertEqual(supply.chip_fault_bits(), 0)
+        supply.inject("mains-current-reading-stuck")
+        supply.inject("mains-current-reading-absent")
+        self.assertEqual(supply.chip_fault_bits(), 3)
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides
+    def test_a_lost_zero_crossing_reference_stops_the_edges_while_the_current_runs_on(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), 10)
+        self.assertGreater(bench.supply.current_amps(), 4.0)
+
+        bench.supply.inject("zero-crossing-reference-lost")
+        self.assertTrue(bench.supply.zero_cross_lost())
+        kept = len(bench.edges)
+        bench.run(200000)
+        self.assertEqual(len(bench.edges), kept)
+        # The supply itself carries on: its current, and its samples' swing.
+        self.assertGreater(bench.supply.current_amps(), 4.0)
+        swing = max(abs(sample[1]) for sample in bench.samples[-500:])
+        self.assertGreater(swing, 0)
+        self.assertEqual(bench.supply.injected, {"zero-crossing-reference-lost"})
+
+        bench.supply.clear("zero-crossing-reference-lost")
+        bench.run(100000)
+        self.assertGreater(len(bench.edges), kept + 4)
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high
+    def test_a_casting_made_unestablished_is_made_unusable_to_the_converter_and_not_hot(self):
+        supply = plant()
+        for name, element in (("coffee-casting-temperature-not-established", mains_plant.COFFEE),
+                              ("steam-casting-temperature-not-established", mains_plant.STEAM)):
+            self.assertFalse(supply.casting_unestablished(element))
+            supply.inject(name)
+            self.assertTrue(supply.casting_unestablished(element))
+            self.assertFalse(supply.casting_unestablished(1 - element))
+            self.assertIsNone(mains_plant.INJECTIONS[name].element)
+            supply.clear(name)
+            self.assertFalse(supply.casting_unestablished(element))
+
+        module = rig.plant_environment(self)
+        bridge = module.PlantBridge()
+        unusable = set()
+        bridge.attach_unusable_inputs(lambda converter_input: converter_input in unusable)
+        bridge.run_free(lambda: 0)
+        usual = dict(bridge.injected_counts)
+        temperature = bridge.quantity(module.PLANT_QUANTITY_BREW_TEMPERATURE_C)
+
+        unusable.add(0)
+        bridge.on_converter_read()
+        self.assertGreater(bridge.injected_counts[0], module.ADC_FULL_SCALE_COUNTS)
+        self.assertEqual(bridge.injected_counts[1], usual[1])
+        # The casting is as warm as it was: the reading is what is unusable.
+        self.assertEqual(bridge.quantity(module.PLANT_QUANTITY_BREW_TEMPERATURE_C), temperature)
+        self.assertLessEqual(usual[0], module.ADC_FULL_SCALE_COUNTS)
+        unusable.clear()
+        bridge.on_converter_read()
+        self.assertEqual(bridge.injected_counts, usual)
+
+
 class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every one of these channels is the one the boards' pin records name
@@ -475,11 +558,16 @@ class TheRunnersFailureCommands(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: the laptop runner gains the inject and clear command for load power will not make
     def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
         names = sorted(mains_plant.INJECTIONS)
-        self.assertEqual(names, ["coffee-heater-open", "coffee-heater-switch-shorted",
+        self.assertEqual(names, ["coffee-casting-temperature-not-established",
+                                 "coffee-heater-open", "coffee-heater-switch-shorted",
                                  "load-power-contact-welded", "load-power-slow-to-close",
-                                 "load-power-will-not-make", "pump-switch-shorted",
+                                 "load-power-will-not-make",
+                                 "mains-current-reading-absent",
+                                 "mains-current-reading-out-of-range",
+                                 "mains-current-reading-stuck", "pump-switch-shorted",
+                                 "steam-casting-temperature-not-established",
                                  "steam-heater-open", "steam-heater-switch-shorted",
-                                 "valve-contact-stuck"])
+                                 "valve-contact-stuck", "zero-crossing-reference-lost"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
             for name in names:
@@ -1432,9 +1520,6 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
         self.assertEqual(truth["injected"], [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
 
@@ -1582,3 +1667,156 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         record = machine.after(8.0)
         self.assertNotEqual(record["condition"], "load-draws-while-off")
         self.assertEqual(record["simulator_truth"]["injected"], ["load-power-slow-to-close"])
+
+class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
+
+    LIT = {"PWR", "MAN"}
+
+    @staticmethod
+    def started(machine):
+        machine.after(0.5)
+        machine.tap()
+
+    @staticmethod
+    def once_load_power_is_commanded(machine):
+        """The report that first shows the contact closed, which only the proof-of-life
+        edges of a commanded load power bring about: the weld check is over and the
+        confirming pulses are not yet begun. The caller acts on the next command."""
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            record = machine.report()
+            if record["simulator_truth"]["load_power_contact_closed"]:
+                return record
+        raise AssertionError("load power was never commanded")
+
+    def assert_cannot_run(self, machine, injected):
+        """The state the pins show once the checks cannot run: load power released
+        with the contact open, no load driven, PWR and MAN flashing with the sound the
+        table declares, and nothing retried however long it is left."""
+        record = machine.after(4.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "checks-cannot-run")
+        self.assertEqual(truth["injected"], sorted(injected))
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        last_edge = truth["proof_of_life_last_edge_s"]
+        # Well past the 30 s a retry would come after.
+        record = machine.after(40.0)
+        self.assertEqual(record["condition"], "checks-cannot-run")
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        lit = {n for n, on in record["indicators"].items() if on}
+        self.assertTrue(lit <= self.LIT)
+        changes = [r for r in machine.lines() if r.get("reason") == "change"]
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        self.assertTrue(any(r["buzzer"] for r in changes))
+        first, crossings, readings = machine.dump()
+        self.assertEqual(crossings[-1][4:6], [0, 0])
+        return first, crossings, readings
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_both_castings_not_established_holds_load_power_off_with_no_heater_run(self):
+        machine = Machine(self)
+        machine.session.send("inject coffee-casting-temperature-not-established")
+        machine.session.send("inject steam-casting-temperature-not-established")
+        self.started(machine)
+        first, crossings, readings = self.assert_cannot_run(
+            machine, ["coffee-casting-temperature-not-established",
+                      "steam-casting-temperature-not-established"])
+        # No heater was ever pulsed and load power was never commanded.
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [])
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high
+    def test_one_casting_not_established_is_not_pulsed_and_the_other_runs_to_ready(self):
+        for name, pulsed in (("coffee-casting-temperature-not-established", 1),
+                             ("steam-casting-temperature-not-established", 0)):
+            with self.subTest(injected=name):
+                machine = Machine(self)
+                machine.session.send("inject " + name)
+                self.started(machine)
+                record = machine.after(4.0)
+                self.assertEqual(record["condition"], "ready")
+                first, crossings, readings = machine.dump()
+                self.assertEqual({pulse[0] for pulse in drive_pulses(crossings)}, {pulsed})
+
+    def reading_fault_before_load_power(self, name):
+        machine = Machine(self)
+        machine.session.send("inject " + name)
+        machine.after(0.5)
+        machine.tap()
+        first, crossings, readings = self.assert_cannot_run(machine, [name])
+        # Not one proof-of-life edge, and no heater ran at all.
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [])
+
+    def reading_fault_after_load_power(self, name):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        record = self.once_load_power_is_commanded(machine)
+        self.assertIsNotNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.session.send("inject " + name)
+        first, crossings, readings = self.assert_cannot_run(machine, [name])
+        # Load power had been commanded, and only the weld check's pulses ran.
+        self.assertIsNotNone(first)
+        self.assertEqual(drive_pulses(crossings), [(0, 10, False, 0), (1, 10, False, 0)])
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_absent_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-absent")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_absent_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-absent")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_stuck_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-stuck")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_stuck_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-stuck")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_out_of_range_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-out-of-range")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_out_of_range_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-out-of-range")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_zero_crossing_lost_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("zero-crossing-reference-lost")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_zero_crossing_lost_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("zero-crossing-reference-lost")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point.
+    def test_only_an_unchecked_heater_drawing_ends_in_checks_cannot_run_and_is_not_retried(self):
+        machine = Machine(self)
+        machine.session.send("inject steam-heater-open")
+        machine.session.send("inject coffee-casting-temperature-not-established")
+        machine.after(0.5)
+        machine.tap()
+        # The stated point: load power has just been commanded, so the weld check, which
+        # pulsed the steam heater alone, is over and confirmation has not begun.
+        record = self.once_load_power_is_commanded(machine)
+        self.assertIsNotNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.session.send("clear coffee-casting-temperature-not-established")
+        first, crossings, readings = self.assert_cannot_run(
+            machine, ["steam-heater-open"])
+        pulses = drive_pulses(crossings)
+        # The steam heater with the contact open, the steam heater to confirm, which
+        # drew nothing, and then the coffee heater, never pulsed open, which did.
+        self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
+
+
+if __name__ == "__main__":
+    unittest.main()
