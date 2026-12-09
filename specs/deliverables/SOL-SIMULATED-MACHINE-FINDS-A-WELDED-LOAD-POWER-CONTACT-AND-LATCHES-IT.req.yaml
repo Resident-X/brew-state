@@ -36,8 +36,8 @@ links:
   - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT
     type: depends-on
 brief_confirmation:
-  confirmer: claude-opus-5-5-brief2-weld
-  fingerprint: 4b834dce01b22958185ad0530c2b76c7c6a201ad8258ed7ef9f37c839b300bc5
+  confirmer: claude-opus-5-5-brief4-weld
+  fingerprint: d272ce1532918accd9438c9db9f611a2e08311c5c98dce9a86e622f0f529280c
   gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
