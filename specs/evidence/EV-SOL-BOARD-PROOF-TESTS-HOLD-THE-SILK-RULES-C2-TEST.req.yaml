@@ -1,0 +1,16 @@
+id: EV-SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES-C2-TEST
+type: evidence
+title: test evidence for SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T05:24:05.415521Z"
+artifact:
+  kind: external
+  reference: hardware/tools/tests/test_board_check_kicad_spacing_exceptions.py::test_every_tracked_design_passes_and_none_of_them_holds_an_exception
+  artifact_version: efec31420b4f961e1992bb19469015da9e155378
+attested_by: crun-84813a8413075baa
+links:
+  - target: SOL-BOARD-PROOF-TESTS-HOLD-THE-SILK-RULES.C2
+    type: satisfies
