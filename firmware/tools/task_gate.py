@@ -29,10 +29,13 @@ def invoke(
         return 127
 
 
-def run(task: str, name: str, repo: str, label: str, what: str) -> int:
-    """Run one task, announcing it and its result, and return its exit status."""
+def run(task: str, name: str, repo: str, label: str, what: str, env: dict | None = None) -> int:
+    """Run one task, announcing it and its result, and return its exit status.
+
+    `env`, when given, is the whole environment the task runs in.
+    """
     say(f"{label}: running {name} ({what})")
-    status = invoke(task, name, repo, label)
+    status = invoke(task, name, repo, label, env=env)
     say(f"{label}: {name} {'passed' if status == 0 else f'FAILED with exit status {status}'}")
     return status
 

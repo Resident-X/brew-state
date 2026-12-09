@@ -393,12 +393,12 @@ tasks:
       - python3 tools/run_host_artefacts.py --project . --plant-root src/plant --include-dir include --params-dir params
 
   fw:host-closure:
-    desc: Run the host tier (fw:build, fw:check, fw:test, fw:run) in a git repository holding only the files git tracks under the paths the build round declares it reads (HOST_READS in round_gate.py), so a host test that reads anything else fails here rather than slipping past the round's selection; fails when those paths select no tracked file. Part of the complete verification, never of the build round
+    desc: Run the host tier (fw:build, fw:check, fw:test, fw:run) in a git repository holding only the files git tracks among the union of the host units' declared inputs (each unit those tasks run, read from its declaration by firmware/tools/unit_reads.py with its imports and the products it names), so a host unit that reads anything else fails here rather than slipping past the round's selection; fails when those inputs select no tracked file or a host unit's declaration is missing or refused. Part of the complete verification, never of the build round
     dir: "{{.ROOT_DIR}}"
     cmds:
       # The tasks are handed over, as the round and fw:verify hand them over,
-      # and the paths are not: they are taken from round_gate.py so they are
-      # declared once.
+      # and the paths are not: they are the union of the inputs the units of
+      # those tasks declare, so they are declared once, beside each unit.
       - python3 {{.FW_DIR}}/tools/host_closure.py --task "{{.TASK_EXE}}" --host fw:build --host fw:check --host fw:test --host fw:run
 
   fw:emulate:provision:
@@ -433,7 +433,13 @@ tasks:
       # here, because what the check has to establish is that the artefact it
       # emulated is the one that build just wrote -- and a build run separately
       # leaves that a matter of the order two lines happen to be in.
-      - python3 -m unittest discover -s emulation/tests {{.CLI_ARGS}}
+      #
+      # Each test module is a unit and runs in a process of its own, one at a
+      # time, as the serial discover run from this folder did; the builds and
+      # simulation runs several modules share are products, built once each
+      # first (--products), so a module reads a run rather than making it.
+      # Arguments after -- reach the runner.
+      - python3 tools/run_tool_tests.py --tests emulation/tests --cwd . --workers 1 --products {{.CLI_ARGS}}
 
   sim:run:
     desc: Run the machine simulated on this computer, with none of its hardware — build the target environment and run the artefact that build wrote, unmodified, in the emulation tier's emulator, free-running at real-time pace with the plant model coupled and the mains measurement chip's model sampling, and drive its panel by text commands on standard input (press KEY, release KEY, report, stop; the end of the input stops it). State is written to standard output as JSON lines, or as text with task sim:run -- --format text. The commands and line fields are described in firmware/emulation/README.md. Exits non-zero when the build, the board records, the emulator or a peripheral model fails. Needs the emulator and register description of fw:emulate:provision, PlatformIO, a C compiler, and Python 3.9 or newer with PyYAML
@@ -458,7 +464,7 @@ tasks:
       - python3 tools/mull_sweep.py --project . --plant-root src/plant --include-dir include --pio {{.PIO}} {{.CLI_ARGS}}
 
   fw:verify:
-    desc: The complete verification, run nightly against main rather than in a build round — build every environment, run every check, run the tests, run the host executables, run the whole host tier again in a tree holding only the files git tracks under the paths the build round declares it reads, check that the generated component documents match regenerated output and run the tests over the real machine record (docs:check), run the target artefact under emulation against modelled peripherals, check that no critical routing pass its router has run after is changed (hw:frozen-passes), check every board design the repository tracks with KiCad's own rule checks, run the tests of the board tooling without those that run the seeded-fault proof (which stays on demand), judge in plain and in routed mode the placement and critical routing history of every board whose tracked layout plan holds a placement section heading (hw:history:all, which needs the repository's full history and refuses a shallow clone), run the machine twin's three units of tests, of the model build (twin:test:model), the viewer (twin:test:viewer) and the host bridge (twin:test:bridge), sweep the plant model's arithmetic. The board gates need KiCad 10.0 or newer, resvg 0.47 or newer and a monospaced font; the twin gates need Blender 5.3 or newer, KiCad 10.0 or newer, Node.js 24 or newer and PlatformIO, and a missing or too-old one fails its gate naming it; the history gate needs git and Python only. Every gate runs to completion even after an earlier one fails, and the run fails naming every gate that did. Leave a gate out by name with task fw:verify -- --leave-out GATE (a name that is not a gate here, or named twice, is refused, and nothing else may be passed on); the closing lines then say it was left out, so the run never reads as the complete verification passing
+    desc: The complete verification, run nightly against main rather than in a build round — build every environment, run every check, run the tests, run the host executables, run the whole host tier again in a tree holding only the files git tracks among the union of the host units' declared inputs, check that the generated component documents match regenerated output and run the tests over the real machine record (docs:check), run the target artefact under emulation against modelled peripherals, check that no critical routing pass its router has run after is changed (hw:frozen-passes), check every board design the repository tracks with KiCad's own rule checks, run the tests of the board tooling without those that run the seeded-fault proof (which stays on demand), judge in plain and in routed mode the placement and critical routing history of every board whose tracked layout plan holds a placement section heading (hw:history:all, which needs the repository's full history and refuses a shallow clone), run the machine twin's three units of tests, of the model build (twin:test:model), the viewer (twin:test:viewer) and the host bridge (twin:test:bridge), sweep the plant model's arithmetic, and last judge every verification unit's declaration against what each was seen to read in the gates before it (fw:unit-reads), recording each unit's duration. The board gates need KiCad 10.0 or newer, resvg 0.47 or newer and a monospaced font; the twin gates need Blender 5.3 or newer, KiCad 10.0 or newer, Node.js 24 or newer and PlatformIO, and a missing or too-old one fails its gate naming it; the history gate needs git and Python only. Every gate runs to completion even after an earlier one fails, and the run fails naming every gate that did. Leave a gate out by name with task fw:verify -- --leave-out GATE (a name that is not a gate here, or named twice, is refused, and nothing else may be passed on); the closing lines then say it was left out, so the run never reads as the complete verification passing
     dir: "{{.ROOT_DIR}}"
     cmds:
       # The gates are handed over in order rather than run as a plain list, so
@@ -469,10 +475,10 @@ tasks:
       # The host tier: every environment, every build-time check, the tests and
       # the host executables under the sanitizers.
       #
-      # Then the host tier once more in a tree holding only the files the build
-      # round declares it reads (HOST_READS in round_gate.py), because the round
-      # skips the tier for a change outside those paths and that is safe only
-      # while they are the whole of what the tier reads. The round never runs it.
+      # Then the host tier once more in a tree holding only the union of the
+      # host units' declared inputs, because a round skips a unit whose inputs
+      # did not change, which is safe only while its declaration is the whole of
+      # what it reads. The round never runs it.
       #
       # Then the tier below it: the artefact itself, executed, against models of
       # the peripherals it drives. It is here rather than left to be remembered
@@ -512,10 +518,21 @@ tasks:
       # seen the night it lands. It needs the whole history, which the hosted
       # nightly's checkout carries, and refuses a shallow clone.
       #
+      # Last, the declarations of every verification unit are judged against
+      # what each unit was seen to read in the gates above (fw:unit-reads),
+      # which every gate ran observed, and each unit's measured duration is
+      # recorded. It reads only what the gates before it left, so it comes last.
+      #
       # The '--' ends the declaration. What is passed on from the command line
       # comes after it, where the driver accepts only a gate left out, so it
       # can never name another task runner or add a gate.
-      - python3 {{.FW_DIR}}/tools/verify_gate.py --task "{{.TASK_EXE}}" --gate fw:build --gate fw:check --gate fw:test --gate fw:run --gate fw:host-closure --gate docs:check --gate fw:emulate --gate hw:frozen-passes --gate hw:verify --gate hw:test:round --gate twin:test:model --gate twin:test:viewer --gate twin:test:bridge --gate fw:sweep --gate sim:circuit-proof --gate sim:signal-study --gate hw:history:all -- {{.CLI_ARGS}}
+      - python3 {{.FW_DIR}}/tools/verify_gate.py --task "{{.TASK_EXE}}" --gate fw:build --gate fw:check --gate fw:test --gate fw:run --gate fw:host-closure --gate docs:check --gate fw:emulate --gate hw:frozen-passes --gate hw:verify --gate hw:test:round --gate twin:test:model --gate twin:test:viewer --gate twin:test:bridge --gate fw:sweep --gate sim:circuit-proof --gate sim:signal-study --gate hw:history:all --gate fw:unit-reads -- {{.CLI_ARGS}}
+
+  fw:unit-reads:
+    desc: Judge every verification unit's declaration of what it reads (firmware/tools/unit_reads.py) against what the complete verification saw it read — the files each Python unit opened, the folders it listed and the repository paths it passed to the processes it started, and each build's compiler dependency output — failing, naming the unit and the file, on a repository file read outside the unit's inputs, and failing, naming the unit, on a unit with no declaration or a declaration the reader refuses; discovery that finds no unit, a unit whose task ran with nothing observed and a build that left no dependency output fail too. Writes each unit's and product's measured duration to unit-durations.json in the observation folder, which the nightly publishes as the unit-durations artifact of its run. Reads the observation folder fw:verify names in UNIT_OBSERVE_DIR, so it is the complete verification's last gate and fails when run alone. Report as JSON with task fw:unit-reads -- --format json. Needs Python 3.9 or newer with PyYAML, and git
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 {{.FW_DIR}}/tools/unit_reads_check.py --root . {{.CLI_ARGS}}
 
   # ---------------------------------------------------------------------------
   # The machine's component documents, generated from their templates and the
@@ -780,20 +797,27 @@ tasks:
       - '"{{.SILKSCREEN_VENV}}/bin/python" -c "import numpy, shapely, PIL, yaml; print(\"numpy\", numpy.__version__, \"shapely\", shapely.__version__, \"Pillow\", PIL.__version__, \"PyYAML\", yaml.__version__, \"in {{.SILKSCREEN_VENV}}\")"'
 
   hw:cad:
-    desc: Create the virtual environment the CAD and slicer tools are installed in, at CAD_VENV (by default a folder in your user cache, outside the repository) with Python 3.13, install build123d 0.13.0, trimesh 5.2.2, manifold3d 3.5.5, shapely 2.2.0, lib3mf 2.5.0, pyvista 0.49.3, vtk 9.7.2, PyYAML 6.0.3, numpy 2.5.5, scipy 1.18.1, Pillow 13.0.0 and pytest 9.2.0 into it, and read the versions back, failing when one differs from its pin. Safe to run again. Needs uv (it makes the environment and installs into it) and network access to the Python package index the first time. PRUSASLICER names the slicer command line, which this task reports but does not install
+    desc: Create the virtual environment the CAD and slicer tools are installed in, at CAD_VENV (by default a folder in your user cache, outside the repository), with the Python and the packages pinned in hardware/cad-environment.txt, the one file the environment's pins live in (build123d, trimesh, manifold3d, shapely, lib3mf, pyvista, vtk, PyYAML, numpy, scipy, Pillow and pytest, each at exactly its pin), and read the versions back against that file, failing when one differs from its pin. Safe to run again. Needs uv (it makes the environment and installs into it) and network access to the Python package index the first time. PRUSASLICER names the slicer command line, which this task reports but does not install
     dir: "{{.ROOT_DIR}}"
     cmds:
-      - if [ ! -x "{{.CAD_VENV}}/bin/python" ]; then uv venv --python 3.13 "{{.CAD_VENV}}"; fi
-      - uv pip install --quiet --python "{{.CAD_VENV}}/bin/python" build123d==0.13.0 trimesh==5.2.2 manifold3d==3.5.5 shapely==2.2.0 lib3mf==2.5.0 pyvista==0.49.3 vtk==9.7.2 pyyaml==6.0.3 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0 pytest==9.2.0
+      - if [ ! -x "{{.CAD_VENV}}/bin/python" ]; then uv venv --python "$(sed -n 's/^python==//p' {{.HW_DIR}}/cad-environment.txt)" "{{.CAD_VENV}}"; fi
+      - uv pip install --quiet --python "{{.CAD_VENV}}/bin/python" $(grep -v -e '^#' -e '^python==' -e '^[[:space:]]*$' {{.HW_DIR}}/cad-environment.txt)
       - |
-        "{{.CAD_VENV}}/bin/python" - <<'PY'
+        "{{.CAD_VENV}}/bin/python" - "{{.HW_DIR}}/cad-environment.txt" <<'PY'
         import sys
         from importlib.metadata import version
-        pins = {"build123d": "0.13.0", "trimesh": "5.2.2", "manifold3d": "3.5.5", "shapely": "2.2.0",
-                "lib3mf": "2.5.0", "pyvista": "0.49.3", "vtk": "9.7.2", "pyyaml": "6.0.3",
-                "numpy": "2.5.5", "scipy": "1.18.1", "pillow": "13.0.0", "pytest": "9.2.0"}
+        pins = {}
+        with open(sys.argv[1], encoding="utf-8") as handle:
+            for line in handle:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    name, _, pinned = line.partition("==")
+                    pins[name.strip()] = pinned.strip()
+        python = pins.pop("python")
+        running = "%d.%d" % sys.version_info[:2]
+        assert running == python, "the environment's Python is %s, not the pinned %s" % (running, python)
         bad = {k: version(k) for k, want in pins.items() if version(k) != want}
-        assert not bad, "installed versions differ from the pins: %r" % bad
+        assert not bad, "installed versions differ from the pins in %s: %r" % (sys.argv[1], bad)
         print("python", sys.version.split()[0], "in {{.CAD_VENV}}")
         print(" ".join("%s %s" % (k, version(k)) for k in pins))
         PY

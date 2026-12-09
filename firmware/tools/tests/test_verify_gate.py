@@ -29,7 +29,7 @@ sys.path.insert(0, TOOLS)
 
 import build_environments  # noqa: E402
 import round_gate  # noqa: E402
-from test_round_gate import declared_gates, task_commands  # noqa: E402
+from round_gate_fixtures import declared_gates, task_commands  # noqa: E402
 import workflow_declarations  # noqa: E402
 
 GATES = ["fw:build", "fw:check", "fw:test", "fw:run", "fw:emulate", "fw:sweep"]
@@ -39,8 +39,14 @@ DECLARED = [
     "fw:build", "fw:check", "fw:test", "fw:run", "fw:host-closure", "docs:check", "fw:emulate",
     "hw:frozen-passes", "hw:verify",
     "hw:test:round", "twin:test:model", "twin:test:viewer", "twin:test:bridge", "fw:sweep", "sim:circuit-proof",
-    "sim:signal-study", "hw:history:all",
+    "sim:signal-study", "hw:history:all", "fw:unit-reads",
 ]
+
+
+UNIT_READS = {
+    "paths": ["CLAUDE.md", "Taskfile.yml", ".github/workflows/mutation-sweep.yml", ".github/workflows/nightly-verify.yml", "firmware/README.md", "firmware/platformio.ini", "firmware/tools/verify_gate.py", "hardware/README.md", "hardware/tools/board_check.py", "hardware/tools/board_views.py"],
+    "tools": ["python"],
+}
 
 
 class FakeTaskRunner:
@@ -830,13 +836,27 @@ class TheNightlyRunsTheSameDeclaration(unittest.TestCase):
                 self.assertEqual("decide", workflow_declarations.find(self.nightly, "jobs", job, "needs")[0])
         self.assertEqual("${{ needs.decide.outputs.action == 'skip' }}",
                          workflow_declarations.find(self.nightly, "jobs", "carry", "if")[0])
+        # Three steps beside them carry a condition, each `not cancelled` so it runs whether
+        # or not a gate failed and is never skipped: publishing the units' durations, and
+        # recording and publishing the test identifiers, which a run started by hand against
+        # a branch writes and any other run says it has no base for.
         declared = [(key, value) for _, key, value in workflow_declarations.entries(self.nightly)
                     if key in ("continue-on-error", "if")]
         self.assertEqual(
-            [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}")]
-            + [("if", ran_unless_skipped)] * 3,
+            [("continue-on-error", "true"), ("if", "${{ needs.decide.outputs.action == 'skip' }}"),
+             ("if", ran_unless_skipped), ("if", "${{ !cancelled() }}"), ("if", "${{ !cancelled() }}"),
+             ("if", "${{ !cancelled() }}")]
+            + [("if", ran_unless_skipped)] * 2,
             declared,
         )
+        gates = self.job_text("gates")
+        conditional = gates[gates.index("if: ${{ !cancelled() }}") - 200:gates.index("if: ${{ !cancelled() }}") + 200]
+        self.assertIn("- name: Publish each unit's measured duration", conditional)
+        self.assertIn("uses: actions/upload-artifact@", conditional)
+        self.assertEqual(3, gates.count("if: ${{ !cancelled() }}"))
+        self.assertIn("- name: Record the test identifiers before and after the branch", gates)
+        self.assertIn("suite_identifiers.py record --base", gates)
+        self.assertIn("name: test-identifiers", gates)
 
     def with_gates_budget(self, minutes: int) -> str:
         """The nightly with only the gates job's timeout-minutes changed."""
@@ -1049,8 +1069,8 @@ class TheVerificationNeedsOnlyTheStandardLibrary(unittest.TestCase):
     def test_the_driver_and_its_tests_import_only_the_standard_library(self):
         # SOL-VERIFY-NIGHTLY-FULL-ON-MAIN.C1: The daily verification runs every gate to completion and reports every failure
         local = (
-            "__future__", "build_environments", "round_gate", "task_gate", "test_round_gate",
-            "workflow_declarations",
+            "__future__", "build_environments", "round_gate", "task_gate", "round_gate_fixtures",
+            "workflow_declarations", "unit_observe", "unit_reads_check",
         )
         for path in (
             os.path.join(TOOLS, "verify_gate.py"), os.path.join(TOOLS, "task_gate.py"),

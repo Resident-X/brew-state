@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""Judge every verification unit's declaration against what the complete verification saw it read.
+
+The build round runs only the units whose declared inputs changed, which is safe
+only while each declaration is the whole of what its unit reads. The complete
+verification runs every unit anyway, so it observes them as it does
+(unit_observe) and this judges what it saw, last of its gates:
+
+- Each Python unit's reads: the files it opened, the folders it listed and the
+  repository paths it passed to the processes it started. A repository file read
+  outside the unit's inputs fails, naming the unit and the file; a folder listed
+  fails unless a declared folder or glob covers it or every file in it is an
+  input. Reads outside the repository, of the interpreter and installed packages,
+  of files git does not track (build output, caches) and of the temporary folders a
+  unit creates are not judged. Reads made inside a tool a unit starts are not
+  observed; the arguments it passes the tool are.
+- Each build, including the builds the emulation suite consumes, against the
+  compiler's own dependency output: a repository file a translation unit depended
+  on outside the build's inputs fails, naming the build and the file.
+- A unit with no declaration fails, naming it; so does a declaration the reader
+  refuses.
+- A check that observed nothing does not pass: discovery that finds no unit fails,
+  and so does a unit whose task ran but whose observation records no read at all,
+  or which was not observed, and a build whose task ran that left no dependency
+  output.
+
+It records each unit's measured duration, and each product's, in a durations file
+(DURATIONS_FILE in the observation folder, or --durations), which the nightly
+publishes as an artifact of its run under the fixed name DURATIONS_ARTIFACT, so a
+reader looks it up by run id. The same file lists every unit whose own tests took
+under ten seconds but whose run, setup included, took more than thirty
+(slow_with_fast_tests), the units whose setup, not their checks, costs the time.
+
+The observation folder is the one the complete verification names in
+UNIT_OBSERVE_DIR (verify_gate), with the gates that ran in gates.jsonl. Run on its
+own, with no such folder, it fails, since it would have nothing to judge.
+
+Usage: unit_reads_check.py [--root DIR] [--observations DIR] [--durations FILE] [--format text|json]
+Exit status: 0 when every unit passes, 1 when one fails or nothing was observed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import unit_observe  # noqa: E402
+import unit_reads  # noqa: E402
+
+#: The name the nightly publishes the durations file under, as an artifact of its run.
+DURATIONS_ARTIFACT = "unit-durations"
+#: A unit whose own tests take less than this many seconds but whose run, setup included, takes more than
+#: SLOW_RUN_SECONDS is slow for what it checks: its setup is what costs, and the record lists it.
+FAST_TESTS_SECONDS = 10.0
+SLOW_RUN_SECONDS = 30.0
+#: The durations file's name in the observation folder.
+DURATIONS_FILE = "unit-durations.json"
+#: The file the complete verification lists the gates it ran in, one JSON object a line.
+GATES_FILE = "gates.jsonl"
+
+#: The kinds of unit whose reads are observed: a Python process of its own.
+OBSERVED_KINDS = ("test-module", "check", "document-check", "frozen-pass", "viewer-test")
+#: The kinds judged against the compiler's dependency output.
+BUILD_KINDS = ("build",)
+
+#: The variables a task's commands are written with that name a folder of the repository.
+TASK_FOLDERS = {"ROOT_DIR": "", "FW_DIR": "firmware", "HW_DIR": "hardware"}
+
+
+def tracked_files(root: str) -> Set[str]:
+    """The files git tracks; a file it does not track is not a repository file the judge holds a unit to."""
+    try:
+        done = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, text=True, check=False)
+    except OSError:
+        done = None
+    if done is not None and done.returncode == 0:
+        return {path for path in done.stdout.split("\0") if path}
+    return set(unit_reads.Files(root).working)
+
+
+def read_log(path: str) -> Tuple[dict, List[dict]]:
+    header, events = {}, []
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for number, line in enumerate(handle):
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if number == 0 and "kind" in record:
+                    header = record
+                else:
+                    events.append(record)
+    except OSError:
+        pass
+    return header, events
+
+
+# --- Coverage ----------------------------------------------------------------------
+
+
+class Tracked(set):
+    """The files git tracks, with each folder's own files and every folder holding one, worked out once."""
+
+    def __init__(self, files: Iterable[str]):
+        super().__init__(files)
+        self.direct: Dict[str, List[str]] = {}
+        self.folders: Set[str] = {""}
+        for path in self:
+            folder = os.path.dirname(path)
+            self.direct.setdefault(folder, []).append(path)
+            while folder and folder not in self.folders:
+                self.folders.add(folder)
+                folder = os.path.dirname(folder)
+
+
+class Coverage:
+    """What one unit may read: its inputs, and the folders and globs it declared."""
+
+    def __init__(self, inputs: Iterable[str], entries: Iterable[str], tracked: Set[str]):
+        self.inputs = set(inputs)
+        self.folders = [entry for entry in entries if entry.endswith("/") and not unit_reads.is_glob(entry)]
+        self.globs = [entry for entry in entries if unit_reads.is_glob(entry)]
+        self.tracked = tracked if isinstance(tracked, Tracked) else Tracked(tracked)
+        self._seen: Dict[str, bool] = {}
+
+    def file(self, path: str) -> bool:
+        return path in self.inputs
+
+    def folder(self, folder: str) -> bool:
+        """Whether listing a repository folder ("" for the top) stays within what the unit declared."""
+        if folder not in self._seen:
+            self._seen[folder] = self._folder(folder)
+        return self._seen[folder]
+
+    def _folder(self, folder: str) -> bool:
+        prefix = folder + "/" if folder else ""
+        if any(prefix.startswith(entry) for entry in self.folders):
+            return True
+        parts = folder.split("/") if folder else []
+        for entry in self.globs:
+            components = entry.rstrip("/").split("/")
+            if len(components) > len(parts) and all(
+                    unit_reads.glob_pattern(pattern).match(part) for pattern, part in zip(components, parts)):
+                return True
+        direct = self.tracked.direct.get(folder, [])
+        return bool(direct) and all(path in self.inputs for path in direct)
+
+
+def _relative(path: str, root: str) -> Optional[str]:
+    path = os.path.normpath(path)
+    if path == root:
+        return ""
+    if not path.startswith(root + os.sep):
+        return None
+    return os.path.relpath(path, root).replace(os.sep, "/")
+
+
+def _holds_tracked(folder: str, tracked: Set[str]) -> bool:
+    if isinstance(tracked, Tracked):
+        return folder in tracked.folders
+    prefix = folder + "/" if folder else ""
+    return any(path.startswith(prefix) for path in tracked)
+
+
+def _candidates(argument: str, cwd: str, root: str) -> List[Tuple[str, bool]]:
+    """The repository paths one process argument may name: (absolute path, named from the top of the repository)."""
+    found = []
+    pieces = {argument}
+    if "=" in argument:
+        pieces.add(argument.split("=", 1)[1])
+    for piece in list(pieces):
+        revision = re.match(r"^(?:HEAD|[0-9a-f]{7,40}|[A-Za-z0-9_./-]+)?:(?!/)(.+)$", piece)
+        if revision and not os.path.isabs(piece):
+            found.append((os.path.join(root, revision.group(1)), True))
+        found.append((piece if os.path.isabs(piece) else os.path.join(cwd, piece), False))
+    return found
+
+
+def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -> List[dict]:
+    """The reads outside a unit's inputs, each {"unit", "what", "path", "how"}."""
+    failures: Dict[Tuple[str, str], dict] = {}
+
+    def fail(what: str, path: str, how: str) -> None:
+        failures.setdefault((what, path), {"unit": unit, "what": what, "path": path, "how": how})
+
+    def folder(relative: str, how: str) -> None:
+        if relative == "" or not _holds_tracked(relative, coverage.tracked):
+            return
+        if not coverage.folder(relative):
+            fail("folder", relative + "/", how)
+
+    for event in events:
+        if "open" in event:
+            relative = _relative(event["open"], root)
+            if relative is not None and relative in coverage.tracked and not coverage.file(relative):
+                fail("file", relative, "opened")
+        elif "list" in event:
+            relative = _relative(event["list"], root)
+            if relative is not None:
+                folder(relative, "listed")
+        elif "spawn" in event:
+            cwd, *argv = event["spawn"]
+            for argument in argv[1:]:
+                for path, _top in _candidates(argument, cwd, root):
+                    relative = _relative(path, root)
+                    if relative is None:
+                        continue
+                    if relative in coverage.tracked:
+                        if not coverage.file(relative):
+                            fail("file", relative, f"passed to {os.path.basename(argv[0]) if argv else 'a process'}")
+                        break
+                    if os.path.isdir(path):
+                        folder(relative, f"passed to {os.path.basename(argv[0]) if argv else 'a process'}")
+                        break
+    return list(failures.values())
+
+
+def has_reads(events: List[dict]) -> bool:
+    return any(key in event for event in events for key in ("open", "list", "spawn"))
+
+
+# --- Builds ------------------------------------------------------------------------
+
+
+def dependency_paths(folder: str) -> List[Tuple[str, str]]:
+    """Every (dependency file, path) the compiler's dependency output in a build folder names, paths absolute.
+
+    A relative path is read from the project folder the build ran in, the folder
+    holding .pio, which is where the build system starts the compiler.
+    """
+    project = folder
+    marker = os.sep + ".pio" + os.sep
+    if marker in folder + os.sep:
+        project = (folder + os.sep).split(marker, 1)[0]
+    found = []
+    for name in glob.glob(os.path.join(folder, "**", "*.d"), recursive=True):
+        try:
+            with open(name, encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+        except OSError:
+            continue
+        text = text.replace("\\\n", " ")
+        for line in text.splitlines():
+            target, separator, rest = line.partition(": ")
+            if not separator:
+                if line.rstrip().endswith(":"):
+                    continue
+                target, separator, rest = line.partition(":")
+            for token in re.split(r"(?<!\\)\s+", rest.strip()):
+                token = token.replace("\\ ", " ")
+                if token:
+                    found.append((name, os.path.normpath(token if os.path.isabs(token) else os.path.join(project, token))))
+    return found
+
+
+def judge_build(unit: str, folder: str, coverage: Coverage, root: str) -> Tuple[List[dict], bool]:
+    """The dependencies outside a build's inputs, and whether the folder held any dependency output."""
+    paths = dependency_paths(folder)
+    failures = {}
+    for _name, path in paths:
+        relative = _relative(path, root)
+        if relative is not None and relative in coverage.tracked and not coverage.file(relative):
+            failures.setdefault(relative, {"unit": unit, "what": "file", "path": relative,
+                                           "how": "a dependency in the compiler's output"})
+    return list(failures.values()), bool(paths)
+
+
+# --- Matching a script's command to a unit ------------------------------------------
+
+
+def _render(text: str, root: str) -> str:
+    """A task's text with the folder variables written as the task file defines them: the root
+    absolute, the others relative to it."""
+    for name, folder in TASK_FOLDERS.items():
+        text = text.replace("{{." + name + "}}", folder or root)
+    return text
+
+
+def _command_tokens(command: str) -> List[str]:
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        tokens = command.split()
+    while tokens and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[0]):
+        tokens.pop(0)
+    return [token for token in tokens if not re.match(r"^\d?>&?\d?$|^\d>&\d$", token)]
+
+
+def command_matches(command: str, task_dir: Optional[str], argv: Sequence[str], cwd: str, root: str) -> bool:
+    """Whether a process started with argv in cwd is the Python command a task runs."""
+    tokens = _command_tokens(_render(command, root))
+    if len(tokens) < 2 or not re.match(r"^python3?$", os.path.basename(tokens[0])):
+        return False
+    folder = _render(task_dir or "{{.ROOT_DIR}}", root)
+    folder = folder if os.path.isabs(folder) else os.path.join(root, folder)
+    script = os.path.normpath(os.path.join(folder, tokens[1]))
+    observed = list(argv[1:])
+    while observed and observed[0].startswith("-") and observed[0] not in ("-m", "-c"):
+        observed.pop(0)
+    if not observed or os.path.normpath(os.path.join(cwd, observed[0])) != script:
+        return False
+    return _arguments_match(tokens[2:], observed[1:])
+
+
+def _arguments_match(expected: List[str], observed: List[str]) -> bool:
+    if not expected:
+        return not observed
+    head, rest = expected[0], expected[1:]
+    if head == "{{.CLI_ARGS}}":
+        return any(_arguments_match(rest, observed[index:]) for index in range(len(observed) + 1))
+    if not observed:
+        return False
+    if "{{" in head or head == observed[0]:
+        return _arguments_match(rest, observed[1:])
+    return False
+
+
+def build_environment(argv: Sequence[str]) -> Optional[str]:
+    """The environment a build system's process was asked to build, from `run -e ENV`."""
+    for index, part in enumerate(argv[:-2]):
+        if part == "run" and argv[index + 1] in ("-e", "--environment"):
+            return argv[index + 2]
+    return None
+
+
+# --- The judgement ----------------------------------------------------------------
+
+
+def gates_ran(folder: str) -> Dict[str, int]:
+    ran = {}
+    try:
+        with open(os.path.join(folder, GATES_FILE), encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                ran[str(record.get("gate"))] = int(record.get("status", 1))
+    except OSError:
+        pass
+    return ran
+
+
+def judge(root: str, folder: str) -> dict:
+    """The whole verdict, as a mapping; failures empty when every unit passes."""
+    root = os.path.abspath(root)
+    catalogue = unit_reads.discover(root)
+    tracked = Tracked(tracked_files(root))
+    resolver = unit_reads.Resolver(catalogue)
+    failures: List[dict] = []
+    for refusal in catalogue.refusals:
+        failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
+
+    ran = gates_ran(folder)
+    coverage: Dict[str, Coverage] = {}
+    for unit in catalogue.units:
+        if unit.declaration is None:
+            if not any(item["unit"] == unit.id for item in failures):
+                failures.append({"unit": unit.id, "what": "undeclared", "path": unit.source,
+                                 "how": "the unit declares nothing it reads"})
+            continue
+        try:
+            inputs = resolver.unit(unit)
+        except unit_reads.Refused as refusal:
+            failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
+            continue
+        coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked)
+
+    durations: Dict[str, float] = {}
+    test_seconds: Dict[str, float] = {}
+    events: Dict[str, List[dict]] = {}
+    for path in sorted(glob.glob(os.path.join(folder, "units", "*.jsonl"))):
+        header, recorded = read_log(path)
+        unit = header.get("unit") or ""
+        relative = _relative(unit, root) if os.path.isabs(unit) else unit
+        events.setdefault(relative or unit, []).extend(recorded)
+    by_command = [unit for unit in catalogue.units if unit.command and unit.kind in OBSERVED_KINDS]
+    for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
+        header, recorded = read_log(path)
+        argv, cwd = header.get("argv") or [], header.get("cwd") or root
+        seconds = next((record["seconds"] for record in recorded if "seconds" in record), None)
+        environment = build_environment(argv)
+        if environment is not None and seconds is not None:
+            durations[f"build:{environment}"] = durations.get(f"build:{environment}", 0.0) + seconds
+            continue
+        for unit in by_command:
+            if command_matches(unit.command, catalogue.tasks.get(unit.task, {}).get("dir"), argv, cwd, root):
+                events.setdefault(unit.id, []).extend(recorded)
+                if seconds is not None:
+                    durations[unit.id] = durations.get(unit.id, 0.0) + seconds
+                break
+    for line in _lines(os.path.join(folder, "durations.jsonl")):
+        unit = str(line.get("unit", ""))
+        relative = _relative(unit, root) if os.path.isabs(unit) else unit
+        durations[relative or unit] = durations.get(relative or unit, 0.0) + float(line.get("seconds", 0.0))
+        if "test_seconds" in line:
+            test_seconds[relative or unit] = test_seconds.get(relative or unit, 0.0) + float(line["test_seconds"])
+
+    observed_any = False
+    for unit in catalogue.units:
+        if unit.id not in coverage:
+            continue
+        task_ran = unit.task in ran
+        if unit.kind in OBSERVED_KINDS:
+            if unit.id in events:
+                observed_any = True
+                if not has_reads(events[unit.id]):
+                    failures.append({"unit": unit.id, "what": "nothing observed", "path": "",
+                                     "how": "the unit's observation records no read at all"})
+                    continue
+                failures += judge_events(unit.id, events[unit.id], coverage[unit.id], root)
+            elif task_ran:
+                failures.append({"unit": unit.id, "what": "not observed", "path": unit.task,
+                                 "how": "its task ran in this verification but no observation of the unit was recorded"})
+        elif unit.kind in BUILD_KINDS and unit.dependencies:
+            found, any_output = judge_build(unit.id, os.path.join(root, unit.dependencies), coverage[unit.id], root)
+            if any_output:
+                observed_any = True
+                failures += found
+            elif task_ran:
+                failures.append({"unit": unit.id, "what": "nothing observed", "path": unit.dependencies,
+                                 "how": "its build ran in this verification but left no compiler dependency output"})
+    for name, product in sorted(catalogue.products.items()):
+        if not product.dependencies:
+            continue
+        folder_path = os.path.join(root, product.dependencies)
+        if not os.path.isdir(folder_path):
+            continue
+        try:
+            inputs = resolver.product(name, f"product {name}")
+        except unit_reads.Refused:
+            continue
+        found, any_output = judge_build(f"product {name}", folder_path, Coverage(inputs.files, inputs.entries, tracked), root)
+        observed_any = observed_any or any_output
+        failures += found
+
+    if not catalogue.units:
+        failures.append({"unit": "(discovery)", "what": "nothing observed", "path": "",
+                         "how": "discovery found no verification unit"})
+    elif not observed_any:
+        failures.append({"unit": "(observation)", "what": "nothing observed", "path": folder,
+                         "how": "no unit's reads were observed in this verification, so nothing was judged"})
+
+    units = {unit.id: round(durations[unit.id], 3) for unit in catalogue.units if unit.id in durations}
+    products = {name: round(durations[f"product:{name}"], 3) for name in catalogue.products
+                if f"product:{name}" in durations}
+    record = {
+        "artifact": DURATIONS_ARTIFACT,
+        "units": units,
+        "products": products,
+        "slow_with_fast_tests": sorted(
+            name for name in units
+            if name in test_seconds and test_seconds[name] < FAST_TESTS_SECONDS and units[name] > SLOW_RUN_SECONDS),
+        "not_measured": sorted(unit.id for unit in catalogue.units if unit.id not in durations),
+    }
+    return {"failures": failures, "durations": record, "gates": ran, "units": len(catalogue.units)}
+
+
+def _lines(path: str) -> Iterable[dict]:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                try:
+                    yield json.loads(line)
+                except ValueError:
+                    continue
+    except OSError:
+        return
+
+
+LABELS = {
+    "file": "READ OUTSIDE ITS INPUTS",
+    "folder": "LISTED OUTSIDE ITS INPUTS",
+    "undeclared": "UNDECLARED",
+    "refused": "REFUSED",
+    "not observed": "NOT OBSERVED",
+    "nothing observed": "NOTHING OBSERVED",
+}
+
+
+def text(verdict: dict) -> str:
+    lines = []
+    for failure in verdict["failures"]:
+        label = LABELS.get(failure["what"], failure["what"].upper())
+        lines.append(f"{label} | {failure['unit']} | {failure['path']} | {failure['how']}")
+    count = len(verdict["failures"])
+    measured = len(verdict["durations"]["units"])
+    if count:
+        lines.append(f"UNIT READS FAILED: {count} finding(s) over {verdict['units']} unit(s); "
+                     f"{measured} unit duration(s) recorded.")
+    else:
+        lines.append(f"UNIT READS PASSED: every one of {verdict['units']} unit(s) read only its declared inputs; "
+                     f"{measured} unit duration(s) recorded.")
+    return "\n".join(lines)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", default=".", help="the repository root (default: here)")
+    parser.add_argument("--observations", default=os.environ.get(unit_observe.OBSERVE_DIR),
+                        help="the observation folder (default: UNIT_OBSERVE_DIR)")
+    parser.add_argument("--durations", default=None,
+                        help=f"where the durations file is written (default: {DURATIONS_FILE} in the observation folder)")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    arguments = parser.parse_args(argv)
+    if not arguments.observations or not os.path.isdir(arguments.observations):
+        message = ("UNIT READS FAILED: no observation folder (UNIT_OBSERVE_DIR) was named, so there is nothing "
+                   "to judge; this is the complete verification's last gate (task fw:verify), not a check run alone")
+        if arguments.format == "json":
+            json.dump({"failures": [{"unit": "(observation)", "what": "nothing observed", "path": "",
+                                     "how": message}]}, sys.stdout)
+            sys.stdout.write("\n")
+        else:
+            print(message)
+        return 1
+    verdict = judge(arguments.root, arguments.observations)
+    destination = arguments.durations or os.path.join(arguments.observations, DURATIONS_FILE)
+    with open(destination, "w", encoding="utf-8") as handle:
+        json.dump(verdict["durations"], handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    if arguments.format == "json":
+        json.dump(verdict, sys.stdout, indent=1)
+        sys.stdout.write("\n")
+    else:
+        print(text(verdict))
+        print(f"Durations written to {destination}.")
+    return 1 if verdict["failures"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

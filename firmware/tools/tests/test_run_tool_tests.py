@@ -22,6 +22,11 @@ sys.path.insert(0, TOOLS)
 
 import run_tool_tests  # noqa: E402
 
+UNIT_READS = {
+    "paths": ["Taskfile.yml", ".github/workflows/*.yml", "firmware/tools/unit_observe_hook/sitecustomize.py"],
+    "tools": ["python", "git"],
+}
+
 PASSING = """
 import unittest
 class Passes(unittest.TestCase):
@@ -647,6 +652,158 @@ class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
             self.assertEqual([("Taskfile.yml", "(top level)"), ("Taskfile.yml", "hw:verify"), ("Taskfile.yml", "named"),
                               ("a.yml", "hidden"), ("c.yml", "deep"), ("night.yml", "gates")], cache_users(taskfile, [workflow]))
 
+
+
+class EachModuleIsObservedAsAUnitWhenTheRunIsObserved(unittest.TestCase):
+    def test_each_module_gets_its_own_log_and_its_measured_duration(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        import json  # noqa: PLC0415
+        import unit_observe  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as folder:
+            tests, observations = os.path.join(folder, "tests"), os.path.join(folder, "observations")
+            os.makedirs(tests)
+            reading = os.path.join(folder, "read-me.txt")
+            with open(reading, "w", encoding="utf-8") as handle:
+                handle.write("x")
+            for name, body in (("test_a", f"open({reading!r}).read()"), ("test_b", "pass")):
+                with open(os.path.join(tests, name + ".py"), "w", encoding="utf-8") as handle:
+                    handle.write(f"import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        {body}\n")
+            environment = unit_observe.observed_environment(os.environ, observations)
+            done = subprocess.run([sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", tests],
+                                  capture_output=True, text=True, check=False, env=environment)
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            logs = {}
+            for path in os.listdir(os.path.join(observations, "units")):
+                with open(os.path.join(observations, "units", path), encoding="utf-8") as handle:
+                    lines = [json.loads(line) for line in handle]
+                logs[os.path.basename(lines[0]["unit"])] = lines
+            self.assertEqual({"test_a.py", "test_b.py"}, set(logs))
+            self.assertIn({"open": os.path.realpath(reading)},
+                          [{"open": os.path.realpath(line["open"])} for line in logs["test_a.py"] if "open" in line])
+            self.assertNotIn(os.path.realpath(reading),
+                             [os.path.realpath(line["open"]) for line in logs["test_b.py"] if "open" in line])
+            with open(os.path.join(observations, "durations.jsonl"), encoding="utf-8") as handle:
+                durations = [json.loads(line) for line in handle]
+            self.assertEqual({"test_a.py", "test_b.py"}, {os.path.basename(item["unit"]) for item in durations})
+            self.assertTrue(all(item["seconds"] > 0 for item in durations))
+
+    def test_an_unobserved_run_writes_no_observation(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "test_a.py"), "w", encoding="utf-8") as handle:
+                handle.write(textwrap.dedent(PASSING))
+            environment = {key: value for key, value in os.environ.items() if not key.startswith("UNIT_OBSERVE")}
+            done = subprocess.run([sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", folder],
+                                  capture_output=True, text=True, check=False, env=environment)
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            self.assertEqual(["test_a.py"], [name for name in os.listdir(folder) if name != "__pycache__"])
+
+
+PRODUCT_TIER = """\
+suites:
+  - tests: tests
+    task: t:test
+products:
+  thing:
+    build: {module: tools/make.py, call: build}
+    files: [tools/make.py]
+"""
+
+#: A module that reads the product and fails if it has to build it itself.
+CONSUMER = """\
+import os, sys, unittest
+sys.path.insert(0, %(tools)r)
+import unit_products
+UNIT_READS = {"products": ["thing"]}
+class Reads(unittest.TestCase):
+    def test_reads_the_product(self):
+        def build():
+            with open(os.environ["MARKER"], "a") as handle:
+                handle.write("built by %(name)s\\n")
+            return {"value": 41}
+        self.assertEqual(%(value)s, unit_products.obtain("thing", build)["value"])
+"""
+
+MAKE = """\
+import os, time
+def build():
+    time.sleep(0.3)
+    with open(os.environ["MARKER"], "a") as handle:
+        handle.write("built as the product\\n")
+    if os.environ.get("BREAK"):
+        raise RuntimeError("the product could not be made")
+    return {"value": 42}
+"""
+
+
+class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
+    def setting(self, value: int = 42):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = os.path.realpath(folder.name)
+        files = {
+            "Taskfile.yml": "version: '3'\ntasks:\n  t:test:\n    cmds: [python3 run.py]\n",
+            "verification-units.yaml": PRODUCT_TIER,
+            "tools/make.py": MAKE,
+            "tests/test_one.py": CONSUMER % {"tools": TOOLS, "name": "one", "value": value},
+            "tests/test_two.py": CONSUMER % {"tools": TOOLS, "name": "two", "value": value},
+        }
+        for path, content in files.items():
+            os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+            with open(os.path.join(root, path), "w", encoding="utf-8") as handle:
+                handle.write(content)
+        return root
+
+    def run_runner(self, root: str, *extra: str, **environment: str) -> subprocess.CompletedProcess:
+        import unit_observe  # noqa: PLC0415
+
+        base = {key: value for key, value in os.environ.items()
+                if not key.startswith("UNIT_OBSERVE") and key != "UNIT_PRODUCTS_DIR"}
+        observed = unit_observe.observed_environment(base, os.path.join(root, "observations"))
+        return subprocess.run(
+            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(root, "tests"), *extra],
+            capture_output=True, text=True, check=False,
+            env={**observed, "MARKER": os.path.join(root, "marker"), **environment})
+
+    def built(self, root: str) -> list[str]:
+        path = os.path.join(root, "marker")
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as handle:
+            return handle.read().splitlines()
+
+    def test_the_product_is_built_once_first_and_timed_as_the_products_not_a_modules(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        import json  # noqa: PLC0415
+
+        root = self.setting()
+        done = self.run_runner(root, "--products")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built as the product"], self.built(root))
+        self.assertIn("unit_products: built thing in", done.stdout)
+        with open(os.path.join(root, "observations", "durations.jsonl"), encoding="utf-8") as handle:
+            durations = [json.loads(line) for line in handle]
+        (product,) = [item for item in durations if item["unit"] == "product:thing"]
+        self.assertGreaterEqual(product["seconds"], 0.3)
+        modules = [item for item in durations if item["unit"].endswith(".py")]
+        self.assertEqual(2, len(modules))
+        self.assertTrue(all(item["seconds"] < product["seconds"] + 5 for item in modules))
+
+    def test_a_product_that_cannot_be_built_fails_the_run_before_any_module_runs(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        root = self.setting()
+        done = self.run_runner(root, "--products", BREAK="1")
+        self.assertEqual(1, done.returncode)
+        self.assertIn("thing could not be built", done.stdout)
+        self.assertNotIn("test_one", done.stdout)
+
+    def test_without_the_products_step_each_module_builds_what_it_consumes_itself(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        root = self.setting(value=41)
+        done = self.run_runner(root)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertEqual(["built by one", "built by two"], sorted(self.built(root)))
 
 if __name__ == "__main__":
     unittest.main()

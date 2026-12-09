@@ -38,6 +38,18 @@ every module's process in BOARD_CHECK_KICAD_CACHE and removes it when the run
 ends, however it ends; the board check reuses results kept there for identical
 inputs.
 
+With `--products` the run first builds, once each, the products the modules
+declare they consume (unit_products), timing each as the product's own, and
+names the folder it kept them in to every module's process in UNIT_PRODUCTS_DIR,
+so a module reads a product rather than building it in its own setup. A product
+that cannot be built fails the run, naming it, before any module runs. The
+folder is removed when the run ends unless UNIT_PRODUCTS_DIR already named one.
+
+When the run is started with UNIT_OBSERVE_DIR naming an observation folder, as
+the complete verification starts it, each module's process is observed as one
+unit (unit_observe): what it reads is logged in that folder, and its measured
+duration, setup included, is recorded there beside it.
+
 Exit status is 0 only when at least one module was found, every module passed
 and at least one test ran.
 """
@@ -54,6 +66,11 @@ import subprocess
 import sys
 import tempfile
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import unit_observe  # noqa: E402
+import unit_products  # noqa: E402
 
 TESTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests")
 
@@ -113,14 +130,19 @@ def run_module(module: str, directory: str, cwd: str | None = None, extra: dict 
     else:
         command = [sys.executable, "-m", "unittest", "discover", "-s", directory, "-p", module + ".py"]
         where = cwd
+    unit = os.path.join(directory, module + ".py")
+    environment = unit_observe.unit_environment(unsigned_environment({**os.environ, **(extra or {})}), unit)
     try:
-        done = subprocess.run(command, cwd=where, capture_output=True, text=True, check=False,
-                              env=unsigned_environment({**os.environ, **(extra or {})}))
+        done = subprocess.run(command, cwd=where, capture_output=True, text=True, check=False, env=environment)
         status, output = done.returncode, done.stdout + done.stderr
     except OSError as error:
         status, output = 1, f"could not start: {error}\n"
     # unittest prints its own summary last, so an earlier one is a nested run's the module printed
     counted = re.findall(r"^Ran (\d+) tests? in ", output, re.MULTILINE)
+    timed = re.findall(r"^Ran \d+ tests? in ([\d.]+)s", output, re.MULTILINE)
+    extra_record = {"test_seconds": float(timed[-1])} if timed else {}
+    unit_observe.record_duration(unit, time.monotonic() - started, environment.get(unit_observe.OBSERVE_DIR),
+                                 **extra_record)
     return {
         "module": module,
         "status": status,
@@ -128,6 +150,29 @@ def run_module(module: str, directory: str, cwd: str | None = None, extra: dict 
         "seconds": time.monotonic() - started,
         "output": output,
     }
+
+
+def repository_root(directory: str) -> str:
+    """The top of the repository holding a folder: the nearest folder above it with a task file."""
+    folder = os.path.abspath(directory)
+    while True:
+        if os.path.isfile(os.path.join(folder, "Taskfile.yml")):
+            return folder
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return os.path.abspath(directory)
+        folder = parent
+
+
+def build_products(directory: str, modules: list[str], folder: str) -> int:
+    """Build the products the modules declare they consume into the folder; the exit status."""
+    root = repository_root(directory)
+    units = [os.path.relpath(os.path.join(directory, module + ".py"), root).replace(os.sep, "/") for module in modules]
+    names = unit_products.products_of(root, units)
+    if not names:
+        print(f"run_tool_tests: no module in {directory} consumes a product", flush=True)
+        return 0
+    return unit_products.build_products(root, folder, names)
 
 
 def passed(result: dict) -> bool:
@@ -153,6 +198,10 @@ def main(argv: list[str]) -> int:
         "--kicad-cache", action="store_true",
         help="make a folder for KiCad results for this run, name it to the modules and remove it at the end",
     )
+    parser.add_argument(
+        "--products", action="store_true",
+        help="build the products the modules declare they consume first, once each, and hand them to the modules",
+    )
     args = parser.parse_args(argv)
     if args.workers is None:
         args.workers = default_workers(os.cpu_count(), max(args.worker_cap, 1))
@@ -172,10 +221,21 @@ def main(argv: list[str]) -> int:
     results = []
     reported = set()
     cache = tempfile.mkdtemp(prefix="kicad-cache-") if args.kicad_cache else None
-    extra = {KICAD_CACHE: cache} if cache else None
+    extra = {KICAD_CACHE: cache} if cache else {}
+    products, own_products = None, False
     try:
+        if args.products:
+            products = os.environ.get(unit_products.PRODUCTS_DIR)
+            if not products:
+                products, own_products = tempfile.mkdtemp(prefix="unit-products-"), True
+            status = build_products(directory, modules, products)
+            if status != 0:
+                print(f"run_tool_tests: FAILED: a product the modules in {directory} consume could not be built",
+                      file=sys.stderr)
+                return 1
+            extra[unit_products.PRODUCTS_DIR] = products
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-            futures = [pool.submit(run_module, module, directory, cwd, extra) for module in modules]
+            futures = [pool.submit(run_module, module, directory, cwd, extra or None) for module in modules]
             for future in concurrent.futures.as_completed(futures):
                 result = future.result()
                 results.append(result)
@@ -188,6 +248,8 @@ def main(argv: list[str]) -> int:
     finally:
         if cache:
             shutil.rmtree(cache, ignore_errors=True)
+        if own_products:
+            shutil.rmtree(products, ignore_errors=True)
 
     failed = [result for result in results if not passed(result)]
     for result in sorted(failed, key=lambda result: result["module"]):

@@ -8,9 +8,12 @@
 # board design, what one reads or the board tooling, and the mutation sweep only
 # over the plant lines a branch changes. This is where everything the round can
 # skip runs anyway -- the emulation tier and the board tier unconditionally, the
-# host tier again in a closed tree holding only the files the round declares it
-# reads (fw:host-closure), and the sweep over its whole population -- so its run
-# history is the record of what main last verified.
+# host tier again in a closed tree holding only the union of the host units'
+# declared inputs (fw:host-closure), and the sweep over its whole population -- so its run
+# history is the record of what main last verified. Its last gate judges every
+# verification unit's declaration of what it reads against what the gates were
+# seen to read, and the measured duration of each unit is published as the
+# run's unit-durations artifact.
 #
 # The gates are not listed here. `task fw:verify` is the single declaration of
 # the complete verification, and this runs that declaration with the sweep left
@@ -474,12 +477,58 @@ jobs:
           fi
           echo "SILKSCREEN_PYTHON=${RUNNER_TEMP}/silkscreen/bin/python" >> "${GITHUB_ENV}"
 
+      # Every gate runs with its units' reads observed into this folder, and the
+      # last gate judges them and writes each unit's measured duration there.
       - name: Run the complete verification, the sweep left out for its own jobs
+        env:
+          UNIT_OBSERVE_DIR: ${{ runner.temp }}/unit-observations
         run: |
           set -euo pipefail
           PIO="$(command -v pio)"
           export PIO
           task fw:verify -- --leave-out fw:sweep
+
+      # The per-unit durations file, published under a fixed name a reader looks
+      # up by run id, whether or not a gate failed; a run that wrote none says so
+      # by failing this step.
+      - name: Publish each unit's measured duration
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unit-durations
+          path: ${{ runner.temp }}/unit-observations/unit-durations.json
+          if-no-files-found: error
+
+      # A run started by hand against a branch also records, for the branch's
+      # reviewer, which test identifiers each suite held at the base commit and
+      # on the branch, every difference accounted for by a move
+      # (firmware/tools/suite_identifiers.py). A scheduled night, and a run of
+      # main, has no base to compare with: the step says so and passes, and
+      # the step is never skipped, so it cannot read as a pass it did not earn.
+      - name: Record the test identifiers before and after the branch
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != "workflow_dispatch" ] || [ "${REF}" = "refs/heads/main" ]; then
+            echo "No branch to compare with a base: a scheduled night or a run of main records no test identifiers."
+            exit 0
+          fi
+          PIO="$(command -v pio)"
+          export PIO
+          base="$(git merge-base HEAD origin/main)"
+          nice python3 firmware/tools/suite_identifiers.py record --base "${base}" --head HEAD \
+            --workers 4 --output "${RUNNER_TEMP}/test-identifiers.json"
+
+      - name: Publish the test identifier record
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-identifiers
+          path: ${{ runner.temp }}/test-identifiers.json
+          if-no-files-found: ignore
 
   host-build-macos:
     name: The host build under Apple clang

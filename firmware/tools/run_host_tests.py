@@ -39,12 +39,14 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import re
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_environments  # noqa: E402
+import unit_observe  # noqa: E402
 from structure_symbols import discover  # noqa: E402
 
 
@@ -84,6 +86,42 @@ def claimed_suites(environments, suites: set[str]) -> set[str]:
         for pattern in (term.strip() for term in declared.replace(",", " ").split()):
             claimed.update(fnmatch.filter(suites, pattern))
     return claimed
+
+
+#: A row of the build system's closing table of test suites: environment, suite,
+#: status and the time the suite took.
+SUITE_ROW = re.compile(
+    r"^(\S+)\s+(\S+)\s+(?:PASSED|FAILED|ERRORED|SKIPPED)\s+(\d+):(\d\d):(\d\d(?:\.\d+)?)\s*$"
+)
+
+
+def suite_durations(output: str) -> dict[str, float]:
+    """The seconds each suite took, from the build system's closing table, summed over environments."""
+    durations: dict[str, float] = {}
+    for line in output.splitlines():
+        row = SUITE_ROW.match(line.strip())
+        if row:
+            hours, minutes, seconds = int(row.group(3)), int(row.group(4)), float(row.group(5))
+            durations[row.group(2)] = durations.get(row.group(2), 0.0) + hours * 3600 + minutes * 60 + seconds
+    return durations
+
+
+def run_environment(pio: str, name: str, project: str) -> subprocess.CompletedProcess:
+    """Run one environment's tests, passing their output on as it arrives, and record
+    each suite's duration as a verification unit's when the run is observed."""
+    process = subprocess.Popen(
+        [pio, "test", "-e", name], cwd=project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, errors="replace",
+    )
+    lines = []
+    for line in process.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        lines.append(line)
+    status = process.wait()
+    for suite, seconds in suite_durations("".join(lines)).items():
+        unit_observe.record_duration(f"suite:{suite}", seconds, environment=name)
+    return subprocess.CompletedProcess(process.args, status)
 
 
 def main(argv: list[str]) -> int:
@@ -168,9 +206,7 @@ def main(argv: list[str]) -> int:
 
     for environment in environments:
         print(f"run_host_tests: {environment.name}", flush=True)
-        result = subprocess.run(
-            [args.pio, "test", "-e", environment.name], cwd=args.project, check=False
-        )
+        result = run_environment(args.pio, environment.name, args.project)
         if result.returncode != 0:
             print(
                 f"run_host_tests: the tests in '{environment.name}' exited "

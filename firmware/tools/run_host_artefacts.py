@@ -41,10 +41,12 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_environments  # noqa: E402
+import unit_observe  # noqa: E402
 from structure_symbols import discover  # noqa: E402
 
 #: What a parameter description file is called.
@@ -207,7 +209,14 @@ def main(argv: list[str]) -> int:
         print(f"run_host_artefacts: {artefact} {description} {limits}", flush=True)
         # Paths are used as given rather than resolved against the project, so
         # the artefact sees the same paths the caller wrote.
+        started = time.monotonic()
         result = subprocess.run([artefact, description, limits], check=False)
+        # Each environment's executable is a verification unit; its time is the
+        # sum of its runs, recorded when the run is observed.
+        unit_observe.record_duration(
+            f"host-run:{os.path.basename(os.path.dirname(artefact))}", time.monotonic() - started,
+            description=description,
+        )
         if result.returncode != 0:
             print(
                 f"run_host_artefacts: {artefact} exited {result.returncode} on {description}",
