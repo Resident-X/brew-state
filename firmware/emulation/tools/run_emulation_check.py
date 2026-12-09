@@ -173,11 +173,6 @@ CHECKED_PERIPHERALS = {
     "fmcBank1Control": "FMC",
 }
 
-#: The checked peripherals the artefact does not yet touch: the panel's two ports,
-#: which are on the machine for the simulated panel to press keys at and read
-#: indicators from. An access to one is held to the part's offsets like any other.
-UNDRIVEN_PERIPHERALS = ("gpioPortB", "gpioPortE")
-
 #: The debug block is not in the part's register description, so the one
 #: register modelled of it is declared here: the identity register, from the
 #: reference manual's debug chapter.

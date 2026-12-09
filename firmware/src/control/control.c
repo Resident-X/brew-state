@@ -71,25 +71,6 @@
 #define CONTROL_SATURATION_C 100.0f
 
 /*
- * The temperature at which the hardware protection fitted to the coffee block
- * removes power from its element, in degrees Celsius.
- *
- * It is a property of a device on the machine rather than of the model, which
- * is why it is declared on this side of the plant seam: the structures behind
- * that seam carry no protective device at all and will happily run a block
- * straight past it, so a probe would report a machine climbing through this
- * figure and would be right about the model while being wrong about the
- * machine.
- *
- * It is the earliest the fitted device may open rather than its nominal point.
- * A margin exists to keep the machine away from a trip, and a trip that comes
- * earlier than nominal is exactly the case it has to survive; sizing against
- * the nominal figure would leave the margin short by the device's own
- * tolerance on every machine whose thermostat sits at the low end of it.
- */
-#define CONTROL_PROTECTION_TRIP_C 107.0f
-
-/*
  * How far the brew channel's own reading may be wrong by, in degrees Celsius,
  * carried into the commanded margin per DEC-SENSING-ERROR-ADDS-TO-COMMANDED-MARGIN.
  *

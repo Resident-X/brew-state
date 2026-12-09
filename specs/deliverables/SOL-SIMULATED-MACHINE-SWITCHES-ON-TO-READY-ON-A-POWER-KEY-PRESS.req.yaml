@@ -3,9 +3,29 @@ type: deliverable
 category: solution
 title: A press of the simulated panel's power key runs the switch-on checks on the aggregate mains current and ends in ready
 status: active
-version: 1
+version: 2
 text: |-
   The first end-to-end thread: the real firmware image, in the simulated machine, stays in standby until the power key is pressed, then pulses each heater with the load-power contact open, makes load power with every load off by producing proof-of-life edges from completed control steps, takes the contact-open and post-close all-off readings, confirms load power by a five-cycle heater pulse read on the aggregate mains current and shows ready from the indication table; the plant and emulation gain the supply, zero crossing, contact, heater currents, aggregate current, proof-of-life and heater-drive pins, the key, indicator and buzzer pins, and the inject and clear commands.
+rationale: |
+  Settled before build (readiness pass, 2026-12-09):
+
+  Placement. The switch-on sequence is a new module in the firmware's control layer (a sequencer source and its header), written as pure logic against the hardware seam so it runs under the host tests as well as in the target image, and so the sibling leaves (weld, load drawing while off, retry, cannot-run, every outcome shown) extend it with states rather than fork it. Indication is shown by a generic renderer that drives the indicators and buzzer from a loaded indication table entry; this leaf renders the checking and ready entries through it. The hardware seam (firmware/include/hw_interface.h) is extended, never duplicated, with the proof-of-life edge, the zero-crossing edge count, a mains current reading over a stated number of whole cycles ending at a zero crossing, the key read, and indicator and buzzer drive, implemented for both the target and the host simulation (the twin's bridge builds against the host simulation). Rejected: sequencing in the target's main loop (cannot be host-tested); sequencing inside the delivery control step (its estimator shut-down latches a fault the cannot-run sibling must report as checks that cannot run); sequencing on the simulator side (the image must be the target build); a second hardware header for the panel (the seam is the control logic's only vocabulary for reaching hardware).
+
+  Sole writer of the load outputs. The target's main loop runs one machine step per pass, the switch-on step. It is the only writer of the load outputs and the only producer of proof-of-life edges. While nothing holds a delivery target, the main loop does not call the delivery control step, whose idle path commands every output off each step and would cut a five-cycle pulse; the control path's initialisation stays.
+
+  Completed control step (C3). One proof-of-life rising edge is produced per completed pass of the machine step in the main loop, never from an interrupt or timer. The pass is paced by the existing 10 ms control step interval, within the 12 ms bound.
+
+  Halting the loop in the simulator (C3). The test halts the control loop from the emulator side by parking the core at the machine-step function with a branch-to-self written at its symbol while virtual time runs on, the precedent the indication refusal test already uses. The firmware carries no simulation-only hook.
+
+  Reading over the last four cycles (C2). The existing 100 ms rolling mains reading would include the turn-on cycle, so the seam gains a reading over a stated number of whole cycles ending at the latest zero crossing, from the same samples and calibration. The contact-open all-off reading, the post-close all-off reading and the pulse reading all use that one operation, so their lengths are equal.
+
+  Whole cycles (C2). Cycles are counted from the zero-crossing edges the main board presents, read live and never assumed from a nominal supply frequency; a pulse starts on an edge.
+
+  Casting temperature established and below its trip point (C2). Established means the casting temperature reading carries a valid status on the hardware seam. The trip points are the existing coffee and steam protection trip constants, exposed through a header and not redefined.
+
+  Premise correction (C4). The heater drive pins, the buzzer output, the key and indicator pins, and the state lines' indicators, buzzer, simulated and wall time and truth label already exist from the laptop runner leaf. This leaf adds the proof-of-life output and the zero-crossing input from the main board's pin record, the plant's contact and heater currents (heater resistances from the thermoblock parameters), an aggregate current that replaces the runner's fixed idle current, and the two injections.
+
+  Left to implementation: observing the proof-of-life edges and driving the zero-crossing input in the emulator, keeping the plant's zero crossing in phase with the mains chip model's waveform, key reads while the panel's anode rail is off, key debounce, the machine step's run time at the target clock, emulator pace with the added crossing interrupts, how the reset is applied in the emulator, and regenerating the component documents where they cite changed firmware lines.
 links:
   - target: DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON.C8
     type: derives-from
@@ -29,6 +49,10 @@ links:
     type: justified-by
   - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
     type: justified-by
+brief_confirmation:
+  confirmer: independent brief reviewer (claude-sonnet-5-5)
+  fingerprint: e3c3bed39dfcfa66aa621fbbafc4da54307b2b439176f131b8ab3ec20b937a21
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition

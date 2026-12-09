@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS-C2-TEST-12
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T06:04:34.649494Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_casting_lost_after_its_open_pulse_is_not_pulsed_to_confirm
+  artifact_version: 4d0c869148d17b57ddfa21cd1bd12e68461449ac
+attested_by: crun-73e8926c2afe4cf2
+links:
+  - target: SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2
+    type: satisfies

@@ -16,6 +16,13 @@ static uint32_t sim_output_writes[ACTUATION_CHANNEL_COUNT];
 static uint32_t sim_millis;
 static bool sim_output_refused;
 static bool sim_output_channel_refused[ACTUATION_CHANNEL_COUNT];
+static bool sim_proof_of_life;
+static uint32_t sim_proof_of_life_rises;
+static uint32_t sim_zero_crosses;
+static hw_reading_t (*sim_cycles_reading)(uint32_t cycles);
+static bool sim_key_down[HW_PANEL_KEY_COUNT];
+static uint32_t sim_indicators;
+static bool sim_buzzer;
 
 /*
  * The backing store, and whether it has been brought to its erased state yet:
@@ -147,6 +154,15 @@ static void restart(void)
     }
     sim_millis = 0u;
     sim_output_refused = false;
+    sim_proof_of_life = false;
+    sim_proof_of_life_rises = 0u;
+    sim_zero_crosses = 0u;
+    sim_cycles_reading = NULL;
+    for (uint32_t key = 0u; key < HW_PANEL_KEY_COUNT; key++) {
+        sim_key_down[key] = false;
+    }
+    sim_indicators = 0u;
+    sim_buzzer = false;
     mains_calibration_start();
 }
 
@@ -255,4 +271,81 @@ bool hw_output_set(hw_output_channel_t channel, uint16_t level_permille)
 uint32_t hw_monotonic_millis(void)
 {
     return sim_millis;
+}
+
+void hw_proof_of_life_set(bool high)
+{
+    if (high && !sim_proof_of_life) {
+        sim_proof_of_life_rises++;
+    }
+    sim_proof_of_life = high;
+}
+
+bool hw_sim_proof_of_life(void)
+{
+    return sim_proof_of_life;
+}
+
+uint32_t hw_sim_proof_of_life_rises(void)
+{
+    return sim_proof_of_life_rises;
+}
+
+uint32_t hw_zero_cross_count(void)
+{
+    return sim_zero_crosses;
+}
+
+void hw_sim_zero_cross(void)
+{
+    sim_zero_crosses++;
+}
+
+hw_reading_t hw_mains_current_over_cycles(uint32_t cycles)
+{
+    hw_reading_t reading = { HW_READING_ABSENT, 0, mains_calibration_now().state };
+
+    if (sim_cycles_reading != NULL && cycles != 0u) {
+        const hw_reading_t answered = sim_cycles_reading(cycles);
+        reading.status = answered.status;
+        reading.value_milli = answered.status == HW_READING_VALID ? answered.value_milli : 0;
+    }
+    return reading;
+}
+
+void hw_sim_on_cycles_read(hw_reading_t (*answer)(uint32_t cycles))
+{
+    sim_cycles_reading = answer;
+}
+
+bool hw_panel_key_down(uint32_t key)
+{
+    return key < HW_PANEL_KEY_COUNT && sim_key_down[key];
+}
+
+void hw_sim_set_key(uint32_t key, bool down)
+{
+    if (key < HW_PANEL_KEY_COUNT) {
+        sim_key_down[key] = down;
+    }
+}
+
+void hw_panel_indicators_set(uint32_t lit)
+{
+    sim_indicators = lit & ((1u << HW_PANEL_KEY_COUNT) - 1u);
+}
+
+uint32_t hw_sim_indicators(void)
+{
+    return sim_indicators;
+}
+
+void hw_buzzer_set(bool sounding)
+{
+    sim_buzzer = sounding;
+}
+
+bool hw_sim_buzzer(void)
+{
+    return sim_buzzer;
 }
