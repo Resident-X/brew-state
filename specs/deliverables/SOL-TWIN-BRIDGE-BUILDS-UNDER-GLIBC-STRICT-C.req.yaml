@@ -25,5 +25,5 @@ links:
     type: targets
 brief_confirmation:
   confirmer: claude-opus-5-5 independent brief reviewer
-  fingerprint: 4fbef7c2541b46d889acef539fbd98a335559f556c6f050a28edb6a6e75c41c5
+  fingerprint: 4ddc712b8c5eef585092473efb92f0ec7d04b3f2444ab5cf35b933aada0d6d8e
   gating_profile: ""
