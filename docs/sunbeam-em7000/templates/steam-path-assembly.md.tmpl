@@ -114,20 +114,46 @@ Required of every part that holds steam, in the situations of § Situations: in 
 | F1, 13.4 bar at 196.3 °C | Burst | 140 × 0.39 (200 °C) = 54.6 bar | 2 × 13.37 = 26.7 bar | Met, 4.1 times the pressure |
 | F2, 16.2 bar at 205 °C | Burst | 140 × 0.28 (250 °C) = 39.2 bar | 2 × 16.23 = 32.5 bar | Met, 2.4 times the pressure |
 
-The brass parts' maker publishes only a working rating, so each is held to every pressure, the highest being 16.2 bar at 205 °C.
+### The joints on the PTFE tube, and the brass parts
 
-| Part | Temperature rating | Working rating | Against 16.2 bar at 205 °C and every lesser situation |
-|---|---|---|---|
-| Tees `0104 04 00` | −60 to +250 °C (T1, p4) | Vacuum to 550 bar (T1, p4), the range's figure | Met |
-| Nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | As the tees (T1, p4; parts p12 and p15) | As the tees | Met |
-| Plug `0126 04 00` | As the tees (T1, p4; part p14) | As the tees | Met |
-| Adaptor `0114 04 13` | As the tees (T1, p4; part p8) | As the tees | Met |
-| Copper washer `WASTC131815COP` | At most 300 °C (T7) | At most 200 bar (T7), both figures stated for the maker's copper washers as a class | Met |
+**What Parker Legris publishes.** It rates the brass fittings only as assemblies on a tube, "depending on the type of tubing used" (T1, p3), and publishes no rating of a tee body, nut, plug, adaptor or stud thread independent of the tubing. The brass parts therefore fall under the same exception as the joints.
 
-- **The PTFE tube is the weakest added part.** It is the same size as the factory line it tees into.
-- **The fittings' temperature figure is conditional.** The catalogue states −60 to +250 °C without a sealing washer and with metal tubing. On the PTFE joints the tube's own rating governs; no fitting joint on a tube carries a washer.
-- **No maker states what pressure the olive holds on a PTFE tube.** The fitting figures are the metal parts'. The factory joins its own PTFE lines with brass olive compression fittings (owner), which is service experience and not a rating. **Condition:** pressure-check the joints before the leg is used.
+| Published figure | On which tubing | Source |
+|---|---|---|
+| Vacuum to 550 bar, the range's headline figure | "Depending on the type of tubing used" | T1, pp3 and 4 |
+| 550 bar | 2 × 4 mm **steel** tube with a **steel** olive and nut | T1, p5 |
+| 230 bar | 2 × 4 mm copper tube with a brass olive and nut | T1, p5 |
+| 40 bar | 2 × 4 mm semi-rigid polyamide tube with a brass olive and nut; its temperature factors stop at 100 °C | T1, p5 |
+| None | PTFE tube | T1, p5 |
+| −60 to +250 °C | "Without sealing washer, with metal tubing" | T1, p4 |
+| Compatible fluids: water, machining oil, fuel, hydraulic oil, compressed air, chemical fluids, disinfectants. **Steam is not listed** | The brass range | T1, p4 |
+
+**The exception (owner, 2026-12-09).** A compression joint on the PTFE tube, a brass olive gripping the tube over an insert in its bore, is the form the factory line uses on the same tube in the same sealed volume, and no maker publishes a rating for it on PTFE. It is accepted on that factory precedent. The precedent is service experience, not a rating.
+
+| Added part or joint | Pressure and temperature rating | Standing |
+|---|---|---|
+| The five tee joints on PTFE tube: nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00`, in tees `0104 04 00` | Not published for PTFE tube | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| The leg's joint into adaptor `0114 04 13`: nut, olive, insert | Not published for PTFE tube | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| Tee and adaptor bodies, and the adaptor's female G1/4 stud thread | Rated only as assemblies on a tube | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| Plug `0126 04 00` and its nut on the reserved port | Rated only as part of the assemblies | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker. This port holds a plug and no tube |
+| Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), both stated for the maker's copper washers as a class; against 16.2 bar at 205 °C and every lesser situation | Met |
+
+- **The PTFE tube is the weakest added part with a published rating.** It is the same size as the factory line it tees into.
 - **The washer needs a flat seating face on the transducer.** The washer goes between the transducer's shoulder and the adaptor's end face, 13.5 mm inside against the thread's 13.2 mm (T4, p5). The S1 datasheet draws one general threaded end, shows no seating face for `MGA`, and says to consult Ashcroft for dimensional drawings (T4, p5). **Condition, not yet confirmed:** get Ashcroft's drawing with the quotation and confirm a flat face; if there is none, the seal is selected again. The adaptor's end face is not drawn by its maker either.
+
+### Checks at bring-up
+
+`DEL-HW-BRING-UP.C26` requires these before the machine relies on the joints.
+
+| Check | What is done | Passes when |
+|---|---|---|
+| Cold test of the steam leg, before the machine is first heated with it fitted | The assembled leg filled with cold water and held with a hand pump at **11.8 bar** for five minutes: twice 5.9 bar, the highest pressure of steam drawn with the knob open (U1) | No weep, no fall in the gauge reading, no movement of the tube in any joint |
+| Cold test of the brew run, likewise | The assembled run filled with cold water and held with a hand pump at **22.5 bar** for five minutes: 1.5 × the brew pump's maximum, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} | As above |
+| Hot watch | Every added joint watched through the first hot steam sessions and the first shots | No weep |
+
+A joint that weeps or moves is remade and the test repeated, and the readings, the test pressures and the outcome are recorded.
+
+**Pressure pulsation.** SERTO, a maker of PTFE tube and fittings, states that its PTFE tube is "not suitable for pressure pulsation" (T19). The brew run is on a vibratory pump. This is a risk against the brew run that no rating here removes; the hot watch covers it.
 
 ## Steam-path transducer
 
@@ -138,7 +164,7 @@ Selected: **Ashcroft S1**, 316L fitting, G1/4 A male process thread (`MGA`), rat
 | Full scale | 100 psi, 6.895 bar | 2.0 to 25 bar, above 5 bar | Met | T4, p5 |
 | Proof | 2 × full scale, 13.8 bar | At least 7.5 bar | Met | T4, p5 |
 | Burst | 5 × full scale, 34.5 bar | At least 10 bar (the basis), and at least the stuck-heater pressure F2, 16.2 bar | Met, 2.1 times 16.2 bar | T4, p5 |
-| Media temperature | −40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | At least the delivered 70.0 °C | Met | T4, p1 |
+| Media temperature | −40 to +{{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}} | At least the delivered 71.0 °C | Met | T4, p1 |
 | Ambient temperature | −40 to +105 °C with the cable | The air, 70 °C | Met | T4, p1 |
 | Accuracy at reference temperature | ±1.0 % of span, ±0.069 bar | ±0.25 bar | Met | T4, p1 |
 | Total error band, with thermal error | ±1.0 % of span from 0 to {{coincidence|85 °C|channel-figures:coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc}}: ±0.069 bar at the delivered temperature. ±2.0 % from {{coincidence|85|channel-figures:coffee-thermoblock-temperature-sensor-peripheral-class-85-90-degc}} to {{coincidence|125 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-125-degc}}: ±0.138 bar | ±0.25 bar | Met | T4, p1 |
@@ -152,7 +178,7 @@ Selected: **Ashcroft S1**, 316L fitting, G1/4 A male process thread (`MGA`), rat
 
 ### Candidates judged
 
-Judged against this channel's own figures: media temperature at or above the delivered 70.0 °C.
+Judged against this channel's own figures: media temperature at or above the delivered 71.0 °C.
 
 | Candidate | Interface | Outcome |
 |---|---|---|
@@ -207,14 +233,16 @@ No brew pressure accuracy is declared yet. These accuracy and resolution figures
 
 ### Brew run
 
-The parts that join this sensor to the brew path, judged against B1, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. The tube's length follows the tap's siting, which is not designed here.
+The parts that join this sensor to the brew path, judged against B1, {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}} at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above {{coincidence|15 bar|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-15-bar}}. The tube's length follows the tap's siting, which is not designed here; the tee or fitting that opens the brew line for the tap is selected with that siting and is not judged here.
 
 | Part | Rating at 113 °C | Verdict |
 |---|---|---|
 | PTFE tube BOLA `S 1810-32` (T2, T2a) | Burst 140 × 0.53 (factor at {{coincidence|150 °C|channel-figures:brew-outlet-and-steam-outlet-temperature-probes-standing-150-degc}}, the next above) = **74.2 bar**, against 60 bar. Its working figures at that temperature, for the record: 20 × 0.53 = 10.6 bar from the graph and 35 × 0.53 = 18.6 bar by the 25 % rule; the maker publishes a burst figure, so the burst figure is the one judged | Met, 4.9 times the pressure |
-| Nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | −60 to +250 °C, working to 550 bar, the range's figures (T1, p4; parts p12 and p15), with the two conditions of § Ratings on a PTFE joint | Met |
-| Adaptor `0114 04 13` | As above (T1, p4; part p8) | Met |
+| Joint on the tube into the adaptor: nut `0110 04 00`, olive `0124 04 00`, insert `0127 04 00` | Not published for PTFE tube; what the maker does publish is in § Ratings | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
+| Adaptor `0114 04 13`, body and stud thread | Rated only as assemblies on a tube (§ Ratings) | Accepted on the factory precedent (owner, 2026-12-09); not published by its maker |
 | Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), with the flat-face condition of § Ratings | Met |
+
+Before the machine relies on the run it is tested cold at 22.5 bar and watched hot, and SERTO's pulsation note stands against it (§ Checks at bring-up).
 
 ### Candidates judged
 
@@ -271,6 +299,7 @@ All on 2026-12-09. Page numbers are the PDF's.
 | T16 | Honeywell MLH Series | https://www.farnell.com/datasheets/2331966.pdf |
 | T17 | Ashcroft G2, `G2_transducer_ds_RevE_19-Nov-25` | https://www.ashcroft.com/wp-content/uploads/2020/09/datasheet-ashcroft-g2-pressure-transducer.pdf |
 | T18 | Gems 3100 Series, a hosted copy | https://static.datasheets.com/doc/6756191-gems-sensors-3100b0010g05g000-ds.pdf |
+| T19 | SERTO, PTFE tube, product page | https://www.serto.com/en/online-shop/tubes-hoses/plastic/polytetrafluorethylene-tube-ptfe.html |
 | A1 to A3 | Distributor listings, as returned by a web search | A1 https://uk.rs-online.com/web/p/compression-fittings/0439824; A2 https://jjairsystems.co.uk/product-category/pneumatics/compression-fittings/legris-0114-stud-fitting/ and https://shop.eriks.be/en/pneumatic-components-fittings-tubings-compression-fittings/0114-series-brass-female-stud-coupling-bsp-parallel-thread-pr-ec010331-0027/; A3 https://www.labfriend.co.nz/ptfe-tubing-200-x-400mm-100-mm-wall-pack-of-10-m and https://fishersci.ie/shop/products/bola-ptfe-tubing-32/15243179 |
 | A4 | Duncan Rogers, Parker Legris product pages and price list, read directly | https://www.duncanrogers.com/pneumatics/fittings/legris%2Dcompression%2Dmetric%2Dfittings%2D4mm%2D28mm/220 and https://www.duncanrogers.com/brands/Legris/72 |
 | A5 | Ashcroft S1 quotation sources | https://www.ashcroft.com/products/pressure/pressure-sensors/s1-pressure-transducer/ ; https://www.collinspipe.com/product-series/ashcroft-s1-oem-pressure-transducer ; https://kodiakcontrols.com/pressure-instruments/pressure-transducers/oem-transducers/ashcroft-s1-oem-pressure-transducer/ |

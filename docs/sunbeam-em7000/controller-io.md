@@ -313,7 +313,7 @@ Three channels have a header and controller pins on the main board, as the owner
 | Steam-path pressure sensor | Input | Analogue, an Ashcroft S1 ratiometric transducer | 1 | J523 pin 4 on PC5 (J521 pins 3 and 4 on PB8 and PB9, allocated for a serial-bus part, are unused) | Analogue conversion | `DEC-STEAM-PRESSURE-SENSOR-ADDED` |
 | Brew-path pressure sensor | Input | Analogue, 0.5 V to 4.5 V transducer output, an Ashcroft S1 | 1 | J524 pin 4 on PA6 | Analogue conversion | `DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT` |
 
-The nets on J522 are named BREW_SCL_X and BREW_SDA_X, retained from the schematic's drawing of J522 as the second digital I2C-or-UART header; the names do not describe the display port's function. Analogue headers J523 and J525 and pins 4 and 8 to 10 of J761 are spare.
+The nets on J522 are named BREW_SCL_X and BREW_SDA_X, retained from the schematic's drawing of J522 as the second digital I2C-or-UART header; the names do not describe the display port's function. Analogue header J525 and pins 4 and 8 to 10 of J761 are spare.
 
 ## Channels not enumerated
 
