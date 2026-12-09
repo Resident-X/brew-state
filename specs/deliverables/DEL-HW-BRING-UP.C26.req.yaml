@@ -1,0 +1,13 @@
+id: DEL-HW-BRING-UP.C26
+type: criterion
+title: The compression joints added on PTFE tube to the steam and brew paths are pressure-tested cold and watched hot before the machine relies on them
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  Each compression joint added on PTFE tube to the steam path and the brew path is accepted on the factory precedent rather than a maker's rating, so before the machine is first heated with them fitted, the assembled steam leg and brew run are each filled with cold water and held with a hand pump at a test pressure for five minutes with no weep, no fall in the gauge reading and no movement of the tube in any joint: twice the highest pressure of steam drawn with the knob open that the steam-path assembly record states, for the steam leg, and one and a half times the brew pump's maximum pressure, for the brew run. Through the first hot steam sessions and the first shots after they are fitted, every added joint is watched for a weep. A joint that weeps or moves is remade and the test repeated, and the readings, the test pressures and the outcome are recorded.
+links:
+  - target: DEL-HW-BRING-UP
+    type: criterion-of
