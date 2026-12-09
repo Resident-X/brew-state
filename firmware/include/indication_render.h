@@ -21,12 +21,19 @@ typedef struct {
     uint32_t since_millis;
     /* A sound played once has finished and is not played again. */
     bool sound_done;
+    /* The sound has been silenced and stays silent while the condition shown
+     * stays the one that owns the panel. */
+    bool silenced;
     uint32_t lit;
     bool sounding;
 } indication_render_t;
 
 /* Nothing shown, and the panel driven dark and silent. */
 void indication_render_init(indication_render_t *render);
+
+/* End the sound of the condition now shown, leaving the keys and their rhythm.
+ * It stays ended until the condition that owns the panel changes. */
+void indication_render_silence(indication_render_t *render);
 
 /*
  * Drive the indicators and buzzer for the conditions marked in `active` at

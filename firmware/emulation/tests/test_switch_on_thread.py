@@ -207,6 +207,107 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         self.assertFalse(bench.supply.heats(0))
         self.assertTrue(bench.supply.heats(1))
 
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again
+    def test_a_welded_contact_stays_closed_whatever_the_proof_of_life_does_until_cleared(self):
+        name = "load-power-contact-welded"
+        self.assertTrue(mains_plant.INJECTIONS[name].contact_welded)
+        bench = Bench()
+        bench.driven = [True, False]
+        bench.supply.inject(name)
+        # Cleared before any proof of life has been seen, it opens at once.
+        quick = Bench()
+        quick.supply.inject(name)
+        quick.run(40000)
+        self.assertTrue(quick.supply.contact_closed)
+        quick.supply.clear(name)
+        quick.run(40000)
+        self.assertFalse(quick.supply.contact_closed)
+
+        # No proof of life at all: the contact is closed and the driven element draws.
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertTrue(bench.supply.heats(0))
+        self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + 4.364)
+        self.assertIsNone(bench.supply.last_edge_us)
+        # Edges arriving, then none for far longer than the interlock holds.
+        bench.alive = True
+        bench.run(100000)
+        bench.alive = False
+        bench.run(500000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertIsNone(bench.supply.opened_us)
+        self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + 4.364)
+        self.assertEqual(bench.supply.injected, {name})
+
+        # Cleared with no proof of life, the contact is open and nothing draws.
+        bench.supply.clear(name)
+        bench.run(40000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0))
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertEqual(bench.supply.injected, set())
+
+        # Cleared with the edges arriving, the contact stays as the edges hold it,
+        # and opens as an ordinary contact does once they stop.
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.supply.inject(name)
+        bench.supply.clear(name)
+        bench.run(20000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.alive = False
+        bench.run(200000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: after mains is removed and restored in the simulator, with the injection standing across both
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: Removing mains in the simulator clears the indication and darkens the panel
+    def test_mains_off_stops_the_supply_and_mains_on_restores_it_with_the_injection_standing(self):
+        name = "load-power-contact-welded"
+        bench = Bench()
+        bench.driven = [True, True]
+        bench.supply.inject(name)
+        bench.run(100000)
+        self.assertGreater(bench.supply.current_amps(), 9.0)
+        edges = len(bench.edges)
+        self.assertGreater(edges, 0)
+
+        bench.supply.mains_off(bench.now)
+        taken = len(bench.samples)
+        bench.run(200000)
+        self.assertEqual(len(bench.edges), edges)
+        self.assertEqual({(i, v) for _, i, v in bench.samples[taken:]}, {(0, 0)})
+        self.assertEqual(bench.supply.current_amps(), 0.0)
+        self.assertFalse(bench.supply.heats(0) or bench.supply.heats(1))
+        self.assertEqual(bench.supply.element_amps(0) + bench.supply.element_amps(1), 0.0)
+        # The injection stands, and the contact is still welded.
+        self.assertEqual(bench.supply.injected, {name})
+        self.assertTrue(bench.supply.contact_closed)
+
+        bench.supply.mains_on()
+        bench.run(100000)
+        self.assertGreater(len(bench.edges), edges)
+        self.assertGreater(bench.supply.current_amps(), 9.0)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.injected, {name})
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: Removing mains in the simulator darkens the panel and the controller then starts cold on mains on: a contact the interlock was holding closed is open with the supply gone and stays open
+    def test_mains_off_opens_a_contact_the_proof_of_life_held_and_it_stays_open(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.alive = False
+        bench.supply.mains_off(bench.now)
+        self.assertFalse(bench.supply.contact_closed)
+        bench.run(100000)
+        bench.supply.mains_on()
+        bench.run(100000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The plant gains the supply voltage and zero crossing; the zero-crossing input is driven by the plant as two falling edges per supply cycle
     def test_the_zero_crossing_falls_twice_a_cycle_just_after_each_crossing(self):
         for hertz in (50.0, 60.0):
@@ -284,8 +385,8 @@ class TheRunnersFailureCommands(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: the laptop runner gains the inject and clear command for load power will not make
     def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
         names = sorted(mains_plant.INJECTIONS)
-        self.assertEqual(names, ["coffee-heater-open", "load-power-will-not-make",
-                                 "steam-heater-open"])
+        self.assertEqual(names, ["coffee-heater-open", "load-power-contact-welded",
+                                 "load-power-will-not-make", "steam-heater-open"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
             for name in names:
@@ -296,6 +397,17 @@ class TheRunnersFailureCommands(unittest.TestCase):
                     with self.assertRaises(runner.Refused) as refused:
                         loop.handle(line)
                     self.assertIn(" ".join(names), str(refused.exception))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: The runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol
+    def test_mains_off_and_on_are_accepted_and_anything_else_after_mains_is_refused(self):
+        loop = runner.CommandLoop(rig.KEYS)
+        self.assertEqual(loop.handle("mains off"), "mains off")
+        self.assertEqual(loop.handle("  mains   on "), "mains on")
+        for line in ("mains", "mains up", "mains on off", "mains OFF", "mains off now"):
+            with self.subTest(line=line):
+                with self.assertRaises(runner.Refused) as refused:
+                    loop.handle(line)
+                self.assertIn("mains takes on or off", str(refused.exception))
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: refuses an unknown failure name, listing the names it accepts, in both the JSON and the text output
     def test_a_refusal_lists_the_failures_in_both_outputs(self):
@@ -825,6 +937,186 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertGreater(len(after), 20)
         self.assertTrue(all(c[1] or c[2] for c in after), "the drive pin did not stay high")
         self.assertEqual(sum(c[4] + c[5] for c in after), 0)
+
+
+class AWeldedContactIsFoundAndLatched(unittest.TestCase):
+
+    LIT = {"PWR", "MAN", "ONE", "TWO", "PRG"}
+
+    def assert_dark_standby(self, record):
+        self.assertEqual([n for n, on in record["indicators"].items() if on], [])
+        self.assertFalse(record["buzzer"])
+        self.assertIsNone(record["condition"])
+
+    def assert_ready(self, record):
+        truth = record["simulator_truth"]
+        self.assertEqual([n for n, on in record["indicators"].items() if on], ["PWR"])
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+
+    def welded_machine(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-contact-welded")
+        machine.after(0.5)
+        return machine
+
+    def assert_found(self, machine):
+        """The state a weld found at switch-on leaves, and that only the one coffee
+        pulse, with the contact never commanded, was run to find it."""
+        record = machine.after(3.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [(0, 10, True, 0)])
+        self.assertEqual(sum(c[4] for c in crossings), 10)
+        self.assertEqual(sum(c[5] for c in crossings), 0)
+        return record
+
+    @staticmethod
+    def changes_after(machine, sim_s):
+        return [r for r in machine.lines()
+                if r.get("reason") == "change" and r["sim_s"] > sim_s]
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares
+    def test_an_injected_weld_is_caught_before_load_power_and_shown_as_disconnect(self):
+        machine = self.welded_machine()
+        machine.tap()
+        record = machine.after(0.5)
+        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-contact-welded"])
+        self.assert_found(machine)
+        started = record["sim_s"]
+        # Nothing ever produced a proof-of-life edge, however long it stands.
+        record = machine.after(30.0)
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+        changes = self.changes_after(machine, started)
+        # All five keys, flashing fast: each lit for 125 ms and dark for 125 ms.
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        lit = [r["sim_s"] for i, r in enumerate(changes)
+               if r["indicators"]["PWR"] and (i == 0 or not changes[i - 1]["indicators"]["PWR"])]
+        self.assertGreater(len(lit), 20)
+        self.assertAlmostEqual(lit[11] - lit[10], 0.25, delta=0.03)
+        # The disconnect sound, repeating: beeps keep coming a minute on.
+        beeps = [r["sim_s"] for i, r in enumerate(changes)
+                 if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
+        self.assertGreater(len(beeps), 10)
+        self.assertGreater(beeps[-1], started + 25.0)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing
+    def test_a_power_press_silences_the_sound_only_and_the_service_key_does_nothing(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.tap("PRG")
+        record = machine.after(2.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, record["sim_s"] - 1.5)))
+
+        machine.tap("PWR")
+        silenced = machine.after(0.5)["sim_s"]
+        record = machine.after(5.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        after = self.changes_after(machine, silenced)
+        self.assertTrue(after and not any(r["buzzer"] for r in after))
+        self.assertTrue(any(r["indicators"]["PWR"] for r in after))
+        self.assertTrue(any(not r["indicators"]["PWR"] for r in after))
+        machine.tap("PWR")
+        record = machine.after(10.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertFalse([r for r in self.changes_after(machine, silenced) if r["buzzer"]])
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again
+    def test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+        machine.tap("PWR")
+        machine.after(1.0)
+
+        machine.cue_in("reset")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        truth = record["simulator_truth"]
+        self.assertIsNone(truth["proof_of_life_last_edge_s"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
+
+        machine.tap()
+        record = machine.after(0.5)
+        self.assert_found(machine)
+        # The disconnect sounds afresh: the silencing did not survive the reset.
+        later = machine.after(2.0)["sim_s"]
+        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, later - 2.5)))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, with the injection standing across both, the next press of the power key finds the weld again while the injection stands
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on
+    def test_removing_and_restoring_mains_darkens_the_panel_and_the_weld_is_found_again(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("mains off")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        truth = record["simulator_truth"]
+        self.assertEqual(truth["current_a_rms"], 0.0)
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertEqual(self.changes_after(machine, record["sim_s"] - 1.0), [])
+        # A press with no supply does nothing.
+        machine.tap()
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
+
+        machine.session.send("mains on")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-contact-welded"])
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.tap()
+        machine.after(0.5)
+        self.assert_found(machine)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again, and the next press of the power key finds no weld and runs the sequence through to confirmation
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A press of the power key does not leave the welded state, even with the weld gone: mains removed or a reset does
+    def test_clearing_the_injection_lets_the_next_switch_on_run_to_ready(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("clear load-power-contact-welded")
+        record = machine.after(1.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        # The latch holds until mains is removed: a press only silences.
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        machine.session.send("mains off")
+        machine.after(1.0)
+        machine.session.send("mains on")
+        self.assert_dark_standby(machine.after(2.0))
+        machine.tap()
+        self.assert_ready(machine.after(3.0))
 
 
 class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):

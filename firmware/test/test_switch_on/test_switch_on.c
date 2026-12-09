@@ -951,6 +951,237 @@ void test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table(voi
     TEST_ASSERT_FALSE(hw_sim_buzzer());
 }
 
+static uint32_t keys_in(uint32_t mask)
+{
+    uint32_t count = 0u;
+
+    for (; mask != 0u; mask >>= 1) {
+        count += mask & 1u;
+    }
+    return count;
+}
+
+static void tap_power(void)
+{
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_ms(60u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+    run_ms(100u);
+}
+
+/* Whether the buzzer sounded at any millisecond of the next `millis`, and
+ * whether the keys followed the welded entry's rhythm throughout. */
+static bool sounded_while_following_the_rhythm(uint32_t millis, bool *rhythm_held)
+{
+    const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_CONTACT_WELDED];
+    const indication_rhythm_t *const rhythm = &table.rhythms[entry->rhythm];
+    bool sounded = false;
+
+    *rhythm_held = true;
+    for (uint32_t i = 0u; i < millis; i++) {
+        run_ms(1u);
+        /* What is driven is what the pass last run decided. */
+        const uint32_t elapsed = machine.last_step_millis - machine.render.since_millis;
+        const bool on = elapsed % (rhythm->on_ms + rhythm->off_ms) < rhythm->on_ms;
+        *rhythm_held = *rhythm_held && hw_sim_indicators() == (on ? entry->keys : 0u);
+        sounded = sounded || hw_sim_buzzer();
+    }
+    return sounded;
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares
+void test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect(void)
+{
+    const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_CONTACT_WELDED];
+    const indication_sound_t *const sound = &table.sounds[entry->sound];
+    bool rhythm_held = false;
+
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    /* One pulse, the coffee heater's, with the contact never commanded. */
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[0].channel);
+    TEST_ASSERT_FALSE(supply.pulses[0].contact_commanded);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+    /* The entry the table declares for it: every one of the five keys, a repeating sound. */
+    TEST_ASSERT_EQUAL_UINT32(5u, keys_in(entry->keys));
+    TEST_ASSERT_EQUAL_INT(INDICATION_SOUND_DISCONNECT, entry->sound);
+    TEST_ASSERT_EQUAL_INT(INDICATION_REPEAT_REPEATING, sound->repeat);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(3000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+    /* Latched: nothing more runs, however long it stands. */
+    run_ms(60000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse
+void test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed(void)
+{
+    supply.welded = true;
+    castings(120000, 20000);
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[0].channel);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: Once the clear command is given the contact follows the proof-of-life output again, and the next press of the power key finds no weld and runs the sequence through to confirmation
+void test_the_next_press_after_the_weld_is_gone_runs_through_to_ready(void)
+{
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    assert_released(SWITCH_ON_WELDED, INDICATION_CONDITION_CONTACT_WELDED);
+
+    supply.welded = false;
+    come_up();
+    press_power();
+    run_ms(3000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    TEST_ASSERT_TRUE(hw_sim_proof_of_life_rises() > 0u);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_READY, machine.render.condition);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing
+void test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key_does_nothing(void)
+{
+    bool rhythm_held = false;
+
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
+
+    /* The service key first: the sound and the state are as they were. */
+    hw_sim_set_key((uint32_t)INDICATION_KEY_PRG, true);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+    hw_sim_set_key((uint32_t)INDICATION_KEY_PRG, false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
+
+    tap_power();
+    TEST_ASSERT_FALSE(sounded_while_following_the_rhythm(5000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+    TEST_ASSERT_FALSE(hw_sim_buzzer());
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+
+    /* A further press does not bring the sound back, nor does time. */
+    tap_power();
+    tap_power();
+    TEST_ASSERT_FALSE(sounded_while_following_the_rhythm(5000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+    run_ms(120000u);
+    TEST_ASSERT_FALSE(sounded_while_following_the_rhythm(2000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+
+    /* The press leaves no way out of the state, even with the weld gone. */
+    supply.welded = false;
+    tap_power();
+    run_ms(60000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(any_load_driven());
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A press of the power key that began the sequence and is still held is not a silencing press: the key must be released and pressed again
+void test_the_press_that_found_the_weld_does_not_silence_it(void)
+{
+    bool rhythm_held = false;
+
+    supply.welded = true;
+    run_ms(100u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_ms(3000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+    run_ms(200u);
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(1500u, &rhythm_held));
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again
+void test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again(void)
+{
+    bool rhythm_held = false;
+
+    supply.welded = true;
+    press_power();
+    run_ms(2000u);
+    tap_power();
+    TEST_ASSERT_FALSE(sounded_while_following_the_rhythm(2000u, &rhythm_held));
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+
+    come_up();
+    run_ms(2000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    TEST_ASSERT_FALSE(hw_sim_buzzer());
+    TEST_ASSERT_EQUAL_UINT32(1u, supply.pulse_count);
+
+    tap_power();
+    run_ms(2000u);
+    /* The check ran again, with the contact still never commanded, and the
+     * disconnect sounds afresh. */
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(2u, supply.pulse_count);
+    TEST_ASSERT_FALSE(supply.pulses[1].contact_commanded);
+    TEST_ASSERT_EQUAL_UINT32(0u, supply.pulses[1].channel);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_TRUE(sounded_while_following_the_rhythm(3000u, &rhythm_held));
+    TEST_ASSERT_TRUE(rhythm_held);
+}
+
+/// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: the renderer's silence ends the sound of the condition now shown, leaving its keys and rhythm, until the condition that owns the panel changes
+void test_the_renderers_silence_lasts_until_the_condition_changes(void)
+{
+    indication_render_t render;
+    bool active[INDICATION_CONDITION_COUNT] = { false };
+    const indication_entry_t *const entry = &table.entries[INDICATION_CONDITION_CONTACT_WELDED];
+    const indication_rhythm_t *const rhythm = &table.rhythms[entry->rhythm];
+    const indication_sound_t *const sound = &table.sounds[entry->sound];
+
+    indication_render_silence(NULL);
+    indication_render_init(&render);
+    active[INDICATION_CONDITION_CONTACT_WELDED] = true;
+    for (uint32_t t = 0u; t < 1000u; t++) {
+        indication_render_step(&render, &table, active, 5000u + t);
+    }
+    indication_render_silence(&render);
+    for (uint32_t t = 1000u; t < 4000u; t++) {
+        indication_render_step(&render, &table, active, 5000u + t);
+        const bool on = t % (rhythm->on_ms + rhythm->off_ms) < rhythm->on_ms;
+        TEST_ASSERT_EQUAL_UINT32(on ? entry->keys : 0u, hw_sim_indicators());
+        TEST_ASSERT_FALSE(hw_sim_buzzer());
+    }
+    /* Another condition, then the welded one again: its sound is its own. */
+    active[INDICATION_CONDITION_CONTACT_WELDED] = false;
+    indication_render_step(&render, &table, active, 9000u);
+    active[INDICATION_CONDITION_CONTACT_WELDED] = true;
+    bool sounded = false;
+    for (uint32_t t = 0u; t < sound->on_ms + sound->off_ms; t++) {
+        indication_render_step(&render, &table, active, 9100u + t);
+        sounded = sounded || hw_sim_buzzer();
+    }
+    TEST_ASSERT_TRUE(sounded);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -983,5 +1214,12 @@ int main(void)
     RUN_TEST(test_checking_is_shown_from_the_table_while_the_sequence_runs);
     RUN_TEST(test_ready_is_shown_from_the_table_and_sounds_once);
     RUN_TEST(test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table);
+    RUN_TEST(test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect);
+    RUN_TEST(test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed);
+    RUN_TEST(test_the_next_press_after_the_weld_is_gone_runs_through_to_ready);
+    RUN_TEST(test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key_does_nothing);
+    RUN_TEST(test_the_press_that_found_the_weld_does_not_silence_it);
+    RUN_TEST(test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again);
+    RUN_TEST(test_the_renderers_silence_lasts_until_the_condition_changes);
     return UNITY_END();
 }

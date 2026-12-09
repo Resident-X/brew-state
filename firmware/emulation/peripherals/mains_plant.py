@@ -32,17 +32,20 @@ STEAM = 1
 # effect, and a further failure is a further entry of INJECTIONS carrying the
 # effect it has: `element` is the heater element it leaves drawing and heating
 # nothing, or None; `contact_open` holds the load-power contact open although
-# the proof-of-life edges arrive.
+# the proof-of-life edges arrive; `contact_welded` holds it closed whatever the
+# proof-of-life output does.
 class Effect(object):
-    def __init__(self, element=None, contact_open=False):
+    def __init__(self, element=None, contact_open=False, contact_welded=False):
         self.element = element
         self.contact_open = contact_open
+        self.contact_welded = contact_welded
 
 
 INJECTIONS = {
     "coffee-heater-open": Effect(element=COFFEE),
     "steam-heater-open": Effect(element=STEAM),
     "load-power-will-not-make": Effect(contact_open=True),
+    "load-power-contact-welded": Effect(contact_welded=True),
 }
 
 LOW_PHASE_MIN_US = 100
@@ -78,6 +81,9 @@ class MainsPlant(object):
         self.drive = lambda element: False
         self.zero_cross = lambda level: None
         self.injected = set()
+        # Whether the supply is connected: with it removed nothing is drawn,
+        # nothing heats and there are no zero crossings.
+        self.mains = True
 
         self.contact_closed = False
         self.opened_us = None
@@ -103,6 +109,9 @@ class MainsPlant(object):
 
     def update(self, now_us):
         """Bring the contact up to `now_us`."""
+        if self.holds_contact_welded():
+            self.contact_closed = True
+            return
         if self._run_since is None:
             return
         if self.contact_closed and self.holds_contact_open():
@@ -157,11 +166,30 @@ class MainsPlant(object):
         self.injected.add(name)
         if effect.element is not None:
             self.conducting[effect.element] = False
+        if effect.contact_welded:
+            self.contact_closed = True
 
     def clear(self, name):
         if name not in INJECTIONS:
             raise KeyError(name)
         self.injected.discard(name)
+        if INJECTIONS[name].contact_welded and not self.holds_contact_welded():
+            # The contact follows the proof-of-life output again from here.
+            self.contact_closed = False
+
+    def mains_off(self, now_us):
+        """The supply is removed at `now_us`: the proof-of-life output is gone
+        with the controller, and the contact stays closed only if welded."""
+        self.proof_of_life(False, now_us)
+        self.mains = False
+        self.conducting = [False, False]
+        self._run_since = None
+        self._half = None
+        self._zero_level = None
+        self.contact_closed = self.holds_contact_welded()
+
+    def mains_on(self):
+        self.mains = True
 
     def is_open(self, element):
         return any(INJECTIONS[name].element == element for name in self.injected)
@@ -170,15 +198,21 @@ class MainsPlant(object):
         """Whether an injection keeps the contact from closing, edges or not."""
         return any(INJECTIONS[name].contact_open for name in self.injected)
 
+    def holds_contact_welded(self):
+        """Whether an injection keeps the contact closed, edges or not."""
+        return any(INJECTIONS[name].contact_welded for name in self.injected)
+
     def heats(self, element):
         """Whether a driven element heats its casting."""
-        return self.contact_closed and not self.is_open(element)
+        return self.mains and self.contact_closed and not self.is_open(element)
 
     def element_amps(self, element):
         return self.amps[element] if self.conducting[element] else 0.0
 
     def current_amps(self):
         """The aggregate neutral current, root-mean-square."""
+        if not self.mains:
+            return 0.0
         return self.standing_amps + self.element_amps(COFFEE) + self.element_amps(STEAM)
 
     # --- the supply, advanced sample by sample ----------------------------
@@ -186,6 +220,8 @@ class MainsPlant(object):
     def sample(self, now_us):
         """Advance to `now_us`; the current and voltage channels' codes."""
         self.update(now_us)
+        if not self.mains:
+            return (0, 0)
         angle = self._radians_per_us * now_us + PHASE
         half = int(angle // math.pi)
         since = (angle - half * math.pi) / self._radians_per_us

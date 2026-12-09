@@ -1954,7 +1954,8 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             "PRESS PWR": "PRESS", "press": "press", "press PWR MAN": "press",
             "press pwr": "pwr", "release FOUR": "FOUR", "release": "release",
             "report now": "report", "stop now": "stop", "inject welded": "welded",
-            "clear welded": "welded", "inject": "inject", "�\x00": "�",
+            "clear welded": "welded", "inject": "inject", "mains": "mains",
+            "mains up": "mains", "mains on off": "mains", "�\x00": "�",
         }
         commands = "".join(c + "\n" for c in bad).encode("utf-8") + b"\xff\xfe\n"
         status, lines, machine = converse_with(commands)

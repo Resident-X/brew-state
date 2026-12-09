@@ -182,6 +182,34 @@ try:
 
     board.listener = lambda at_us, decoded: state("change", at_us, decoded)
 
+    # The part's reset values for the ports the panel's lines are on, which the
+    # panel's models take from the writes that put them there.
+    PANEL_PORT_RESET = ((0x58020C00, 0xFFFFFFFF), (0x58020C14, 0), (0x58020400, 0xFFFFFEBF),
+                        (0x58020414, 0), (0x58021000, 0xFFFFFFFF), (0x58021014, 0))
+
+    def start_cold():
+        """The controller comes up again as a power cycle brings it up: the core
+        starts from the image's vector table and the ports are as the part's
+        reset leaves them; flash keeps what was written to it."""
+        emulation = EmulationManager.Instance.CurrentEmulation
+        try:
+            emulation.PauseAll()
+            for port in ("gpioPortA", "gpioPortC"):
+                machine["sysbus." + port].Reset()
+            for address, value in PANEL_PORT_RESET:
+                bus.WriteDoubleWord(address, value)
+            machine["sysbus.nvic"].Reset()
+            cpu.Reset()
+            cpu.VectorTableOffset = 0x08000000
+            cpu.IsHalted = False
+            supply.mains_on()
+            emulation.StartAll()
+            send("ok")
+        except Exception as error:
+            finished["failed"] = True
+            send("fail", message=repr(error).replace("\n", " "))
+            stopped.Set()
+
     def handle(line):
         words = line.split()
         now = now_us()
@@ -194,6 +222,19 @@ try:
             supply.inject(words[1])
         elif words[0] == "clear":
             supply.clear(words[1])
+        elif words[0] == "mains" and words[1] == "off" and supply.mains:
+            # The supply is gone: the controller stops where it is and the panel
+            # it was driving goes dark.
+            supply.mains_off(now)
+            cpu.IsHalted = True
+            for address, value in PANEL_PORT_RESET:
+                bus.WriteDoubleWord(address, value)
+        elif words[0] == "mains" and words[1] == "on" and not supply.mains:
+            # Applied from outside the emulation's own thread, with it paused.
+            starter = Thread(ThreadStart(start_cold))
+            starter.IsBackground = True
+            starter.Start()
+            return
         elif words[0] == "report":
             bridge.catch_up()
             state("report", now, board.decoded())

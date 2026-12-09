@@ -93,8 +93,10 @@ One command to a line on standard input, taking effect in the order received. Ke
 | `release KEY` | lets the key up. Releasing a key that is not held changes nothing |
 | `report` | writes a state line |
 | `stop` | ends the run and writes the stopped line; commands after it are not read |
-| `inject NAME` | injects a failure into the simulated supply: `coffee-heater-open` or `steam-heater-open`, the element drawing and heating nothing, or `load-power-will-not-make`, the load-power contact held open although proof-of-life edges arrive. Any other name is refused, listing these |
+| `inject NAME` | injects a failure into the simulated supply: `coffee-heater-open` or `steam-heater-open`, the element drawing and heating nothing, or `load-power-will-not-make`, the load-power contact held open although proof-of-life edges arrive, or `load-power-contact-welded`, the contact held closed whatever the proof-of-life output does. Any other name is refused, listing these |
 | `clear NAME` | removes an injected failure |
+| `mains off` | removes the simulated supply: no current, no zero crossings and no heating, the controller stopped where it is and the panel dark; an injected failure keeps standing |
+| `mains on` | restores the supply and starts the controller cold, from the image's vector table, in standby |
 
 An empty line, an unknown command, a wrong number of words or an unknown key or failure name is answered with a refusal naming it and changes nothing. The commands are read from the runner's standard input only; nothing of them is reachable over the controller's own protocol.
 

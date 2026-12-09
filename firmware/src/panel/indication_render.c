@@ -16,6 +16,7 @@ void indication_render_init(indication_render_t *render)
     render->condition = INDICATION_CONDITION_COUNT;
     render->since_millis = 0u;
     render->sound_done = false;
+    render->silenced = false;
     render->lit = 0u;
     render->sounding = false;
     hw_panel_indicators_set(0u);
@@ -39,6 +40,13 @@ static bool sound_on(indication_render_t *render, const indication_sound_t *soun
     return elapsed % beat < sound->on_ms;
 }
 
+void indication_render_silence(indication_render_t *render)
+{
+    if (render != NULL) {
+        render->silenced = true;
+    }
+}
+
 void indication_render_step(indication_render_t *render, const indication_table_t *table,
                             const bool active[INDICATION_CONDITION_COUNT], uint32_t now_millis)
 {
@@ -53,6 +61,7 @@ void indication_render_step(indication_render_t *render, const indication_table_
         render->condition = condition;
         render->since_millis = now_millis;
         render->sound_done = false;
+        render->silenced = false;
     }
 
     const uint32_t elapsed = now_millis - render->since_millis;
@@ -62,7 +71,7 @@ void indication_render_step(indication_render_t *render, const indication_table_
         if (showing.off_ms == 0u || elapsed % (showing.on_ms + showing.off_ms) < showing.on_ms) {
             lit = showing.keys;
         }
-        if (showing.sounds) {
+        if (showing.sounds && !render->silenced) {
             sounding = sound_on(render, &showing.sound, elapsed);
         }
     }

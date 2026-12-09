@@ -380,9 +380,14 @@ void switch_on_step(switch_on_t *machine)
     case SWITCH_ON_RETRY_WAIT:
         retry_wait(machine, now, edges);
         break;
+    case SWITCH_ON_WELDED:
+        /* A weld is not left by a key: the power key only silences the buzzer. */
+        if (power_pressed(machine, now)) {
+            indication_render_silence(&machine->render);
+        }
+        break;
     case SWITCH_ON_READY:
     case SWITCH_ON_NOT_CONFIRMED:
-    case SWITCH_ON_WELDED:
     case SWITCH_ON_LOAD_DRAWS:
     case SWITCH_ON_CANNOT_RUN:
         break;

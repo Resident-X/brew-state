@@ -200,6 +200,7 @@ class CommandLoop(object):
         self.register("stop", lambda words: self._bare("stop", words))
         self.register("inject", lambda words: self._failure("inject", words))
         self.register("clear", lambda words: self._failure("clear", words))
+        self.register("mains", self._mains)
 
     def register(self, name, handler):
         self.commands[name] = handler
@@ -225,6 +226,11 @@ class CommandLoop(object):
         if words[0] not in mains_plant.INJECTIONS:
             raise Refused("unknown failure name %s; the failures are %s" % (words[0], names))
         return "%s %s" % (command, words[0])
+
+    def _mains(self, words):
+        if len(words) != 1 or words[0] not in ("on", "off"):
+            raise Refused("mains takes on or off")
+        return "mains %s" % words[0]
 
     def handle(self, line):
         words = line.split()
