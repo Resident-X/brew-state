@@ -7,7 +7,7 @@ measurement_type: binary
 verification: inspection
 closes_by: cascade
 text: |
-  The brew-path transducer joins the brew path through parts this task adds: the PTFE tube, its fittings, any adaptor to the transducer's thread and the seal on that thread. Each such part holds the brew pump's water at whatever tap position the brew-path inspection gives, so each is rated, from its maker's current document, at or above the brew pump's own maximum pressure at the coffee side's highest water temperature, with both figures and their sources recorded beside the rating. Where a maker publishes figures that disagree, the lower governs, and a rating that cannot be sourced fails. The tap's siting is not judged here.
+  The brew-path transducer joins the brew path through parts this task adds: the PTFE tube, its fittings, any adaptor to the transducer's thread and the seal on that thread. Each such part holds the brew pump's water at whatever tap position the brew-path inspection gives, so each is judged, from its maker's current document, at the coffee side's highest water temperature: its burst rating there is at least four times the brew pump's own maximum pressure, or, where its maker publishes only a working rating, that rating is at or above the pump's maximum, with the figures and their sources recorded beside it. Where a maker publishes figures of one kind that disagree, the lower governs, and a rating that cannot be sourced fails. The tap's siting is not judged here.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
     type: criterion-of
