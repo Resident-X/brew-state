@@ -76,6 +76,9 @@ def verify(task: str, gates: list[str], left_out: list[str], repo: str) -> int:
     task_gate.say(f"{LABEL}: observing every unit's reads into {folder}")
     environment = unit_observe.observed_environment(os.environ, folder)
     results = []
+    with open(os.path.join(folder, unit_reads_check.GATES_FILE), "a", encoding="utf-8") as handle:
+        for name in omitted:
+            handle.write(json.dumps({"gate": name, "left_out": True}) + "\n")
     try:
         for position, name in enumerate(running, start=1):
             what = f"gate {position} of {len(running)}"

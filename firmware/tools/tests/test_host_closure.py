@@ -422,7 +422,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
         return setting
 
     def test_without_paths_given_the_tree_holds_exactly_the_union_of_the_host_units_inputs(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         setting = self.setting()
         setting.reads("declared/a.txt", "top.txt", "made/m.txt")
         result = setting.run(None)
@@ -433,7 +433,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
         self.assertIn("the union of the host units' declared inputs (8 file(s))", result.stdout)
 
     def test_a_host_unit_made_to_read_a_file_outside_the_union_through_a_process_it_starts_fails(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         # The stand-in task runner is the process the host task starts; it reads what it is told to.
         setting = self.setting()
         for outside in ("outside/c.txt", "top.txt.orig", "tools/check_other.py"):
@@ -447,7 +447,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
                 self.assertNotIn("PASSED", result.stdout)
 
     def test_the_same_read_passes_once_the_unit_that_reads_it_declares_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         setting = self.setting({**UNION_FILES, "tests/test_one.py":
                                 "UNIT_READS = {'paths': ['top.txt', 'outside/c.txt'], 'products': ['made']}\n"})
         setting.reads("declared/a.txt", "outside/c.txt")
@@ -456,7 +456,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
         self.assertIn("./outside/c.txt", setting.logged("files"))
 
     def test_a_union_that_selects_no_tracked_file_fails_and_runs_nothing(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         files = {"Taskfile.yml": UNION_TASKFILE, "verification-units.yaml": "suites:\n  - tests: tests\n    task: t:two\n",
                  "tests/test_one.py": "UNIT_READS = {}\n"}
         setting = self.setting(files)
@@ -470,7 +470,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
         self.assertEqual([], setting.logged("asked"))
 
     def test_a_host_unit_with_no_declaration_or_a_refused_one_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         for name, content, entry in (
             ("tests/test_bare.py", "import unittest\n", "UNIT_READS"),
             ("tests/test_bad.py", "UNIT_READS = {'paths': ['gone.txt']}\n", "gone.txt"),
@@ -485,7 +485,7 @@ class TheTreeHoldsTheUnionOfTheHostUnitsDeclaredInputs(unittest.TestCase):
                 self.assertEqual([], setting.logged("asked"))
 
     def test_the_runs_in_the_tree_are_not_observed(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         setting = self.setting()
         with open(os.path.join(setting.log, "env-runner"), "w", encoding="utf-8") as handle:
             handle.write(TASK_RUNNER.replace("exit 0\n", 'env > "$CLOSURE_LOG/environment"\nexit 0\n'))
@@ -510,7 +510,7 @@ def project_file(*path: str) -> str:
 
 class TheClosedTreesAccountsNameTheUnion(unittest.TestCase):
     def test_the_task_the_tool_and_the_project_instructions_name_the_union_not_the_round_gates_list(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The nightly runs the host tier in a tree holding only the host units' declared inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C3: The complete verification's closed-tree run of the host tier builds, from the tracked files, a tree holding exactly the union of the host units' inputs. It runs the host tier's builds, build-time checks and tests in that tree, and fails when any of them fails. A union that selects no tracked file fails the run rather than passing it. This replaces the round gate's single list as the run's path set, and the closed-tree task's description, the tool's own description and error messages, and the project instructions' account of the closed tree name the union of the host units' declared inputs, not the round gate's list. Tests over synthetic trees show the run failing when a host unit is made to read, through a started process, a file outside the union, and passing when every file read lies inside it. The round does not run this check. The nightly runs it, through the complete verification's declaration. Out of scope: closed-tree runs of the emulation and board tiers, and how long the run takes.
         lines = project_file("Taskfile.yml").splitlines()
         start = lines.index("  fw:host-closure:")
         description = next(line for line in lines[start + 1:] if line.strip().startswith("desc:"))

@@ -656,7 +656,7 @@ class OnlyTheBoardToolingsTestTasksEnableTheCache(unittest.TestCase):
 
 class EachModuleIsObservedAsAUnitWhenTheRunIsObserved(unittest.TestCase):
     def test_each_module_gets_its_own_log_and_its_measured_duration(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         import json  # noqa: PLC0415
         import unit_observe  # noqa: PLC0415
 
@@ -689,7 +689,7 @@ class EachModuleIsObservedAsAUnitWhenTheRunIsObserved(unittest.TestCase):
             self.assertTrue(all(item["seconds"] > 0 for item in durations))
 
     def test_an_unobserved_run_writes_no_observation(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         with tempfile.TemporaryDirectory() as folder:
             with open(os.path.join(folder, "test_a.py"), "w", encoding="utf-8") as handle:
                 handle.write(textwrap.dedent(PASSING))
@@ -774,7 +774,7 @@ class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
             return handle.read().splitlines()
 
     def test_the_product_is_built_once_first_and_timed_as_the_products_not_a_modules(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         import json  # noqa: PLC0415
 
         root = self.setting()
@@ -791,7 +791,7 @@ class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
         self.assertTrue(all(item["seconds"] < product["seconds"] + 5 for item in modules))
 
     def test_a_product_that_cannot_be_built_fails_the_run_before_any_module_runs(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         root = self.setting()
         done = self.run_runner(root, "--products", BREAK="1")
         self.assertEqual(1, done.returncode)
@@ -799,7 +799,7 @@ class AProductIsBuiltAsAProductBeforeTheModulesThatConsumeIt(unittest.TestCase):
         self.assertNotIn("test_one", done.stdout)
 
     def test_without_the_products_step_each_module_builds_what_it_consumes_itself(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         root = self.setting(value=41)
         done = self.run_runner(root)
         self.assertEqual(0, done.returncode, done.stdout + done.stderr)

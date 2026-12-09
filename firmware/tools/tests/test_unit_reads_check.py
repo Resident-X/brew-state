@@ -51,6 +51,12 @@ TASKFILE = textwrap.dedent("""\
         dir: "{{.ROOT_DIR}}"
         cmds:
           - python3 tools/check_one.py data/one.txt
+      t:verify:
+        dir: "{{.ROOT_DIR}}"
+        cmds:
+          - python3 tools/board.py --root .
+      t:cases:
+        cmds: [python3 run_cases.py]
     """)
 
 TIER = textwrap.dedent("""\
@@ -96,11 +102,18 @@ class Setting:
             for gate in gates:
                 handle.write(json.dumps({"gate": gate, "status": 0}) + "\n")
 
-    def run_suite(self) -> subprocess.CompletedProcess:
+    def left_out(self, *gates: str) -> None:
+        """What the complete verification records of a gate it was asked to leave out."""
+        with open(os.path.join(self.observations, unit_reads_check.GATES_FILE), "a", encoding="utf-8") as handle:
+            for gate in gates:
+                handle.write(json.dumps({"gate": gate, "left_out": True}) + "\n")
+
+    def run_suite(self, *extra: str) -> subprocess.CompletedProcess:
         """The suite run as the complete verification runs it: through the runner, observed."""
         environment = unit_observe.observed_environment(GIT_ENVIRONMENT, self.observations)
         done = subprocess.run(
-            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(self.root, "suite")],
+            [sys.executable, os.path.join(TOOLS, "run_tool_tests.py"), "--tests", os.path.join(self.root, "suite"),
+             *extra],
             capture_output=True, text=True, check=False, env=environment)
         self.ran("t:test")
         return done
@@ -126,7 +139,7 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         return setting.judge()
 
     def test_a_unit_that_opens_an_undeclared_file_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         as_text, as_json = self.judged({"suite/test_opens.py": unit(
             "{'paths': ['declared/']}",
             "open(os.path.join(REPO, 'declared', 'a.txt')).read()\nopen(os.path.join(REPO, 'secret', 's.txt')).read()")})
@@ -135,7 +148,7 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         self.assertIn("READ OUTSIDE ITS INPUTS | suite/test_opens.py | secret/s.txt | opened", as_text.stdout)
 
     def test_a_unit_that_lists_an_undeclared_folder_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         as_text, as_json = self.judged({"suite/test_lists.py": unit(
             "{'paths': ['declared/', 'secret/s.txt']}",
             "os.listdir(os.path.join(REPO, 'declared'))\nsorted(os.listdir(os.path.join(REPO, 'secret')))")})
@@ -145,7 +158,7 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         self.assertIn("LISTED OUTSIDE ITS INPUTS | suite/test_lists.py | secret/ | listed", as_text.stdout)
 
     def test_a_unit_that_starts_a_process_on_an_undeclared_path_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         as_text, as_json = self.judged({"suite/test_starts.py": unit(
             "{'paths': ['declared/']}",
             "subprocess.run(['cat', 'declared/a.txt', 'secret/t.txt'], cwd=REPO, capture_output=True)\n"
@@ -157,7 +170,7 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         self.assertIn("READ OUTSIDE ITS INPUTS | suite/test_starts.py | secret/t.txt | passed to cat", as_text.stdout)
 
     def test_a_unit_that_reads_only_its_declared_inputs_passes(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         as_text, as_json = self.judged({
             "suite/test_clean.py": unit(
                 "{'paths': ['declared/', 'secret/s.txt'], 'tools': ['python']}",
@@ -171,7 +184,7 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         self.assertIn("UNIT READS PASSED", as_text.stdout)
 
     def test_a_unit_reading_only_the_interpreter_and_its_own_temporary_files_passes(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         as_text, as_json = self.judged({"suite/test_scratch.py": unit(
             "{}",
             "import json, email.parser\n"
@@ -211,7 +224,7 @@ class ABuildIsJudgedAgainstTheCompilersDependencyOutput(unittest.TestCase):
         return setting
 
     def test_a_build_whose_dependency_output_names_an_undeclared_header_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = self.setting(".pio/build/alpha/src/main.o: src/main.c include/declared.h \\\n"
                                "  include/other.h /usr/include/stdio.h\n")
         as_text, as_json = setting.judge()
@@ -221,14 +234,14 @@ class ABuildIsJudgedAgainstTheCompilersDependencyOutput(unittest.TestCase):
                       "compiler's output", as_text.stdout)
 
     def test_a_build_depending_only_on_its_inputs_and_the_system_passes(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = self.setting(".pio/build/alpha/src/main.o: src/main.c include/declared.h /usr/include/stdio.h\n")
         as_text, as_json = setting.judge()
         self.assertEqual(0, as_text.returncode, as_text.stdout)
         self.assertEqual([], findings(as_json))
 
     def test_a_build_that_ran_and_left_no_dependency_output_fails(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = self.setting("")
         os.remove(os.path.join(setting.root, "project/.pio/build/alpha/src/main.d"))
         as_text, as_json = setting.judge()
@@ -236,9 +249,178 @@ class ABuildIsJudgedAgainstTheCompilersDependencyOutput(unittest.TestCase):
         self.assertEqual([("build:alpha", "nothing observed", "project/.pio/build/alpha/")], findings(as_json))
 
 
+class AUnitWhoseTaskIsNotAGateFailsUnlessItsGateWasLeftOut(unittest.TestCase):
+    TIER_CASES = TIER + "  - tests: cases\n    task: t:cases\n"
+
+    def setting(self) -> Setting:
+        setting = Setting({
+            "verification-units.yaml": self.TIER_CASES,
+            "suite/test_alpha.py": unit("{}", "pass"),
+            "cases/test_case_a.py": unit("{'paths': ['declared/']}", "open(os.path.join(REPO, 'declared', 'a.txt')).read()"),
+            "declared/a.txt": "a",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        return setting
+
+    def test_a_declared_unit_whose_task_is_not_a_gate_fails_naming_the_unit_and_its_task(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = self.setting()
+        as_text, as_json = setting.judge()
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("cases/test_case_a.py", "not a gate", "t:cases")], findings(as_json))
+        self.assertIn("NOT A GATE | cases/test_case_a.py | t:cases |", as_text.stdout)
+
+    def test_a_unit_whose_gate_was_left_out_on_purpose_is_not_judged(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = self.setting()
+        setting.left_out("t:cases")
+        as_text, as_json = setting.judge()
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+    def test_the_verification_records_each_gate_it_leaves_out_beside_the_gates_that_ran(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        import verify_gate  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as folder:
+            executable = os.path.join(folder, "task")
+            with open(executable, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\nexit 0\n")
+            os.chmod(executable, 0o755)
+            observed = os.path.join(folder, "observed")
+            saved = os.environ.get(unit_observe.OBSERVE_DIR)
+            os.environ[unit_observe.OBSERVE_DIR] = observed
+            try:
+                verify_gate.verify(executable, ["a:one", "a:two"], ["a:two"], folder)
+            finally:
+                if saved is None:
+                    os.environ.pop(unit_observe.OBSERVE_DIR)
+                else:
+                    os.environ[unit_observe.OBSERVE_DIR] = saved
+            self.assertEqual({"a:one": 0}, unit_reads_check.gates_ran(observed))
+            self.assertEqual({"a:two"}, unit_reads_check.gates_left_out(observed))
+
+
+class AProductBuildIsObservedAsItsOwnUnitAndJudgedAgainstTheProductsInputs(unittest.TestCase):
+    TIER_PRODUCT = TIER + textwrap.dedent("""\
+        products:
+          thing:
+            build: {module: tools/make.py, call: build}
+            files: [tools/make.py]
+            paths: [declared/]
+        """)
+    MAKE = textwrap.dedent("""\
+        import os
+        REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        def build():
+            open(os.path.join(REPO, 'declared', 'a.txt')).read()
+            %s
+            return 1
+        """)
+    CONSUMER = unit("{'products': ['thing']}",
+                    "import sys\nsys.path.insert(0, %r)\nimport unit_products\n"
+                    "assert unit_products.obtain('thing', lambda: 0) == 1" % TOOLS)
+
+    def judged(self, extra_read: str):
+        setting = Setting({
+            "verification-units.yaml": self.TIER_PRODUCT,
+            "tools/make.py": self.MAKE % extra_read,
+            "suite/test_consumer.py": self.CONSUMER,
+            "declared/a.txt": "a", "secret/s.txt": "s",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        done = setting.run_suite("--products")
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        return setting.judge()
+
+    def test_a_product_that_reads_an_undeclared_file_while_building_fails_naming_the_product(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open(os.path.join(REPO, 'secret', 's.txt')).read()")
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("product thing", "file", "secret/s.txt")], findings(as_json))
+        self.assertIn("READ OUTSIDE ITS INPUTS | product thing | secret/s.txt | opened", as_text.stdout)
+
+    def test_a_product_that_reads_only_its_declared_inputs_passes(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("pass")
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+    def test_a_product_whose_consumers_ran_but_whose_build_left_no_observation_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = Setting({
+            "verification-units.yaml": self.TIER_PRODUCT,
+            "tools/make.py": self.MAKE % "pass",
+            "suite/test_consumer.py": self.CONSUMER,
+            "declared/a.txt": "a",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        as_text, as_json = setting.judge()
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("product thing", "not observed", "thing")], findings(as_json))
+
+
+class TheBoardChecksOwnReadsAreJudgedAgainstTheUnionOfTheDesignsInputs(unittest.TestCase):
+    TIER_BOARD = TIER + textwrap.dedent("""\
+        discover:
+          - glob: "**/*.kicad_pro"
+            kind: design
+            task: t:verify
+        units:
+          - id: design:boards/a/a.kicad_pro
+            files: [tools/board.py]
+            paths: [boards/a/, data/ok.txt]
+          - id: design:boards/b/b.kicad_pro
+            files: [tools/board.py]
+            paths: [boards/b/]
+        """)
+
+    def judged(self, board: str):
+        setting = Setting({
+            "verification-units.yaml": self.TIER_BOARD,
+            "suite/test_alpha.py": unit("{}", "pass"),
+            "tools/board.py": board,
+            "boards/a/a.kicad_pro": "", "boards/b/b.kicad_pro": "", "data/ok.txt": "", "data/bad.txt": "",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        environment = unit_observe.observed_environment(GIT_ENVIRONMENT, setting.observations)
+        subprocess.run(["python3", "tools/board.py", "--root", "."], cwd=setting.root, env=environment, check=True)
+        setting.ran("t:verify")
+        return setting.judge()
+
+    def test_an_undeclared_read_by_the_board_check_fails_naming_the_check_and_the_file(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('boards/b/b.kicad_pro').read()\nopen('data/ok.txt').read()\n"
+                                       "open('data/bad.txt').read()\n")
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("t:verify (every design in one process)", "file", "data/bad.txt")], findings(as_json))
+
+    def test_a_board_check_reading_what_any_design_declares_passes(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('boards/b/b.kicad_pro').read()\nopen('data/ok.txt').read()\n")
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+    def test_a_board_check_whose_task_ran_with_no_observed_process_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = Setting({
+            "verification-units.yaml": self.TIER_BOARD,
+            "suite/test_alpha.py": unit("{}", "pass"),
+            "tools/board.py": "", "boards/a/a.kicad_pro": "", "boards/b/b.kicad_pro": "", "data/ok.txt": "",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        setting.ran("t:verify")
+        as_text, as_json = setting.judge()
+        self.assertEqual([("t:verify (every design in one process)", "not observed", "t:verify")], findings(as_json))
+
+
 class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
     def test_an_undeclared_unit_fails_naming_it(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = Setting({"suite/test_alpha.py": unit("{}", "pass"),
                            "suite/test_bare.py": HEAD + "class Does(unittest.TestCase):\n    def test_it(self):\n        pass\n"})
         self.addCleanup(setting.directory.cleanup)
@@ -249,7 +431,7 @@ class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
         self.assertIn("UNDECLARED | suite/test_bare.py |", as_text.stdout)
 
     def test_discovery_that_finds_no_unit_fails(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = Setting({"suite/helper.py": ""})
         self.addCleanup(setting.directory.cleanup)
         setting.ran("t:test")
@@ -260,7 +442,7 @@ class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
         self.assertIn("discovery found no verification unit", as_text.stdout)
 
     def test_a_unit_whose_observation_records_no_read_fails(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = Setting({"suite/test_alpha.py": unit("{}", "pass")})
         self.addCleanup(setting.directory.cleanup)
         unit_file = os.path.join(setting.root, "suite", "test_alpha.py")
@@ -277,13 +459,14 @@ class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
                       as_text.stdout)
 
     def test_a_unit_whose_task_ran_unobserved_fails_and_one_whose_task_did_not_run_is_not_judged(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = Setting({"suite/test_alpha.py": unit("{}", "pass")})
         self.addCleanup(setting.directory.cleanup)
         # Nothing ran: the whole verification observed nothing, which does not pass either.
         as_text, as_json = setting.judge()
         self.assertEqual(1, as_text.returncode)
-        self.assertEqual([("(observation)", "nothing observed", setting.observations)], findings(as_json))
+        self.assertEqual([("suite/test_alpha.py", "not a gate", "t:test"),
+                          ("(observation)", "nothing observed", setting.observations)], findings(as_json))
         setting.ran("t:test")
         as_text, as_json = setting.judge()
         self.assertEqual([("suite/test_alpha.py", "not observed", "t:test"),
@@ -291,7 +474,7 @@ class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
         self.assertIn("NOT OBSERVED | suite/test_alpha.py | t:test |", as_text.stdout)
 
     def test_run_on_its_own_with_no_observation_folder_it_fails(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         environment = {key: value for key, value in os.environ.items() if key != unit_observe.OBSERVE_DIR}
         for form in ([], ["--format", "json"]):
             done = subprocess.run([sys.executable, os.path.join(TOOLS, "unit_reads_check.py"), "--root", REPOSITORY,
@@ -302,7 +485,7 @@ class AnUndeclaredUnitAndAnEmptySubjectFail(unittest.TestCase):
 
 class ACheckATaskStartsIsObservedAsItsUnit(unittest.TestCase):
     def test_a_check_started_by_its_task_is_judged_against_its_declaration(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         tier = TIER + textwrap.dedent("""\
             discover:
               - task: t:check
@@ -332,7 +515,7 @@ class ACheckATaskStartsIsObservedAsItsUnit(unittest.TestCase):
 
 class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
     def test_the_durations_file_holds_each_units_measured_duration(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         setting = Setting({
             "suite/test_quick.py": unit("{}", "pass"),
             "suite/test_slow.py": unit("{}", "import time\ntime.sleep(1.2)"),
@@ -354,7 +537,7 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
             self.assertEqual(set(record["units"]), set(json.load(handle)["units"]))
 
     def test_a_unit_with_fast_tests_and_a_long_run_is_listed_as_slow_for_what_it_checks(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: Every unit in the repository passes the nightly declaration check
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: A run of the nightly workflow, started by hand against this solution's branch, passes with no undeclared unit, no read outside a unit's inputs, no build dependency outside its declaration, and no closed-tree failure. Its record lists the following. - Reads the catalogue found missing. For each read the catalogue found the board tier's selection missing, the record names the unit that now declares it. Those reads are: - the board design method; - the manufacturer record; - the nightly workflow declaration; - the cutover check's folders; - the four board records the solution names; - the committed designs the proof-design tests read. - Test identifiers. The record lists the test identifiers each suite ran before and after the change. Every difference is a move, naming the old and the new identifier. - Slow units with fast tests. The record lists every unit whose own tests take under ten seconds but whose run, setup included, takes more than thirty. The list is empty. The before-and-after test identifiers come from the same suites on this solution's base commit and on its branch. Out of scope: a unit's declaration staying correct after this run, which the nightly checks from then on.
         setting = Setting({
             "suite/test_setup_heavy.py": unit("{}", "pass"),
             "suite/test_work_heavy.py": unit("{}", "pass"),
@@ -373,7 +556,7 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
         self.assertEqual(["suite/test_setup_heavy.py"], record["slow_with_fast_tests"])
 
     def test_a_run_whose_every_unit_is_quick_or_does_real_work_lists_none(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: Every unit in the repository passes the nightly declaration check
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: A run of the nightly workflow, started by hand against this solution's branch, passes with no undeclared unit, no read outside a unit's inputs, no build dependency outside its declaration, and no closed-tree failure. Its record lists the following. - Reads the catalogue found missing. For each read the catalogue found the board tier's selection missing, the record names the unit that now declares it. Those reads are: - the board design method; - the manufacturer record; - the nightly workflow declaration; - the cutover check's folders; - the four board records the solution names; - the committed designs the proof-design tests read. - Test identifiers. The record lists the test identifiers each suite ran before and after the change. Every difference is a move, naming the old and the new identifier. - Slow units with fast tests. The record lists every unit whose own tests take under ten seconds but whose run, setup included, takes more than thirty. The list is empty. The before-and-after test identifiers come from the same suites on this solution's base commit and on its branch. Out of scope: a unit's declaration staying correct after this run, which the nightly checks from then on.
         setting = Setting({"suite/test_quick.py": unit("{}", "pass")})
         self.addCleanup(setting.directory.cleanup)
         setting.run_suite()
@@ -381,7 +564,7 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
         self.assertEqual([], json.loads(as_json.stdout)["durations"]["slow_with_fast_tests"])
 
     def test_the_runner_records_each_modules_own_test_time_beside_its_run(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: Every unit in the repository passes the nightly declaration check
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C4: A run of the nightly workflow, started by hand against this solution's branch, passes with no undeclared unit, no read outside a unit's inputs, no build dependency outside its declaration, and no closed-tree failure. Its record lists the following. - Reads the catalogue found missing. For each read the catalogue found the board tier's selection missing, the record names the unit that now declares it. Those reads are: - the board design method; - the manufacturer record; - the nightly workflow declaration; - the cutover check's folders; - the four board records the solution names; - the committed designs the proof-design tests read. - Test identifiers. The record lists the test identifiers each suite ran before and after the change. Every difference is a move, naming the old and the new identifier. - Slow units with fast tests. The record lists every unit whose own tests take under ten seconds but whose run, setup included, takes more than thirty. The list is empty. The before-and-after test identifiers come from the same suites on this solution's base commit and on its branch. Out of scope: a unit's declaration staying correct after this run, which the nightly checks from then on.
         setting = Setting({"suite/test_slow.py": unit("{}", "import time\ntime.sleep(0.6)")})
         self.addCleanup(setting.directory.cleanup)
         setting.run_suite()
@@ -392,7 +575,7 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
         self.assertGreaterEqual(lines[0]["seconds"], lines[0]["test_seconds"])
 
     def test_the_nightly_uploads_the_durations_file_under_the_fixed_artifact_name(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         with open(os.path.join(REPOSITORY, ".github", "workflows", "nightly-verify.yml"), encoding="utf-8") as handle:
             nightly = handle.read()
         job = nightly[nightly.index("\n  gates:\n"):nightly.index("\n  host-build-macos:\n")]
@@ -409,7 +592,7 @@ class EachUnitsDurationIsRecordedAndPublished(unittest.TestCase):
         self.assertIn("actions/upload-artifact", " ".join(workflow_declarations.uses(nightly)))
 
     def test_the_complete_verification_judges_the_declarations_last(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The nightly fails a unit that reads a repository file outside its inputs
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
         import round_gate_fixtures  # noqa: PLC0415
 
         with open(os.path.join(REPOSITORY, "Taskfile.yml"), encoding="utf-8") as handle:

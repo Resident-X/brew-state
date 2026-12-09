@@ -77,22 +77,73 @@ def starts_outside_classes(source: str, aliases: set[str] | None = None) -> list
     found = []
     for scope in scopes:
         for call in ast.walk(scope):
-            if not isinstance(call, ast.Call):
-                continue
-            function = call.func
-            if isinstance(function, ast.Attribute) and function.attr in STARTS:
-                if function.attr == "obtain" and not (
-                        call.args and isinstance(call.args[0], ast.Constant)
-                        and str(call.args[0].value).startswith("simulation:")):
-                    continue
-                base = function.value
-                while isinstance(base, ast.Attribute):
-                    base = base.value
-                if isinstance(base, ast.Name) and base.id in aliases:
-                    found.append(f"{call.lineno}: {ast.unparse(function)}")
-            elif isinstance(function, ast.Name) and function.id in STARTS and function.id in aliases:
-                found.append(f"{call.lineno}: {function.id}")
+            if isinstance(call, ast.Call) and starts_a_run(call, aliases):
+                found.append(f"{call.lineno}: {ast.unparse(call.func)}")
     return found
+
+
+def starts_a_run(call: ast.Call, aliases: set[str]) -> bool:
+    """Whether a call starts a simulation run through the emulation suite's tools or the products' modules."""
+    function = call.func
+    if isinstance(function, ast.Attribute) and function.attr in STARTS:
+        if function.attr == "obtain" and not (
+                call.args and isinstance(call.args[0], ast.Constant)
+                and str(call.args[0].value).startswith("simulation:")):
+            return False
+        base = function.value
+        while isinstance(base, ast.Attribute):
+            base = base.value
+        return isinstance(base, ast.Name) and base.id in aliases
+    return isinstance(function, ast.Name) and function.id in STARTS and function.id in aliases
+
+
+def unread_setup_runs(source: str, aliases: set[str] | None = None) -> list[str]:
+    """Every run a class's setUpClass (or an inherited base's, in the module) obtains and none of its tests reads.
+
+    Each as `line: Class.attribute`, for a class that has tests; the run is a call that starts one,
+    or a name bound to one, stored on the class, and a read is the attribute used by any other
+    method of the class or of the bases it inherits from.
+    """
+    tree = ast.parse(source)
+    aliases = tool_aliases(tree) if aliases is None else aliases
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+
+    def lineage(node: ast.ClassDef, seen: tuple = ()) -> list[ast.ClassDef]:
+        chain = [node]
+        for base in node.bases:
+            if isinstance(base, ast.Name) and base.id in classes and base.id not in seen + (node.name,):
+                chain += lineage(classes[base.id], seen + (node.name,))
+        return chain
+
+    def methods(node: ast.ClassDef):
+        return [item for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+    found = []
+    for node in classes.values():
+        chain = lineage(node)
+        if not any(method.name.startswith("test") for owner in chain for method in methods(owner)):
+            continue
+        read = {use.attr for owner in chain for method in methods(owner)
+                if method.name not in ("setUpClass", "tearDownClass")
+                for use in ast.walk(method) if isinstance(use, ast.Attribute) and isinstance(use.ctx, ast.Load)}
+        for owner in chain:
+            for method in methods(owner):
+                if method.name != "setUpClass":
+                    continue
+                bound = {target.id for statement in ast.walk(method) if isinstance(statement, ast.Assign)
+                         and any(isinstance(call, ast.Call) and starts_a_run(call, aliases)
+                                 for call in ast.walk(statement.value))
+                         for target in statement.targets if isinstance(target, ast.Name)}
+                for statement in ast.walk(method):
+                    if not isinstance(statement, ast.Assign):
+                        continue
+                    obtains = any((isinstance(part, ast.Call) and starts_a_run(part, aliases))
+                                  or (isinstance(part, ast.Name) and part.id in bound)
+                                  for part in ast.walk(statement.value))
+                    for target in statement.targets:
+                        if obtains and isinstance(target, ast.Attribute) and target.attr not in read:
+                            found.append(f"{statement.lineno}: {node.name}.{target.attr}")
+    return sorted(set(found), key=lambda item: (int(item.split(":")[0]), item))
 
 
 def catalogue() -> unit_reads.Catalogue:
@@ -105,7 +156,7 @@ def is_test_module(path: str) -> bool:
 
 class NoUnitImportsAnotherTestModule(unittest.TestCase):
     def test_no_units_import_closure_contains_another_test_module(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         units = [unit for unit in catalogue().units if unit.files]
         self.assertTrue(any(unit.kind == "test-module" for unit in units), "no test module was found to judge")
         offending = []
@@ -116,7 +167,7 @@ class NoUnitImportsAnotherTestModule(unittest.TestCase):
         self.assertEqual([], offending)
 
     def test_the_closure_would_show_a_test_module_imported_by_another(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         import tempfile  # noqa: PLC0415
 
         with tempfile.TemporaryDirectory() as root:
@@ -131,7 +182,7 @@ class NoUnitImportsAnotherTestModule(unittest.TestCase):
 
 class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase):
     def test_no_test_module_starts_a_run_at_import_or_in_its_module_setup(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         units = [unit for unit in catalogue().units if unit.kind == "test-module"]
         emulation = [unit for unit in units if unit.id.startswith("firmware/emulation/tests/")]
         self.assertTrue(emulation, "no emulation module was found to judge")
@@ -141,8 +192,52 @@ class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase)
                 offending += [f"{unit.id}:{line}" for line in starts_outside_classes(handle.read())]
         self.assertEqual([], offending)
 
+    def test_no_test_class_obtains_a_run_in_its_setup_that_none_of_its_tests_reads(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+        units = [unit for unit in catalogue().units if unit.kind == "test-module"]
+        offending = []
+        for unit in units:
+            with open(os.path.join(REPOSITORY, unit.id), encoding="utf-8") as handle:
+                offending += [f"{unit.id}:{line}" for line in unread_setup_runs(handle.read())]
+        self.assertEqual([], offending)
+
+    def test_the_check_sees_a_setup_run_no_test_reads_in_a_class_or_through_its_base_and_not_one_a_test_reads(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
+        source = textwrap.dedent("""\
+            import run_parameter_sweep as sweep
+            class Unused(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls):
+                    cls.findings = sweep.run_once()
+                def test_it(self):
+                    self.assertTrue(True)
+            class Base:
+                @classmethod
+                def setUpClass(cls):
+                    made = sweep.run_once()
+                    cls.shared = made
+            class Inherits(Base, unittest.TestCase):
+                def test_it(self):
+                    self.assertTrue(True)
+            class Reads(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls):
+                    cls.findings = sweep.run_once()
+                def test_it(self):
+                    self.assertTrue(self.findings)
+            class ReadsThroughItsBase(Base, unittest.TestCase):
+                def test_it(self):
+                    self.assertTrue(self.shared)
+            class NoTests:
+                @classmethod
+                def setUpClass(cls):
+                    cls.findings = sweep.run_once()
+            """)
+        self.assertEqual(["5: Unused.findings", "12: Inherits.shared"], unread_setup_runs(source))
+        self.assertEqual([], unread_setup_runs(source.replace("self.assertTrue(True)", "self.assertTrue(self.findings or self.shared)")))
+
     def test_the_check_sees_a_run_started_at_import_or_in_setup_and_not_one_in_a_class(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         source = textwrap.dedent("""\
             import run_parameter_sweep as sweep
             import run_closed_loop_check
@@ -169,7 +264,7 @@ class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase)
 
 class EveryProductIsBuiltAsThatProduct(unittest.TestCase):
     def test_every_product_an_emulation_unit_consumes_has_a_build_the_products_step_runs(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         found = catalogue()
         resolver = unit_reads.Resolver(found)
         consumed = set()
@@ -187,7 +282,7 @@ class EveryProductIsBuiltAsThatProduct(unittest.TestCase):
                 self.assertIn(build["call"], defined)
 
     def test_every_run_a_tool_shares_is_obtained_as_a_declared_product(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         found = catalogue()
         named = []
         for name in sorted(os.listdir(EMULATION_TOOLS)):
@@ -209,7 +304,7 @@ class EveryProductIsBuiltAsThatProduct(unittest.TestCase):
         self.assertTrue(named, "no tool shares a run through a product")
 
     def test_the_emulation_suite_builds_its_products_before_its_modules(self):
-        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring no unit imports another test module and no simulation starts outside the classes that use it
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         import yaml  # noqa: PLC0415
 
         (command,) = unit_reads.task_definitions(REPOSITORY, yaml)["fw:emulate"]["cmds"]

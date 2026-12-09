@@ -34,6 +34,7 @@ import os
 import shlex
 import sys
 import time
+from typing import Optional
 
 #: The folder a verification keeps its observations in.
 OBSERVE_DIR = "UNIT_OBSERVE_DIR"
@@ -206,6 +207,51 @@ def start(path: str, header: dict) -> None:
     _OBSERVER = _Observer(path, header)
     atexit.register(_OBSERVER.finish)
     sys.addaudithook(_OBSERVER.hook)
+
+
+class _Redirect:
+    """Sends the running observer's record to another log for a while, then back."""
+
+    def __init__(self, path: str, header: dict):
+        self.path, self.header, self.saved = path, header, None
+
+    def __enter__(self):
+        observer = _OBSERVER
+        if observer is None:
+            return self
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.saved = (observer.handle, observer.seen)
+        observer.handle = open(self.path, "a", encoding="utf-8", buffering=1)
+        observer.seen = set()
+        observer.write(self.header)
+        return self
+
+    def __exit__(self, *_exc):
+        observer = _OBSERVER
+        if observer is None or self.saved is None:
+            return False
+        observer.busy = True
+        try:
+            observer.write({"seconds": 0.0})
+            observer.handle.close()
+        finally:
+            observer.handle, observer.seen = self.saved
+            observer.busy = False
+        return False
+
+
+def observe_into(folder: Optional[str], unit: str) -> _Redirect:
+    """Record what this already-observed process reads, while the block runs, as the unit's own.
+
+    The record goes to the log the unit would have had as a process of its own
+    (unit_log), so one process that builds several products shares its work and
+    each product's reads are still judged against that product's declaration.
+    Nothing happens when this process is not observed or no folder is named.
+    """
+    if not folder or _OBSERVER is None:
+        return _Redirect("", {})
+    return _Redirect(unit_log(folder, unit), {"kind": "unit", "unit": unit, "argv": [], "cwd": os.getcwd(),
+                                              "pid": os.getpid()})
 
 
 def start_if_asked() -> None:

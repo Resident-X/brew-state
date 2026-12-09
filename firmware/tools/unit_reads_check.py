@@ -17,6 +17,12 @@ verification runs every unit anyway, so it observes them as it does
 - Each build, including the builds the emulation suite consumes, against the
   compiler's own dependency output: a repository file a translation unit depended
   on outside the build's inputs fails, naming the build and the file.
+- A repository file the board check's one process read, outside the union of what the designs it checks declare,
+  fails as a unit does; so does a product build's read outside that product's declared inputs, each build being
+  observed into a log of its own named for the product.
+- A declared unit whose task is not among the complete verification's gates fails, naming the unit and the task,
+  unless the gate was left out on purpose (the verification records those as it starts); a gate left out
+  skips its units silently.
 - A unit with no declaration fails, naming it; so does a declaration the reader
   refuses.
 - A check that observed nothing does not pass: discovery that finds no unit fails,
@@ -54,6 +60,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import unit_observe  # noqa: E402
+import unit_products  # noqa: E402
 import unit_reads  # noqa: E402
 
 #: The name the nightly publishes the durations file under, as an artifact of its run.
@@ -71,6 +78,9 @@ GATES_FILE = "gates.jsonl"
 OBSERVED_KINDS = ("test-module", "check", "document-check", "frozen-pass", "viewer-test")
 #: The kinds judged against the compiler's dependency output.
 BUILD_KINDS = ("build",)
+#: The kinds one process checks all of together: a single script log of the task's command, judged against
+#: the union of the inputs of every unit of the kind that the task covers.
+GROUP_KINDS = ("design",)
 
 #: The variables a task's commands are written with that name a folder of the repository.
 TASK_FOLDERS = {"ROOT_DIR": "", "FW_DIR": "firmware", "HW_DIR": "hardware"}
@@ -337,18 +347,13 @@ def build_environment(argv: Sequence[str]) -> Optional[str]:
 
 
 def gates_ran(folder: str) -> Dict[str, int]:
-    ran = {}
-    try:
-        with open(os.path.join(folder, GATES_FILE), encoding="utf-8") as handle:
-            for line in handle:
-                try:
-                    record = json.loads(line)
-                except ValueError:
-                    continue
-                ran[str(record.get("gate"))] = int(record.get("status", 1))
-    except OSError:
-        pass
-    return ran
+    return {str(record.get("gate")): int(record.get("status", 1))
+            for record in _lines(os.path.join(folder, GATES_FILE)) if not record.get("left_out")}
+
+
+def gates_left_out(folder: str) -> Set[str]:
+    """The declared gates the verification was asked to leave out, which it records as it starts."""
+    return {str(record.get("gate")) for record in _lines(os.path.join(folder, GATES_FILE)) if record.get("left_out")}
 
 
 def judge(root: str, folder: str) -> dict:
@@ -362,7 +367,9 @@ def judge(root: str, folder: str) -> dict:
         failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
 
     ran = gates_ran(folder)
+    left_out = gates_left_out(folder)
     coverage: Dict[str, Coverage] = {}
+    resolved: Dict[str, unit_reads.Inputs] = {}
     for unit in catalogue.units:
         if unit.declaration is None:
             if not any(item["unit"] == unit.id for item in failures):
@@ -375,6 +382,7 @@ def judge(root: str, folder: str) -> dict:
             failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
             continue
         coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked)
+        resolved[unit.id] = inputs
 
     durations: Dict[str, float] = {}
     test_seconds: Dict[str, float] = {}
@@ -385,6 +393,7 @@ def judge(root: str, folder: str) -> dict:
         relative = _relative(unit, root) if os.path.isabs(unit) else unit
         events.setdefault(relative or unit, []).extend(recorded)
     by_command = [unit for unit in catalogue.units if unit.command and unit.kind in OBSERVED_KINDS]
+    group_tasks = sorted({unit.task for unit in catalogue.units if unit.kind in GROUP_KINDS and unit.task})
     for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
         header, recorded = read_log(path)
         argv, cwd = header.get("argv") or [], header.get("cwd") or root
@@ -393,11 +402,21 @@ def judge(root: str, folder: str) -> dict:
         if environment is not None and seconds is not None:
             durations[f"build:{environment}"] = durations.get(f"build:{environment}", 0.0) + seconds
             continue
+        matched = False
         for unit in by_command:
             if command_matches(unit.command, catalogue.tasks.get(unit.task, {}).get("dir"), argv, cwd, root):
                 events.setdefault(unit.id, []).extend(recorded)
                 if seconds is not None:
                     durations[unit.id] = durations.get(unit.id, 0.0) + seconds
+                matched = True
+                break
+        if matched:
+            continue
+        for task in group_tasks:
+            definition = catalogue.tasks.get(task, {})
+            if any(command_matches(command, definition.get("dir"), argv, cwd, root)
+                   for command in definition.get("cmds", [])):
+                events.setdefault(group_name(task), []).extend(recorded)
                 break
     for line in _lines(os.path.join(folder, "durations.jsonl")):
         unit = str(line.get("unit", ""))
@@ -411,6 +430,11 @@ def judge(root: str, folder: str) -> dict:
         if unit.id not in coverage:
             continue
         task_ran = unit.task in ran
+        if unit.task and not task_ran and unit.task not in left_out:
+            failures.append({"unit": unit.id, "what": "not a gate", "path": unit.task,
+                             "how": "its task is not a gate of the complete verification, so the unit is never "
+                                    "run observed there, and was not left out on purpose"})
+            continue
         if unit.kind in OBSERVED_KINDS:
             if unit.id in events:
                 observed_any = True
@@ -430,7 +454,36 @@ def judge(root: str, folder: str) -> dict:
             elif task_ran:
                 failures.append({"unit": unit.id, "what": "nothing observed", "path": unit.dependencies,
                                  "how": "its build ran in this verification but left no compiler dependency output"})
+    for task in group_tasks:
+        members = [unit for unit in catalogue.units if unit.task == task and unit.kind in GROUP_KINDS
+                   and unit.id in coverage]
+        if not members or task not in ran:
+            continue
+        name = group_name(task)
+        files = set().union(*(resolved[unit.id].files for unit in members))
+        entries = [entry for unit in members for entry in resolved[unit.id].entries]
+        if name in events and has_reads(events[name]):
+            observed_any = True
+            failures += judge_events(name, events[name], Coverage(files, entries, tracked), root)
+        else:
+            failures.append({"unit": name, "what": "not observed", "path": task,
+                             "how": "its task ran in this verification but no observation of its process was recorded"})
+    consumers = product_consumers(catalogue)
     for name, product in sorted(catalogue.products.items()):
+        if product.build:
+            log = events.get(unit_products.PRODUCT_UNIT + name)
+            if log is not None and has_reads(log):
+                observed_any = True
+                try:
+                    inputs = resolver.product(name, f"product {name}")
+                except unit_reads.Refused:
+                    inputs = None
+                if inputs is not None:
+                    failures += judge_events(f"product {name}", log, Coverage(inputs.files, inputs.entries, tracked), root)
+            elif any(task in ran for task in consumers.get(name, ())):
+                failures.append({"unit": f"product {name}", "what": "not observed", "path": name,
+                                 "how": "a task that consumes it ran in this verification but no observation of its "
+                                        "build was recorded"})
         if not product.dependencies:
             continue
         folder_path = os.path.join(root, product.dependencies)
@@ -466,6 +519,33 @@ def judge(root: str, folder: str) -> dict:
     return {"failures": failures, "durations": record, "gates": ran, "units": len(catalogue.units)}
 
 
+def group_name(task: str) -> str:
+    """What the one process a task runs over every unit of a group kind is called in the verdict."""
+    return f"{task} (every design in one process)"
+
+
+def product_consumers(catalogue) -> Dict[str, Set[str]]:
+    """The tasks of the units that consume each product, directly or through a product that does."""
+    direct: Dict[str, Set[str]] = {name: set() for name in catalogue.products}
+    for unit in catalogue.units:
+        if unit.declaration is not None and unit.task:
+            for name in unit.declaration.products:
+                direct.setdefault(name, set()).add(unit.task)
+    found: Dict[str, Set[str]] = {}
+
+    def tasks(name: str, chain: Tuple[str, ...]) -> Set[str]:
+        if name in found:
+            return found[name]
+        result = set(direct.get(name, ()))
+        for other, product in catalogue.products.items():
+            if name in product.declaration.products and other not in chain:
+                result |= tasks(other, chain + (name,))
+        found[name] = result
+        return result
+
+    return {name: tasks(name, ()) for name in catalogue.products}
+
+
 def _lines(path: str) -> Iterable[dict]:
     try:
         with open(path, encoding="utf-8") as handle:
@@ -485,6 +565,7 @@ LABELS = {
     "refused": "REFUSED",
     "not observed": "NOT OBSERVED",
     "nothing observed": "NOTHING OBSERVED",
+    "not a gate": "NOT A GATE",
 }
 
 

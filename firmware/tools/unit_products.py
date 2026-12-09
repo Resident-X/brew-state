@@ -39,8 +39,12 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import unit_observe  # noqa: E402
+
 #: The variable naming the folder the runner kept the products in.
 PRODUCTS_DIR = "UNIT_PRODUCTS_DIR"
+#: What a product's observation is named: its name after this, as the judge reads it.
+PRODUCT_UNIT = "product:"
 
 
 def product_file(folder: str, name: str) -> str:
@@ -112,7 +116,6 @@ def order(catalogue, wanted: Sequence[str]) -> List[str]:
 
 def build_products(root: str, folder: str, names: Sequence[str], out=sys.stdout) -> int:
     """Build each product into the folder, in order, timing each; the exit status."""
-    import unit_observe  # noqa: PLC0415
     import unit_reads  # noqa: PLC0415
 
     catalogue = unit_reads.discover(root)
@@ -130,13 +133,14 @@ def build_products(root: str, folder: str, names: Sequence[str], out=sys.stdout)
             continue
         started = time.monotonic()
         try:
-            _keep(folder, name, _builder(root, name, product.build)())
+            with unit_observe.observe_into(os.environ.get(unit_observe.OBSERVE_DIR), PRODUCT_UNIT + name):
+                _keep(folder, name, _builder(root, name, product.build)())
         except Exception as error:  # noqa: BLE001 - a product that fails is named, whatever failed
             print(f"unit_products: FAILED: {name} could not be built: {error.__class__.__name__}: {error}",
                   file=out, flush=True)
             return 1
         seconds = time.monotonic() - started
-        unit_observe.record_duration(f"product:{name}", seconds)
+        unit_observe.record_duration(PRODUCT_UNIT + name, seconds)
         print(f"unit_products: built {name} in {seconds:.1f}s", file=out, flush=True)
     return 0
 
