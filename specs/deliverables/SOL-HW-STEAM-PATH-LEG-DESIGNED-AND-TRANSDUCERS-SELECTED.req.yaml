@@ -50,8 +50,8 @@ links:
   - target: DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL
     type: justified-by
 brief_confirmation:
-  confirmer: claude-opus-5-5 independent brief reviewer
-  fingerprint: 28f83a88ebeb43c5b6f2e16a7793835185853b89271ee884da9b8238983941af
+  confirmer: claude-opus-5-5 brief reviewer (fresh context)
+  fingerprint: 0c032183a2368e90630a4a7b28e0fed17d9bb76699eb319a59f568eaedf1cfa9
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
