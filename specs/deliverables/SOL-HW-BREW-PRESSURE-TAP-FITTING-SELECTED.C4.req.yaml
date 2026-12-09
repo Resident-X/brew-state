@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: inspection
 text: |-
-  Every statement in the steam-path assembly record, and in any other document found by searching the repository, that the brew-path transducer is not fitted until the fitting that opens the brew path for it is selected, or that the tap or its fitting is not designed or selected, is replaced by the selected fitting and the stated site. Out of scope: the owner's choice of the transducer, and statements that it is not yet bought or fitted for other reasons.
+  Every statement in the steam-path assembly record, and in any other document found by searching the repository, that the brew-path transducer is not fitted until the fitting that opens the brew path for it is selected, or that the tap or its fitting is not designed or selected, among them the brew-run statement that the tube's length follows the tap's siting, which is not designed here, is replaced by the selected fitting and the stated site. Out of scope: the owner's choice of the transducer, and statements that it is not yet bought or fitted for other reasons.
 links:
   - target: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED
     type: criterion-of

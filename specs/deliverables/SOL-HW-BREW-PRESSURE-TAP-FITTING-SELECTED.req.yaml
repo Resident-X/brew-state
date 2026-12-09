@@ -9,7 +9,7 @@ text: |
 
   Settled for the build:
   - The leaf waits on the machine inspection of the brew path (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2) and is not built until that criterion's evidence is recorded. Nothing here pretends the machine was inspected.
-  - The siting rule is fixed: with no check valve between the pump's outlet and the block, the tap sits on the cold side between the pump and the block; with one, it sits on the block side.
+  - The siting rule is fixed: with no check valve between the pump's outlet and the block, the tap sits on the cold side between the pump and the block; with one there, or one found inside the block, it sits on the block side.
   - The tap is inserted into a line that already exists; no water path is re-routed (DEC-PLUMBING-LEFT-AS-BUILT).
   - The brew run's drop-leg geometry, gas limit and delivered temperature are those SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED sets, worked at the block-side siting, so they hold at either site.
   - The factory-precedent acceptance of compression joints on PTFE tube is the owner's ruling of 2026-12-09 that the task's criterion on the parts joining the transducer to the brew path records.
