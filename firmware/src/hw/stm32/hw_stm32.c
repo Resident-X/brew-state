@@ -1160,7 +1160,11 @@ static bool anode_rail_on(void)
 /* Where a pin's two mode bits sit in its port's mode register. */
 static uint32_t line_mode_shift(const port_pin_t *line)
 {
-    return 2u * (uint32_t)__builtin_ctz(line->pin);
+    uint32_t index = 0u;
+    while (index < 15u && (line->pin & (1u << index)) == 0u) {
+        index++;
+    }
+    return 2u * index;
 }
 
 static uint32_t line_mode(const port_pin_t *line)
