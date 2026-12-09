@@ -22,3 +22,7 @@ links:
     type: targets
   - target: OBL-VERIFICATION-DISCIPLINE-001.C7
     type: targets
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-e53bf579bb7fb0f4)
+  fingerprint: effeba134329cdfe011786b9a25de4e6571996aaa095b910b41d944873c1f575
+  gating_profile: ""
