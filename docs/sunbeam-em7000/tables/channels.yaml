@@ -264,7 +264,7 @@ rows:
   channel: Steam-path pressure transducer
   status: enumerated
   direction: Input
-  signal: 'Analogue — an Ashcroft S1 transducer, ratiometric on a {{authored|5 V|rail}} supply, selected and not yet bought (`{{path|steam-path-assembly.md}}` § Steam-path transducer). The operator preferred, on 2026-10-23, an {{row|channel-figures|steam-path-pressure-transducer-signal-xdb401|token}}-class transducer with a {{row|channel-figures|steam-path-pressure-transducer-signal-3-3-v|figure}} supply and an I²C output, made also with a {{row|channel-figures|steam-path-pressure-transducer-signal-0-4-2-5-v|figure}} analogue output; it publishes no withstand and no media temperature rating, so it is not selected. Tapped in the steam line between the steam block and the manual steam knob valve, behind a condensate leg that cools the steam to water so the element sees condensate. A tap on the cold feed side was considered and rejected: it adds an unmeasured, flow-dependent two-phase drop and cannot give the in-block pressure that a comparison with the block''s saturation temperature needs'
+  signal: 'A transducer of the class `{{path|steam-path-assembly.md}}` § Steam-path transducer specifies, chosen by the owner from the candidates listed there and not yet chosen or bought: digital on I²C (or the serial port the same pins carry) with a {{row|channel-figures|steam-path-pressure-transducer-signal-3-3-v|figure}} supply on header J521 first, or ratiometric analogue on a {{authored|5 V|rail}} supply on the spare analogue header J523 as the fallback. The operator preferred, on 2026-10-23, an {{row|channel-figures|steam-path-pressure-transducer-signal-xdb401|token}}-class transducer with a {{row|channel-figures|steam-path-pressure-transducer-signal-3-3-v|figure}} supply and an I²C output, made also with a {{row|channel-figures|steam-path-pressure-transducer-signal-0-4-2-5-v|figure}} analogue output; it is a candidate of the class. Tapped in the steam line between the steam block and the manual steam knob valve, behind a condensate leg that cools the steam to water so the element sees condensate. A tap on the cold feed side was considered and rejected: it adds an unmeasured, flow-dependent two-phase drop and cannot give the in-block pressure that a comparison with the block''s saturation temperature needs'
   signal kind: none
   peripheral class: Analogue conversion, the board's separate spare analogue input (J523), one conversion input; the I²C bus (UART possible on the same two signal lines) stays provisioned on the board and unused by the selected part
   count: 1
@@ -623,7 +623,7 @@ rows:
   status: allocated
   direction: Input
   signal: none
-  signal kind: Analogue, an Ashcroft S1 ratiometric transducer
+  signal kind: I²C (or its serial port) or ratiometric analogue, by the part the owner chooses from the class's candidates
   peripheral class: none
   count: 1
   count note: none
@@ -633,7 +633,7 @@ rows:
   resolution: none
   update rate: none
   source: none
-  header and controller pins: J523 pin 4 on PC5 (J521 pins 3 and 4 on PB8 and PB9, allocated for a serial-bus part, are unused)
+  header and controller pins: J521 pins 3 and 4 on PB8 and PB9 (I2C1 or UART4) for a digital part, or J523 pin 4 on PC5 for an analogue part; the firmware reads the interface of the part chosen at bring-up
   controller hardware: Analogue conversion
   origin: '`DEC-STEAM-PRESSURE-SENSOR-ADDED`'
   standing: none
@@ -646,7 +646,7 @@ rows:
   status: allocated
   direction: Input
   signal: none
-  signal kind: Analogue, {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer output, an Ashcroft S1
+  signal kind: Analogue, {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer output, a part of the class the owner chooses from the candidates
   peripheral class: none
   count: 1
   count note: none
@@ -682,7 +682,7 @@ rows:
   header and controller pins: none
   controller hardware: none
   origin: none
-  standing: 'Not fitted on the machine as found; `DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT` adds one. `REQ-MEASUREMENT-001.C7` requires brew pressure measured rather than inferred from pump drive and stays open until the sensor is fitted and read. An earlier overclaim that "pressure is still measured, on both paths" was corrected (`SOL-BREW-PRESSURE-RATIONALE-CORRECTED`). Its tap sits where it sees the pressure the block and puck get, which depends on the brew-path check-valve inspection (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`); the pump''s damper sits upstream, so the tap reads the damped pressure, and what that hides of the pump''s ripple is settled in commissioning. The drop across the tube, valve and block is estimated at hundredths of a bar at espresso flow, unmeasured. No declared figure bounds brew pressure measurement error; the selected part''s accuracy and resolution are recorded in `{{path|steam-path-assembly.md}}` § Brew-path transducer, and are the part''s figures, not a requirement figure. It is read once per control step. The sensor is an Ashcroft S1, selected and not yet bought, an analogue {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer on header J524 and the controller''s PA6 conversion input (§ Allocated display and pressure channels)'
+  standing: 'Not fitted on the machine as found; `DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT` adds one. `REQ-MEASUREMENT-001.C7` requires brew pressure measured rather than inferred from pump drive and stays open until the sensor is fitted and read. An earlier overclaim that "pressure is still measured, on both paths" was corrected (`SOL-BREW-PRESSURE-RATIONALE-CORRECTED`). Its tap sits where it sees the pressure the block and puck get, which depends on the brew-path check-valve inspection (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`); the pump''s damper sits upstream, so the tap reads the damped pressure, and what that hides of the pump''s ripple is settled in commissioning. The drop across the tube, valve and block is estimated at hundredths of a bar at espresso flow, unmeasured. No declared figure bounds brew pressure measurement error; each candidate''s accuracy and resolution are recorded in `{{path|steam-path-assembly.md}}` § Brew-path transducer, and are the part''s figures, not a requirement figure. It is read once per control step. The sensor is a part of the class `{{path|steam-path-assembly.md}}` § Brew-path transducer specifies, chosen by the owner from the candidates listed there and not yet chosen or bought, an analogue {{row|channel-figures|brew-path-pressure-sensor-signal-kind-0-5-v|figure}} to {{row|channel-figures|brew-path-pressure-sensor-signal-kind-4-5-v|figure}} transducer on header J524 and the controller''s PA6 conversion input (§ Allocated display and pressure channels)'
   harness: none
   harness reason: none
   provenance:

@@ -1,6 +1,6 @@
 # Steam-path assembly and pressure transducers
 
-The condensate leg that brings the steam path to its pressure transducer, and the two pressure transducers selected for the machine. Neither is fitted. Nothing here changes the board or the firmware.
+The condensate leg that brings the steam path to its pressure transducer, and, for each of the two pressure transducers, the class a part must meet and the candidates judged against it, for the owner's choice. None is chosen, bought or fitted. Nothing here changes the board or the firmware.
 
 What the parts must meet is held elsewhere and cited here: the pressures, temperatures and range in `controller-board-design-constraints.md` § Steam-path transducer pressure (below, *the basis*), and the choice of form in `controller-board-function-forms.md` § The steam-path transducer. Grades are those of the basis record's § Evidence grades. Every maker figure below is **published unverified, read at source**, read on 2026-12-09 unless another day is shown; the documents are listed in § Documents read.
 
@@ -10,8 +10,8 @@ Distributor prices exclude VAT. Duncan Rogers rows (A4) are priced from one piec
 
 | Item | Part | Count | Where bought, price and stock |
 |---|---|---|---|
-| Steam-path transducer | Ashcroft S1, order code `S1 7 L 0 MGA RM FB 100#` | 1 | **Quotation only**: Ashcroft, Collins or Kodiak Controls (A5). No public price or stock |
-| Brew-path transducer | Ashcroft S1, order code `S1 5 L 0 MGA RM FB 250#` | 1 | As above |
+| Steam-path transducer | One of the candidates of § Steam-path transducer, **owner's choice pending** | 1 | Price and stock per candidate in that section |
+| Brew-path transducer | One of the candidates of § Brew-path transducer, **owner's choice pending** | 1 | Price and stock per candidate in that section |
 | Tee, two joined in place of a cross | Parker Legris `0104 04 00`, brass equal tee, 4 mm tube, M8×1 ports | 2, and 1 to blank the brew run for its bring-up test | RS Components, stock no. 439-824: pack of 5, £34.63, 25 in stock and 10 more at another location (A1). Duncan Rogers: £9.87 each, none in stock (A4) |
 | Brass nut | Parker Legris `0110 04 00`, M8×1 | 7 on the leg and tees, 1 on the brew adaptor, 3 for the bring-up tests | Duncan Rogers: £1.00, 43 in stock (A4) |
 | Brass olive | Parker Legris `0124 04 00` | 6 on the leg and tees, 1 on the brew adaptor, 1 for the brew test | Duncan Rogers: £0.39, 100 in stock (A4) |
@@ -48,7 +48,7 @@ The leg is a plain PTFE drop leg (`controller-design/temperature-sensing-front-e
 | Condensate held in front of the transducer port | π × (1 mm)² × 150 mm = 471 mm³, about 0.47 mL, in the tube bore, plus the bores of the adaptor and transducer port, which no maker states |
 | Filling | Fill the transducer port, the adaptor and the tube with water before closing the top joint, leaving **no more than 0.25 mL of gas** in the leg (the calculation below) |
 
-The sensor body hangs on PTFE tube and is bonded to nothing, as `hardware/sunbeam-em7000/separation-basis.yaml` declares for the pressure-sensor barrier. A leg that bonds the body to the block, or replaces the PTFE tube, needs the owner's re-declaration of that basis. Mount the transducer low and away from both castings and do not clamp its body to metal.
+The sensor body hangs on PTFE tube and is bonded to nothing. The sensors' insulation is functional and the separation basis declares no barrier for it (`DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL`); the PTFE connection adds creepage and is kept, and a leg that bonds the body to the block or replaces the PTFE tube changes what that decision rests on. Mount the transducer low and away from both castings and do not clamp its body to metal.
 
 ### Temperature delivered to the transducer port
 
@@ -139,7 +139,7 @@ Required of every part that holds steam, in the situations of § Situations: in 
 | Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), both stated for the maker's copper washers as a class; against 16.2 bar at 205 °C and every lesser situation | Met |
 
 - **The PTFE tube is the weakest added part with a published rating.** It is the same size as the factory line it tees into.
-- **The washer needs a flat seating face on the transducer.** The washer goes between the transducer's shoulder and the adaptor's end face, 13.5 mm inside against the thread's 13.2 mm (T4, p5). The S1 datasheet draws one general threaded end, shows no seating face for `MGA`, and says to consult Ashcroft for dimensional drawings (T4, p5). **Condition, not yet confirmed:** get Ashcroft's drawing with the quotation and confirm a flat face; if there is none, the seal is selected again. The adaptor's end face is not drawn by its maker either.
+- **The washer needs a flat seating face on the transducer.** The washer goes between the transducer's shoulder and the adaptor's end face, 13.5 mm inside against the thread's 13.2 mm (T4, p5). The S1 datasheet draws one general threaded end, shows no seating face for `MGA`, and says to consult Ashcroft for dimensional drawings (T4, p5). **Condition, not yet confirmed:** get the maker's drawing for the transducer chosen and confirm a flat face; if there is none, the seal is selected again. The adaptor's end face is not drawn by its maker either.
 
 ### Checks at bring-up
 
@@ -164,81 +164,122 @@ A joint that weeps or moves is remade and its test repeated, and the readings, t
 
 ## Steam-path transducer
 
-Selected: **Ashcroft S1**, 316L fitting, G1/4 A male process thread (`MGA`), ratiometric output (`RM`), shielded 1 m cable (`FB`), range code `100#`. It is analogue, on the spare analogue header **J523** (conversion input PC5). The I²C header J521 stays on the board, unused.
+**Not selected.** This section specifies the class a steam-path transducer must meet and lists the candidates judged against it. The owner chooses one at ordering, by availability and price; the choice, its order code and the bring-up limit on its insulation are recorded by `SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED`. Nothing on the board, in the firmware or under `firmware/params/` changes to suit a part.
 
-| Figure | Part | Required | Verdict | Source |
-|---|---|---|---|---|
-| Full scale | 100 psi, 6.895 bar | 2.0 to 25 bar, above 5 bar | Met | T4, p5 |
-| Proof | 2 × full scale, 13.8 bar | At least 7.5 bar | Met | T4, p5 |
-| Burst | 5 × full scale, 34.5 bar | At least 10 bar (the basis), and at least the stuck-heater pressure F2, 16.2 bar | Met, 2.1 times 16.2 bar | T4, p5 |
-| Media temperature | −40 to +125 °C | At least the delivered 71.0 °C | Met | T4, p1 |
-| Ambient temperature | −40 to +105 °C with the cable | The air, 70 °C | Met | T4, p1 |
-| Accuracy at reference temperature | ±1.0 % of span, ±0.069 bar | ±0.25 bar | Met | T4, p1 |
-| Total error band, with thermal error | ±1.0 % of span from 0 to 85 °C: ±0.069 bar at the delivered temperature. ±2.0 % from 85 to 125 °C: ±0.138 bar | ±0.25 bar | Met | T4, p1 |
-| Supply and signal | 5 V ± 10 %, 5 mA; ratiometric, 10 % to 90 % of supply | Header J523: 5 V on pin 1, ground on pin 3, signal on pin 4 through a 10 kΩ over 20 kΩ divider | Met: the signal reaches at most 3.3 V at the converter with the supply at the top of its tolerance | T4, p2; `hardware/sunbeam-em7000/main-board/sheets/52-flow-pressure-and-spare-analogue-inputs.yaml` |
-| Process thread | G1/4 A male | The adaptor | Met | T4, p3 |
+### The class
 
-- Wire supply to J523 pin 1, common to pin 3 and output to pin 4. Pin 2 is not used. **Connect no shield or case lead**: it would join the wetted body to the board and bypass the insulation. The ratiometric output has no reverse-polarity protection (T4, p1).
-- It sits in the shut volume. The knob-shut pressure as shipped, F1, 13.4 bar, is just under its 13.8 bar proof; F2, 16.2 bar, is above its proof and under its burst, so after that fault its calibration is to be checked.
-- The part's accuracy is not the channel's. The firmware reads a draw between 0.25 and 1.8 bar and ready at 2.0 bar (`firmware/params/steam_control.declaration`). With the board's terms (`hardware/sunbeam-em7000/main-board/error-budget.md` § 3.4: divider ratio 0.97 %, 5 V rail 2.5 %, feed fuse drop at most 1.04 %, together 4.51 % of the signal) this part's worst case is 0.069 + (p + 0.862) × 0.0451 bar at a reading p, 0.862 bar being the signal's offset (0.125 × 6.895): **0.12 bar at 0.25 bar, 0.19 bar at 1.8 bar, 0.20 bar at 2.0 bar**, inside ±0.25 bar. It passes ±0.25 bar at about 3.1 bar, and **near full scale it is 0.42 bar, outside it**. The converter's own errors have typical figures only and are not in the sum.
-- A substitute takes the same leg if it has a G1/4 male thread; another thread needs another adaptor.
-
-### Candidates judged
-
-Judged against this channel's own figures: media temperature at or above the delivered 71.0 °C.
-
-| Candidate | Interface | Outcome |
+| Figure | A part of the class | Basis |
 |---|---|---|
-| XIDIBEI XDB401, the owner's preference (T7a) | I²C | Not selected: **no withstand published** (an insulation resistance only) and **no media temperature rating** (an operating range only) |
-| Honeywell MIP, digital (T8) | I²C | Not selected: **no media temperature rating**; its −40 to +125 °C is an operating range, which the basis does not accept in its place. Withstand 1000 Vac, 60 s |
-| TE M3200, digital (T9, 08/2018 copy; the maker's later revision could not be fetched) | I²C | Not selected: **no media temperature rating** (operating −20 to +85 °C) |
-| Sensata PTE7300, 10 bar (T10) | I²C | Not selected: meets full scale, proof, burst (200 bar, above 16.2 bar), media temperature (−40 to +125 °C) and accuracy (±1.5 % of full scale, ±0.15 bar), but **publishes no withstand** |
-| WIKA A-10, ratiometric (T12) | Analogue | Not selected: **no burst pressure published**. Media to 80 °C, insulation voltage 500 V DC |
-| WIKA S-20, ratiometric (T13) | Analogue | Not selected: **no burst pressure published** |
-| Danfoss MBS 3000 and 3050 (function-forms record, S14, read 2026-10-23) | Analogue | Not selected: **no withstand published** (insulation resistance only). Media to 85 °C |
-| Danfoss MBS 3200 (T14) | Analogue | Not selected: **no withstand voltage published** (insulation resistance, and a mains-frequency test with no voltage stated) |
-| Core Sensors CS10 (T15) | Analogue | Not selected: **no withstand published**; thermal error stated only to 60 °C |
-| Honeywell MLH (T16) | Analogue | Not selected: **no media temperature rating, no withstand published** |
-| Honeywell PX3 (function-forms record, S12) | Analogue | Not selected: the maker does not recommend it for water or steam |
-| Nidec P-7100 (function-forms record, S15, read 2026-10-23) | Analogue | Not selected: **no media temperature rating** (operating −20 to 70 °C) |
-| Ashcroft G2 (T17) | Analogue | Not selected: **no media temperature rating** (operating range only) |
-| Gems 3100 (T18) | Analogue | Not selected: **no media temperature rating, no withstand published** |
-| Ashcroft S1 (T4) | Analogue | **Selected**, quotation only |
+| Interface and header | Either **digital on J521** (first option): 3.3 V on pin 1 through a PTC, ground on pin 2, clock on pin 3 (PB8, I2C1 or UART4 receive) and data on pin 4 (PB9, I2C1 or UART4 transmit); or **ratiometric analogue on J523** (fallback): 5 V on pin 1, ground on pin 3, signal on pin 4 through a 10 kΩ over 20 kΩ divider | `hardware/sunbeam-em7000/main-board/controller-pin-table.md` (rows PB8 and PB9), `bring-up-provision.md` (J521), `sheets/52-flow-pressure-and-spare-analogue-inputs.yaml` |
+| Supply | 3.3 V for the digital route; 5 V ± 10 % for the analogue route | The headers |
+| Output | I²C (or a serial port on the same two pins), or ratiometric 0.5 V to 4.5 V at 5 V, which the divider brings to at most 3.3 V at the converter | The headers |
+| Full scale | Above 5 bar and no more than 25 bar gauge (2.0 bar gauge at least is covered) | The basis |
+| Proof pressure | At least 7.5 bar | The basis |
+| Burst pressure | At least 16.2 bar, the saturation pressure at 205 °C (F2, § Situations), the steam heater left on with the knob shut; the basis alone asks 10 bar | § Situations |
+| Temperature rating | The maker's media temperature rating or, for a media-isolated stainless port, its operating temperature range, at or above the **71.0 °C** the leg delivers (§ Temperature delivered to the transducer port) | § Temperature delivered |
+| Accuracy | Published accuracy with any thermal error at 71.0 °C within ±0.25 bar, from the maker's document; a part that does not publish it does not qualify | The basis, `controller-io.md` § Sensing channels |
+| Process thread and adaptor | Recorded from the maker's document with the adaptor that joins it to the leg's tube. The leg ends in adaptor `0114 04 13`, G1/4 female; a G1/4 A male thread fits it directly and another thread needs another adaptor | § The condensate leg |
+| PTFE condition | The body hangs on the PTFE leg and is bonded to nothing; no shield or case lead is connected | Functional insulation, below |
+| Insulation | Recorded as the maker publishes it. It is functional insulation and not a barrier (`DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL`), so a published withstand is not a class figure | The decision |
 
-A part whose maker publishes a withstand is taken before one that publishes none, and an unpublished rating of a safety barrier is never carried to bring-up (`DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP`). So no I²C candidate qualifies, the part is analogue, and the parts sold with public prices that lack a withstand do not come ahead of it. **No candidate with a published price and stock meets every figure**; the selected part's price and stock are absent until quoted.
+J521 carries I2C1 or UART4 (`controller-pin-table.md` rows PB8 and PB9); the firmware reads whichever interface the chosen part uses at bring-up (`DEL-HW-BRING-UP.C8`). The analogue route's board terms (divider ratio, 5 V rail, feed fuse drop, together 4.51 % of the signal, `hardware/sunbeam-em7000/main-board/error-budget.md` § 3.4) add to a ratiometric candidate's published accuracy on J523; the figures below are the parts' own. The second tee's reserved port is an option for the steam-outlet PT1000 probe (`DEC-IN-STREAM-PROBES-ANTICIPATED`), not a decision on its placement.
+
+### The candidates
+
+Each judged against the class. Every figure is as its maker publishes it in the document cited, read on 2026-12-09 unless a day is shown. Accuracy is worked at 71.0 °C from the maker's reference-temperature accuracy and its thermal error, on a full scale of 10 bar unless another is stated.
+
+| Candidate | Interface | Full scale, proof, burst | Temperature rating | Accuracy at 71.0 °C | Verdict |
+|---|---|---|---|---|---|
+| XIDIBEI XDB401 Pro, 10 bar, 3.3 V, I²C (T7a) | I²C on J521 | 10 bar; overload 150 % = 15 bar; burst 300 % = 30 bar | Operating −40 to +105 °C; no media rating stated; SS316L port on a ceramic sensor; taken as the rating on the owner's ruling of 2026-12-09 | ±1 % FS = ±0.10 bar, plus drift ≤ ±0.03 % FS per °C over 46 K from an unstated reference, taken as 25 °C: 1.38 % FS = 0.138 bar; **0.238 bar** (margin 0.012 bar) | **Qualifies**, narrowly on accuracy |
+| Sensata PTE7300, 10 bar (T10) | I²C on J521 | 10 bar; proof 60 bar; burst 200 bar | Media −40 to +125 °C | TEB ±1.5 % FS (−20 to +85 °C) = **±0.15 bar** | **Qualifies** |
+| Honeywell MIP, digital, 10 bar (T8) | I²C on J521 | 10 bar; overpressure 24 bar; burst 207 bar | Operating −40 to +125 °C, media-isolated stainless | TEB ±1.0 % FSS (−20 to +85 °C) = **±0.10 bar** | **Qualifies**; sealed gauge only at 8 bar or above; the listing found is absolute |
+| Honeywell MIP, ratiometric, 10 bar (T11) | Analogue on J523 | 10 bar; overpressure 24 bar; burst 207 bar | Operating −40 to +125 °C, media-isolated stainless | TEB ±1.0 % FSS (the sheet gives 1.0 % below and 0.75 % above 10 bar; the larger taken) = **±0.10 bar** | **Qualifies** |
+| TE M3200, digital, 7 bar (T9) | I²C on J521 | 7 bar; proof 2×; burst 5× = 35 bar | Operating −20 to +85 °C | TEB ±1.5 % FS is stated over a **compensated 0 to 55 °C** only; nothing is published at 71.0 °C | Does not qualify: **accuracy at 71.0 °C not published** |
+| Danfoss MBS 3000 / 3050, ratiometric, 10 bar (S14) | Analogue on J523 | 10 bar; overload and burst 6× = 60 bar | Media −40 to +85 °C | ±1 % FS max plus ±0.2 % FS per 10 K on zero and on span over 46 K: 1 + 0.92 + 0.92 = 2.84 % = **0.284 bar** | Does not qualify at 10 bar: **accuracy 0.284 bar over ±0.25 bar**. A 6 bar range gives 0.170 bar and qualifies; no 6 bar listing was found |
+| Danfoss MBS 3200, ratiometric, 10 bar (T14) | Analogue on J523 | 10 bar; overload and burst 6× = 60 bar | Media −40 to +125 °C | ±1.0 % FS max plus thermal error band ±1.0 % FS (compensated 0 to 100 °C) = **±0.20 bar** | **Qualifies** on figures; no price found |
+| Gems 3100, ratiometric, 10 bar (T18) | Analogue on J523 | 7 to 20 bar ranges; proof 3×; burst 40× | Operating and compensated −40 to +120 °C, 17-4PH stainless | 0.25 % + thermal 1.5 % per 100 °C × 0.46 + zero and span tolerance 0.5 % + 0.5 % = 1.94 % = **0.194 bar** | **Qualifies** on figures; no price found |
+| Honeywell MLH, ratiometric, 6 bar (T16) | Analogue on J523 | 6 bar; proof 18 bar; burst 60 bar | Compensated and operating −40 to +125 °C, 304L stainless port | TEB ±3 % FSS = **±0.18 bar** (±0.30 bar at 10 bar) | **Qualifies** at 6 bar only; no price found |
+| Ashcroft S1, 100 psi, ratiometric (T4) | Analogue on J523 | 6.895 bar; proof 2× = 13.8 bar; burst 5× = 34.5 bar | Media −40 to +125 °C | ±1.0 % of span to 85 °C = **±0.069 bar** | **Qualifies**; quotation only |
+| Core Sensors CS10 (T15) | Analogue on J523 | Burst 5×, overpressure 2× | Media −40 to +120 °C | Thermal errors stated over a compensated 0 to 60 °C only | Does not qualify: **accuracy at 71.0 °C not published** |
+| Ashcroft G2 (T17) | Analogue on J523 | Burst 10× range up to 750 psi | Operating −40 to +125 °C | TEB ±1 % of span | Does not qualify: **excitation 9 to 36 V**, no 5 V output, so neither header serves it |
+| WIKA A-10 (T12), S-20 (T13) | Analogue | | A-10 medium 80 °C | | Do not qualify: **no burst pressure published** |
+| Honeywell PX3 (S12) | Analogue | | | | Does not qualify: the maker does not recommend it for water or steam |
+| Nidec P-7100 (S15) | Analogue | Break-down 3.0 MPa on the 1.0 MPa range | Operating −20 to +70 °C | | Does not qualify: **rating 70 °C under 71.0 °C** |
+
+| Candidate | Insulation circuit to body, as published | Process thread and adaptor | Order code | Price, pack, stock, where bought, URL, day |
+|---|---|---|---|---|
+| XDB401 Pro | **No withstand and no insulation resistance published** on the Pro page; the economical page, the same family, gives insulation resistance over 100 MΩ at 500 V, not a withstand (T7a) | G1/4 (code G1): G1/4 male, fits adaptor `0114 04 13` | Pattern `XDB401-10B-01-3-G-G1-W4-c-03-Water` (10 bar, gauge, 3.3 V, I²C, G1/4, M12 4-pin, ±1.0 %, 1 m cable); the range field `10B` is read from the page's example `30B` | The Pro page asks for an email and shows no price and no stock; the I²C output is listed under "others" in its order table. A reseller, reach.dog, listed the Pro at US$23.10 (a search snippet, the page not retrievable, quantity and tax not stated, configuration not verified). Not found on Digi-Key, AliExpress or Alibaba. https://xdbsensor.com/product/xdb401-pro-ss316l-pressure-transducer-for-coffee-machine/ |
+| PTE7300 | Not published (the sheet gives no insulation figure) | G1/4A DIN 3852-E with FKM ring (code A); 7/16-20 UNF, 1/4 NPT or 1/4-19 PT otherwise: G1/4 A male fits `0114 04 13` | `PTE7300-14AM-1B010SN` | Digi-Key Canada: CAD 103.81 for 1, 95.944 for 5, 93.012 for 10; 23 in stock; tax not stated. https://www.digikey.ca/en/products/detail/sensata-technologies/PTE7300-14AM-1B010SN/22971358 |
+| MIP digital | Insulation resistance over 100 MΩ at 1000 Vdc (60 s, dry non-ionized air); dielectric strength under 1 mA at 1000 Vac (60 s); test points and working isolation voltage not published (T8) | G1/4 A-G (code G1) | `MIPDG1XX010BSDAX` (sealed gauge) was not found for sale; `MIPDG1XX010BADAX` (10 bar absolute) is listed | Digi-Key marketplace: US$230.615 (Honeywell) or US$1,144.31 (Powell), unit and tax not stated; stock not shown. https://www.digikey.com/en/products/result?keywords=MIPDG1XX010BADAX |
+| MIP ratiometric | Insulation resistance over 100 MΩ at 1 kVdc (60 s); dielectric strength under 1 mA at 500 Vac (60 s); test points and working isolation voltage not published (T11) | G1/4 A-G (code G1) | `MIPAG1XX010BSAAX` | Digi-Key India: INR 7,352.95 for 1, 6,797.13 for 5; 266 in stock, factory lead 12 weeks; tax not stated. https://www.digikey.in/en/products/detail/honeywell-sensing-and-productivity-solutions/MIPAG1XX010BSAAX/21713169 |
+| TE M3200 digital | Isolation body to any lead 50 MΩ at 250 Vdc, a resistance; no withstand (T9) | G1/4 (code B) | `M32JM-00010B-007BG` (7 bar) | Digi-Key: US$94.0785 at 40, not stocked, 22 weeks. Not selected for sale on accuracy |
+| MBS 3000 / 3050 | Insulation resistance over 100 MΩ at 500 Vdc; no withstand (S14) | G1/4 male DIN 3852 | `060G1684` (MBS 3050, 10 bar, ratiometric) | Danfoss store: no price shown. https://store.danfoss.com/en/p/060G1684 |
+| MBS 3200 | Insulation resistance over 100 MΩ at 500 Vdc; a mains-frequency test with no voltage stated (T14) | G1/4 male (family) | Not decoded | No price found |
+| Gems 3100, MLH, CS10 | Not published (the sheets give no insulation figure) (T18, T16, T15) | Gems 3100 G1/4-19 A integral port; MLH and CS10 per sheet | Not decoded | No price found |
+| Ashcroft S1 | Withstand 500 Vac, duration, test points and working isolation voltage not published; insulation resistance over 100 MΩ at 100 Vdc (T4, p1) | G 1/4 A male (code `MGA`); also 7/16-20 UNF (`MEK`) and 1/4 NPT (`M02`) | `S1 7 L 0 MGA RM FB 100#` | Quotation only: Ashcroft, Collins or Kodiak Controls (A5). No public price or stock |
+
+**For the owner's choice** (qualifying candidates with a price and stock read, in rising order of price; the currencies differ and no conversion is made, the order follows the approximate value of each): the XDB401 Pro I²C at US$23.10 from one reseller listing, **stock and tax not read**; the PTE7300 at CAD 103.81, 23 in stock; the MIP ratiometric at INR 7,352.95, 266 in stock. Qualifying on figures with no price found: MBS 3200, Gems 3100, MLH (6 bar), and the Ashcroft S1 by quotation. The first three are the cheapest route onto J521 (the XDB401 and PTE7300) or J523 (the MIP). No selection is made here.
 
 ### Insulation between circuit and wetted body
 
-| Figure | As published | Source |
-|---|---|---|
-| Withstand, test voltage | 500 Vac, *Insulation Withstand Voltage* | T4, p1 |
-| Duration | Not published | T4 |
-| Test points | Not published | T4 |
-| Rated working isolation voltage | Not published | T4 |
-| Insulation resistance (not a withstand) | Over 100 MΩ at 100 Vdc | T4, p1 |
+Recorded as each maker publishes it in the table above. None is a class figure. The part chosen has its insulation resistance between circuit and body measured at the 500 V range of an insulation tester, and its signal ground shown isolated from its body, before it is fitted (`DEL-HW-BRING-UP.C27`); the limit is stated by `SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED`.
+
+- Wire the J523 candidates to pin 1, common to pin 3 and output to pin 4, and the J521 candidates to pins 1 to 4. **Connect no shield or case lead**: it would join the wetted body to the board and bypass the PTFE.
+- It sits in the shut volume: the knob-shut pressure as shipped, F1, 13.4 bar, and F2, 16.2 bar, are against each candidate's proof and burst above; a candidate whose proof is under 16.2 bar is to have its calibration checked after the F2 fault.
 
 ## Brew-path transducer
 
-Selected: **Ashcroft S1**, accuracy class `5`, 316L fitting, G1/4 A male process thread, ratiometric output, shielded 1 m cable, range code `250#`. Analogue, on header **J524** (conversion input PA6).
+**Not selected.** This section specifies the class a brew-path transducer must meet and lists the candidates judged against it, for the owner's choice, which `SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED` records. The board is not changed to suit a part.
 
-| Figure | Part | Required | Verdict | Source |
+### The class
+
+| Figure | A part of the class | Basis |
+|---|---|---|
+| Interface and header | Ratiometric analogue on **J524** (conversion input PA6): 5 V on pin 1, ground on pin 3, signal on pin 4 | `controller-io.md`, the header's allocation |
+| Supply and output | 5 V ± 10 %; 0.5 V to 4.5 V at 5 V | The header |
+| Full scale | Covers the brew pump's maximum, 15 bar: the Ulka EP5's nameplate figure, not read from a maker's datasheet (`reference-machine.md` § Already fitted, *Other figures*) | B1 |
+| Proof pressure | At least 15 bar | B1 |
+| Burst pressure | Recorded beside the pump's maximum, with its source | B1 |
+| Temperature rating | The maker's media temperature rating or, for a media-isolated stainless port, its operating temperature range, at or above 113 °C, the coffee thermostat's upper trip bound, 110 + 3 (`reference-machine.md` § Protection). The margin against the coffee casting peak as shipped, 158.8 °C (`docs/casting-peak.md`), is stated, and does not fail | B1 |
+| Accuracy and resolution | The published accuracy with any thermal error at the tap's media temperature, and the resolution J524's divider and the converter give, are recorded with their sources. No brew pressure accuracy is declared yet; `DEL-DELIVERY-PROFILE-SEGMENTS.C20` reads these figures when it declares one | |
+| Process thread and adaptor | Recorded from the maker's document with the adaptor that joins it to the run's tube; a G1/4 male thread fits adaptor `0114 04 13` directly | § Brew run |
+| PTFE condition | At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`) the sensor connects to the water path through PTFE tube; no shield or case lead is connected | Functional insulation |
+| Insulation | Recorded as the maker publishes it; functional, not a class figure (`DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL`) | The decision |
+
+Resolution through J524: a span of 80 % of the 5 V supply over a 17.2 bar range, times the divider's 2/3, is 155 mV/bar at the pin; one 16-bit code of 3.3 V, 50.4 µV, is **0.33 mbar** and the converter's noise, 232.8 µV RMS on PA6, **1.5 mbar RMS** (`converter-resolution-and-settling.md`); other ranges scale it. The tap is not designed here and the sensor is not fitted until the fitting that opens the brew path for it is selected (`DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7`).
+
+### The candidates
+
+Judged against the class, every figure as its maker publishes it, read on 2026-12-09 unless a day is shown.
+
+| Candidate | Full scale, proof, burst | Temperature rating, margin to 158.8 °C | Accuracy and thermal error | Verdict |
 |---|---|---|---|---|
-| Full scale | 250 psi, 17.2 bar | Covers the brew pump's maximum, 15 bar: the Ulka EP5's nameplate figure, not read from a maker's datasheet (`reference-machine.md` § Already fitted, *Other figures*) | Met | T4, p5 |
-| Proof | 2 × full scale, 34.5 bar | At least 15 bar | Met | T4, p5 |
-| Burst | 5 × full scale, 86.2 bar | Recorded beside the pump's 15 bar | Recorded | T4, p5 |
-| Media temperature | −40 to +125 °C | At least 113 °C, the coffee thermostat's upper trip bound, 110 + 3 (`reference-machine.md` § Protection) | Met, by 12 K | T4, p1 |
-| Margin to the coffee casting peak as shipped, 158.8 °C (`docs/casting-peak.md`) | −33.8 K: the rating is below it | Recorded, does not fail | Recorded | Computed |
-| Accuracy at reference temperature | ±0.5 % of span, ±0.086 bar | Recorded | Recorded | T4, p1 |
-| Total error band, with thermal error | ±1.0 % of span from 0 to 85 °C, ±0.17 bar; ±2.0 % from 85 to 125 °C, ±0.34 bar, which is the figure at a 113 °C tap | Recorded | Recorded | T4, p1 |
-| Resolution through J524 and the converter | A span of 80 % of the 5 V supply over 17.2 bar, times the divider's 2/3, is 155 mV/bar at the pin; one 16-bit code of 3.3 V, 50.4 µV, is **0.33 mbar**; the converter's noise, 232.8 µV RMS on PA6, is **1.5 mbar RMS** | Recorded | Recorded | Computed; `converter-resolution-and-settling.md` |
-| Supply and signal | 5 V ± 10 %; ratiometric 0.5 V to 4.5 V at 5 V | Header J524: 5 V on pin 1, ground on pin 3, signal on pin 4 | Met | T4, p2 |
-| Process thread | G1/4 A male | The adaptor | Met | T4, p3 |
+| Honeywell MIP, ratiometric, 16 bar (T11) | 16 bar; overpressure 120 bar; burst 207 bar | Operating −40 to +125 °C, media-isolated stainless; −33.8 K | TEB ±0.75 % FSS over −40 to +125 °C = ±0.12 bar at 113 °C | **Qualifies** |
+| Ashcroft S1, 250 psi, class 5, ratiometric (T4) | 17.2 bar; proof 34.5 bar; burst 86.2 bar | Media −40 to +125 °C; −33.8 K | ±0.5 % of span = ±0.086 bar at reference; ±1.0 % to 85 °C, ±2.0 % from 85 to 125 °C = ±0.34 bar at 113 °C | **Qualifies** |
+| TE M3200, ratiometric, 17 bar (T9) | 17 bar; proof 2× = 34 bar; burst 5× = 85 bar | Operating −40 to +125 °C; −33.8 K | TEB ±1.5 % FS over a compensated −20 to +85 °C = ±0.26 bar; not published at 113 °C | **Qualifies** (accuracy at 113 °C recorded as not published) |
+| Danfoss MBS 3200, ratiometric, 16 bar (T14) | 16 bar; overload and burst 6× = 96 bar | Media −40 to +125 °C; −33.8 K | ±1.0 % FS max plus thermal error band ±1.0 % FS (compensated 0 to 100 °C) = ±0.32 bar; not published at 113 °C | **Qualifies** |
+| Gems 3100, ratiometric, 20 bar (T18) | 20 bar; proof 3×; burst 40× | Operating and compensated −40 to +120 °C; −38.8 K | 0.25 % FS; thermal ±1.5 % max per 100 °C | **Qualifies** |
+| Honeywell MLH, ratiometric (T16) | Proof 3×, burst 10× the range | Operating −40 to +125 °C, 304L stainless port | TEB ±3 % FSS below 300 psig = ±0.48 bar at 16 bar | **Qualifies** |
+| Core Sensors CS10 (T15) | Overpressure 2×, burst 5× | Media −40 to +120 °C; −38.8 K | ±0.25 % BFSL; thermal errors stated over a compensated 0 to 60 °C only | **Qualifies** where a ratiometric 0.5 V to 4.5 V part of 16 bar or more is sold; none was found |
+| XIDIBEI XDB401 (T7a) | 20 bar range available; burst 300 % | Operating −40 to +105 °C | ±1 % FS | Does not qualify: **rating 105 °C under 113 °C** |
+| Danfoss MBS 3000 (S14) | | Media −40 to +85 °C | | Does not qualify: **media limit 85 °C under 113 °C** |
+| WIKA A-10 (T12) | | Ratiometric medium limit 80 °C | | Does not qualify: **80 °C under 113 °C** |
+| WIKA S-20 (T13) | | | | Does not qualify: **no burst pressure published** |
+| Ashcroft G2 (T17) | | Operating −40 to +125 °C | | Does not qualify: **excitation 9 to 36 V, no 5 V output** |
+| Honeywell PX3 (S12), Nidec P-7100 (S15) | | Nidec operating −20 to +70 °C | | Do not qualify: PX3 not recommended for water; Nidec **70 °C under 113 °C** |
 
-No brew pressure accuracy is declared yet. These accuracy and resolution figures are what `DEL-DELIVERY-PROFILE-SEGMENTS.C20` reads when it declares one and checks the part against it. Among the candidates that meet every other figure this is the best published accuracy, being the only one.
+| Candidate | Insulation circuit to body, as published | Process thread and adaptor | Order code | Price, pack, stock, where bought, URL, day |
+|---|---|---|---|---|
+| MIP ratiometric | Insulation resistance over 100 MΩ at 1 kVdc (60 s); dielectric strength under 1 mA at 500 Vac (60 s); test points and working isolation voltage not published (T11) | G1/4 A-G (code G1) | `MIPAG1XX016BSAAX` (16 bar, sealed gauge, ratiometric); the 20 bar `MIPAG1XX020BSAAX` is listed at Farnell (search snippet, page not read) | Novapart: EUR 29.47 "reference price", quantity and tax not stated, **the seller says it cannot currently supply it** and prices on quotation (https://novapart.co/products/MIPAG1XX016BSAAX/pressure-sensor-16-bar-voltage-sealed-gauge-5-vdc). The 10 bar code is stocked at Digi-Key India (§ Steam-path transducer) |
+| Ashcroft S1 | Withstand 500 Vac, duration, test points and working isolation voltage not published; insulation resistance over 100 MΩ at 100 Vdc (T4, p1) | G 1/4 A male (`MGA`) | `S1 5 L 0 MGA RM FB 250#` | Quotation only: Ashcroft, Collins or Kodiak Controls (A5). No public price or stock |
+| TE M3200 | Isolation body to any lead 50 MΩ at 250 Vdc, a resistance; no withstand (T9) | The sheet lists 1/4-18 NPT, 1/4-19 BSPT, G1/4 JIS B2351 with NBR O-ring and 7/16-20 UNF; the code-to-thread mapping was not read | `M3234-000002-250PG` (250 psi gauge, 0.5 V to 4.5 V; not confirmed as the 17 bar part of the sheet) | Digi-Key UK: £67.88 ex VAT for 1 (£81.456 inc VAT); 4 in stock; factory lead 15 weeks. https://www.digikey.co.uk/en/products/detail/te-connectivity-measurement-specialties/M3234-000002-250PG/12619630 |
+| MBS 3200 | Insulation resistance over 100 MΩ at 500 Vdc; a mains-frequency test with no voltage stated (T14) | G1/4 A EN 837 (`AB04`) or DIN 3852-E (`GB04`) | Key `MBS 3200-2211-6AB04-xx` (16 bar, gauge, ratiometric); no orderable `060G` code of that kind was found | No price found |
+| Gems 3100, MLH, CS10 | Not published | CS10: 1/8, 1/4 and 1/2 NPT or 7/16-20 UNF, **no G1/4**, so an adaptor for another thread; the others per their sheets | Not decoded | No price found; CS10 on quotation from Rhopoint |
 
-**Condition on fitting.** At whichever tap position the brew-path inspection gives (`DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2`), the sensor connects to the water path through PTFE tube, as the signed separation basis declares. A connection that bonds the body to the block or replaces the PTFE needs the owner's re-declaration. Connect no shield or case lead. The tap itself is not designed here, and the sensor is not fitted until the fitting that opens the brew path for it is selected (`DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7`).
+**For the owner's choice** (qualifying candidates with a price and stock read): the TE M3200 `M3234-000002-250PG` at £67.88 ex VAT, 4 in stock (its thread to be confirmed with TE); the Honeywell MIP at a reference price of EUR 29.47 that its seller cannot currently supply. The Ashcroft S1 and the Danfoss MBS 3200 qualify on figures with no public price or no orderable code, and the Ashcroft 2026-05 sheet's scope for the ratiometric output is to be confirmed with Ashcroft. No selection is made here.
 
 ### Brew run
+
 
 The parts that join this sensor to the brew path, judged against B1, 15 bar at 113 °C: burst at that temperature at least four times the pressure, 60 bar; a part with only a working rating has it at or above 15 bar. The tube's length follows the tap's siting, which is not designed here. The tee or port that opens the brew path for the tap is not selected or judged here: `DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C7` owns it, to be selected once the siting is established, and **the brew-path transducer is not fitted until that fitting is selected**.
 
@@ -251,37 +292,6 @@ The parts that join this sensor to the brew path, judged against B1, 15 bar at 1
 | Copper washer `WASTC131815COP` | At most 300 °C and 200 bar working (T7), with the flat-face condition of § Ratings | Met |
 
 Before the machine relies on the run, the whole run (tube, joints and adaptor) is blanked off and tested cold on the bench at 19.5 bar, tested cold in place at the pump's dead-head with the tap's fitting, and watched hot, and SERTO's pulsation note stands against it (§ Checks at bring-up).
-
-### Candidates judged
-
-Judged against this channel's own figures: media temperature at or above 113 °C.
-
-| Candidate | Outcome |
-|---|---|
-| Ashcroft S1 (T4) | **Selected**, quotation only |
-| Honeywell MIP, ratiometric (T11) | Not selected: **no media temperature rating** (operating −40 to +125 °C only). It publishes the better total error, ±0.75 % of span, and a 500 Vac, 60 s withstand |
-| TE M3200, analogue (T9) | Not selected: **no media temperature rating** (operating range only) |
-| XIDIBEI XDB401 (T7a) | Not selected: **no media temperature rating, no withstand published** |
-| WIKA A-10 (T12) | Not selected: ratiometric **media limit 80 °C**, under 113 °C |
-| WIKA S-20 (T13) | Not selected: **no burst pressure published** |
-| Danfoss MBS 3000 (function-forms record, S14, read 2026-10-23) | Not selected: **media limit 85 °C** |
-| Danfoss MBS 3200 (T14) | Not selected: media to 125 °C, but **no withstand voltage published** |
-| Core Sensors CS10 (T15) | Not selected: **no withstand published** |
-| Honeywell MLH (T16), Ashcroft G2 (T17), Gems 3100 (T18) | Not selected: **no media temperature rating** |
-| Honeywell PX3 (function-forms record, S12) | Not selected: not recommended for water |
-| Nidec P-7100 (function-forms record, S15) | Not selected: operating to 70 °C |
-
-As on the steam path, no candidate with a published price and stock meets every figure, and the selected part is by quotation.
-
-### Insulation between circuit and wetted body
-
-| Figure | As published | Source |
-|---|---|---|
-| Withstand, test voltage | 500 Vac, *Insulation Withstand Voltage* | T4, p1 |
-| Duration | Not published | T4 |
-| Test points | Not published | T4 |
-| Rated working isolation voltage | Not published | T4 |
-| Insulation resistance (not a withstand) | Over 100 MΩ at 100 Vdc | T4, p1 |
 
 ## Documents read
 
@@ -309,6 +319,8 @@ All on 2026-12-09. Page numbers are the PDF's.
 | T18 | Gems 3100 Series, a hosted copy | https://static.datasheets.com/doc/6756191-gems-sensors-3100b0010g05g000-ds.pdf |
 | T19 | SERTO, PTFE tube, product page | https://www.serto.com/en/online-shop/tubes-hoses/plastic/polytetrafluorethylene-tube-ptfe.html |
 | T20 | Chemours, *Teflon PTFE Fluoropolymer Resins Properties Handbook*, C-11547 (3/18), read 2026-12-09 from the Internet Archive copy of 2022-05-10 of the maker's file | https://web.archive.org/web/20220510010323id_/https://www.teflon.com/en/-/media/files/teflon/teflon-ptfe-properties-handbook.pdf |
+| S12, S14, S15 | Honeywell PX3, Danfoss MBS 3000 and 3050 (2020.12, AI308930736185en-000201), Nidec P-7100: as listed in `controller-board-function-forms.md` § Documents read, read 2026-10-23 | The addresses there |
+| A6 | Steam-path candidate listings: Digi-Key Canada, `PTE7300-14AM-1B010SN`; Digi-Key India, `MIPAG1XX010BSAAX`; Digi-Key, `MIPDG1XX010BADAX`; Digi-Key, `M32JM-00010B-007BG`; Danfoss store, `060G1684`; reach.dog, XDB401 Pro (a search snippet) | https://www.digikey.ca/en/products/detail/sensata-technologies/PTE7300-14AM-1B010SN/22971358 ; https://www.digikey.in/en/products/detail/honeywell-sensing-and-productivity-solutions/MIPAG1XX010BSAAX/21713169 ; https://store.danfoss.com/en/p/060G1684 ; https://reach.dog/shop/xidibei/products/xdb401-pro-coffee-machine-ss316l-pressure-transducers |
 | A1 to A3 | Distributor listings, as returned by a web search | A1 https://uk.rs-online.com/web/p/compression-fittings/0439824; A2 https://jjairsystems.co.uk/product-category/pneumatics/compression-fittings/legris-0114-stud-fitting/ and https://shop.eriks.be/en/pneumatic-components-fittings-tubings-compression-fittings/0114-series-brass-female-stud-coupling-bsp-parallel-thread-pr-ec010331-0027/; A3 https://www.labfriend.co.nz/ptfe-tubing-200-x-400mm-100-mm-wall-pack-of-10-m and https://fishersci.ie/shop/products/bola-ptfe-tubing-32/15243179 |
 | A4 | Duncan Rogers, Parker Legris product pages and price list, read directly | https://www.duncanrogers.com/pneumatics/fittings/legris%2Dcompression%2Dmetric%2Dfittings%2D4mm%2D28mm/220 and https://www.duncanrogers.com/brands/Legris/72 |
 | A5 | Ashcroft S1 quotation sources | https://www.ashcroft.com/products/pressure/pressure-sensors/s1-pressure-transducer/ ; https://www.collinspipe.com/product-series/ashcroft-s1-oem-pressure-transducer ; https://kodiakcontrols.com/pressure-instruments/pressure-transducers/oem-transducers/ashcroft-s1-oem-pressure-transducer/ |

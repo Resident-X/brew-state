@@ -278,12 +278,12 @@ The fuse C22447845's footprint is a leaded body with its pads 24.0 mm apart, whe
 
 ## Steam-path assembly, owner-sourced
 
-*Amended 2026-12-09.* The parts are selected (`steam-path-assembly.md` § What is bought, which holds the counts, sources and the day read), replacing the earlier design's XDB401-class transducer, tee, drop-leg tube and thread adaptor that this section priced from its bill. **The owner sources it (statement 2, § What is settled before pricing): it is not on the manufacturer's order and not in the board orders' total.** The assembly is **not totalled**: the transducer, its largest line, has no price found.
+*Amended 2026-12-09.* The fittings are selected and each transducer is a class with candidates for the owner's choice (`steam-path-assembly.md` § What is bought, which holds the counts, sources and the day read), replacing the earlier design's XDB401-class transducer, tee, drop-leg tube and thread adaptor that this section priced from its bill. **The owner sources it (statement 2, § What is settled before pricing): it is not on the manufacturer's order and not in the board orders' total.** The assembly is **not totalled**: the transducer, its largest line, has no price found.
 
 | Part | Price as read |
 |---|---|
-| Steam-path transducer, Ashcroft S1 | none public; by quotation |
-| Brew-path transducer, Ashcroft S1 | none public; by quotation |
+| Steam-path transducer, class with candidates, owner's choice pending | Qualifying candidates with a price read: XDB401 Pro I²C US$23.10 (one reseller snippet, unconfirmed), PTE7300 CAD 103.81, Honeywell MIP ratiometric INR 7,352.95; Ashcroft S1 by quotation; currencies not converted |
+| Brew-path transducer, class with candidates, owner's choice pending | Qualifying candidates with a price read: TE M3200 `M3234-000002-250PG` £67.88 ex VAT; Honeywell MIP EUR 29.47 reference price, not currently supplied by that seller; Ashcroft S1 by quotation |
 | Two brass tees | £34.63 excluding VAT for a pack of 5 |
 | Nuts, olives, inserts and plug | £1.00 nuts; £0.39 olives; £0.56 inserts; £2.15 plug; each, excluding VAT |
 | Two copper washers | shown only to a signed-in buyer |
