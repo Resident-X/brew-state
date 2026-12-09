@@ -181,7 +181,7 @@ seat:
   locating_gap_mm: {value: 0.1, source: "design figure: lateral locating ribs stand this far from the board edge"}
 
 lid:
-  cut_bound_s: {value: 75.0, source: "wall-clock limit on the lid's whole cutting stage (vents, grooves, screw hole, logo), child start-up included; measured locally on macOS by measure_cut_bound.py: the nominal build's cutting stage took 18.06 s at the slowest of four builds running at once (the load of the suite's four pool workers), times a multiplier of 4, rounded up from 72.3 s. The hosted Linux runner figure replaces it"}
+  cut_bound_s: {value: 170.0, source: "wall-clock limit on the lid's whole cutting stage (vents, grooves, screw hole, logo), child start-up included; measured on the hosted Linux runner (GitHub ubuntu-latest, the nightly's runner) by measure_cut_bound.py: the nominal build's cutting stage took 42.50 s at the slowest of four builds running at once (the load of the suite's four pool workers), times a multiplier of 4, 170.0 s. The same measurement on a local macOS machine gave 18.06 s (72.3 s at x4), so the hosted figure is the larger and governs both"}
   lip_height_mm: {value: 1.5, source: "design figure: the lid's fit lip, inside the tray walls"}
   lip_thickness_mm: {value: 0.8, source: "design figure"}
   lip_relief_mm: {value: 1.0, source: "design figure: the fit lip stops this far short of a blade bay, so no sliver of lip stands in the bay's clearance"}
