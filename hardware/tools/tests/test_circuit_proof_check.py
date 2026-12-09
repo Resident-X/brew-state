@@ -52,6 +52,9 @@ CONDITIONS = "schematic: b.kicad_sch\ntolerance: 0.001\nnot_decks: []\nvalue_dif
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        ".github/workflows/nightly-verify.yml",
+        "Taskfile.yml",
+        "hardware/sunbeam-em7000/main-board/circuit-proof.md",
     ],
     "tools": [
         "python",

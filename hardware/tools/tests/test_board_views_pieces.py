@@ -30,6 +30,10 @@ from board_views_fixtures import Design, KICAD_CLI, RESVG, SCALE, layout, setUpM
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/tools/tests/box.step",
+    ],
     "tools": [
         "python",
     ],

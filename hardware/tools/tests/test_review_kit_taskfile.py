@@ -34,6 +34,7 @@ UNIT_READS = {
     "paths": [
         "hardware/README.md",
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
     ],
     "tools": [
         "python",

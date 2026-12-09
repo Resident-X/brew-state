@@ -25,6 +25,10 @@ from board_kicad_fixtures import Copy, Proved, outcomes  # noqa: E402
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

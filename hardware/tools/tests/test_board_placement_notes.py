@@ -12,6 +12,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "hardware/README.md",
     ],
     "tools": [
         "python",

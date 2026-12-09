@@ -34,6 +34,10 @@ NO_CONTROLLER_FAULTS = {
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

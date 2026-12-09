@@ -18,6 +18,9 @@ DESIGN = board_check.Design("a/a.kicad_pro")
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+    ],
     "tools": [
         "python",
     ],

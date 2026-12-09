@@ -26,6 +26,10 @@ PLAIN_FUNCTION = "GPIO output"
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/controller-pin-table.md",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    ],
     "tools": [
         "python",
     ],

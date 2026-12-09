@@ -26,6 +26,10 @@ RECORDED = os.path.join(TESTS, "fixtures", "board_check_kicad_test_ids.txt")
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/tools/tests/",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
     "tools": [
         "python",
     ],

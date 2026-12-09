@@ -32,6 +32,15 @@ K_STAINLESS = 15.0
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof.md",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof/W_margins.log",
+        "hardware/sunbeam-em7000/heater-wall-board/circuit-proof/W_margins.py",
+        "hardware/sunbeam-em7000/heater-wall-board/constraints-figures.md",
+        "hardware/sunbeam-em7000/heater-wall-board/open-items.md",
+        "hardware/sunbeam-em7000/heater-wall-board/owner-sign-off.md",
+    ],
     "tools": [
         "python",
     ],

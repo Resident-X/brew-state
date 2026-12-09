@@ -42,6 +42,13 @@ CLOCK4_FIGURES = (rf"keep {NUMBER} mm from the crystal's courtyard", rf"at least
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/proof/review-proof/design-rules.md",
+        "hardware/proof/review-proof/review-proof.kicad_dru",
+        "hardware/proof/review-proof/review-proof.kicad_pcb",
+        "hardware/tools/board_check.py",
+    ],
     "tools": [
         "python",
     ],

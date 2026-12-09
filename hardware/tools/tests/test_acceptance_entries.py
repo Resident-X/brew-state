@@ -56,6 +56,10 @@ COPPER = [track(net, (2, 2 + 3 * index), (20, 2 + 3 * index), number=100 + index
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

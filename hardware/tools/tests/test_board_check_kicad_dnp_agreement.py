@@ -32,6 +32,9 @@ PROOF_DESIGN = os.path.join(os.path.dirname(TOOLS), "proof", "gate-proof")
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/",
+    ],
     "tools": [
         "python",
     ],

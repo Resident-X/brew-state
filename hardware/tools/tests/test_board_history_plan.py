@@ -36,6 +36,9 @@ BOUNDED = PLAN.replace(SENSING, "| analog sensing | (40, 0)–(60, 40) | nothing
 
 
 UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+    ],
     "tools": [
         "python",
     ],

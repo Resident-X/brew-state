@@ -40,6 +40,18 @@ EDGE_STROKE = "(stroke (width 0.1) (type default)) (layer \"Edge.Cuts\")"
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-design-lessons.md",
+        "docs/sunbeam-em7000/controller-board-division.md",
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/layout-plan.md",
+        "hardware/sunbeam-em7000/main-board/fabrication-notes.md",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pro",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "specs/deliverables/SOL-PRE-ORDER-CHECK-HOLDS-MAINS-APART-FROM-LOW-VOLTAGE-COPPER-ON-EVERY-LAYER.req.yaml",
+    ],
     "tools": [
         "python",
     ],

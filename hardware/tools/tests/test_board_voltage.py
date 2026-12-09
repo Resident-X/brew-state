@@ -34,6 +34,11 @@ PEAK = 250 * 2 ** 0.5
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "hardware/README.md",
+        "hardware/**/*.kicad_sch",
+        "hardware/**/parts-specification.yaml",
+        "hardware/**/pin-limits.yaml",
     ],
     "tools": [
         "python",

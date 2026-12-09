@@ -23,6 +23,9 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved, outcomes  # noqa: E402
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/",
+    ],
     "tools": [
         "python",
     ],

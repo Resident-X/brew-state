@@ -43,6 +43,10 @@ HOLE_AND_SENSING = ("mounting_hole", "sensing_clearance")
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/review-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

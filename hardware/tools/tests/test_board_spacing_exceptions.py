@@ -38,6 +38,10 @@ DESCRIBED = {"R1.1": "PTH pad 1 [/MAINS_L] of R1", "R1.2": "PTH pad 2 [/MAINS_N]
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+    ],
     "tools": [
         "python",
     ],

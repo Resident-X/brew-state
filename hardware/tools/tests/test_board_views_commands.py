@@ -72,6 +72,10 @@ IMAGE | net-GND-r1c1.png | net GND | class Ground
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/",
+        "hardware/tools/tests/box.step",
+    ],
     "tools": [
         "python",
     ],

@@ -19,6 +19,9 @@ from board_history_fixtures import Base, CRITICAL_ROWS, HAND, LOCKED, MEASURES, 
 
 
 UNIT_READS = {
+    "committed": [
+        "docs/board-design-method.md",
+    ],
     "tools": [
         "python",
     ],

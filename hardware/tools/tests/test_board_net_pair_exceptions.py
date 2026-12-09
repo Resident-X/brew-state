@@ -47,6 +47,10 @@ from board_net_pair_fixtures import band, BANDS, net_entry, net_basis  # noqa: E
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
     "tools": [
         "python",
     ],

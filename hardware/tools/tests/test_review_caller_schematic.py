@@ -47,6 +47,7 @@ UNIT_READS = {
         "docs/board-design-method.md",
         "hardware/README.md",
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
     ],
     "tools": [
         "git",

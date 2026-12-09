@@ -27,6 +27,11 @@ entry = board_prove.acceptance_entry
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/review-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

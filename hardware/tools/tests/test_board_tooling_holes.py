@@ -33,6 +33,14 @@ PROJECT = {"board": {"design_settings": {"rules": {"min_hole_clearance": 0.35}}}
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/heater-wall-board/design-rules.md",
+        "hardware/sunbeam-em7000/main-board/design-rules.md",
+        "hardware/sunbeam-em7000/heater-wall-board/layout-plan.md",
+        "hardware/sunbeam-em7000/main-board/layout-plan.md",
+    ],
     "tools": [
         "python",
     ],

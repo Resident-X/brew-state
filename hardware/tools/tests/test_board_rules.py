@@ -42,6 +42,10 @@ COMPLETE = {"sensing": SENSING, "ground_returns": GROUND_RETURNS, "fabrication":
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/**/board-rules.yaml",
     ],
     "tools": [
         "python",

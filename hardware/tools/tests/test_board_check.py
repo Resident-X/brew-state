@@ -79,6 +79,13 @@ WORKMANSHIP = """\
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "hardware/tools/tests/",
+        "Taskfile.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
+        "hardware/**/*.kicad_sch",
+        "hardware/**/fp-lib-table",
+        "hardware/**/sym-lib-table",
     ],
     "tools": [
         "python",

@@ -40,6 +40,17 @@ CITATION = {"section": "Tracks and spacing", "limit": "Minimum track width and s
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-manufacturer-jlcpcb.md",
+        "hardware/README.md",
+        "hardware/**/manufacturer-limits.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/board-rules.yaml",
+        "hardware/sunbeam-em7000/main-board/board-rules.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
+        "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pcb",
+        "hardware/sunbeam-em7000/main-board/main-board.kicad_pro",
+    ],
     "tools": [
         "python",
     ],

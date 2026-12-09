@@ -46,6 +46,9 @@ from board_layer_fixtures import (  # noqa: E402,F401
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+    ],
     "tools": [
         "python",
     ],

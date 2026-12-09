@@ -23,6 +23,9 @@ from circuit_proof_sheet_fixtures import read, scratch_copy  # noqa: E402,F401
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/",
+    ],
     "tools": [
         "python",
     ],

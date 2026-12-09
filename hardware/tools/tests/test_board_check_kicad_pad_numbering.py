@@ -28,6 +28,9 @@ FAULT = "a footprint numbered clockwise"
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
     "tools": [
         "python",
     ],

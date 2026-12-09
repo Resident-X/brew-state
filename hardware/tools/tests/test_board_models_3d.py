@@ -55,6 +55,9 @@ BOARD = '''(kicad_pcb
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/tools/",
+    ],
     "tools": [
         "python",
     ],

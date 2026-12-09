@@ -39,6 +39,10 @@ _RUNS = {}
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/tools/tests/box.step",
+    ],
     "tools": [
         "python",
     ],

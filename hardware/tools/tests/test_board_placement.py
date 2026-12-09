@@ -45,6 +45,14 @@ _RENDERED = {}
 
 
 UNIT_READS = {
+    "paths": [
+        "docs/board-design-method.md",
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/proof/review-proof/layout-plan.md",
+        "hardware/proof/review-proof/review-proof.kicad_dru",
+        "hardware/proof/review-proof/review-proof.kicad_pcb",
+        "hardware/proof/review-proof/review-proof.kicad_pro",
+    ],
     "tools": [
         "python",
     ],

@@ -32,6 +32,21 @@ FIFTY_THOUSAND_VERTEX_BOUND_S = 30
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pcb",
+    ],
+    "committed": [
+        "hardware/proof/circuit-review-proof/",
+        "hardware/proof/gate-proof/",
+        "hardware/proof/method-proof/",
+        "hardware/proof/record-keys-proof/",
+        "hardware/proof/review-proof/",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+    ],
     "tools": [
         "python",
     ],

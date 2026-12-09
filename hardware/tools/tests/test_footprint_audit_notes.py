@@ -17,6 +17,10 @@ COMMANDS = ("gaps", "pads", "rotation")
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/tools/footprint_audit.py",
+    ],
     "tools": [
         "python",
     ],

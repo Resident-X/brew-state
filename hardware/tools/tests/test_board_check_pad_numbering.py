@@ -34,6 +34,8 @@ from board_pad_numbering_fixtures import pad, part  # noqa: E402,F401
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
+        "hardware/README.md",
     ],
     "tools": [
         "python",

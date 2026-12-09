@@ -28,6 +28,15 @@ from board_parts_fixtures import REPO, TODAY, RECORD, LIFE, extract_text, EXTRAC
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/**/catalogue-extract.yaml",
+        "hardware/**/*.kicad_sch",
+        "hardware/**/derating-policy.yaml",
+        "hardware/**/parts-specification.yaml",
+        "hardware/**/pin-limits.yaml",
+        "hardware/**/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

@@ -28,6 +28,18 @@ WORKMANSHIP = "ACCEPTED | synthetic | workmanship_acceptance | TST-ENTRY | accep
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/circuit-review-proof/",
+        "hardware/proof/gate-proof/",
+        "hardware/proof/method-proof/",
+        "hardware/proof/record-keys-proof/",
+        "hardware/proof/review-proof/",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+        "hardware/proof/manufacturer-limits.yaml",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+    ],
     "tools": [
         "python",
     ],

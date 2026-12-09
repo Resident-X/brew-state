@@ -28,6 +28,10 @@ DESIGN_LINE = "DESIGN | hardware/proof/gate-proof/gate-proof.kicad_pro | "
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

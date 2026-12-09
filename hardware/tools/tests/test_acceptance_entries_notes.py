@@ -18,6 +18,10 @@ HARDWARE = os.path.dirname(TOOLS)
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/README.md",
+        "hardware/sunbeam-em7000/main-board/acceptance-reasons.yaml",
+    ],
     "tools": [
         "python",
     ],

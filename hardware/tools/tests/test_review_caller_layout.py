@@ -60,6 +60,7 @@ UNIT_READS = {
         "docs/board-design-method.md",
         "hardware/README.md",
         "taskfiles/hardware.yml",
+        "Taskfile.yml",
     ],
     "committed": [
         "docs/board-manufacturer-jlcpcb.md",
