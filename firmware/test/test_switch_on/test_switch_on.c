@@ -184,7 +184,7 @@ static void observe(void)
         supply.rises = rises;
         supply.last_rise_ms = supply.now_ms;
     }
-    if (machine.state == SWITCH_ON_RETRY_WAIT) {
+    if (machine.state == SWITCH_ON_RETRY_WAIT || machine.state == SWITCH_ON_STANDBY) {
         supply.commanded = false;
     }
     for (uint32_t heater = 0u; heater < 2u; heater++) {
@@ -1588,6 +1588,271 @@ void test_the_checks_run_again_at_every_switch_on_and_on_every_retry(void)
     assert_released(SWITCH_ON_CANNOT_RUN, INDICATION_CONDITION_CHECKS_CANNOT_RUN);
 }
 
+/* A power press from the state the machine is in: back to standby, which is
+ * held with the key still down. The key is left released. */
+static void press_back_to_standby(void)
+{
+    run_ms(100u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_until(SWITCH_ON_STANDBY, 60u);
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    const uint32_t pulses = supply.pulse_count;
+    run_ms(1000u);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+    /* Far longer than a retry interval. */
+    run_ms(2u * SWITCH_ON_RETRY_INTERVAL_MS);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+    TEST_ASSERT_FALSE(contact_closed());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    TEST_ASSERT_FALSE(hw_sim_buzzer());
+}
+
+/* The next press runs the whole sequence to ready: the weld pulse of each heater
+ * with the contact open, then the confirmation. */
+static void assert_whole_sequence_runs_again(void)
+{
+    const uint32_t before = supply.pulse_count;
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(before + 3u, supply.pulse_count);
+    TEST_ASSERT_FALSE(supply.pulses[before].contact_commanded);
+    TEST_ASSERT_FALSE(supply.pulses[before + 1u].contact_commanded);
+    TEST_ASSERT_TRUE(supply.pulses[before + 2u].contact_commanded);
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_returns_every_checking_state_to_standby(void)
+{
+    static const switch_on_state_t checking[] = {
+        SWITCH_ON_OPEN_PULSE_QUIET, SWITCH_ON_OPEN_PULSE, SWITCH_ON_OPEN_ALL_OFF,
+        SWITCH_ON_SETTLE, SWITCH_ON_CLOSED_ALL_OFF, SWITCH_ON_CONFIRM_PULSE,
+        SWITCH_ON_CONFIRMED_ALL_OFF,
+    };
+
+    for (uint32_t i = 0u; i < sizeof checking / sizeof checking[0]; i++) {
+        setUp();
+        run_ms(100u);
+        hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+        run_until(SWITCH_ON_OPEN_PULSE_QUIET, 60u);
+        hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+        run_ms(30u);
+        run_until(checking[i], 5000u);
+        if (checking[i] == SWITCH_ON_OPEN_PULSE || checking[i] == SWITCH_ON_CONFIRM_PULSE) {
+            TEST_ASSERT_TRUE(any_load_driven());
+        }
+        hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+        run_until(SWITCH_ON_STANDBY, 40u);
+        TEST_ASSERT_FALSE(any_load_driven());
+        TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+        const uint32_t rises = hw_sim_proof_of_life_rises();
+        hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+        run_ms(2000u);
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+        TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+        TEST_ASSERT_FALSE(contact_closed());
+        TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+        TEST_ASSERT_FALSE(hw_sim_buzzer());
+        assert_whole_sequence_runs_again();
+    }
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_returns_ready_to_standby_and_the_next_press_checks_for_a_weld_first(void)
+{
+    press_power();
+    run_until(SWITCH_ON_READY, 5000u);
+    press_back_to_standby();
+    supply.welded = true;
+    const uint32_t rises = hw_sim_proof_of_life_rises();
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(rises, hw_sim_proof_of_life_rises());
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_in_the_retry_wait_cancels_the_retries_and_restarts_the_ten_minutes(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    run_ms(300000u);
+    run_until(SWITCH_ON_RETRY_WAIT, 40000u);
+    press_back_to_standby();
+
+    /* Counted from the new run's first release, not the cancelled one's. */
+    press_power();
+    const uint32_t release = run_until(SWITCH_ON_RETRY_WAIT, 5000u);
+    const uint32_t reported = run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+    TEST_ASSERT_TRUE(reported - release >= SWITCH_ON_NOT_CONFIRMED_AFTER_MS);
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_returns_load_power_not_confirmed_to_standby(void)
+{
+    supply.heater_ma[0] = 0;
+    supply.heater_ma[1] = 0;
+    press_power();
+    run_until(SWITCH_ON_NOT_CONFIRMED, 700000u);
+    press_back_to_standby();
+    supply.heater_ma[0] = 4360;
+    supply.heater_ma[1] = 4890;
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_returns_checks_cannot_run_to_standby(void)
+{
+    supply.reading_status = HW_READING_FAILED;
+    press_power();
+    run_until(SWITCH_ON_CANNOT_RUN, 5000u);
+    press_back_to_standby();
+    supply.reading_status = HW_READING_VALID;
+    assert_whole_sequence_runs_again();
+}
+
+static void to_load_draws(void)
+{
+    supply.off_load_ma = 200;
+    press_power();
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+}
+
+static void assert_still_load_draws(void)
+{
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_LOAD_DRAWS, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF, machine.render.condition);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+}
+
+static void service_key(bool down)
+{
+    hw_sim_set_key((uint32_t)INDICATION_KEY_PRG, down);
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+void test_the_power_key_does_nothing_in_a_load_drawing_and_its_press_is_not_kept(void)
+{
+    to_load_draws();
+    const uint32_t pulses = supply.pulse_count;
+    tap_power();
+    tap_power();
+    assert_still_load_draws();
+    /* Held through the acknowledgement, which does not make it the next press. */
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_ms(100u);
+    assert_still_load_draws();
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+    service_key(false);
+    run_ms(1000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+    hw_sim_set_key(HW_PANEL_KEY_POWER, false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    supply.off_load_ma = 0;
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_the_service_key_held_two_seconds_acknowledges_a_load_drawing_and_less_does_not(void)
+{
+    to_load_draws();
+    run_ms(5000u);
+
+    /* Short of 2 s, twice over, which does not add up. */
+    for (int i = 0; i < 2; i++) {
+        service_key(true);
+        run_ms(1990u);
+        assert_still_load_draws();
+        service_key(false);
+        run_ms(100u);
+        assert_still_load_draws();
+    }
+
+    /* Acknowledged with the key still down, within two passes of the 2 s. */
+    service_key(true);
+    const uint32_t pressed = supply.now_ms;
+    const uint32_t acknowledged = run_until(SWITCH_ON_STANDBY, 3000u);
+    TEST_ASSERT_TRUE(acknowledged - pressed >= 2000u);
+    TEST_ASSERT_TRUE(acknowledged - pressed <= 2000u + 2u * CONTROL_STEP_INTERVAL_MS);
+    run_ms(500u);
+    service_key(false);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_FALSE(hw_sim_proof_of_life());
+    TEST_ASSERT_FALSE(any_load_driven());
+    TEST_ASSERT_FALSE(contact_closed());
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_indicators());
+    TEST_ASSERT_FALSE(hw_sim_buzzer());
+    supply.off_load_ma = 0;
+    assert_whole_sequence_runs_again();
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_a_service_key_held_when_the_load_drawing_appears_must_be_released_and_held_again(void)
+{
+    service_key(true);
+    to_load_draws();
+    run_ms(10000u);
+    assert_still_load_draws();
+    /* A release too short to be one is not one. */
+    service_key(false);
+    run_ms(5u);
+    service_key(true);
+    run_ms(5000u);
+    assert_still_load_draws();
+    service_key(false);
+    run_ms(100u);
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+
+    /* Still held when the next switch-on finds the draw again, though it was
+     * released and held before the last one. */
+    press_power();
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+    run_ms(10000u);
+    assert_still_load_draws();
+    service_key(false);
+    run_ms(100u);
+    service_key(true);
+    run_until(SWITCH_ON_STANDBY, 2100u);
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown(void)
+{
+    supply.off_load_ma = 200;
+    press_power();
+    run_ms(100u);
+    TEST_ASSERT_TRUE(machine.state != SWITCH_ON_LOAD_DRAWS);
+    service_key(true);
+    run_until(SWITCH_ON_LOAD_DRAWS, 5000u);
+    run_ms(5000u);
+    assert_still_load_draws();
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_the_service_key_never_acknowledges_a_welded_contact(void)
+{
+    supply.welded = true;
+    press_power();
+    run_until(SWITCH_ON_WELDED, 5000u);
+    service_key(true);
+    run_ms(10000u);
+    service_key(false);
+    run_ms(100u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_WELDED, machine.state);
+    TEST_ASSERT_EQUAL_INT(INDICATION_CONDITION_CONTACT_WELDED, machine.render.condition);
+    TEST_ASSERT_EQUAL_UINT32(0u, hw_sim_proof_of_life_rises());
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -1645,5 +1910,15 @@ int main(void)
     RUN_TEST(test_a_refused_load_output_ends_the_checks_before_anything_is_pulsed_or_commanded);
     RUN_TEST(test_a_refused_all_off_after_a_confirming_draw_releases_load_power);
     RUN_TEST(test_the_checks_run_again_at_every_switch_on_and_on_every_retry);
+    RUN_TEST(test_the_power_key_returns_every_checking_state_to_standby);
+    RUN_TEST(test_the_power_key_returns_ready_to_standby_and_the_next_press_checks_for_a_weld_first);
+    RUN_TEST(test_the_power_key_in_the_retry_wait_cancels_the_retries_and_restarts_the_ten_minutes);
+    RUN_TEST(test_the_power_key_returns_load_power_not_confirmed_to_standby);
+    RUN_TEST(test_the_power_key_returns_checks_cannot_run_to_standby);
+    RUN_TEST(test_the_power_key_does_nothing_in_a_load_drawing_and_its_press_is_not_kept);
+    RUN_TEST(test_the_service_key_held_two_seconds_acknowledges_a_load_drawing_and_less_does_not);
+    RUN_TEST(test_a_service_key_held_when_the_load_drawing_appears_must_be_released_and_held_again);
+    RUN_TEST(test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown);
+    RUN_TEST(test_the_service_key_never_acknowledges_a_welded_contact);
     return UNITY_END();
 }

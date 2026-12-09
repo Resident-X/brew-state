@@ -1394,6 +1394,7 @@ class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1: Every switch-on run ends with the panel showing ready or held off, told apart on the power indicator
     def test_a_contact_that_will_not_make_is_retried_about_every_30_s_and_reported_after_10_minutes(self):
         machine = Machine(self)
         machine.session.send("inject load-power-will-not-make")
@@ -1821,6 +1822,246 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         # The steam heater with the contact open, the steam heater to confirm, which
         # drew nothing, and then the coffee heater, never pulsed open, which did.
         self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
+
+
+class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
+
+    # What each switch-on ends in, with no injection and with each named one.
+    # A contact that will not make is the one left out: it takes ten minutes to
+    # end, and the retry class's own test runs it to load power not confirmed.
+    OUTCOMES = {
+        None: "ready",
+        "coffee-heater-open": "ready",
+        "steam-heater-open": "ready",
+        "load-power-slow-to-close": "ready",
+        "coffee-casting-temperature-not-established": "ready",
+        "steam-casting-temperature-not-established": "ready",
+        "load-power-contact-welded": "contact-welded",
+        "coffee-heater-switch-shorted": "load-draws-while-off",
+        "steam-heater-switch-shorted": "load-draws-while-off",
+        "pump-switch-shorted": "load-draws-while-off",
+        "valve-contact-stuck": "load-draws-while-off",
+        "mains-current-reading-absent": "checks-cannot-run",
+        "mains-current-reading-stuck": "checks-cannot-run",
+        "mains-current-reading-out-of-range": "checks-cannot-run",
+        "zero-crossing-reference-lost": "checks-cannot-run",
+    }
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1: Every switch-on run ends with the panel showing ready or held off, told apart on the power indicator
+    def test_every_switch_on_ends_ready_or_held_off_and_the_power_indicator_tells_them_apart(self):
+        self.assertEqual(set(self.OUTCOMES) - {None} | {"load-power-will-not-make"},
+                         set(mains_plant.INJECTIONS))
+        entries, rhythms = runner.read_indication_table()
+        for injected, expected in self.OUTCOMES.items():
+            with self.subTest(injected=injected):
+                machine = Machine(self)
+                if injected is not None:
+                    machine.session.send("inject " + injected)
+                machine.after(0.5)
+                machine.tap()
+                record = machine.after(5.0)
+                since = record["sim_s"]
+                last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                record = machine.after(2.0)
+                truth = record["simulator_truth"]
+                self.assertEqual(record["condition"], expected)
+
+                # Load power is kept only in ready. A welded contact stays
+                # closed whatever is commanded, and is never commanded.
+                if expected == "ready":
+                    self.assertTrue(truth["load_power_contact_closed"])
+                    self.assertGreater(truth["proof_of_life_last_edge_s"], last_edge)
+                else:
+                    self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+                    self.assertEqual(truth["load_power_contact_closed"],
+                                     expected == "contact-welded")
+
+                keys, rhythm = entries[expected]
+                on_s, off_s = rhythms[rhythm]
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > since]
+                power = [r["indicators"]["PWR"] for r in changes]
+                if off_s == 0:
+                    self.assertTrue(record["indicators"]["PWR"])
+                    self.assertNotIn(False, power)
+                else:
+                    self.assertIn(True, power)
+                    self.assertIn(False, power)
+                    rises = [r["sim_s"] for i, r in enumerate(changes)
+                             if r["indicators"]["PWR"] and i and not power[i - 1]]
+                    self.assertAlmostEqual(rises[-1] - rises[-2], on_s + off_s, delta=0.03)
+                    self.assertEqual({n for r in changes
+                                      for n, on in r["indicators"].items() if on}, set(keys))
+
+
+class TheKeysLeaveEachOutcome(unittest.TestCase):
+
+    def assert_standby(self, machine):
+        """Standby as the panel and the supply show it, with load power removed
+        and staying removed: the last proof-of-life edge."""
+        record = machine.after(0.5)
+        truth = record["simulator_truth"]
+        self.assertEqual([n for n, on in record["indicators"].items() if on], [])
+        self.assertFalse(record["buzzer"])
+        self.assertIsNone(record["condition"])
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        last_edge = truth["proof_of_life_last_edge_s"]
+        # A contact that never closed never opened.
+        if truth["contact_opened_s"] is not None:
+            self.assertLessEqual(truth["contact_opened_s"] - last_edge, 0.1)
+        later = machine.after(1.0)
+        self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual([r for r in machine.lines() if r.get("reason") == "change"
+                          and r["sim_s"] > record["sim_s"]], [])
+        return last_edge
+
+    def assert_ready(self, machine):
+        record = machine.after(2.5)
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+    def test_the_power_key_returns_ready_to_standby_and_the_next_press_checks_for_a_weld_first(self):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        self.assert_ready(machine)
+        machine.tap()
+        last_edge = self.assert_standby(machine)
+        machine.session.send("inject load-power-contact-welded")
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+    def test_the_power_key_during_the_checks_returns_to_standby_and_the_next_press_runs_to_ready(self):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        # Part-way through the checks, with the release long enough to be one.
+        machine.after(0.1)
+        machine.tap()
+        self.assert_standby(machine)
+        self.assertEqual([r for r in machine.lines()
+                          if r.get("reason") == "change" and r["buzzer"]], [],
+                         "ready was reached before the second press")
+        machine.dump()
+        machine.tap()
+        self.assert_ready(machine)
+        _, crossings, _ = machine.dump()
+        self.assertEqual([pulse[:3] for pulse in drive_pulses(crossings)],
+                         [(0, 10, False), (1, 10, False), (0, 10, True)])
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+    def test_the_power_key_while_retrying_returns_to_standby_and_cancels_the_retries(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(6.0)
+        self.assertEqual(record["condition"], "checking-or-retrying")
+        machine.tap()
+        last_edge = self.assert_standby(machine)
+        # Well past the 30 s the next attempt was due after.
+        record = machine.after(40.0)
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertIsNone(record["condition"])
+        machine.session.send("clear load-power-will-not-make")
+        machine.tap()
+        self.assert_ready(machine)
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+    def test_the_power_key_returns_checks_that_cannot_run_to_standby(self):
+        machine = Machine(self)
+        machine.session.send("inject zero-crossing-reference-lost")
+        machine.after(0.5)
+        machine.tap()
+        self.assertEqual(machine.after(4.0)["condition"], "checks-cannot-run")
+        machine.tap()
+        self.assert_standby(machine)
+        machine.session.send("clear zero-crossing-reference-lost")
+        machine.tap()
+        self.assert_ready(machine)
+
+    def hold_service_key(self, machine, seconds):
+        """PRG held for `seconds` of simulated time and released, and the most
+        simulated time the hold can have taken."""
+        before = machine.report()["sim_s"]
+        machine.session.send("press PRG")
+        machine.after(seconds)
+        machine.session.send("release PRG")
+        return machine.report()["sim_s"] - before
+
+    def assert_load_draws(self, machine, wait=0.5):
+        record = machine.after(wait)
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+    def test_only_the_service_key_held_two_seconds_leaves_a_load_drawing(self):
+        machine = Machine(self)
+        machine.session.send("inject pump-switch-shorted")
+        machine.after(0.5)
+        machine.tap()
+        self.assert_load_draws(machine, 4.0)
+        machine.tap()
+        self.assert_load_draws(machine, 1.0)
+        self.assertLess(self.hold_service_key(machine, 1.0), 2.0)
+        self.assert_load_draws(machine, 1.5)
+
+        # Acknowledged while still held.
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        self.assert_standby(machine)
+        machine.session.send("release PRG")
+        self.assert_standby(machine)
+
+        # The next press runs the whole sequence, which finds the draw again.
+        machine.dump()
+        machine.tap()
+        self.assert_load_draws(machine, 4.0)
+        _, crossings, _ = machine.dump()
+        self.assertEqual([pulse[:3] for pulse in drive_pulses(crossings)],
+                         [(0, 10, False), (1, 10, False)])
+
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        self.assert_standby(machine)
+        machine.session.send("clear pump-switch-shorted")
+        machine.tap()
+        self.assert_ready(machine)
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+    def test_a_service_key_already_held_when_the_load_drawing_appears_must_be_released(self):
+        machine = Machine(self)
+        machine.session.send("inject pump-switch-shorted")
+        machine.after(0.5)
+        machine.session.send("press PRG")
+        machine.after(0.5)
+        machine.tap()
+        self.assert_load_draws(machine, 6.0)
+        machine.session.send("release PRG")
+        self.assert_load_draws(machine)
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        self.assert_standby(machine)
+
+    # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+    def test_the_service_key_held_does_not_acknowledge_a_welded_contact(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-contact-welded")
+        machine.after(0.5)
+        machine.tap()
+        self.assertEqual(machine.after(3.0)["condition"], "contact-welded")
+        self.hold_service_key(machine, 4.0)
+        record = machine.after(1.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
 
 
 if __name__ == "__main__":
