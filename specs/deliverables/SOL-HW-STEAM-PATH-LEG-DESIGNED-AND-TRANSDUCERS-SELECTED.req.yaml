@@ -48,8 +48,8 @@ links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C6
     type: derives-from
 brief_confirmation:
-  confirmer: claude-opus-5-5 brief reviewer (independent executor)
-  fingerprint: af60928dd2d3f9b6e8280aebd63b87d439ad69a398428058ccc138eb6e742e87
+  confirmer: claude-opus-5-5 brief reviewer (executor, run crun-c5f2e6ddc0542a69)
+  fingerprint: 9977b13b2b1291c91ab42d4f8cfad560c4b5c3dc901579772a0b182756724433
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
