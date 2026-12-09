@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-09T09:55:41.380633Z"
+artifact:
+  kind: external
+  reference: 'docs/sunbeam-em7000/steam-path-assembly.md § Brew run: PTFE tube burst 140 x 0.53 = 74.2 bar >= 60 bar at 113 degC; washer 200 bar working >= 15 bar; joint, nut, insert and stud adaptor accepted on the factory precedent (owner, 2026-12-09); 19.5 bar cold test and hot watch; § What is bought lists each part''s maker part number, price and seller'
+  artifact_version: a983424e9aedd5cea6d5def5dac78462cb0ddbd7
+attested_by: crun-ed89a2fc678fced3
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C4
+    type: satisfies

@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED-C2-INSPECTION
+type: evidence
+title: inspection evidence for SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2026-12-09T09:55:41.003775Z"
+artifact:
+  kind: external
+  reference: 'docs/sunbeam-em7000/steam-path-assembly.md § Steam-path transducer and § Brew-path transducer, candidates re-judged under the wetted-seal rule (rating = lower of operating range and each wetted seal''s rating; unpublished seal = no rating); drift counted as two terms, published reference else farthest end of the compensated range. Steam: qualify MIP ratiometric and digital (nitrile 100 degC), MBS 3200 (Viton), Ashcroft S1; fail XDB401 Pro 10 and 6 bar (accuracy 0.646/0.388 bar, no seal rating; qualifies at 6 bar if the seller confirms seal, reference >= 18.2 degC, I2C rate, thread), PTE7300 (FKM ring unrated), TE M3200, MBS 3000 (0.384 bar), Gems 3100, MLH. Brew: qualify MBS 3200 (Viton) and Ashcroft S1; fail MIP (nitrile 100 degC under 113), TE M3200 (NBR O-ring unrated), Gems 3100, MLH, XDB401, MBS 3000, A-10, S-20, G2, PX3, Nidec; no priced qualifying candidate found. Cost estimate and constraints brought to it; task docs:regenerate and task docs:check pass'
+  artifact_version: a983424e9aedd5cea6d5def5dac78462cb0ddbd7
+attested_by: crun-ed89a2fc678fced3
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C2
+    type: satisfies

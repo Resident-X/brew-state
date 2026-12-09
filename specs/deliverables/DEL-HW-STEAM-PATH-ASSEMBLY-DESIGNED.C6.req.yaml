@@ -1,0 +1,13 @@
+id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C6
+type: criterion
+title: Each part added to join the brew-path transducer to the brew path is rated for the brew pump's maximum pressure at the coffee side's highest water temperature
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  The brew-path transducer joins the brew path through parts this task adds: the PTFE tube, its fittings, any adaptor to the transducer's thread and the seal on that thread. Each such part holds the brew pump's water at whatever tap position the brew-path inspection gives, so each is judged, from its maker's current document, at the coffee side's highest water temperature: its burst rating there is at least four times the brew pump's own maximum pressure, or, where its maker publishes only a working rating, that rating is at or above the pump's maximum, with the figures and their sources recorded beside it. Where a maker publishes figures of one kind that disagree, the lower governs, and a rating that cannot be sourced fails. The one exception, the owner's of 2026-12-09: a compression joint on the PTFE tube, a brass olive gripping the tube over an insert in its bore, is the form the factory line uses on the same tube in the same sealed volume, and no maker publishes a rating for it on PTFE; such a joint is accepted on that factory precedent, its maker rating recorded as not published together with what the fitting's maker does publish and on which tubing, and the record states the cold pressure test and the hot watch DEL-HW-BRING-UP.C26 requires before the machine relies on it. The brass parts of those joints whose maker rates them only as assemblies with a named tubing (the nut, the insert, the stud adaptor) are accepted the same way, their maker's assembly figures recorded with the tubing each assumes, and are covered by the same bring-up test, which holds the whole assembled brew run. Every other part's rating is sourced. The tap's siting is not judged here.
+links:
+  - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
+    type: criterion-of

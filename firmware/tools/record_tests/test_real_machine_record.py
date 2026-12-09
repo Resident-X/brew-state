@@ -85,7 +85,7 @@ class TheRealMachineRecordRendersFromItsChannelTable(unittest.TestCase):
         self.assertEqual("pass", json.loads(result.stdout)["verdict"])
         text = subprocess.run([sys.executable, SCRIPT, "check", "--root", REPOSITORY],
                               capture_output=True, text=True, check=False)
-        self.assertIn("PASSED: 8 document(s) match regenerated output.", text.stdout)
+        self.assertIn("PASSED: 9 document(s) match regenerated output.", text.stdout)
 
     def test_the_reads_listing_names_the_tables(self):
         # SOL-MACHINE-FIGURES-CHANNEL-TABLE.C7: The machine record regenerates in agreement with the channel table
@@ -489,7 +489,7 @@ class TheRealRecordAgreesWithTheNet(unittest.TestCase):
         templates = os.listdir(os.path.join(REPOSITORY, MACHINE, "templates"))
         note_templates = [name for name in templates if name.endswith(".md.tmpl")
                           and f"{MACHINE}/{name[:-5]}" not in REAL_DOCUMENTS]
-        self.assertEqual(4, len(note_templates))
+        self.assertEqual(5, len(note_templates))
         for name in note_templates:
             self.assertIn(f"{MACHINE}/templates/{name}", listed)
         instructions = " ".join(real_text("CLAUDE.md").split())

@@ -1,0 +1,24 @@
+id: DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL
+type: decision
+title: The pressure sensors' circuit-to-body insulation is functional, not a relied-on barrier, because the water reaching them is earthed through the bonded block
+status: active
+version: 1
+decided_by: David Baker (owner)
+text: |
+  The pressure sensors' insulation between their sensing circuit and their wetted body is functional insulation, not a barrier the design relies on, and the signed separation basis declares no barrier for it. The only path by which mains could reach a pressure sensor's body is through the water from a thermoblock, and the thermoblocks are bonded to protective earth (the owner's statements of 2026-10-23 in the machine record). A single insulation fault in a heater or a solenoid puts mains onto a bonded block, and the fault current then holds the block, the water in it and the sensor body at the voltage it drops across the earth path until the fuse or the upstream breaker clears, a figure of volts to tens of volts with a sound bond, not mains. Mains reaches the water only if the block's earth bond is lost as well, a double fault the separation basis already takes as outside what the design must survive. The low-voltage side the transducer's circuit joins is floating behind a Class II supply, so the transducer's own insulation separates a floating low-voltage circuit from an earthed metal part.
+
+  A transducer therefore needs no published withstand to be fitted. Its circuit-to-body insulation is recorded as its maker publishes it, and where no withstand is published it is carried to bring-up as a measurement with a stated limit under DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP: the insulation resistance between the transducer's circuit and its body, measured on the part to be fitted at the insulation tester's 500 V range. The transducer's signal ground is confirmed isolated from its body on the same part before it is fitted, since a body tied to signal ground would join the board's floating low-voltage side to earth through the water. The PTFE connection stays, adding creepage, and the earth bond the reasoning rests on is the protective continuity bring-up measures.
+rationale: |
+  Context: the separation basis declared the pressure sensors' circuit-to-body insulation a basic barrier, and the rule that a safety barrier's rating is never carried to bring-up then excluded every transducer whose maker publishes an insulation resistance rather than a withstand, including the owner's preferred I2C part, in favour of a quotation-only analogue part whose only advantage was the wording of its datasheet. The owner asked how mains reaches the sensor at all; the only path is the water, and the water is earthed through the bonded block.
+
+  Trade-offs: keeping the basic barrier keeps a sourced withstand on file for a fault the physics bounds at tens of volts, at the cost of the part the owner prefers, a several-fold price and a quotation lead time. Declaring the insulation functional rests the sensor's safety on the block's earth bond, which a single fault does not remove and which bring-up measures; it adds a bring-up insulation measurement and an isolation check on the part. Earthing the sensor body separately was considered and adds little: it ties the body to the same earth the water already gives it.
+
+  Owner decision 2026-12-09, in the working session, choosing to re-sign the separation basis with the barrier removed ("Sign both").
+options_considered:
+  - option: Declare the pressure sensors' insulation functional, record published figures and measure the rest at bring-up
+    reason_rejected: ""
+  - option: Keep the basic barrier and require a published withstand
+    reason_rejected: excludes the preferred part on datasheet wording for a fault the physics bounds at tens of volts
+  - option: Bond each sensor body to protective earth with its own conductor
+    reason_rejected: adds little; the body already reaches the same earth through the water and the bonded block
+chosen: Declare the pressure sensors' insulation functional, record published figures and measure the rest at bring-up

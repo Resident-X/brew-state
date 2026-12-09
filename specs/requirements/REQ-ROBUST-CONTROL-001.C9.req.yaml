@@ -1,0 +1,12 @@
+id: REQ-ROBUST-CONTROL-001.C9
+type: criterion
+title: A runaway in the measured brew pressure stops the brew pump until a person acknowledges it
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  The brew path's pressure, as measured, is watched against a declared trip limit in every operating phase, whatever the model predicts. When the measured pressure rises above that limit, or the reading is missing, failed or out of range while the brew pump runs, the brew pump is stopped within a declared time, stays off until a person acknowledges the trip, and the trip is reported. The trip limit lies above every pressure a delivery or an upkeep routine commands or limits, and below the pressure the parts fitted to the brew path, the pressure transducer included, are rated to hold in service. It does not replace the hardware layer that contains pressure without power, sensing or command.
+links:
+  - target: REQ-ROBUST-CONTROL-001
+    type: criterion-of
