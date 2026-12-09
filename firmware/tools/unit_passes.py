@@ -72,6 +72,10 @@ import unit_reads  # noqa: E402
 #: How long a recorded pass is reused.
 AGE_LIMIT = datetime.timedelta(days=7)
 
+#: A half-written record older than this was left by a round that was killed; a younger one may be one a round
+#: running at the same time is writing now.
+PARTIAL_LIMIT = datetime.timedelta(hours=1)
+
 #: The store's folder, under git's common directory.
 STORE_FOLDER = "verification-passes"
 
@@ -153,22 +157,37 @@ class Store:
             raise Unreadable(f"the store {self.folder} cannot be listed ({error.strerror or error})") from None
 
     def prune(self) -> int:
-        """Drop the records past the age limit; how many were dropped. Unreadable when the store cannot be read."""
+        """Drop the records past the age limit, and what no round can use: a record that cannot be read and a
+        half-written one a killed round left. How many records past the limit were dropped. Unreadable when the
+        store cannot be read."""
         self.open()
         if not os.path.isdir(self.folder):
             return 0
         names = os.listdir(self.folder)
         dropped = 0
         for name in names:
+            path = os.path.join(self.folder, name)
+            if name.endswith(".partial"):
+                try:
+                    written = datetime.datetime.fromtimestamp(os.path.getmtime(path), datetime.timezone.utc)
+                    if self.clock() - written > PARTIAL_LIMIT:
+                        os.remove(path)
+                except OSError:
+                    pass
+                continue
             if not name.endswith(".json"):
                 continue
             try:
-                record = self._read(os.path.join(self.folder, name))
+                record = self._read(path)
             except Unreadable:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
                 continue
             if self.clock() - record.passed_at > AGE_LIMIT:
                 try:
-                    os.remove(os.path.join(self.folder, name))
+                    os.remove(path)
                     dropped += 1
                 except FileNotFoundError:
                     pass
@@ -177,16 +196,19 @@ class Store:
                                      f"({error.strerror or error})") from None
         return dropped
 
-    @staticmethod
-    def _read(path: str) -> Pass:
+    def _read(self, path: str) -> Pass:
         try:
             with open(path, encoding="utf-8") as handle:
                 value = json.load(handle)
-            return Pass(str(value["unit"]), str(value["key"]), parse_stamp(value["passed_at"]),
-                        value.get("seconds"), value.get("content"), dict(value.get("tools") or {}))
+            found = Pass(str(value["unit"]), str(value["key"]), parse_stamp(value["passed_at"]),
+                         value.get("seconds"), value.get("content"), dict(value.get("tools") or {}))
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise Unreadable(f"the record {os.path.basename(path)} cannot be read "
                              f"({error.__class__.__name__}: {error})") from None
+        if found.passed_at > self.clock():
+            raise Unreadable(f"the record {os.path.basename(path)} is stamped {stamp(found.passed_at)}, "
+                             "later than the clock")
+        return found
 
     def lookup(self, key: str) -> Optional[Pass]:
         """The pass recorded for a key, whatever its age, or None; Unreadable when its record cannot be read."""
@@ -196,8 +218,10 @@ class Store:
         return self._read(path)
 
     def matching(self, content: str, present: Dict[str, Optional[str]]) -> Optional[Pass]:
-        """The newest pass recorded for a content key whose tools agree with every tool present here."""
+        """The newest pass recorded for a content key whose tools agree with every tool present here; Unreadable
+        when there is none and a record cannot be read, since that record may be the one."""
         best: Optional[Pass] = None
+        problem: Optional[Unreadable] = None
         try:
             names = os.listdir(self.folder) if os.path.isdir(self.folder) else []
         except OSError as error:
@@ -207,11 +231,14 @@ class Store:
                 continue
             try:
                 found = self._read(os.path.join(self.folder, name))
-            except Unreadable:
+            except Unreadable as error:
+                problem = error
                 continue
             if found.content == content and all(found.tools.get(tool) == version for tool, version in present.items()):
                 if best is None or found.passed_at > best.passed_at:
                     best = found
+        if best is None and problem is not None:
+            raise problem
         return best
 
     def record(self, unit: str, key: str, seconds: Optional[float] = None, content: Optional[str] = None,
@@ -421,8 +448,11 @@ class Compiler:
                 raise RunnerProblem(f"{unit.id} was discovered from a command {runner.task} no longer declares")
             line = compiled[declared.index(unit.command)]
         else:
-            (index,) = [position for position, command in enumerate(declared) if runner.command in command]
-            line = compiled[index]
+            matches = [position for position, command in enumerate(declared) if runner.command in command]
+            if len(matches) != 1:
+                raise RunnerProblem(f"{len(matches)} of {runner.task}'s commands hold {runner.command!r}, and the "
+                                    "runner needs exactly one")
+            line = compiled[matches[0]]
         shell = ["sh", "-c", line + "".join(" " + shlex.quote(word) for word in words)]
         environment = [f"{key}={value}" for key, value in self.environment(runner.task).items()]
         return (["env", *environment, *shell] if environment else shell), self.folder(runner.task)

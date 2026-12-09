@@ -736,7 +736,8 @@ def statement(outcome: Outcome, durations: Durations) -> list[str]:
         lines.append(f"{unit} ({where}) RAN and FAILED (exit status {outcome.status}); it ran because "
                      f"{choice.reason}. Its output above says what failed.")
     elif outcome.state == "could-not-run":
-        lines.append(f"{unit} ({where}) COULD NOT RUN, so it neither passed nor failed: {outcome.detail}")
+        lines.append(f"{unit} ({where}) COULD NOT RUN, so it neither passed nor failed: {outcome.detail} It was "
+                     f"selected to run because {choice.reason}.")
     elif outcome.state == "skipped":
         lines.append(f"{unit} ({where}) was SKIPPED, because {choice.reason}; {durations.saved(unit)}.")
     else:
