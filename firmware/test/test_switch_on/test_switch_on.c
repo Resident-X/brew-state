@@ -1367,6 +1367,7 @@ void test_a_weld_appearing_in_the_retry_wait_is_found_by_the_retry_and_latched(v
 }
 
 /// SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2: The power key returns ready, waiting, unconfirmed and cannot-run to standby with load power removed
 void test_a_power_press_silences_the_buzzer_and_nothing_else_and_the_service_key_does_nothing(void)
 {
     bool rhythm_held = false;
@@ -1948,6 +1949,26 @@ void test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load
 }
 
 /// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
+void test_a_power_press_not_yet_settled_when_the_load_drawing_is_acknowledged_does_not_start_a_run(void)
+{
+    to_load_draws();
+    const uint32_t pulses = supply.pulse_count;
+    run_ms(100u);
+    service_key(true);
+    /* The hold counts from the first pass that sees the key, so 2 s from here
+     * the acknowledgement is still a few passes off. */
+    run_ms(2000u);
+    assert_still_load_draws();
+    /* Down less than the 20 ms settle before the acknowledgement completes. */
+    hw_sim_set_key(HW_PANEL_KEY_POWER, true);
+    run_until(SWITCH_ON_STANDBY, 19u);
+    supply.off_load_ma = 0;
+    run_ms(1000u);
+    TEST_ASSERT_EQUAL_INT(SWITCH_ON_STANDBY, machine.state);
+    TEST_ASSERT_EQUAL_UINT32(pulses, supply.pulse_count);
+}
+
+/// SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3: Holding the service key for 2 s acknowledges a load drawing while commanded off and returns the machine to standby
 void test_the_service_key_never_acknowledges_a_welded_contact(void)
 {
     supply.welded = true;
@@ -2031,6 +2052,7 @@ int main(void)
     RUN_TEST(test_a_service_key_held_when_the_load_drawing_appears_must_be_released_and_held_again);
     RUN_TEST(test_one_open_sample_as_the_load_drawing_is_shown_is_not_a_release);
     RUN_TEST(test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown);
+    RUN_TEST(test_a_power_press_not_yet_settled_when_the_load_drawing_is_acknowledged_does_not_start_a_run);
     RUN_TEST(test_the_service_key_never_acknowledges_a_welded_contact);
     return UNITY_END();
 }

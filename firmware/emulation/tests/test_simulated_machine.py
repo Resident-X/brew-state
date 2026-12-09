@@ -2321,6 +2321,20 @@ class TheModelsOfferNoSensingTheBoardsDoNotProvide(unittest.TestCase):
         self.assertEqual(sorted(values["DRIVEN"]), sorted(
             by_role["uncommitted_line"] | by_role["uncommitted_select"]
             | by_role["uncommitted_analogue"] | by_role["presence_line"]))
+        # And what each writes, None standing for the value given.
+        svd = provision.ensure(quiet=True)["svd"]
+        adc, spi, port = (register_map.model_constants(n) for n in ("adc1", "spi3", "gpiod"))
+        adc_at, spi_at, port_at = (register_map.peripheral_map(svd, n)[0]
+                                   for n in ("ADC1", "SPI3", "GPIOD"))
+        expected = {"mains_pres_c": ("line", ("E", 15)), "mains_pres_s": ("line", ("B", 11))}
+        for channel, pin in (("wt1_data", 5), ("wt1_clk", 6), ("wt2_data", 2), ("wt2_clk", 3)):
+            expected[channel] = ("writes", [(port_at + port["EXTERNAL_BASE"] + 4 * pin, None)])
+        for probe, channel in enumerate(("pt1_cs", "pt2_cs")):
+            expected[channel] = ("writes", [(spi_at + spi["PROBE_VALUE_BASE"] + 4 * probe, None)])
+        for channel, number in (("spare_an2", 16), ("curr1_an", 14), ("curr2_an", 15)):
+            expected[channel] = ("writes", [(adc_at + adc["SPARE_SELECT"], number),
+                                            (adc_at + adc["SPARE_VALUE"], None)])
+        self.assertEqual(values["DRIVEN"], expected)
         # The one current the supply gives is the aggregate, on the one chip.
         self.assertEqual([m for m in vars(mains_plant.MainsPlant)
                           if m.endswith("current_amps")], ["current_amps"])
@@ -2411,6 +2425,14 @@ class TheModelsOfferNoSensingTheBoardsDoNotProvide(unittest.TestCase):
         self.assertEqual(adc.read(at["DR"]), 1234)
         adc.write(at["SQR1"], 5 << at["SQR1_SQ1_SHIFT"])
         self.assertEqual(adc.read(at["DR"]), 0)
+        # A conversion started on a spare channel is counted, so a count of
+        # none says none was started.
+        adc.write(at["CR"], at["CR_ADEN"])
+        self.assertEqual(adc.read(at["SPARE_READS"]), 0)
+        for count, channel in enumerate((14, 15, 16), 1):
+            adc.write(at["SQR1"], channel << at["SQR1_SQ1_SHIFT"])
+            adc.write(at["CR"], at["CR_ADSTART"])
+            self.assertEqual(adc.read(at["SPARE_READS"]), count)
 
     # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
     def test_a_selected_probe_converter_answers_the_byte_it_is_held_at(self):

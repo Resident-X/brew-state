@@ -2403,6 +2403,20 @@ class Unsensed(object):
         self.test.assertEqual(rest[:2], [0, 0], "a spare input or probe converter was read")
         self.test.assertEqual(rest[2:2 + len(selects)], [self.last[c] for c in selects])
         self.test.assertEqual(rest[2 + len(selects):], [self.last[c] for c in cells])
+        self.assert_spares_hold(adc, converter)
+
+    def assert_spares_hold(self, adc, converter):
+        """The model holds, for each spare converter input, the figure last
+        sent. It answers for one channel at a time, the one last selected, so
+        each is sent again and read back."""
+        numbers = {e["channel"]: e["converter_channel"] for e in channels.wiring()
+                   if e["channel"] in channels.SPARE_ANALOGUE}
+        for channel in channels.SPARE_ANALOGUE:
+            self.machine.session.send("drive %s %d" % (channel, self.last[channel]))
+            self.machine.report()
+            held = self.machine.peek([adc + converter["SPARE_SELECT"],
+                                      adc + converter["SPARE_VALUE"]])
+            self.test.assertEqual(held, [numbers[channel], self.last[channel]], channel)
 
 
 class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins):
