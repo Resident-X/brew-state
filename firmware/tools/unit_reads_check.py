@@ -80,7 +80,7 @@ OBSERVED_KINDS = ("test-module", "check", "document-check", "frozen-pass", "view
 BUILD_KINDS = ("build",)
 #: The kinds one process checks all of together: a single script log of the task's command, judged against
 #: the union of the inputs of every unit of the kind that the task covers.
-GROUP_KINDS = ("design", "host-run")
+GROUP_KINDS = ("design", "host-run", "suite")
 
 #: The variables a task's commands are written with that name a folder of the repository.
 TASK_FOLDERS = {"ROOT_DIR": "", "FW_DIR": "firmware", "HW_DIR": "hardware"}
@@ -203,8 +203,10 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
     def fail(what: str, path: str, how: str) -> None:
         failures.setdefault((what, path), {"unit": unit, "what": what, "path": path, "how": how})
 
+    hook = _relative(unit_observe.HOOK_DIR, root)
+
     def folder(relative: str, how: str) -> None:
-        if relative == "" or not _holds_tracked(relative, coverage.tracked):
+        if relative == "" or relative == hook or not _holds_tracked(relative, coverage.tracked):
             return
         if not coverage.folder(relative):
             fail("folder", relative + "/", how)

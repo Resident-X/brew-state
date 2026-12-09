@@ -61,6 +61,10 @@ TASKFILE = textwrap.dedent("""\
         dir: "{{.ROOT_DIR}}"
         cmds:
           - python3 tools/run_host.py --params params
+      t:suites:
+        dir: "{{.ROOT_DIR}}"
+        cmds:
+          - python3 tools/run_suites.py --params params
     """)
 
 TIER = textwrap.dedent("""\
@@ -519,6 +523,63 @@ class TheHostRunScriptIsJudgedAgainstTheUnionOfTheHostRunUnitsInputs(unittest.Te
         as_text, as_json = setting.judge()
         self.assertEqual(1, as_text.returncode)
         self.assertEqual([("t:hostrun (every host executable in one process)", "not observed", "t:hostrun")],
+                         findings(as_json))
+
+
+class TheSuiteLauncherIsJudgedAgainstTheUnionOfTheSuiteUnitsInputs(unittest.TestCase):
+    TIER_SUITE = TIER + textwrap.dedent("""\
+        discover:
+          - glob: "**/*.suite"
+            kind: suite
+            task: t:suites
+        units:
+          - id: suite:envs/a.suite
+            files: [tools/run_suites.py]
+            paths: [params/, envs/a.suite]
+          - id: suite:envs/b.suite
+            files: [tools/run_suites.py]
+            paths: [params/, envs/b.suite, data/ok.txt]
+        """)
+
+    def setting(self, script: str) -> Setting:
+        setting = Setting({
+            "verification-units.yaml": self.TIER_SUITE,
+            "suite/test_alpha.py": unit("{}", "pass"),
+            "tools/run_suites.py": script,
+            "envs/a.suite": "", "envs/b.suite": "", "params/p.yaml": "", "data/ok.txt": "", "data/bad.txt": "",
+        })
+        self.addCleanup(setting.directory.cleanup)
+        setting.run_suite()
+        return setting
+
+    def judged(self, script: str):
+        setting = self.setting(script)
+        environment = unit_observe.observed_environment(GIT_ENVIRONMENT, setting.observations)
+        subprocess.run(["python3", "tools/run_suites.py", "--params", "params"], cwd=setting.root, env=environment,
+                       check=True)
+        setting.ran("t:suites")
+        return setting.judge()
+
+    def test_an_undeclared_read_by_the_suite_launcher_fails_naming_the_script_and_the_file(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('params/p.yaml').read()\nopen('data/bad.txt').read()\n")
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("t:suites (every suite in one process)", "file", "data/bad.txt")],
+                         findings(as_json))
+
+    def test_a_suite_launcher_reading_what_any_suite_unit_declares_passes(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        as_text, as_json = self.judged("open('params/p.yaml').read()\nopen('data/ok.txt').read()\n")
+        self.assertEqual(0, as_text.returncode, as_text.stdout)
+        self.assertEqual([], findings(as_json))
+
+    def test_a_suite_task_that_ran_with_no_observed_process_fails(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        setting = self.setting("")
+        setting.ran("t:suites")
+        as_text, as_json = setting.judge()
+        self.assertEqual(1, as_text.returncode)
+        self.assertEqual([("t:suites (every suite in one process)", "not observed", "t:suites")],
                          findings(as_json))
 
 
