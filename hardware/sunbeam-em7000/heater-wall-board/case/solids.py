@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import os
 import pickle
+import signal
 import subprocess
 import sys
 import tempfile
@@ -322,6 +323,19 @@ class Polyhedron:
         return polyhedron_between(self.lo, self.z_lo, self.hi, self.z_hi)
 
 
+CHILD_GRACE_S = 5
+"""Seconds past the whole-second bound at which the cutting child ends itself, whatever became of its parent."""
+
+
+def _reap(child: Any) -> None:
+    """Kills the child and collects it; the wait is itself limited, so a child that cannot be collected cannot hold the caller."""
+    child.kill()
+    try:
+        child.communicate(timeout=CHILD_GRACE_S)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def cut_bounded(shape: Any, steps: Sequence[Tuple[bool, Sequence[Any]]], bound_s: float) -> Any:
     """The shape with each step's tools cut from it in turn, the whole run held to `bound_s` seconds of wall-clock time.
 
@@ -332,8 +346,13 @@ def cut_bounded(shape: Any, steps: Sequence[Tuple[bool, Sequence[Any]]], bound_s
     with subprocess running this module's entry point (a pool worker is daemonic and cannot start multiprocessing children), and
     the child is killed and reaped when the deadline passes. The shape and the tools that are shapes cross the process boundary as
     OCCT binary shape files in a temporary folder. The time counted is the child's whole life: its start-up, the reading, the cuts
-    and the writing. Raises CutDeadline when the limit passes.
+    and the writing. Raises CutDeadline when the limit passes. The child also carries its own deadline (an alarm that ends it
+    `CHILD_GRACE_S` seconds past the bound rounded up, and on Linux a parent-death signal), so it ends when its parent is killed
+    too. A bound that is not a finite positive number is refused with OutlineRefused, since it would end the deadline.
     """
+    if isinstance(bound_s, bool) or not isinstance(bound_s, (int, float)) or not math.isfinite(bound_s) or bound_s <= 0:
+        from core import OutlineRefused     # core imports this module, so it is read at the call
+        raise OutlineRefused(f"the parameter lid.cut_bound_s must be a finite positive number of seconds, not {bound_s!r}")
     with tempfile.TemporaryDirectory(prefix="case-cut-") as folder:
         source = os.path.join(folder, "shape.bin")
         _write(shape, source)
@@ -352,24 +371,31 @@ def cut_bounded(shape: Any, steps: Sequence[Tuple[bool, Sequence[Any]]], bound_s
         script = os.path.join(folder, "plan.pickle")
         with open(script, "wb") as handle:
             pickle.dump(plan, handle)
-        child = subprocess.Popen([sys.executable, "-m", "solids", source, script, result], cwd=os.path.dirname(os.path.abspath(__file__)),
+        child = subprocess.Popen([sys.executable, "-m", "solids", source, script, result, repr(float(bound_s))], cwd=os.path.dirname(os.path.abspath(__file__)),
                                  stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             _, err = child.communicate(timeout=bound_s)
         except subprocess.TimeoutExpired:
-            child.kill()
-            child.communicate()
+            _reap(child)
             raise CutDeadline(bound_s) from None
         except BaseException:
-            child.kill()
-            child.communicate()
+            _reap(child)
             raise
         if child.returncode != 0:
             raise RuntimeError(f"the cutting child failed with status {child.returncode}: {(err.decode(errors='replace').strip().splitlines() or [''])[-1][:300]}")
+        if not os.path.exists(result):
+            raise RuntimeError("the cutting child produced no shape")
         return _read(result)
 
 
-def _cut_child(source: str, script: str, result: str) -> None:
+def _cut_child(source: str, script: str, result: str, bound_s: str) -> None:
+    signal.alarm(math.ceil(float(bound_s)) + CHILD_GRACE_S)     # SIGALRM's default action ends the process even inside a native call
+    if sys.platform.startswith("linux"):
+        try:
+            import ctypes
+            ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL))     # PR_SET_PDEATHSIG, best effort
+        except (OSError, AttributeError):
+            pass
     shape = _read(source)
     with open(script, "rb") as handle:
         plan = pickle.load(handle)
@@ -382,4 +408,4 @@ def _cut_child(source: str, script: str, result: str) -> None:
 
 if __name__ == "__main__":
     import solids as _module        # the recipes unpickle as this module's classes, not as __main__'s
-    _module._cut_child(*sys.argv[1:4])
+    _module._cut_child(*sys.argv[1:5])

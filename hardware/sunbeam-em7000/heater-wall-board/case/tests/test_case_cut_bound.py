@@ -1,7 +1,10 @@
 """The lid's cutting stage runs under a stated wall-clock bound: a cut that does not finish is refused, naming the skin, the edge land and the bound."""
 
+import math
 import multiprocessing
 import os
+import signal
+import stat
 import subprocess
 import sys
 import time
@@ -44,6 +47,42 @@ def children(monkeypatch):
     _Spy.started = []
     monkeypatch.setattr(solids.subprocess, "Popen", _Spy)
     return _Spy.started
+
+
+_WORKER_WAIT_S = 600
+
+
+class _Sleeper(solids.Polyhedron):
+    """A tool recipe whose unpickling, in the cutting child, sleeps: a cut that does not return."""
+
+    def __reduce__(self):
+        return (eval, ("__import__('time').sleep(600)",))
+
+
+def _sleeper():
+    return object.__new__(_Sleeper)
+
+
+def _stuck_cut(bound_s):
+    """Runs in a pool worker: a cut that never returns, under `bound_s`."""
+    return solids.cut_bounded(solids.box(0, 10, 0, 10, 0, 10), [(False, [_sleeper()])], bound_s)
+
+
+def _fake_python(tmp_path, body):
+    script = tmp_path / "fake-python"
+    script.write_text("#!/bin/sh\n" + body + "\n")
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    return str(script)
+
+
+def _child_pids_of(parent):
+    out = subprocess.run(["ps", "-axo", "pid=,ppid=,args="], capture_output=True, text=True, check=True).stdout
+    found = []
+    for line in out.splitlines():
+        pid, ppid, args = line.split(None, 2)
+        if int(ppid) == parent and "solids" in args:
+            found.append(int(pid))
+    return found
 
 
 def _gone(pid):
@@ -111,10 +150,81 @@ def test_a_lid_whose_cutting_passes_the_bound_is_refused_naming_the_skin_the_edg
 def test_the_bounded_build_works_from_inside_a_pool_worker():
 # SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
     with multiprocessing.get_context("spawn").Pool(1) as pool:
-        kind, volume = pool.apply(_build_in_worker, ({},))
-        refused_kind, text = pool.apply(_build_in_worker, ({"lid.cut_bound_s": 0.5},))
+        kind, volume = pool.apply_async(_build_in_worker, ({},)).get(timeout=_WORKER_WAIT_S)
+        refused_kind, text = pool.apply_async(_build_in_worker, ({"lid.cut_bound_s": 0.5},)).get(timeout=_WORKER_WAIT_S)
     assert kind == "built" and volume > 0
     assert refused_kind == "refused" and "bound of 0.5 s" in text
+
+
+def test_a_bound_that_is_not_a_finite_positive_number_is_refused_naming_it_and_the_parameter(children):
+# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
+    for bad in (None, math.inf, -math.inf, math.nan, 0, -3, 0.0, "60", True):
+        with pytest.raises(OutlineRefused) as caught:
+            _small_cut(bad)
+        assert "lid.cut_bound_s" in str(caught.value) and repr(bad) in str(caught.value)
+    assert children == []
+
+
+def test_a_cutting_child_that_exits_with_a_failure_raises_naming_its_last_error_line(monkeypatch, tmp_path):
+# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
+    monkeypatch.setattr(sys, "executable", _fake_python(tmp_path, "echo first >&2; echo kaboom >&2; exit 3"))
+    with pytest.raises(RuntimeError, match=r"status 3: kaboom"):
+        _small_cut(60)
+
+
+def test_a_cutting_child_that_exits_cleanly_without_a_shape_raises_saying_it_produced_no_shape(monkeypatch, tmp_path):
+# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
+    monkeypatch.setattr(sys, "executable", _fake_python(tmp_path, "exit 0"))
+    with pytest.raises(RuntimeError, match="the cutting child produced no shape"):
+        _small_cut(60)
+
+
+def test_an_interrupted_wait_kills_and_reaps_the_cutting_child(monkeypatch):
+# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
+    started = []
+
+    class _Interrupted(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            started.append(self)
+            self.raised = False
+
+        def communicate(self, *args, **kwargs):
+            if not self.raised:
+                self.raised = True
+                raise KeyboardInterrupt
+            return super().communicate(*args, **kwargs)
+
+    monkeypatch.setattr(solids.subprocess, "Popen", _Interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        _stuck_cut(120)
+    assert len(started) == 1 and started[0].returncode == -signal.SIGKILL and _gone(started[0].pid)
+
+
+def test_a_cutting_child_ends_itself_within_the_bound_plus_grace_when_its_pool_worker_is_killed():
+# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, and its source states the multiplier applied. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) and the slice summaries are byte-identical to the committed ones. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
+    bound = 3
+    ctx = multiprocessing.get_context("spawn")
+    pool = ctx.Pool(1)
+    try:
+        worker = pool._pool[0].pid
+        pool.apply_async(_stuck_cut, (bound,))
+        deadline = time.monotonic() + 120
+        kids = []
+        while not kids and time.monotonic() < deadline:
+            time.sleep(0.2)
+            kids = _child_pids_of(worker)
+        assert kids, "the cutting child never started"
+        os.kill(worker, signal.SIGKILL)
+        killed_at = time.monotonic()
+        limit = killed_at + bound + solids.CHILD_GRACE_S + 5
+        while not all(_gone(k) for k in kids) and time.monotonic() < limit:
+            time.sleep(0.2)
+        assert all(_gone(k) for k in kids), "the cutting child outlived its killed parent"
+    finally:
+        pool.terminate()
+        for k in _child_pids_of(os.getpid()):
+            os.kill(k, signal.SIGKILL)
 
 
 @pytest.mark.heavy
