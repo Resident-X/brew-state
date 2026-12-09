@@ -266,8 +266,13 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
     def _task(self, *arguments, stdin=subprocess.PIPE):
         task = shutil.which("task")
         self.assertIsNotNone(task, "the sim:run task needs the task runner")
+        # The task runner writes its own `::error` annotation to standard output when it
+        # sees GITHUB_ACTIONS (any value), as it does under a hosted runner. These tests
+        # are about the program's output, so the task starts without the marker.
+        environment = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
         process = subprocess.Popen([task, "sim:run"] + list(arguments), cwd=REPOSITORY,
-                                   stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                   stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   env=environment)
         self.addCleanup(self._end, process)
         return process
 
@@ -336,6 +341,16 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 self.assertEqual([r["type"] for r in records], ["error"])
                 self.assertTrue(records[0]["message"])
         self.assertEqual(emulators_running(), [])
+
+    # SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT.C1: A build that cannot start is reported as one error record with a non-zero exit wherever the test runs
+    def test_a_build_that_cannot_start_is_one_error_record_under_the_hosted_marker(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            process = self._task("--", "--pio", "/nonexistent/pio", stdin=subprocess.DEVNULL)
+            stdout, _ = process.communicate(timeout=120)
+        self.assertNotEqual(process.returncode, 0)
+        lines = stdout.splitlines()
+        self.assertEqual(len(lines), 1, stdout)
+        self.assertEqual(json.loads(lines[0])["type"], "error")
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
     def test_the_task_writes_text_when_asked(self):
