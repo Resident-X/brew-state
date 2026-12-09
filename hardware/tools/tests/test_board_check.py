@@ -4699,6 +4699,11 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
             status = board_check.main(["--root", self.root, "--list-reads", *arguments])
         return status, out.getvalue().splitlines(), error.getvalue()
 
+    @staticmethod
+    def paths(lines):
+        """The paths of a listing of every design, each line "<project> | <path>" or "shared | <path>"."""
+        return sorted({line.split(" | ")[-1] for line in lines})
+
     def design(self, folder: str, *sheets: str):
         self.write(f"{folder}/board.kicad_pro")
         self.write(f"{folder}/board.kicad_pcb")
@@ -4719,7 +4724,7 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         status, lines, error = self.listing()
         self.assertEqual((status, error), (0, ""))
-        self.assertEqual(lines, [
+        self.assertEqual(self.paths(lines), [
             "hw/m/board/", "hw/m/board/board.kicad_pcb", "hw/m/board/board.kicad_pro", "hw/m/board/board.kicad_sch",
             "hw/m/board/fp-lib-table", "hw/m/board/notes.txt", "hw/m/board/sym-lib-table", "hw/m/power.kicad_sch",
             "hw/m/separation-basis.yaml", "hw/m/shared.kicad_sym", "hw/m/shared.pretty/R.kicad_mod"])
@@ -4731,8 +4736,8 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         self.write("hw/m/separation-basis.yaml", SIGNED_RECORD)
         _, lines, _ = self.listing()
-        self.assertIn("hw/m/separation-basis.yaml", lines)
-        self.assertNotIn("hw/separation-basis.yaml", lines)
+        self.assertIn("hw/m/separation-basis.yaml", self.paths(lines))
+        self.assertNotIn("hw/separation-basis.yaml", self.paths(lines))
 
     def test_a_design_in_the_top_folder_reads_the_whole_repository(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
@@ -4740,8 +4745,8 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.write("docs/unrelated.md")
         self.commit()
         _, lines, _ = self.listing()
-        self.assertIn(board_check.WHOLE_REPOSITORY, lines)
-        self.assertIn("docs/unrelated.md", lines)
+        self.assertIn(board_check.WHOLE_REPOSITORY, self.paths(lines))
+        self.assertIn("docs/unrelated.md", self.paths(lines))
 
     def test_a_repository_with_no_design_lists_nothing_and_succeeds(self):
         # SOL-HW-GATE-IN-ROUND-AND-NIGHTLY.C1: The build round runs the board check when the branch changes a board design, anything it reads, or the check
@@ -4755,8 +4760,8 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.commit()
         self.design("hw/loose")
         _, lines, _ = self.listing()
-        self.assertIn("hw/tracked/", lines)
-        self.assertFalse([line for line in lines if line.startswith("hw/loose")], lines)
+        self.assertIn("hw/tracked/", self.paths(lines))
+        self.assertFalse([line for line in lines if "hw/loose" in line], lines)
 
     def test_one_design_named_lists_only_what_that_design_reads(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.
@@ -4770,7 +4775,7 @@ class TheDesignsReadingsAreListedWithoutKiCad(Tree):
         self.assertIn("hw/m/separation-basis.yaml", lines)
         self.assertFalse([line for line in lines if line.startswith("hw/m/two")], lines)
         _, both, _ = self.listing()
-        self.assertTrue([line for line in both if line.startswith("hw/m/two")], both)
+        self.assertTrue([path for path in self.paths(both) if path.startswith("hw/m/two")], both)
 
     def test_naming_a_design_the_repository_does_not_track_fails(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C1: A reader of declarations lists every unit of every kind the solution names. For each unit it gives the unit's inputs and tools: - its own file or files; - the repository modules it imports, followed transitively. This includes function-level and conditional imports, and modules found through a folder the unit adds to the import path. - its declared paths, expanded against the working tree: a file, a folder taken whole, or a glob; - the inputs and tools of every product it names, followed transitively through products that consume products; - the tools it names, each with a version the reader obtains by a query for that tool on the closed list. The printed case's CAD environment takes its version from the single pin file, and a tool that is absent gives a stated result of absent, not an error. A declared input may be marked as read from the last commit rather than the working tree, and the listing carries that mark. The reader refuses, naming the unit and the entry: - a declaration that names a path matching no file; - an unknown product; - an unknown tool; - a cycle among products. It lists a discovered unit with no declaration as undeclared, rather than giving it empty inputs, and refuses a discovery that finds no unit. Tests over a synthetic repository drive each of these cases, and each test fails if the listed inputs, tools, marks or refusal are wrong: - a module importing a helper that imports another; - an import inside a function; - a module found through an added import path; - an import of a module outside the repository; - a declared folder; - a glob; - a product consuming a product; - an input marked as read from the last commit; - a missing path; - an unknown product; - an unknown tool; - a product cycle; - a build or check declared in a tier's declaration file; - a test module with no declaration; - a version query for each tool on the closed list, the CAD environment's version read from the pin file, and an absent tool; - a tier's declaration naming a task, resolved whichever task file defines it; - discovery that finds no unit, which is refused. Out of scope: deciding which units a round runs, and the nightly's judgement of the declarations.

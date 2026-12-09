@@ -31,7 +31,7 @@ tasks:
       - python3 {{.HW_DIR}}/tools/signal_study_check.py --root . --ngspice "{{.NGSPICE}}" --cc "{{.CC}}" {{.CLI_ARGS}}
 
   hw:reads:
-    desc: List every file the board designs the repository tracks read, one per line, a folder read whole ending in a slash and the repository's top level written ./ — each design's own folder, every sheet its schematic reaches, every library its tables name and the separation basis, pin allocation, controller part, parts specification, catalogue extract, derating policy, pin-limit, board rules and manufacturer limits records it is held to. Runs no check and needs no KiCad, and is how the build round's gate learns which changed paths reach a board design. Needs Python 3.9 or newer and git 2.11 or newer only
+    desc: List what each board design the repository tracks reads, one entry a line, a folder read whole ending in a slash and the repository's top level written ./ — first, as `shared | <path>`, the reads every design has (the check's own code and the records every design is held to), then, as `<project> | <path>`, each design's other reads apart from every other design's — each design's own folder, every sheet its schematic reaches, every library its tables name and the separation basis, pin allocation, controller part, parts specification, catalogue extract, derating policy, pin-limit, board rules and manufacturer limits records it is held to. Each design's verification unit reads its own list, with the shared reads, from the same command run with --design PROJECT. Runs no check and needs no KiCad. Needs Python 3.9 or newer and git 2.11 or newer only
     dir: "{{.ROOT_DIR}}"
     cmds:
       - BOARD_CHECK_KICAD_CACHE= python3 {{.HW_DIR}}/tools/board_check.py --root . --list-reads

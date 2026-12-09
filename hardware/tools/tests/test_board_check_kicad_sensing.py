@@ -386,6 +386,7 @@ class EveryTrackedDesignPassesTheSensingAndGroundReturnRules(unittest.TestCase):
         result = subprocess.run([sys.executable, os.path.join(TOOLS, "board_check.py"), "--root", board_prove.REPO, "--list-reads"],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        reads = result.stdout.splitlines()
+        # Each line is "<project> | <path>", or "shared | <path>" for a read every design has.
+        reads = [line.split(" | ")[-1] for line in result.stdout.splitlines()]
         for design in ("gate-proof", "record-keys-proof", "review-proof", "method-proof", "circuit-review-proof"):
             self.assertIn(f"hardware/proof/{design}/board-rules.yaml", reads)
