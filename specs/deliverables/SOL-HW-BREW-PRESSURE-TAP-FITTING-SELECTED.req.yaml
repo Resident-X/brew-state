@@ -8,7 +8,7 @@ text: |
   Sites the brew-path transducer's tap from the machine inspection's finding on whether a check valve lies between the brew pump's outlet and the block, by the rule DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT records; selects and judges the fitting that opens the brew path there; fixes the brew run's length and fall at that site within the drop-leg geometry the assembly record sets; and brings the bought parts and the bring-up tests to the fitting.
 
   Settled for the build:
-  - The leaf waits on the machine inspection of the brew path (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2) and is not built until that criterion's evidence is recorded. Nothing here pretends the machine was inspected.
+  - The leaf waits on the machine inspection of the brew path (DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2) and uses only that criterion's finding. Its depends-on edge names the whole inspection task, because the schema lets depends-on target only a requirement or deliverable, so the engine holds the leaf until that task finishes. Nothing here pretends the machine was inspected.
   - The siting rule is fixed: with no check valve between the pump's outlet and the block, the tap sits on the cold side between the pump and the block; with one there, or one found inside the block, it sits on the block side.
   - The tap is inserted into a line that already exists; no water path is re-routed (DEC-PLUMBING-LEFT-AS-BUILT).
   - The brew run's drop-leg geometry, gas limit and delivered temperature are those SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED sets, worked at the block-side siting, so they hold at either site.
