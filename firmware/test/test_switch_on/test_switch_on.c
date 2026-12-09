@@ -487,6 +487,37 @@ void test_a_casting_lost_after_its_open_pulse_is_not_pulsed_to_confirm(void)
     }
 }
 
+/// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: A pulse commands one heater for five whole mains cycles starting at a supply zero crossing, with every other load off, and the aggregate mains current is read over the last four cycles, ending at a zero crossing, by the same reading operation that takes the all-off readings. Cycles are counted from the zero-crossing edges the main board presents, two falling edges per mains cycle as its supply-timing front end records, so a whole cycle is two counted edges; they are never assumed from a nominal supply frequency, and a test holds the five-cycle pulse and the four-cycle reading to simulated time at the plant's supply frequency. A rise of at least 1.0 A over the post-close all-off reading of equal length, taken after load power is commanded and has settled, is a confirming draw. The heaters pulsed with the contact open are pulsed first to confirm, the coffee heater first and the steam heater only where the coffee heater does not draw, and only their draw confirms; a heater is pulsed only where its casting temperature is established (its reading carries a valid status) and below the existing protection trip point for that thermoblock; a heater not pulsed with the contact open is pulsed, if at all, only after none of those draws, and its draw never confirms (that later pulse and the outcome it gives are delivered by the cannot-run leaf). With the coffee heater injected open, load power is still confirmed by the steam heater where it was pulsed with the contact open. Where no pulsed heater gives a confirming draw (both heaters injected open), load power is released and the ready entry is never shown. A confirmed run ends with the ready entry shown on the indicator and buzzer pins: switched on, checks passed and load power confirmed with every load off, with no thermal claim. Out of scope: what follows when no heater draws, which the retry leaf delivers, and the cases where the checks cannot run.
+void test_a_casting_lost_during_the_quiet_wait_is_not_pulsed_open(void)
+{
+    const struct {
+        hw_reading_status_t status;
+        int32_t brew;
+    } cases[] = {
+        { HW_READING_FAILED, 20000 },
+        { HW_READING_VALID, (int32_t)(CONTROL_PROTECTION_TRIP_C * 1000.0f) },
+    };
+
+    for (size_t i = 0u; i < sizeof cases / sizeof cases[0]; i++) {
+        setUp();
+        press_power();
+        /* The coffee heater is chosen for its open pulse and waits its quiet
+         * interval; its casting is lost or reaches the trip point during it. */
+        for (int millis = 0; millis < 2000 && machine.state != SWITCH_ON_OPEN_PULSE_QUIET; millis++) {
+            run_ms(1u);
+        }
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_OPEN_PULSE_QUIET, machine.state);
+        TEST_ASSERT_EQUAL_UINT32(0u, machine.heater);
+        hw_sim_set_sensor(HW_SENSOR_BREW_TEMPERATURE, cases[i].status, cases[i].brew);
+        run_ms(2000u);
+
+        for (uint32_t p = 0u; p < supply.pulse_count; p++) {
+            TEST_ASSERT_EQUAL_UINT32(1u, supply.pulses[p].channel);
+        }
+        TEST_ASSERT_EQUAL_INT(SWITCH_ON_READY, machine.state);
+    }
+}
+
 /// SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C2: a heater not pulsed with the contact open never confirms
 void test_a_heater_not_pulsed_open_does_not_confirm(void)
 {
@@ -693,6 +724,7 @@ int main(void)
     RUN_TEST(test_a_rise_of_exactly_one_amp_confirms_and_less_does_not);
     RUN_TEST(test_a_casting_not_established_or_at_its_trip_point_is_not_pulsed);
     RUN_TEST(test_a_casting_lost_after_its_open_pulse_is_not_pulsed_to_confirm);
+    RUN_TEST(test_a_casting_lost_during_the_quiet_wait_is_not_pulsed_open);
     RUN_TEST(test_a_heater_not_pulsed_open_does_not_confirm);
     RUN_TEST(test_load_power_is_never_commanded_without_a_passed_open_check);
     RUN_TEST(test_the_post_close_reading_is_compared_with_the_contact_open_one);

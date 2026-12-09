@@ -219,7 +219,11 @@ static void advance(switch_on_t *machine, uint32_t now, uint32_t edges, bool new
     case SWITCH_ON_OPEN_PULSE_QUIET:
         if (edges - machine->mark_edges >= QUIET_EDGES &&
             read_current(machine, &machine->pulse_baseline_milli)) {
-            start_pulse(machine, SWITCH_ON_OPEN_PULSE, edges);
+            if (heater_may_be_pulsed(machine->heater)) {
+                start_pulse(machine, SWITCH_ON_OPEN_PULSE, edges);
+            } else {
+                next_open_pulse(machine, machine->heater + 1u, edges);
+            }
         }
         break;
     case SWITCH_ON_OPEN_PULSE:
