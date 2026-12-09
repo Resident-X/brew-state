@@ -73,9 +73,11 @@ OLD_PYTHON = '{"python": "3.12", "packages": {"build123d": "0.13.0", "trimesh": 
 FAKE_INTERPRETER = """#!/bin/sh
 if [ "$1" = "-c" ]; then printf '%s\\n' "$FAKE_VERSIONS"; exit 0; fi
 printf '%s\\n' "$*" >> "$CASE_LOG"
+env | grep -E '^(PYTEST_|CASE_HEAVY)' >> "$CASE_LOG.env"
 case "$*" in
   *"$CASE_FAIL"*) [ -n "$CASE_FAIL" ] && { echo "1 failed in 0.1s"; exit 1; } ;;
 esac
+if [ -n "$CASE_NOISE" ]; then echo "3 skipped"; echo "9 failed in 9.9s"; fi
 if [ -n "$CASE_SKIP" ]; then echo "2 passed, 1 skipped in 0.1s"; exit 0; fi
 if [ -n "$CASE_EMPTY" ]; then echo "no tests ran in 0.1s"; exit 5; fi
 echo "3 passed in 0.1s"
@@ -321,6 +323,39 @@ class CaseRounds(unittest.TestCase):
         self.assertNotEqual(0, result.returncode, result.stdout)
         self.assertIn(f"{CASE_A} (in the board tier) RAN and FAILED", result.stdout)
         self.assertIn("a skipped test is a failure here", result.stdout)
+
+    def test_the_runner_takes_no_pytest_option_from_the_callers_environment(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        self.repository.write("casedata/params.yaml", "gap: 0.8\n")
+        env_log = self.case_log + ".env"
+        if os.path.exists(env_log):
+            os.remove(env_log)
+        result = self.round(PYTEST_ADDOPTS="--heavy -k x", PYTEST_PLUGINS="nothing", CASE_HEAVY="1")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual([CASE_A], self.ran_case(result))
+        (line,) = self.case_runs()
+        self.assertNotIn("--heavy", line)
+        self.assertNotIn("-k", line.split())
+        held = ""
+        if os.path.exists(env_log):
+            with open(env_log, encoding="utf-8") as handle:
+                held = handle.read().strip()
+        self.assertEqual("", held, "the child pytest was started with a PYTEST_ or CASE_HEAVY variable")
+        self.assertIn("3 tests", result.stdout)
+
+    def test_the_counts_are_read_only_from_pytests_final_summary_line(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        self.assertEqual(({"passed": 3}, 0.1), run_case_tests.summary_counts("3 passed in 0.1s\n"))
+        self.assertEqual(({"passed": 2, "skipped": 1}, 1.5),
+                         run_case_tests.summary_counts("====== 2 passed, 1 skipped in 1.5s ======\n"))
+        self.assertEqual(({}, None), run_case_tests.summary_counts("3 skipped\nno summary here\n"))
+        self.assertEqual(({"passed": 3}, 0.1),
+                         run_case_tests.summary_counts("9 skipped in 9.9s is printed by a test\n3 passed in 0.1s\n"))
+        self.repository.write("casedata/params.yaml", "gap: 0.9\n")
+        result = self.round(CASE_NOISE="1")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn("a skipped test is a failure here", result.stdout)
+        self.assertIn(f"{CASE_A} (in the board tier) RAN and PASSED", result.stdout)
 
     def test_only_a_setting_of_exactly_one_adds_the_heavy_tests_to_the_task(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.

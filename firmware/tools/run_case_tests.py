@@ -68,6 +68,25 @@ READ_BACK = (
 )
 
 
+def clean_environment(base: dict) -> dict:
+    """The caller's environment without what would change which tests pytest runs: every PYTEST_ variable and
+    CASE_HEAVY. The heavy tests are only ever this runner's own --heavy flag."""
+    return {name: value for name, value in base.items() if not name.startswith("PYTEST_") and name != "CASE_HEAVY"}
+
+
+#: pytest's final summary line, with or without the rules -q drops: counts, then the time.
+SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+(?:, )?)+(?: \([^)]*\))?|no tests ran) in ([\d.]+)s\b", re.MULTILINE)
+
+
+def summary_counts(output: str) -> tuple[dict, float | None]:
+    """The counts and the seconds of pytest's final summary line alone; a line a test printed is not read."""
+    found = SUMMARY.findall(output)
+    if not found:
+        return {}, None
+    counts = {word: int(number) for number, word in re.findall(r"(\d+) (\w+)", found[-1][0])}
+    return counts, float(found[-1][1])
+
+
 def environment_problems(interpreter: str, pins: list[tuple[str, str]]) -> list[str]:
     """What is wrong with the CAD environment against its pins, one plain statement each; empty when it is as pinned."""
     if not os.access(interpreter, os.X_OK):
@@ -75,7 +94,7 @@ def environment_problems(interpreter: str, pins: list[tuple[str, str]]) -> list[
     packages = [name for name, _ in pins if name != "python"]
     try:
         done = subprocess.run([interpreter, "-c", READ_BACK, *packages], capture_output=True, text=True,
-                              check=False, timeout=120)
+                              check=False, timeout=120, env=clean_environment(dict(os.environ)))
         found = json.loads(done.stdout.strip().splitlines()[-1]) if done.returncode == 0 and done.stdout.strip() else None
     except (OSError, ValueError, subprocess.SubprocessError):
         found = None
@@ -104,7 +123,7 @@ def run_module(module: str, directory: str, interpreter: str, heavy: bool) -> di
     command = [interpreter, "-m", "pytest", "-p", "no:cacheprovider", "-q", unit]
     if heavy:
         command.append("--heavy")
-    environment = unit_observe.unit_environment(dict(os.environ), unit)
+    environment = unit_observe.unit_environment(clean_environment(dict(os.environ)), unit)
     try:
         done = subprocess.run(command, cwd=os.path.dirname(directory), capture_output=True, text=True, check=False,
                               env=environment, timeout=HEAVY_FILE_SECONDS if heavy else FILE_SECONDS)
@@ -114,13 +133,11 @@ def run_module(module: str, directory: str, interpreter: str, heavy: bool) -> di
         status, output = 1, f"{partial}\nthe file did not finish within {error.timeout:.0f} s and was stopped\n"
     except OSError as error:
         status, output = 1, f"could not start: {error}\n"
-    counted = re.findall(r"(\d+) passed", output)
-    timed = re.findall(r" in ([\d.]+)s", output)
-    extra = {"test_seconds": float(timed[-1])} if timed else {}
+    counts, timed = summary_counts(output)
+    extra = {"test_seconds": timed} if timed is not None else {}
     unit_observe.record_duration(unit, time.monotonic() - started, environment.get(unit_observe.OBSERVE_DIR), **extra)
-    skipped = re.findall(r"(\d+) skipped", output)
-    return {"module": module, "status": status, "tests": int(counted[-1]) if counted else 0,
-            "skipped": int(skipped[-1]) if skipped else 0,
+    return {"module": module, "status": status, "tests": counts.get("passed", 0),
+            "skipped": counts.get("skipped", 0),
             "seconds": time.monotonic() - started, "output": output}
 
 
