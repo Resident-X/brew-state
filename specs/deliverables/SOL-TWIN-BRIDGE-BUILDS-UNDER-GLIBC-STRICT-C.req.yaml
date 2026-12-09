@@ -9,6 +9,7 @@ text: |
 
   Settled for the build:
     - bridge.c states the POSIX level it needs, _POSIX_C_SOURCE 200809L, in its own file before its first include, as firmware/test/test_host_report/test_host_report.c does. No feature-test macro or language-standard change is added to the firmware's flags or to the bridge's build script: widening every native environment's library surface to fix one file would let further non-ISO names in unnoticed on either host.
+    - The guard is structural. It reads platformio.ini's [common] base_flags and [native_base] build_flags and build_src_flags, with their ${...} references expanded, and refuses any -D naming a macro of the form _*_SOURCE and any -std=gnu*. It holds bridge.c's #define _POSIX_C_SOURCE line to coming before its first #include line, comments before it allowed. It lives with the bridge's own tests in twin/bridge/test_bridge.py and needs no PlatformIO.
     - The clock stays monotonic: ISO C has no monotonic clock, and pacing against a wall clock that can step is not acceptable.
     - The bridge's behaviour, protocol and output are unchanged.
 
