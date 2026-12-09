@@ -49,6 +49,10 @@ links:
     type: justified-by
   - target: DEC-PROOF-OF-LIFE-INTERLOCK-IN-FIRST-HARDWARE
     type: justified-by
+brief_confirmation:
+  confirmer: independent brief reviewer (claude-sonnet-5-5)
+  fingerprint: e3c3bed39dfcfa66aa621fbbafc4da54307b2b439176f131b8ab3ec20b937a21
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
     class: new-condition
