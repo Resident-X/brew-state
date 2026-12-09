@@ -24,7 +24,12 @@ PRINTED_CASE = "SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-DESIGNED-TO-THE-REQUIREMEN
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/",
+    ],
     "tools": [
+        "git",
+        "kicad",
         "python",
     ],
 }

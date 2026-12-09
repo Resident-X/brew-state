@@ -36,9 +36,14 @@ FINDING_HEADER = ("| Finding | Raised by | Severity | What and where | Rule | Ad
 
 UNIT_READS = {
     "paths": [
+        "hardware/proof/review-proof/",
         "taskfiles/hardware.yml",
     ],
+    "committed": [
+        "hardware/proof/review-proof/",
+    ],
     "tools": [
+        "git",
         "python",
     ],
 }
