@@ -1119,6 +1119,46 @@ void test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table(voi
     TEST_ASSERT_FALSE(hw_sim_buzzer());
 }
 
+/// SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2: The highest-ranked active condition owns the panel, and a changed table entry changes what is shown with no code change
+void test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer(void)
+{
+    static const struct {
+        indication_condition_t owner;
+        indication_condition_t other;
+    } pairs[] = {
+        /* Keys PWR and PRG with the fault sound, never PWR, MAN and PRG. */
+        { INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF, INDICATION_CONDITION_CHECKS_CANNOT_RUN },
+        { INDICATION_CONDITION_CHECKS_CANNOT_RUN, INDICATION_CONDITION_READY },
+        { INDICATION_CONDITION_CONTACT_WELDED, INDICATION_CONDITION_LOAD_DRAWS_WHILE_OFF },
+        { INDICATION_CONDITION_LOAD_POWER_NOT_CONFIRMED, INDICATION_CONDITION_READY },
+        { INDICATION_CONDITION_READY, INDICATION_CONDITION_CHECKING_OR_RETRYING },
+    };
+
+    for (size_t pair = 0u; pair < sizeof(pairs) / sizeof(pairs[0]); pair++) {
+        const indication_entry_t *const entry = &table.entries[pairs[pair].owner];
+        const indication_rhythm_t *const rhythm = &table.rhythms[entry->rhythm];
+        const indication_sound_t *const sound = &table.sounds[entry->sound];
+        bool active[INDICATION_CONDITION_COUNT] = { false };
+        indication_render_t render;
+        char message[32];
+
+        (void)snprintf(message, sizeof(message), "pair %u", (unsigned)pair);
+        indication_render_init(&render);
+        active[pairs[pair].owner] = true;
+        active[pairs[pair].other] = true;
+        for (uint32_t t = 0u; t < 4000u; t++) {
+            indication_render_step(&render, &table, active, 100u + t);
+            const uint32_t period = rhythm->on_ms + rhythm->off_ms;
+            const bool on = rhythm->off_ms == 0u || t % period < rhythm->on_ms;
+            const uint32_t beat = sound->on_ms + sound->off_ms;
+            const bool sounding = (sound->repeat == INDICATION_REPEAT_REPEATING || t / beat < sound->beeps) &&
+                                  t % beat < sound->on_ms;
+            TEST_ASSERT_EQUAL_UINT32_MESSAGE(on ? entry->keys : 0u, hw_sim_indicators(), message);
+            TEST_ASSERT_EQUAL_MESSAGE(entry->sounds && sounding, hw_sim_buzzer(), message);
+        }
+    }
+}
+
 static void tap_power(void)
 {
     hw_sim_set_key(HW_PANEL_KEY_POWER, true);
@@ -1891,6 +1931,7 @@ int main(void)
     RUN_TEST(test_checking_is_shown_from_the_table_while_the_sequence_runs);
     RUN_TEST(test_ready_is_shown_from_the_table_and_sounds_once);
     RUN_TEST(test_the_renderer_follows_a_repeating_sound_and_a_rhythm_from_the_table);
+    RUN_TEST(test_the_highest_ranked_active_condition_alone_reaches_the_keys_and_buzzer);
     RUN_TEST(test_a_welded_contact_is_found_before_load_power_and_shown_as_disconnect);
     RUN_TEST(test_a_weld_is_found_by_the_steam_heater_when_the_coffee_casting_may_not_be_pulsed);
     RUN_TEST(test_the_next_press_after_the_weld_is_gone_runs_through_to_ready);
