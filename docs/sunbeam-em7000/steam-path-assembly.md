@@ -62,7 +62,7 @@ port = air + (inlet − air) / cosh(mL), with m = √(G ⁄ kA)
 | Air round the leg | 70 °C | `controller-board-design-constraints.md` § Enclosure air temperature, a project assumption stated for the controller's enclosure and **applied here to the leg's position, which nothing has measured**. The result moves with it |
 | Bore area, wall area | 3.14 mm², 9.42 mm² | π × 1², π × (2² − 1²) |
 | Water conductivity | 0.68 W/m·K, the highest liquid water reaches | IAPWS R15-11 (a property of water) |
-| PTFE conductivity | 0.25 W/m·K | Teflon PTFE Properties Handbook, typical value, as relayed by a web search of 2026-12-09 (a secondary copy) |
+| PTFE conductivity | 0.25 W/m·K | Chemours, Teflon PTFE Properties Handbook (T20), typical value, Table 1, page 6; page 27 gives the same average over 20 to 260 °C |
 | Heat-transfer coefficient to the air, radiation neglected | 2 W/m²·K | Project assumption, taken low so that the leg cools less than it will |
 | kA, G, m | 0.25 × 9.42×10⁻⁶ + 0.68 × 3.14×10⁻⁶ = 4.49×10⁻⁶ W·m/K; 1 ⁄ (ln 2 ⁄ (2π × 0.25) + 1 ⁄ (2 × 2π × 0.002)) = 0.0249 W/m·K; 74.4 per metre | Computed |
 
@@ -308,6 +308,7 @@ All on 2026-12-09. Page numbers are the PDF's.
 | T17 | Ashcroft G2, `G2_transducer_ds_RevE_19-Nov-25` | https://www.ashcroft.com/wp-content/uploads/2020/09/datasheet-ashcroft-g2-pressure-transducer.pdf |
 | T18 | Gems 3100 Series, a hosted copy | https://static.datasheets.com/doc/6756191-gems-sensors-3100b0010g05g000-ds.pdf |
 | T19 | SERTO, PTFE tube, product page | https://www.serto.com/en/online-shop/tubes-hoses/plastic/polytetrafluorethylene-tube-ptfe.html |
+| T20 | Chemours, *Teflon PTFE Fluoropolymer Resins Properties Handbook*, C-11547 (3/18), read 2026-12-09 from the Internet Archive copy of 2022-05-10 of the maker's file | https://web.archive.org/web/20220510010323id_/https://www.teflon.com/en/-/media/files/teflon/teflon-ptfe-properties-handbook.pdf |
 | A1 to A3 | Distributor listings, as returned by a web search | A1 https://uk.rs-online.com/web/p/compression-fittings/0439824; A2 https://jjairsystems.co.uk/product-category/pneumatics/compression-fittings/legris-0114-stud-fitting/ and https://shop.eriks.be/en/pneumatic-components-fittings-tubings-compression-fittings/0114-series-brass-female-stud-coupling-bsp-parallel-thread-pr-ec010331-0027/; A3 https://www.labfriend.co.nz/ptfe-tubing-200-x-400mm-100-mm-wall-pack-of-10-m and https://fishersci.ie/shop/products/bola-ptfe-tubing-32/15243179 |
 | A4 | Duncan Rogers, Parker Legris product pages and price list, read directly | https://www.duncanrogers.com/pneumatics/fittings/legris%2Dcompression%2Dmetric%2Dfittings%2D4mm%2D28mm/220 and https://www.duncanrogers.com/brands/Legris/72 |
 | A5 | Ashcroft S1 quotation sources | https://www.ashcroft.com/products/pressure/pressure-sensors/s1-pressure-transducer/ ; https://www.collinspipe.com/product-series/ashcroft-s1-oem-pressure-transducer ; https://kodiakcontrols.com/pressure-instruments/pressure-transducers/oem-transducers/ashcroft-s1-oem-pressure-transducer/ |
