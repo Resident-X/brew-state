@@ -151,9 +151,13 @@ or against that.
 
   When unsure between two tiers, take the lower and escalate only on evidence from the work.
 
-  **Exception: the readiness pass is not constrained by this rule.** It runs at the tier the workflow
-  recommends (`/stage0-build`'s tier column, which is reasoning-tier). A readiness miss comes back as a
-  fix round that costs several times the tier difference, so the pass keeps the judgement tier.
+  **Exception: the readiness pass and the brief review are not constrained by this rule.** The readiness
+  pass runs at the tier the workflow recommends (`/stage0-build`'s tier column, which is reasoning-tier),
+  and the brief review (`/stage0-build` Step 1b, WF-REVIEW on a leaf's brief) runs at the tier the engine
+  recommends for its reviewer state. Both judge whether every decision a leaf needs is settled; a miss
+  comes back as a fix round that costs several times the tier difference, so they keep the judgement
+  tier. A mid-tier brief review once passed over a missing accuracy requirement that the judgement tier
+  caught on its first round.
 - Branch: `req/{REQ-ID}/{short-slug}`. Never push to `main`; PRs only. The tracked
   `.githooks/pre-push` hook refuses it, but it is a catch for the mistake, not enforcement: it is inert
   until `task repo:hooks` points `core.hooksPath` at that directory (`task sc:init` and `task sc:update`
