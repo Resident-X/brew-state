@@ -4,12 +4,12 @@
  "printer": "generic open-frame 220 x 220 x 250, 0.4 mm nozzle, 0.2 mm layers, ASA 245/100, brim, draft shield",
  "slicer": "PrusaSlicer-2.9.7 based on Slic3r (with GUI support)",
  "inputs": {
-  "params.yaml": "49cd571b54fa86925982624647907cba3d2056c4a66d7152a805b88f15d1939c",
-  "case.py": "e600debe80d1f2612d23796661757e53b447dfba6b8c73403b13c3e98f91db43",
+  "params.yaml": "67c810534575e43f5bb083eeeee4da5cd097a8ec971d73da5d0d1898999c8cc6",
+  "case.py": "21f665b1c2856e7f66ec0f68f2bdab1e28f6473578f01f613fc6237e3758341f",
   "check.py": "ae6a8afb5d39e1680c38fd1888469ce79ce88116b8643af6cd9557f7539d06b2",
-  "core.py": "8e8c7e2f66186df1f979a442bc65df133484b8ab4e941e57b9f31bee1748af9c",
+  "core.py": "9c524e8c79c57dcc68750f0ed3ac3c4da0e7ab8702cc8346ca46692a2c39b10a",
   "skins.py": "2528371038564f8b980d15ea12bc3a6bd8e78781bab21285d55272437f709231",
-  "solids.py": "57eca12ae70ef6c220dd384f584cf9cdcc7fae55d6c329e742b52793e87cd7ba",
+  "solids.py": "598ef651388c9b695f12dc7afd93da79a6cf42cae35d7c9548987713b12efe84",
   "streamlines.py": "49472c0790a33ef1b132b12933a060ad0c9606e55a7bde9b33528245ebdd681b",
   "logo.py": "b2a1e19eb5545f634f2cda4b9eb9927b14924916f3aeb2b0f696505d737b4385",
   "staircase-logo.svg": "c15d6497ba90370fb6d58125ae2580c2a114b3695a209b5048fe5724c0ac9e84",
@@ -17,7 +17,7 @@
   "support-auto.ini": "8aef9296943b4973f2f562b51374641fa93b9d37187a16896606b2e3862576ae",
   "../heater-wall-board.kicad_pcb": "6a86f69a05d9ee4958cdbff81f89b8eaa3be4fae7f137e7940b8ffecc5278ca7",
   "../heater-wall-board.kicad_pro": "f22c628a14ce66a5e375c66b6ffbd6c47bbaa38cb36de9dea18a6a5c66d73f01",
-  "../separation-basis.yaml": "133115d60de9aff5be96e8dd9c5303853cc858b6a07e61af2b3da0dd3b0e907d",
+  "../separation-basis.yaml": "be24040621e223954569e3bc7aa1e64cf27608a554ced56b07e73db09c68b90c",
   "../../../tools/board_geometry.py": "1cd390377903053cd48d33f397468b8ed7e7686477589892af09233203f0f113",
   "../../../tools/sexpr.py": "f74f214bd330c46ffecc896c0879ca114e6d84db3788d7bf262ae127b33482a0",
   "out/tray.print.stl": "1651b304edce164fcd91fb2bae8d35a6c206f13dc787285dc9669f95f449c8d3"
@@ -104,7 +104,7 @@
      6.6
     ],
     "filament_mm": 764.2,
-    "segments": 10754,
+    "segments": 10755,
     "model_frame": {
      "u_mm": [
       -13.51,
@@ -1686,7 +1686,7 @@
      6.6
     ],
     "filament_mm": 277.7,
-    "segments": 4267,
+    "segments": 4265,
     "model_frame": {
      "u_mm": [
       -13.51,
