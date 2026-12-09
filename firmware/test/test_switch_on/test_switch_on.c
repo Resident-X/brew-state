@@ -53,8 +53,6 @@ static struct {
      * (0: never), as a contact closing late behind one does. */
     int32_t late_load_ma;
     uint32_t late_load_after_pulses;
-    /* Crossings after a pulse ends that its heater's current still flows, as a
-     * heater does in its last half-cycle. */
     hw_reading_status_t reading_status;
     int32_t history[HISTORY];
     uint32_t halves;
