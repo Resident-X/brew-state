@@ -1,12 +1,12 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C3
 type: criterion
-title: The constraints record states that no transducer is chosen and hands its marks on the fitted part to the leaf that records the owner's choice
+title: The constraints record states that no transducer is chosen and hands its marks on each fitted part to the leaf that records the owner's choice for that channel
 status: active
 version: 3
 measurement_type: binary
 verification: inspection
 text: |
-  The constraints record no longer states that a steam-path transducer is selected: where it says the part selected on 2026-12-09 is in the steam-path assembly record, it states instead that the class and candidates are there and that no part is chosen. The row for the fitted barrier parts, which states the pressure sensors' insulation is not a barrier part, is confirmed ended. The rows held against the transducer actually fitted, its figures against the basis and its price and stock, and the list of open readings that names the steam-path transducer, name SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED as the work that ends them, in place of the partition criterion. A row naming another owner is left to that owner. Out of scope: ending the marks on the fitted part, which waits on the owner's choice.
+  The constraints record no longer states that a steam-path transducer is selected: where it says the part selected on 2026-12-09 is in the steam-path assembly record, it states instead that the class and candidates are there and that no part is chosen. The row for the fitted barrier parts, which states the pressure sensors' insulation is not a barrier part, is confirmed ended. The rows held against the steam-path transducer actually fitted, its figures against the basis and its price and stock, and the list of open readings that names it, name SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED as the work that ends them, in place of the partition criterion; any row held against the brew-path transducer actually fitted names SOL-HW-BREW-PRESSURE-TRANSDUCER-CHOICE-RECORDED. A row naming another owner is left to that owner. Out of scope: ending the marks on the fitted parts, which waits on the owner's choice.
 links:
   - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
     type: criterion-of

@@ -1,12 +1,12 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED.C1
 type: criterion
-title: Each channel's chosen transducer is recorded with its order code, where it is bought, its insulation as published and its bring-up limit
+title: The steam-path transducer the owner chooses is recorded with its order code, where it is bought, its insulation as published and its bring-up limit
 status: active
 version: 1
 measurement_type: binary
 verification: inspection
-text: |-
-  For each channel, the steam-path and the brew-path, the steam-path assembly record names the part the owner chooses from the candidates it lists as qualifying for that channel's class, with the owner's words and the day chosen, the order code, where it is bought, the price, pack and stock read that day, and, for a candidate listed as conditional, each confirmation the record names, as its maker or seller gives it in writing, with its date. It records the part's circuit-to-body insulation as its maker publishes it: a withstand with its test voltage, duration, test points and rated working isolation voltage where published, an insulation resistance where that is what is published, each recorded as such, and nothing where nothing is published. It names the bring-up limit the record states for that candidate, which bring-up holds the part to before it is fitted. The bought-parts table names the chosen part in place of the pending choice. Out of scope: specifying the class, judging the candidates and stating their limits.
+text: |
+  The steam-path assembly record names the steam-path part the owner chooses from the candidates it lists as qualifying for the steam-path class, with the owner's words and the day chosen, the order code, where it is bought, the price, pack and stock read that day, and, for a candidate listed as conditional, each confirmation the record names, as its maker or seller gives it in writing, with its date. It records the part's circuit-to-body insulation as its maker publishes it: a withstand with its test voltage, duration, test points and rated working isolation voltage where published, an insulation resistance where that is what is published, each recorded as such, and nothing where nothing is published. It names the bring-up limit the record states for that candidate, which bring-up holds the part to before it is fitted. The bought-parts table's steam-path row names the chosen part in place of the pending choice. Out of scope: the brew-path choice, specifying the class, judging the candidates and stating their limits.
 links:
   - target: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED
     type: criterion-of

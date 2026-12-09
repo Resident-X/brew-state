@@ -1,0 +1,12 @@
+id: SOL-HW-BREW-PRESSURE-TRANSDUCER-CHOICE-RECORDED.C2
+type: criterion
+title: Every record that holds the brew-path choice as pending names the chosen part
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The bought-parts table's brew-path row, any row of the constraints record that names this leaf as the work that ends it, and every other document that holds the brew-path transducer's choice as pending, found by searching the repository and listed, name the chosen part with its figures and source, and each pending mark on it is removed. Out of scope: marks on the steam-path transducer.
+links:
+  - target: SOL-HW-BREW-PRESSURE-TRANSDUCER-CHOICE-RECORDED
+    type: criterion-of

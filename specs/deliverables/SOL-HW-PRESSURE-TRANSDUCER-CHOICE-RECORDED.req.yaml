@@ -1,15 +1,15 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED
 type: deliverable
 category: solution
-title: Each channel's pressure transducer the owner chooses is recorded with its insulation as published and its bring-up limit, and the constraints record's marks on the fitted part are ended
+title: The steam-path pressure transducer the owner chooses is recorded with its insulation as published and its bring-up limit, and the constraints record's marks on it are ended
 status: active
 version: 1
 text: |
-  Records, for each channel, the steam-path and the brew-path, the pressure transducer the owner chooses from the qualifying candidates the steam-path assembly record lists, with its circuit-to-body insulation as its maker publishes it and the bring-up limit the record states for that candidate, and ends the constraints record's marks on the transducer actually fitted.
+  Records the steam-path pressure transducer the owner chooses from the qualifying candidates the steam-path assembly record lists for the steam-path class, with its circuit-to-body insulation as its maker publishes it and the bring-up limit the record states for that candidate, and ends the constraints record's marks on the steam-path transducer actually fitted. The brew-path choice is recorded by its own leaf, so this one never waits on it.
 
   Settled for the build:
-  - The choice is the owner's, made when he has settled availability and price. The builder does not choose, and the leaf stays unbuilt until the owner states his choice for each channel.
-  - Nothing else depends on this leaf; the class, the candidates, the brew run and every candidate's bring-up limit are settled before it.
+  - The choice is the owner's, made when he has settled availability and price. The builder does not choose, and the leaf stays unbuilt until the owner states his choice for the steam path.
+  - Nothing else depends on this leaf; the class, the candidates and every candidate's bring-up limit are settled before it.
   - A candidate the record lists as conditional is chosen only with its maker's or seller's written confirmation of each condition recorded with its date.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C2
@@ -22,8 +22,6 @@ links:
     type: justified-by
   - target: DEC-UNPUBLISHED-MAKER-FIGURES-CARRIED-TO-BRING-UP
     type: justified-by
-  - target: REQ-MEASUREMENT-001.C7
-    type: targets
   - target: REQ-MEASUREMENT-001.C8
     type: targets
 design_question_answers:
@@ -36,10 +34,10 @@ design_question_answers:
   - answered_by: SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED.C1
     class: consumer-self-sufficiency
 interfaces:
-  - docs/sunbeam-em7000/steam-path-assembly.md candidate lists, priced options and per-candidate bring-up limits, as SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED leaves them
+  - docs/sunbeam-em7000/steam-path-assembly.md steam-path candidate list, priced options and per-candidate bring-up limits, as SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED leaves them
   - DEL-HW-BRING-UP.C27 bench insulation check, which reads the chosen part's limit
 locus:
   - marking: existing
-    ref: docs/sunbeam-em7000/templates/steam-path-assembly.md.tmpl and the generated steam-path-assembly.md, sections What is bought, Steam-path transducer and Brew-path transducer
+    ref: docs/sunbeam-em7000/templates/steam-path-assembly.md.tmpl and the generated steam-path-assembly.md, sections What is bought and Steam-path transducer
   - marking: existing
     ref: docs/sunbeam-em7000/templates/controller-board-design-constraints.md.tmpl and the generated controller-board-design-constraints.md, sections Pending marks and Readings left open

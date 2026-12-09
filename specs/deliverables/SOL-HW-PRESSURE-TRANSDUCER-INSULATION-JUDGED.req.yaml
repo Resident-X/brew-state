@@ -4,14 +4,15 @@ category: solution
 title: The brew run is designed as a drop leg and the brew candidates re-judged against what it delivers, each candidate's bring-up insulation limit is stated, and the constraints record states that no transducer is chosen
 status: active
 version: 3
-text: |
-  Designs the brew run as a drop leg, like the steam-path condensate leg, and works the temperature it delivers to the brew-path transducer's port at the hotter tap siting; revises the brew-path class's temperature rating to that delivered temperature and re-judges the candidates against it, so the owner's choice has priced options; states, for every candidate on each channel, the limit its bring-up insulation measurement is held to; records that both pressure sensors' wetted bodies sit in earth-referenced water, so their insulation is functional and not a barrier (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); and corrects the constraints record where it states a transducer is selected, handing its marks on the fitted part to the leaf that records the owner's choice. Nothing here waits on that choice or on the inspection that sites the brew tap.
+text: |+
+  Designs the brew run as a drop leg, like the steam-path condensate leg, and works the temperature it delivers to the brew-path transducer's port at the hotter tap siting; revises the brew-path class's temperature rating to that delivered temperature and re-judges the candidates against it, so the owner's choice has priced options; states, for every candidate on each channel, the limit its bring-up insulation measurement is held to; records that both pressure sensors' wetted bodies sit in earth-referenced water, so their insulation is functional and not a barrier (DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL); and corrects the constraints record where it states a transducer is selected, handing its marks on each fitted part to the leaf that records the owner's choice for that channel. Nothing here waits on either choice or on the inspection that sites the brew tap.
 
   Settled for the build:
   - The work extends the existing steam-path assembly record and its template (docs/sunbeam-em7000/templates/steam-path-assembly.md.tmpl and the controller-board-design-constraints.md.tmpl beside it); the documents are regenerated from those templates and held by the component document check.
   - The brew run's tube and fittings stay judged at 15 bar and 113 °C, the water at the top of the run. Only the transducer's own temperature rating follows the delivered temperature.
   - The method of the steam-path leg's analysis (§ Temperature delivered to the transducer port: the tube as a fin ending insulated, the gas compression that carries water down, the air round the leg at the enclosure figure) is reused, with the brew run's inputs.
   - The owner's choice of part is not made here, and no candidate is chosen by the builder.
+
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C3
     type: derives-from
@@ -28,6 +29,8 @@ links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C8
     type: derives-from
   - target: REQ-MEASUREMENT-001.C7
+    type: targets
+  - target: REQ-MEASUREMENT-001.C8
     type: targets
 design_question_answers:
   - answered_by: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C5
