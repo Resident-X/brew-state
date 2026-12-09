@@ -1627,12 +1627,12 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         return record
 
     def assert_pins(self, machine, since_s):
+        until = machine.report()["sim_s"]
         changes = [r for r in machine.lines()
                    if r.get("reason") == "change" and r["sim_s"] > since_s]
         self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
                             for r in changes))
         # The fault sound, two beeps once, and the keys still flashing after it.
-        until = machine.report()["sim_s"]
         assert_finite_sound(self, changes, 2, until)
         assert_flashing_to(self, changes, "load-draws-while-off", until)
 
