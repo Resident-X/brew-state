@@ -2,9 +2,11 @@
 
 Run from twin/bridge:  python3 -m unittest
 """
+import configparser
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -403,6 +405,92 @@ class EndToEnd(unittest.TestCase):
         self.assertFalse(run.thread.is_alive())
         self.assertEqual(run.code, 3)
         run.dir.cleanup()
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PLATFORMIO_INI = os.path.join(os.path.dirname(os.path.dirname(HERE)), "firmware", "platformio.ini")
+BRIDGE_C = os.path.join(HERE, "bridge.c")
+SHARED_FLAG_KEYS = (("common", "base_flags"), ("native_base", "build_flags"), ("native_base", "build_src_flags"))
+FEATURE_MACRO_DEFINE = re.compile(r"^-D\s*_[A-Z0-9_]*_SOURCE(=.*)?$")
+
+
+def expand_flags(ini_text, section, key):
+    """The value of section.key with every ${section.key} reference expanded."""
+    parser = configparser.RawConfigParser(interpolation=None)
+    parser.read_string(ini_text)
+
+    def expand(value, depth=0):
+        if depth > 10:
+            raise ValueError("reference loop in " + value)
+        return re.sub(r"\$\{([^.}]+)\.([^}]+)\}",
+                      lambda m: expand(parser.get(m.group(1), m.group(2), fallback=""), depth + 1), value)
+
+    return " ".join(expand(parser.get(section, key, fallback="")).split())
+
+
+def flag_violations(flags):
+    """Flags naming a feature-test macro or a GNU language standard."""
+    tokens = flags.split()
+    found = []
+    for i, token in enumerate(tokens):
+        if token == "-D" and i + 1 < len(tokens):
+            token = "-D " + tokens[i + 1]
+        if FEATURE_MACRO_DEFINE.match(token) or token.startswith("-std=gnu"):
+            found.append(token)
+    return found
+
+
+def posix_define_precedes_first_include(source):
+    """True when `#define _POSIX_C_SOURCE` comes on a line before the first `#include`."""
+    define = include = None
+    for number, line in enumerate(source.splitlines()):
+        if define is None and re.match(r"\s*#\s*define\s+_POSIX_C_SOURCE\b", line):
+            define = number
+        if include is None and re.match(r"\s*#\s*include\b", line):
+            include = number
+    return define is not None and include is not None and define < include
+
+
+class StrictCStandardHeld(unittest.TestCase):
+    def test_shared_native_flags_name_no_feature_macro_and_no_gnu_standard(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        with open(PLATFORMIO_INI) as handle:
+            text = handle.read()
+        flags = {}
+        for section, key in SHARED_FLAG_KEYS:
+            flags[(section, key)] = expand_flags(text, section, key)
+            self.assertEqual(flag_violations(flags[(section, key)]), [], (section, key))
+        self.assertIn("-std=c11", flags[("native_base", "build_flags")])
+
+    def test_bridge_states_its_posix_level_before_its_first_include(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        with open(BRIDGE_C) as handle:
+            self.assertTrue(posix_define_precedes_first_include(handle.read()))
+
+    def test_flag_check_catches_feature_macros_and_gnu_standards(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        self.assertEqual(flag_violations("-std=c11 -O1 -Wall"), [])
+        self.assertEqual(flag_violations("-std=c11 -D_GNU_SOURCE"), ["-D_GNU_SOURCE"])
+        self.assertEqual(flag_violations("-D _POSIX_C_SOURCE=200809L -O1"), ["-D _POSIX_C_SOURCE=200809L"])
+        self.assertEqual(flag_violations("-D_DEFAULT_SOURCE=1"), ["-D_DEFAULT_SOURCE=1"])
+        self.assertEqual(flag_violations("-std=gnu11"), ["-std=gnu11"])
+        self.assertEqual(flag_violations("-DNDEBUG -DUSE_SOURCE_MAP"), [])
+
+    def test_flag_expansion_follows_references_so_a_hidden_macro_is_seen(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        ini = "[common]\nbase_flags = -std=c11 -D_GNU_SOURCE\n[native_base]\nbuild_flags = ${common.base_flags} -O1\n"
+        self.assertEqual(expand_flags(ini, "native_base", "build_flags"), "-std=c11 -D_GNU_SOURCE -O1")
+        self.assertEqual(flag_violations(expand_flags(ini, "native_base", "build_flags")), ["-D_GNU_SOURCE"])
+
+    def test_source_check_catches_a_late_or_missing_define(self):
+        # SOL-TWIN-BRIDGE-BUILDS-UNDER-GLIBC-STRICT-C.C1: The twin bridge compiles, links and passes its tests under GCC with glibc at the firmware's C standard
+        good = "/* why */\n#define _POSIX_C_SOURCE 200809L\n\n#include <time.h>\n"
+        late = "#include <time.h>\n#define _POSIX_C_SOURCE 200809L\n"
+        missing = "/* none */\n#include <time.h>\n"
+        self.assertTrue(posix_define_precedes_first_include(good))
+        self.assertFalse(posix_define_precedes_first_include(late))
+        self.assertFalse(posix_define_precedes_first_include(missing))
+        self.assertFalse(posix_define_precedes_first_include(""))
 
 
 if __name__ == "__main__":
