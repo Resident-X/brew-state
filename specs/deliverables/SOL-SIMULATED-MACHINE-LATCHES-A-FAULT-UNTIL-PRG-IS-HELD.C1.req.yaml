@@ -6,7 +6,7 @@ version: 1
 measurement_type: binary
 verification: test
 text: |-
-  Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
+  Every fault that only an acknowledgement at the panel releases survives a reset and a loss of mains: at start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it (an entry that does not verify shows as 'load draws while commanded off') with load power not commanded, and the power key does nothing, until PRG is held for 2 s. The fault's cause going away does not release it. Emulation tests take a draw found in service, a draw found at switch-on and a corrupted newest entry, each through a controller reset and through a mains removal with flash retained, and with the injection cleared, and show the condition on the decoded indicators and load power never commanded before the acknowledgement. Out of scope: faults that the power key leaves, which are not latched.
 links:
   - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD
     type: criterion-of

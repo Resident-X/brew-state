@@ -1,12 +1,12 @@
 id: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
 type: criterion
-title: After release three windows decide between the acknowledgeable latch and the contact-welded condition
+title: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
 status: active
 version: 1
 measurement_type: binary
 verification: test
 text: |-
-  After releasing load power the firmware waits the 200 ms settle and judges 3 windows against the same switch-on baseline. Current still 50 mA or more above it raises the existing contact-welded condition, which tells the operator to disconnect at the wall and which PRG does not acknowledge, and the observation is marked as found in service so a retained record can name the ambiguity between a welded contact and a draw path that does not pass through the contact. Current below it latches 'load draws while commanded off', acknowledged at the panel. Emulation tests show a shorted heater switch alone ends in the latched condition, and a shorted heater switch with the load-power contact injected welded ends in the contact-welded condition with all five key indicators fast flashing. Out of scope: writing the retained record itself.
+  After releasing load power the firmware waits the 200 ms settle and judges 3 windows against the same switch-on baseline. Where 3 of 3 windows are still at or above the trip level, the outcome is welded-or-bypass: the existing contact-welded condition, which tells the operator to disconnect at the wall and which PRG does not acknowledge before a restart, and the observation is marked as found in service so a retained record can name the ambiguity between a welded contact and a draw path that does not pass through the contact. Where fewer than 3 are, it latches 'load draws while commanded off', acknowledged at the panel. Emulation tests show a shorted heater switch alone ends in the latched condition, and a shorted heater switch with the load-power contact injected welded ends in the contact-welded condition with all five key indicators fast flashing; and a persisting draw that stops after 1 or after 2 of the judged windows ends in the latched condition. Out of scope: writing the retained record itself.
 links:
   - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
     type: criterion-of

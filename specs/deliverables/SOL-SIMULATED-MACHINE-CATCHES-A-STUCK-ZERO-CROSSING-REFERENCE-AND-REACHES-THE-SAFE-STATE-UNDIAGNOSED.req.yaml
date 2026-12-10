@@ -1,11 +1,11 @@
 id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
 type: deliverable
 category: solution
-title: A zero-crossing reference held high or low is caught with load power kept, and every in-service fault reaches the safe state whatever its cause
+title: A zero-crossing reference held high or low is caught with load power kept, and every injected draw or lost reference releases load power whatever its cause
 status: active
 version: 1
 text: |-
-  The simulated machine injects ZC_IN held high and held low; with load power kept, no edge for more than 25 ms releases load power and raises the existing checks-cannot-run condition, and every fault the machine can inject in service reaches the same safe state with no cause assigned.
+  The simulated machine injects ZC_IN held high and held low; with load power kept, no edge for more than 25 ms releases load power and raises the existing checks-cannot-run condition, and each of these in-service faults releases load power with every load off and no cause assigned: each of the four loads (coffee heater, steam heater, pump and valve) stuck on or shorted while commanded off, the partly failed heater chain current, the zero-crossing reference held high and the zero-crossing reference held low.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C11
     type: derives-from

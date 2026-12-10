@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Only an acknowledgement at the panel releases it. A reset or loss of mains does not release it. A welded load-power contact is the one exception: no act at the panel can release it, so it is recorded rather than latched and the next switch-on's checks find it again.
+  Only an acknowledgement at the panel releases it. A reset or loss of mains does not release it.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of

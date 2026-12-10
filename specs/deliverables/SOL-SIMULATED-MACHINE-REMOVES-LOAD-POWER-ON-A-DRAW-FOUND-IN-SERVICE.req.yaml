@@ -5,7 +5,7 @@ title: A draw found while load power is kept stops the proof of life, opens the 
 status: active
 version: 1
 text: |-
-  A draw detected in service releases load power by stopping the proof of life with every load commanded off, keeps it released until acknowledged, and after the 200 ms settle judges three windows against the same baseline to raise either the acknowledgeable latch or the existing contact-welded condition.
+  A draw detected in service releases load power by stopping the proof of life with every load commanded off, keeps it released until acknowledged, and after the 200 ms settle judges three windows against the same baseline to raise either the latched draw fault or the welded-or-bypass outcome, shown as contact welded; once a draw is detected the outcome is never less than the latched draw fault.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C12
     type: derives-from

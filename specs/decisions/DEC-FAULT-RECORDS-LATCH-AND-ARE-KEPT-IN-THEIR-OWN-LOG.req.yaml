@@ -6,11 +6,11 @@ status: active
 version: 1
 decided_by: claude-opus-5-5-session
 text: |
-  Latch. A fault that only an acknowledgement at the panel releases survives a reset and a loss of mains. At start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it, with load power not commanded, until PRG is held for 2 s. A welded contact is recorded but not latched: it keeps the behaviour of DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS, standby after a reset and found again at the next switch-on.
+  Latch. A fault that only an acknowledgement at the panel releases survives a reset and a loss of mains. At start, if the newest fault-log entry is such a fault not yet acknowledged, or does not verify, the machine comes up showing it, with load power not commanded, until PRG is held for 2 s; an entry that does not verify shows as a load drawing while commanded off. Only a weld found by the switch-on checks is recorded and not latched: it keeps the behaviour of DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS, standby after a reset and found again at the next switch-on. The welded-or-bypass outcome of a draw found in service is latched: before a restart it shows the contact-welded indication and no key releases it; it survives a reset and a loss of mains, shows again at start, and is then released only by holding PRG for 2 s, after which the next switch-on runs its full checks.
 
   Store. Fault records form their own append-only log over two 128 KiB flash sectors in bank 2, and the older sector is erased only when the current one is full. A start counter uses a second such log over two more sectors. The calibration record's sector is not touched. Load power is removed before anything is written, a sector is erased only with load power released, and a failed write never changes the safe state or what the panel shows.
 
-  Entry. One 32-byte flash word, carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. Every entry into a condition that needs the user or tells them to disconnect writes one record. It records the observation and names no cause or heater.
+  Entry. One 32-byte flash word, carrying its type, layout version and check value: kind (fault or acknowledgement), sequence number, condition, found at switch-on or in service, measured mA, baseline mA, calibration state, whether load power was commanded, start number, and non-wrapping seconds since that start. Every entry into a condition that needs the user or tells them to disconnect writes one record. It records the observation and names no cause or heater. A draw found in service is recorded as soon as load power is released, before it is judged, and restoring a latched fault at start writes no new record.
 
   When. A record's time is its order, the start number and the seconds since that start, since the boards hold no retained clock.
 
@@ -18,7 +18,7 @@ text: |
 rationale: |
   Context: the safe state after a fault latches until a person acts, a power cut or reset is not a person acting, and the faults are intermittent as often as permanent. The builder reads, months later, what was observed and when. The controller's clock domain is supplied from the logic rail, so no time of day survives power-off, and a fitted low-speed crystal does not change that.
 
-  Trade-offs: 131072 / 32 = 4096 slots per sector, so at least 4096 entries are always kept, at least 2048 faults with their acknowledgements. At 5 starts a day (1825 a year) one start-log sector lasts about 2.2 years. A sequence number with no start log saves two sectors but cannot tell today's fault from one months old. Sharing the calibration sector would let a record write erase the calibration, whose write erases its whole store. Ignoring a newest entry that does not verify fails open, since a write cut off by the power loss is the likely cause. Latching a weld would leave a fault no key could release.
+  Trade-offs: 131072 / 32 = 4096 slots per sector, so at least 4096 entries are always kept, at least 2048 faults with their acknowledgements. At 5 starts a day (1825 a year) one start-log sector lasts about 2.2 years. A sequence number with no start log saves two sectors but cannot tell today's fault from one months old. Sharing the calibration sector would let a record write erase the calibration, whose write erases its whole store. Ignoring a newest entry that does not verify fails open, since a write cut off by the power loss is the likely cause. A weld found at switch-on needs no latch, since the same checks find it again. The in-service welded-or-bypass outcome is latched because a bypass path sits inside the next contact-open baseline and the switch-on checks cannot see it.
 
   Reversibility: cheap until records exist on a built machine; after that the layout version lets a later layout be told apart. No board changes.
 
@@ -32,8 +32,8 @@ options_considered:
     reason_rejected: Today's fault cannot be told from one months old
   - option: Ignore a newest entry that does not verify
     reason_rejected: Fails open after a write cut off by power loss
-  - option: Latch a welded contact too
-    reason_rejected: No key could ever release it
+  - option: Latch a weld found at switch-on too
+    reason_rejected: The switch-on checks find it again, and no key clears it while it shows
   - option: Hold the latch in memory only
     reason_rejected: A power cut would release a fault without a person acting
 chosen: A latched, append-only log of 32-byte records in its own bank-2 sectors, with a start counter for when

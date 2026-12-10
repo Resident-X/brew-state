@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |-
-  The injection holds the zero-crossing reference, ZC_IN, high and, separately, low, whatever the plant does.
+  The injection holds the zero-crossing reference, ZC_IN, high and, separately, low, whatever the plant does. A stuck input so caught leaves the machine held off in the checks-cannot-run condition, which the power key leaves; that condition is outside the acknowledgement of DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3 and .C6.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of

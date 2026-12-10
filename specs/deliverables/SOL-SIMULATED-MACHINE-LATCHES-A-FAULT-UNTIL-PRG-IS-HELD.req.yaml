@@ -5,7 +5,7 @@ title: An acknowledgeable fault survives a reset and a loss of mains and is rele
 status: active
 version: 1
 text: |-
-  At start the newest fault-log entry decides whether the machine comes up showing an unacknowledged fault with load power not commanded; only holding PRG for 2 s releases it and writes the acknowledgement, while a welded contact is recorded but not latched.
+  At start the newest fault-log entry decides whether the machine comes up showing an unacknowledged fault with load power not commanded; only holding PRG for 2 s releases it and writes the acknowledgement. A welded-or-bypass outcome found in service is latched the same way and released only after a restart, while a weld found at switch-on is recorded but not latched.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3
     type: derives-from

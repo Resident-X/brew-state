@@ -5,7 +5,7 @@ title: A load drawing while every load is commanded off is found in service, dow
 status: active
 version: 1
 text: |-
-  While load power is kept and every load is commanded off, the firmware watches the mean-removed aggregate mains current and raises 'load draws while commanded off' on a 50 mA rise over the switch-on contact-open baseline held for three four-cycle windows, for every load the reading can see and whether or not the channel is calibrated.
+  While load power is kept and every load is commanded off, the firmware watches the mean-removed aggregate mains current and raises 'load draws while commanded off' on a 50 mA rise over the switch-on contact-open baseline held for three four-cycle windows, for every load the reading can see and whether or not the channel is calibrated. A mains current reading that is not valid while load power is kept releases it, since the machine can then not watch.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C1
     type: derives-from
