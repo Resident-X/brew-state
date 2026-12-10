@@ -1,0 +1,55 @@
+id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
+type: deliverable
+category: solution
+title: A zero-crossing reference held high or low is caught with load power kept, and every in-service fault reaches the safe state whatever its cause
+status: active
+version: 1
+text: |-
+  The simulated machine injects ZC_IN held high and held low; with load power kept, no edge for more than 25 ms releases load power and raises the existing checks-cannot-run condition, and every fault the machine can inject in service reaches the same safe state with no cause assigned.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C11
+    type: derives-from
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C4
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C3
+    type: targets
+  - target: OBL-CONTROLLER-FAULT-RESPONSE-001.C5
+    type: targets
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEF-SAFE-STATE
+    type: uses-term
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C3
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2
+    class: served-statement
+  - answered_by: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2
+    class: consumer-intent
+interfaces:
+  - zero-crossing reference input ZC_IN
+  - simulated machine failure-injection text commands
+  - proof-of-life output
+  - indication table condition 'switch-on checks cannot run'
+locus:
+  - marking: existing
+    ref: firmware/emulation/peripherals/mains_plant.py
+  - marking: existing
+    ref: firmware/emulation/scripts/simulated_machine.py
+  - marking: existing
+    ref: firmware/src/control/switch_on.c
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE

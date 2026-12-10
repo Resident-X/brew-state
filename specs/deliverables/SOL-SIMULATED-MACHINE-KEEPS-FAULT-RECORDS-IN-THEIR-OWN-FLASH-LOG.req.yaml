@@ -1,0 +1,53 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+type: deliverable
+category: solution
+title: Every fault that needs the operator is written to its own append-only flash log with its start and time since start, and the builder reads it off the machine
+status: active
+version: 1
+text: |-
+  Fault and acknowledgement records of 32 bytes go into an append-only log over two bank-2 flash sectors, a start counter into two more, through the existing store seam extended by region, and a host decoder reads them from emulated flash or a debug-probe dump.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C5
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C4
+    type: targets
+  - target: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+    type: justified-by
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE
+    type: depends-on
+design_question_answers:
+  - answered_by: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+    class: served-statement
+  - answered_by: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+    class: consumer-intent
+interfaces:
+  - store seam (nv_store)
+  - calibration record sector
+  - emulated flash model
+  - indication table condition classes
+locus:
+  - marking: existing
+    ref: firmware/src/hw/common/nv_store.h
+  - marking: existing
+    ref: firmware/src/hw/stm32/nv_store_flash.c
+  - marking: existing
+    ref: firmware/src/hw/sim/hw_sim.c
+  - marking: existing
+    ref: firmware/boards/stm32h743vit6_image_in_bank1.ld
+  - marking: created
+    ref: fault record log and start counter module
+  - marking: created
+    ref: fault log host decoder
+  - marking: existing
+    ref: firmware/emulation/tools/run_simulated_machine.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE

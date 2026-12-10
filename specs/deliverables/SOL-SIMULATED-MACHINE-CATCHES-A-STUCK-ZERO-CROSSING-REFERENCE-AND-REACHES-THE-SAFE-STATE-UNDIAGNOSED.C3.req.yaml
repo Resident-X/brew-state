@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C3
+type: criterion
+title: Every fault the simulated machine can inject in service reaches the safe state without being diagnosed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The response does not depend on which load, switch or sensor failed: for every failure the simulated machine can inject while load power is kept, including the shorted coffee-heater, steam-heater and pump switches, the stuck valve contact, the partly failed heater chain and the zero-crossing reference held high or low, load power is released and every load commanded off, the same outputs whatever the cause, and nothing in the response selects by load. A test injects a steam-heater short where a coffee-heater short would be the natural reading, and a draw on two loads at once, and shows the same safe state. Out of scope: naming the failed part, which the record leaves to the builder.
+links:
+  - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
+    type: criterion-of

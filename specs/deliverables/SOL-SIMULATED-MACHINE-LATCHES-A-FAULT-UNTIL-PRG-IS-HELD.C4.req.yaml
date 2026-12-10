@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4
+type: criterion
+title: While the fault shows the operator is shown the key to hold
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  While an acknowledgeable fault shows, including after a reset or loss of mains, the PRG indicator, the key to hold, fast flashes with PWR as the indication-table entry for 'load draws while commanded off' declares, and holding it 2 s releases the fault; a welded contact instead lights all five keys fast, the disconnect-at-the-wall act. Emulation tests read the indicators decoded from the pins of the simulated panel at each step. Out of scope: messages in drink terms and a display.
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD
+    type: criterion-of

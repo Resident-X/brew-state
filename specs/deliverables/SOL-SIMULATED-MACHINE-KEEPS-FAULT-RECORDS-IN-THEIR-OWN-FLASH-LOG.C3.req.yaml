@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C3
+type: criterion
+title: A record's time is its order, its start number and the seconds since that start
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The start counter advances once per start of the firmware, and each record carries that start number and the non-wrapping seconds since it, so the builder can order records and tell a fault today from one months old without a retained clock. Tests run three starts with faults in the first and third and show the decoded order, start numbers and seconds. Out of scope: time of day, which the boards cannot hold.
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2
+type: criterion
+title: No threshold of the hardware protective chain is relaxed on the strength of the firmware's detection
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  An analysis lists every figure of the hardware protective chain recorded in the hardware design records and parameters (the thermostat trip points, the proof-of-life edge spacing of 12 ms and release of 100 ms, the interlock relay's rating) and shows each unchanged by this increment, with no element removed and no action delayed, and no record citing the firmware's detection as a reason for a change. The arithmetic and the before and after values are shown. Out of scope: designing or changing the protective chain.
+links:
+  - target: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN
+    type: criterion-of

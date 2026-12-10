@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C2
+type: criterion
+title: A welded contact is recorded but not latched and is found again at the next switch-on
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A load-power contact found welded is recorded and not latched: after a controller reset without removal of mains the machine drops to standby with load power removed, no key clears the weld indication while it shows, and the next switch-on's weld check finds it again. Emulation tests inject a weld, reset, and press the power key. Out of scope: detecting a weld that appears after switch-on while every load is off.
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD
+    type: criterion-of

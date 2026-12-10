@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1
+type: criterion
+title: A 50 mA rise over the switch-on baseline held for three four-cycle windows is a draw, and a single half cycle is not
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  While load power is kept and every load is commanded off, the firmware reads the aggregate mains current over consecutive, non-overlapping windows of 4 whole mains cycles, each ending on a zero-crossing edge (80 ms at 50 Hz), and counts a draw only when 3 consecutive windows each show a rise of at least 50 mA over the all-off reading taken with the load-power contact open at the last switch-on. The baseline is fixed at that switch-on and is never re-learned in service. The trip level is a declared parameter, so a lower figure set at bring-up replaces 50 mA without a code change. Tests in the host and emulation tiers show: a steady 60 mA draw is detected and a steady 40 mA draw is not; a rise in 2 consecutive windows followed by a window without it is not a detection; a single half cycle of a 4.8 A heater conducting across a window edge, with the zero-crossing edge lagging the true crossing by 1 ms, is not a detection; a draw appearing after 1 hour of keeping load power is still measured against the switch-on baseline, not a re-learned one. Out of scope: detection while any load is commanded on, and choosing the bring-up figure.
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
+    type: criterion-of

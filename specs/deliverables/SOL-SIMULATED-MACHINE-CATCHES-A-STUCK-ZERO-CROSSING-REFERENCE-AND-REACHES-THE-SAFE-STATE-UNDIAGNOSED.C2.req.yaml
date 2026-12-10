@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2
+type: criterion
+title: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With load power confirmed and kept, no zero-crossing edge for more than 25 ms ends the proof-of-life edges so the contact opens, every load is commanded off, and the existing condition 'switch-on checks cannot run' is raised and shown as its indication-table entry declares (PWR and MAN fast flashing); the power key returns the machine to standby with load power removed, and the next press runs the whole sequence. Emulation tests inject the reference held high and held low, each separately, and assert the release time and the decoded indicators. Out of scope: a stuck mains current reading, which is a sensor fault owned elsewhere.
+links:
+  - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
+    type: criterion-of

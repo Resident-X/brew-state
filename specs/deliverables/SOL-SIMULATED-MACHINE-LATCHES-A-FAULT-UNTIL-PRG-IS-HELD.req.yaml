@@ -1,0 +1,57 @@
+id: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD
+type: deliverable
+category: solution
+title: An acknowledgeable fault survives a reset and a loss of mains and is released only by holding PRG, which its flashing indicator names
+status: active
+version: 1
+text: |-
+  At start the newest fault-log entry decides whether the machine comes up showing an unacknowledged fault with load power not commanded; only holding PRG for 2 s releases it and writes the acknowledgement, while a welded contact is recorded but not latched.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3
+    type: derives-from
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C6
+    type: derives-from
+  - target: REQ-FAULT-RESPONSE-001.C2
+    type: targets
+  - target: REQ-FAULT-RESPONSE-001.C8
+    type: targets
+  - target: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
+    type: justified-by
+  - target: DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS
+    type: justified-by
+  - target: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
+    type: justified-by
+  - target: DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING
+    type: justified-by
+  - target: DEF-SAFE-STATE
+    type: uses-term
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: depends-on
+design_question_answers:
+  - answered_by: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
+    class: new-condition
+  - answered_by: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C1
+    class: whole-set
+  - answered_by: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4
+    class: served-statement
+  - answered_by: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C3
+    class: existing-capability
+  - answered_by: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C4
+    class: consumer-intent
+interfaces:
+  - fault record log
+  - existing PRG acknowledgement
+  - indication table entries
+  - simulated machine reset and mains removal
+locus:
+  - marking: existing
+    ref: firmware/src/control/switch_on.c
+  - marking: existing
+    ref: firmware/src/app/stm32/main.c
+  - marking: existing
+    ref: firmware/emulation/tests/test_switch_on_thread.py
+  - marking: existing
+    ref: firmware/emulation/peripherals/panel.py
+plan_provenance:
+  approved_plan_id: PLAN-DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE-SLICE-1
+  target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE

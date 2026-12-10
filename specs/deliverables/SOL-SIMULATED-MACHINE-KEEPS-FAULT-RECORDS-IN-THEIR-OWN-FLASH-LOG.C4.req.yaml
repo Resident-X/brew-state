@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C4
+type: criterion
+title: The builder retrieves and reads the records from the machine without the firmware source
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A host decoder reads the log sectors from emulated flash through a laptop-runner command and from a debug-probe (SWD) dump of the real board, verifies each entry's check value, and prints every record in text and as JSON, naming the condition and every field in words a builder reads without the firmware source tree; an entry that does not verify is shown as such, not skipped. Tests decode a synthetic dump, an emulated run and a dump with a corrupted newest entry, in both output formats. Out of scope: reading the records over the controller's protocol and showing them on a display.
+links:
+  - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
+    type: criterion-of

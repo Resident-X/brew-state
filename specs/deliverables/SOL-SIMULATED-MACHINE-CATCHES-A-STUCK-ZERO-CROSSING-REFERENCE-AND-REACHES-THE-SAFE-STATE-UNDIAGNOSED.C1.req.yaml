@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1
+type: criterion
+title: The zero-crossing reference can be injected held high and, separately, held low
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The simulated machine's failure-injection path gains two failures, zero-crossing reference held high and held low, which hold ZC_IN at the named level whatever the plant does, rather than only stopping the edges; they are injected and cleared by the laptop text commands and are never reachable over the controller's protocol. Tests show the pin level the firmware reads stays at the injected level while the plant keeps producing crossings. Out of scope: other protective inputs, since the mains-presence inputs are reserved and unread.
+links:
+  - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
+    type: criterion-of
