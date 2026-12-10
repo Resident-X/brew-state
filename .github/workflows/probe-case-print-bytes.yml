@@ -1,0 +1,60 @@
+# Throwaway probe, for a branch that is never merged: checks the case build reproduces the committed print files byte for byte on the hosted Linux runner.
+# It provisions the CAD environment as `task hw:cad` does (the Python and packages pinned in hardware/cad-environment.txt),
+# then runs only the repeated-build and print-file tests of test_case_cut_bound.py.
+name: probe-case-print-bytes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [tmp/probe-case-print-bytes]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the libraries the geometry and mesh packages load
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1
+
+      - name: Create the CAD environment (what task hw:cad does)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user uv
+          export PATH="${HOME}/.local/bin:${PATH}"
+          venv="${RUNNER_TEMP}/cad"
+          uv venv --python "$(sed -n 's/^python==//p' hardware/cad-environment.txt)" "${venv}"
+          uv pip install --quiet --python "${venv}/bin/python" $(grep -v -e '^#' -e '^python==' -e '^[[:space:]]*$' hardware/cad-environment.txt)
+          "${venv}/bin/python" - hardware/cad-environment.txt <<'PY'
+          import sys
+          from importlib.metadata import version
+          pins = {}
+          with open(sys.argv[1], encoding="utf-8") as handle:
+              for line in handle:
+                  line = line.split("#", 1)[0].strip()
+                  if line:
+                      name, _, pinned = line.partition("==")
+                      pins[name.strip()] = pinned.strip()
+          python = pins.pop("python")
+          assert "%d.%d" % sys.version_info[:2] == python
+          bad = {k: version(k) for k, want in pins.items() if version(k) != want}
+          assert not bad, bad
+          print("CAD environment ok")
+          PY
+
+      - name: Run the repeated-build and print-file tests
+        working-directory: hardware/sunbeam-em7000/heater-wall-board/case
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/cad/bin/python" -m pytest -q tests/test_case_cut_bound.py -k "repeated_build or print_files_of_a_build" 2>&1 | tee "${RUNNER_TEMP}/probe.txt"
