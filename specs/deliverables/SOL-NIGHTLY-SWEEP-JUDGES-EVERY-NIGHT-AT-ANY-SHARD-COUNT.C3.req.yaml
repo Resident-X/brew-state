@@ -1,0 +1,12 @@
+id: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT.C3
+type: criterion
+title: A night whose sweep did not reach a verdict fails, naming the sweep
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the sweep's judging job is skipped, cancelled or fails in a night that runs in full, the nightly run's result is failure and its account names the sweep and the judging job's outcome; a night carried from an earlier full pass, which runs no gate, is not failed by it. Out of scope: the other gates' outcomes, which already decide the night's result on their own.
+links:
+  - target: SOL-NIGHTLY-SWEEP-JUDGES-EVERY-NIGHT-AT-ANY-SHARD-COUNT
+    type: criterion-of
