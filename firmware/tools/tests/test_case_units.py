@@ -51,6 +51,7 @@ UNIT_READS = {
         "firmware/tools/tests/",
         "hardware/README.md",
         "hardware/cad-environment.txt",
+        "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
         "hardware/sunbeam-em7000/heater-wall-board/case/tests/",
         "hardware/tools/board_check.py",
         "hardware/tools/board_history.py",

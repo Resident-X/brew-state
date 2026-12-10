@@ -99,6 +99,13 @@ products:
       - hardware/sunbeam-em7000/heater-wall-board/case/tests/test*.py
       - twin/model/tests/test*.py
       - twin/bridge/test*.py
+  # What a build of any environment reads: the project, its sources, its parameters and the checks the
+  # build runs as it goes. A unit that drives builds itself (the refused environments each stop in one
+  # of those checks) reads exactly this, since each build reads the sources and runs the scripts.
+  build-sources:
+    files: *build-scripts
+    paths: *build-reads
+    tools: [python]
   build:native:
     build: {module: firmware/emulation/tools/run_cross_tier_check.py, call: _build_host}
     files: *build-scripts
@@ -203,66 +210,82 @@ units:
   - id: suite:test_control
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_control_flow_fixture
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_control_narrow
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_converter_scaling
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_estimator
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_estimator_correction_read_only_fixture
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_estimator_outlet_only_fixture
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_estimator_write_discarding_fixture
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_host_report
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_indication
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_mains_calibration
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_plant
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_plant_boiler
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_plant_narrow
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_steam_control
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   - id: suite:test_switch_on
     files: [firmware/tools/run_host_tests.py]
     paths: *build-reads
+    products: [build-sources]
     tools: [cc, platformio, platformio-native, python]
   # The component-document check reads what its generator lists as read, and
   # finds each node it cites by searching the graph's node files.
@@ -423,7 +446,9 @@ units:
     tools: [python]
   - id: "check:check_selection_refused.py --project . --env native_no_structure --env native_two_structures --env native_boiler_two_structures --env stm32_no_structure --env stm32_two_structures --env stm32_actuation_map_incomplete --env stm32_indication_table_refused --pio {{.PIO}}"
     files: [firmware/tools/check_selection_refused.py]
-    paths: [firmware/platformio.ini]
+    # The seeded declaration is the one the stm32_indication_table_refused environment names.
+    paths: [firmware/platformio.ini, firmware/tools/seeded/indication_entries_alike.declaration]
+    products: [build-sources]
     tools: [python]
   - id: "check:check_sanitizers.py --project ."
     files: [firmware/tools/check_sanitizers.py]

@@ -32,7 +32,7 @@ folder of this module's sitecustomize first on PYTHONPATH for every task it runs
 
 What is recorded, through Python's audit hooks, is every file opened, every
 folder listed other than by the import system filling its own caches or by the
-test runner discovering the unit in its suite's folder, and every
+test runner discovering the unit in its suite's folder or the standard library's metadata finder listing the import path, and every
 process started with its arguments and working folder. Paths are recorded as
 absolute paths, each once, in the order first seen.
 """
@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import atexit
 import hashlib
+import importlib
 import json
 import os
 import shlex
@@ -84,8 +85,16 @@ IMPORT_FRAMES = ("<frozen importlib._bootstrap_external>", "<frozen importlib._b
 RUNNER_FRAMES = (os.path.join("unittest", "loader.py"), os.sep + "_pytest" + os.sep)
 
 
+#: The standard library's metadata finder, which lists every folder of the import path (the folder a script is in
+#: among them) when an installed package asks which distributions exist. Only this module of the import package is
+#: exempt: a unit listing a folder through any other part of it, such as importlib.resources, is still recorded.
+#: It is a package from Python 3.10 and a single module before.
+IMPORTLIB_METADATA = os.path.join(os.path.dirname(importlib.__file__), "metadata")
+
+
 def _listed_by_machinery(filename: str) -> bool:
-    return filename in IMPORT_FRAMES or filename.endswith(RUNNER_FRAMES[0]) or RUNNER_FRAMES[1] in filename
+    return (filename in IMPORT_FRAMES or filename.endswith(RUNNER_FRAMES[0]) or RUNNER_FRAMES[1] in filename
+            or filename.startswith(IMPORTLIB_METADATA + os.sep) or filename == IMPORTLIB_METADATA + ".py")
 
 
 def observed_environment(base: dict, folder: str, root: Optional[str] = None) -> dict:

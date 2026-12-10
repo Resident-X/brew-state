@@ -339,10 +339,14 @@ def _command_tokens(command: str) -> List[str]:
 def command_matches(command: str, task_dir: Optional[str], argv: Sequence[str], cwd: str, root: str) -> bool:
     """Whether a process started with argv in cwd is the Python command a task runs."""
     tokens = _command_tokens(_render(command, root))
-    if len(tokens) < 2 or not re.match(r"^python3?$", os.path.basename(tokens[0])):
-        return False
     folder = _render(task_dir or "{{.ROOT_DIR}}", root)
     folder = folder if os.path.isabs(folder) else os.path.join(root, folder)
+    # A command that changes folder first, as `cd firmware && python3 tools/run.py`, runs its script from there.
+    while len(tokens) > 3 and tokens[0] == "cd" and tokens[2] == "&&":
+        folder = os.path.normpath(os.path.join(folder, tokens[1]))
+        tokens = tokens[3:]
+    if len(tokens) < 2 or not re.match(r"^python3?$", os.path.basename(tokens[0])):
+        return False
     script = os.path.normpath(os.path.join(folder, tokens[1]))
     observed = list(argv[1:])
     while observed and observed[0].startswith("-") and observed[0] not in ("-m", "-c"):

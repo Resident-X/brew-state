@@ -40,6 +40,10 @@ UNIT_READS = {
         "hardware/proof/gate-proof/",
         "hardware/proof/manufacturer-limits.yaml",
     ],
+    # The task it runs, hw:verify, checks every tracked design over the repository.
+    "products": [
+        "board-designs",
+    ],
     "tools": [
         "python",
     ],

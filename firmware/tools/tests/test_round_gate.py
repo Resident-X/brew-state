@@ -43,7 +43,8 @@ UNIT_READS = {
         "firmware/**/*.h",
         "Taskfile.yml",
         "taskfiles/*.yml",
-        "firmware/tools/mull_sweep.py",
+        # The selection code's own folder, whose Python files one test copies to run the round from an edited copy.
+        "firmware/tools/*.py",
     ],
     "tools": [
         "python",

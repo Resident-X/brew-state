@@ -32,6 +32,26 @@ discover:
     pattern: 'board_history\.py" --frozen'
     name: frozen-pass-check
 
+# Products: reads several units share, declared once.
+products:
+  # What the pre-order check of every tracked design reads between them, as the board check's own
+  # read listing gives them: each design's folder whole (its sheets, layout, libraries, records and
+  # renders, all of which the check or a copy of the design takes) and the three records every
+  # design is held to. A unit that runs the shipped task over the repository (the check, or the
+  # sheet drawing, which copies each design as the check reads it) reads exactly these.
+  board-designs:
+    paths:
+      - hardware/proof/circuit-review-proof/
+      - hardware/proof/gate-proof/
+      - hardware/proof/method-proof/
+      - hardware/proof/record-keys-proof/
+      - hardware/proof/review-proof/
+      - hardware/sunbeam-em7000/heater-wall-board/
+      - hardware/sunbeam-em7000/main-board/
+      - hardware/proof/manufacturer-limits.yaml
+      - hardware/sunbeam-em7000/controller-part.yaml
+      - hardware/sunbeam-em7000/separation-basis.yaml
+
 units:
   # Each design reads what the board check's own listing gives for it (its folder,
   # sheets, libraries and the records it is held to); the reads made inside KiCad

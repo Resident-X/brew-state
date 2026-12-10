@@ -27,6 +27,8 @@ BUILT = {}
 
 UNIT_READS = {
     "paths": ["firmware/params/pump_trim.declaration", "firmware/params/steam_control.declaration", "firmware/params/thermoblock.limits", "firmware/params/thermoblock.params", "firmware/params/tolerance.declaration", "twin/bridge/build.py", "twin/model/common.py", "firmware/src/", "firmware/include/", "firmware/platformio.ini", "twin/bridge/bridge.c"],
+    # It builds the firmware's host environment through PlatformIO, which reads the project and runs the build's checks.
+    "products": ["build-sources"],
     "tools": ["python", "platformio", "platformio-native", "cc"],
 }
 
