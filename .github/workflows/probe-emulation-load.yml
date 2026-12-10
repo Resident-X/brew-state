@@ -62,6 +62,8 @@ jobs:
           ( while true; do echo "SAMPLE $(date -u +%H:%M:%S) load $(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mb $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) swap_used_mb $(awk '/SwapTotal/{t=$2}/SwapFree/{f=$2}END{print int((t-f)/1024)}' /proc/meminfo)"; sleep 30; done ) &
           sampler=$!
           nproc; free -m
+          PIO="$(command -v pio)"
+          export PIO
           if [ "${MODE}" = observed ]; then export UNIT_OBSERVE_DIR="${RUNNER_TEMP}/unit-observations"; mkdir -p "${UNIT_OBSERVE_DIR}"; fi
           task fw:emulate
           status=$?
