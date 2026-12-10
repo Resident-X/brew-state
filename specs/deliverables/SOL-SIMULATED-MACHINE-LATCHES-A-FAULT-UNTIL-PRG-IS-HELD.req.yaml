@@ -5,7 +5,7 @@ title: An acknowledgeable fault survives a reset and a loss of mains and is rele
 status: active
 version: 1
 text: |-
-  At start the newest fault-log entry decides whether the machine comes up showing an unacknowledged fault with load power not commanded; only holding PRG for 2 s releases it and writes the acknowledgement. A welded-or-bypass outcome found in service is latched the same way and released only after a restart, while a weld found at switch-on is recorded but not latched.
+  At start the newest fault-log entry decides whether the machine comes up showing an unacknowledged fault with load power not commanded; only holding PRG for 2 s releases it and writes the acknowledgement. A welded-or-bypass outcome, found in service or by comparing a switch-on's contact-open reading with the last accepted baseline, is latched the same way and released only after a restart, while a weld found by the switch-on weld check is recorded but not latched.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3
     type: derives-from
@@ -27,6 +27,8 @@ links:
     type: uses-term
   - target: SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG
     type: depends-on
+  - target: REQ-ACTUATION-CONFIRMATION-001.C6
+    type: targets
 design_question_answers:
   - answered_by: DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG
     class: new-condition

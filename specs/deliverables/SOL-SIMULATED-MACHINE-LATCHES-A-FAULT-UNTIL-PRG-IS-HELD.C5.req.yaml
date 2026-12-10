@@ -1,0 +1,12 @@
+id: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD.C5
+type: criterion
+title: A switch-on whose contact-open reading is at or above the trip over the last accepted baseline is refused and latched as welded-or-bypass
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  At switch-on, before load power is commanded, a contact-open all-off reading at or above the trip (the 50 mA rise, or the lower figure declared at bring-up) over the last accepted baseline in the start log is a draw that does not pass through the contact: load power is not commanded, the existing contact-welded indication tells the operator to disconnect at the wall, and a welded-or-bypass record is written, latched as the in-service welded-or-bypass outcome is. With no accepted baseline in the log (a first start, or a log that does not verify), the reading is instead refused at or above the absolute threshold set at bring-up (DEL-HW-BRING-UP.C23) where that is declared; with neither, no comparison is made. Emulation tests show: a bypass injection present through a restart and PRG held 2 s is refused at the next switch-on with the disconnect indication and a welded-or-bypass record; a controller reset during the in-service judgement, then PRG held 2 s and the power key, is refused likewise; a refusal leaves the stored baseline unchanged; a contact-open reading within the trip of the stored baseline switches on; with no stored baseline, a reading at or above a declared ceiling is refused; and a first start with no stored baseline and no declared ceiling switches on.
+links:
+  - target: SOL-SIMULATED-MACHINE-LATCHES-A-FAULT-UNTIL-PRG-IS-HELD
+    type: criterion-of
