@@ -217,6 +217,20 @@ class AReadOutsideAUnitsInputsFailsNamingTheUnitAndTheFile(unittest.TestCase):
         self.assertEqual([], findings(as_json))
 
 
+class TheObservationHooksOwnFilesAreNoUnitsInput(unittest.TestCase):
+    def test_opening_or_passing_a_hook_file_fails_no_unit_while_any_other_undeclared_file_does(self):
+        # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C2: The complete verification runs every Python unit with its reads observed: files opened, folders listed, and repository paths passed to processes it starts. It fails, naming the unit and the file, when a unit reads a repository file outside its inputs. It judges the builds, including those the emulation suite consumes, against the compiler's dependency output in the same way. It ignores reads outside the repository, reads of the interpreter and installed packages, and reads of temporary folders the unit creates. It fails, naming the unit, when a unit has no declaration. It fails, naming why, when discovery finds no unit, and when a unit's observation records no read at all, so that a check that observed nothing does not pass. It records each unit's measured duration and uploads the record as a per-unit durations file, an artifact of the nightly run under a fixed name that a reader looks up by run id. Tests over synthetic units drive each of these cases, and each test fails if the verdict or the named file is wrong: - a unit that opens an undeclared file; - a unit that lists an undeclared folder; - a unit that starts a process on an undeclared path; - a unit that reads only declared inputs; - a unit that reads only interpreter and temporary files; - a build whose dependency output includes an undeclared header; - an undeclared unit; - discovery that finds no unit; - a unit whose observation records no read; - the durations file, which holds each unit's duration and is uploaded under the fixed artifact name. Out of scope: reads made inside a tool that a board or emulation unit starts, which are declared through products and the board check's own read listing.
+        hook = os.path.relpath(unit_observe.HOOK_DIR, REPOSITORY).replace(os.sep, "/") + "/sitecustomize.py"
+        beside = "firmware/tools/unit_observe.py"
+        coverage = unit_reads_check.Coverage((), (), {hook, beside})
+        for kind in ("open", "spawn"):
+            for path, expected in ((hook, []), (beside, [beside])):
+                full = os.path.join(REPOSITORY, path)
+                event = {"open": full} if kind == "open" else {"spawn": [REPOSITORY, "python3", full]}
+                found = unit_reads_check.judge_events("a-unit", [event], coverage, REPOSITORY)
+                self.assertEqual(expected, [failure["path"] for failure in found], (kind, path))
+
+
 class ABuildIsJudgedAgainstTheCompilersDependencyOutput(unittest.TestCase):
     TIER_BUILD = TIER + textwrap.dedent("""\
         discover:

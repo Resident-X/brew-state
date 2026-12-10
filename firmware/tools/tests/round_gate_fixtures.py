@@ -420,11 +420,12 @@ class UnitRepository(SyntheticRepository):
         return {**GIT_ENVIRONMENT, "ROUND_LOG": self.log, "ROUND_FAIL": self.failing, "ROUND_CANNOT": self.cannot,
                 "KICAD_CLI": self.kicad, **extra}
 
-    def round(self, *extra: str, root: str | None = None, **environment: str) -> tuple[subprocess.CompletedProcess, list[str]]:
+    def round(self, *extra: str, root: str | None = None, tools: str = TOOLS,
+              **environment: str) -> tuple[subprocess.CompletedProcess, list[str]]:
         """Run the gate once; what it printed and the units it ran, in order, products built for them aside."""
         if os.path.exists(self.log):
             os.remove(self.log)
-        arguments = [sys.executable, os.path.join(TOOLS, "round_gate.py"), "--task", shutil.which("task") or "task",
+        arguments = [sys.executable, os.path.join(tools, "round_gate.py"), "--task", shutil.which("task") or "task",
                      "--sweep", "t:sweep", "--gh", self.gh]
         for option, name in SYNTHETIC_TIERS:
             arguments += [option, name]

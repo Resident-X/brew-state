@@ -55,8 +55,6 @@ UNIT_READS = {
         "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
         "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
         "taskfiles/firmware.yml",
-        "firmware/tools/test-identifier-moves.txt",
-        "firmware/tools/unit_observe_hook/sitecustomize.py",
     ],
     "tools": [
         "python",
@@ -252,7 +250,7 @@ def run_as_stated(command, root):
 
 def copy_what_the_commands_read(root):
     """A copy of the tools, headers, seam source and board records, laid out as the repository is."""
-    ignore = shutil.ignore_patterns("tests", "__pycache__")
+    ignore = shutil.ignore_patterns("tests", "__pycache__", "unit_observe_hook", "*.txt")
     for folder in (os.path.join("firmware", "tools"), os.path.join("firmware", "include")):
         shutil.copytree(os.path.join(REPOSITORY, folder), os.path.join(root, folder), ignore=ignore)
     for path in (SEAM, RECORD, INPUT_MAP):

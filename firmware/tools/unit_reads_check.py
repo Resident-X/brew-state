@@ -221,7 +221,11 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
     def fail(what: str, path: str, how: str) -> None:
         failures.setdefault((what, path), {"unit": unit, "what": what, "path": path, "how": how})
 
+    # The observation hook is how a unit is watched, not something it declares: neither its folder nor its files.
     hook = _relative(unit_observe.HOOK_DIR, root)
+
+    def hooks_own(relative: str) -> bool:
+        return hook is not None and relative.startswith(hook + "/")
 
     def folder(relative: str, how: str) -> None:
         if relative == "" or relative == hook or not _holds_tracked(relative, coverage.tracked):
@@ -232,7 +236,7 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
     for event in events:
         if "open" in event:
             relative = _relative(event["open"], root)
-            if relative is not None and relative in coverage.tracked and not coverage.file(relative):
+            if relative in coverage.tracked and not coverage.file(relative) and not hooks_own(relative):
                 fail("file", relative, "opened")
         elif "list" in event:
             relative = _relative(event["list"], root)
@@ -252,7 +256,7 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
                     if relative is None:
                         continue
                     if relative in coverage.tracked:
-                        if not coverage.file(relative):
+                        if not coverage.file(relative) and not hooks_own(relative):
                             fail("file", relative, f"passed to {os.path.basename(argv[0]) if argv else 'a process'}")
                         break
                     if os.path.isdir(path):

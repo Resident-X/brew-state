@@ -42,7 +42,12 @@ UNIT_READS = {
         "twin/bridge/",
         "twin/model/tests/",
         "twin/web/test/",
-        "**/*.py",
+        "firmware/emulation/peripherals/*.py",
+        "firmware/tools/*.py",
+        "hardware/sunbeam-em7000/heater-wall-board/case/*.py",
+        "hardware/tools/*.py",
+        "hardware/tools/review_kit/*.py",
+        "twin/tools.py",
     ],
     "products": [
         "unit-declarations",
