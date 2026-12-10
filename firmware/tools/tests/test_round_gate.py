@@ -37,8 +37,18 @@ from round_gate_fixtures import (  # noqa: E402
     EVERY_UNIT, GIT_ENVIRONMENT, SYNTHETIC_TIERS, SyntheticRepository, UnitRepository, task_commands)
 
 UNIT_READS = {
-    "paths": [".gitattributes", "firmware/**/*.c", "firmware/**/*.h", "Taskfile.yml", "taskfiles/*.yml"],
-    "tools": ["python", "git"],
+    "paths": [
+        ".gitattributes",
+        "firmware/**/*.c",
+        "firmware/**/*.h",
+        "Taskfile.yml",
+        "taskfiles/*.yml",
+        "firmware/tools/mull_sweep.py",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 READS_SRC = {"build:alpha", "check:one", "suite:alpha", "host-run:alpha", "twin/test_twin.py"}
@@ -1019,9 +1029,13 @@ class EachTierRunsExactlyItsSelectedUnits(Rounds):
         self.assertIn("ROUND GATE PASSED", found.stdout)
         # The same round with the variable not handed over looks for kicad-cli on the search path alone.
         shutil.rmtree(self.repository.store())
-        with mock.patch.dict(os.environ, {"PATH": os.pathsep.join(
-                [os.path.dirname(shutil.which("task") or "task"), os.path.dirname(sys.executable), "/usr/bin", "/bin"])}):
-            blind = self.round_through_the_task_file(handed=False)
+        # A search path holding only what the round starts, since a machine may keep kicad-cli in a system folder.
+        with tempfile.TemporaryDirectory() as folder:
+            for program in ("task", "git", "sh", "bash", "python3"):
+                os.symlink(sys.executable if program == "python3" else shutil.which(program),
+                           os.path.join(folder, program))
+            with mock.patch.dict(os.environ, {"PATH": folder}):
+                blind = self.round_through_the_task_file(handed=False)
         self.assertNotEqual(0, blind.returncode, blind.stdout)
         self.assertIn("a tool this machine lacks: kicad", blind.stdout)
 
@@ -1181,6 +1195,122 @@ class TheRoundSweepsTheChangedLinesAfterTheTiers(Rounds):
         self.assertIn("the mutation sweep COULD NOT RUN, because the round could not tell which plant lines",
                       self.closing(result)[0])
         self.assertIn("git fetch origin main", self.closing(result)[-1])
+
+    def test_a_branch_changing_no_population_line_passes_and_says_the_sweep_was_skipped(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("docs/unread.md", "changed\n")
+        result, _ = self.runs()
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("the mutation sweep was correctly SKIPPED", "\n".join(self.closing(result)))
+
+    def test_a_sweep_that_could_not_look_fails_the_round_and_is_not_called_a_finding(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("src/one.c", "int one;\nint two;\n")
+        result, _ = self.runs(**self.sweep(1, {"state": "could-not-run", "outcome": "could-not-look", "files": 1,
+                                                "lines": 1, "detail": "the triage record cannot be read."}))
+        self.assertEqual(1, result.returncode, result.stdout)
+        closing = "\n".join(self.closing(result))
+        self.assertIn("COULD NOT LOOK (exit status", closing)
+        self.assertIn("the triage record cannot be read.", closing)
+        self.assertNotIn("FOUND A PROBLEM", closing)
+
+    def test_a_missing_toolchain_fails_the_round_and_says_it_is_missing(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("src/one.c", "int one;\nint two;\n")
+        result, _ = self.runs(**self.sweep(1, {"state": "could-not-run", "outcome": "could-not-look", "files": 1,
+                                                "lines": 1, "toolchain_missing": True,
+                                                "detail": "no clang-19 was found."}))
+        self.assertEqual(1, result.returncode, result.stdout)
+        closing = "\n".join(self.closing(result))
+        self.assertIn("the mutation toolchain the sweep needs is MISSING", closing)
+        self.assertIn("no clang-19 was found.", closing)
+        self.assertNotIn("FOUND A PROBLEM", closing)
+
+    def test_an_account_the_exit_status_contradicts_fails_the_round(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        for status, outcome in ((0, "found-a-problem"), (0, "could-not-look"), (1, "passed"), (1, "skipped")):
+            with self.subTest(status=status, outcome=outcome):
+                result, _ = self.runs(**self.sweep(status, {"state": "ran", "outcome": outcome, "files": 1,
+                                                            "lines": 1}))
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn("left no account the round can read", "\n".join(self.closing(result)))
+
+    def test_a_problem_found_before_any_mutant_is_drawn_is_still_a_finding(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        result, _ = self.runs(**self.sweep(1, {"state": "could-not-run", "outcome": "found-a-problem"}))
+        self.assertEqual(1, result.returncode, result.stdout)
+        closing = "\n".join(self.closing(result))
+        self.assertIn("FOUND A PROBLEM before drawing any mutant", closing)
+        self.assertNotIn("COULD NOT", closing)
+
+    def test_a_host_failure_leaves_the_sweep_not_reached(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("src/one.c", "changed\n")
+        self.repository.fail("one")
+        result, _ = self.runs()
+        self.assertEqual(1, result.returncode, result.stdout)
+        with open(self.repository.log, encoding="utf-8") as handle:
+            self.assertNotIn("sweep", handle.read().split())
+        self.assertIn("The mutation sweep was NOT REACHED", "\n".join(self.closing(result)))
+
+    def test_an_emulation_failure_leaves_the_sweep_not_reached(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("model/plant.txt", "changed\n")
+        self.repository.fail("test_emu")
+        result, _ = self.runs()
+        self.assertEqual(1, result.returncode, result.stdout)
+        with open(self.repository.log, encoding="utf-8") as handle:
+            self.assertNotIn("sweep", handle.read().split())
+        self.assertIn("The mutation sweep was NOT REACHED", "\n".join(self.closing(result)))
+
+    def lock(self, path: str) -> None:
+        if os.geteuid() == 0:
+            self.skipTest("a superuser reads a file whatever its mode")
+        full = os.path.join(self.repository.root, path)
+        os.chmod(full, 0)
+        self.addCleanup(os.chmod, full, 0o644)
+
+    def test_lines_of_a_source_that_cannot_be_read_are_handed_to_the_sweep_as_unread(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("tools/locked.c", "a\n")
+        self.lock("tools/locked.c")
+        environment = self.sweep(1, {"state": "could-not-run", "outcome": "could-not-look", "lines_unknown": True,
+                                     "detail": "run the round again."})
+        result, _ = self.runs(**environment)
+        self.assertEqual(1, result.returncode, result.stdout)
+        with open(environment["ROUND_HANDED"], encoding="utf-8") as handle:
+            self.assertEqual(["tools/locked.c"], list(json.load(handle)["unreadable"]))
+        closing = "\n".join(self.closing(result))
+        self.assertIn("the round could not tell which plant lines", closing)
+        self.assertNotIn("FOUND A PROBLEM", closing)
+
+    def test_a_document_whose_lines_cannot_be_read_does_not_fail_the_round(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("docs/locked.md", "a\n")
+        self.lock("docs/locked.md")
+        environment = self.sweep(0, {"state": "skipped", "outcome": "skipped", "files": 0, "lines": 0})
+        result, _ = self.runs(**environment)
+        self.assertEqual(0, result.returncode, result.stdout)
+        with open(environment["ROUND_HANDED"], encoding="utf-8") as handle:
+            self.assertEqual(["docs/locked.md"], list(json.load(handle)["unreadable"]))
+
+    def test_a_task_dropping_the_restriction_fails_the_round_without_sweeping(self):
+        # SOL-SWEEP-CHANGED-LINES-WITH-PATH-SELECTED-TIERS.C1: The round gate sweeps the mutants drawn from the plant lines the branch changes
+        self.repository.write("src/one.c", "int one;\nint two;\n")
+        missing = os.path.join(self.repository.side.name, "no-project-here")
+        dropping = self.repository.executable("dropping-task", (
+            "#!/bin/sh\n"
+            'for word in "$@"; do if [ "$word" = "t:sweep" ]; then\n'
+            f'  exec "{sys.executable}" "{os.path.join(TOOLS, "mull_sweep.py")}" --project "{missing}"\n'
+            "fi; done\n"
+            f'exec "{shutil.which("task")}" "$@"\n'
+        ))
+        result, _ = self.runs("--task", dropping)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertFalse(os.path.exists(missing))
+        closing = "\n".join(self.closing(result))
+        self.assertIn("the mutation sweep COULD NOT LOOK", closing)
+        self.assertIn("did not forward --changed-lines", closing)
 
 
 # --- What the sweep is handed: the change measured from the merge-base -----------------
@@ -1563,6 +1693,30 @@ class TheRealTaskRunnerLetsTheMissingToolLineReachTheGate(unittest.TestCase):
                 status, noted = self.noted_with(colour)
                 self.assertNotEqual(0, status)
                 self.assertEqual(["CANNOT RUN | a tool the task needs is missing"], noted)
+
+
+class TheRoundNeedsOnlyTheStandardLibrary(unittest.TestCase):
+    """The round runs the gate, so a third-party import made as the gate loads fails the round with a traceback on a
+    machine that lacks it, where an import made when it is needed can say what is missing."""
+
+    def test_the_gate_and_its_tests_import_only_the_standard_library(self):
+        # SOL-VERIFY-ROUND-GATE-HOST-TIER-BY-PATH.C1: The round gate runs the host tier and the emulation tier only for changes each exercises
+        modules = ("round_gate.py", "task_gate.py", "unit_passes.py", "unit_reads.py", "daily_status.py")
+        for path in [os.path.join(TOOLS, name) for name in modules] + [os.path.abspath(__file__)]:
+            with open(path, encoding="utf-8") as handle:
+                tree = ast.parse(handle.read())
+            imported = set()
+            for node in tree.body:
+                if isinstance(node, ast.Import):
+                    imported.update(alias.name.split(".")[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    imported.add(node.module.split(".")[0])
+            with self.subTest(path=os.path.basename(path)):
+                self.assertIn("sys", imported)
+                foreign = [name for name in imported - set(sys.stdlib_module_names) - {"__future__"}
+                           if not any(os.path.exists(os.path.join(folder, name + ".py"))
+                                      for folder in (TOOLS, os.path.dirname(os.path.abspath(__file__))))]
+                self.assertEqual([], sorted(foreign))
 
 
 if __name__ == "__main__":
