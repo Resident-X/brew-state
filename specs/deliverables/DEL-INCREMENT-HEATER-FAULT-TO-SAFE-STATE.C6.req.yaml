@@ -2,12 +2,12 @@ id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C6
 type: criterion
 title: After a fault the operator is told what act restores service
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
 text: |-
-  The act is named on the panel.
+  While the fault shows, the PRG indicator, the key to hold, flashes; holding it 2 s releases.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of

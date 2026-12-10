@@ -2,12 +2,12 @@ id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C3
 type: criterion
 title: A machine in the safe state does not resume on its own assessment that the fault has cleared
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
 text: |-
-  Only an acknowledgement at the panel releases it.
+  Only an acknowledgement at the panel releases it. A reset or loss of mains does not release it.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of

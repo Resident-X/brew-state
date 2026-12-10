@@ -1,0 +1,58 @@
+id: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
+type: decision
+category: tactical
+title: A draw in service while every load is commanded off is a 50 mA rise over the switch-on baseline held for three four-cycle windows
+status: active
+version: 1
+decided_by: claude-opus-5-5-session
+text: |
+  While every load is commanded off and load power is kept, the firmware watches the aggregate mains current for a draw.
+
+  Trip level. One level covers every load: a rise of at least 50 mA over the all-off reading taken with the load-power contact open at the last switch-on. A lower figure set at bring-up (DEL-HW-BRING-UP.C23) replaces the 50 mA.
+
+  Window and persistence. Readings are taken over consecutive, non-overlapping windows of 4 whole mains cycles, each ending on a zero-crossing edge (80 ms at 50 Hz). A draw counts only when 3 consecutive windows each show the rise. The baseline is fixed at each switch-on and is never re-learned in service.
+
+  Offset. The mean over the window's whole cycles is removed before the RMS is taken, so a DC offset cancels whether or not the channel is calibrated, and detection does not depend on the calibration state. The state is recorded with the fault. The reading is the one the switch-on checks use, so their 50 mA step gains the same.
+
+  After release. A detected draw releases load power. The firmware waits the 200 ms settle and judges 3 windows against the same baseline. Current still 50 mA or more above it raises the existing contact-welded condition, which tells the operator to disconnect at the wall and is not acknowledged by PRG; the record names the ambiguity, a welded contact or a draw path that does not pass through the contact. Current below it latches the fault, which is acknowledged at the panel.
+
+  Protective input. The input whose sticking this thread catches is the zero-crossing reference, ZC_IN, injected held high and, separately, held low. With load power kept, no edge for more than 25 ms releases load power and raises the existing condition that the checks cannot run, which the power key leaves as DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS states.
+
+  Out of scope: detection while a heater is commanded on, which DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING owns.
+rationale: |
+  Context: a heater, pump or valve that draws while commanded off must be seen in service, down to the current a partly failed part of the heater chain passes, and a single half cycle must not count. The figures here are calculated or estimated, not measured.
+
+  Trade-offs: against 50 mA, a partly failed varistor (2.7 A) is 54 times the trip, the owner's ceiling of 2.0 A 40 times, the smallest pump (460 mA) 9 times and a valve at 10 % under voltage (170 mA) 3.4 times. Idle-baseline drift, estimated at ten mA at most, is a fifth of it. 100 mA would leave only 1.7 times margin under the valve. A trip on drift alone is fail-safe: it costs an acknowledgement. The zero-crossing edge lags the true crossing by up to 1 ms, so one half cycle of a 4.8 A heater can straddle a window edge: about 0.66 % of its energy shows as about 140 mA in the neighbouring window beside about 1.7 A in its own, and 2 windows would both trip. A burst shorter than one window touches at most 2 windows. Worst-case release is 4 windows of 80 ms, one 10 ms step and the 100 ms proof-of-life release, about 430 ms: about 290 J at 681 W, about 145 J of it into the element, under 1 K on a 192 J/K casting. Re-learning the baseline in service would absorb a leak.
+
+  An uncorrected offset of up to 330 mA adds to the signal in quadrature and shrinks small steps: a 170 mA valve over a 55 mA idle current reads only a 41 to 65 mA step and a 50 mA leak about 12 mA, so the switch-on step can miss a stuck valve while the channel is uncalibrated. A half-wave current keeps 77 % of its RMS after mean removal, so a 2.7 A path still reads about 1.5 A. Holding load power off while uncalibrated would make safety depend on calibration having been done and on its stored record verifying.
+
+  A weld with every load off changes the current by under 3 mA, which the channel cannot see, so releasing load power by the power key is not followed by a weld check; the next switch-on makes it. A stuck mains current reading is a sensor fault, which DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS owns, and the mains-presence inputs are reserved and unread, so neither serves as the protective input.
+
+  Reversibility: cheap. Levels, window and persistence are firmware and test figures, changed by amending this decision. No board changes.
+
+  Consequences: the retained fault record carries the calibration state, and the welded-or-bypassing ambiguity where the draw persists. The emulation's zero-crossing injection holds the line at a named level rather than only stopping the edges.
+options_considered:
+  - option: One 50 mA trip over the switch-on contact-open baseline, held for 3 windows of 4 whole cycles, with the mean removed
+    reason_rejected: ""
+  - option: A 100 mA trip level
+    reason_rejected: Only 1.7 times margin under the smallest valve load
+  - option: Two consecutive windows
+    reason_rejected: One half cycle straddling a window edge would count
+  - option: Re-learn the baseline in service
+    reason_rejected: A slowly appearing leak would be absorbed into it
+  - option: Hold load power off while the mains current reading is uncalibrated
+    reason_rejected: Safety would depend on calibration having been done and its record verifying
+  - option: The mains current reading as the protective input
+    reason_rejected: It is a sensor fault owned by the sensor and timing faults increment
+chosen: One 50 mA trip over the switch-on contact-open baseline, held for 3 windows of 4 whole cycles, with the mean removed
+links:
+  - target: REQ-ACTUATION-CONFIRMATION-001.C10
+    type: addresses
+  - target: REQ-ACTUATION-CONFIRMATION-001.C8
+    type: addresses
+  - target: REQ-FAULT-RESPONSE-001.C1
+    type: addresses
+  - target: REQ-FAULT-RESPONSE-001.C3
+    type: addresses
+  - target: REQ-FAULT-RESPONSE-001.C9
+    type: addresses
