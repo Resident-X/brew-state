@@ -13,7 +13,7 @@ import negatives  # noqa: E402
 
 def pytest_addoption(parser):
     parser.addoption("--heavy", action="store_true", default=False,
-                     help="also run the tests marked heavy (the rebuild of every extreme of the seating range and the like, with which the six test files measured 193 minutes on the hosted runner); the build round never does, the nightly's case job does")
+                     help="also run the tests marked heavy (the rebuild of every extreme of the seating range and the like, with which the six test files measured 250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493)); the build round never does, the nightly's case job does")
 
 
 def pytest_configure(config):

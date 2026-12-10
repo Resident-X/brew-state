@@ -116,5 +116,5 @@ runners:
     task: hw:case:test
     run: task
     select: ["--only", "{module}"]
-    note: "its tests marked heavy were left out, because the build round never runs them (they rebuild all 64 extremes of the seating range and the like, with which the six test files measured 193 minutes on the hosted runner) and the nightly's case job runs them"
+    note: "its tests marked heavy were left out, because the build round never runs them (they rebuild all 64 extremes of the seating range and the like, with which the six test files measured 250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493)) and the nightly's case job runs them"
 

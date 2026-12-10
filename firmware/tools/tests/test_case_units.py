@@ -571,18 +571,14 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C2: The complete verification's single declaration lists the printed case's test units and the nightly run of main runs them on every night that is not carried, each to completion even after another gate fails, in a job of their own on a hosted runner that provisions the CAD environment through the hardware task group's CAD setup, whose read-back fails on a version other than the pin. The case job is gated on the nightly's carry decision like the other heavy jobs: it needs the decision job, is skipped on a carried night and still runs when the decision job fails, and the test that holds the nightly's job list and skip condition covers it. The carry behaviour is SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS's, and this criterion adds its job under it. The gates job leaves the case units out with its leave-out option while the declaration still lists them, and the case job's timeout follows the gates job's measured-budget rule, which a test holds. Out of scope: the build round's selection of the units, and the physical demonstrations on the delivered board.
         # The rule of the gates job: the measured run, times the slowest runner's ratio, with about 30 percent of margin, and
         # the provisioning, under the 360 minutes GitHub allows a hosted job; here for each instance on its own files.
-        # Seconds each file measured on the hosted runner, heavy tests included. Three tests of test_case_plate failed
-        # early on a 75 s cutting bound, so that group is also taken with three nominal lid cuts at the bound now set.
-        measured = {"test_case": 5390, "test_case_plate": 5051, "test_case_record": 434, "test_case_tray_fixing": 418,
-                    "test_case_cut_bound": 216, "test_case_fit": 70}
-        bound = float(re.search(r"cut_bound_s: \{value: ([\d.]+)",
-                                self.read("hardware/sunbeam-em7000/heater-wall-board/case/params.yaml")).group(1))
+        # Seconds each file measured on the hosted runner, heavy tests included, in the passing hosted run
+        # 48521928493 (every case instance succeeded): the figures of its case-unit-durations artifacts.
+        measured = {"test_case": 6122, "test_case_plate": 7275, "test_case_record": 519, "test_case_tray_fixing": 468,
+                    "test_case_cut_bound": 523, "test_case_fit": 74}
         hosted_ratio, margin, provisioning = 1.6, 1.3, 30
         for instance in self.instances():
             with self.subTest(group=instance["group"]):
                 seconds = sum(measured[name] for name in instance["files"])
-                if "test_case_plate" in instance["files"]:
-                    seconds = max(seconds, seconds + 3 * bound)
                 floor = math.ceil(seconds / 60 * hosted_ratio * margin) + provisioning
                 self.assertEqual(floor, instance["budget"], "the budget is not the rule's figure for the measured run")
                 self.assertLessEqual(instance["budget"], 360, "a budget above 360 minutes is not honoured by a hosted runner")
@@ -620,7 +616,7 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
                             ("the hardware notes", self.read("hardware/README.md")),
                             ("the closing line's declaration", self.read("hardware/verification-units.yaml"))):
             with self.subTest(where=where):
-                self.assertIn("193 minutes", " ".join(text.split()))
+                self.assertIn("250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493)", " ".join(text.split()))
 
     def test_the_task_adds_the_heavy_tests_on_demand_and_for_the_nightly_and_the_round_never_does(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
@@ -674,6 +670,29 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
                                "committed slice files", "UNIT_READS", "hardware task group", "one at a time",
                                "not by the paths a branch changes"):
                     self.assertIn(phrase, text)
+        # Every file any case unit reads is named, as its own name or as the folder of the case it lies in, in each
+        # account, and neither says a branch changing only some of them selects nothing: the reads come from the
+        # units' own declarations, not from a list kept here.
+        self.assertNotIn("A branch changing none of those runs no case unit", project)
+        catalogue = unit_reads.discover(REPOSITORY)
+        resolver = unit_reads.Resolver(catalogue)
+        case_folder = "hardware/sunbeam-em7000/heater-wall-board/case/"
+        folders = {"out/": "case/out/", "slice/": "case/slice/", "board-model/": "case/board-model/",
+                   "renders/": "logo preview render", "tests/": "UNIT_READS"}
+        units = [unit for unit in catalogue.units if unit.task == "hw:case:test"]
+        self.assertEqual(6, len(units))
+        for unit in units:
+            for path in resolver.unit(unit).files:
+                for where, text in (("CLAUDE.md", project), ("hardware/README.md", notes)):
+                    with self.subTest(where=where, unit=unit.id, path=path):
+                        if not path.startswith(case_folder):
+                            self.assertIn(os.path.basename(path), text)
+                            continue
+                        inside = path[len(case_folder):]
+                        if inside.endswith(".py") and "/" not in inside:
+                            continue  # the case's sources, named as such
+                        folder = next((name for name in folders if inside.startswith(name)), None)
+                        self.assertIn(folders[folder] if folder else os.path.basename(path), text)
         # The nightly's own account: a job of its own, provisioned through hw:cad, skipped on a carried night.
         for where, text in (("CLAUDE.md", project), ("hardware/README.md", notes)):
             with self.subTest(where=where, part="nightly"):

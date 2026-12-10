@@ -163,6 +163,10 @@ def listed(variable):
 failing, cannot = listed("ROUND_FAIL"), listed("ROUND_CANNOT")
 with open(os.environ["ROUND_LOG"], "a") as handle:
     handle.write(" ".join([kind] + names) + "\\n")
+edit = os.environ.get("ROUND_EDIT", "").split("|", 2)
+if edit[0] == kind:
+    with open(edit[1], "a") as handle:
+        handle.write(edit[2])
 status = 0
 for name in names or [kind]:
     if name in cannot or kind in cannot:

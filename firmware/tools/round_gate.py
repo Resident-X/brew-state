@@ -683,6 +683,7 @@ class Outcome:
     state: str = "selected"  # selected, passed, failed, could-not-run, skipped
     status: int | None = None
     detail: str = ""
+    unrecorded: str = ""  # why a passed unit's pass was not recorded
 
 
 def _tier_name(tier: str) -> str:
@@ -748,6 +749,8 @@ def statement(outcome: Outcome, durations: Durations) -> list[str]:
     else:
         lines.append(f"{unit} ({where}) was NOT REACHED, so it neither passed nor failed; it was selected to run "
                      f"because {choice.reason}.")
+    if outcome.unrecorded:
+        lines.append(f"{unit} {outcome.unrecorded}.")
     for path in choice.committed_changes:
         lines.append(f"{unit} reads {path} from the last commit, so it verified the committed version of {path}, "
                      "not the uncommitted change the working tree holds.")
@@ -881,6 +884,14 @@ def run_units(mine: list[Outcome], compiler: Compiler, store, top: str, built: s
                 if unit.kind == "build":
                     built.add(unit.id)
                 if store is not None and member.choice.keyed is not None:
+                    after = unit_passes.current_key(member.choice, compiler.catalogue, compiler)
+                    if after != member.choice.key:
+                        member.unrecorded = ("what it reads changed while the round ran, or could not be read "
+                                             "again afterwards, so no pass is recorded for it: it passed against "
+                                             "content that is no longer the content it would key on, and it runs "
+                                             "again next round")
+                        _say(f"{LABEL}: {unit.id} {member.unrecorded}")
+                        continue
                     try:
                         store.record(unit.id, member.choice.key, run.seconds, member.choice.keyed.content,
                                      member.choice.keyed.tools)

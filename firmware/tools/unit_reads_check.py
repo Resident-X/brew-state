@@ -173,13 +173,23 @@ class Coverage:
         if any(prefix.startswith(entry) for entry in self.folders):
             return True
         parts = folder.split("/") if folder else []
+        # A glob names the files directly in its own directory (a "**" taking any depth): listing that folder is
+        # within it, and listing a folder above it, which a file added there would change, is not.
         for entry in self.globs:
-            components = entry.rstrip("/").split("/")
-            if len(components) > len(parts) and all(
-                    unit_reads.glob_pattern(pattern).match(part) for pattern, part in zip(components, parts)):
+            if _directory_matches(entry.rstrip("/").split("/")[:-1], parts):
                 return True
         direct = self.tracked.direct.get(folder, [])
         return bool(direct) and all(path in self.inputs for path in direct)
+
+
+def _directory_matches(patterns: List[str], parts: List[str]) -> bool:
+    """Whether a folder's components are exactly a glob's directory components, "**" standing for any number of them."""
+    if not patterns:
+        return not parts
+    head, rest = patterns[0], patterns[1:]
+    if head == "**":
+        return any(_directory_matches(rest, parts[skipped:]) for skipped in range(len(parts) + 1))
+    return bool(parts) and bool(unit_reads.glob_pattern(head).match(parts[0])) and _directory_matches(rest, parts[1:])
 
 
 def _relative(path: str, root: str) -> Optional[str]:
@@ -212,6 +222,31 @@ def _candidates(argument: str, cwd: str, root: str, revisions: bool = False) -> 
             found.append((os.path.join(root, revision.group(1)), True))
         found.append((piece if os.path.isabs(piece) else os.path.join(cwd, piece), False))
     return found
+
+
+SHELLS = ("sh", "bash", "dash", "zsh", "ksh")
+
+
+def _shell_words(command: str) -> List[str]:
+    """The words of a shell command string, its operators and redirections split off as words of their own, so
+    `cat a > b` and `cat a >b` name a and b alike; an unbalanced quote splits on white space."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        return list(lexer)
+    except ValueError:
+        return command.split()
+
+
+def _words(argv: Sequence[str]) -> List[str]:
+    """The words of a process's command line that may each name a path: its arguments, and, for a shell given a
+    command string with -c, the words of that string (a shell inside it too), which are the arguments of the
+    processes the shell starts."""
+    if (argv and os.path.basename(argv[0]) in SHELLS):
+        for index, argument in enumerate(argv[1:], 1):
+            if re.match(r"^-[A-Za-z]*c[A-Za-z]*$", argument) and index + 1 < len(argv):
+                return list(argv[:index]) + _words(_shell_words(argv[index + 1])) + list(argv[index + 2:])
+    return list(argv)
 
 
 def interpret_events(events: List[dict], root: str, tracked: Set[str]) -> List[Tuple[str, str, str, str]]:
@@ -254,7 +289,7 @@ def interpret_events(events: List[dict], root: str, tracked: Set[str]) -> List[T
             cwd, *argv = event["spawn"]
             git = bool(argv) and os.path.basename(argv[0]) == "git"
             how = f"passed to {os.path.basename(argv[0]) if argv else 'a process'}"
-            for argument in argv:
+            for argument in _words(argv):
                 for path, _top in _candidates(argument, cwd, root, git):
                     relative = _relative(path, root)
                     if relative is None:
@@ -600,15 +635,19 @@ def judge(root: str, folder: str) -> dict:
         if not product.dependencies:
             continue
         folder_path = os.path.join(root, product.dependencies)
-        if not os.path.isdir(folder_path):
-            continue
+        consumed = any(task in ran for task in consumers.get(name, ()))
         try:
             inputs = resolver.product(name, f"product {name}")
         except unit_reads.Refused:
             continue
-        found, any_output = judge_build(f"product {name}", folder_path, Coverage(inputs.files, inputs.entries, tracked), root)
+        found, any_output = (judge_build(f"product {name}", folder_path, Coverage(inputs.files, inputs.entries, tracked), root)
+                             if os.path.isdir(folder_path) else ([], False))
         observed_any = observed_any or any_output
         failures += found
+        if not any_output and consumed:
+            failures.append({"unit": f"product {name}", "what": "nothing observed", "path": product.dependencies,
+                             "how": "a task that consumes it ran in this verification but its build left no "
+                                    "compiler dependency output"})
 
     if not catalogue.units:
         failures.append({"unit": "(discovery)", "what": "nothing observed", "path": "",

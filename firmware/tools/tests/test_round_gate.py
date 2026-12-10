@@ -208,6 +208,20 @@ class AUnitRunsOnlyWhenNoPassIsRecordedForWhatItReads(Rounds):
         result, ran = self.runs()
         self.assertEqual((0, {"twin/test_twin.py"}), (result.returncode, ran))
 
+    def test_a_pass_is_not_recorded_for_a_unit_whose_input_changed_while_the_round_ran(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: It records a pass only after the unit passes in a round, writing each record atomically, and the key is the content it reads: a pass for content the unit never ran against is not recorded.
+        self.repository.change_and_commit("src/one.c")
+        before = self.repository.records()
+        edited = os.path.join(self.repository.root, "src", "one.c")
+        result, ran = self.runs(ROUND_EDIT=f"check|{edited}|int edited_during_the_round;\n")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("check:one", ran)
+        self.assertEqual(before["check:one"], self.repository.records()["check:one"])
+        closing = "\n".join(self.closing(result))
+        self.assertIn("check:one what it reads changed while the round ran", closing)
+        result, ran = self.runs()
+        self.assertIn("check:one", ran)
+
     def test_a_store_shared_with_a_sibling_worktree_reuses_its_passes(self):
         # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C1: The round gate computes, for each unit, a key over: - the content of its inputs as the working tree holds them, uncommitted files and files that are untracked but not ignored included; - whether git tracks each input; - the expanded list of those inputs; - its declaration; - the gate's selection code; - the versions of the tools its declaration names. It runs the unit unless a pass younger than seven days is recorded for that key. It records a pass only after the unit passes in a round, writing each record atomically, and keeps the records in one store under git's common directory, shared by every worktree of the clone. The store drops records older than the age limit. A round asked to disregard the store runs every unit. When the store, a declaration or the working tree cannot be read, the affected units run and the round says why. A unit whose declaration names a path that does not exist or a product that is unknown, which the declaration reader refuses, runs in the round and is named in the closing lines with the reason; so does a unit with no declaration, which runs in every round. The round never skips such a unit and never fails on the reader's refusal. The gate keeps no path list of its own. Tests over a synthetic repository drive each of the following, and each test fails if the units run or the passes recorded are wrong: - a second round with nothing changed; - a changed input; - a file added to a declared folder; - a deleted input; - a renamed input; - an input that becomes tracked; - an uncommitted edit; - a changed declaration; - a changed tool version; - a pass older than the limit; - a store pruned of records past the limit; - a failed unit rerun; - a store shared with a sibling worktree; - two rounds recording at once; - a round that disregards the store; - an unreadable store; - an unreadable declaration; - a declaration naming a path that does not exist; - a declaration naming an unknown product; - a unit with no declaration. Out of scope: sharing records between machines, and the content of the declarations.
         sibling = os.path.join(self.repository.side.name, "sibling")

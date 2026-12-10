@@ -554,7 +554,7 @@ jobs:
   # The printed case's tests, in a job of their own, one instance for each group
   # of test files: each case test file starts a pool of up to four processes and
   # with the heavy tests, the rebuilds of the seating range's extremes, the six
-  # files measured 193 minutes on the hosted runner (11584 s, one file at a time),
+  # files measured 250 minutes on the hosted runner (14981 s in the passing hosted run 48521928493, one file at a time),
   # which neither the gates job (3 h 50 min measured against its 340 minutes) nor
   # one case job can hold. Each instance runs the same declaration, leaving out
   # every gate but the case's tests and the last gate, which judges what the units
@@ -573,14 +573,13 @@ jobs:
   # group's measured time: a hosted run may take 1.6 times as long, the budget
   # keeps 30 percent of margin over that and adds 30 minutes for provisioning,
   # and it stays under the 360 minutes GitHub allows a hosted job; a test holds
-  # the rule. Measured on the hosted runner:
-  #   test_case: 5390 s; 217 minutes.
-  #   test_case_plate: 5051 s, in a run where three of its tests failed early on
-  #     the cutting bound then set (75 s), so a passing run may take longer; taken
-  #     with three nominal lid cuts at the bound now set (3 x 170 s), 5561 s;
-  #     223 minutes.
-  #   test_case_record 434 s, test_case_tray_fixing 418 s, test_case_cut_bound
-  #     216 s and test_case_fit 70 s, 1138 s together; 70 minutes.
+  # the rule. Measured on the hosted runner, in the passing hosted run
+  # 48521928493 (every instance succeeded; the figures are those of its
+  # case-unit-durations artifacts):
+  #   test_case: 6122 s; 243 minutes.
+  #   test_case_plate: 7275 s; 283 minutes.
+  #   test_case_record 519 s, test_case_tray_fixing 468 s, test_case_cut_bound
+  #     523 s and test_case_fit 74 s, 1584 s together; 85 minutes.
   case:
     name: The printed case's tests (${{ matrix.group }})
     needs: decide
@@ -593,13 +592,13 @@ jobs:
         include:
           - group: case
             files: test_case
-            budget: 217
+            budget: 243
           - group: plate
             files: test_case_plate
-            budget: 223
+            budget: 283
           - group: others
             files: test_case_record test_case_tray_fixing test_case_cut_bound test_case_fit
-            budget: 70
+            budget: 85
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

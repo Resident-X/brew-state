@@ -32,6 +32,7 @@ OUT = os.path.join(CASE_DIR, "out")
 
 UNIT_READS = {
     "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/case/*",
         "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",

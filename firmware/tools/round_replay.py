@@ -75,6 +75,11 @@ OLD_TIERS = {
     "twin-bridge": ("twin:test:bridge",),
 }
 
+#: The tasks whose units the round selects today and no old tier ran, so the old selection ran none of them: the
+#: printed case's test units. They are replayed all the same, so a pull request changing a file they read is
+#: checked to select them.
+NEW_TASKS = ("hw:case:test",)
+
 
 def _git(root: str, *arguments: str) -> str:
     done = subprocess.run(["git", "-C", root, *arguments], capture_output=True, text=True, check=False)
@@ -254,7 +259,7 @@ def replay(root: str, base: str, count: int, reads: Optional[dict], durations: O
     inputs: Dict[str, unit_reads.Inputs] = {}
     raw: Dict[str, List[str]] = {}
     undeclared = []
-    round_tasks = {task for tasks in OLD_TIERS.values() for task in tasks}
+    round_tasks = {task for tasks in OLD_TIERS.values() for task in tasks} | set(NEW_TASKS)
     for unit in catalogue.units:
         if unit.task not in round_tasks:
             continue

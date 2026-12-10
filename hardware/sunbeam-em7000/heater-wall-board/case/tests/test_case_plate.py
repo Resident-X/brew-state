@@ -29,6 +29,7 @@ PROOF_DIR = os.path.join(BOARD_DIR, "circuit-proof")
 
 UNIT_READS = {
     "paths": [
+        "hardware/sunbeam-em7000/heater-wall-board/case/*",
         "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",

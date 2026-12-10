@@ -887,6 +887,20 @@ def select(catalogue: unit_reads.Catalogue, tasks: Iterable[str], store: Optiona
     return selection
 
 
+def current_key(choice: Choice, catalogue: unit_reads.Catalogue, compiler: Compiler) -> Optional[str]:
+    """The key of a chosen unit as the working tree holds its inputs now, re-read from disk; None when it
+    cannot be read. A round compares it with the key the selection computed before the unit ran."""
+    if choice.keyed is None or choice.inputs is None:
+        return None
+    try:
+        inputs = unit_reads.Resolver(catalogue).unit(choice.unit)
+        tools = {tool["name"]: tool for tool in choice.tools}
+        return unit_key(choice.unit, inputs, catalogue, Content(catalogue.root), selection_digest(), tools,
+                        compiler).key
+    except (Unreadable, unit_reads.Refused):
+        return None
+
+
 def _text(selection: Selection) -> str:
     lines = []
     if selection.store_problem:

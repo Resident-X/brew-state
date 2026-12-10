@@ -51,7 +51,7 @@ MISSING_TOOL = "CANNOT RUN |"
 LABEL = "run_case_tests"
 
 #: Seconds one test file may run: the default run is about five minutes in all, and with the heavy tests the six files
-#: measured 193 minutes on the hosted runner, the longest 90, so each bound is well over the longest a file takes.
+#: measured 250 minutes on the hosted runner, the longest 122, so each bound is well over the longest a file takes.
 FILE_SECONDS = 3600
 HEAVY_FILE_SECONDS = 4 * 3600
 

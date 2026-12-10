@@ -108,6 +108,27 @@ class Replay(unittest.TestCase):
         self.assertEqual(["document-check:documents"], docs["new_units"])
         self.assertIn("0 of 2 pull request(s) lose coverage.", round_replay.text(answer))
 
+    def test_a_unit_of_a_task_no_old_tier_ran_is_replayed_and_selected_by_the_file_it_reads(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected.
+        self.pull_request("widget", **{"widgets/w.widget": "edited\n"})
+        without = self.replay()
+        with mock.patch.object(round_replay, "NEW_TASKS", ("t:widget",)):
+            with mock.patch.object(round_replay, "OLD_TIERS", TIERS):
+                answer = round_replay.replay(self.repository.root, "HEAD", 30, None, None)
+        self.assertEqual(without["units"] + 1, answer["units"])
+        (record,) = answer["pull_requests"]
+        self.assertIn("widget:widgets/w.widget", record["new_units"])
+        self.assertEqual(without["pull_requests"][0]["old_units"], record["old_units"])
+        reads = {"units": {"widget:widgets/w.widget": {"reads": ["widgets/other.widget"], "source": "observed"}}}
+        with mock.patch.object(round_replay, "NEW_TASKS", ("t:widget",)):
+            with mock.patch.object(round_replay, "OLD_TIERS", TIERS):
+                moved = round_replay.replay(self.repository.root, "HEAD", 30, reads, None)
+        self.assertEqual(0, moved["lost_coverage"])
+
+    def test_the_default_replay_covers_the_printed_cases_test_units(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: For every pull request: - Every unit whose reads include a changed file is selected.
+        self.assertEqual(("hw:case:test",), round_replay.NEW_TASKS)
+
     def test_a_unit_the_new_selection_skips_although_its_reads_hold_a_changed_file_is_found(self):
         # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
         self.pull_request("tool", **{"tools/tool.py": "VALUE = 2\n"})
