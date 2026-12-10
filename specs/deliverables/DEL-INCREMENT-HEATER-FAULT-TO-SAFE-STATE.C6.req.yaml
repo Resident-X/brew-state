@@ -6,8 +6,8 @@ version: 2
 measurement_type: binary
 verification: test
 closes_by: cascade
-text: |-
-  While the fault shows, the PRG indicator, the key to hold, flashes; holding it 2 s releases.
+text: |
+  While a fault that the panel can release shows, the PRG indicator, the key to hold, flashes; holding it 2 s releases. A welded-or-bypassing load-power outcome first tells the operator to disconnect at the wall, and is released this way only after a restart.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of
