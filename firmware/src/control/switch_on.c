@@ -184,6 +184,46 @@ static bool pulse_finished(switch_on_t *machine, uint32_t edges, int32_t baselin
     return true;
 }
 
+/* Back to standby, load power released and every load off: retries are
+ * forgotten, and a power key press made before this does not start the next
+ * run, so the key counts again only once it has been seen released. */
+static void to_standby(switch_on_t *machine)
+{
+    machine->unconfirmed = false;
+    machine->key_seen_released = false;
+    hold_off(machine, SWITCH_ON_STANDBY);
+}
+
+/* Start timing the service key from the moment a fault to be acknowledged is
+ * shown: a key already held then does not count until it has been released. */
+static void watch_service_key(switch_on_t *machine, uint32_t now)
+{
+    machine->service_sample = hw_panel_key_down((uint32_t)INDICATION_KEY_PRG);
+    machine->service_sample_millis = now;
+    machine->service_seen_released = false;
+}
+
+/* Whether the service key has now been held long enough to acknowledge the
+ * fault shown. */
+static bool service_held(switch_on_t *machine, uint32_t now)
+{
+    const bool down = hw_panel_key_down((uint32_t)INDICATION_KEY_PRG);
+
+    if (down != machine->service_sample) {
+        machine->service_sample = down;
+        machine->service_sample_millis = now;
+        return false;
+    }
+    if (!down) {
+        if (now - machine->service_sample_millis >= SWITCH_ON_KEY_SETTLED_MS) {
+            machine->service_seen_released = true;
+        }
+        return false;
+    }
+    return machine->service_seen_released &&
+           now - machine->service_sample_millis >= SWITCH_ON_ACKNOWLEDGE_HOLD_MS;
+}
+
 /* Whether the power key has just been pressed, having been released since the
  * machine came up. */
 static bool power_pressed(switch_on_t *machine, uint32_t now)
@@ -406,30 +446,52 @@ void switch_on_step(switch_on_t *machine)
     }
 
     const switch_on_state_t entered = machine->state;
+    /* Sampled in every state, so that a press is seen in whichever one it is
+     * made in, and one that does nothing there is spent rather than kept. */
+    const bool pressed = power_pressed(machine, now);
     switch (machine->state) {
     case SWITCH_ON_STANDBY:
-        if (power_pressed(machine, now)) {
-            machine->unconfirmed = false;
+        if (pressed) {
             begin(machine, now, edges);
         }
         break;
-    case SWITCH_ON_RETRY_WAIT:
-        retry_wait(machine, now, edges);
-        break;
     case SWITCH_ON_WELDED:
         /* A weld is not left by a key: the power key only silences the buzzer. */
-        if (power_pressed(machine, now)) {
+        if (pressed) {
             indication_render_silence(&machine->render);
+        }
+        break;
+    case SWITCH_ON_LOAD_DRAWS:
+        /* Left only once acknowledged: the power key does nothing. */
+        if (service_held(machine, now)) {
+            to_standby(machine);
         }
         break;
     case SWITCH_ON_READY:
     case SWITCH_ON_NOT_CONFIRMED:
-    case SWITCH_ON_LOAD_DRAWS:
     case SWITCH_ON_CANNOT_RUN:
+        if (pressed) {
+            to_standby(machine);
+        }
+        break;
+    case SWITCH_ON_RETRY_WAIT:
+        if (pressed) {
+            to_standby(machine);
+        } else {
+            retry_wait(machine, now, edges);
+        }
         break;
     default:
-        advance(machine, now, edges, new_edge);
+        /* The checks under way. */
+        if (pressed) {
+            to_standby(machine);
+        } else {
+            advance(machine, now, edges, new_edge);
+        }
         break;
+    }
+    if (machine->state == SWITCH_ON_LOAD_DRAWS && entered != SWITCH_ON_LOAD_DRAWS) {
+        watch_service_key(machine, now);
     }
 
     show(machine, now);

@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
 type: criterion
 title: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  Each channel the boards' records list as fitted but not committed (the load cells, the in-stream probes and the spare analogue inputs) is present in the models and reports absent to the firmware, and nothing in the machine reads, estimates from or faults on it: driving any of them to arbitrary values changes no switch-on outcome and raises no condition. Out of scope: committing any of them, which the sensor increment owns.
+text: |
+  Each channel the main board's pin allocation record lists as fitted but not committed (the load cells wt1_data, wt1_clk, wt2_data and wt2_clk; the in-stream probes' converter selects pt1_cs and pt2_cs; and the spare analogue inputs spare_an2, curr1_an and curr2_an, the two current-sensing headers carrying no plant current) is present in the models as an input with no sensor behind it that a simulator-side command can drive to arbitrary values, and reports absent to the firmware: the firmware has no sensor channel for it, configures and reads none of its pins or converter inputs (it only holds the probe selects deselected), and nothing in the machine reads, estimates from or faults on it. Driving any of them to arbitrary values changes no switch-on outcome and raises no condition. The machine's own sensing that later increments commit (the steam wand thermistor, the tank level, the knobs and the flow input) is not in this set and stays absent from the models. Out of scope: committing any of them, which the sensor increment owns.
 links:
   - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE
     type: criterion-of

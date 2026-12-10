@@ -7,8 +7,11 @@
 # enabled once the enable bit is set. A byte written to the transmit register of
 # an enabled, started master is exchanged at once with whichever chip is selected,
 # and the byte that comes back is held for the receive register. Of the three
-# chips on the bus only the mains measurement chip is modelled; a byte clocked
-# with none of it selected comes back as the idle line, all ones.
+# chips on the bus only the mains measurement chip is modelled. The two probe
+# converters are present with no probe behind them: with one selected, a byte
+# clocked comes back as whatever the host side holds that converter at, which
+# starts as the idle line. A byte clocked with nothing selected comes back as the
+# idle line, all ones.
 #
 # The mains measurement chip is an AMC131M02 (TI SBASA56) as far as the firmware
 # reaches into it: frames of four 24-bit words, the host's command in the first
@@ -80,6 +83,12 @@
 #   0x3A0   the chip's select pin, as port number times 16 plus pin (PA15 is 15).
 #   0x3A4   the chip's reset pin, the same way.
 #   0x3A8   the last command the chip received.
+#
+# and, for the two probe converters, by the order the pin record lists them:
+#
+#   0x3C8, 0x3CC   each one's select pin, as port number times 16 plus pin.
+#   0x3D0, 0x3D4   the byte each answers while it is selected.
+#   0x3D8          how many bytes have been exchanged with either selected.
 #
 # and, for its periodic sample source:
 #
@@ -155,6 +164,11 @@ if request.IsInit:
     SOURCE_MILLIHERTZ = 0x3BC
     SOURCE_PERIOD_US = 0x3C0
     SOURCE_RAISED = 0x3C4
+
+    PROBE_PIN_BASE = 0x3C8
+    PROBE_VALUE_BASE = 0x3D0
+    PROBE_BYTES = 0x3D8
+    PROBES = 2
 
     SOURCE_WINDOWS = (SOURCE_DRDY_PIN, SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK,
                       SOURCE_MILLIHERTZ, SOURCE_PERIOD_US, SOURCE_RAISED)
@@ -292,7 +306,7 @@ if request.IsInit:
         within = source["period"] and chip["position"]
         if not within and (not _chip_selected() or not _chip_running()):
             chip["position"] = 0
-            return 0xFF
+            return _probe_exchange()
         if chip["position"] == 0:
             _begin_frame()
         out = chip["out"][chip["position"]]
@@ -302,6 +316,15 @@ if request.IsInit:
             _end_frame()
             chip["position"] = 0
         return out
+
+    def _probe_exchange():
+        # Driven low as a plain output is selected.
+        for probe in probes:
+            if (probe["pin"] >= 0 and _pin_mode(probe["pin"]) == 1
+                    and _pin_level(probe["pin"], GPIO_ODR) == 0):
+                state["probe_bytes"] += 1
+                return probe["value"]
+        return 0xFF
 
     def _start_source():
         import math
@@ -379,7 +402,8 @@ if request.IsInit:
 
     registers = dict(RESET)
     at_enable = dict((window, 0) for window in HOST_WINDOWS)
-    state = {"fault": 0, "enables": 0}
+    state = {"fault": 0, "enables": 0, "probe_bytes": 0}
+    probes = [{"pin": -1, "value": 0xFF} for _ in range(PROBES)]
     received = []
     chip = {"registers": dict(CHIP_RESET_REGISTERS), "response": None, "position": 0, "out": [],
             "in": [], "samples": [0, 0], "ready": False, "carries_sample": False,
@@ -421,6 +445,12 @@ elif request.IsWrite:
         chip["select_pin"] = value
     elif offset == CHIP_RESET_PIN:
         chip["reset_pin"] = value
+    elif offset in (PROBE_PIN_BASE, PROBE_PIN_BASE + 4):
+        probes[(offset - PROBE_PIN_BASE) // 4]["pin"] = value
+    elif offset in (PROBE_VALUE_BASE, PROBE_VALUE_BASE + 4):
+        probes[(offset - PROBE_VALUE_BASE) // 4]["value"] = value & 0xFF
+    elif offset == PROBE_BYTES:
+        state["probe_bytes"] = value
     elif offset == SOURCE_DRDY_PIN:
         source["pin"] = value
     elif offset in (SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK):
@@ -490,6 +520,12 @@ elif request.IsRead:
         request.Value = chip["reset_pin"] & 0xFFFFFFFF
     elif offset == CHIP_LAST_COMMAND:
         request.Value = chip["last_command"]
+    elif offset in (PROBE_PIN_BASE, PROBE_PIN_BASE + 4):
+        request.Value = probes[(offset - PROBE_PIN_BASE) // 4]["pin"] & 0xFFFFFFFF
+    elif offset in (PROBE_VALUE_BASE, PROBE_VALUE_BASE + 4):
+        request.Value = probes[(offset - PROBE_VALUE_BASE) // 4]["value"]
+    elif offset == PROBE_BYTES:
+        request.Value = state["probe_bytes"]
     elif offset == SOURCE_DRDY_PIN:
         request.Value = source["pin"]
     elif offset in (SOURCE_CURRENT_PEAK, SOURCE_VOLTAGE_PEAK):

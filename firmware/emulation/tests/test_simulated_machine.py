@@ -46,6 +46,7 @@ import run_mains_check as mains  # noqa: E402
 import run_simulated_machine as runner  # noqa: E402
 import simulated_channels as channels  # noqa: E402
 from synthetic_elf import synthetic_elf  # noqa: E402
+import test_selected_machine as selected  # noqa: E402
 
 REPOSITORY = channels.REPOSITORY
 SAMPLE_PERIOD_S = 256e-6
@@ -133,7 +134,7 @@ def wait_for_sim(send, output, sim_s, timeout=600):
 class Session(object):
     """The runner, run in this process, with its commands on a pipe."""
 
-    def __init__(self, test, text=False, factory=runner.SimulatedMachine):
+    def __init__(self, test, text=False, factory=runner.SimulatedMachine, artefact=None):
         read, write = os.pipe()
         self.input = os.fdopen(write, "wb", 0)
         self.commands = os.fdopen(read, "rb", 0)
@@ -147,7 +148,8 @@ class Session(object):
 
         def go():
             self.status = runner.run(self.commands, self.output, text=text,
-                                     build=lambda pio: dict(ARTEFACT), machine_factory=make)
+                                     build=lambda pio: dict(artefact or ARTEFACT),
+                                     machine_factory=make)
 
         self.thread = threading.Thread(target=go, daemon=True)
         self.thread.start()
@@ -2068,7 +2070,9 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
             {"ntc_cof", "ntc_stm", "brew_an", "stmp_an", "pump_c_gate", "pump_s_gate",
              "heat_c_drv", "heat_s_drv", "amc_cs", "amc_drdy", "amc_reset", "anode_gate",
              "spi3_sck", "spi3_miso", "spi3_mosi", "pol_out", "zc_in",
-             "buzzer", "lowwater_k", "key1", "key2", "key3", "key4", "key5"})
+             "buzzer", "lowwater_k", "key1", "key2", "key3", "key4", "key5",
+             "wt1_data", "wt1_clk", "wt2_data", "wt2_clk", "pt1_cs", "pt2_cs", "spare_an2",
+             "curr1_an", "curr2_an", "mains_pres_c", "mains_pres_s"})
         for entry in wiring:
             self.assertEqual(tuple(entry["pin"]), pins[entry["channel"]], entry["channel"])
         self.assertEqual(
@@ -2270,6 +2274,210 @@ class EveryModelledChannelIsOneTheRecordsName(unittest.TestCase):
 
 # --- C5: no clock is kept --------------------------------------------------------
 
+class TheModelsOfferNoSensingTheBoardsDoNotProvide(unittest.TestCase):
+    """The set of channels the machine presents, held to the boards' records by
+    what each lets the firmware observe, and the models behind the channels with
+    no sensor, run on the host."""
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C1: The models measure aggregate neutral current only, with no per-heater sense and no relay or valve readback
+    def test_nothing_presented_is_a_per_heater_current_a_relay_or_a_valve_readback(self):
+        wiring = channels.wiring()
+        self.assertEqual(channels.wiring_faults(wiring), [])
+        by_role = {}
+        for entry in wiring:
+            by_role.setdefault(entry["role"], set()).add(entry["channel"])
+        # Every channel, by what the firmware can learn through it. A channel
+        # added to the set has to be put here, in a role, to pass.
+        self.assertEqual(by_role, {
+            # What the firmware's converter reads: two temperatures and two
+            # pressures.
+            "sensor": {"ntc_cof", "ntc_stm", "brew_an", "stmp_an"},
+            # The mains measurement chip and its bus: the aggregate neutral
+            # current and the supply voltage.
+            "mains_select": {"amc_cs"}, "mains_data_ready": {"amc_drdy"},
+            "mains_reset": {"amc_reset"}, "mains_clock": {"spi3_sck"},
+            "mains_data_in": {"spi3_miso"}, "mains_data_out": {"spi3_mosi"},
+            "zero_cross": {"zc_in"}, "key": {"key1", "key2", "key3", "key4", "key5"},
+            # Driven by the controller.
+            "proof_of_life": {"pol_out"},
+            "output": {"pump_c_gate", "pump_s_gate", "heat_c_drv", "heat_s_drv"},
+            "panel_anode": {"anode_gate"}, "panel_buzzer": {"buzzer"},
+            "panel_low_water": {"lowwater_k"},
+            # No sensor behind any of these.
+            "uncommitted_line": {"wt1_data", "wt1_clk", "wt2_data", "wt2_clk"},
+            "uncommitted_select": {"pt1_cs", "pt2_cs"},
+            "uncommitted_analogue": {"spare_an2", "curr1_an", "curr2_an"},
+            "presence_line": {"mains_pres_c", "mains_pres_s"},
+        })
+        # The sensing the plant stands behind is the four temperature and
+        # pressure channels' and the mains chip's: no other converter input,
+        # and so neither current-sensing header, is given a plant figure.
+        self.assertEqual({e["converter_input"] for e in wiring if "converter_input" in e},
+                         {0, 1, 2, 3})
+        self.assertEqual(sorted(base_plant.SENSOR_QUANTITY_BY_CONVERTER_INPUT), [0, 1, 2, 3])
+        # No relay or valve contact is read back: the record names none as an
+        # input, and the interlock's contact is seen only by what it lets draw.
+        values = runner.settings(wiring, provision.ensure(quiet=True)["svd"])
+        self.assertEqual(sorted(values["DRIVEN"]), sorted(
+            by_role["uncommitted_line"] | by_role["uncommitted_select"]
+            | by_role["uncommitted_analogue"] | by_role["presence_line"]))
+        # And what each writes, None standing for the value given.
+        svd = provision.ensure(quiet=True)["svd"]
+        adc, spi, port = (register_map.model_constants(n) for n in ("adc1", "spi3", "gpiod"))
+        adc_at, spi_at, port_at = (register_map.peripheral_map(svd, n)[0]
+                                   for n in ("ADC1", "SPI3", "GPIOD"))
+        expected = {"mains_pres_c": ("line", ("E", 15)), "mains_pres_s": ("line", ("B", 11))}
+        for channel, pin in (("wt1_data", 5), ("wt1_clk", 6), ("wt2_data", 2), ("wt2_clk", 3)):
+            expected[channel] = ("writes", [(port_at + port["EXTERNAL_BASE"] + 4 * pin, None)])
+        for probe, channel in enumerate(("pt1_cs", "pt2_cs")):
+            expected[channel] = ("writes", [(spi_at + spi["PROBE_VALUE_BASE"] + 4 * probe, None)])
+        for channel, number in (("spare_an2", 16), ("curr1_an", 14), ("curr2_an", 15)):
+            expected[channel] = ("writes", [(adc_at + adc["SPARE_SELECT"], number),
+                                            (adc_at + adc["SPARE_VALUE"], None)])
+        self.assertEqual(values["DRIVEN"], expected)
+        # The one current the supply gives is the aggregate, on the one chip.
+        self.assertEqual([m for m in vars(mains_plant.MainsPlant)
+                          if m.endswith("current_amps")], ["current_amps"])
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_the_channels_with_no_sensor_are_the_records_own_and_none_has_a_firmware_channel(self):
+        records = channels.Records()
+        named = (channels.LOAD_CELL_LINES + channels.PROBE_SELECTS + channels.SPARE_ANALOGUE)
+        self.assertEqual(set(named), {"wt1_data", "wt1_clk", "wt2_data", "wt2_clk", "pt1_cs",
+                                      "pt2_cs", "spare_an2", "curr1_an", "curr2_an"})
+        presented = {e["channel"] for e in channels.wiring()}
+        for channel in named + channels.MAINS_PRESENCE_LINES:
+            with self.subTest(channel=channel):
+                self.assertIn(channel, presented)
+                entry = records.entry(channel)
+                self.assertNotIn("firmware_sensor", entry)
+                self.assertNotIn("firmware_channel", entry)
+        # What later increments commit stays out of the models.
+        for channel in ("ntc_wand", "tank_level", "knob_hot", "knob_steam", "flow_in"):
+            self.assertNotIn(channel, presented)
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_a_drive_is_taken_for_those_channels_alone_and_within_their_range(self):
+        loop = runner.CommandLoop(KEYS)
+        for command in ("drive wt1_data 1", "drive mains_pres_s 0", "drive pt2_cs 255",
+                        "drive curr1_an 4294967295", "drive spare_an2 0"):
+            self.assertEqual(loop.handle(command), command)
+        for command, said in (
+                ("drive", "channel name and a value"), ("drive wt1_data", "and a value"),
+                ("drive wt1_data 1 1", "and a value"), ("drive ntc_cof 1", "unknown channel"),
+                ("drive key1 0", "unknown channel"), ("drive wt1_data 2", "from 0 to 1"),
+                ("drive pt1_cs 256", "from 0 to 255"),
+                ("drive curr2_an 4294967296", "from 0 to 4294967295"),
+                ("drive spare_an2 -1", "whole number"), ("drive spare_an2 high", "whole number"),
+                ("drive spare_an2 \u0663", "whole number")):
+            with self.subTest(command=command):
+                with self.assertRaisesRegex(runner.Refused, said):
+                    loop.handle(command)
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_a_driven_line_reads_at_its_level_unless_analogue_or_driven_by_the_controller(self):
+        board = panel.Panel()
+        board.configure({"PWR": ("E", 2)}, ("E", 12), ("B", 5), ("B", 2))
+        board.drive_line("E", 15, 1)
+        self.assertEqual(board.read("E", panel.IDR) >> 15 & 1, 0, "analogue reads low")
+        board.write("E", panel.MODER, panel.MODER_RESET["E"] & ~(3 << 30), 0)
+        for level in (1, 0, 1):
+            board.drive_line("E", 15, level)
+            self.assertEqual(board.read("E", panel.IDR) >> 15 & 1, level)
+        # An output holds its own line.
+        board.write("E", panel.MODER, (panel.MODER_RESET["E"] & ~(3 << 30)) | (1 << 30), 1)
+        self.assertEqual(board.read("E", panel.IDR) >> 15 & 1, 0)
+
+        port = selected._Model("gpiod")
+        at = register_map.model_constants("gpiod")
+        window = at["EXTERNAL_BASE"] + 4 * 5
+        port.write(window, 1)
+        self.assertEqual(port.read(window), 1)
+        self.assertEqual(port.read(at["IDR"]) >> 5 & 1, 0, "analogue reads low")
+        port.write(at["MODER"], 0xFFFFFFFF & ~(3 << 10))
+        for level in (1, 0, 1):
+            port.write(window, level)
+            self.assertEqual(port.read(at["IDR"]) >> 5 & 1, level)
+        # The other pins read as before, and an output holds its own line.
+        port.write(at["BSRR"], 1 << 11)
+        self.assertEqual(port.read(at["IDR"]), (1 << 11) | (1 << 5))
+        port.write(at["MODER"], (0xFFFFFFFF & ~(3 << 10)) | (1 << 10))
+        self.assertEqual(port.read(at["IDR"]) >> 5 & 1, 0)
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_a_spare_converter_input_answers_the_figure_it_is_held_at(self):
+        adc = selected._Model("adc1")
+        at = register_map.model_constants("adc1")
+        for channel in (14, 15, 16):
+            adc.write(at["SPARE_SELECT"], channel)
+            adc.write(at["SPARE_VALUE"], 0)
+        adc.write(at["CHANNEL_BASE"], 10)
+        adc.write(at["INJECT_BASE"], 1234)
+        for channel, figure in ((14, 0xFFFF), (15, 1), (16, 0xFFFFFFFF), (14, 7)):
+            with self.subTest(channel=channel, figure=figure):
+                adc.write(at["SPARE_SELECT"], channel)
+                adc.write(at["SPARE_VALUE"], figure)
+                adc.write(at["SQR1"], channel << at["SQR1_SQ1_SHIFT"])
+                self.assertEqual(adc.read(at["DR"]), figure)
+        # A wired input is untouched by them, and a channel nothing names reads
+        # as nothing.
+        adc.write(at["SQR1"], 10 << at["SQR1_SQ1_SHIFT"])
+        self.assertEqual(adc.read(at["DR"]), 1234)
+        adc.write(at["SQR1"], 5 << at["SQR1_SQ1_SHIFT"])
+        self.assertEqual(adc.read(at["DR"]), 0)
+        # A conversion started on a spare channel is counted, so a count of
+        # none says none was started.
+        adc.write(at["CR"], at["CR_ADEN"])
+        self.assertEqual(adc.read(at["SPARE_READS"]), 0)
+        for count, channel in enumerate((14, 15, 16), 1):
+            adc.write(at["SQR1"], channel << at["SQR1_SQ1_SHIFT"])
+            adc.write(at["CR"], at["CR_ADSTART"])
+            self.assertEqual(adc.read(at["SPARE_READS"]), count)
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_a_selected_probe_converter_answers_the_byte_it_is_held_at(self):
+        port = selected._Model("spi3")
+        at = register_map.model_constants("spi3")
+        window = at["PROBE_PIN_BASE"]
+        port.write(window, 48)
+        port.write(window + 4, 49)
+        port.write(at["PROBE_VALUE_BASE"] + 4, 0x5A)
+        pins = port.bus.words
+        pins.update({0x58020C00: 0x5, 0x58020C14: 0x3})
+        port.write(at["CFG2"], at["CFG2_MASTER"])
+        port.write(at["CR1"], at["CR1_SPE"] | at["CR1_CSTART"])
+
+        def exchange():
+            port.write(at["TXDR"], 0)
+            return port.read(at["RXDR"])
+
+        # Both selects held high: deselected, the idle line, nothing exchanged.
+        self.assertEqual(exchange(), 0xFF)
+        self.assertEqual(port.read(at["PROBE_BYTES"]), 0)
+        pins[0x58020C14] = 0x1
+        self.assertEqual(exchange(), 0x5A)
+        pins[0x58020C14] = 0x2
+        self.assertEqual(exchange(), 0xFF, "a probe nothing has driven is the idle line")
+        self.assertEqual(port.read(at["PROBE_BYTES"]), 2)
+
+    # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
+    def test_the_new_windows_shadow_no_register_the_part_declares(self):
+        svd = provision.ensure(quiet=True)["svd"]
+        adc = register_map.model_constants("adc1")
+        port = register_map.model_constants("gpiod")
+        spi = register_map.model_constants("spi3")
+        for name, offsets in (
+                ("ADC1", [adc[n] for n in ("SPARE_SELECT", "SPARE_VALUE", "SPARE_READS")]),
+                ("GPIOD", [port["EXTERNAL_BASE"] + 4 * pin for pin in range(port["PINS"])]),
+                ("SPI3", [spi["PROBE_PIN_BASE"], spi["PROBE_PIN_BASE"] + 4,
+                          spi["PROBE_VALUE_BASE"], spi["PROBE_VALUE_BASE"] + 4,
+                          spi["PROBE_BYTES"]])):
+            declared = register_map.declared_offsets(svd, name)
+            for offset in offsets:
+                with self.subTest(peripheral=name, offset=hex(offset)):
+                    self.assertNotIn(offset, declared)
+
+
 class NoClockSurvivesAPowerCycle(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C5: stopping the simulated machine and starting it again begins its time from zero
@@ -2326,10 +2534,30 @@ class NoClockSurvivesAPowerCycle(unittest.TestCase):
 HOSTED_MARKER = "GITHUB_ACTIONS"
 
 
+def pace_processors(sysctl=None):
+    """The processors the emulator keeps pace on: a laptop with performance and
+    efficiency cores keeps pace only on its performance cores, so their count is
+    the load a run can carry and still be judged; any other computer gives its
+    processor count."""
+    def read(name):
+        try:
+            return int(subprocess.run(["sysctl", "-n", name], capture_output=True, text=True,
+                                      check=True, timeout=5).stdout.strip())
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+    read = read if sysctl is None else sysctl
+    levels = read("hw.nperflevels")
+    performance = read("hw.perflevel0.physicalcpu")
+    if levels is not None and levels > 1 and performance:
+        return performance
+    return os.cpu_count()
+
+
 def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
     """Hold a run's pace to within 2 % on the builder's computer; on a hosted
-    runner, or on a laptop loaded past its processor count, record it and skip
-    the assertion, saying why."""
+    runner, or on a laptop loaded past the processors the pace is judged against
+    (its processor count, or the count the caller gives), record it and skip the
+    assertion, saying why."""
     processors = os.cpu_count() if processors is None else processors
     ratio = stopped["sim_s"] / stopped["wall_s"]
     figures = "simulated %.3f s in %.3f s of wall clock, ratio %.5f, load average %s" % (
@@ -2340,7 +2568,8 @@ def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
                       "recorded and not asserted: %s" % figures)
     if stopped["load_average"][0] > processors:
         case.skipTest("not judged: the laptop's one-minute load average %.2f exceeds its %d "
-                      "processors, so the run measured the other work sharing it, not the "
+                      "processors the pace is judged against, so the run measured the other work "
+                      "sharing it, not the "
                       "emulator: %s" % (stopped["load_average"][0], processors, figures))
     case.assertAlmostEqual(ratio, 1.0, delta=0.02, msg=figures)
 

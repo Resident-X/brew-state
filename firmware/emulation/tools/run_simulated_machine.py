@@ -201,6 +201,7 @@ class CommandLoop(object):
         self.register("inject", lambda words: self._failure("inject", words))
         self.register("clear", lambda words: self._failure("clear", words))
         self.register("mains", self._mains)
+        self.register("drive", self._drive)
 
     def register(self, name, handler):
         self.commands[name] = handler
@@ -231,6 +232,21 @@ class CommandLoop(object):
         if len(words) != 1 or words[0] not in ("on", "off"):
             raise Refused("mains takes on or off")
         return "mains %s" % words[0]
+
+    def _drive(self, words):
+        channels = (simulated_channels.LOAD_CELL_LINES + simulated_channels.MAINS_PRESENCE_LINES
+                    + simulated_channels.PROBE_SELECTS + simulated_channels.SPARE_ANALOGUE)
+        if len(words) != 2:
+            raise Refused("drive takes a channel name and a value, the channel one of %s"
+                          % " ".join(channels))
+        channel, text = words
+        if channel not in channels:
+            raise Refused("unknown channel name %s; the channels are %s"
+                          % (channel, " ".join(channels)))
+        if not (text.isascii() and text.isdigit()) or int(text) > drive_range(channel):
+            raise Refused("%s takes a whole number from 0 to %d, not %s"
+                          % (channel, drive_range(channel), text))
+        return "drive %s %d" % (channel, int(text))
 
     def handle(self, line):
         words = line.split()
@@ -373,6 +389,15 @@ def element_amps(path=closed_loop.PLANT_PARAMETERS, volts=SUPPLY_VOLTS_RMS):
     return tuple(volts * powers[name] / ELEMENT_REFERENCE_VOLTS ** 2 for name in ELEMENT_POWERS)
 
 
+def drive_range(channel):
+    """The largest value `drive` takes for a channel with no sensor behind it."""
+    if channel in simulated_channels.PROBE_SELECTS:
+        return 0xFF
+    if channel in simulated_channels.SPARE_ANALOGUE:
+        return 0xFFFFFFFF
+    return 1
+
+
 def settings(wiring, svd):
     """What the emulator's side needs: the register writes that wire the models
     to the board, the panel's wiring and the windows it reads back."""
@@ -381,11 +406,35 @@ def settings(wiring, svd):
     converter = register_map.model_constants("adc1")
     converter_base = register_map.peripheral_map(svd, "ADC1")[0]
     by_role = dict((entry["role"], entry["pin"]) for entry in wiring
-                   if entry["role"] not in ("sensor", "output", "key"))
+                   if entry["role"] not in ("sensor", "output", "key")
+                   + simulated_channels.UNSENSED_ROLES)
+    port_d = register_map.model_constants("gpiod")
+    port_d_base = register_map.peripheral_map(svd, "GPIOD")[0]
+    #: What `drive` does for each channel with no sensor behind it: hold a line
+    #: of a panel port's model, or make register writes, None standing for the
+    #: value given.
+    driven, unsensed = {}, []
+    for entry in wiring:
+        channel, role = entry["channel"], entry["role"]
+        if role in simulated_channels.LINE_ROLES and entry["pin"][0] == "D":
+            driven[channel] = ("writes", [
+                (port_d_base + port_d["EXTERNAL_BASE"] + 4 * entry["pin"][1], None)])
+        elif role in simulated_channels.LINE_ROLES:
+            driven[channel] = ("line", tuple(entry["pin"]))
+        elif role == "uncommitted_analogue":
+            select = (converter_base + converter["SPARE_SELECT"], entry["converter_channel"])
+            driven[channel] = ("writes", [select, (converter_base + converter["SPARE_VALUE"], None)])
+            unsensed += [select, (converter_base + converter["SPARE_VALUE"], 0)]
+        elif role == "uncommitted_select":
+            driven[channel] = ("writes", [
+                (spi_base + spi["PROBE_VALUE_BASE"] + 4 * entry["probe"], None)])
+            unsensed.append((spi_base + spi["PROBE_PIN_BASE"] + 4 * entry["probe"],
+                             base.pin_number(entry["pin"])))
     writes = [
         (converter_base + converter["CHANNEL_BASE"] + 4 * entry["converter_input"],
          entry["converter_channel"])
         for entry in wiring if entry["role"] == "sensor"]
+    writes += unsensed
     writes += [
         (spi_base + spi["CHIP_SELECT_PIN"], base.pin_number(by_role["mains_select"])),
         (spi_base + spi["CHIP_RESET_PIN"], base.pin_number(by_role["mains_reset"])),
@@ -400,6 +449,7 @@ def settings(wiring, svd):
                    if entry.get("drive") == "output")
     return {
         "WRITES": writes,
+        "DRIVEN": driven,
         "SUPPLY": {
             "hertz": SUPPLY_HZ,
             "volts": SUPPLY_VOLTS_RMS,

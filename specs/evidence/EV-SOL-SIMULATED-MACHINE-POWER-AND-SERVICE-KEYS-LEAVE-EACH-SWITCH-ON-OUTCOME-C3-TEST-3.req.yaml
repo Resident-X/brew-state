@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME-C3-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T03:54:11.142527Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_service_key_pressed_during_the_checks_counts_only_from_when_the_load_drawing_is_shown
+  artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
+attested_by: crun-e54a450dd91b5235
+links:
+  - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C3
+    type: satisfies

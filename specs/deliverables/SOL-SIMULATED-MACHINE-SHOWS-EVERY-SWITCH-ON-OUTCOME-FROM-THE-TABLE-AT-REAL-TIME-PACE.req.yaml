@@ -27,6 +27,10 @@ links:
     type: justified-by
   - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-9dbbd5674e295d3c)
+  fingerprint: a4eb05779840094935cb21179428ce3c4fa06bd143d5e7f158e3f3e1eaacb77c
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE
     class: new-condition
