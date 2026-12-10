@@ -115,6 +115,8 @@ links:
     type: depends-on
   - target: SOL-VERIFY-NIGHTLY-FULL-ON-MAIN
     type: depends-on
+  - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+    type: depends-on
 brief_confirmation:
   confirmer: claude-opus-5-5 brief reviewer (executor for run crun-cad7afced2045938)
   fingerprint: 6a59171fcb35a66536b3fc81612c81be5022e8c28844fff2ee3ac83e4def86b8

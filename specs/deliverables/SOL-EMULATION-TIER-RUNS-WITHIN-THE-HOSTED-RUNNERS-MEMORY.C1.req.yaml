@@ -1,0 +1,12 @@
+id: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY.C1
+type: criterion
+title: The emulation tier runs to completion on the nightly's hosted runner without exhausting its memory
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  On the hosted runner the nightly uses, the emulation tier, run alone and within the complete verification, runs every module to a verdict with the runner's available memory sampled throughout and never exhausted, shown by a dispatched run whose samples are recorded. Out of scope: the verdicts of the tier's tests, which are unchanged.
+links:
+  - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+    type: criterion-of

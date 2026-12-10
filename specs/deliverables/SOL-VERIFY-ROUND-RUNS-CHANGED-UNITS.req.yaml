@@ -134,6 +134,8 @@ links:
     type: depends-on
   - target: SOL-NIGHTLY-VERIFY-INSTALLS-THE-KICAD-THE-BOARD-CHECKS-ARE-PINNED-TO
     type: depends-on
+  - target: SOL-EMULATION-TIER-RUNS-WITHIN-THE-HOSTED-RUNNERS-MEMORY
+    type: depends-on
 brief_confirmation:
   confirmer: claude-opus-5-5 (independent brief reviewer, run crun-a7136cea5812878a)
   fingerprint: 18d81fb4320d4905dd1ca2ba462bbcf4aebd22735493ca68b85b6f1f6b0345dc
