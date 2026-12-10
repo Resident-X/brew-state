@@ -1,12 +1,12 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C2
 type: criterion
-title: Each fitted transducer's withstand is judged against the barrier the separation basis declares for that sensor, with the arithmetic shown
+title: For every candidate on each channel, the limit its bring-up insulation measurement is held to is stated with its arithmetic
 status: active
-version: 1
+version: 3
 measurement_type: binary
 verification: analysis
-text: |-
-  For every pressure transducer fitted, the steam-path and the brew-path part alike, the recorded withstand is compared with what the separation basis record's entry for that sensor's barrier requires (its insulation type, working voltage and overvoltage category), with the arithmetic shown and each input's source. The barrier's working voltage, overvoltage category and the impulse level they set are taken from the function-forms record's section Barrier parts, where they are derived (the basis entry states the insulation type only), and, as that record holds, a part whose rated working isolation voltage cannot be sourced counts as absent and falls short, whatever test voltage it publishes; the test voltage's duration and test points are stated in the judgement as published or not published. A withstand recorded as absent fails, and a missing maker figure on this barrier is never carried to bring-up as a measurement. Where a part falls short, the record states the course taken before the part is ordered: the barrier formed elsewhere in the assembly by an element this leaf selects and sources from its maker's current document, with no change to the board, and judges the same way, or the owner's re-declaration of the basis from the machine's own earth bonding, which is the owner's act and is not signed by an agent. The judgement can be followed by a builder holding only the repository and the public documents it cites. Out of scope: selecting the transducers and reading their figures, and the mains-to-low-voltage barriers of the boards.
+text: |
+  For every candidate the steam-path assembly record lists as qualifying or conditional on each channel, the steam-path and the brew-path, as that list stands after the brew class is revised to the run's delivered temperature, the record states the limit the part's bring-up measurement is held to, with its arithmetic: the insulation resistance between the part's circuit, all its leads joined, and its body, at the insulation tester's 500 V range. Where the maker publishes an insulation resistance, the limit is no lower than that figure, and where the maker's test voltage differs from 500 V the record states how the figure is carried to the 500 V reading. Where nothing is published, the limit is a stated figure with its reason. The part's signal ground is confirmed isolated from its body, and a part whose signal ground is tied to its body is not fitted. The record can be followed by a builder holding only the repository and the public documents it cites. Out of scope: choosing the part, and the mains-to-low-voltage barriers of the boards.
 links:
   - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
     type: criterion-of

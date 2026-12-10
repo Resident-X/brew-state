@@ -1,13 +1,13 @@
 id: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED.C3
 type: criterion
-title: Each pressure transducer's withstand is judged against the barrier the separation basis declares for that sensor, with the arithmetic shown
+title: Each pressure transducer's insulation is judged as functional and the limit its bring-up measurement is held to is stated with its arithmetic
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: analysis
 closes_by: cascade
-text: |
-  Where no candidate meets the barrier, the task forms the barrier elsewhere in the assembly, or the owner re-declares the basis from the machine's own earth bonding, before the part is ordered.
+text: |-
+  The insulation is judged as functional insulation, not against a barrier, on the reasoning DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL records, and the limit a fitted part's bring-up measurement is held to is stated with its arithmetic: the insulation resistance between circuit and body at the insulation tester's 500 V range, with the signal ground confirmed isolated from the body. A part whose signal ground is tied to its body is not fitted.
 links:
   - target: DEL-HW-STEAM-PATH-ASSEMBLY-DESIGNED
     type: criterion-of

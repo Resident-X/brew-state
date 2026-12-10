@@ -1,0 +1,12 @@
+id: REQ-ROBUST-CONTROL-001.C8
+type: criterion
+title: A runaway in the measured steam pressure removes steam heater power and stops the steam pump until a person acknowledges it
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  The steam path's pressure, as measured, is watched against a declared trip limit in every operating phase, whatever the model predicts. When the measured pressure rises above that limit, or the reading is missing, failed or out of range, the steam heater's power is removed and the steam pump stopped within a declared time, both stay off until a person acknowledges the trip, and the trip is reported. The trip limit lies above every pressure of ordinary use and below the pressure the parts fitted to the steam path, the pressure transducer included, are rated to hold in service. Removing heat does not remove pressure already present, so the trip stops a runaway from growing and does not replace the hardware layer that contains pressure without power, sensing or command.
+links:
+  - target: REQ-ROBUST-CONTROL-001
+    type: criterion-of

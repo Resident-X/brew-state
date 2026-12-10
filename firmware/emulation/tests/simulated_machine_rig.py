@@ -107,7 +107,9 @@ class Session(object):
 class FakeMachine(object):
     """The runner's side of an emulator that says what a test scripts."""
 
-    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False, wedged=None):
+    def __init__(self, artefact, events, ready="abc", refused=0, rewrites=False, wedged=None,
+                 shown=()):
+        self.shown = shown
         self.artefact = artefact
         self.events = events
         self.sent = []
@@ -117,6 +119,15 @@ class FakeMachine(object):
         self.wedged = wedged
         self.process = type("Process", (), {"poll": staticmethod(lambda: None)})()
         self.closed = False
+
+    @staticmethod
+    def state_message(reason, at_us, shows):
+        """A state line whose indicators are `shows`, the lit ones' names."""
+        names = ("BUZZER", "LOW_WATER", "MAN", "ONE", "PRG", "PWR", "TWO")
+        return ("state reason=%s sim_us=%d wall_us=%d keys= shows=%s brew_c=20.0 steam_c=20.0 "
+                "brew_bar=0.0 steam_bar=0.0 contact=0 coffee_a=0.0 steam_a=0.0 current_a=0.055 "
+                "pol_us=-1 pol_gap_us=0 pol_high_us=-1 pol_low_us=-1 opened_us=-1 injected="
+                % (reason, at_us, at_us, ",".join("%s:%d" % (n, n in shows) for n in names)))
 
     def start(self):
         if self.wedged == "ready":
@@ -135,7 +146,10 @@ class FakeMachine(object):
             self.events.put(("message", "stopped sim_us=2000000 wall_us=2000000 plant_ms=1995 plant_lag_ms=10 "
                              "plant_refused=%d samples_raised=7 samples_read=6" % self.refused))
         elif line != "start":
-            if line == "report":
+            if line == "report" and self.shown:
+                for reason, at_us, shows in self.shown:
+                    self.events.put(("message", self.state_message(reason, at_us, shows)))
+            elif line == "report":
                 self.events.put(("message", "state reason=report sim_us=1500000 wall_us=1600000 "
                                  "keys=MAN,PWR shows=BUZZER:1,LOW_WATER:0,MAN:0,ONE:1,PRG:0,"
                                  "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0 "

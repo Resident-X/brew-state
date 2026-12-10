@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON-C3-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:02:58.684975Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_slow_closing_contact_closes_at_the_stated_delay_and_a_normal_one_in_15_ms
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-75fcd54713e1bff1
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3
+    type: satisfies

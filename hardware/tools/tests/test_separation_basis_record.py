@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RECORD = os.path.join("hardware", "sunbeam-em7000", board_check.RECORD_NAME)
 DESIGN = board_check.Design(os.path.join("hardware", "sunbeam-em7000", "board", "board.kicad_pro"))
 #: The day the reader is told it is: the day the record was signed. A date after it reads as unsigned.
-TODAY = datetime.date(2026, 11, 28)
+TODAY = datetime.date(2026, 12, 9)
 #: How many entries the record holds before its net-pair and same-part entries: the four triac creepage entries and the five connector entries.
 ORIGINAL_ENTRIES = 9
 #: The opto-triacs whose unconnected pin 5 has two same-part pairs each, held to the full mains figures: a creepage and a clearance entry per pair.
@@ -135,14 +135,14 @@ class SeparationBasisRecord(unittest.TestCase):
         for broken, what in ((dict((k, v) for k, v in data.items() if k != "accepted_by"), "accepted_by"),
                              (dict((k, v) for k, v in data.items() if k != "accepted_on"), "accepted_on"),
                              (dict(data, accepted_by="tbd"), "accepted_by"), (dict(data, accepted_by="<owner>"), "accepted_by"),
-                             (dict(data, accepted_on="2026-11-29"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
+                             (dict(data, accepted_on="2026-12-10"), "accepted_on"), (dict(data, accepted_on="5 November"), "accepted_on")):
             found, problems = reading(broken)
             self.assertIsNone(found, (what, broken.get(what)))
             self.assertTrue(any(p.location.endswith(what) and "unsigned" in p.message for p in problems), (what, broken.get(what)))
         # an exception signed later than the record is no acceptance the record covers
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-11-29"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 29)))
+        late[0]["accepted_on"] = "2026-12-10"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 10)))
         for field, value in (("accepted_by", ""), ("accepted_by", "TBD"), ("accepted_on", "2099-01-01"), ("accepted_on", "")):
             self.assertIsNotNone(board_check.entry_unsigned(dict(data["accepted_exceptions"][0], **{field: value}), board_check.iso_date(data["accepted_on"]), TODAY), (field, value))
 
@@ -199,18 +199,21 @@ class SeparationBasisRecord(unittest.TestCase):
             self.assertEqual(len(found), 1, key)
             self.assertIn(f"mains_to_low_voltage.{key}", found[0].location)
 
-    def test_only_the_earth_referenced_sensor_barrier_is_basic_and_every_mains_barrier_is_reinforced(self):
+    def test_every_barrier_is_reinforced_and_the_pressure_sensors_are_functional_insulation_not_a_barrier(self):
         # SOL-HW-SEPARATION-BASIS-SIGNED.C1: Every barrier named has exactly one barrier_types entry, giving its insulation type, basic or reinforced, whether its low-voltage side is bonded to protective earth, the low-voltage parts a person can touch beyond it (such as a service port, the operator's controls or the enclosure), and the part or spacing that forms it;
         _, data = committed()
+        with open(os.path.join(ROOT, RECORD), encoding="utf-8") as handle:
+            text = handle.read()
         types = {entry["barrier"]: entry["insulation"] for entry in data["barrier_types"]}
-        sensor = "pressure-sensor-water-path"
-        self.assertEqual(types[sensor], "basic")
-        mains = [name for name in types if name != sensor]
-        self.assertEqual(len(mains), 8)
-        self.assertEqual({types[name] for name in mains}, {"reinforced"}, types)
-        entry = next(e for e in data["barrier_types"] if e["barrier"] == sensor)
-        self.assertIn("referenced to earth through the earthed", entry["formed_by"])
-        # the floor is still read at reinforced because mains barriers remain
+        self.assertEqual(len(types), 8)
+        self.assertEqual(set(types.values()), {"reinforced"}, types)
+        self.assertNotIn("pressure-sensor-water-path", data["barriers"])
+        self.assertNotIn("pressure-sensor-water-path", types)
+        # the removed barrier is recorded as functional insulation, with its reason
+        self.assertIn("functional\n# insulation, and no barrier is declared for it", text)
+        self.assertIn("DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL", text)
+        self.assertEqual(data["accepted_on"], "2026-12-09")
+        self.assertIn("Sign both (Recommended)", data["accepted_by"])
         strongest = max(types.values(), key=board_check.STRENGTH.get)
         self.assertEqual(strongest, "reinforced")
 
@@ -1206,7 +1209,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
     @classmethod
     def day_and_signer_hold(cls, case, data):
         """The record and each of its entries read the owner's acceptance of 2026-11-18, day and signer; the three entries that name R630 and R631 still state the 59 kohm feed."""
-        case.assertEqual(data["accepted_on"], cls.RESIGNED_FOR_ITEM_PAIRS)
+        case.assertEqual(data["accepted_on"], "2026-12-09")
         case.assertTrue(data["accepted_by"].startswith(cls.ACCEPTED_BY[:-1]), data["accepted_by"])
         case.assertIn("2026-11-28", data["accepted_by"])
         entries = data["accepted_exceptions"]
@@ -1323,8 +1326,8 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         assert_reads_clean(self, problems)
         # a record dated before its exceptions, or an exception dated after the record, is not signed
         late = [dict(e) for e in data["accepted_exceptions"]]
-        late[0]["accepted_on"] = "2026-11-29"
-        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 11, 29)))
+        late[0]["accepted_on"] = "2026-12-10"
+        self.assertIsNotNone(board_check.entry_unsigned(late[0], board_check.iso_date(data["accepted_on"]), datetime.date(2026, 12, 10)))
         # the check is real: an entry on any earlier day, with another signer, or a record on an earlier day is caught
         for position in range(len(data["accepted_exceptions"])):
             for day in (self.RESIGNED, self.ZERO_CROSS_DAY, self.RELAID):
@@ -1350,7 +1353,7 @@ class CoatAfterBringUpAndTheReSigning(unittest.TestCase):
         days = collections.Counter(str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries)
         case.assertEqual(days, collections.Counter({"2026-11-18": EARLIER_EXCEPTIONS, "2026-11-28": ITEM_PAIR_ENTRIES}))
         case.assertEqual([str(board_check.iso_date(entry.get("accepted_on"))) for entry in entries[:EARLIER_EXCEPTIONS]], ["2026-11-18"] * EARLIER_EXCEPTIONS)
-        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-11-28")
+        case.assertEqual(str(board_check.iso_date(data.get("accepted_on"))), "2026-12-09")
 
     def test_the_committed_exceptions_split_across_the_three_acceptance_days_as_stated(self):
         # SOL-HW-CONTROLLER-BOARDS-REVIEW-FINDINGS-FIXED-BEFORE-ORDER.C3: Each board change is made through Konnect and the board's check passes on it.
@@ -1885,7 +1888,7 @@ class LaminateConditionAtPollutionDegree2(unittest.TestCase):
         items, _ = laminate_condition(comment_text())
         self.assertEqual([item[3:item.index(":")] for item in items], ["Enclosure", "Degree", "Laminate", "Slots", "Humidity", "Signature"])
         _, data = committed()
-        self.assertEqual(str(data["accepted_on"]), "2026-11-28")
+        self.assertEqual(str(data["accepted_on"]), "2026-12-09")
         earlier = [entry for entry in data["accepted_exceptions"] if str(entry["accepted_on"]) == "2026-11-18"]
         self.assertEqual(len(earlier), EARLIER_EXCEPTIONS)
         self.assertEqual(data["mains_to_low_voltage"]["creepage_mm"], 10.0)

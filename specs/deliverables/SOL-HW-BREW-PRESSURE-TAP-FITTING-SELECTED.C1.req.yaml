@@ -1,0 +1,12 @@
+id: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED.C1
+type: criterion
+title: The tap's site is stated from the inspection's recorded finding and the siting rule
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The steam-path assembly record states where the brew-path transducer's tap sits, citing the evidence recorded against DEL-BENCH-SAFETY-CHAIN-INSPECTION.C2 and the rule DEC-BREW-PRESSURE-SENSOR-IS-RETAINED-FOR-PRESSURE-MAP-AND-DRIFT records: on the cold side between the brew pump and the block where that evidence finds no check valve between them, or on the block side where it finds one between them or one inside the block. It names the line or port the tap opens, with the line's tube or port size and its existing joint as found on the machine, and states what the sensor reads there. Out of scope: establishing the check-valve finding, which the inspection owns, and any re-routing of the water path.
+links:
+  - target: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED
+    type: criterion-of

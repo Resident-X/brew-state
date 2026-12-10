@@ -78,6 +78,13 @@ CLOSE_WAIT_S = 20.0
 
 TRUTH_LABEL = "the simulator's own figures, which the firmware does not see"
 
+#: The indication table the panel is read against.
+INDICATION_TABLE = os.path.join(base.FIRMWARE_DIR, "params", "indication.declaration")
+#: How far a lit or dark stretch of an indicator may be from a rhythm's time and
+#: still be read as it, in seconds: the decode window's 10 ms either side of an
+#: edge, and the emulator's own timing, with room.
+RHYTHM_TOLERANCE_S = 0.03
+
 
 class Refused(Exception):
     """A command that is answered with a refusal and changes nothing."""
@@ -85,6 +92,98 @@ class Refused(Exception):
 
 class SimulationFailed(RuntimeError):
     """The simulated machine could not be started, or failed while running."""
+
+
+def read_indication_table(path=INDICATION_TABLE):
+    """({condition: (keys, rhythm)}, {rhythm: (on_s, off_s)}) of the indication
+    table's entries and rhythms, as the firmware's loader reads them."""
+    fields = {}
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            name, sign, value = line.partition("=")
+            if sign and not line.lstrip().startswith("#"):
+                fields[name.strip()] = value.strip()
+    rhythms = {}
+    for name, value in fields.items():
+        parts = name.split(".")
+        if len(parts) == 3 and parts[0] == "rhythm" and parts[2] == "on":
+            rhythms[parts[1]] = (int(value.split()[0]) / 1000.0,
+                                 int(fields["rhythm.%s.off" % parts[1]].split()[0]) / 1000.0)
+    entries = {}
+    for name, value in fields.items():
+        parts = name.split(".")
+        if len(parts) == 3 and parts[0] == "entry" and parts[2] == "keys":
+            entries[parts[1]] = (frozenset(key.strip() for key in value.split(",")),
+                                 fields["entry.%s.rhythm" % parts[1]])
+    return entries, rhythms
+
+
+class ConditionDecoder(object):
+    """The indication-table condition the panel's pins show, read from the state
+    lines alone: which keys are lit and the rhythm each has been seen to keep.
+
+    A rhythm is told from the lit and dark times of the key, so a condition is
+    named only once its keys have been seen for long enough to tell the rhythm
+    from the others: a key held lit longer than the longest flash's lit time is
+    steady, and a flash is read from its last lit and dark times, which must
+    agree with one rhythm and with the stretch it is in. Until then, and when no
+    entry has these keys and this rhythm, the condition is None."""
+
+    def __init__(self, entries, rhythms):
+        self.entries = entries
+        self.rhythms = rhythms
+        self.keys = sorted(set().union(*(keys for keys, _ in entries.values())))
+        self._since = {}
+        self._lit = {}
+        self._done = dict((key, []) for key in self.keys)
+
+    def observe(self, indicators, at_s):
+        """Take the indicators as shown at `at_s`, in the order the lines arrive."""
+        for key in self.keys:
+            lit = bool(indicators.get(key))
+            if key not in self._lit:
+                self._lit[key] = lit
+                self._since[key] = at_s
+            elif lit != self._lit[key]:
+                self._done[key] = (self._done[key] + [(self._lit[key], at_s - self._since[key])])[-2:]
+                self._lit[key] = lit
+                self._since[key] = at_s
+
+    def _rhythm_of(self, key, at_s):
+        """The name of the rhythm the key is keeping at `at_s`, or None."""
+        tolerance = RHYTHM_TOLERANCE_S
+        elapsed = at_s - self._since[key]
+        lit = self._lit[key]
+        flashes = [(name, on, off) for name, (on, off) in self.rhythms.items() if off > 0]
+        steady = [name for name, (on, off) in self.rhythms.items() if off == 0]
+        if lit and steady and elapsed > max([on for _, on, _ in flashes] or [0]) + tolerance:
+            return steady[0]
+        lit_for = [t for was_lit, t in self._done[key] if was_lit]
+        dark_for = [t for was_lit, t in self._done[key] if not was_lit]
+        if not lit_for or not dark_for:
+            return None
+        for name, on, off in flashes:
+            if (abs(lit_for[-1] - on) <= tolerance + 0.01 and abs(dark_for[-1] - off) <= tolerance
+                    and elapsed <= (on + 0.01 if lit else off) + tolerance):
+                return name
+        return None
+
+    def read(self, at_s):
+        """The condition shown at `at_s`, as the table words it, or None."""
+        active = {}
+        for key in self.keys:
+            rhythm = self._rhythm_of(key, at_s)
+            if rhythm is not None:
+                active[key] = rhythm
+            elif self._lit[key]:
+                return None
+        rhythms = set(active.values())
+        if len(rhythms) != 1:
+            return None
+        for name, (keys, rhythm) in self.entries.items():
+            if keys == frozenset(active) and rhythm in rhythms:
+                return name
+        return None
 
 
 class CommandLoop(object):
@@ -101,6 +200,7 @@ class CommandLoop(object):
         self.register("stop", lambda words: self._bare("stop", words))
         self.register("inject", lambda words: self._failure("inject", words))
         self.register("clear", lambda words: self._failure("clear", words))
+        self.register("mains", self._mains)
 
     def register(self, name, handler):
         self.commands[name] = handler
@@ -126,6 +226,11 @@ class CommandLoop(object):
         if words[0] not in mains_plant.INJECTIONS:
             raise Refused("unknown failure name %s; the failures are %s" % (words[0], names))
         return "%s %s" % (command, words[0])
+
+    def _mains(self, words):
+        if len(words) != 1 or words[0] not in ("on", "off"):
+            raise Refused("mains takes on or off")
+        return "mains %s" % words[0]
 
     def handle(self, line):
         words = line.split()
@@ -166,6 +271,7 @@ def state_record(fields):
         "keys_held": [name for name in fields["keys"].split(",") if name],
         "indicators": shows,
         "buzzer": buzzer,
+        "condition": None,
         "simulator_truth": {
             "label": TRUTH_LABEL,
             "brew_temperature_c": round(float(fields["brew_c"]), 3),
@@ -221,13 +327,14 @@ def as_text(record):
             return "never" if value is None else "%.6f s" % value
 
         return (
-            "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s | %s: brew %.3f C "
+            "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s; condition %s | %s: brew %.3f C "
             "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, contact %s, coffee heater %.3f A, "
             "steam heater %.3f A, current %.3f A, last proof-of-life edge %s, longest gap "
             "%.6f s, shortest high phase %s, shortest low phase %s, contact opened %s, injected %s"
             % (record["reason"], record["sim_s"], record["wall_s"],
                " ".join(record["keys_held"]) or "none", " ".join(lit) or "none",
-               "on" if record["buzzer"] else "off", truth["label"],
+               "on" if record["buzzer"] else "off", record["condition"] or "none",
+               truth["label"],
                truth["brew_temperature_c"], truth["brew_pressure_bar"],
                truth["steam_temperature_c"], truth["steam_pressure_bar"],
                truth["supply_voltage_v_rms"],
@@ -510,9 +617,10 @@ def check_artefact(artefact):
         raise SimulationFailed("the artefact is not the file the build wrote: it has changed since")
 
 
-def converse(machine, events, loop, emit, image_sha256):
+def converse(machine, events, loop, emit, image_sha256, table=INDICATION_TABLE):
     """Pass commands to the emulator one at a time, each after the one before has
     taken effect, and write what comes back, until the run has stopped."""
+    decoder = ConditionDecoder(*read_indication_table(table))
     waiting = []
     ended = False
     started = False
@@ -553,7 +661,10 @@ def converse(machine, events, loop, emit, image_sha256):
             elif kind == "ok":
                 busy = False
             elif kind == "state":
-                emit(state_record(fields))
+                record = state_record(fields)
+                decoder.observe(record["indicators"], record["sim_s"])
+                record["condition"] = decoder.read(record["sim_s"])
+                emit(record)
             elif kind == "stopped":
                 return stopped_record(fields, os.getloadavg())
             else:

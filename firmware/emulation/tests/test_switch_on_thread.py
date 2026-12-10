@@ -176,7 +176,10 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         bench.run(100000)
         self.assertEqual(bench.supply.current_amps(), 0.055)
 
-        for name, element in sorted(mains_plant.INJECTIONS.items()):
+        for name, effect in sorted(mains_plant.INJECTIONS.items()):
+            element = effect.element
+            if element is None:
+                continue
             with self.subTest(injected=name):
                 bench = Bench()
                 bench.alive = True
@@ -189,6 +192,141 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
                 bench.supply.clear(name)
                 bench.run(20000)
                 self.assertGreater(bench.supply.element_amps(element), 4.0)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_a_contact_that_will_not_make_stays_open_while_edges_arrive_and_closes_when_cleared(self):
+        self.assertTrue(mains_plant.INJECTIONS["load-power-will-not-make"].contact_open)
+        bench = Bench()
+        bench.driven = [True, True]
+        bench.supply.inject("load-power-will-not-make")
+        bench.alive = True
+        bench.run(300000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0) or bench.supply.heats(1))
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertGreater(bench.supply.last_edge_us, bench.now - 20000)
+        self.assertEqual(bench.supply.injected, {"load-power-will-not-make"})
+
+        bench.supply.clear("load-power-will-not-make")
+        bench.run(40000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertGreater(bench.supply.current_amps(), 8.0)
+
+        # Injected while it is closed, it opens at once and the elements stop.
+        bench.supply.inject("load-power-will-not-make")
+        bench.run(40000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertIsNotNone(bench.supply.opened_us)
+
+        # Together with a heater injected open it takes the heater's effect too.
+        bench.supply.inject("coffee-heater-open")
+        bench.supply.clear("load-power-will-not-make")
+        bench.run(40000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0))
+        self.assertTrue(bench.supply.heats(1))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_a_welded_contact_stays_closed_whatever_the_proof_of_life_does_until_cleared(self):
+        name = "load-power-contact-welded"
+        self.assertTrue(mains_plant.INJECTIONS[name].contact_welded)
+        bench = Bench()
+        bench.driven = [True, False]
+        bench.supply.inject(name)
+        # Cleared before any proof of life has been seen, it opens at once.
+        quick = Bench()
+        quick.supply.inject(name)
+        quick.run(40000)
+        self.assertTrue(quick.supply.contact_closed)
+        quick.supply.clear(name)
+        quick.run(40000)
+        self.assertFalse(quick.supply.contact_closed)
+
+        # No proof of life at all: the contact is closed and the driven element draws.
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertTrue(bench.supply.heats(0))
+        self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + 4.364)
+        self.assertIsNone(bench.supply.last_edge_us)
+        # Edges arriving, then none for far longer than the interlock holds.
+        bench.alive = True
+        bench.run(100000)
+        bench.alive = False
+        bench.run(500000)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertIsNone(bench.supply.opened_us)
+        self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + 4.364)
+        self.assertEqual(bench.supply.injected, {name})
+
+        # Cleared with no proof of life, the contact is open and nothing draws.
+        bench.supply.clear(name)
+        bench.run(40000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertFalse(bench.supply.heats(0))
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        self.assertEqual(bench.supply.injected, set())
+
+        # Cleared with the edges arriving, the contact stays as the edges hold it,
+        # and opens as an ordinary contact does once they stop.
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.supply.inject(name)
+        bench.supply.clear(name)
+        bench.run(20000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.alive = False
+        bench.run(200000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_mains_off_stops_the_supply_and_mains_on_restores_it_with_the_injection_standing(self):
+        name = "load-power-contact-welded"
+        bench = Bench()
+        bench.driven = [True, True]
+        bench.supply.inject(name)
+        bench.run(100000)
+        self.assertGreater(bench.supply.current_amps(), 9.0)
+        edges = len(bench.edges)
+        self.assertGreater(edges, 0)
+
+        bench.supply.mains_off(bench.now)
+        taken = len(bench.samples)
+        bench.run(200000)
+        self.assertEqual(len(bench.edges), edges)
+        self.assertEqual({(i, v) for _, i, v in bench.samples[taken:]}, {(0, 0)})
+        self.assertEqual(bench.supply.current_amps(), 0.0)
+        self.assertFalse(bench.supply.heats(0) or bench.supply.heats(1))
+        self.assertEqual(bench.supply.element_amps(0) + bench.supply.element_amps(1), 0.0)
+        # The injection stands, and the contact is still welded.
+        self.assertEqual(bench.supply.injected, {name})
+        self.assertTrue(bench.supply.contact_closed)
+
+        bench.supply.mains_on()
+        bench.run(100000)
+        self.assertGreater(len(bench.edges), edges)
+        self.assertGreater(bench.supply.current_amps(), 9.0)
+        self.assertTrue(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.injected, {name})
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_mains_off_opens_a_contact_the_proof_of_life_held_and_it_stays_open(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        bench.alive = False
+        bench.supply.mains_off(bench.now)
+        self.assertFalse(bench.supply.contact_closed)
+        bench.run(100000)
+        bench.supply.mains_on()
+        bench.run(100000)
+        self.assertFalse(bench.supply.contact_closed)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The plant gains the supply voltage and zero crossing; the zero-crossing input is driven by the plant as two falling edges per supply cycle
     def test_the_zero_crossing_falls_twice_a_cycle_just_after_each_crossing(self):
@@ -239,6 +377,179 @@ class TheSupplyFollowsTheBoards(unittest.TestCase):
         self.assertTrue(any("pol_out" in f for f in faults), faults)
 
 
+class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
+    def test_a_shorted_switch_or_stuck_contact_draws_with_the_contact_closed_whatever_the_drive(self):
+        expected = {"coffee-heater-switch-shorted": 4.364, "steam-heater-switch-shorted": 4.894,
+                    "pump-switch-shorted": mains_plant.PUMP_SHORTED_AMPS,
+                    "valve-contact-stuck": mains_plant.VALVE_STUCK_AMPS}
+        self.assertEqual(mains_plant.PUMP_SHORTED_AMPS, 0.46)
+        self.assertEqual(mains_plant.VALVE_STUCK_AMPS, 0.19)
+        for name, amps in sorted(expected.items()):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.supply.inject(name)
+                # Contact open: nothing draws, whatever is injected and driven.
+                bench.run(100000)
+                self.assertFalse(bench.supply.contact_closed)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                # Contact made, every drive off: the failed load draws.
+                bench.alive = True
+                bench.run(100000)
+                self.assertTrue(bench.supply.contact_closed)
+                self.assertEqual(bench.driven, [False, False])
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+                # Contact lost again: it stops with the contact, not with a drive.
+                bench.alive = False
+                bench.run(150000)
+                self.assertFalse(bench.supply.contact_closed)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                # Cleared, nothing draws with the contact closed.
+                bench.supply.clear(name)
+                bench.alive = True
+                bench.run(100000)
+                self.assertTrue(bench.supply.contact_closed)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
+    def test_a_shorted_heater_heats_its_casting_and_a_shorted_pump_does_not(self):
+        bench = Bench()
+        bench.supply.inject("steam-heater-switch-shorted")
+        self.assertTrue(bench.supply.is_shorted(mains_plant.STEAM))
+        self.assertFalse(bench.supply.is_shorted(mains_plant.COFFEE))
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.heats(mains_plant.STEAM))
+        self.assertEqual(bench.supply.element_amps(mains_plant.COFFEE), 0.0)
+        self.assertGreater(bench.supply.element_amps(mains_plant.STEAM), 4.0)
+        # Even an open element does not conduct behind a short.
+        bench.supply.inject("steam-heater-open")
+        bench.run(40000)
+        self.assertEqual(bench.supply.element_amps(mains_plant.STEAM), 0.0)
+
+        pump = Bench()
+        pump.supply.inject("pump-switch-shorted")
+        pump.alive = True
+        pump.run(100000)
+        self.assertFalse(pump.supply.is_shorted(mains_plant.COFFEE))
+        self.assertFalse(pump.supply.is_shorted(mains_plant.STEAM))
+        self.assertEqual(pump.supply.stretches, [[], []])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test states both bounds from simulated times stamped at the end of the post-close reading, at the close and at the end of the confirming pulse, rather than from assumed delays, and steps simulated time to each. Out of scope: a contact that never closes, which the retry leaf covers.
+    def test_a_slow_closing_contact_closes_at_the_stated_delay_and_a_normal_one_in_15_ms(self):
+        def closes_after(slow, delay_us=None):
+            bench = Bench()
+            if slow:
+                bench.supply.inject("load-power-slow-to-close")
+                if delay_us is not None:
+                    bench.supply.slow_operate_us = delay_us
+            bench.alive = True
+            start = None
+            while not bench.supply.contact_closed and bench.now < 1000000:
+                bench.run(SAMPLE_US)
+                if start is None and bench.supply._run_since is not None:
+                    start = bench.supply._run_since
+            return bench.supply.closed_us - start
+
+        self.assertLess(closes_after(False), mains_plant.OPERATE_US + 2 * HALF_US)
+        self.assertGreaterEqual(closes_after(False), mains_plant.OPERATE_US)
+        self.assertGreaterEqual(closes_after(True), mains_plant.SLOW_OPERATE_US)
+        self.assertLess(closes_after(True), mains_plant.SLOW_OPERATE_US + 2 * HALF_US)
+        self.assertGreaterEqual(closes_after(True, 123456), 123456)
+        self.assertLess(closes_after(True, 123456), 123456 + 2 * HALF_US)
+
+        # Cleared, the contact is quick again.
+        bench = Bench()
+        bench.supply.inject("load-power-slow-to-close")
+        bench.supply.clear("load-power-slow-to-close")
+        self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
+
+
+class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_each_reading_fault_names_the_chip_fault_it_sets_and_clears_with_it(self):
+        spi3 = os.path.join(base.PERIPHERALS, "spi3.py")
+        with open(spi3, encoding="utf-8") as handle:
+            source = handle.read()
+        bits = {name: int(value) for name, value in
+                re.findall(r"^    CHIP_FAULT_(SILENT|FROZEN|CLIPPED) = ([0-9]+)$", source, re.M)}
+        self.assertEqual(bits, {"SILENT": mains_plant.CHIP_FAULT_SILENT,
+                                "FROZEN": mains_plant.CHIP_FAULT_FROZEN,
+                                "CLIPPED": mains_plant.CHIP_FAULT_CLIPPED})
+        supply = plant()
+        self.assertEqual(supply.chip_fault_bits(), 0)
+        for name, bit in (("mains-current-reading-absent", mains_plant.CHIP_FAULT_SILENT),
+                          ("mains-current-reading-stuck", mains_plant.CHIP_FAULT_FROZEN),
+                          ("mains-current-reading-out-of-range", mains_plant.CHIP_FAULT_CLIPPED)):
+            with self.subTest(injected=name):
+                supply.inject(name)
+                self.assertEqual(supply.chip_fault_bits(), bit)
+                supply.clear(name)
+                self.assertEqual(supply.chip_fault_bits(), 0)
+        supply.inject("mains-current-reading-stuck")
+        supply.inject("mains-current-reading-absent")
+        self.assertEqual(supply.chip_fault_bits(), 3)
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_a_lost_zero_crossing_reference_stops_the_edges_while_the_current_runs_on(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), 10)
+        self.assertGreater(bench.supply.current_amps(), 4.0)
+
+        bench.supply.inject("zero-crossing-reference-lost")
+        self.assertTrue(bench.supply.zero_cross_lost())
+        kept = len(bench.edges)
+        bench.run(200000)
+        self.assertEqual(len(bench.edges), kept)
+        # The supply itself carries on: its current, and its samples' swing.
+        self.assertGreater(bench.supply.current_amps(), 4.0)
+        swing = max(abs(sample[1]) for sample in bench.samples[-500:])
+        self.assertGreater(swing, 0)
+        self.assertEqual(bench.supply.injected, {"zero-crossing-reference-lost"})
+
+        bench.supply.clear("zero-crossing-reference-lost")
+        bench.run(100000)
+        self.assertGreater(len(bench.edges), kept + 4)
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_a_casting_made_unestablished_is_made_unusable_to_the_converter_and_not_hot(self):
+        supply = plant()
+        for name, element in (("coffee-casting-temperature-not-established", mains_plant.COFFEE),
+                              ("steam-casting-temperature-not-established", mains_plant.STEAM)):
+            self.assertFalse(supply.casting_unestablished(element))
+            supply.inject(name)
+            self.assertTrue(supply.casting_unestablished(element))
+            self.assertFalse(supply.casting_unestablished(1 - element))
+            self.assertIsNone(mains_plant.INJECTIONS[name].element)
+            supply.clear(name)
+            self.assertFalse(supply.casting_unestablished(element))
+
+        module = rig.plant_environment(self)
+        bridge = module.PlantBridge()
+        unusable = set()
+        bridge.attach_unusable_inputs(lambda converter_input: converter_input in unusable)
+        bridge.run_free(lambda: 0)
+        usual = dict(bridge.injected_counts)
+        temperature = bridge.quantity(module.PLANT_QUANTITY_BREW_TEMPERATURE_C)
+
+        unusable.add(0)
+        bridge.on_converter_read()
+        self.assertGreater(bridge.injected_counts[0], module.ADC_FULL_SCALE_COUNTS)
+        self.assertEqual(bridge.injected_counts[1], usual[1])
+        # The casting is as warm as it was: the reading is what is unusable.
+        self.assertEqual(bridge.quantity(module.PLANT_QUANTITY_BREW_TEMPERATURE_C), temperature)
+        self.assertLessEqual(usual[0], module.ADC_FULL_SCALE_COUNTS)
+        unusable.clear()
+        bridge.on_converter_read()
+        self.assertEqual(bridge.injected_counts, usual)
+
+
 class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every one of these channels is the one the boards' pin records name
@@ -264,17 +575,40 @@ class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 class TheRunnersFailureCommands(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands for coffee heater open and steam heater open, and refuses an unknown failure name, listing the names it accepts
-    def test_inject_and_clear_take_the_two_failures_and_refuse_any_other_by_listing_them(self):
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
+        names = sorted(mains_plant.INJECTIONS)
+        self.assertEqual(names, ["coffee-casting-temperature-not-established",
+                                 "coffee-heater-open", "coffee-heater-switch-shorted",
+                                 "load-power-contact-welded", "load-power-slow-to-close",
+                                 "load-power-will-not-make",
+                                 "mains-current-reading-absent",
+                                 "mains-current-reading-out-of-range",
+                                 "mains-current-reading-stuck", "pump-switch-shorted",
+                                 "steam-casting-temperature-not-established",
+                                 "steam-heater-open", "steam-heater-switch-shorted",
+                                 "valve-contact-stuck", "zero-crossing-reference-lost"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
-            for name in ("coffee-heater-open", "steam-heater-open"):
+            for name in names:
                 self.assertEqual(loop.handle("%s %s" % (command, name)),
                                  "%s %s" % (command, name))
             for line in (command, command + " pump-open", command + " coffee-heater-open x"):
                 with self.subTest(line=line):
                     with self.assertRaises(runner.Refused) as refused:
                         loop.handle(line)
-                    self.assertIn("coffee-heater-open steam-heater-open", str(refused.exception))
+                    self.assertIn(" ".join(names), str(refused.exception))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_mains_off_and_on_are_accepted_and_anything_else_after_mains_is_refused(self):
+        loop = runner.CommandLoop(rig.KEYS)
+        self.assertEqual(loop.handle("mains off"), "mains off")
+        self.assertEqual(loop.handle("  mains   on "), "mains on")
+        for line in ("mains", "mains up", "mains on off", "mains OFF", "mains off now"):
+            with self.subTest(line=line):
+                with self.assertRaises(runner.Refused) as refused:
+                    loop.handle(line)
+                self.assertIn("mains takes on or off", str(refused.exception))
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: refuses an unknown failure name, listing the names it accepts, in both the JSON and the text output
     def test_a_refusal_lists_the_failures_in_both_outputs(self):
@@ -282,7 +616,7 @@ class TheRunnersFailureCommands(unittest.TestCase):
             status, lines, machine = rig.converse_with(b"inject welded\n", text=text)
             self.assertEqual(status, 0)
             self.assertEqual(machine.sent, ["start", "stop"])
-            self.assertIn("coffee-heater-open steam-heater-open", lines[1])
+            self.assertIn(" ".join(sorted(mains_plant.INJECTIONS)), lines[1])
             self.assertIn("welded", lines[1])
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands; injection is never reachable over the controller's protocol
@@ -291,7 +625,8 @@ class TheRunnersFailureCommands(unittest.TestCase):
 
         def scenario(emulator):
             for line in ("inject coffee-heater-open", "inject steam-heater-open",
-                         "clear coffee-heater-open", "report"):
+                         "inject load-power-will-not-make", "clear coffee-heater-open",
+                         "clear load-power-will-not-make", "report"):
                 emulator.command(line)
             seen.append(sorted(emulator.names["supply"].injected))
             emulator.command("stop")
@@ -409,9 +744,12 @@ def watch():
             WATCH["armed"] = True
         elif cue == "reset":
             continue
+        elif cue.startswith("slow-close "):
+            mains_plant.attached().slow_operate_us = int(cue.split()[1])
         elif cue == "dump":
             with open(r"%(dump)s", "w") as handle:
-                handle.write("\\n".join(["first %%s" %% WATCH["first_edge"]]
+                handle.write("\\n".join(["first %%s" %% WATCH["first_edge"],
+                                        "closed %%s" %% mains_plant.attached().closed_us]
                     + ["crossing " + c for c in CROSSINGS]
                     + ["reading " + r for r in READINGS]) + "\\n")
             del CROSSINGS[:]
@@ -554,6 +892,8 @@ class Machine(object):
         with open(self.dumped, encoding="utf-8") as handle:
             lines = [line.split() for line in handle.read().split("\n") if line]
         first = None if lines[0][1] == "None" else int(lines[0][1])
+        closed = [line for line in lines if line[0] == "closed"]
+        self.closed_us = None if not closed or closed[0][1] == "None" else int(closed[0][1])
         crossings = [[int(v) for v in line[1:]] for line in lines if line[0] == "crossing"]
         readings = [[int(v) for v in line[1:]] for line in lines if line[0] == "reading"]
         return first, crossings, readings
@@ -654,9 +994,10 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
                          [(0, 10, False, 0), (1, 10, False, 0), (0, 10, True, 1)])
         self.assertEqual(sum(c[4] for c in crossings), 10)
         self.assertEqual(sum(c[5] for c in crossings), 0)
-        # Seven readings, each of the samples of four cycles of the 50 Hz
+        # Eight readings, the last the repeat all-off reading after the
+        # confirming draw, each of the samples of four cycles of the 50 Hz
         # supply, 80 ms of 256 us samples, taken just after a crossing.
-        self.assertEqual(len(readings), 7)
+        self.assertEqual(len(readings), 8)
         for at, count in readings:
             self.assertAlmostEqual(count * SAMPLE_US, 80000, delta=2 * SAMPLE_US)
             since = ((2 * math.pi * 50.0 * at / 1e6 + mains_plant.PHASE) % math.pi) \
@@ -803,6 +1144,703 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
         self.assertGreater(len(after), 20)
         self.assertTrue(all(c[1] or c[2] for c in after), "the drive pin did not stay high")
         self.assertEqual(sum(c[4] + c[5] for c in after), 0)
+
+
+class AWeldedContactIsFoundAndLatched(unittest.TestCase):
+
+    LIT = {"PWR", "MAN", "ONE", "TWO", "PRG"}
+
+    def assert_dark_standby(self, record):
+        self.assertEqual([n for n, on in record["indicators"].items() if on], [])
+        self.assertFalse(record["buzzer"])
+        self.assertIsNone(record["condition"])
+
+    def assert_ready(self, record):
+        truth = record["simulator_truth"]
+        self.assertEqual([n for n, on in record["indicators"].items() if on], ["PWR"])
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+
+    def welded_machine(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-contact-welded")
+        machine.after(0.5)
+        return machine
+
+    def assert_found(self, machine):
+        """The state a weld found at switch-on leaves, and that only the one coffee
+        pulse, with the contact never commanded, was run to find it."""
+        record = machine.after(3.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [(0, 10, True, 0)])
+        self.assertEqual(sum(c[4] for c in crossings), 10)
+        self.assertEqual(sum(c[5] for c in crossings), 0)
+        return record
+
+    @staticmethod
+    def changes_after(machine, sim_s):
+        return [r for r in machine.lines()
+                if r.get("reason") == "change" and r["sim_s"] > sim_s]
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_an_injected_weld_is_caught_before_load_power_and_shown_as_disconnect(self):
+        machine = self.welded_machine()
+        machine.tap()
+        record = machine.after(0.5)
+        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-contact-welded"])
+        self.assert_found(machine)
+        started = record["sim_s"]
+        # Nothing ever produced a proof-of-life edge, however long it stands.
+        record = machine.after(30.0)
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+        changes = self.changes_after(machine, started)
+        # All five keys, flashing fast: each lit for 125 ms and dark for 125 ms.
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        lit = [r["sim_s"] for i, r in enumerate(changes)
+               if r["indicators"]["PWR"] and (i == 0 or not changes[i - 1]["indicators"]["PWR"])]
+        self.assertGreater(len(lit), 20)
+        self.assertAlmostEqual(lit[11] - lit[10], 0.25, delta=0.03)
+        # The disconnect sound, repeating: beeps keep coming a minute on.
+        beeps = [r["sim_s"] for i, r in enumerate(changes)
+                 if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
+        self.assertGreater(len(beeps), 10)
+        self.assertGreater(beeps[-1], started + 25.0)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_a_power_press_silences_the_sound_only_and_the_service_key_does_nothing(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.tap("PRG")
+        record = machine.after(2.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, record["sim_s"] - 1.5)))
+
+        machine.tap("PWR")
+        silenced = machine.after(0.5)["sim_s"]
+        record = machine.after(5.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        after = self.changes_after(machine, silenced)
+        self.assertTrue(after and not any(r["buzzer"] for r in after))
+        self.assertTrue(any(r["indicators"]["PWR"] for r in after))
+        self.assertTrue(any(not r["indicators"]["PWR"] for r in after))
+        machine.tap("PWR")
+        record = machine.after(10.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertFalse([r for r in self.changes_after(machine, silenced) if r["buzzer"]])
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_a_reset_drops_to_standby_and_the_next_press_finds_the_weld_again(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+        machine.tap("PWR")
+        machine.after(1.0)
+
+        machine.cue_in("reset")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        truth = record["simulator_truth"]
+        self.assertIsNone(truth["proof_of_life_last_edge_s"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
+
+        machine.tap()
+        record = machine.after(0.5)
+        self.assert_found(machine)
+        # The disconnect sounds afresh: the silencing did not survive the reset.
+        later = machine.after(2.0)["sim_s"]
+        self.assertTrue(any(r["buzzer"] for r in self.changes_after(machine, later - 2.5)))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_removing_and_restoring_mains_darkens_the_panel_and_the_weld_is_found_again(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("mains off")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        truth = record["simulator_truth"]
+        self.assertEqual(truth["current_a_rms"], 0.0)
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertEqual(self.changes_after(machine, record["sim_s"] - 1.0), [])
+        # A press with no supply does nothing.
+        machine.tap()
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
+
+        machine.session.send("mains on")
+        record = machine.after(2.0)
+        self.assert_dark_standby(record)
+        self.assertEqual(record["simulator_truth"]["injected"], ["load-power-contact-welded"])
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.tap()
+        machine.after(0.5)
+        self.assert_found(machine)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C2: While the contact welded entry is shown, a press of the power key silences the buzzer and leaves the lit keys and their rhythm as they were; the sound stays silent on a further press and does not resume while the welded condition remains, and a press of the service key does nothing. A controller reset without removal of mains drops the machine to standby with load power removed (no proof-of-life edges) and every load off, and the next press of the power key runs the weld check first and finds the weld again. Removing mains in the simulator with the runner's mains off command clears the indication and darkens the panel, and the controller then starts cold on mains on. Out of scope: acknowledgement of other faults, which the key leaf and the heater-fault increment deliver.
+    def test_clearing_the_injection_lets_the_next_switch_on_run_to_ready(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("clear load-power-contact-welded")
+        record = machine.after(1.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        # The latch holds until mains is removed: a press only silences.
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        machine.session.send("mains off")
+        machine.after(1.0)
+        machine.session.send("mains on")
+        self.assert_dark_standby(machine.after(2.0))
+        machine.tap()
+        self.assert_ready(machine.after(3.0))
+
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_a_controller_reset_also_ends_the_latch_and_the_next_press_runs_to_ready(self):
+        machine = self.welded_machine()
+        machine.tap()
+        self.assert_found(machine)
+
+        machine.session.send("clear load-power-contact-welded")
+        record = machine.after(1.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        # The weld is gone from the plant but the latch lives in the controller.
+        machine.tap()
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertIsNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+
+        machine.cue_in("reset")
+        self.assert_dark_standby(machine.after(2.0))
+        machine.tap()
+        self.assert_ready(machine.after(3.0))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1: With the runner's inject command for load power contact welded, given from outside the firmware, the plant's contact stays closed whatever the proof-of-life output does. At switch-on a heater pulsed with the contact commanded open shows a rise of at least 1.0 A on the aggregate mains current; the firmware then runs no load beyond that pulse, never produces proof-of-life edges, and shows the contact welded entry, observed on the pins as that condition's entry in the indication table declares. After mains is removed and restored in the simulator by the runner's mains off and mains on text commands, given from outside the firmware and not reachable over the controller's protocol, with the injection standing across both, the next press of the power key finds the weld again while the injection stands. Once the runner's clear command for load power contact welded is given, the contact follows the proof-of-life output again; the welded indication stays until mains is removed and restored or the controller resets, and the next press of the power key after either finds no weld and runs the sequence through to confirmation. The check runs again on every retry: with the injection given during the wait after an unconfirmed attempt, the retry's weld check finds the weld, holds every load off, produces no proof-of-life edges and shows the contact welded entry, latched as above, instead of retrying again or reporting load power not confirmed. Out of scope: a weld that appears after the check has passed, which the chain's independent element bounds until the next switch-on, and detection in service, which the heater-fault increment owns.
+    def test_a_weld_injected_in_the_retry_wait_is_found_by_the_retry_and_latched(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(0.5)
+        deadline = record["sim_s"] + 60.0
+        while record["condition"] != "checking-or-retrying":
+            self.assertLess(record["sim_s"], deadline, "the retrying entry never showed")
+            record = machine.after(0.5)
+        record = machine.after(3.0)
+        self.assertEqual(record["condition"], "checking-or-retrying")
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+        self.assertIsNotNone(last_edge)
+
+        # The weld appears during the wait.
+        machine.session.send("clear load-power-will-not-make")
+        machine.session.send("inject load-power-contact-welded")
+        record = machine.after(40.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertEqual(truth["injected"], ["load-power-contact-welded"])
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        first, crossings, readings = machine.dump()
+        found = drive_pulses(crossings)
+        self.assertEqual(found[-1][:3], (0, 10, True))
+
+        # No further attempt over a further retry interval, and no load power report.
+        record = machine.after(40.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "contact-welded")
+        self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+        first, crossings, readings = machine.dump()
+        self.assertEqual(drive_pulses(crossings), [])
+
+
+class UnconfirmedLoadPowerIsRetriedAndReported(unittest.TestCase):
+
+    def assert_ready(self, record):
+        truth = record["simulator_truth"]
+        self.assertEqual([n for n, on in record["indicators"].items() if on], ["PWR"])
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+
+    @staticmethod
+    def attempts(samples):
+        """(release, first sighting) of each attempt after the first, from the
+        reports' proof-of-life truth: an attempt is the proof-of-life edges coming
+        back after at least 10 s without them. The release is the last edge before
+        the stall; the sighting is the report that first showed the edges back."""
+        found = []
+        previous = None
+        for sim_s, last_edge_s in samples:
+            if last_edge_s is None:
+                continue
+            if previous is not None and last_edge_s != previous and sim_s - previous > 10.0:
+                found.append((previous, sim_s))
+            previous = last_edge_s
+        return found
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_a_contact_that_will_not_make_is_retried_about_every_30_s_and_reported_after_10_minutes(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        samples = []
+        conditions = []
+        record = machine.after(0.5)
+        # 10 minutes from the first release, the attempt then running, and a minute
+        # of the machine left alone after the report.
+        deadline = None
+        while deadline is None or record["sim_s"] < deadline:
+            record = machine.after(0.5)
+            truth = record["simulator_truth"]
+            samples.append((record["sim_s"], truth["proof_of_life_last_edge_s"]))
+            conditions.append((record["sim_s"], record["condition"]))
+            self.assertFalse(truth["load_power_contact_closed"])
+            self.assertEqual(truth["injected"], ["load-power-will-not-make"])
+            self.assertEqual(truth["current_a_rms"], 0.055)
+            if deadline is None and record["sim_s"] > 5.0:
+                first_release = self.attempts_first_release(samples)
+                if first_release is not None:
+                    deadline = first_release + 600.0 + 60.0
+        first_release = self.attempts_first_release(samples)
+
+        # The retrying entry while waiting, from the pins: PWR flashing slowly.
+        waiting = [c for at, c in conditions if first_release + 3.0 < at < first_release + 25.0]
+        self.assertTrue(waiting)
+        self.assertEqual(set(waiting), {"checking-or-retrying"})
+
+        # An attempt about every 30 s from each release: the 30 s, the 0.55 s the
+        # sequence takes before its first edge, and a reporting step of under a
+        # second and a half.
+        attempts = self.attempts(samples)
+        self.assertGreaterEqual(len(attempts), 18)
+        self.assertLessEqual(len(attempts), 20)
+        for release, seen in attempts:
+            self.assertGreaterEqual(seen - release, 30.0)
+            self.assertLessEqual(seen - release, 33.0)
+
+        # The fault: the first sound the buzzer makes, which the retrying entry
+        # never makes, 600 s after the first release or at the end of the attempt
+        # then running, which takes under 3 s.
+        lines = [r for r in machine.lines() if r.get("reason") == "change"]
+        sounding = [r for r in lines if r["buzzer"]]
+        self.assertTrue(sounding, "the needs-you sound was never heard")
+        reported = sounding[0]["sim_s"]
+        self.assertGreaterEqual(reported - first_release, 600.0)
+        self.assertLessEqual(reported - first_release, 603.0)
+        # Three beeps, one every 250 ms, each lit for 125 ms (and the 10 ms window).
+        beeps = [r["sim_s"] for i, r in enumerate(lines)
+                 if r["buzzer"] and (i == 0 or not lines[i - 1]["buzzer"])
+                 and r["sim_s"] < reported + 5.0]
+        self.assertEqual(len(beeps), 3)
+        self.assertAlmostEqual(beeps[1] - beeps[0], 0.25, delta=0.04)
+        self.assertAlmostEqual(beeps[2] - beeps[1], 0.25, delta=0.04)
+
+        # From then on the entry reads load power not confirmed, the key flashing
+        # fast, and nothing more is attempted: no proof-of-life edge, contact open.
+        later = [c for at, c in conditions if at > reported + 3.0]
+        self.assertTrue(later)
+        self.assertEqual(set(later), {"load-power-not-confirmed"})
+        after = [r for r in lines if r["sim_s"] > reported + 1.0]
+        pwr = [r for r in after if r["indicators"]["PWR"]]
+        self.assertTrue(pwr and any(not r["indicators"]["PWR"] for r in after))
+        self.assertAlmostEqual(after[1]["sim_s"] - after[0]["sim_s"], 0.125, delta=0.03)
+        released = [last for at, last in samples if at > reported + 1.0]
+        self.assertEqual(len(set(released)), 1)
+        self.assertEqual([r for r in lines if r["sim_s"] > reported + 5.0 and r["buzzer"]], [])
+
+    @staticmethod
+    def attempts_first_release(samples):
+        """The last proof-of-life edge before the first stall of 5 s: the first
+        release for want of a draw."""
+        previous = None
+        for sim_s, last_edge_s in samples:
+            if last_edge_s is None:
+                continue
+            if previous is not None and sim_s - last_edge_s > 5.0:
+                return last_edge_s
+            previous = last_edge_s
+        return None
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
+    def test_clearing_the_injection_lets_the_next_retry_confirm_and_end_in_ready(self):
+        machine = Machine(self)
+        machine.session.send("inject load-power-will-not-make")
+        machine.after(0.5)
+        machine.tap()
+        record = machine.after(6.0)
+        truth = record["simulator_truth"]
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertIsNotNone(truth["proof_of_life_last_edge_s"])
+        self.assertEqual(record["condition"], "checking-or-retrying")
+        self.assertFalse(record["buzzer"])
+
+        machine.session.send("clear load-power-will-not-make")
+        record = machine.after(2.0)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(record["condition"], "checking-or-retrying")
+
+        # The retry is 30 s after the release, a little over 2 s after the press.
+        record = machine.after(34.0)
+        self.assert_ready(record)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        sounding = [r for r in machine.lines() if r.get("reason") == "change" and r["buzzer"]]
+        self.assertTrue(sounding)
+        self.assertGreater(sounding[0]["sim_s"], 30.0)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C1: On the first attempt and on every retry, proof-of-life edges begin only while every load output (both heaters, the pump and the valve) is commanded off. Once load power is confirmed it is kept available while the machine is switched on: over a duration the test states, long enough to span several of the retry intervals that would have run had load power been released, in ready no gap between proof-of-life edges exceeds 12 ms and the contact never opens, so load power is not switched for each use. Out of scope: running loads in service, which later increments deliver, and removal of load power by a fault or the power key, which the sibling leaves verify.
+    def test_confirmed_load_power_is_kept_through_several_retry_intervals(self):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        self.assert_ready(machine.after(2.5))
+        # More than three retry intervals of the 30 s a release would have cost.
+        record = machine.after(100.0)
+        truth = record["simulator_truth"]
+        self.assert_ready(record)
+        self.assertIsNone(truth["contact_opened_s"])
+        self.assertLessEqual(truth["proof_of_life_longest_gap_s"], 0.012)
+        self.assertGreater(truth["proof_of_life_last_edge_s"], record["sim_s"] - 0.05)
+        self.assertEqual(truth["injected"], [])
+
+
+
+class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
+
+    LIT = {"PWR", "PRG"}
+
+    def switched_on(self, *injections, slow_close_us=None):
+        machine = Machine(self)
+        for name in injections:
+            machine.session.send("inject " + name)
+        if slow_close_us is not None:
+            machine.cue_in("slow-close %d" % slow_close_us)
+        machine.after(0.5)
+        machine.tap()
+        return machine
+
+    def assert_found(self, machine, injected):
+        """The load-draws state the pins show once the checks have run: load power
+        released with the contact open, no load driven, and PWR and PRG flashing
+        with the fault sound, never the not-confirmed entry."""
+        record = machine.after(4.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        self.assertEqual(truth["injected"], sorted(injected))
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        # Nothing keeps coming: no proof-of-life edge a few seconds on.
+        last_edge = truth["proof_of_life_last_edge_s"]
+        record = machine.after(10.0)
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        lit = {n for n, on in record["indicators"].items() if on}
+        self.assertTrue(lit <= self.LIT)
+        return record
+
+    def assert_pins(self, machine, since_s):
+        changes = [r for r in machine.lines()
+                   if r.get("reason") == "change" and r["sim_s"] > since_s]
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        # The fault sound: two beeps once.
+        beeps = [r["sim_s"] for i, r in enumerate(changes)
+                 if r["buzzer"] and (i == 0 or not changes[i - 1]["buzzer"])]
+        self.assertEqual(len(beeps), 2)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
+    def test_each_failed_closed_load_is_caught_at_switch_on_and_shown_as_a_load_drawing(self):
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck"):
+            with self.subTest(injected=name):
+                machine = self.switched_on(name)
+                started = machine.report()["sim_s"]
+                self.assert_found(machine, [name])
+                self.assert_pins(machine, started)
+                # No load ever ran behind the closed contact for long: the
+                # heaters were never pulsed with load power to confirm it once
+                # the short was seen, and nothing conducts now.
+                first, crossings, readings = machine.dump()
+                self.assertIsNotNone(first)
+                self.assertEqual(crossings[-1][4:6], [0, 0])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
+    def test_a_shorted_coffee_heater_is_found_by_the_post_close_reading_before_any_confirming_pulse(self):
+        machine = self.switched_on("coffee-heater-switch-shorted")
+        self.assert_found(machine, ["coffee-heater-switch-shorted"])
+        first, crossings, readings = machine.dump()
+        # Only the two open pulses, then the post-close reading found it: six
+        # readings in all, and no pulse was begun with the contact commanded.
+        pulses = drive_pulses(crossings)
+        self.assertEqual(pulses, [(0, 10, False, 0), (1, 10, False, 0)])
+        self.assertEqual(len(readings), 6)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C1: With every load commanded off, a step of at least 50 mA in the aggregate mains current from the contact-open reading to an equal-length reading taken 200 ms after load power is commanded means a load draws while commanded off, and the same comparison with the contact-open reading is repeated after a confirming heater draw, over an equal-length reading that begins only after the quiet interval every other all-off reading waits, counted from the confirming heater's switch-off, so a heater still conducting its last half-cycle is not counted. Either finding releases load power by stopping the proof of life, keeps every load off and holds the machine off with the load-draws-while-commanded-off entry on the pins as that condition's entry in the indication table declares. It is found again at the next switch-on while the failure stands. The plant's shorted-switch and stuck-contact currents draw only while the contact is closed. Out of scope: detecting such a draw in service and the safe state that follows, which the heater-fault increment owns, and confirming the pump and valve while running.
+    def test_a_reset_drops_to_standby_the_next_press_finds_it_again_and_a_cleared_failure_runs_to_ready(self):
+        machine = self.switched_on("pump-switch-shorted")
+        self.assert_found(machine, ["pump-switch-shorted"])
+        machine.cue_in("reset")
+        record = machine.after(2.0)
+        self.assertIsNone(record["condition"])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        machine.tap()
+        self.assert_found(machine, ["pump-switch-shorted"])
+
+        machine.session.send("clear pump-switch-shorted")
+        machine.cue_in("reset")
+        machine.after(2.0)
+        machine.tap()
+        record = machine.after(4.0)
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.055)
+
+    def calibrated_delay_us(self):
+        """A close delay in the gap between the post-close reading and the end
+        of the confirming pulse, taken from the simulated times a normal switch-on
+        stamps: the all-off reading after load power, and the end of the pulse
+        that confirms it, both from the first proof-of-life edge."""
+        machine = self.switched_on()
+        machine.after(4.0)
+        first, crossings, readings = machine.dump()
+        post_close_us = readings[5][0]
+        pulse_end_us = self.pulse_end_us(crossings, post_close_us)
+        self.assertLess(post_close_us, pulse_end_us)
+        self.assertGreater(pulse_end_us - post_close_us, 50000)
+        return (post_close_us + pulse_end_us) // 2 - first
+
+    @staticmethod
+    def pulse_end_us(crossings, after_us):
+        """When the confirming pulse ends: the half-cycle after the last crossing
+        that found a heater drive high past `after_us`."""
+        driven = [c[0] for c in crossings if (c[1] or c[2]) and c[0] > after_us]
+        return driven[-1] + HALF_US
+
+    def assert_close_between(self, machine, bounds_after):
+        """Both bounds as the run stamped them: the end of the post-close
+        reading, the close, the end of the confirming pulse."""
+        first, crossings, readings = machine.dump()
+        post_close_us = readings[5][0]
+        pulse_end_us = self.pulse_end_us(crossings, post_close_us - 1)
+        closed_us = machine.closed_us
+        self.assertIsNotNone(closed_us)
+        self.assertLess(post_close_us, closed_us)
+        self.assertLess(closed_us, pulse_end_us)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test states both bounds from simulated times stamped at the end of the post-close reading, at the close and at the end of the confirming pulse, rather than from assumed delays, and steps simulated time to each. Out of scope: a contact that never closes, which the retry leaf covers.
+    def test_a_late_closing_contact_with_a_short_behind_it_is_caught_and_load_power_is_not_kept(self):
+        delay_us = self.calibrated_delay_us()
+        for shorted in ("pump-switch-shorted", "steam-heater-switch-shorted"):
+            with self.subTest(shorted=shorted):
+                machine = self.switched_on("load-power-slow-to-close", shorted,
+                                           slow_close_us=delay_us)
+                started = machine.report()["sim_s"]
+                self.assert_found(machine, ["load-power-slow-to-close", shorted])
+                self.assert_close_between(machine, delay_us)
+                self.assert_pins(machine, started)
+                truth = machine.report()["simulator_truth"]
+                self.assertFalse(truth["load_power_contact_closed"])
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test states both bounds from simulated times stamped at the end of the post-close reading, at the close and at the end of the confirming pulse, rather than from assumed delays, and steps simulated time to each. Out of scope: a contact that never closes, which the retry leaf covers.
+    def test_a_late_closing_contact_with_nothing_behind_it_is_not_a_load_drawing(self):
+        delay_us = self.calibrated_delay_us()
+        machine = self.switched_on("load-power-slow-to-close", slow_close_us=delay_us)
+        record = machine.after(8.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["injected"], ["load-power-slow-to-close"])
+
+
+class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
+
+    LIT = {"PWR", "MAN"}
+
+    @staticmethod
+    def started(machine):
+        machine.after(0.5)
+        machine.tap()
+
+    @staticmethod
+    def once_load_power_is_commanded(machine):
+        """The report that first shows the contact closed, which only the proof-of-life
+        edges of a commanded load power bring about: the weld check is over and the
+        confirming pulses are not yet begun. The caller acts on the next command."""
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            record = machine.report()
+            if record["simulator_truth"]["load_power_contact_closed"]:
+                return record
+        raise AssertionError("load power was never commanded")
+
+    def assert_cannot_run(self, machine, injected):
+        """The state the pins show once the checks cannot run: load power released
+        with the contact open, no load driven, PWR and MAN flashing with the sound the
+        table declares, and nothing retried however long it is left."""
+        record = machine.after(4.0)
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], "checks-cannot-run")
+        self.assertEqual(truth["injected"], sorted(injected))
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["current_a_rms"], 0.055)
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        last_edge = truth["proof_of_life_last_edge_s"]
+        # Well past the 30 s a retry would come after.
+        record = machine.after(40.0)
+        self.assertEqual(record["condition"], "checks-cannot-run")
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        lit = {n for n, on in record["indicators"].items() if on}
+        self.assertTrue(lit <= self.LIT)
+        changes = [r for r in machine.lines() if r.get("reason") == "change"]
+        self.assertTrue(any({n for n, on in r["indicators"].items() if on} == self.LIT
+                            for r in changes))
+        self.assertTrue(any(r["buzzer"] for r in changes))
+        first, crossings, readings = machine.dump()
+        self.assertEqual(crossings[-1][4:6], [0, 0])
+        return first, crossings, readings
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_both_castings_not_established_holds_load_power_off_with_no_heater_run(self):
+        machine = Machine(self)
+        machine.session.send("inject coffee-casting-temperature-not-established")
+        machine.session.send("inject steam-casting-temperature-not-established")
+        self.started(machine)
+        first, crossings, readings = self.assert_cannot_run(
+            machine, ["coffee-casting-temperature-not-established",
+                      "steam-casting-temperature-not-established"])
+        # No heater was ever pulsed and load power was never commanded.
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [])
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_one_casting_not_established_is_not_pulsed_and_the_other_runs_to_ready(self):
+        for name, pulsed in (("coffee-casting-temperature-not-established", 1),
+                             ("steam-casting-temperature-not-established", 0)):
+            with self.subTest(injected=name):
+                machine = Machine(self)
+                machine.session.send("inject " + name)
+                self.started(machine)
+                record = machine.after(4.0)
+                self.assertEqual(record["condition"], "ready")
+                first, crossings, readings = machine.dump()
+                self.assertEqual({pulse[0] for pulse in drive_pulses(crossings)}, {pulsed})
+
+    def reading_fault_before_load_power(self, name):
+        machine = Machine(self)
+        machine.session.send("inject " + name)
+        machine.after(0.5)
+        machine.tap()
+        first, crossings, readings = self.assert_cannot_run(machine, [name])
+        # Not one proof-of-life edge, and no heater ran at all.
+        self.assertIsNone(first)
+        self.assertEqual(drive_pulses(crossings), [])
+
+    def reading_fault_after_load_power(self, name):
+        machine = Machine(self)
+        machine.after(0.5)
+        machine.tap()
+        record = self.once_load_power_is_commanded(machine)
+        self.assertIsNotNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.session.send("inject " + name)
+        first, crossings, readings = self.assert_cannot_run(machine, [name])
+        # Load power had been commanded, and only the weld check's pulses ran.
+        self.assertIsNotNone(first)
+        self.assertEqual(drive_pulses(crossings), [(0, 10, False, 0), (1, 10, False, 0)])
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_absent_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-absent")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_absent_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-absent")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_stuck_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-stuck")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_stuck_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-stuck")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_out_of_range_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("mains-current-reading-out-of-range")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_out_of_range_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("mains-current-reading-out-of-range")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_zero_crossing_lost_before_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_before_load_power("zero-crossing-reference-lost")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_zero_crossing_lost_after_load_power_is_commanded_holds_it_off_and_runs_no_heater_beyond_the_check(self):
+        self.reading_fault_after_load_power("zero-crossing-reference-lost")
+
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1: Each heater that may be pulsed is briefly commanded with load power commanded open, and any rise of 1.0 A or more holds every load off. Where no heater can be pulsed, or a command to a load output is refused, or the mains current reading is absent or in doubt, doubt meaning that the reading is stuck, out of its range, or the zero-crossing reference is lost, a reading being stuck when every raw current sample in its reading window is equal and out of its range when any sample sits at the converter's code limit, so that its input is clipped, while the stored-gain RMS reading's behaviour is unchanged, and doubt counting throughout the switch-on sequence, from its first reading, the contact-open weld check, through the post-close reading and confirmation, and not once the machine is ready, load power is not kept available: it is not commanded, or it is released where the doubt appears after it was commanded, and no heater runs beyond the brief commands of the check. The check counts as passed only once a heater pulsed with the contact open later draws on confirmation; where none does while a heater not so pulsed draws, load power is released and the outcome is that the switch-on checks cannot run; where no heater draws at all, the outcome is load power not confirmed. The checks-cannot-run outcome is not retried: only the no-heater-draws outcome retries. The check runs again at every switch-on and on every retry. Out of scope: the welded outcome itself, which the weld leaf delivers, and the general stuck-sensor mechanism, which the sensor-faults increment owns.
+    # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
+    def test_only_an_unchecked_heater_drawing_ends_in_checks_cannot_run_and_is_not_retried(self):
+        machine = Machine(self)
+        machine.session.send("inject steam-heater-open")
+        machine.session.send("inject coffee-casting-temperature-not-established")
+        machine.after(0.5)
+        machine.tap()
+        # The stated point: load power has just been commanded, so the weld check, which
+        # pulsed the steam heater alone, is over and confirmation has not begun.
+        record = self.once_load_power_is_commanded(machine)
+        self.assertIsNotNone(record["simulator_truth"]["proof_of_life_last_edge_s"])
+        machine.session.send("clear coffee-casting-temperature-not-established")
+        first, crossings, readings = self.assert_cannot_run(
+            machine, ["steam-heater-open"])
+        pulses = drive_pulses(crossings)
+        # The steam heater with the contact open, the steam heater to confirm, which
+        # drew nothing, and then the coffee heater, never pulsed open, which did.
+        self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
 
 
 if __name__ == "__main__":

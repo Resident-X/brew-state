@@ -1,0 +1,12 @@
+id: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED.C2
+type: criterion
+title: The fitting that opens the brew path at the tap's site is selected and judged against the brew pump's maximum at the coffee side's highest water temperature
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The record names the fitting, a tee or a port in the line or on the block, by maker and order code, with where it is bought, its price and stock and the day read, and judges it at 113 °C, the coffee side's highest water temperature, against 15 bar, the brew pump's maximum: its burst rating there at least 60 bar, or, where its maker publishes only a working rating, that rating at or above 15 bar, each from its maker's current document with its source. Where a maker publishes figures of one kind that disagree, the lower governs, and a rating that cannot be sourced fails. A compression joint on PTFE tube of the factory line's form, and the brass parts of it that its maker rates only as assemblies, are instead accepted on the factory precedent, its maker rating recorded as not published together with what the maker does publish and on which tubing. Out of scope: the parts of the run from the fitting to the transducer, judged with the brew run.
+links:
+  - target: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED
+    type: criterion-of

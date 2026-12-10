@@ -1,0 +1,12 @@
+id: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED.C3
+type: criterion
+title: The brew run's length and fall at the site are fixed within the drop-leg geometry, and the bought parts and bring-up tests include the fitting
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  The record fixes the brew run's tube length and fall at the stated site, each at or above the least fall and length and within the gas limit the drop-leg design sets, with the room for it at that site stated as measured on the machine or as not measured. The bought-parts table carries a row for the fitting and any part its joint adds, with counts, and the bring-up tests DEL-HW-BRING-UP.C26 requires name the fitting's joints among those tested cold in place at the pump's dead-head and watched hot. Out of scope: redesigning the drop leg or its delivered temperature.
+links:
+  - target: SOL-HW-BREW-PRESSURE-TAP-FITTING-SELECTED
+    type: criterion-of

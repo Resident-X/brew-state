@@ -43,10 +43,26 @@ typedef enum {
     SWITCH_ON_CLOSED_ALL_OFF,
     /* Load power commanded: a heater pulse confirming it. */
     SWITCH_ON_CONFIRM_PULSE,
+    /* Load power commanded: the all-off reading after a confirming draw, held to
+     * the contact-open reading as the post-close one is. */
+    SWITCH_ON_CONFIRMED_ALL_OFF,
     SWITCH_ON_READY,
-    /* The checks ended short of ready: load power released, every load off. */
-    SWITCH_ON_HELD_OFF
+    /* No heater drew on confirmation: load power released, every load off, until
+     * the retry interval from the release has passed and the whole sequence runs
+     * again. */
+    SWITCH_ON_RETRY_WAIT,
+    /* The checks ended short of ready, each an outcome of its own with load power
+     * released and every load off, left only by the power key. */
+    SWITCH_ON_NOT_CONFIRMED,
+    SWITCH_ON_WELDED,
+    SWITCH_ON_LOAD_DRAWS,
+    SWITCH_ON_CANNOT_RUN
 } switch_on_state_t;
+
+/* Load power that is not confirmed is retried this long after each release, and
+ * reported as not confirmed once this long has passed since the first. */
+#define SWITCH_ON_RETRY_INTERVAL_MS 30000u
+#define SWITCH_ON_NOT_CONFIRMED_AFTER_MS 600000u
 
 /* The two heaters, in the order they are pulsed. */
 #define SWITCH_ON_HEATER_COUNT 2u
@@ -72,6 +88,8 @@ typedef struct {
      * edge or time the present wait began at. */
     uint32_t heater;
     bool pulsed_open[SWITCH_ON_HEATER_COUNT];
+    /* Confirming with the heaters not pulsed open, after those did not draw. */
+    bool unchecked_pass;
     bool heater_on;
     uint32_t mark_edges;
     uint32_t mark_millis;
@@ -82,6 +100,13 @@ typedef struct {
     int32_t closed_all_off_milli;
 
     bool load_power;
+
+    /* The time of the pass being run, the last release for want of a confirming
+     * draw, and the first of them since the press. */
+    uint32_t pass_millis;
+    uint32_t release_millis;
+    bool unconfirmed;
+    uint32_t first_release_millis;
 } switch_on_t;
 
 /*

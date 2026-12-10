@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT-C1-TEST-6
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:03:00.739656Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_clearing_the_injection_lets_the_next_switch_on_run_to_ready
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-d678e6646568f01d
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT.C1
+    type: satisfies

@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN-C1-TEST-5
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:02:55.337236Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_refused_load_output_ends_the_checks_before_anything_is_pulsed_or_commanded
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-9e832237fd0780ec
+links:
+  - target: SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C1
+    type: satisfies

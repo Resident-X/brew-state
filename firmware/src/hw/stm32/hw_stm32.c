@@ -1142,6 +1142,11 @@ hw_reading_t hw_mains_current_over_cycles(uint32_t cycles)
         reading.status = HW_READING_ABSENT;
         return reading;
     }
+    /* A reading over a window that cannot be trusted is not given: failed, as
+     * every other reading that cannot be trusted is. */
+    if (mains_window_in_doubt(mains_samples, count)) {
+        return reading;
+    }
     int32_t rms_milli = 0;
     if (!mains_rms_milli(MAINS_CHANNEL_CURRENT, mains_samples, count,
                          &in_use.correction[MAINS_CHANNEL_CURRENT], &rms_milli)) {

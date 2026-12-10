@@ -169,6 +169,8 @@ SWITCH_ON_EDGES_PER_CYCLE @document The main board's supply-timing front end pre
 SWITCH_ON_DRAW_MILLIAMPS @document The rise of at least 1.0 A over an all-off reading that the same decision counts as a heater drawing.
 SWITCH_ON_OFF_LOAD_STEP_MILLIAMPS @document The step of at least 50 mA over the contact-open reading that the same decision counts as a load drawing while commanded off.
 SWITCH_ON_SETTLE_MS @document The 200 ms settle after load power is commanded that the same decision states, thirteen times the relay's 15 ms operate rating.
+SWITCH_ON_RETRY_INTERVAL_MS @document The about-30-second retry of unconfirmed load power that DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS states, run from each release.
+SWITCH_ON_NOT_CONFIRMED_AFTER_MS @document The about-10-minute time from the first release for want of a confirming draw after which the same decision has load power reported as not confirmed.
 SWITCH_ON_KEY_SETTLED_MS @estimated Estimated as longer than the contact bounce of a small panel switch and far shorter than any deliberate press; neither has been measured on this panel.
 SWITCH_ON_EDGE_LOST_MS @estimated Estimated as more than two half-cycles of any mains supply down to 40 Hz, so a supply slow within its tolerance is not read as lost, while a heater commanded when the edges stop is off within a few cycles.
 SWITCH_ON_HEATER_COUNT @document The machine's two thermoblock heating elements, coffee and steam, which the same decision pulses.

@@ -1,0 +1,16 @@
+id: EV-SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED-C1-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C1
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-09T09:55:40.832052Z"
+artifact:
+  kind: external
+  reference: 'docs/sunbeam-em7000/steam-path-assembly.md § The condensate leg, § Situations, § Ratings, § Checks at bring-up (unchanged leg: 150 mm PTFE drop leg; 70.7, 71.0 and 71.0 degC at the port for 158.8, 196.3 and 205 degC inlet; PTFE tube, washer and olive-joint exception with the 11.8 bar cold test and the hot watch of DEL-HW-BRING-UP.C26); § What is bought: every leg part with maker part number, price and where bought; the sensor-body sentence now rests on DEC-PRESSURE-SENSOR-INSULATION-IS-FUNCTIONAL'
+  artifact_version: a983424e9aedd5cea6d5def5dac78462cb0ddbd7
+attested_by: crun-ed89a2fc678fced3
+links:
+  - target: SOL-HW-STEAM-PATH-LEG-DESIGNED-AND-TRANSDUCERS-SELECTED.C1
+    type: satisfies

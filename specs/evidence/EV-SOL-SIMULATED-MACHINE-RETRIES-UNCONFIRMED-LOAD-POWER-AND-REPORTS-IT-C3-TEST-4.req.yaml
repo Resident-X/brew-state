@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT-C3-TEST-4
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-09T13:03:05.882591Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them
+  artifact_version: 138b7a39592a1c0efc7811f8293e5848ab9d23f5
+attested_by: crun-7f0c8c5096532ae7
+links:
+  - target: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3
+    type: satisfies

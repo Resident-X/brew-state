@@ -1,12 +1,12 @@
 id: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED.C3
 type: criterion
-title: Every figure the constraints record holds pending against the assembly is recorded with its source and its pending mark ended
+title: The constraints record states that no transducer is chosen and hands its marks on each fitted part to the leaf that records the owner's choice for that channel
 status: active
-version: 1
+version: 3
 measurement_type: binary
 verification: inspection
-text: |-
-  Every row of the constraints record whose settling work is the design task of the board or assembly carrying the steam-path or brew-path transducer is ended: the rating of the part fitted for the pressure sensors' insulation barrier, the steam-path transducer actually fitted with its proof, burst, full scale and insulation rating, and the transducer's price and stock, each with its figure and source and the pending mark removed. A mark ends only on a sourced figure, and a row naming another owner is left to that owner. Out of scope: the machine inspection's check of the over-pressure valve's opening pressure and position, and rows held against the boards' own design tasks.
+text: |
+  The constraints record no longer states that a steam-path transducer is selected: where it says the part selected on 2026-12-09 is in the steam-path assembly record, it states instead that the class and candidates are there and that no part is chosen. The row for the fitted barrier parts, which states the pressure sensors' insulation is not a barrier part, is confirmed ended. The rows held against the steam-path transducer actually fitted, its figures against the basis and its price and stock, and the list of open readings that names it, name SOL-HW-PRESSURE-TRANSDUCER-CHOICE-RECORDED as the work that ends them, in place of the partition criterion; any row held against the brew-path transducer actually fitted names SOL-HW-BREW-PRESSURE-TRANSDUCER-CHOICE-RECORDED. A row naming another owner is left to that owner. Out of scope: ending the marks on the fitted parts, which waits on the owner's choice.
 links:
   - target: SOL-HW-PRESSURE-TRANSDUCER-INSULATION-JUDGED
     type: criterion-of

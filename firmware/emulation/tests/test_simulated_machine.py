@@ -66,6 +66,7 @@ UNIT_READS = {
         "firmware/emulation/scripts/",
         "firmware/emulation/platform/brew_state_stm32h743.repl.in",
         "firmware/emulation/tools/pins.json",
+        "firmware/params/indication.declaration",
         "Taskfile.yml",
         "taskfiles/",
         "**/verification-units.yaml",
@@ -505,6 +506,124 @@ class TheLiveRunIsCoupledToThePlant(unittest.TestCase):
         self.assertLessEqual(abs(stopped["sim_s"] - stopped["plant_s"]), 0.010 + 0.001)
 
 
+class TheConditionIsDecodedFromThePins(unittest.TestCase):
+    """The state line's condition: the indication-table condition the decoded
+    indicators match, read from the lines alone."""
+
+    def decoder(self):
+        return runner.ConditionDecoder(*runner.read_indication_table())
+
+    @staticmethod
+    def flash(decoder, keys, on_s, off_s, start_s, cycles):
+        """Feed `cycles` flashes of `keys` as the panel decodes them, its window
+        of 10 ms keeping a key shown that long after the pin stops; return the
+        time the run has reached."""
+        at = start_s
+        for _ in range(cycles):
+            decoder.observe(dict((key, True) for key in keys), at)
+            at += on_s + 0.01
+            decoder.observe(dict((key, False) for key in keys), at)
+            at += off_s - 0.01
+        return at
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C2: Where no heater draws on confirmation, load power is released by stopping the proof of life so that the contact's coil cools, the checking or retrying entry is shown, and about every 30 s the whole switch-on sequence runs again: the weld check with the contact open, the all-off check after closing, then confirmation. The retry interval runs from each release, and the 10 minutes run from the first release for want of a draw after the press. After about 10 minutes without confirmation the load power not confirmed entry is shown and the state line's documented condition field, which names the indication-table condition the decoded pins match, reads load power not confirmed, naming no failed part. Once that entry is shown no further attempt is made: load power stays released and the machine stays in that state until the power key leaves it. A retry that confirms ends in ready. The test steps simulated time and asserts the retry interval and the time to the fault within a tolerance the leaf's test states with its reason. Out of scope: the choice of a tighter figure for either time, which the load-power decision owns, and leaving these states by the power key, which the key leaf verifies.
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_each_entry_is_read_from_its_keys_and_rhythm(self):
+        entries, rhythms = runner.read_indication_table()
+        self.assertEqual(entries["checking-or-retrying"], (frozenset({"PWR"}), "slow"))
+        self.assertEqual(entries["load-power-not-confirmed"], (frozenset({"PWR"}), "fast"))
+        self.assertEqual(rhythms["slow"], (0.5, 0.5))
+        self.assertEqual(rhythms["fast"], (0.125, 0.125))
+        self.assertEqual(rhythms["steady"], (1.0, 0.0))
+
+        for name, (keys, rhythm) in sorted(entries.items()):
+            with self.subTest(condition=name):
+                decoder = self.decoder()
+                on, off = rhythms[rhythm]
+                if off:
+                    at = self.flash(decoder, keys, on, off, 1.0, 4)
+                    decoder.observe(dict((key, True) for key in keys), at)
+                    self.assertEqual(decoder.read(at), name)
+                    self.assertEqual(decoder.read(at + on), name)
+                else:
+                    decoder.observe(dict((key, True) for key in keys), 1.0)
+                    self.assertEqual(decoder.read(3.0), name)
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_a_slow_flash_becomes_a_fast_one_and_the_condition_follows(self):
+        decoder = self.decoder()
+        at = self.flash(decoder, ["PWR"], 0.5, 0.5, 0.0, 6)
+        decoder.observe({"PWR": True}, at)
+        self.assertEqual(decoder.read(at), "checking-or-retrying")
+        decoder.observe({"PWR": False}, at + 0.51)
+        at = self.flash(decoder, ["PWR"], 0.125, 0.125, at + 1.0, 5)
+        decoder.observe({"PWR": True}, at)
+        self.assertEqual(decoder.read(at), "load-power-not-confirmed")
+        # Dark in the middle of a fast flash, still the same.
+        decoder.observe({"PWR": False}, at + 0.135)
+        self.assertEqual(decoder.read(at + 0.135 + 0.1), "load-power-not-confirmed")
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_nothing_lit_or_not_yet_told_apart_or_matching_no_entry_is_none(self):
+        decoder = self.decoder()
+        decoder.observe({}, 0.0)
+        self.assertIsNone(decoder.read(5.0))
+
+        # Just lit, with no rhythm seen yet.
+        decoder.observe({"PWR": True}, 6.0)
+        self.assertIsNone(decoder.read(6.05))
+
+        # Keys no entry lights together, or flashing at different rhythms.
+        decoder = self.decoder()
+        at = self.flash(decoder, ["MAN"], 0.5, 0.5, 0.0, 4)
+        decoder.observe({"MAN": True}, at)
+        self.assertIsNone(decoder.read(at))
+        decoder = self.decoder()
+        lit = {"PWR": False, "MAN": False}
+        events = sorted([(k * 1.0 + edge, "PWR", edge == 0.0) for k in range(4) for edge in (0.0, 0.51)]
+                        + [(k * 0.25 + edge, "MAN", edge == 0.0) for k in range(16)
+                           for edge in (0.0, 0.135)])
+        for at, key, value in events:
+            lit[key] = value
+            decoder.observe(dict(lit), at)
+        lit["PWR"] = lit["MAN"] = True
+        decoder.observe(dict(lit), 4.5)
+        self.assertIsNone(decoder.read(4.5))
+
+        # A flash that has stopped for longer than its dark time is no longer shown.
+        decoder = self.decoder()
+        at = self.flash(decoder, ["PWR"], 0.5, 0.5, 0.0, 4)
+        self.assertEqual(decoder.read(at - 0.4), "checking-or-retrying")
+        self.assertIsNone(decoder.read(at + 3.0))
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_a_lit_stretch_off_every_rhythm_is_not_a_condition(self):
+        decoder = self.decoder()
+        self.flash(decoder, ["PWR"], 0.3, 0.3, 0.0, 4)
+        decoder.observe({"PWR": True}, 3.0)
+        self.assertIsNone(decoder.read(3.0))
+
+    # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    def test_the_state_line_carries_the_condition_in_both_outputs(self):
+        slow = []
+        at = 0
+        for _ in range(4):
+            slow += [("change", at, {"PWR"}), ("change", at + 510000, set())]
+            at += 1000000
+        slow.append(("report", at, {"PWR"}))
+        for text in (False, True):
+            status, lines, _ = converse_with(b"report\n", text=text, shown=slow)
+            self.assertEqual(status, 0)
+            if text:
+                self.assertIn("condition checking-or-retrying", lines[-2])
+                self.assertIn("condition none", lines[1])
+            else:
+                records = [json.loads(line) for line in lines if '"state"' in line]
+                self.assertEqual([r["condition"] for r in records[:2]], [None, None])
+                self.assertEqual(records[-1]["condition"], "checking-or-retrying")
+                self.assertEqual(records[-1]["reason"], "report")
+
+
 class TheImageRunIsTheOneTheBuildWrote(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: A test fails when the image run differs from the one the build just wrote
@@ -804,6 +923,7 @@ COUPLING_CALLS = {
     ("simulated_machine.py", "attach_commanded_levels"): 1,
     ("simulated_machine.py", "run_free"): 1,
     ("simulated_machine.py", "attach_heater_gate"): 1,
+    ("simulated_machine.py", "attach_unusable_inputs"): 1,
     # The tick, a report and the stop.
     ("simulated_machine.py", "catch_up"): 3,
 }
@@ -1137,7 +1257,7 @@ class TheCouplingInventory(unittest.TestCase):
         self.assertEqual(len(of["trigger"]),
                          sum(count for (_, method), count in COUPLING_CALLS.items()
                              if method not in ("attach_commanded_levels", "run_free",
-                                           "attach_heater_gate")))
+                                           "attach_heater_gate", "attach_unusable_inputs")))
 
         self.assertEqual(sorted(getattr(module, "ACTUATION_CHANNEL_%s" % n) for n in of["actuation"]),
                          list(range(module.ACTUATION_CHANNEL_COUNT)))
@@ -1552,6 +1672,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             "indicators": {"LOW_WATER": False, "MAN": False, "ONE": True, "PRG": False,
                            "PWR": False, "TWO": False},
             "buzzer": True,
+            "condition": None,
             "simulator_truth": {
                 "label": runner.TRUTH_LABEL, "brew_temperature_c": 20.5,
                 "steam_temperature_c": 21.0, "brew_pressure_bar": 0.25,
@@ -1569,7 +1690,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertTrue(lines[0].startswith("started: "))
         for said in ("report at 1.500 s", "wall 1.600 s", "keys held MAN PWR", "lit ONE",
-                     "buzzer on", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
+                     "buzzer on", "condition none", runner.TRUTH_LABEL, "brew 20.500 C 0.250 bar",
                      "steam 21.000 C 0.000 bar", "supply 230.0 V", "contact closed",
                      "coffee heater 4.364 A", "steam heater 0.000 A", "current 4.419 A",
                      "last proof-of-life edge 1.495000 s", "longest gap 0.011000 s",
@@ -1589,7 +1710,8 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
             "PRESS PWR": "PRESS", "press": "press", "press PWR MAN": "press",
             "press pwr": "pwr", "release FOUR": "FOUR", "release": "release",
             "report now": "report", "stop now": "stop", "inject welded": "welded",
-            "clear welded": "welded", "inject": "inject", "�\x00": "�",
+            "clear welded": "welded", "inject": "inject", "mains": "mains",
+            "mains up": "mains", "mains on off": "mains", "�\x00": "�",
         }
         commands = "".join(c + "\n" for c in bad).encode("utf-8") + b"\xff\xfe\n"
         status, lines, machine = converse_with(commands)
