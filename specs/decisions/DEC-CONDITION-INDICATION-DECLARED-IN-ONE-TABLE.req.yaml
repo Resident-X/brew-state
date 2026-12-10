@@ -25,7 +25,7 @@ text: |
   6. Load-power contact welded (disconnect): all five keys fast, sound "disconnect", repeating.
   The dials stay at rest for all six.
 
-  Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on. This is the weld found by the switch-on weld check; a welded-or-bypass outcome, of a draw found in service or of a switch-on refused for a draw over the stored baseline, shows the same entry before a restart, but is latched through a reset or loss of mains and is then released by holding PRG for 2 s (DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG).
+  Weld latch. A welded contact stays indicated until mains is removed. No key clears it; a press of the power key only silences the buzzer. A controller reset without removal of mains drops to standby with load power removed, and the weld is found again at the next switch-on. This is the weld found by the switch-on weld check; a welded-or-bypass outcome, of a draw found in service or of a switch-on refused for a draw over the stored baseline or the declared bring-up ceiling, shows the same entry before a restart, but is latched through a reset or loss of mains and is then released by holding PRG for 2 s (DEC-FAULT-RECORDS-LATCH-AND-ARE-KEPT-IN-THEIR-OWN-LOG).
 
   Ownership. DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON builds the table mechanism, these six entries, the buzzer output and its emulation model. DEL-INCREMENT-FULL-PANEL-AND-GAUGES keeps dial drive and dial behaviour, messages in drink terms and the later entries, which go into this table.
 rationale: |
