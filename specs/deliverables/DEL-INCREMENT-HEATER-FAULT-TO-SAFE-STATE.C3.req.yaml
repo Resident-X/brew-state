@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 closes_by: cascade
 text: |
-  Only an acknowledgement at the panel releases it. A reset or loss of mains does not release it.
+  Only an acknowledgement at the panel releases a detected fault. A reset or loss of mains does not release it. Two held-off states are not this latch: a load-power contact found welded by the switch-on checks, which those checks find again at every switch-on, and the checks-cannot-run condition, which is doubt about the reading or the reference rather than a detected fault and which the power key leaves.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
     type: criterion-of
