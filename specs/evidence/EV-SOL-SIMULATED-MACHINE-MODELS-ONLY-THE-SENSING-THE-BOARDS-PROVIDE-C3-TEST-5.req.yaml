@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE-C3-TEST-5
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T03:54:18.116546Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_simulated_machine.py::test_a_selected_probe_converter_answers_the_byte_it_is_held_at
+  artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
+attested_by: crun-3271eacdfd0b314b
+links:
+  - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
+    type: satisfies
