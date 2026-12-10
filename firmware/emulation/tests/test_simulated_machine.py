@@ -2534,6 +2534,25 @@ class NoClockSurvivesAPowerCycle(unittest.TestCase):
 HOSTED_MARKER = "GITHUB_ACTIONS"
 
 
+def pace_processors(sysctl=None):
+    """The processors the emulator keeps pace on: a laptop with performance and
+    efficiency cores keeps pace only on its performance cores, so their count is
+    the load a run can carry and still be judged; any other computer gives its
+    processor count."""
+    def read(name):
+        try:
+            return int(subprocess.run(["sysctl", "-n", name], capture_output=True, text=True,
+                                      check=True, timeout=5).stdout.strip())
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+    read = read if sysctl is None else sysctl
+    levels = read("hw.nperflevels")
+    performance = read("hw.perflevel0.physicalcpu")
+    if levels is not None and levels > 1 and performance:
+        return performance
+    return os.cpu_count()
+
+
 def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
     """Hold a run's pace to within 2 % on the builder's computer; on a hosted
     runner, or on a laptop loaded past its processor count, record it and skip

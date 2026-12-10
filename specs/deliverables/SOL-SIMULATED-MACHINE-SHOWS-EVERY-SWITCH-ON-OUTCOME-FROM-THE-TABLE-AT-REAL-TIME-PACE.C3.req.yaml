@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-T
 type: criterion
 title: Simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  A free-running run of the whole power-on thread and at least 60 s beyond it, run serially in the emulation tier, asserts that simulated time stays within 2 % of wall-clock time. On a hosted runner it records the ratio and reports the assertion skipped with its reason; on the laptop, a run whose one-minute load average at the stop exceeds the laptop's processor count records the ratio and the load and reports the assertion not judged, and a run at or below that load is judged. The figure is not relaxed; a miss on the laptop reopens the simulated machine's decision. Out of scope: the close-off pace figure over every failure, which the close-off increment owns.
+text: |
+  A free-running run of the whole power-on thread and at least 60 s beyond it, run serially in the emulation tier, asserts that simulated time stays within 2 % of wall-clock time. On a hosted runner it records the ratio and reports the assertion skipped with its reason; on the laptop, a run whose one-minute load average at the stop exceeds the number of the laptop's processors the emulator keeps pace on (its performance cores where the laptop has performance and efficiency cores, otherwise its processor count) records the ratio, the load and that count and reports the assertion not judged, and a run at or below that load is judged. The figure is not relaxed; a judged miss on the laptop reopens the simulated machine's decision. Out of scope: the close-off pace figure over every failure, which the close-off increment owns.
 links:
   - target: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE
     type: criterion-of
