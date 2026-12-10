@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING.C12
+type: criterion
+title: Load power stays available from one use to the next
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  Across consecutive uses the load-power contact is not opened and re-closed for each use: it stays closed from the end of one use to the start of the next, and is commanded closed only while every load is commanded off.
+links:
+  - target: DEL-INCREMENT-CONFIRMATION-WHILE-RUNNING
+    type: criterion-of
