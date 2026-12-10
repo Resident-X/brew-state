@@ -1,0 +1,70 @@
+# Throwaway probe, for a branch that is never merged: runs only the emulation tier on the hosted runner,
+# once with every unit's reads observed as the nightly runs it and once without, sampling memory and load,
+# to tell whether the tier starves the runner on its own or only under observation.
+name: probe-emulation-load
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [tmp/probe-emulation-load]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [observed, plain]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the task runner
+        env:
+          # renovate: datasource=github-releases depName=go-task/task
+          TASK_VERSION: "3.54.0"
+          # The digest the release publishes for this archive. Not an
+          # independent choice: it changes with the version and only with it.
+          TASK_SHA256: "680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb"
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/task.tar.gz \
+            "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/task_linux_amd64.tar.gz"
+          echo "${TASK_SHA256}  /tmp/task.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/task.tar.gz -C /tmp task
+          sudo install -m 0755 /tmp/task /usr/local/bin/task
+
+      - name: Install PlatformIO
+        env:
+          # renovate: datasource=pypi depName=platformio
+          PLATFORMIO_VERSION: "6.1.19"
+        run: python3 -m pip install "platformio==${PLATFORMIO_VERSION}"
+
+      - name: Provision the emulation tier
+        run: |
+          set -euo pipefail
+          libraries=/usr/lib/x86_64-linux-gnu
+          if [ ! -e "${libraries}/libdl.so" ]; then
+            sudo ln -s libdl.so.2 "${libraries}/libdl.so"
+          fi
+          task fw:emulate:provision
+
+      - name: Run the emulation tier, sampling memory and load
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -uo pipefail
+          ( while true; do echo "SAMPLE $(date -u +%H:%M:%S) load $(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mb $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) swap_used_mb $(awk '/SwapTotal/{t=$2}/SwapFree/{f=$2}END{print int((t-f)/1024)}' /proc/meminfo)"; sleep 30; done ) &
+          sampler=$!
+          nproc; free -m
+          if [ "${MODE}" = observed ]; then export UNIT_OBSERVE_DIR="${RUNNER_TEMP}/unit-observations"; mkdir -p "${UNIT_OBSERVE_DIR}"; fi
+          task fw:emulate
+          status=$?
+          kill "${sampler}"
+          echo "EMULATE EXIT ${status}"
+          exit "${status}"
