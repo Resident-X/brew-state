@@ -7,6 +7,7 @@ import json
 import os
 import queue
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -354,3 +355,63 @@ class ControllerRig(object):
         failed = [line for line, _ in self.sent if line.startswith("fail")]
         if failed:
             raise AssertionError(failed[0])
+
+
+#: The marker a hosted runner sets in its environment.
+HOSTED_MARKER = "GITHUB_ACTIONS"
+
+
+def wait_for_sim(send, output, sim_s, timeout=600):
+    """Ask for reports until one shows simulated time past `sim_s`, so that a
+    slow or loaded host takes longer and does not fail; returns that report."""
+    deadline = time.monotonic() + timeout
+    while True:
+        send("report")
+        record = output.next_of("state")
+        while record["reason"] != "report":
+            record = output.next_of("state")
+        if record["sim_s"] > sim_s:
+            return record
+        if time.monotonic() > deadline:
+            raise AssertionError("simulated time reached only %.3f s" % record["sim_s"])
+        time.sleep(0.5)
+
+
+def pace_processors(sysctl=None):
+    """The processors the emulator keeps pace on: a laptop with performance and
+    efficiency cores keeps pace only on its performance cores, so their count is
+    the load a run can carry and still be judged; any other computer gives its
+    processor count."""
+    def read(name):
+        try:
+            return int(subprocess.run(["sysctl", "-n", name], capture_output=True, text=True,
+                                      check=True, timeout=5).stdout.strip())
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+    read = read if sysctl is None else sysctl
+    levels = read("hw.nperflevels")
+    performance = read("hw.perflevel0.physicalcpu")
+    if levels is not None and levels > 1 and performance:
+        return performance
+    return os.cpu_count()
+
+
+def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
+    """Hold a run's pace to within 2 % on the builder's computer; on a hosted
+    runner, or on a laptop loaded past the processors the pace is judged against
+    (its processor count, or the count the caller gives), record it and skip the
+    assertion, saying why."""
+    processors = os.cpu_count() if processors is None else processors
+    ratio = stopped["sim_s"] / stopped["wall_s"]
+    figures = "simulated %.3f s in %.3f s of wall clock, ratio %.5f, load average %s" % (
+        stopped["sim_s"], stopped["wall_s"], ratio, stopped["load_average"])
+    record.write("\npace: %s\n" % figures)
+    if environment.get(HOSTED_MARKER) == "true":
+        case.skipTest("a hosted runner's speed is not the builder's laptop's, so the pace is "
+                      "recorded and not asserted: %s" % figures)
+    if stopped["load_average"][0] > processors:
+        case.skipTest("not judged: the laptop's one-minute load average %.2f exceeds its %d "
+                      "processors the pace is judged against, so the run measured the other work "
+                      "sharing it, not the "
+                      "emulator: %s" % (stopped["load_average"][0], processors, figures))
+    case.assertAlmostEqual(ratio, 1.0, delta=0.02, msg=figures)
