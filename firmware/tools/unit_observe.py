@@ -148,6 +148,19 @@ def unit_environment(base: dict, unit: str) -> dict:
     return environment
 
 
+#: The observation folder's file naming each unit a run's own selection left out of a task that ran.
+LEFT_OUT_FILE = "units-left-out.jsonl"
+
+
+def record_left_out(unit: str, folder: Optional[str]) -> None:
+    """Record that a task was asked to leave this unit out, when observing, so the judge does not expect its reads."""
+    if not folder:
+        return
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, LEFT_OUT_FILE), "a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"unit": os.path.abspath(unit)}) + "\n")
+
+
 def record_duration(unit: str, seconds: float, folder: str | None = None, **extra) -> None:
     """Append one unit's or product's measured duration to the folder's durations.jsonl, when observing."""
     folder = folder or os.environ.get(OBSERVE_DIR)

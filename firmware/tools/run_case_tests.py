@@ -50,8 +50,8 @@ MISSING_TOOL = "CANNOT RUN |"
 
 LABEL = "run_case_tests"
 
-#: Seconds one test file may run: the default run is about five minutes in all, and the heavy tests add about eighty
-#: minutes across the files, so each bound is several times the longest a file takes.
+#: Seconds one test file may run: the default run is about five minutes in all, and with the heavy tests the six files
+#: measured 193 minutes on the hosted runner, the longest 90, so each bound is well over the longest a file takes.
 FILE_SECONDS = 3600
 HEAVY_FILE_SECONDS = 4 * 3600
 
@@ -171,6 +171,10 @@ def main(argv: list[str]) -> int:
         if unknown:
             print(f"{LABEL}: FAILED: no case test file {', '.join(unknown)} in {directory}", file=sys.stderr)
             return 1
+        for module in modules:
+            if module not in arguments.only:
+                unit_observe.record_left_out(os.path.join(directory, module + ".py"),
+                                             os.environ.get(unit_observe.OBSERVE_DIR))
         modules = [module for module in modules if module in arguments.only]
 
     try:

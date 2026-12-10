@@ -31,6 +31,9 @@ vars:
   # tests marked heavy, the rebuilds of the seating range's extremes. The
   # nightly's case job sets it; a build round never does.
   CASE_HEAVY: '{{.CASE_HEAVY | default ""}}'
+  # CASE_ONLY names the printed case's test files (by name without .py, separated by spaces) that task hw:case:test runs,
+  # empty running them all. Each instance of the nightly's case job sets it; a build round never takes it from the caller.
+  CASE_ONLY: '{{.CASE_ONLY | default ""}}'
   # Blender, which builds the machine twin's model headless, 5.3 or newer; point
   # at it with BLENDER=... when it is not on the search path (on macOS it is
   # /Applications/Blender.app/Contents/MacOS/Blender).

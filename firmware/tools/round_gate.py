@@ -598,9 +598,10 @@ def sweep_step(task: str, name: str, repo: str, change: Change) -> Sweep:
 # --- Running the units --------------------------------------------------------------
 
 #: Settings of the environment that widen a task past what a build round runs. The
-#: nightly's case job sets the heavy switch; the round never does, so it is
-#: removed from every environment a task of the round starts in.
-ROUND_NEVER_PASSES = ("CASE_HEAVY",)
+#: nightly's case job sets the heavy switch and its own selection of case files;
+#: the round does neither, so both are removed from every environment a task of
+#: the round starts in.
+ROUND_NEVER_PASSES = ("CASE_HEAVY", "CASE_ONLY")
 
 #: Seconds a process may take to end once it has closed its output.
 ENDING_SECONDS = 120

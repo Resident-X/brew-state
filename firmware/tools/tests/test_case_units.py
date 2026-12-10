@@ -12,6 +12,7 @@ nightly workflow, as the other tests of the gates do.
 from __future__ import annotations
 
 import ast
+import json
 import math
 import os
 import re
@@ -19,6 +20,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -78,7 +80,7 @@ OLD_PYTHON = '{"python": "3.12", "packages": {"build123d": "0.13.0", "trimesh": 
 FAKE_INTERPRETER = """#!/bin/sh
 if [ "$1" = "-c" ]; then printf '%s\\n' "$FAKE_VERSIONS"; exit 0; fi
 printf '%s\\n' "$*" >> "$CASE_LOG"
-env | grep -E '^(PYTEST_|CASE_HEAVY)' >> "$CASE_LOG.env"
+env | grep -E '^(PYTEST_|CASE_HEAVY|CASE_ONLY)' >> "$CASE_LOG.env"
 case "$*" in
   *"$CASE_FAIL"*) [ -n "$CASE_FAIL" ] && { echo "1 failed in 0.1s"; exit 1; } ;;
 esac
@@ -91,7 +93,7 @@ echo "3 passed in 0.1s"
 
 CASE_TASK = """  t:case:
     cmds:
-      - python3 casetools/run_case_tests.py --python "$CAD_PYTHON" --root . --tests casetests {{if eq .CASE_HEAVY "1"}}--heavy {{end}}{{.CLI_ARGS}}
+      - python3 casetools/run_case_tests.py --python "$CAD_PYTHON" --root . --tests casetests {{if eq .CASE_HEAVY "1"}}--heavy {{end}}{{if .CASE_ONLY}}--only {{.CASE_ONLY | replace " " " --only "}} {{end}}{{.CLI_ARGS}}
 """
 
 NOTE = "its tests marked heavy were left out, because the build round never runs them"
@@ -99,7 +101,8 @@ NOTE = "its tests marked heavy were left out, because the build round never runs
 
 def case_files() -> dict:
     """What a synthetic repository holds besides the project's own units: the case's suite, task, runner and pins."""
-    taskfile = TASKFILE.replace("vars:\n  OUT: out\n", "vars:\n  OUT: out\n  CASE_HEAVY: '{{.CASE_HEAVY | default \"\"}}'\n", 1)
+    taskfile = TASKFILE.replace("vars:\n  OUT: out\n", "vars:\n  OUT: out\n  CASE_HEAVY: '{{.CASE_HEAVY | default \"\"}}'\n"
+                                                   "  CASE_ONLY: '{{.CASE_ONLY | default \"\"}}'\n", 1)
     declarations = DECLARATIONS.replace(
         "suites:\n", "suites:\n  - tests: casetests\n    task: t:case\n    modules: \"test_case*.py\"\n", 1)
     declarations += ("  - {kind: test-module, task: t:case, run: task, select: [\"--only\", \"{module}\"], "
@@ -341,6 +344,25 @@ class CaseRounds(unittest.TestCase):
         self.assertIn(f"{CASE_A} ran, but {NOTE}", result.stdout)
         self.assertIn("heavy tests left out", result.stdout)
 
+    def test_the_round_takes_no_selection_of_case_files_from_the_callers_environment(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
+        self.repository.write("casedata/shared.txt", "changed\n")
+        result = self.round(CASE_ONLY="test_case_b")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual({CASE_A, CASE_B}, set(self.ran_case(result)), result.stdout)
+        self.assertEqual(2, len(self.case_runs()), self.case_runs())
+
+    def test_a_selection_of_files_runs_only_those_and_records_the_others_as_left_out(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C2: The complete verification's single declaration lists the printed case's test units and the nightly run of main runs them on every night that is not carried, each to completion even after another gate fails, in a job of their own on a hosted runner that provisions the CAD environment through the hardware task group's CAD setup, whose read-back fails on a version other than the pin. The case job is gated on the nightly's carry decision like the other heavy jobs: it needs the decision job, is skipped on a carried night and still runs when the decision job fails, and the test that holds the nightly's job list and skip condition covers it. The carry behaviour is SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS's, and this criterion adds its job under it. The gates job leaves the case units out with its leave-out option while the declaration still lists them, and the case job's timeout follows the gates job's measured-budget rule, which a test holds. Out of scope: the build round's selection of the units, and the physical demonstrations on the delivered board.
+        with tempfile.TemporaryDirectory() as observations:
+            done = self.run_task(CASE_ONLY="test_case_b", UNIT_OBSERVE_DIR=observations)
+            self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+            self.assertEqual(1, len(self.case_runs()), self.case_runs())
+            self.assertIn("test_case_b", self.case_runs()[0])
+            with open(os.path.join(observations, run_case_tests.unit_observe.LEFT_OUT_FILE), encoding="utf-8") as handle:
+                left_out = [json.loads(line)["unit"] for line in handle]
+        self.assertEqual(["test_case_a.py"], [os.path.basename(path) for path in left_out])
+
     def test_a_case_file_with_a_skipped_test_fails_instead_of_passing(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
         self.repository.write("casedata/params.yaml", "gap: 0.7\n")
@@ -516,23 +538,55 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
         self.assertRegex(job, r'(?m)^          CASE_HEAVY: "1"$')
         self.assertRegex(job, r"(?m)^          UNIT_OBSERVE_DIR: \$\{\{ runner\.temp \}\}/unit-observations$")
         # Its durations are published, the heavy tests' among them, under a name of their own.
-        self.assertRegex(job, r"(?m)^          name: case-unit-durations$")
+        self.assertRegex(job, r"(?m)^          CASE_ONLY: \$\{\{ matrix\.files \}\}$")
+        self.assertRegex(job, r"(?m)^          name: case-unit-durations-\$\{\{ matrix\.group \}\}$")
         # The gates job leaves the case's gate out and the declaration still lists it.
         gates_job = self.job("gates")
         self.assertIn("--leave-out hw:case:test", gates_job)
         self.assertIn("hw:case:test", gates)
 
-    def test_the_case_jobs_budget_follows_the_gates_jobs_rule_and_stays_under_the_hosted_limit(self):
+    def instances(self) -> list[dict]:
+        """The case job's matrix entries: each instance's group, its files and its budget in minutes."""
+        found = re.findall(r"(?m)^          - group: (\S+)\n            files: (.+)\n            budget: (\d+)$",
+                           self.job("case"))
+        return [{"group": group, "files": files.split(), "budget": int(budget)} for group, files, budget in found]
+
+    def test_the_case_job_is_one_instance_for_each_group_of_files_and_together_they_run_every_file_once(self):
+        # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C2: The complete verification's single declaration lists the printed case's test units and the nightly run of main runs them on every night that is not carried, each to completion even after another gate fails, in a job of their own on a hosted runner that provisions the CAD environment through the hardware task group's CAD setup, whose read-back fails on a version other than the pin. The case job is gated on the nightly's carry decision like the other heavy jobs: it needs the decision job, is skipped on a carried night and still runs when the decision job fails, and the test that holds the nightly's job list and skip condition covers it. The carry behaviour is SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS's, and this criterion adds its job under it. The gates job leaves the case units out with its leave-out option while the declaration still lists them, and the case job's timeout follows the gates job's measured-budget rule, which a test holds. Out of scope: the build round's selection of the units, and the physical demonstrations on the delivered board.
+        instances = self.instances()
+        self.assertEqual([["test_case"], ["test_case_plate"],
+                          ["test_case_record", "test_case_tray_fixing", "test_case_cut_bound", "test_case_fit"]],
+                         [instance["files"] for instance in instances])
+        self.assertEqual(len(instances), len({instance["group"] for instance in instances}), "artifact names collide")
+        self.assertEqual(run_case_tests.discover(os.path.join(REPOSITORY, CASE_TESTS)),
+                         sorted(name for instance in instances for name in instance["files"]))
+        job = self.job("case")
+        # One instance failing cancels none of the others, so each file runs to completion.
+        self.assertRegex(job, r"(?m)^      fail-fast: false$")
+        self.assertEqual("${{ matrix.budget }}",
+                         workflow_declarations.find(self.nightly, "jobs", "case", "timeout-minutes")[0])
+
+    def test_each_case_instances_budget_follows_the_gates_jobs_rule_and_stays_under_the_hosted_limit(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C2: The complete verification's single declaration lists the printed case's test units and the nightly run of main runs them on every night that is not carried, each to completion even after another gate fails, in a job of their own on a hosted runner that provisions the CAD environment through the hardware task group's CAD setup, whose read-back fails on a version other than the pin. The case job is gated on the nightly's carry decision like the other heavy jobs: it needs the decision job, is skipped on a carried night and still runs when the decision job fails, and the test that holds the nightly's job list and skip condition covers it. The carry behaviour is SOL-NIGHTLY-VERIFY-CARRIES-AN-UNCHANGED-MAINS-EARLIER-PASS's, and this criterion adds its job under it. The gates job leaves the case units out with its leave-out option while the declaration still lists them, and the case job's timeout follows the gates job's measured-budget rule, which a test holds. Out of scope: the build round's selection of the units, and the physical demonstrations on the delivered board.
         # The rule of the gates job: the measured run, times the slowest runner's ratio, with about 30 percent of margin, and
-        # the provisioning, under the 360 minutes GitHub allows a hosted job. The local measurement is the default run's
-        # five minutes and the heavy tests' eighty (the task's description and the hardware notes state both); the first
-        # hosted run replaces it, and this figure is raised or lowered with it.
-        local_minutes, hosted_ratio, margin, provisioning = 5 + 80, 1.6, 1.3, 30
-        budget = int(workflow_declarations.find(self.nightly, "jobs", "case", "timeout-minutes")[0])
-        floor = math.ceil(local_minutes * hosted_ratio * margin) + provisioning
-        self.assertGreaterEqual(budget, floor, "the case job's budget is below the measured run, with margin and provisioning")
-        self.assertLessEqual(budget, 360, "a budget above 360 minutes is not honoured by a hosted runner")
+        # the provisioning, under the 360 minutes GitHub allows a hosted job; here for each instance on its own files.
+        # Seconds each file measured on the hosted runner, heavy tests included. Three tests of test_case_plate failed
+        # early on a 75 s cutting bound, so that group is also taken with three nominal lid cuts at the bound now set.
+        measured = {"test_case": 5390, "test_case_plate": 5051, "test_case_record": 434, "test_case_tray_fixing": 418,
+                    "test_case_cut_bound": 216, "test_case_fit": 70}
+        bound = float(re.search(r"cut_bound_s: \{value: ([\d.]+)",
+                                self.read("hardware/sunbeam-em7000/heater-wall-board/case/params.yaml")).group(1))
+        hosted_ratio, margin, provisioning = 1.6, 1.3, 30
+        for instance in self.instances():
+            with self.subTest(group=instance["group"]):
+                seconds = sum(measured[name] for name in instance["files"])
+                if "test_case_plate" in instance["files"]:
+                    seconds = max(seconds, seconds + 3 * bound)
+                floor = math.ceil(seconds / 60 * hosted_ratio * margin) + provisioning
+                self.assertEqual(floor, instance["budget"], "the budget is not the rule's figure for the measured run")
+                self.assertLessEqual(instance["budget"], 360, "a budget above 360 minutes is not honoured by a hosted runner")
+        # The six together would not fit one job, which is why there are several.
+        self.assertGreater(math.ceil(sum(measured.values()) / 60 * hosted_ratio * margin) + provisioning, 360)
         # The gates job still states the rule it measured, so the figures this follows are the ones it holds.
         self.assertIn("1.6 times slower", self.job("gates"))
         self.assertIn("360 minutes", self.job("gates"))
@@ -565,7 +619,7 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
                             ("the hardware notes", self.read("hardware/README.md")),
                             ("the closing line's declaration", self.read("hardware/verification-units.yaml"))):
             with self.subTest(where=where):
-                self.assertIn("eighty minutes", text)
+                self.assertIn("193 minutes", " ".join(text.split()))
 
     def test_the_task_adds_the_heavy_tests_on_demand_and_for_the_nightly_and_the_round_never_does(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C4: The printed case's tests are split by the suite's existing heavy marker. Tests marked heavy, the extreme seating-range rebuilds, run only in the nightly. Every other case test, the negative controls included, runs whenever its unit is selected, in the round and in the nightly. The skin-fit refusal test of SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND is marked heavy by that solution, and this criterion states only the rule that heavy tests run in the nightly. The heavy tests' run time is measured during the build and recorded, and the heavy option's help text states that measurement. Each heavy test is shown to run in the nightly and on demand, and a round that runs a case unit without its heavy tests says in its closing lines that they were left out and why. Out of scope: the content of either set of tests.
@@ -573,7 +627,7 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
             self.fail("the task runner is not installed")
 
         def command(*arguments: str, **environment: str) -> str:
-            env = {key: value for key, value in os.environ.items() if key != "CASE_HEAVY"}
+            env = {key: value for key, value in os.environ.items() if key not in ("CASE_HEAVY", "CASE_ONLY")}
             env.update(environment)
             done = subprocess.run([shutil.which("task"), "--dry", "hw:case:test", *arguments], cwd=REPOSITORY,
                                   capture_output=True, text=True, check=False, env=env)
@@ -596,6 +650,11 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
         self.assertEqual(f"hardware/{CASE_TESTS.split('/', 1)[1]}", words[words.index("--tests") + 1])
         self.assertIn("--heavy", command("--", "--heavy"))
         self.assertIn("--only test_case_record", command("--", "--only", "test_case_record"))
+        # Each instance of the nightly's case job names its files in CASE_ONLY.
+        self.assertNotIn("--only", command(CASE_ONLY=""))
+        words = shlex.split(command(CASE_ONLY="test_case_fit test_case_record", CASE_HEAVY="1"))
+        self.assertEqual(["--heavy", "--only", "test_case_fit", "--only", "test_case_record"],
+                         words[words.index("--heavy"):])
         # The round runs the task for a unit through its runner's words alone, which hold no heavy option.
         catalogue = unit_reads.discover(REPOSITORY)
         unit = next(unit for unit in catalogue.units if unit.task == "hw:case:test")

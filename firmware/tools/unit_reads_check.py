@@ -28,7 +28,8 @@ verification runs every unit anyway, so it observes them as it does
   observed into a log of its own named for the product.
 - A declared unit whose task is not among the complete verification's gates fails, naming the unit and the task,
   unless the gate was left out on purpose (the verification records those as it starts); a gate left out
-  skips its units silently.
+  skips its units silently. So does a unit a task that ran was asked to leave out
+  by a selection of its own (the case runner's --only, which records each).
 - A unit with no declaration fails, naming it; so does a declaration the reader
   refuses, and so does a declared unit of a kind the judge has no way to hold to
   what it reads, naming the kind.
@@ -464,6 +465,8 @@ def judge(root: str, folder: str) -> dict:
         if "test_seconds" in line:
             test_seconds[relative or unit] = test_seconds.get(relative or unit, 0.0) + float(line["test_seconds"])
 
+    unselected = {_relative(str(line.get("unit", "")), root)
+                  for line in _lines(os.path.join(folder, unit_observe.LEFT_OUT_FILE))}
     observed_any = False
     for unit in catalogue.units:
         if unit.id not in coverage:
@@ -488,7 +491,7 @@ def judge(root: str, folder: str) -> dict:
                                      "how": "the unit's observation records no read at all"})
                     continue
                 failures += judge_events(unit.id, events[unit.id], coverage[unit.id], root)
-            elif task_ran:
+            elif task_ran and unit.id not in unselected:
                 failures.append({"unit": unit.id, "what": "not observed", "path": unit.task,
                                  "how": "its task ran in this verification but no observation of the unit was recorded"})
         elif unit.kind in BUILD_KINDS and unit.dependencies:
