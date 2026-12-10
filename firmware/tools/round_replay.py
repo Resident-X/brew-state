@@ -42,10 +42,11 @@ Exit status of replay: 0 when no pull request loses coverage, 1 when one does, 2
 from __future__ import annotations
 
 import argparse
-import glob
+import configparser
 import importlib.util
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -92,45 +93,21 @@ def observed_reads(root: str, folder: str) -> dict:
     root = os.path.abspath(root)
     catalogue = unit_reads.discover(root)
     resolver = unit_reads.Resolver(catalogue)
-    tracked = check.tracked_files(root)
-    events: Dict[str, List[dict]] = {}
-    for path in sorted(glob.glob(os.path.join(folder, "units", "*.jsonl"))):
-        header, recorded = check.read_log(path)
-        unit = header.get("unit") or ""
-        events.setdefault((check._relative(unit, root) if os.path.isabs(unit) else unit) or unit, []).extend(recorded)
-    by_command = [unit for unit in catalogue.units if unit.command and unit.kind in check.OBSERVED_KINDS]
-    groups = {unit.task: unit.kind for unit in catalogue.units if unit.kind in check.GROUP_KINDS and unit.task}
-    for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
-        header, recorded = check.read_log(path)
-        argv, cwd = header.get("argv") or [], header.get("cwd") or root
-        for unit in by_command:
-            if check.command_matches(unit.command, catalogue.tasks.get(unit.task, {}).get("dir"), argv, cwd, root):
-                events.setdefault(unit.id, []).extend(recorded)
-                break
-        else:
-            for task, kind in groups.items():
-                definition = catalogue.tasks.get(task, {})
-                if any(check.command_matches(command, definition.get("dir"), argv, cwd, root)
-                       for command in definition.get("cmds", [])):
-                    events.setdefault(check.group_name(task, kind), []).extend(recorded)
-                    break
+    tracked = check.Tracked(check.tracked_files(root))
+    # The events are filed under their units, and read into paths, exactly as the read check's judge does it, so a
+    # read that is a finding there is a read the replay holds the unit to. A group's one process and a task's
+    # launcher belong to no single unit: the judge holds each to the union of its units, and none is given them.
+    events = check.collect_events(root, folder, catalogue, {}).events
 
-    def paths_of(recorded: List[dict]) -> Set[str]:
-        found: Set[str] = set()
-        for event in recorded:
-            named = [event["open"]] if "open" in event else [event["list"]] if "list" in event else []
-            if "spawn" in event:
-                cwd, *argv = event["spawn"]
-                named += [path for argument in argv[1:] for path, _ in check._candidates(argument, cwd, root)]
-            for path in named:
-                relative = check._relative(path, root)
-                if relative is None:
-                    continue
-                if relative in tracked:
-                    found.add(relative)
-                elif relative:
-                    found.update(file for file in tracked if file.startswith(relative + "/"))
-        return found
+    def paths_of(recorded: List[dict]) -> Tuple[Set[str], Set[str]]:
+        files: Set[str] = set()
+        listed: Set[str] = set()
+        for what, relative, _how, _tool in check.interpret_events(recorded, root, tracked):
+            if what == "file":
+                files.add(relative)
+            elif what == "folder":
+                listed.add(relative)
+        return files, listed
 
     answer = {}
     for unit in catalogue.units:
@@ -141,25 +118,54 @@ def observed_reads(root: str, folder: str) -> dict:
         except unit_reads.Refused:
             continue
         seen: Set[str] = set()
+        listed: Set[str] = set()
         source = "observed"
         if unit.kind in check.OBSERVED_KINDS:
-            seen = paths_of(events.get(unit.id, []))
+            seen, listed = paths_of(events.get(unit.id, []))
         elif unit.kind in check.BUILD_KINDS and unit.dependencies:
             seen = {relative for _, path in check.dependency_paths(os.path.join(root, unit.dependencies))
                     for relative in [check._relative(path, root)] if relative in tracked}
             source = "dependency output"
-        if unit.kind in check.GROUP_KINDS:
-            seen |= paths_of(events.get(check.group_name(unit.task, unit.kind), []))
-            if unit.kind == "host-run":
-                build = os.path.join(root, "firmware", ".pio", "build", unit.id.split(":", 1)[1])
-                seen |= {relative for _, path in check.dependency_paths(build)
-                         for relative in [check._relative(path, root)] if relative in tracked}
-                source = "dependency output"
-        if unit.kind in TOOL_KINDS or unit.task in TOOL_TASKS or unit.kind == "suite":
+        elif unit.kind in ("host-run", "suite"):
+            name = unit.id.split(":", 1)[1]
+            environment = name if unit.kind == "host-run" else suite_environment(root, name)
+            build = os.path.join(root, "firmware", ".pio", "build", environment or name)
+            # Every suite built in an environment compiles that environment's shared sources, so those are each
+            # one's reads; only the objects of another suite's own test folder are not.
+            seen = {relative for dependency, path in check.dependency_paths(build)
+                    if unit.kind == "host-run" or not _another_suites(dependency, build, name)
+                    for relative in [check._relative(path, root)] if relative in tracked}
+            source = "dependency output"
+            if not seen:
+                seen, source = set(declared), "declared, confirmed only"
+        else:
+            # A design is checked inside KiCad, where its reads are not observed: its declared inputs stand for
+            # its reads and the check only confirms the declaration.
+            seen, source = set(declared), "declared, confirmed only"
+        if unit.kind in TOOL_KINDS or unit.task in TOOL_TASKS:
             seen |= set(declared)
             source = "declared, confirmed only"
-        answer[unit.id] = {"reads": sorted(seen), "source": source}
+        answer[unit.id] = {"reads": sorted(seen), "listed": sorted(listed), "source": source}
     return {"units": answer}
+
+
+def suite_environment(root: str, suite: str) -> Optional[str]:
+    """The environment of the firmware's project file that builds a unit-test suite, the one whose test filter names it."""
+    parser = configparser.RawConfigParser(strict=False)
+    try:
+        parser.read(os.path.join(root, "firmware", "platformio.ini"), encoding="utf-8")
+    except (OSError, configparser.Error):
+        return None
+    for section in parser.sections():
+        if section.startswith("env:") and suite in re.split(r"[,\s]+", parser.get(section, "test_filter", fallback="")):
+            return section[len("env:"):]
+    return None
+
+
+def _another_suites(dependency: str, build: str, suite: str) -> bool:
+    """Whether a dependency file lies in the build folder of another suite's own test objects."""
+    parts = os.path.relpath(dependency, build).split(os.sep)
+    return len(parts) > 2 and parts[0] == "test" and parts[1] != suite
 
 
 # --- The old selection --------------------------------------------------------------------
@@ -270,8 +276,9 @@ def replay(root: str, base: str, count: int, reads: Optional[dict], durations: O
     gate = old_gate(root, base)
     board, documents = listings(root)
     seconds = (durations or {}).get("units", {})
-    reads_of = {unit: set((reads or {}).get("units", {}).get(unit, {}).get("reads", [])) or set(held.files)
-                for unit, held in inputs.items()}
+    known = (reads or {}).get("units", {})
+    reads_of = {unit: set(known[unit]["reads"]) if unit in known else set(held.files) for unit, held in inputs.items()}
+    listed_of = {unit: set(known.get(unit, {}).get("listed", [])) for unit in inputs}
     source = {unit: (reads or {}).get("units", {}).get(unit, {}).get("source", "declared (no reads file)")
               for unit in inputs}
     records, lost = [], 0
@@ -280,8 +287,13 @@ def replay(root: str, base: str, count: int, reads: Optional[dict], durations: O
         old = {unit for unit, tier in tiers.items() if tier in old_tiers} | set(undeclared)
         new = new_selection(paths, inputs, raw) | set(undeclared)
         changed = set(paths)
-        skipped_wrongly = sorted(unit for unit in old - new if unit in reads_of and reads_of[unit] & changed)
-        missed = sorted(unit for unit, held in reads_of.items() if held & changed and unit not in new)
+        folders = {os.path.dirname(path) for path in paths}
+
+        def reads_changed(unit: str) -> bool:
+            return bool(reads_of[unit] & changed or listed_of[unit] & folders)
+
+        skipped_wrongly = sorted(unit for unit in old - new if unit in reads_of and reads_changed(unit))
+        missed = sorted(unit for unit in reads_of if reads_changed(unit) and unit not in new)
         lost += bool(skipped_wrongly or missed)
         records.append({
             "commit": commit, "pull_request": subject, "changed": paths,

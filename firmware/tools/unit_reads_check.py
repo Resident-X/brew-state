@@ -214,30 +214,33 @@ def _candidates(argument: str, cwd: str, root: str, revisions: bool = False) -> 
     return found
 
 
-def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -> List[dict]:
-    """The reads outside a unit's inputs, each {"unit", "what", "path", "how"}."""
-    failures: Dict[Tuple[str, str], dict] = {}
+def interpret_events(events: List[dict], root: str, tracked: Set[str]) -> List[Tuple[str, str, str, str]]:
+    """What a unit's observed events say it read, as (what, repository path, how, tool).
 
-    def fail(what: str, path: str, how: str) -> None:
-        failures.setdefault((what, path), {"unit": unit, "what": what, "path": path, "how": how})
-
-    # The observation hook is how a unit is watched, not something it declares: neither its folder nor its files.
+    The one reading of the events, shared by the judge, which holds each to the unit's inputs, and by the replay of
+    merged pull requests, which asks which units read a changed file. what is "file" (a tracked file opened or passed
+    to a process), "folder" (a folder holding tracked files listed, or passed to a process: its direct entries are
+    what was read, not what lies below) or "unobserved" (a tracked script started out of the observer's sight, tool
+    naming the tool whose own interpreter that is, if any). The observation hook's own files and folder are how a
+    unit is watched, not something it declares, and are left out.
+    """
+    tracked = tracked if isinstance(tracked, Tracked) else Tracked(tracked)
     hook = _relative(unit_observe.HOOK_DIR, root)
+    found: List[Tuple[str, str, str, str]] = []
 
     def hooks_own(relative: str) -> bool:
         return hook is not None and relative.startswith(hook + "/")
 
     def folder(relative: str, how: str) -> None:
-        if relative == "" or relative == hook or not _holds_tracked(relative, coverage.tracked):
+        if relative == "" or relative == hook or not _holds_tracked(relative, tracked):
             return
-        if not coverage.folder(relative):
-            fail("folder", relative + "/", how)
+        found.append(("folder", relative, how, ""))
 
     for event in events:
         if "open" in event:
             relative = _relative(event["open"], root)
-            if relative in coverage.tracked and not coverage.file(relative) and not hooks_own(relative):
-                fail("file", relative, "opened")
+            if relative in tracked and not hooks_own(relative):
+                found.append(("file", relative, "opened", ""))
         elif "list" in event:
             relative = _relative(event["list"], root)
             if relative is not None:
@@ -245,23 +248,43 @@ def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -
         elif "unobserved" in event:
             script, why, tool = event["unobserved"]
             relative = _relative(script, root)
-            if relative in coverage.tracked and not (tool and tool in coverage.tools):
-                fail("unobserved", relative, f"started out of the observer's sight: {why}")
+            if relative in tracked:
+                found.append(("unobserved", relative, f"started out of the observer's sight: {why}", tool or ""))
         elif "spawn" in event:
             cwd, *argv = event["spawn"]
             git = bool(argv) and os.path.basename(argv[0]) == "git"
+            how = f"passed to {os.path.basename(argv[0]) if argv else 'a process'}"
             for argument in argv:
                 for path, _top in _candidates(argument, cwd, root, git):
                     relative = _relative(path, root)
                     if relative is None:
                         continue
-                    if relative in coverage.tracked:
-                        if not coverage.file(relative) and not hooks_own(relative):
-                            fail("file", relative, f"passed to {os.path.basename(argv[0]) if argv else 'a process'}")
+                    if relative in tracked:
+                        if not hooks_own(relative):
+                            found.append(("file", relative, how, ""))
                         break
                     if os.path.isdir(path):
-                        folder(relative, f"passed to {os.path.basename(argv[0]) if argv else 'a process'}")
+                        folder(relative, how)
                         break
+    return found
+
+
+def judge_events(unit: str, events: List[dict], coverage: Coverage, root: str) -> List[dict]:
+    """The reads outside a unit's inputs, each {"unit", "what", "path", "how"}."""
+    failures: Dict[Tuple[str, str], dict] = {}
+
+    def fail(what: str, path: str, how: str) -> None:
+        failures.setdefault((what, path), {"unit": unit, "what": what, "path": path, "how": how})
+
+    for what, relative, how, tool in interpret_events(events, root, coverage.tracked):
+        if what == "file":
+            if not coverage.file(relative):
+                fail("file", relative, how)
+        elif what == "folder":
+            if not coverage.folder(relative):
+                fail("folder", relative + "/", how)
+        elif not (tool and tool in coverage.tools):
+            fail("unobserved", relative, how)
     return list(failures.values())
 
 
@@ -390,49 +413,36 @@ def gates_left_out(folder: str) -> Set[str]:
     return {str(record.get("gate")) for record in _lines(os.path.join(folder, GATES_FILE)) if record.get("left_out")}
 
 
-def judge(root: str, folder: str) -> dict:
-    """The whole verdict, as a mapping; failures empty when every unit passes."""
-    root = os.path.abspath(root)
-    catalogue = unit_reads.discover(root)
-    tracked = Tracked(tracked_files(root))
-    resolver = unit_reads.Resolver(catalogue)
-    failures: List[dict] = []
-    for refusal in catalogue.refusals:
-        failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
+class Collected:
+    """The observed events of a complete verification, filed under the unit or process each belongs to."""
 
-    ran = gates_ran(folder)
-    left_out = gates_left_out(folder)
-    coverage: Dict[str, Coverage] = {}
-    resolved: Dict[str, unit_reads.Inputs] = {}
-    for unit in catalogue.units:
-        if unit.declaration is None:
-            if not any(item["unit"] == unit.id for item in failures):
-                failures.append({"unit": unit.id, "what": "undeclared", "path": unit.source,
-                                 "how": "the unit declares nothing it reads"})
-            continue
-        try:
-            inputs = resolver.unit(unit)
-        except unit_reads.Refused as refusal:
-            failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
-            continue
-        coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked, inputs.tools)
-        resolved[unit.id] = inputs
+    def __init__(self):
+        self.events: Dict[str, List[dict]] = {}
+        self.launchers: Dict[str, Set[str]] = {}
+        self.group_kinds: Dict[str, str] = {}
+        self.group_tasks: List[str] = []
 
-    durations: Dict[str, float] = {}
-    test_seconds: Dict[str, float] = {}
-    events: Dict[str, List[dict]] = {}
+
+def collect_events(root: str, folder: str, catalogue, durations: Dict[str, float]) -> Collected:
+    """File every observation log in a folder under what it observed, as the judge and the replay both read them.
+
+    A unit's own log is filed under the unit; a script's log under the unit whose command it ran, else under its
+    task's one process for a group kind, else, when a task runs its test modules through a launcher of their own,
+    under that launcher. Each build's and unit's measured seconds are added to durations."""
+    found = Collected()
+    events = found.events
     for path in sorted(glob.glob(os.path.join(folder, "units", "*.jsonl"))):
         header, recorded = read_log(path)
         unit = header.get("unit") or ""
         relative = _relative(unit, root) if os.path.isabs(unit) else unit
         events.setdefault(relative or unit, []).extend(recorded)
     by_command = [unit for unit in catalogue.units if unit.command and unit.kind in OBSERVED_KINDS]
-    group_kinds: Dict[str, str] = {}
+    group_kinds = found.group_kinds
     for unit in catalogue.units:
         if unit.kind in GROUP_KINDS and unit.task:
             group_kinds.setdefault(unit.task, unit.kind)
-    group_tasks = sorted(group_kinds)
-    launchers: Dict[str, Set[str]] = {}
+    found.group_tasks = group_tasks = sorted(group_kinds)
+    launchers = found.launchers
     for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
         header, recorded = read_log(path)
         argv, cwd = header.get("argv") or [], header.get("cwd") or root
@@ -466,6 +476,43 @@ def judge(root: str, folder: str) -> dict:
                     launchers.setdefault(task, set()).add(_relative(os.path.join(cwd, script), root))
                 events.setdefault(name, []).extend(recorded)
                 break
+    return found
+
+
+def judge(root: str, folder: str) -> dict:
+    """The whole verdict, as a mapping; failures empty when every unit passes."""
+    root = os.path.abspath(root)
+    catalogue = unit_reads.discover(root)
+    tracked = Tracked(tracked_files(root))
+    resolver = unit_reads.Resolver(catalogue)
+    failures: List[dict] = []
+    for refusal in catalogue.refusals:
+        failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
+
+    ran = gates_ran(folder)
+    left_out = gates_left_out(folder)
+    coverage: Dict[str, Coverage] = {}
+    resolved: Dict[str, unit_reads.Inputs] = {}
+    for unit in catalogue.units:
+        if unit.declaration is None:
+            if not any(item["unit"] == unit.id for item in failures):
+                failures.append({"unit": unit.id, "what": "undeclared", "path": unit.source,
+                                 "how": "the unit declares nothing it reads"})
+            continue
+        try:
+            inputs = resolver.unit(unit)
+        except unit_reads.Refused as refusal:
+            failures.append({"unit": refusal.unit, "what": "refused", "path": refusal.entry, "how": refusal.reason})
+            continue
+        coverage[unit.id] = Coverage(inputs.files, inputs.entries, tracked, inputs.tools)
+        resolved[unit.id] = inputs
+
+    durations: Dict[str, float] = {}
+    test_seconds: Dict[str, float] = {}
+    collected = collect_events(root, folder, catalogue, durations)
+    events, launchers = collected.events, collected.launchers
+    group_tasks = collected.group_tasks
+    group_kinds = collected.group_kinds
     for line in _lines(os.path.join(folder, "durations.jsonl")):
         unit = str(line.get("unit", ""))
         relative = _relative(unit, root) if os.path.isabs(unit) else unit

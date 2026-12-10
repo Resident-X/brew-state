@@ -20,7 +20,8 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import round_replay  # noqa: E402
-from round_gate_fixtures import UnitRepository  # noqa: E402
+import unit_reads_check  # noqa: E402
+from round_gate_fixtures import DECLARATIONS, TASKFILE, UnitRepository  # noqa: E402
 
 UNIT_READS = {
     "paths": [
@@ -144,11 +145,152 @@ class Replay(unittest.TestCase):
                                "reads", "--observations", folder], capture_output=True, text=True, check=False)
         self.assertEqual(0, done.returncode, done.stderr)
         units = json.loads(done.stdout)["units"]
-        self.assertEqual({"reads": ["docs/checked.md"], "source": "observed"}, units["tests/test_tool.py"])
+        self.assertEqual({"reads": ["docs/checked.md"], "listed": [], "source": "observed"}, units["tests/test_tool.py"])
         # A design is checked inside KiCad, where its reads are not observed: they are its declared inputs.
         design = units["design:boards/a/a.kicad_pro"]
         self.assertEqual("declared, confirmed only", design["source"])
         self.assertIn("boards/a/a.kicad_pro", design["reads"])
+
+
+class ObservedReads(unittest.TestCase):
+    """What the nightly establishes as each unit's reads is read from the observation logs as the read check's judge
+    reads them: one interpretation of the events, filed under the unit each belongs to."""
+
+    def build(self, files: dict | None = None) -> UnitRepository:
+        repository = UnitRepository(files=dict({"firmware/tools/round_gate.py": OLD_GATE,
+                                                "firmware/tools/task_gate.py": "\n"}, **(files or {})))
+        self.addCleanup(repository.cleanup)
+        repository.git("checkout", "-q", "main")
+        self.repository = repository
+        self.folder = os.path.join(repository.side.name, "observations")
+        os.makedirs(os.path.join(self.folder, "units"))
+        os.makedirs(os.path.join(self.folder, "scripts"))
+        return repository
+
+    def at(self, path: str) -> str:
+        return os.path.join(self.repository.root, path)
+
+    def unit_log(self, unit: str, events: list) -> None:
+        name = unit.replace("/", "_")
+        with open(os.path.join(self.folder, "units", f"{name}.jsonl"), "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"kind": "unit", "unit": self.at(unit)}) + "\n")
+            handle.writelines(json.dumps(event) + "\n" for event in events)
+
+    def script_log(self, name: str, argv: list, events: list) -> None:
+        with open(os.path.join(self.folder, "scripts", f"{name}.jsonl"), "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"kind": "script", "argv": argv, "cwd": self.repository.root}) + "\n")
+            handle.writelines(json.dumps(event) + "\n" for event in events)
+
+    def reads(self) -> dict:
+        return round_replay.observed_reads(self.repository.root, self.folder)["units"]
+
+    def merge(self, name: str, **files: str) -> None:
+        self.repository.git("checkout", "-q", "-b", name, "main")
+        for path, content in files.items():
+            self.repository.write(path.replace("__", "/"), content)
+        self.repository.commit(name)
+        self.repository.git("checkout", "-q", "main")
+        self.repository.git("merge", "-q", "--no-ff", "-m", f"Merge pull request from {name}", name)
+
+    def replay(self, reads: dict) -> dict:
+        with mock.patch.object(round_replay, "OLD_TIERS", dict(TIERS, board=("t:design",))):
+            return round_replay.replay(self.repository.root, "HEAD", 30, {"units": reads}, None)
+
+    def test_a_unit_that_opens_an_undeclared_file_a_pull_request_changed_is_reported_not_selected(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        self.build()
+        self.unit_log("tests/test_tool.py", [{"open": self.at("docs/unread.md")}])
+        reads = self.reads()
+        self.assertEqual(["docs/unread.md"], reads["tests/test_tool.py"]["reads"])
+        self.merge("unread", **{"docs__unread.md": "# changed\n"})
+        (record,) = self.replay(reads)["pull_requests"]
+        self.assertEqual(["tests/test_tool.py"], record["reads_a_changed_file_but_not_selected"])
+        self.assertNotIn("tests/test_tool.py", record["new_units"])
+
+    def test_a_design_is_not_given_the_reads_of_another_design(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        self.build()
+        self.script_log("designs", ["python3", "log.py", "design"], [{"open": self.at("boards/b/plan.md")},
+                                                                      {"open": self.at("boards/a/plan.md")}])
+        reads = self.reads()
+        first, second = reads["design:boards/a/a.kicad_pro"], reads["design:boards/b/b.kicad_pro"]
+        self.assertEqual("declared, confirmed only", first["source"])
+        self.assertIn("boards/a/plan.md", first["reads"])
+        self.assertNotIn("boards/b/plan.md", first["reads"])
+        self.assertNotIn("boards/a/plan.md", second["reads"])
+        self.merge("other-design", **{"boards__b__plan.md": "# plan, edited\n"})
+        (record,) = self.replay(reads)["pull_requests"]
+        self.assertIn("design:boards/b/b.kicad_pro", record["new_units"])
+        self.assertNotIn("design:boards/a/a.kicad_pro", record["new_units"])
+        self.assertEqual([], record["reads_a_changed_file_but_not_selected"])
+
+    def test_a_suite_is_not_given_the_reads_of_another_suite(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        declarations = DECLARATIONS.replace("units:\n", "units:\n  - {id: suite:beta, paths: [suites/beta/]}\n")
+        self.build({"verification-units.yaml": declarations, "suites/beta/test_beta.c": "int beta;\n"})
+        self.script_log("suites", ["python3", "log.py", "suite"], [{"open": self.at("suites/beta/test_beta.c")},
+                                                                    {"open": self.at("docs/unread.md")}])
+        reads = self.reads()
+        self.assertEqual("declared, confirmed only", reads["suite:alpha"]["source"])
+        self.assertNotIn("suites/beta/test_beta.c", reads["suite:alpha"]["reads"])
+        self.assertNotIn("docs/unread.md", reads["suite:alpha"]["reads"])
+        self.assertIn("suites/beta/test_beta.c", reads["suite:beta"]["reads"])
+
+    def suite_build(self, own: bool = True) -> dict:
+        declarations = DECLARATIONS.replace("units:\n", "units:\n  - {id: suite:beta, paths: [suites/beta/]}\n")
+        self.build({"verification-units.yaml": declarations, "suites/beta/test_beta.c": "int beta;\n",
+                    "firmware/platformio.ini": "[env:native_test]\ntest_filter = alpha, beta\n"})
+        if own:
+            folder = os.path.join(self.repository.root, "firmware", ".pio", "build", "native_test")
+            for name, dependencies in (("src/one.d", ["src/one.c"]), ("test/alpha/alpha.d", ["suites/alpha/test_alpha.c", "src/one.c"]),
+                                       ("test/beta/beta.d", ["suites/beta/test_beta.c", "src/one.c"])):
+                os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    handle.write("o.o: " + " ".join(self.at(path) for path in dependencies) + "\n")
+        return self.reads()
+
+    def test_a_suites_reads_are_its_environments_shared_sources_and_its_own_test_folder_only(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        reads = self.suite_build()
+        self.assertEqual("dependency output", reads["suite:alpha"]["source"])
+        self.assertEqual(["src/one.c", "suites/alpha/test_alpha.c"], reads["suite:alpha"]["reads"])
+        self.assertEqual(["src/one.c", "suites/beta/test_beta.c"], reads["suite:beta"]["reads"])
+
+    def test_a_suite_with_no_dependency_output_is_held_to_its_declared_inputs_and_marked_so(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        reads = self.suite_build(own=False)
+        self.assertEqual("declared, confirmed only", reads["suite:alpha"]["source"])
+        self.assertIn("suites/alpha/test_alpha.c", reads["suite:alpha"]["reads"])
+
+    def test_a_listing_makes_a_unit_read_the_folders_direct_entries_and_not_every_file_below(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        self.build({"docs/deep/inner.md": "# inner\n"})
+        self.unit_log("tests/test_tool.py", [{"list": self.at("docs")}])
+        reads = self.reads()
+        record = reads["tests/test_tool.py"]
+        self.assertEqual([], record["reads"])
+        self.assertEqual(["docs"], record["listed"])
+        self.merge("deep", **{"docs__deep__inner.md": "# inner, edited\n"})
+        self.merge("direct", **{"docs__unread.md": "# changed\n"})
+        self.merge("added", **{"docs__added.md": "# a new direct entry\n"})
+        added, direct, deep = self.replay(reads)["pull_requests"]
+        self.assertEqual([], deep["reads_a_changed_file_but_not_selected"])
+        self.assertEqual(["tests/test_tool.py"], direct["reads_a_changed_file_but_not_selected"])
+        self.assertEqual(["tests/test_tool.py"], added["reads_a_changed_file_but_not_selected"])
+
+    def test_a_launchers_reads_are_filed_under_the_launcher_and_not_under_a_member_unit(self):
+        # SOL-VERIFY-ROUND-RUNS-CHANGED-UNITS.C6: A run of the nightly workflow, started by hand against this solution's branch, provides each current unit's reads as the nightly established them. For a Python unit these are its observed reads. For a build, a firmware unit-test suite and a host run they are the compiler's dependency output. For reads inside a tool that a board or emulation unit starts, they are the unit's declared inputs, and the record marks that the check for those units can only confirm the declaration. For each of the thirty pull requests merged most recently before the branch, the record replays the pull request's changed files against today's units and declarations, with the pass store disregarded. A changed file that no longer exists is matched by its path. For every pull request: - Every unit the old tier selection ran but the new selection skips has reads that include none of the changed files. - Every unit whose reads include a changed file is selected. The record also reports, for each pull request, the units and time the old selection ran and the units and time the new selection runs, using the per-unit durations file of the last nightly that ran in full, the same record the closing lines' time saved reads. Two live rounds are measured on the reference machine, each after a full round has recorded passes: - A round on a branch changing only a document that no unit reads runs no unit. - A round changing only a document that document checks read completes in at most two minutes, with the machine otherwise idle. Out of scope: rounds on a clean clone with no recorded pass.
+        taskfile = TASKFILE.replace("python3 log.py module {{.CLI_ARGS}}", "python3 launcher.py {{.CLI_ARGS}}")
+        declarations = DECLARATIONS.replace("command: log.py module", "command: launcher.py")
+        self.build({"Taskfile.yml": taskfile, "verification-units.yaml": declarations, "launcher.py": "LAUNCH = 1\n"})
+        self.script_log("launcher", ["python3", "launcher.py"],
+                        [{"open": self.at("launcher.py")}, {"open": self.at("docs/unread.md")}])
+        catalogue = unit_reads_check.unit_reads.discover(self.repository.root)
+        filed = unit_reads_check.collect_events(self.repository.root, self.folder, catalogue, {}).events
+        self.assertEqual([unit_reads_check.launcher_name("t:test")], list(filed))
+        reads = self.reads()
+        for unit in ("suite:alpha", "tests/test_tool.py", "tests/test_fixture.py"):
+            self.assertNotIn("docs/unread.md", reads[unit]["reads"], unit)
 
 
 if __name__ == "__main__":
