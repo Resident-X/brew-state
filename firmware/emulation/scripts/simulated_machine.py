@@ -9,7 +9,8 @@
 # The runner defines SETTINGS_FILE before including this: a file of Python
 # literals naming the socket's PORT, the PERIPHERALS directory, the register
 # WRITES that wire the models, the SUPPLY's figures, the PROOF_OF_LIFE_PIN,
-# ZERO_CROSS_PIN and HEATER_PINS, the PANEL wiring, the STORE_SYMBOL, the IMAGE_BASE
+# ZERO_CROSS_PIN and HEATER_PINS, the PANEL wiring, how each channel with no
+# sensor behind it is DRIVEN, the STORE_SYMBOL, the IMAGE_BASE
 # and IMAGE_LENGTH the artefact occupies, the PERFORMANCE_MIPS and
 # GLOBAL_QUANTUM_S the emulator runs at, and the host-side windows SOURCE_RAISED,
 # SAMPLES_READ and CONVERTER_LOG.
@@ -222,6 +223,14 @@ try:
             board.press(words[1])
         elif words[0] == "release":
             board.release(words[1])
+        elif words[0] == "drive":
+            how, what = DRIVEN[words[1]]
+            value = int(words[2])
+            if how == "line":
+                board.drive_line(what[0], what[1], value)
+            else:
+                for address, fixed in what:
+                    bus.WriteDoubleWord(address, value if fixed is None else fixed)
         elif words[0] == "inject":
             supply.inject(words[1])
         elif words[0] == "clear":

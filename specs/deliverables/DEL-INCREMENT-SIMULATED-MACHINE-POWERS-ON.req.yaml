@@ -4,6 +4,8 @@ category: task
 title: The simulated machine on a laptop powers on from the real firmware image, confirms load power by a brief heater draw on the mains current reading, and catches a load power that will not make or will not break
 status: active
 priority: should
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 3
 text: |-

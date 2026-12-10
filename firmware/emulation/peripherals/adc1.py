@@ -61,6 +61,12 @@
 #                times LOG_STRIDE, plus the figure's place in LOG_FIELDS.
 #   0xA8         the figure selected.
 #
+#   0x44         the converter channel number the next write to 0x48 holds a
+#                figure for: a channel with no sensor behind it, which the model
+#                then answers with that figure.
+#   0x48         the figure the selected such channel answers.
+#   0x2C         conversions started on such a channel.
+#
 #   0xD0 + 4*n   the converter channel number input n is wired to. Written by
 #                the emulator's script from the table the hardware seam itself
 #                declares, so no channel number is stated a second time here.
@@ -188,6 +194,9 @@ START_REQUESTS = 0x94
 LOG_COUNT = 0x98
 LOG_SELECT = 0x9C
 LOG_DATA = 0xA8
+SPARE_SELECT = 0x44
+SPARE_VALUE = 0x48
+SPARE_READS = 0x2C
 
 CHANNEL_BASE = 0xD0
 COUNT_BASE = 0xE0
@@ -342,6 +351,9 @@ if request.IsInit:
     log = []
     selection = 0
     selected_at = 0
+    spare = {}
+    spare_select = 0
+    spare_reads = 0
 
 elif request.IsWrite:
     offset = request.Offset
@@ -358,6 +370,12 @@ elif request.IsWrite:
         del log[:]
     elif offset == LOG_SELECT:
         selection = int(value)
+    elif offset == SPARE_SELECT:
+        spare_select = int(value)
+    elif offset == SPARE_VALUE:
+        spare[spare_select] = value
+    elif offset == SPARE_READS:
+        spare_reads = value
     elif offset == FAULT:
         fault = value
         calibrated = 0
@@ -393,6 +411,8 @@ elif request.IsWrite:
                 _log_start(control, index)
                 if index is not None:
                     conversions[index] = conversions[index] + 1
+                elif _selected_channel() in spare:
+                    spare_reads = spare_reads + 1
                 if not withheld:
                     status = status | ISR_EOC | ISR_EOS
             if not (withheld and control & CR_ADEN):
@@ -420,6 +440,12 @@ elif request.IsRead:
         request.Value = selection
     elif offset == LOG_DATA:
         request.Value = _logged(selection)
+    elif offset == SPARE_SELECT:
+        request.Value = spare_select
+    elif offset == SPARE_VALUE:
+        request.Value = spare.get(spare_select, 0)
+    elif offset == SPARE_READS:
+        request.Value = spare_reads
     elif offset == FAULT:
         request.Value = fault
     elif offset == CALIBRATED:
@@ -428,14 +454,14 @@ elif request.IsRead:
         request.Value = observed[offset]
     elif offset == DR:
         # An input the seam wires nothing to reads as nothing rather than as
-        # another input's figure.
+        # another input's figure, or as what an unsensed one is held at.
         registers[ISR] = registers.get(ISR, 0) & ~ISR_EOC
         index = _selected_input()
         bridge = _plant_bridge()
         if bridge is not None:
             bridge.on_converter_read()
         if index is None:
-            request.Value = 0
+            request.Value = spare.get(_selected_channel(), 0)
         elif bridge is not None:
             request.Value = bridge.injected_counts.get(index, 0)
         else:

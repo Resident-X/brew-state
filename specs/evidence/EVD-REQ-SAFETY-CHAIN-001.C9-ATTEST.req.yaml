@@ -1,0 +1,25 @@
+id: EVD-REQ-SAFETY-CHAIN-001.C9-ATTEST
+type: evidence
+title: Attestation of REQ-SAFETY-CHAIN-001.C9
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-10T05:33:27Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-SAFETY-CHAIN-001.C9","synthesised_at":"2026-12-10T05:33:27.395581Z","entries":[{"input_id":"DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT","kind":"solution","state":"satisfied","status":"active","artifact_version":"138b7a39592a1c0efc7811f8293e5848ab9d23f5"},{"input_id":"SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN","kind":"solution","state":"satisfied","status":"active","artifact_version":"138b7a39592a1c0efc7811f8293e5848ab9d23f5"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-SAFETY-CHAIN-001.C9.
+  Final-state intent: at every switch-on, before heater power is made available, an independent observation checks that it is removed. If it is not, no load runs and the user is told to disconnect. If the check cannot be made or is in doubt, power is not kept and no heater runs beyond the check pulses.
+  Composition: SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT, SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN with active evidence EV-SOL-SIMULATED-MACHINE-FINDS-A-WELDED-LOAD-POWER-CONTACT-AND-LATCHES-IT-C1-TEST, -C1-TEST-4, EV-SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN-C1-TEST.
+  Intent fit: heaters are pulsed with the contact commanded open and read on mains current; a weld latches the disconnect indication and is found again at the next switch-on. A heater that cannot draw does not pass the check (test_a_heater_not_pulsed_open_that_draws_on_confirmation_ends_in_checks_cannot_run). Absent, stuck or clipped readings and a lost zero crossing are each injected before and after load power is commanded.
+  Acknowledged scope boundary: failures after the check are excluded by the criterion. General sensor liveness belongs to DEL-INCREMENT-SENSOR-AND-TIMING-FAULTS. Real-board verification is outside this simulated evidence.
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-SAFETY-CHAIN-001.C9
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

@@ -19,6 +19,11 @@
  * second all-off reading taken after it has settled, and the heaters pulsed
  * with it open are pulsed again to confirm it. Anything that stops the checks
  * short of ready leaves load power released and every load off.
+ *
+ * The power key returns the machine to standby, load power released, from
+ * ready, from the checks and the wait to retry them, from load power not
+ * confirmed and from checks that cannot run. A load found drawing while off is
+ * left only by holding the service key, and a welded contact by no key.
  */
 #ifndef SWITCH_ON_H
 #define SWITCH_ON_H
@@ -52,7 +57,8 @@ typedef enum {
      * again. */
     SWITCH_ON_RETRY_WAIT,
     /* The checks ended short of ready, each an outcome of its own with load power
-     * released and every load off, left only by the power key. */
+     * released and every load off: not confirmed and cannot run left by the
+     * power key, a load drawing by the service key held, a weld by neither. */
     SWITCH_ON_NOT_CONFIRMED,
     SWITCH_ON_WELDED,
     SWITCH_ON_LOAD_DRAWS,
@@ -63,6 +69,9 @@ typedef enum {
  * reported as not confirmed once this long has passed since the first. */
 #define SWITCH_ON_RETRY_INTERVAL_MS 30000u
 #define SWITCH_ON_NOT_CONFIRMED_AFTER_MS 600000u
+
+/* The service key held this long acknowledges the fault shown. */
+#define SWITCH_ON_ACKNOWLEDGE_HOLD_MS 2000u
 
 /* The two heaters, in the order they are pulsed. */
 #define SWITCH_ON_HEATER_COUNT 2u
@@ -83,6 +92,12 @@ typedef struct {
     bool key_sample;
     uint32_t key_sample_millis;
     bool key_seen_released;
+
+    /* The service key, watched from when a fault to acknowledge is shown: as
+     * sampled, since when, and whether it has been released since then. */
+    bool service_sample;
+    uint32_t service_sample_millis;
+    bool service_seen_released;
 
     /* The heater being checked, which were pulsed with load power open, and the
      * edge or time the present wait began at. */

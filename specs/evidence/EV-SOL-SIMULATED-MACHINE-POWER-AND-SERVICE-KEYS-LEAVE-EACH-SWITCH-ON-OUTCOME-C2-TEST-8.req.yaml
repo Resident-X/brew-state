@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME-C2-TEST-8
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T03:54:10.542583Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_the_power_key_returns_ready_to_standby_and_the_next_press_checks_for_a_weld_first
+  artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
+attested_by: crun-e54a450dd91b5235
+links:
+  - target: SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C2
+    type: satisfies

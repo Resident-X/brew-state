@@ -25,6 +25,7 @@ import run_converter_check as converter_runner  # noqa: E402
 import run_cross_tier_check as cross_tier  # noqa: E402
 import run_emulation_check as runner  # noqa: E402
 import seam_channels  # noqa: E402
+from simulated_machine_rig import HostModel as _Model  # noqa: E402
 
 sys.path.insert(0, runner.PERIPHERALS)
 import plant_bridge  # noqa: E402
@@ -390,62 +391,6 @@ class TheConverterChannelsAreTheSeamsOwnTable(unittest.TestCase):
             "    ADC_CHANNEL_1, ADC_CHANNEL_2, ADC_CHANNEL_3, ADC_CHANNEL_4, ADC_CHANNEL_5 };\n")
         with self.assertRaises(runner.EmulationError):
             runner.channel_map_commands(path)
-
-
-class _Access:
-    def __init__(self, kind, offset=0, value=0):
-        self.IsInit = kind == "init"
-        self.IsRead = kind == "read"
-        self.IsWrite = kind == "write"
-        self.Offset = offset
-        self.Value = value
-
-
-class _Bus:
-    """The system bus as a model reading another peripheral sees it: the words
-    the test puts there, and zero everywhere else."""
-
-    def __init__(self):
-        self.words = {}
-        self.SystemBus = self
-        self.TimeElapsed = self.ElapsedVirtualTime = self
-        self.TotalMicroseconds = 0
-
-    def GetMachine(self):
-        return self
-
-    def GetCurrentCPU(self):
-        return self
-
-    def SyncTime(self):
-        pass
-
-    def ReadDoubleWord(self, address):
-        return self.words.get(address, 0)
-
-
-class _Model:
-    """A peripheral model executed on the host as the emulator executes it: one
-    namespace, the script run afresh for each access."""
-
-    def __init__(self, name):
-        path = os.path.join(runner.PERIPHERALS, "%s.py" % name)
-        with open(path, encoding="utf-8") as handle:
-            self.code = compile(handle.read(), path, "exec")
-        self.bus = _Bus()
-        self.namespace = {"self": self.bus}
-        self.access(_Access("init"))
-
-    def access(self, request):
-        self.namespace["request"] = request
-        exec(self.code, self.namespace)
-        return request.Value
-
-    def read(self, offset):
-        return self.access(_Access("read", offset))
-
-    def write(self, offset, value):
-        self.access(_Access("write", offset, value))
 
 
 class TheConverterModelAnswersWhatTheDriverWaitsOn(unittest.TestCase):

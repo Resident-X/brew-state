@@ -1,0 +1,25 @@
+id: EVD-REQ-ACTUATION-CONFIRMATION-001.C7-ATTEST
+type: evidence
+title: Attestation of REQ-ACTUATION-CONFIRMATION-001.C7
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-10T05:33:24Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-ACTUATION-CONFIRMATION-001.C7","synthesised_at":"2026-12-10T05:33:24.290745Z","entries":[{"input_id":"DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE","kind":"solution","state":"satisfied","status":"active","artifact_version":"39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c"},{"input_id":"SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME","kind":"solution","state":"satisfied","status":"active","artifact_version":"39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c"},{"input_id":"SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT","kind":"solution","state":"satisfied","status":"active","artifact_version":"138b7a39592a1c0efc7811f8293e5848ab9d23f5"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-ACTUATION-CONFIRMATION-001.C7.
+  Final-state intent: unconfirmed load power is commanded again at a bounded interval, the user is told it is waiting, and a fault is reported after a bounded time. Where only a drawing load shows it, a second load is tried first, and the report names no part.
+  Composition: SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT, SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME, SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE with active evidence EV-SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT-C2-TEST, -C2-TEST-2, -C3-TEST.
+  Intent fit: retry about every 30 s with the waiting entry, then "load power not confirmed" after about 10 minutes (test_a_contact_that_will_not_make_is_retried_about_every_30_s_and_reported_after_10_minutes). The steam heater is tried when the coffee heater does not draw (test_an_open_coffee_heater_is_confirmed_by_the_steam_heater). Confirmation uses only the aggregate mains current.
+  Acknowledged scope boundary: one combination is not tested: when one casting is unestablished or at its trip point and the other heater is open, only one load can be tried before load power is treated as unconfirmed; the clause's purpose (one load that cannot draw) still holds. the interval and time are design figures. Real-board verification is outside this simulated evidence.
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-ACTUATION-CONFIRMATION-001.C7
+    type: satisfies
+attributes:
+  attested_criterion_version: 2

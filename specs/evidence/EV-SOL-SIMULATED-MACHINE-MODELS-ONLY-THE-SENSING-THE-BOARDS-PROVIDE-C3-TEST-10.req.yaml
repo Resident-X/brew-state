@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE-C3-TEST-10
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T03:54:18.747264Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_load_drawing_is_shown_as_declared_with_the_unsensed_channels_driven
+  artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
+attested_by: crun-3271eacdfd0b314b
+links:
+  - target: SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3
+    type: satisfies

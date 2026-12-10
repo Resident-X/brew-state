@@ -5,9 +5,9 @@ title: Each output is confirmed while it runs, and a response that is missing, e
 status: active
 priority: should
 level: task
-version: 1
+version: 2
 text: |-
-  The third thread. While the machine runs, each output that acts on the process is confirmed against an observation independent of its command path, for off as well as for on. A load commanded on that draws no current, a response absent within the time the plant model predicts, a response beyond what the model allows, a commanded delivery that does not arrive, and a pump kept running against a valve whose drive is not confirmed are each a fault, with the heat fed forward for an undelivered drink withdrawn. Where confirmation is available only through its effect, the ambiguity that leaves is kept and named in the retained fault record rather than resolved to a guessed cause. Before the loads run after power-on the firmware also confirms that its outputs respond to command.
+  The third thread. While the machine runs, each output that acts on the process is confirmed against an observation independent of its command path, for off as well as for on. Load power stays available from one use to the next rather than being switched for each use, which completes that clause of REQ-ACTUATION-CONFIRMATION-001.C8; the heater-fault increment completes its fault removing it. A load commanded on that draws no current, a response absent within the time the plant model predicts, a response beyond what the model allows, a commanded delivery that does not arrive, and a pump kept running against a valve whose drive is not confirmed are each a fault, with the heat fed forward for an undelivered drink withdrawn. Where confirmation is available only through its effect, the ambiguity that leaves is kept and named in the retained fault record rather than resolved to a guessed cause. Before the loads run after power-on the firmware also confirms that its outputs respond to command.
 
   The failure-injection path gains a response that is missing and a response that is excessive, built here with the checks that catch them.
 
@@ -39,3 +39,5 @@ links:
     type: depends-on
   - target: SOL-WIRING-RECORD-FROM-PHYSICAL-EVIDENCE
     type: depends-on
+  - target: REQ-ACTUATION-CONFIRMATION-001.C8
+    type: targets

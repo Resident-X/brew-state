@@ -1,0 +1,25 @@
+id: EVD-REQ-SIMULATED-MACHINE-001.C2-ATTEST
+type: evidence
+title: Attestation of REQ-SIMULATED-MACHINE-001.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-10T05:33:22Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-SIMULATED-MACHINE-001.C2","synthesised_at":"2026-12-10T05:33:22.088826Z","entries":[{"input_id":"DEL-INCREMENT-SIMULATED-MACHINE-POWERS-ON","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null},{"input_id":"SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT","kind":"solution","state":"satisfied","status":"active","artifact_version":"efec31420b4f961e1992bb19469015da9e155378"},{"input_id":"SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL","kind":"solution","state":"satisfied","status":"active","artifact_version":"fe0c4932e1cc938465c722598637bc00da7f86a0"},{"input_id":"SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE","kind":"solution","state":"satisfied","status":"active","artifact_version":"39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c"}]}'
+attested_by: david
+text: |-
+  Tier 2 attestation of REQ-SIMULATED-MACHINE-001.C2.
+  Final-state intent: the controller in the simulated machine is the image the real machine's controller runs, not a re-expression of it, so behaviour seen in simulation is real firmware behaviour.
+  Composition: SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL, SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE, SOL-SIMULATED-MACHINE-FAILURE-TEST-READS-ONLY-THE-PROGRAMS-OUTPUT with active evidence EV-SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL-C1-TEST, -C1-TEST-7, -C1-TEST-16.
+  Intent fit: the runner builds the target environment and runs that artefact with no simulation flag, patch or alternative source; test_an_image_that_differs_from_the_artefact_is_never_started, test_an_artefact_changed_under_the_run_fails_it and test_memory_that_differs_from_the_artefact_is_refused_by_the_emulators_own_hash hold the identity. Only peripherals and plant are modelled, on the simulator's side.
+  Acknowledged scope boundary: target timing is not shown by emulation (the core runs at half the part's clock; the target tier measures it). The protocol-connected interface is left to the protocol increment.
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-SIMULATED-MACHINE-001.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

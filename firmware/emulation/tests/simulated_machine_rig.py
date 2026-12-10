@@ -30,6 +30,62 @@ KEYS = ("PWR", "MAN", "ONE", "TWO", "PRG")
 ARTEFACT = {}
 
 
+class Access:
+    def __init__(self, kind, offset=0, value=0):
+        self.IsInit = kind == "init"
+        self.IsRead = kind == "read"
+        self.IsWrite = kind == "write"
+        self.Offset = offset
+        self.Value = value
+
+
+class Bus:
+    """The system bus as a model reading another peripheral sees it: the words
+    the test puts there, and zero everywhere else."""
+
+    def __init__(self):
+        self.words = {}
+        self.SystemBus = self
+        self.TimeElapsed = self.ElapsedVirtualTime = self
+        self.TotalMicroseconds = 0
+
+    def GetMachine(self):
+        return self
+
+    def GetCurrentCPU(self):
+        return self
+
+    def SyncTime(self):
+        pass
+
+    def ReadDoubleWord(self, address):
+        return self.words.get(address, 0)
+
+
+class HostModel:
+    """A peripheral model executed on the host as the emulator executes it: one
+    namespace, the script run afresh for each access."""
+
+    def __init__(self, name):
+        path = os.path.join(base.PERIPHERALS, "%s.py" % name)
+        with open(path, encoding="utf-8") as handle:
+            self.code = compile(handle.read(), path, "exec")
+        self.bus = Bus()
+        self.namespace = {"self": self.bus}
+        self.access(Access("init"))
+
+    def access(self, request):
+        self.namespace["request"] = request
+        exec(self.code, self.namespace)
+        return request.Value
+
+    def read(self, offset):
+        return self.access(Access("read", offset))
+
+    def write(self, offset, value):
+        self.access(Access("write", offset, value))
+
+
 class Lines(object):
     """An output stream whose lines a test waits for."""
 
@@ -63,7 +119,7 @@ class Lines(object):
 class Session(object):
     """The runner, run in this process, with its commands on a pipe."""
 
-    def __init__(self, test, text=False, factory=runner.SimulatedMachine):
+    def __init__(self, test, text=False, factory=runner.SimulatedMachine, artefact=None):
         read, write = os.pipe()
         self.input = os.fdopen(write, "wb", 0)
         self.commands = os.fdopen(read, "rb", 0)
@@ -77,7 +133,8 @@ class Session(object):
 
         def go():
             self.status = runner.run(self.commands, self.output, text=text,
-                                     build=lambda pio: dict(ARTEFACT), machine_factory=make)
+                                     build=lambda pio: dict(artefact or ARTEFACT),
+                                     machine_factory=make)
 
         self.thread = threading.Thread(target=go, daemon=True)
         self.thread.start()

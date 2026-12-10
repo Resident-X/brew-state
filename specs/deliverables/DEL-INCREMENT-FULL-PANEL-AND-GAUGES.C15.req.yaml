@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-FULL-PANEL-AND-GAUGES.C15
+type: criterion
+title: One deliberate act at the panel takes the machine from rest to ready with no second ask
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  From the power key's single press, the machine warms and reaches readiness, or is held off and says why in terms of the drink, without the operator pressing again; a machine that came up any other way stays at rest.
+links:
+  - target: DEL-INCREMENT-FULL-PANEL-AND-GAUGES
+    type: criterion-of
