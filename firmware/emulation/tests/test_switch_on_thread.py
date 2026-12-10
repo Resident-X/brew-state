@@ -2598,15 +2598,19 @@ class ThePowerOnThreadKeepsPace(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C3: Simulated time stays within 2 % of wall-clock time over the whole power-on thread on the builder's laptop
     def test_the_load_a_run_is_judged_at_is_the_count_of_cores_the_emulator_keeps_pace_on(self):
+        # Counts no computer running this has, so neither answer can be the
+        # other's by chance.
+        fewer, more = os.cpu_count() + 1, os.cpu_count() + 2
         # A laptop with performance and efficiency cores: its performance cores.
-        split = {"hw.nperflevels": 2, "hw.perflevel0.physicalcpu": 4}
-        self.assertEqual(rig.pace_processors(split.get), 4)
+        split = {"hw.nperflevels": 2, "hw.perflevel0.physicalcpu": fewer}
+        self.assertEqual(rig.pace_processors(split.get), fewer)
         # One kind of core, or nothing the platform reports: the processor count.
         self.assertEqual(rig.pace_processors({"hw.nperflevels": 1,
-                                              "hw.perflevel0.physicalcpu": 10}.get),
+                                              "hw.perflevel0.physicalcpu": more}.get),
                          os.cpu_count())
         self.assertEqual(rig.pace_processors(lambda name: None), os.cpu_count())
-        processors = rig.pace_processors(split.get)
+        processors = rig.pace_processors({"hw.nperflevels": 2,
+                                          "hw.perflevel0.physicalcpu": 4}.get)
 
         def loaded(sim, load):
             return {"sim_s": sim, "wall_s": 100.0, "load_average": [load, load, load]}

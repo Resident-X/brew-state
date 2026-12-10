@@ -2555,8 +2555,9 @@ def pace_processors(sysctl=None):
 
 def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
     """Hold a run's pace to within 2 % on the builder's computer; on a hosted
-    runner, or on a laptop loaded past its processor count, record it and skip
-    the assertion, saying why."""
+    runner, or on a laptop loaded past the processors the pace is judged against
+    (its processor count, or the count the caller gives), record it and skip the
+    assertion, saying why."""
     processors = os.cpu_count() if processors is None else processors
     ratio = stopped["sim_s"] / stopped["wall_s"]
     figures = "simulated %.3f s in %.3f s of wall clock, ratio %.5f, load average %s" % (
@@ -2567,7 +2568,8 @@ def judge_pace(case, stopped, environment, record=sys.stderr, processors=None):
                       "recorded and not asserted: %s" % figures)
     if stopped["load_average"][0] > processors:
         case.skipTest("not judged: the laptop's one-minute load average %.2f exceeds its %d "
-                      "processors, so the run measured the other work sharing it, not the "
+                      "processors the pace is judged against, so the run measured the other work "
+                      "sharing it, not the "
                       "emulator: %s" % (stopped["load_average"][0], processors, figures))
     case.assertAlmostEqual(ratio, 1.0, delta=0.02, msg=figures)
 
