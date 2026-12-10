@@ -1,0 +1,13 @@
+id: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C12
+type: criterion
+title: A fault found while load power is kept available removes it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |-
+  With load power confirmed and kept, a detected heater fault stops the proof of life so the load-power contact opens, and it stays open until the fault is acknowledged at the panel.
+links:
+  - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE
+    type: criterion-of

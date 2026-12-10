@@ -5,9 +5,9 @@ title: The simulated panel shows side-owned gauges that borrow without ambiguity
 status: active
 priority: should
 level: task
-version: 2
+version: 3
 text: |
-  The panel thread. Each gauge reports the state of the side of the machine it belongs to for the activity in progress, serves one side at a time while both sides are active, and has an unambiguous meaning at every moment. A heat-up indication reaches its ready position only when that side is ready, does not move backward during warm-up and is not presented as a measured value. An indication whose state cannot be established shows nothing. After a drink the side just used stays at full readiness for the declared time before falling back to its idle hold. A machine held off from running says what it leaves available in terms of the drinks the operator can still make, and whether it is waiting, retrying or needs the operator. Power-on therefore ends with the machine ready or with the operator told it cannot become ready and why in terms of the drink, which completes REQ-STARTUP-STATE-001.C7 as the first increment advanced it.
+  The panel thread. Each gauge reports the state of the side of the machine it belongs to for the activity in progress, serves one side at a time while both sides are active, and has an unambiguous meaning at every moment. A heat-up indication reaches its ready position only when that side is ready, does not move backward during warm-up and is not presented as a measured value. An indication whose state cannot be established shows nothing. After a drink the side just used stays at full readiness for the declared time before falling back to its idle hold. A machine held off from running says what it leaves available in terms of the drinks the operator can still make, and whether it is waiting, retrying or needs the operator. Power-on therefore ends with the machine ready or with the operator told it cannot become ready and why in terms of the drink, which completes REQ-STARTUP-STATE-001.C7 as the first increment advanced it. Because that power-on is begun by the deliberate local act alone and reaches readiness without a second ask, it also completes REQ-STARTUP-STATE-001.C6, whose resting-unless-asked half the first increment delivered.
 
   The mapping of keys, indicators and gauges is the initial one and changes by amendment of the decision that records it (DEC-PANEL-KEYS-INDICATORS-AND-GAUGES-INITIAL-MAPPING), and the keys and announcements are reproduced as the wiring record defines them (DEC-OPERATOR-INTERFACE-REPRODUCED). The emulation gains the gauge driver from the boards' records. How each condition this increment adds is shown, with what the gauges do for it, is an entry in the indication table (DEC-CONDITION-INDICATION-DECLARED-IN-ONE-TABLE). With the dials driven, this increment completes REQ-MACHINE-INTERFACE-001.C21 as the first increment advanced it.
 
@@ -48,4 +48,6 @@ links:
   - target: REQ-STARTUP-STATE-001.C7
     type: targets
   - target: REQ-MACHINE-INTERFACE-001.C21
+    type: targets
+  - target: REQ-STARTUP-STATE-001.C6
     type: targets
