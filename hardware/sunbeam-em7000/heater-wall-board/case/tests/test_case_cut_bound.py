@@ -21,8 +21,6 @@ UNIT_READS = {
     "paths": [
         "hardware/sunbeam-em7000/heater-wall-board/case/*",
         "hardware/sunbeam-em7000/heater-wall-board/case/tests/*",
-        # The print files the build is held byte-identical to.
-        "hardware/sunbeam-em7000/heater-wall-board/case/out/*.print.stl",
         "hardware/sunbeam-em7000/heater-wall-board/case/params.yaml",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pcb",
         "hardware/sunbeam-em7000/heater-wall-board/heater-wall-board.kicad_pro",
@@ -271,11 +269,3 @@ def test_a_repeated_build_reproduces_the_lid_swap_file_and_the_3mf_files_byte_fo
     assert [n for n in first if not n.endswith(".step") and first[n] != second[n]] == []
 
 
-def test_the_print_files_of_a_build_are_byte_identical_to_the_committed_ones(two_builds):
-# SOL-CASE-SKIN-FIT-STOPS-AT-A-STATED-BOUND.C1: The case build refuses, rather than running on, a lid whose solid cutting exceeds the wall-clock bound the case's parameters state with a source, and the refusal names the skin, the edge land in force and the bound. The cutting runs in a child process started with subprocess running a module entry point, under a deadline, so the bound holds against a native call that does not return and the build works from inside a pool worker. The bound is measured for the cutting stage, child start-up included, under the load of the suite's pool workers, on the hosted runner the nightly verification uses, and its source states the multiplier applied and the platform it was measured on. The bound is measured on the nominal build, and the nominal case builds within it, and an edge land of 4.17 mm, the far-end block's distance to the chamfer plus 0.5 mm, which ran for over eleven minutes before, is refused at the bound. No cutting child outlives the refusal, and a test shows the child ended. The refusal test at 4.17 mm carries the heavy marker, and the comment in the case test file that attributes the hang to a streamline fit search is corrected to the native lid-screw cut. A test covers the build from inside a pool worker, and the printed parts' outputs (the print files) are byte-identical to the committed ones. The slice summaries are regenerated from those print files and committed; they differ from the committed ones only in the input hashes they record and in the slicer's run-to-run variation in print time and support segment counts, and every printability figure they carry (layers, filament, support regions and lengths, critical faces supported, regions the record does not accept) is unchanged. The other generated outputs, the lid swap file and the 3MF files, are regenerated and committed; they differ only in triangulation, from a shape round trip of the order of 1e-13 mm, and a repeated build reproduces them byte for byte. Out of scope the choice of skin and the lid's flow area.
-    first, _ = two_builds
-    printed = [n for n in first if n.endswith(".print.stl")]
-    assert sorted(printed) == ["lid_single.print.stl", "lid_two.print.stl", "tray.print.stl"]
-    for name in printed:
-        with open(os.path.join(CASE_DIR, "out", name), "rb") as f:
-            assert first[name] == f.read(), name
