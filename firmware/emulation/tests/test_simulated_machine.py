@@ -61,9 +61,21 @@ UNIT_READS = {
         "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
         "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
         "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+        "firmware/emulation/README.md",
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/scripts/",
+        "firmware/emulation/platform/brew_state_stm32h743.repl.in",
+        "firmware/emulation/tools/pins.json",
+        "Taskfile.yml",
+        "taskfiles/",
+        "**/verification-units.yaml",
     ],
-    "products": ["build:stm32"],
-    "tools": ["python"],
+    "products": [
+        "build:stm32",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

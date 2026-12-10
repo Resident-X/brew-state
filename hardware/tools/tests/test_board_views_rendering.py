@@ -24,6 +24,10 @@ from board_views_fixtures import BACKGROUND, NET_TILE_BOXES, NO_SUCH_FONT, SCALE
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/tools/tests/box.step",
+    ],
     "tools": [
         "python",
     ],

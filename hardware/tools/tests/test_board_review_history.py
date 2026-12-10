@@ -38,6 +38,8 @@ UNIT_READS = {
     "paths": [
         "hardware/proof/review-proof/",
         "taskfiles/hardware.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
     ],
     "committed": [
         "hardware/proof/review-proof/",

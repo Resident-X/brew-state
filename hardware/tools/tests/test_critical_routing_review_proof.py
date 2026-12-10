@@ -59,6 +59,10 @@ assert STUB != caller_tests.STUB
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/",
+        "docs/board-design-method.md",
+    ],
     "tools": [
         "python",
     ],

@@ -36,6 +36,13 @@ from board_kicad_fixtures import Copy, KICAD_CLI  # noqa: E402
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+    ],
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

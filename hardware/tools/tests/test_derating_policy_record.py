@@ -20,6 +20,11 @@ OWNER = "David Baker"
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/**/*.kicad_sch",
+        "hardware/sunbeam-em7000/main-board/derating-policy.yaml",
+        "hardware/sunbeam-em7000/main-board/*",
+    ],
     "tools": [
         "python",
     ],

@@ -423,6 +423,7 @@ def judge(root: str, folder: str) -> dict:
         if unit.kind in GROUP_KINDS and unit.task:
             group_kinds.setdefault(unit.task, unit.kind)
     group_tasks = sorted(group_kinds)
+    launchers: Dict[str, Set[str]] = {}
     for path in sorted(glob.glob(os.path.join(folder, "scripts", "*.jsonl"))):
         header, recorded = read_log(path)
         argv, cwd = header.get("argv") or [], header.get("cwd") or root
@@ -445,7 +446,16 @@ def judge(root: str, folder: str) -> dict:
             definition = catalogue.tasks.get(task, {})
             if any(command_matches(command, definition.get("dir"), argv, cwd, root)
                    for command in definition.get("cmds", [])):
-                events.setdefault(group_name(task, group_kinds[task]), []).extend(recorded)
+                # A task may run its test modules through a launcher of their own beside the group's one process.
+                script = next((word for runner in catalogue.runners
+                               if runner.kind == "test-module" and runner.task == task for word in argv
+                               if os.path.basename(word) == runner.command), None)
+                name = group_name(task, group_kinds[task])
+                if script is not None:
+                    # The launcher is itself the code every one of its units runs by.
+                    name = launcher_name(task)
+                    launchers.setdefault(task, set()).add(_relative(os.path.join(cwd, script), root))
+                events.setdefault(name, []).extend(recorded)
                 break
     for line in _lines(os.path.join(folder, "durations.jsonl")):
         unit = str(line.get("unit", ""))
@@ -504,6 +514,14 @@ def judge(root: str, folder: str) -> dict:
         else:
             failures.append({"unit": name, "what": "not observed", "path": task,
                              "how": "its task ran in this verification but no observation of its process was recorded"})
+    for task in group_tasks:
+        name = launcher_name(task)
+        members = [unit for unit in catalogue.units if unit.task == task and unit.kind == "test-module"
+                   and unit.id in coverage]
+        if name in events:
+            files = launchers[task].union(*(resolved[unit.id].files for unit in members))
+            entries = [entry for unit in members for entry in resolved[unit.id].entries]
+            failures += judge_events(name, events[name], Coverage(files, entries, tracked), root)
     consumers = product_consumers(catalogue)
     for name, product in sorted(catalogue.products.items()):
         if product.build:
@@ -560,6 +578,10 @@ def group_name(task: str, kind: str = "design") -> str:
     """What the one process a task runs over every unit of a group kind is called in the verdict."""
     what = "host executable" if kind == "host-run" else kind
     return f"{task} (every {what} in one process)"
+
+
+def launcher_name(task: str) -> str:
+    return f"{task} (the test modules' launcher)"
 
 
 def product_consumers(catalogue) -> Dict[str, Set[str]]:

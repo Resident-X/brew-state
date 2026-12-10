@@ -2477,13 +2477,17 @@ class TheRoundChecksTheDocumentsWhenWhatTheyReadChanges(RoundProject):
         units = sorted(f"{RECORD_TESTS_FOLDER}/{name}"
                        for name in os.listdir(os.path.join(REPOSITORY, RECORD_TESTS_FOLDER))
                        if name.startswith("test") and name.endswith(".py"))
+        # Read from the declaration, not expanded: expanding needs every record the module reads to be there,
+        # and this host test also runs in a tree holding only the host units' files.
+        catalogue = unit_reads.discover(REPOSITORY, modules=set(units))
+        found = {unit.id: unit for unit in catalogue.units if unit.id in units}
         for unit in units:
-            inputs = unit_reads.inputs_of(REPOSITORY, unit)
+            declared = found[unit].declaration.paths
             for path in (unit, "CLAUDE.md", "firmware/README.md",
                          "docs/sunbeam-em7000/tables/channels.yaml"):
                 with self.subTest(unit=unit, path=path):
-                    self.assertIn(path, inputs)
-        catalogue = unit_reads.discover(REPOSITORY, modules=set(units))
+                    self.assertTrue(path in found[unit].files or any(
+                        path == entry or (entry.endswith("/") and path.startswith(entry)) for entry in declared), declared)
         tasks = {unit.task for unit in catalogue.units if unit.id.startswith(RECORD_TESTS_FOLDER + "/")}
         self.assertEqual({DOCS_CHECK}, tasks)
 

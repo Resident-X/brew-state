@@ -35,6 +35,9 @@ M2M, TERMINAL, AHEAD, REINFORCED = (f"rule '{name}" for name in (
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/",
+    ],
     "tools": [
         "python",
     ],

@@ -88,6 +88,9 @@ NETLIST = ["sch", "export", "netlist", "b.kicad_sch"]
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/tools/*",
+    ],
     "tools": [
         "python",
     ],

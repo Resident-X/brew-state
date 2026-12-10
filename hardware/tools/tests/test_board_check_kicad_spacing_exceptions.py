@@ -32,6 +32,16 @@ CREEPAGE_SECOND = ("mains_to_low_voltage", "creepage", ("R1.2", "J2.2"))
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/separation-basis.yaml",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+    ],
     "tools": [
         "python",
     ],

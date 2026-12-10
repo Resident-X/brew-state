@@ -79,7 +79,10 @@ class TheRealRecordTestsRunWithTheCheckAndNotWithTheHostTier(unittest.TestCase):
         imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
                      and node.module}
         # The module is a unit of its own, and every repository module it imports is among its inputs.
-        inputs = unit_reads.inputs_of(REPOSITORY, RECORD_TESTS_MODULE)
+        # The imports alone: expanding the module's declared paths would need every record it reads to be there.
+        (unit,) = [unit for unit in unit_reads.discover(REPOSITORY, modules={RECORD_TESTS_MODULE}).units
+                   if unit.id == RECORD_TESTS_MODULE]
+        inputs = unit_reads.import_closure(unit.files, REPOSITORY, unit.search)
         local = []
         for name in sorted(imported):
             found = [path for path in (f"firmware/tools/{name}.py", f"firmware/tools/tests/{name}.py")

@@ -16,6 +16,10 @@ SCRIPT = "E_check_sheets.py"
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/sunbeam-em7000/main-board/circuit-proof/",
+        "hardware/sunbeam-em7000/main-board/sheets/",
+    ],
     "tools": [
         "python",
     ],

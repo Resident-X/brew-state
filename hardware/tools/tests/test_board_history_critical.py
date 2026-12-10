@@ -26,6 +26,8 @@ from board_history_fixtures import Base, Repo, CRITICAL_ROWS, HAND, LOCKED, METH
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "docs/board-design-method.md",
+        "hardware/README.md",
     ],
     "tools": [
         "python",

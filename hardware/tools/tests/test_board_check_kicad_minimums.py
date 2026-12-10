@@ -37,6 +37,12 @@ MINIMUMS_RULES = ("board_minimums", "board_rules_record", "minimum_below_recomme
 UNIT_READS = {
     "paths": [
         "taskfiles/hardware.yml",
+        "hardware/",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
     ],
     "tools": [
         "python",

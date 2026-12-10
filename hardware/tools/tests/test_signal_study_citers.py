@@ -146,6 +146,11 @@ UNIT_READS = {
         "twin/model/tests/*",
         "twin/web/*",
         "twin/web/test/*",
+        "firmware/tools/unit_observe_hook/sitecustomize.py",
+        "hardware/cad-environment.txt",
+    ],
+    "products": [
+        "unit-declarations",
     ],
     "tools": [
         "git",

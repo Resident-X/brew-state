@@ -88,10 +88,30 @@ products:
   # declaration file. A test that asks unit_reads about a unit consumes it, so an edit to either selects it.
   unit-declarations:
     paths: [Taskfile.yml, taskfiles/, "**/verification-units.yaml"]
+  # The whole catalogue: a test that asks about every unit opens every test module for its declaration.
+  unit-catalogue:
+    products: [unit-declarations]
+    paths:
+      - firmware/tools/tests/test*.py
+      - firmware/tools/record_tests/test*.py
+      - firmware/emulation/tests/test*.py
+      - hardware/tools/tests/test*.py
+      - hardware/sunbeam-em7000/heater-wall-board/case/tests/test*.py
+      - twin/model/tests/test*.py
+      - twin/bridge/test*.py
   build:native:
     build: {module: firmware/emulation/tools/run_cross_tier_check.py, call: _build_host}
     files: *build-scripts
-    paths: *build-reads
+    # The shared build reads, and the module this build is driven through with what it imports.
+    paths:
+      - firmware/platformio.ini
+      - firmware/src/
+      - firmware/include/
+      - firmware/params/
+      - firmware/test/
+      - firmware/README.md
+      - firmware/boards/
+      - firmware/emulation/tools/run_cross_tier_check.py
     tools: [cc, platformio, platformio-native, python]
   build:native_fixture:
     files: *build-scripts

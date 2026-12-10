@@ -23,7 +23,14 @@ import round_replay  # noqa: E402
 from round_gate_fixtures import UnitRepository  # noqa: E402
 
 UNIT_READS = {
-    "tools": ["python", "git"],
+    "paths": [
+        "firmware/tools/round_gate.py",
+        "firmware/tools/task_gate.py",
+    ],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 #: An old round gate as the replay reads one from the base: the host tier for anything under src/ or tools/, the

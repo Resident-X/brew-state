@@ -33,8 +33,22 @@ HALF_US = 10000
 
 
 UNIT_READS = {
-    "products": ["build:stm32"],
-    "tools": ["python"],
+    "paths": [
+        "firmware/emulation/peripherals/",
+        "firmware/emulation/scripts/",
+        "firmware/emulation/platform/brew_state_stm32h743.repl.in",
+        "firmware/emulation/tools/pins.json",
+        "docs/sunbeam-em7000/connector-pinouts.md",
+        "hardware/sunbeam-em7000/heater-wall-board/pin-allocation.yaml",
+        "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
+        "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
+    ],
+    "products": [
+        "build:stm32",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

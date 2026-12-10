@@ -33,6 +33,16 @@ BANDS = board_prove.NET_PAIR_BANDS
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/separation-basis.yaml",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/controller-part.yaml",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/sunbeam-em7000/main-board/",
+    ],
     "tools": [
         "python",
     ],

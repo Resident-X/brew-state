@@ -32,6 +32,9 @@ UNIT_READS = {
     "paths": [
         "hardware/tools/tests/",
     ],
+    "products": [
+        "unit-declarations",
+    ],
     "tools": [
         "python",
     ],

@@ -84,8 +84,18 @@ FAILURES = {
 
 
 UNIT_READS = {
-    "products": ["build:native"],
-    "tools": ["python"],
+    "paths": [
+        "docs/parameter-dominance.md",
+        "docs/parameter-stability.md",
+        "docs/protection-margin.md",
+        "firmware/emulation/tools/",
+    ],
+    "products": [
+        "build:native",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

@@ -34,6 +34,14 @@ SENSING_RULES = ("sensing_clearance", "sensing_override", "ground_return", "boar
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/",
+    ],
+    "committed": [
+        "hardware/proof/",
+        "hardware/sunbeam-em7000/separation-basis.yaml",
+        "hardware/sunbeam-em7000/heater-wall-board/separation-basis.yaml",
+    ],
     "tools": [
         "python",
     ],

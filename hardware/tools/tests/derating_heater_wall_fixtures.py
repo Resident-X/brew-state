@@ -34,8 +34,9 @@ class Board:
     @classmethod
     def run(cls, root, design, nets=None):
         """The derated-voltage rule on `design` under `root`: its violations and its ACCEPTED lines."""
-        files = [os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/") for d, _, names in os.walk(root) for n in names
-                 if ".git" not in d.split(os.sep)]
+        # The repository's own files are the ones git tracks; a scratch copy is no checkout, so it is walked.
+        files = board_check.tracked_files("git", root) if root == REPO else [
+            os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/") for d, _, names in os.walk(root) for n in names]
         repository = board_check.Repository(root, files)
         signed = board_check.Signed(3.0, 10.0, {"working_voltage": "253 V rms"})
         accepted: List[str] = []

@@ -104,8 +104,15 @@ MINIMUM_BREW_RISE_C = 2.0
 
 
 UNIT_READS = {
-    "products": ["simulation:closed-loop"],
-    "tools": ["python"],
+    "paths": [
+        "docs/sunbeam-em7000/converter-resolution-and-settling.json",
+    ],
+    "products": [
+        "simulation:closed-loop",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

@@ -21,6 +21,9 @@ PYTHON = None
 UNIT_READS = {
     "paths": [
         "hardware/tools/tests/*",
+        "hardware/tools/silkscreen.py",
+        "hardware/tools/silkscreen_patch.py",
+        "hardware/tools/silkscreen_table.py",
     ],
     "tools": [
         "kicad",

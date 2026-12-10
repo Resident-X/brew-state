@@ -25,6 +25,9 @@ from board_kicad_fixtures import Copy, KICAD_CLI, Proved, SharedCopy, outcomes  
 
 
 UNIT_READS = {
+    "committed": [
+        "hardware/proof/",
+    ],
     "tools": [
         "python",
     ],

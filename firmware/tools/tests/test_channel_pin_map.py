@@ -55,6 +55,8 @@ UNIT_READS = {
         "hardware/sunbeam-em7000/main-board/controller-input-map.yaml",
         "hardware/sunbeam-em7000/main-board/pin-allocation.yaml",
         "taskfiles/firmware.yml",
+        "firmware/tools/test-identifier-moves.txt",
+        "firmware/tools/unit_observe_hook/sitecustomize.py",
     ],
     "tools": [
         "python",

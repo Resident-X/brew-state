@@ -95,9 +95,16 @@ FIGURE_TOLERANCE = 0.01
 
 
 UNIT_READS = {
-    "products": ["simulation:parameter-identifiability"],
-    "paths": ["docs/parameter-identifiability.md"],
-    "tools": ["python"],
+    "paths": [
+        "docs/parameter-identifiability.md",
+        "docs/parameter-dominance.md",
+    ],
+    "products": [
+        "simulation:parameter-identifiability",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

@@ -95,6 +95,12 @@ class FakeTaskRunner:
             return handle.read().split()
 
 
+def own_records() -> dict:
+    """The environment a synthetic verification runs in: without the folder an observing verification records into,
+    so the gates it names are never written there as gates that ran."""
+    return {name: value for name, value in os.environ.items() if name != "UNIT_OBSERVE_DIR"}
+
+
 def run_verification(
     statuses: dict[str, int] | None = None,
     leave_out: tuple[str, ...] = (),
@@ -110,7 +116,7 @@ def run_verification(
         arguments.append("--")
         for name in leave_out:
             arguments += ["--leave-out", name]
-        result = subprocess.run(arguments, capture_output=True, text=True, check=False)
+        result = subprocess.run(arguments, capture_output=True, text=True, check=False, env=own_records())
         return result, runner.asked()
 
 
@@ -261,7 +267,7 @@ class OnlyAGateLeftOutMayBePassedOn(unittest.TestCase):
             self.assertEqual("python3", words[0])
             result = subprocess.run(
                 [sys.executable, *words[1:]], cwd=directory,
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, check=False, env=own_records(),
             )
             ran_substitute = os.path.exists(substituted)
             return result, declared.asked(), ran_substitute
@@ -318,7 +324,7 @@ class OnlyAGateLeftOutMayBePassedOn(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, os.path.join(TOOLS, "verify_gate.py"), "--task", runner.path,
                  "--gate", "fw:build", "--gate", "fw:test"],
-                cwd=directory, capture_output=True, text=True, check=False,
+                cwd=directory, capture_output=True, text=True, check=False, env=own_records(),
             )
             self.assertEqual(2, result.returncode)
             self.assertEqual([], runner.asked())

@@ -32,6 +32,14 @@ REPO = os.path.dirname(os.path.dirname(TOOLS))
 
 
 UNIT_READS = {
+    "paths": [
+        "hardware/proof/gate-proof/gate-proof.kicad_pro",
+        "hardware/proof/gate-proof/separation-basis.yaml",
+    ],
+    "committed": [
+        "hardware/proof/gate-proof/",
+        "hardware/proof/manufacturer-limits.yaml",
+    ],
     "tools": [
         "python",
     ],

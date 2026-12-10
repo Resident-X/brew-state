@@ -39,6 +39,8 @@ OWNER = "David Baker"
 UNIT_READS = {
     "paths": [
         "hardware/sunbeam-em7000/heater-wall-board/",
+        "hardware/**/*.kicad_sch",
+        "hardware/sunbeam-em7000/main-board/derating-policy.yaml",
     ],
     "tools": [
         "git",

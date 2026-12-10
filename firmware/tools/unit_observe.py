@@ -137,6 +137,9 @@ def unit_environment(base: dict, unit: str) -> dict:
     environment = dict(base)
     environment[OBSERVE_LOG] = unit_log(folder, unit)
     environment[OBSERVE_UNIT] = unit
+    if observed_as_script():
+        # A task's own launcher starts units that answer for themselves: their reads are not the launcher's.
+        environment.pop(OBSERVE_INNER, None)
     _hand_on(environment)
     existing = [part for part in environment.get("PYTHONPATH", "").split(os.pathsep) if part]
     if HOOK_DIR not in existing:

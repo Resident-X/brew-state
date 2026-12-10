@@ -37,8 +37,19 @@ OPTION = "--control-description"
 
 
 UNIT_READS = {
-    "products": ["build:native"],
-    "tools": ["python"],
+    "paths": [
+        "docs/casting-peak.md",
+        "docs/parameter-dominance.md",
+        "docs/parameter-identifiability.md",
+        "docs/parameter-stability.md",
+        "docs/protection-margin.md",
+    ],
+    "products": [
+        "build:native",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 

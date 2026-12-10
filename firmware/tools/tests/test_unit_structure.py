@@ -42,6 +42,10 @@ UNIT_READS = {
         "twin/bridge/",
         "twin/model/tests/",
         "twin/web/test/",
+        "**/*.py",
+    ],
+    "products": [
+        "unit-declarations",
     ],
     "tools": [
         "python",
@@ -279,15 +283,23 @@ class NoTestModuleStartsASimulationOutsideTheClassesThatUseIt(unittest.TestCase)
                                                     .replace("    FINDINGS = sweep.run_once()\n", "    pass\n")))
 
 
+def consumed_products(found, names) -> set:
+    """The products named and every product those consume, read from the declarations alone: expanding a unit's
+    paths would need each file it names, and this host test also runs in a tree holding only the host units' files."""
+    consumed = set()
+    for name in names:
+        consumed |= {name} | consumed_products(found, found.products[name].declaration.products)
+    return consumed
+
+
 class EveryProductIsBuiltAsThatProduct(unittest.TestCase):
     def test_every_product_an_emulation_unit_consumes_has_a_build_the_products_step_runs(self):
         # SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN.C5: After the restructuring the units are narrow, and tests over the repository's own test tree show each of the following; each test fails if the property does not hold: - no unit's import closure contains another test module; - the document-check modules and the emulation modules start no simulation run outside the classes that use it; - a product a unit consumes is built as that product, so its build time counts to the product and not to the consuming unit's setup. Out of scope: the moves of individual tests, which the test-identifier record of the nightly check lists.
         found = catalogue()
-        resolver = unit_reads.Resolver(found)
         consumed = set()
         for unit in found.units:
             if unit.id.startswith("firmware/emulation/tests/") and unit.declaration is not None:
-                consumed |= set(resolver.unit(unit).products)
+                consumed |= consumed_products(found, unit.declaration.products)
         self.assertTrue(consumed, "no emulation unit consumes a product")
         for name in sorted(consumed):
             with self.subTest(product=name):

@@ -57,8 +57,12 @@ UNIT_READS = {
         "twin/bridge/",
         "twin/model/tests/",
         "twin/web/test/",
+        "firmware/tools/round_gate.py",
     ],
-    "tools": ["python", "git"],
+    "tools": [
+        "python",
+        "git",
+    ],
 }
 
 CASE_DIR = "hardware/sunbeam-em7000/heater-wall-board/case"
@@ -464,7 +468,9 @@ class TheProjectsOwnCaseUnitsAndNightlyJob(unittest.TestCase):
     def test_every_case_test_file_is_a_unit_of_the_case_task_with_the_declared_environment_and_a_runner(self):
         # SOL-HW-HEATER-WALL-BOARD-PRINTED-CASE-TESTS-RUN-IN-ROUND-AND-NIGHTLY.C1: The printed case's test files are verification units. Each carries the declaration of its reads that SOL-VERIFY-UNIT-READS-DECLARED-AND-PROVEN writes, and this solution writes no second set. The build round's gate runs a case unit when no pass is recorded for the content it reads, and does not select it by the paths a branch changes from the merge-base with main. A branch changing nothing a case unit reads runs no case unit and needs no CAD environment. A selected case unit on a machine that lacks the CAD environment, or has it at a version other than the pin, stops the round naming it. The case units report under the board tier and run one at a time, after the board tooling stage, with the pins taken from the single pin file, and the closing lines say which ran and which were skipped. Tests over a synthetic repository show a case unit selected when one of its reads changes, not selected when none does, stopping the round when the CAD environment is missing or at another version, and reported under the board tier. Out of scope: the content of the case tests, the board check's units, and the nightly workflow (the next criterion).
         catalogue = unit_reads.discover(REPOSITORY)
-        self.assertEqual([], [refusal.reason for refusal in catalogue.refusals])
+        # The case's own refusals: another unit's is that unit's to answer, and a tree holding only some of the
+        # repository's files refuses the units whose files it lacks.
+        self.assertEqual([], [refusal.reason for refusal in catalogue.refusals if CASE_TESTS in refusal.unit])
         files = sorted(name for name in os.listdir(os.path.join(REPOSITORY, CASE_TESTS))
                        if name.startswith("test_case") and name.endswith(".py"))
         self.assertTrue(files)

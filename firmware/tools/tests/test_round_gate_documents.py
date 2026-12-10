@@ -34,7 +34,12 @@ UNIT_READS = {
         "taskfiles/firmware.yml",
         "taskfiles/hardware.yml",
     ],
-    "tools": ["python"],
+    "products": [
+        "unit-catalogue",
+    ],
+    "tools": [
+        "python",
+    ],
 }
 
 
