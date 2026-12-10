@@ -1051,6 +1051,9 @@ class EachTierRunsExactlyItsSelectedUnits(Rounds):
         # whose own round hands it over (the project's check:round sets KICAD_CLI for every tier it runs).
         environment = {name: value for name, value in {**os.environ, **self.repository.environment()}.items()
                        if name != "KICAD_CLI"}
+        # The search path is the caller's as it stands now: the repository's environment holds the one captured at
+        # import, which on a machine keeping kicad-cli in a system folder (/usr/bin) would find it anyway.
+        environment["PATH"] = os.environ["PATH"]
         return subprocess.run([shutil.which("task") or "task", "-t", "round.yml", "round"], cwd=self.repository.root,
                               capture_output=True, text=True, check=False, env=environment)
 
