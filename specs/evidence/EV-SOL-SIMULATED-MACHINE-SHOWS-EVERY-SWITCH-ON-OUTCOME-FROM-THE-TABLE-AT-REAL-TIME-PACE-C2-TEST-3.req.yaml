@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE-C2-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-10T04:14:28.819298Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_higher_ranked_condition_arriving_takes_over_whatever_its_place_in_the_list
+  artifact_version: 39988a7cf0ebd71ae09db22a4f2f1db6aa5f2f2c
+attested_by: crun-0aaba4104348d20c
+links:
+  - target: SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C2
+    type: satisfies
