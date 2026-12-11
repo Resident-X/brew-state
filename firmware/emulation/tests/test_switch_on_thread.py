@@ -738,6 +738,9 @@ CROSSINGS = []
 READINGS = []
 VALUES = []
 PENDING = [None]
+#: Actions armed on the release of load power, and the readings judged since.
+ARMED = []
+JUDGED = [0]
 
 
 def watch_now():
@@ -774,7 +777,32 @@ def watched_edge(self, level, now_us):
 mains_plant.MainsPlant.proof_of_life = watched_edge
 
 
+def released_for_us():
+    """How long since the last proof-of-life edge, or -1 with none yet."""
+    last = mains_plant.attached().last_edge_us
+    return -1 if last is None else watch_now() - last
+
+
+def perform(entry):
+    """Do an armed action, and say when it was done."""
+    ARMED.remove(entry)
+    kind, figure, action = entry
+    if action[0] in ("inject", "clear"):
+        getattr(mains_plant.attached(), action[0])(action[1])
+    else:
+        import panel
+        getattr(panel.get(), action[0])(action[1])
+    with open(r"%(ack)s", "a") as handle:
+        handle.write("did %%s %%d %%s %%d %%d\\n" %% (kind, figure, " ".join(action),
+                                                  watch_now(), released_for_us()))
+
+
 def watched_reading(cpu, address):
+    # A reading taken this long after the last edge is one judging a draw.
+    if released_for_us() > 100000:
+        JUDGED[0] += 1
+        for entry in [e for e in ARMED if e[0] == "judged" and e[1] == JUDGED[0]]:
+            perform(entry)
     READINGS.append("%%d %%d" %% (watch_now(), cpu.GetRegisterUnsafe(2).RawValue))
     # The fifth argument, on the stack: where the reading is to be written.
     PENDING[0] = WATCH_BUS.ReadDoubleWord(cpu.GetRegisterUnsafe(13).RawValue)
@@ -839,6 +867,11 @@ def watch():
             WATCH["armed"] = True
         elif cue == "reset":
             continue
+        elif cue.startswith("when ") or cue.startswith("judged "):
+            words = cue.split()
+            if words[0] == "judged":
+                JUDGED[0] = 0
+            ARMED.append((words[0], int(words[1]), tuple(words[2:])))
         elif cue.startswith("slow-close "):
             mains_plant.attached().slow_operate_us = int(cue.split()[1])
         elif cue.startswith("peek "):
@@ -870,6 +903,8 @@ def watch():
             handle.write(cue + "\\n")
     WATCH["done"] = len(cues)
     supply = mains_plant.attached()
+    for entry in [e for e in ARMED if e[0] == "when" and released_for_us() >= 1000 * e[1]]:
+        perform(entry)
     if (WATCH["armed"] and supply.contact_closed and (supply.conducting[0]
                                                      or supply.conducting[1])):
         WATCH["armed"] = False
@@ -1988,7 +2023,9 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
 
 
-class ADrawWhileCommandedOffIsFoundInService(unittest.TestCase):
+class InService(unittest.TestCase):
+    """A machine switched on to ready, and what is asserted of one that then
+    releases load power."""
 
     def in_service(self, *before, artefact=None):
         """Switched on to ready with load power kept, `before` injected first."""
@@ -2017,6 +2054,9 @@ class ADrawWhileCommandedOffIsFoundInService(unittest.TestCase):
         later = machine.after(0.5)
         self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
         self.assertFalse(later["simulator_truth"]["load_power_contact_closed"])
+
+
+class ADrawWhileCommandedOffIsFoundInService(InService):
 
     def inject_and_find(self, machine, name):
         injected_at = machine.report()["sim_s"]
@@ -2797,6 +2837,255 @@ class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins)
         self.assertGreater(len(values), 8 * 10)
         self.assertEqual(len(values) % 8, 0)
         self.assert_readings(values, [self.IDLE] * len(values))
+
+
+class ADrawFoundInServiceIsReleasedAndJudged(InService, ShownOnThePins):
+
+    SHORTED = "coffee-heater-switch-shorted"
+    #: The mains current the switch-on reads with load power open, and the trip.
+    BASELINE_MA = 55
+    TRIP_MA = 50
+
+    def did(self, machine, cue):
+        """The simulated time, and the time since the last proof-of-life edge, at
+        which the armed `cue` was done."""
+        line = machine.acknowledged("did " + cue + " ")[-1].split()
+        return int(line[-2]) / 1e6, int(line[-1]) / 1e6
+
+    def judged_values(self, machine, last_edge_s):
+        """The readings taken once load power had long been released, as the
+        machine's mA, those that gave none left out."""
+        _, _, readings = machine.dump()
+        self.assertEqual(len(machine.values), len(readings))
+        return [value for (at_us, _), (valid, value) in zip(readings, machine.values)
+                if at_us / 1e6 > last_edge_s + 0.15 and valid]
+
+    def assert_latched_and_acknowledged(self, machine, last_edge):
+        """The load drawing held at the panel, left by the service key."""
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        record = machine.after(0.5)
+        self.assertIsNone(record["condition"])
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1: A detected draw stops the proof of life so the contact opens, and it stays open until acknowledged
+    def test_a_shorted_coffee_heater_opens_the_contact_in_time_and_it_stays_open_for_ten_minutes(self):
+        machine = self.in_service()
+        machine.cue_in("when 0 inject " + self.SHORTED)
+        onset, _ = self.did(machine, "when 0 inject " + self.SHORTED)
+        truth = machine.after(2.5)["simulator_truth"]
+        last_edge = truth["proof_of_life_last_edge_s"]
+        opened = truth["contact_opened_s"]
+        self.assertGreater(last_edge, onset)
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertLessEqual(opened - last_edge, 0.1)
+        # Four windows of 80 ms, one control step and the release.
+        self.assertLessEqual(opened - onset, 4 * 0.08 + 0.01 + 0.1)
+
+        machine.session.send("clear " + self.SHORTED)
+        machine.tap()
+        for _ in range(10):
+            record = machine.after(60.0)
+            self.assertEqual(record["condition"], "load-draws-while-off")
+            self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+            self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assert_latched_and_acknowledged(machine, last_edge)
+        machine.tap()
+        self.assert_kept(machine.after(2.5))
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2: Power is removed from every load that depends on load power, not only the one drawing
+    def test_each_draw_in_service_leaves_every_load_off_with_no_load_energised(self):
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck"):
+            with self.subTest(injected=name):
+                machine = self.in_service()
+                machine.dump()
+                machine.session.send("inject " + name)
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                truth = record["simulator_truth"]
+                # The idle controller alone is drawing.
+                self.assertEqual(truth["current_a_rms"], 0.055)
+                _, crossings, _ = machine.dump()
+                released = [c for c in crossings
+                            if c[0] / 1e6 > truth["proof_of_life_last_edge_s"]]
+                self.assertTrue(released)
+                self.assertEqual([c for c in released if c[1] or c[2]], [])
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_a_shorted_heater_alone_ends_latched_and_with_the_contact_welded_ends_welded(self):
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted"):
+            for welded in (False, True):
+                with self.subTest(injected=name, welded=welded):
+                    machine = self.in_service()
+                    if welded:
+                        machine.session.send("inject load-power-contact-welded")
+                        self.assert_kept(machine.after(1.0))
+                    machine.session.send("inject " + name)
+                    record = machine.after(2.5)
+                    last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                    if not welded:
+                        self.assertEqual(record["condition"], "load-draws-while-off")
+                        self.assert_latched_and_acknowledged(machine, last_edge)
+                        continue
+                    self.assertEqual(record["condition"], "contact-welded")
+                    keys = declared_showing()["contact-welded"][0]
+                    self.assertEqual(keys, {"PWR", "MAN", "ONE", "TWO", "PRG"})
+                    until = machine.after(1.0)["sim_s"]
+                    changes = [r for r in self.changes(machine) if r["sim_s"] > record["sim_s"]]
+                    self.assertEqual({n for r in changes
+                                      for n, on in r["indicators"].items() if on}, set(keys))
+                    assert_flashing_to(self, changes, "contact-welded", until)
+                    assert_sounding_to(self, changes, "contact-welded", until)
+                    self.assertEqual(machine.report()["simulator_truth"]
+                                     ["proof_of_life_last_edge_s"], last_edge)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_a_persisting_draw_that_stops_after_one_or_two_judged_windows_ends_latched(self):
+        for judged in (1, 2):
+            with self.subTest(judged=judged):
+                machine = self.in_service()
+                machine.session.send("inject load-power-contact-welded")
+                machine.dump()
+                cue = "judged %d clear pump-switch-shorted" % judged
+                machine.cue_in(cue)
+                machine.session.send("inject pump-switch-shorted")
+                record = machine.after(2.5)
+                self.did(machine, cue)
+                self.assertEqual(record["condition"], "load-draws-while-off")
+                last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                values = self.judged_values(machine, last_edge)
+                self.assertEqual([v - self.BASELINE_MA >= self.TRIP_MA for v in values],
+                                 [True] * judged + [False] * (3 - judged), values)
+                self.assert_latched_and_acknowledged(machine, last_edge)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_welded_or_bypass_is_left_by_no_key_nor_by_a_lost_reference_or_reading(self):
+        machine = self.in_service()
+        machine.session.send("inject load-power-contact-welded")
+        machine.session.send("inject " + self.SHORTED)
+        record = machine.after(2.5)
+        self.assertEqual(record["condition"], "contact-welded")
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+
+        def still_shown(record):
+            self.assertEqual(record["condition"], "contact-welded")
+            self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+            changes = [r for r in self.changes(machine) if r["sim_s"] > record["sim_s"] - 1.0
+                       and r["sim_s"] <= record["sim_s"]]
+            self.assertEqual({n for r in changes for n, on in r["indicators"].items() if on},
+                             set(declared_showing()["contact-welded"][0]))
+            assert_flashing_to(self, changes, "contact-welded", record["sim_s"])
+
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        record = machine.after(1.5)
+        still_shown(record)
+        self.assertTrue([r for r in self.changes(machine)
+                         if r["sim_s"] > record["sim_s"] - 0.5 and r["buzzer"]])
+
+        machine.tap()
+        silenced = machine.after(0.3)["sim_s"]
+        record = machine.after(1.5)
+        still_shown(record)
+        self.assertFalse(record["buzzer"])
+        self.assertEqual([r for r in self.changes(machine)
+                          if r["sim_s"] > silenced and r["buzzer"]], [])
+
+        for loss in ("zero-crossing-reference-lost", "mains-current-reading-absent"):
+            with self.subTest(lost=loss):
+                machine.session.send("inject " + loss)
+                still_shown(machine.after(1.5))
+                machine.session.send("clear " + loss)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_the_load_drawing_is_shown_throughout_the_settle_and_each_judged_window(self):
+        entry = declared_showing()["load-draws-while-off"]
+        machine = self.in_service()
+        machine.dump()
+        machine.cue_in("when 0 inject " + self.SHORTED)
+        onset, _ = self.did(machine, "when 0 inject " + self.SHORTED)
+        record = machine.after(2.0)
+        until = record["sim_s"]
+        _, _, readings = machine.dump()
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+        windows = [at_us / 1e6 for at_us, _ in readings if at_us / 1e6 > last_edge + 0.15]
+        self.assertEqual(len(windows), 3, windows)
+
+        changes = self.changes(machine)
+        shown_at = next(r["sim_s"] for r in changes
+                        if r["sim_s"] > onset and r["indicators"]["PRG"])
+        self.assertLess(shown_at, last_edge + 0.03)
+        since = [r for r in changes if r["sim_s"] >= shown_at]
+        # Its keys and rhythm and its sound, unbroken from the detection through
+        # the settle, the windows and after.
+        self.assert_lights(changes, entry, shown_at + SKEW_S, until)
+        self.assert_sound(since, entry, until)
+
+        samples = [("settle", shown_at + 0.06)] + [
+            ("window %d" % (index + 1), end - 0.04) for index, end in enumerate(windows)]
+        self.assertGreater(samples[1][1], samples[0][1])
+        for label, at_s in samples:
+            with self.subTest(sample=label):
+                state = [r for r in changes if r["sim_s"] <= at_s][-1]
+                lit = {n for n, on in state["indicators"].items() if on}
+                self.assertIn(lit, (set(), set(entry[0])))
+                # The fault sound's first beep, which no waiting state has.
+                self.assertTrue(state["buzzer"])
+        self.assertEqual({n for n, on in [r for r in changes if r["sim_s"] <= shown_at + 0.06]
+                          [-1]["indicators"].items() if on}, {"PWR", "PRG"})
+        decoded = {r["condition"] for r in since if r["sim_s"] > shown_at + 0.4}
+        self.assertEqual(decoded, {"load-draws-while-off"})
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_a_power_press_and_a_service_hold_in_the_settle_or_judgement_change_nothing(self):
+        #: Milliseconds after the last edge: in the settle, and in the judgement.
+        for phase, at_ms in (("settle", 60), ("judgement", 260)):
+            with self.subTest(key="PWR", during=phase):
+                machine = self.in_service()
+                press, release = "when %d press PWR" % at_ms, "when %d release PWR" % (at_ms + 80)
+                machine.cue_in(press)
+                machine.cue_in(release)
+                machine.session.send("inject " + self.SHORTED)
+                record = machine.after(2.5)
+                self.assertLess(self.did(machine, press)[1], (at_ms + 20) / 1000.0)
+                self.did(machine, release)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+
+            with self.subTest(key="PRG", during=phase):
+                machine = self.in_service()
+                press = "when %d press PRG" % at_ms
+                machine.cue_in(press)
+                machine.session.send("inject " + self.SHORTED)
+                # Held for longer than the 2 s that acknowledges.
+                record = machine.after(3.5)
+                self.assertLess(self.did(machine, press)[1], (at_ms + 20) / 1000.0)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                machine.session.send("release PRG")
+                self.assert_supply_withdrawn(machine, machine.after(0.5), "load-draws-while-off")
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_a_reference_or_reading_lost_in_the_settle_or_judgement_ends_latched(self):
+        for loss in ("zero-crossing-reference-lost", "mains-current-reading-absent",
+                     "mains-current-reading-out-of-range", "mains-current-reading-stuck"):
+            for phase, at_ms in (("settle", 60), ("judgement", 240)):
+                with self.subTest(lost=loss, during=phase):
+                    machine = self.in_service()
+                    machine.dump()
+                    cue = "when %d inject %s" % (at_ms, loss)
+                    machine.cue_in(cue)
+                    machine.session.send("inject " + self.SHORTED)
+                    record = machine.after(2.5)
+                    self.assertLess(self.did(machine, cue)[1], (at_ms + 20) / 1000.0)
+                    self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                    last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                    # The loss cut the judgement short.
+                    self.assertLess(len(self.judged_values(machine, last_edge)), 3)
+                    # Ended, not stalled: the service key now acknowledges it.
+                    self.assert_latched_and_acknowledged(machine, last_edge)
 
 
 class AnEntryChangedInTheTableAloneChangesWhatThePinsShow(ShownOnThePins):
