@@ -43,13 +43,11 @@ def define(path, name):
 class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2: No threshold of the hardware protective chain is relaxed on the strength of the firmware's detection
     def test_no_chain_figure_the_protective_chain_rests_on_is_loosened_by_the_firmware_or_the_plant(self):
-        """Analysis of the branch that showed the firmware's fault path without
-        the hardware chain, from its merge-base with origin/main to its head.
-        It changed nothing under hardware/ or docs/, so every recorded figure is
-        the same before and after, no element is removed, no action is delayed
-        and no record cites the firmware's detection as a reason for a change.
+        """No figure the hardware protective chain rests on is loosened by a copy
+        of it in the firmware or the plant model, and the controller's own draw
+        trip stays at or under its ceiling.
 
-        Recorded chain figures, before = after:
+        Recorded chain figures:
 
         - docs/sunbeam-em7000/reference-machine.md: coffee thermostat 110 C,
           steam thermostat 200 C, pump thermostat 110 C, no thermal fuse seen,
@@ -60,21 +58,18 @@ class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
           removal interval 100 ms, worst case 67.5 + 1.0 + 10.0 + 8.0 =
           86.5 ms, margin 13.5 ms.
 
-        Copies in the firmware and the plant model, before -> after, each
-        asserted below:
+        Copies in the firmware and the plant model, each asserted below:
 
-        - firmware/src/control/control.h: thermostat copy 107 C -> 107 C, step
-          interval 10 ms -> 10 ms.
-        - firmware/src/control/steam_control.h: thermostat copy 195 C -> 195 C.
-        - firmware/src/hw/stm32/hw_stm32.c: proof-of-life pulse 50/100 us ->
-          50/100 us.
-        - firmware/emulation/peripherals/mains_plant.py: hold 80 ms -> 80 ms
-          (the model's figure, inside the recorded 100 ms), operate 15 ms ->
-          15 ms.
-        - firmware/params/load_draw.declaration: draw trip 50 mA at switch-on
-          only -> 50 mA at switch-on and in service.
+        - firmware/src/control/control.h: thermostat copy 107 C, step
+          interval 10 ms.
+        - firmware/src/control/steam_control.h: thermostat copy 195 C.
+        - firmware/src/hw/stm32/hw_stm32.c: proof-of-life pulse 50/100 us.
+        - firmware/emulation/peripherals/mains_plant.py: hold 80 ms
+          (the model's figure, inside the recorded 100 ms), operate 15 ms.
+        - firmware/params/load_draw.declaration: draw trip 50 mA, at switch-on
+          and in service.
         - firmware/src/control/switch_on.c: zero-crossing lost-edge limit
-          25 ms -> 25 ms.
+          25 ms.
 
         The draw trip is the controller's own check on a chain element. Its
         figure is unchanged, but the reading compared against it changed, on the

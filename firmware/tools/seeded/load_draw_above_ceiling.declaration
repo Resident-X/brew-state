@@ -7,7 +7,7 @@
 # One level serves every such comparison: the watch while load power is kept and
 # the switch-on checks' step over the contact-open all-off reading
 # (DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE). It is data so that the
-# figure set at bring-up (DEL-HW-BRING-UP.C23) is an edit here and no change of
+# figure set when the built board is brought up is an edit here and no change of
 # code. It may be lowered and never raised: a value above 50 mA is refused at
 # build, by tools/check_load_draw_declaration.py and again by the compiler.
 #
