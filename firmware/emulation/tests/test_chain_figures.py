@@ -47,6 +47,74 @@ class TheProtectiveChainsFiguresAreNotLoosened(unittest.TestCase):
         of it in the firmware or the plant model, and the controller's own draw
         trip stays at or under its ceiling.
 
+        The analysis at delivery (SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2), taken
+        over that branch's work from its merge-base 9af38667 with origin/main to
+        its code head 046de09e; later commits on the branch changed only this
+        docstring and graph files. The assertions below go on holding the
+        current figures.
+
+        C2 analysis, merge-base 9af38667 to head 046de09e.
+        Records: `git diff --name-only 9af38667 046de09e -- hardware docs`
+        is empty, so every recorded figure is the same before and after, and
+        no record can cite the firmware's detection as a reason for a
+        change.
+        Chain figures (before = after): coffee thermostat 110 C, steam
+        thermostat 200 C, pump thermostat 110 C, no thermal fuse seen, no
+        steam-side relief documented (docs/sunbeam-em7000/reference-
+        machine.md); interlock relay HF115F-I/005-1HS3A, contact 16 A at 250
+        VAC, release 8 ms, operate 15 ms; proof-of-life edge spacing 12 ms
+        (10 ms step + 2 ms); removal interval 100 ms, worst case 67.5 + 1.0
+        + 10.0 + 8.0 = 86.5 ms, margin 13.5 ms (controller-board-design-
+        constraints.md).
+        Firmware and model copies (before -> after):
+        CONTROL_PROTECTION_TRIP_C 107 -> 107;
+        STEAM_CONTROL_PROTECTION_TRIP_C 195 -> 195; CONTROL_STEP_INTERVAL_MS
+        10 -> 10; proof-of-life pulse 50/100 us -> 50/100 us; plant HOLD_US
+        80 ms -> 80 ms (the model's figure, inside the record's 100 ms, not
+        a change to it); plant OPERATE_US 15 ms -> 15 ms. The 12 ms spacing
+        holds on this branch's image
+        (test_confirmed_load_power_is_kept_through_several_retry_intervals).
+        Controller checks on a chain element: draw trip figure unchanged, 50
+        mA before (switch-on only) and after (switch-on and in service;
+        declared 50 <= ceiling 50, a higher value refused at build). The
+        reading it is compared against did change, on the over-cycles
+        reading only, from RMS about zero to RMS with the mean removed, as
+        DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE chose. What that
+        does, both ways:
+        (a) Less sensitive to a half-wave draw. For peak Ip, RMS = Ip/2,
+        mean = Ip/pi, mean-removed RMS = Ip x sqrt(1/4 - 1/pi^2) = 0.386 Ip,
+        which is 0.386/0.5 = 0.77 of the RMS. With zero offset and the draw
+        read alone, the switch-on step and the in-service watch need about
+        50/0.77 = 65 mA of half-wave draw where they needed 50 mA. Over a 55
+        mA idle current in phase with it, solving for a 50 mA step gives
+        about 68 mA where it was 59 mA.
+        (b) More sensitive with an uncalibrated offset off (up to 330 mA).
+        The old step was the rise of sqrt(off^2 + reading^2) over the idle
+        one. A 170 mA valve over 55 mA idle: in phase sqrt(330^2 + 225^2) -
+        sqrt(330^2 + 55^2) = 399.4 - 334.6 = 65 mA; in quadrature sqrt(330^2
+        + 55^2 + 170^2) - 334.6 = 375.2 - 334.6 = 41 mA. A 50 mA leak in
+        phase: sqrt(330^2 + 105^2) - 334.6 = 346.3 - 334.6 = 12 mA. With the
+        mean removed the offset cancels and the step is the one read with no
+        offset (170 mA in phase for the valve, 50 mA for the leak).
+        (c) The chain fault this increment exists for, a partly failed
+        heater chain at 2.7 A half-wave, reads 2.7 x 0.77 = 2.08 A, about 41
+        times the 50 mA trip.
+        The decision accepted this trade. No chain figure (thermostat,
+        relay, refresh, release, operate) changed. Zero-crossing lost-edge
+        limit SWITCH_ON_EDGE_LOST_MS 25 -> 25. Neither check removes an
+        element or delays an element's action: both only end the proof-of-
+        life edges, and the interlock acts on the edges alone.
+        Other changes under firmware/params: comments and dispositions in
+        control.declaration and the new load_draw.declaration, none a chain
+        figure.
+        Chain elements: no element of the protective chain (the three
+        thermostats, the interlock relay and its release path, the proof-of-
+        life refresh) is removed or has its action delayed by this branch:
+        hardware/ and docs/ are unchanged, and the firmware's new checks
+        only ever end the proof-of-life edges sooner, never later. No record
+        changed on this branch, so none cites the firmware's detection as a
+        reason for a change.
+
         Recorded chain figures:
 
         - docs/sunbeam-em7000/reference-machine.md: coffee thermostat 110 C,
