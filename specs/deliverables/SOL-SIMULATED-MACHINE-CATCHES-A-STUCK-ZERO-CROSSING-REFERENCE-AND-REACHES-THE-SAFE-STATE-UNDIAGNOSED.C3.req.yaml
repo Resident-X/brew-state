@@ -2,11 +2,11 @@ id: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-TH
 type: criterion
 title: Each of the named in-service faults releases load power with every load off without being diagnosed
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  The response does not depend on which load, switch or sensor failed: for each of these injected while load power is kept, each of the four loads (coffee heater, steam heater, pump and valve) stuck on or shorted while commanded off, the partly failed heater chain current, the zero-crossing reference held high and the zero-crossing reference held low, load power is released and every load commanded off, the same outputs whatever the cause, and nothing in the response selects by load. A test injects a steam-heater short where a coffee-heater short would be the natural reading, and a draw on two loads at once, and shows the same safe state, and a test injects each member of the set and asserts those outputs. Out of scope: naming the failed part, which the record leaves to the builder.
+  The response does not depend on which load, switch or sensor failed: for each of these injected while load power is kept, each of the four loads (coffee heater, steam heater, pump and valve) stuck on or shorted while commanded off, the partly failed heater chain current, the zero-crossing reference held high and the zero-crossing reference held low, load power is released and every load commanded off, the same outputs whatever the cause, and nothing in the response selects by load. Those outputs are the proof-of-life output stopped, the contact open and every load output commanded off; the condition raised is not one of them and differs by design between a draw and a lost reference. For a heater, 'stuck on or shorted' means the shorted-switch injection (coffee-heater and steam-heater switch shorted), and for the pump and valve the standing-current injections (pump switch shorted, valve contact stuck); no further injection is added for it. A test injects a steam-heater short where a coffee-heater short would be the natural reading, and a draw on two loads at once (the shorted pump switch with the stuck valve contact), and shows the same safe state, and a test injects each member of the set and asserts those outputs. Out of scope: naming the failed part, which the record leaves to the builder.
 links:
   - target: SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED
     type: criterion-of

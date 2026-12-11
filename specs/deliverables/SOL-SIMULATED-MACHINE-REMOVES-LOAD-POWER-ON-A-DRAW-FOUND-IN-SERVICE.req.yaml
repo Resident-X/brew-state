@@ -3,9 +3,25 @@ type: deliverable
 category: solution
 title: A draw found while load power is kept stops the proof of life, opens the contact with every load off, and is judged again as latched or welded
 status: active
-version: 1
+version: 2
 text: |-
   A draw detected in service releases load power by stopping the proof of life with every load commanded off, keeps it released until acknowledged, and after the 200 ms settle judges three windows against the same baseline to raise either the latched draw fault or the welded-or-bypass outcome, shown as contact welded; once a draw is detected the outcome is never less than the latched draw fault.
+
+  Placement. Extend the existing switch-on control logic in firmware/src/control/switch_on.c. It gains two states, a settle and a judgement, and a welded-or-bypass outcome state distinct from the switch-on welded state. The detection that FINDS delivers enters the settle instead of going straight to the load-draws state; the judgement ends either in the existing load-draws state, where the PRG acknowledgement already arms, or in the new outcome. The new states get explicit key handling, so a power press cannot fall through to standby, and the current-reading and lost-edge checks gain a variant that ends in load-draws rather than checks-cannot-run. The release is its own state entry and the in-service outcome its own state, so that SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG can write its record on each. Rejected: a found-in-service flag on the switch-on welded state, since every test of that state would have to read it and the two outcomes are acknowledged differently (SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.C1 keeps them as different values); and a separate module, which would be a second writer of the load outputs. The plant does not change. The emulation test stand-in gains cues that inject or clear a failure at a chosen point after the last proof-of-life edge, and each new constant is declared in firmware/params/control.declaration.
+
+  Settled for the build. The in-service welded-or-bypass outcome is a state of its own that shows the contact-welded condition: the power key only silences the buzzer and PRG does nothing (DEC-LOAD-POWER-CONFIRMED-AND-WELD-CHECKED-BY-BRIEF-HEATER-COMMANDS).
+
+  The panel shows the load-draws condition throughout the settle and the judgement, never checking or retrying (DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE).
+
+  The settle starts at the detection pass and ends once strictly more than 200 ms have passed. The three windows then run consecutively, each of 4 whole cycles and the first ending 8 edges after the settle, each compared with the switch-on contact-open reading plus the declared trip.
+
+  All three windows are always judged; the judgement does not stop at the first window below the trip.
+
+  A zero-crossing reference with no edge for longer than the existing 25 ms edge-lost figure is lost, in the settle as well as in the judgement, and ends in the latched draw fault.
+
+  The firmware has no valve output channel. For the valve, no load energised is the simulated plant's truth: the stuck valve's current flows only while the contact is closed.
+
+  This leaf adds nothing for the retained record beyond the release state entry and the distinct outcome; the judged readings are added by SOL-SIMULATED-MACHINE-KEEPS-FAULT-RECORDS-IN-THEIR-OWN-FLASH-LOG.
 links:
   - target: DEL-INCREMENT-HEATER-FAULT-TO-SAFE-STATE.C12
     type: derives-from
@@ -29,6 +45,10 @@ links:
     type: uses-term
   - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-5 brief reviewer (crun-913ded244dd2f97b)
+  fingerprint: 1dbd5751fd7a4eed5d06429d77e9be55cc7bb498914272cfbda523432118708f
+  gating_profile: ""
 design_question_answers:
   - answered_by: DEC-DRAW-WHILE-COMMANDED-OFF-DETECTED-IN-SERVICE
     class: new-condition

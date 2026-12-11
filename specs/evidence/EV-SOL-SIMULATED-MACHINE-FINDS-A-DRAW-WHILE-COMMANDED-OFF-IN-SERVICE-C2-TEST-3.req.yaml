@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE-C2-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:04:15.564984Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_mains_calibration/test_mains_calibration.c::test_the_reading_about_the_mean_refuses_what_the_root_mean_square_refuses
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-22fe7c5cf72b9657
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2
+    type: satisfies

@@ -1,0 +1,11 @@
+id: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3
+type: criterion
+title: The plant records why the load-power contact opened and the status line shows it in text and JSON
+status: active
+version: 1
+measurement_type: binary
+text: |-
+  The emulation's mains plant records why the load-power contact last opened, set together with the time it opened, as one of the proof-of-life release, an injection holding the contact open, or mains off, and the simulated machine's status line carries it beside that time, as a JSON key and in the text line, so that the builder (PER-BUILDER-001) can tell from a PC whether the firmware opened the contact or the harness did. Only a change from closed to open records: while the contact has never opened there is no cause (null in JSON, none in text), a later cause arriving while it is already open changes nothing, and closing again keeps the record until the next opening. Where causes coincide at the opening, mains off is recorded before an injection and an injection before the proof-of-life release, so the release is recorded only when nothing else was holding the contact open. Clearing the contact-welded injection is a harness act and not a recorded opening: it resets cause and time to none, so no earlier cause is read as that opening's. Tests of the plant assert each of the three causes, the never-opened value, the record kept over a re-close, both coincidences (an injection held, and mains off, at the moment the edges cease), a later cause leaving the record unchanged and the weld-clear reset; tests of the status line assert the cause in both the JSON and the text form. Out of scope: any change to how or when the contact opens.
+links:
+  - target: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN
+    type: criterion-of

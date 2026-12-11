@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE-C3-TEST-5
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:04:32.222403Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_switch_on_thread.py::test_a_persisting_draw_that_stops_after_one_or_two_judged_windows_ends_latched
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-374ce09e0f6d176a
+links:
+  - target: SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3
+    type: satisfies

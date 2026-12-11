@@ -1,0 +1,14 @@
+id: SOL-ROUND-FINDS-THE-PROVISIONED-EMULATOR-ON-EVERY-HOST.C2
+type: criterion
+title: RENODE still overrides the emulator lookup and an absent emulator is still reported
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  With RENODE set to an executable, that executable is the one asked its version even when a provisioned tree is present. With RENODE unset, a checkout with no provisioned tree, and one whose provisioned tree holds no launcher, are each reported as a missing emulator naming the provisioning task, and neither ends the gate with an error.
+
+  Out of scope: the lookup of any tool other than the emulator.
+links:
+  - target: SOL-ROUND-FINDS-THE-PROVISIONED-EMULATOR-ON-EVERY-HOST
+    type: criterion-of

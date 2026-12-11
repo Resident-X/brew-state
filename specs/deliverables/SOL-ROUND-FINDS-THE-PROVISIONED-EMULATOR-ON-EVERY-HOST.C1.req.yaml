@@ -1,0 +1,14 @@
+id: SOL-ROUND-FINDS-THE-PROVISIONED-EMULATOR-ON-EVERY-HOST.C1
+type: criterion
+title: The round finds the provisioned emulator in each supported host's install layout
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  With RENODE unset, a synthetic tooling tree laid out as provisioning leaves it on macOS (the launcher inside the application bundle) is reported as an emulator present with its version, and so is a tree in the Linux archive layout. The test fails if either layout is reported missing.
+
+  Out of scope: how provisioning downloads and unpacks the emulator, and hosts for which no emulator build is pinned.
+links:
+  - target: SOL-ROUND-FINDS-THE-PROVISIONED-EMULATOR-ON-EVERY-HOST
+    type: criterion-of

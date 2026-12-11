@@ -472,6 +472,253 @@ class TheFailedClosedLoadsDrawOnlyWhileTheContactIsClosed(unittest.TestCase):
         self.assertEqual(bench.supply.operate_us(), mains_plant.OPERATE_US)
 
 
+class ThePlantRecordsWhyTheContactOpened(unittest.TestCase):
+
+    @staticmethod
+    def fed(supply, until=90000):
+        """Proof-of-life edges every 10 ms from zero to `until`: the contact is
+        closed and the last edge is at `until`."""
+        for edge in range(0, until + 1, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        return until
+
+    def assert_record(self, supply, opened_us, opened_by):
+        self.assertEqual((supply.opened_us, supply.opened_by), (opened_us, opened_by))
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_nothing_is_recorded_until_the_contact_has_opened(self):
+        supply = plant()
+        self.assert_record(supply, None, None)
+        supply.inject("load-power-will-not-make")
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        supply.mains_off(last + 300000)
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_the_release_is_recorded_when_the_edges_cease_and_kept_over_a_re_close(self):
+        supply = plant()
+        last = self.fed(supply)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, None, None)
+        supply.update(last + 200000)
+        released = (last + mains_plant.HOLD_US, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        self.assert_record(supply, *released)
+        for edge in range(400000, 500001, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, *released)
+        supply.update(700000)
+        self.assert_record(supply, 500000 + mains_plant.HOLD_US,
+                           mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_holding_it_open_is_recorded_and_later_causes_change_nothing(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make")
+        supply.update(last + 1000)
+        held = (last + 1000, mains_plant.OPENED_BY_INJECTION)
+        self.assert_record(supply, *held)
+        supply.update(last + 200000)
+        self.assert_record(supply, *held)
+        supply.mains_off(last + 300000)
+        self.assert_record(supply, *held)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_is_recorded_as_such(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.mains_off(last + 5000)
+        off = (last + 5000, mains_plant.OPENED_BY_MAINS_OFF)
+        self.assert_record(supply, *off)
+        supply.update(last + 200000)
+        self.assert_record(supply, *off)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_held_as_the_edges_cease_is_recorded_before_the_release(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make")
+        supply.update(last + mains_plant.HOLD_US)
+        self.assert_record(supply, last + mains_plant.HOLD_US, mains_plant.OPENED_BY_INJECTION)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_as_the_edges_cease_is_recorded_before_the_release_and_the_injection(self):
+        for injected in (False, True):
+            with self.subTest(injected=injected):
+                supply = plant()
+                last = self.fed(supply)
+                if injected:
+                    supply.inject("load-power-will-not-make")
+                supply.mains_off(last + mains_plant.HOLD_US)
+                self.assert_record(supply, last + mains_plant.HOLD_US,
+                                   mains_plant.OPENED_BY_MAINS_OFF)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_mains_off_after_the_release_fell_due_leaves_the_release_recorded(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.mains_off(last + mains_plant.HOLD_US + 1)
+        self.assert_record(supply, last + mains_plant.HOLD_US,
+                           mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_after_the_release_fell_due_leaves_the_release_recorded(self):
+        for then_mains_off in (False, True):
+            with self.subTest(then_mains_off=then_mains_off):
+                supply = plant()
+                last = self.fed(supply)
+                supply.inject("load-power-will-not-make", 600000)
+                if then_mains_off:
+                    supply.mains_off(600000)
+                else:
+                    supply.update(600000)
+                self.assertFalse(supply.contact_closed)
+                self.assert_record(supply, last + mains_plant.HOLD_US,
+                                   mains_plant.OPENED_BY_PROOF_OF_LIFE)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_an_injection_made_as_the_edges_cease_is_recorded_before_the_release(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.inject("load-power-will-not-make", last + mains_plant.HOLD_US)
+        supply.update(last + mains_plant.HOLD_US)
+        self.assert_record(supply, last + mains_plant.HOLD_US, mains_plant.OPENED_BY_INJECTION)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_clearing_no_weld_with_the_contact_closed_opens_it_and_resets_the_record(self):
+        supply = plant()
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        for edge in range(400000, 500001, 10000):
+            supply.proof_of_life(False, edge - 1000)
+            supply.proof_of_life(True, edge)
+        self.assertTrue(supply.contact_closed)
+        self.assertEqual(supply.opened_by, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        supply.clear("load-power-contact-welded")
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_clearing_a_weld_resets_the_record_and_clearing_none_leaves_it(self):
+        name = "load-power-contact-welded"
+        supply = plant()
+        last = self.fed(supply)
+        supply.update(last + 200000)
+        released = (last + mains_plant.HOLD_US, mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        # No weld stands, so there is nothing to clear.
+        supply.clear(name)
+        self.assert_record(supply, *released)
+        supply.inject(name)
+        supply.update(last + 300000)
+        self.assert_record(supply, *released)
+        supply.mains_off(last + 400000)
+        self.assertTrue(supply.contact_closed)
+        self.assert_record(supply, *released)
+        supply.clear(name)
+        self.assertFalse(supply.contact_closed)
+        self.assert_record(supply, None, None)
+
+
+class NoModelRemovesAShortedHeatersPower(unittest.TestCase):
+    """The supply and the plant model coupled as the simulated machine couples
+    them, with the proof of life held up by hand."""
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1: No element of the hardware protective chain in the models acts before the firmware
+    def test_a_shorted_heater_keeps_conducting_past_its_casting_thermostat_temperature(self):
+        module = rig.plant_environment(self)
+        for name, element, quantity, thermostat_c in (
+                ("coffee-heater-switch-shorted", mains_plant.COFFEE,
+                 module.PLANT_QUANTITY_BREW_TEMPERATURE_C, 110.0),
+                ("steam-heater-switch-shorted", mains_plant.STEAM,
+                 module.PLANT_QUANTITY_STEAM_TEMPERATURE_C, 200.0)):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.alive = True
+                bench.supply.inject(name)
+                bridge = module.PlantBridge()
+                bridge.attach_commanded_levels(lambda: [0, 0, 0, 0])
+                bridge.attach_heater_gate(bench.supply.heats, bench.supply.is_shorted)
+                bridge.run_free(lambda: bench.now)
+                bench.run(200000)
+                temperature = bridge.quantity(quantity)
+                self.assertLess(temperature, thermostat_c)
+                past = None
+                # Well past the thermostat, so a cut-out at or near it shows.
+                while temperature < thermostat_c + 20.0:
+                    self.assertLess(bench.now, 1200000000, "the casting stopped at %.1f C"
+                                    % temperature)
+                    bench.samples.clear()
+                    bench.run(1000000)
+                    bridge.catch_up()
+                    temperature = bridge.quantity(quantity)
+                    self.assertTrue(bench.supply.contact_closed, temperature)
+                    self.assertGreater(bench.supply.element_amps(element), 4.0, temperature)
+                    self.assertEqual(bench.supply.element_amps(1 - element), 0.0)
+                    if past is None and temperature > thermostat_c:
+                        past = bench.now
+                self.assertIsNotNone(past)
+                self.assertGreater(bench.now, past)
+                self.assertEqual(bridge.refused_steps, 0)
+
+
+class TheSupplyCarriesTheNewInjections(unittest.TestCase):
+
+    @staticmethod
+    def currents(bench, cycles=10):
+        """The current channel's codes over whole cycles of the 50 Hz supply."""
+        bench.samples.clear()
+        bench.run(cycles * 20000)
+        return [current for _, current, _ in bench.samples]
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_a_partly_failed_chain_passes_2_7_a_rms_on_one_half_of_each_cycle_only(self):
+        bench = Bench(standing_amps=0.0, codes_per_amp=1000.0)
+        bench.supply.inject("heater-chain-partly-failed")
+        # Contact open: nothing passes.
+        self.assertEqual(set(self.currents(bench)), {0})
+        bench.alive = True
+        bench.run(100000)
+        self.assertTrue(bench.supply.contact_closed)
+        codes = self.currents(bench)
+        self.assertEqual(min(codes), 0)
+        self.assertAlmostEqual(math.sqrt(sum(c * c for c in codes) / len(codes)), 2700, delta=40)
+        self.assertAlmostEqual(bench.supply.current_amps(), 2.7)
+        bench.supply.clear("heater-chain-partly-failed")
+        self.assertEqual(set(self.currents(bench)), {0})
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_the_offset_shifts_every_current_code_and_is_not_a_current_the_supply_carries(self):
+        bench = Bench(codes_per_amp=1000.0)
+        bench.supply.inject("mains-current-offset")
+        codes = self.currents(bench)
+        self.assertAlmostEqual(sum(codes) / len(codes), 330, delta=3)
+        self.assertEqual(bench.supply.current_amps(), 0.055)
+        bench.supply.mains_off(bench.now)
+        self.assertEqual(set(self.currents(bench)), {0})
+        bench.supply.mains_on()
+        bench.supply.clear("mains-current-offset")
+        codes = self.currents(bench)
+        self.assertAlmostEqual(sum(codes) / len(codes), 0, delta=3)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_each_injected_draw_states_what_it_draws_with_the_contact_closed(self):
+        for name, amps in (("load-leak", 2.0), ("valve-drawing-weakly", 0.17),
+                           ("load-draw-above-trip", 0.06), ("load-draw-below-trip", 0.04)):
+            with self.subTest(injected=name):
+                bench = Bench()
+                bench.supply.inject(name)
+                bench.run(100000)
+                self.assertEqual(bench.supply.current_amps(), 0.055)
+                bench.alive = True
+                bench.run(100000)
+                self.assertAlmostEqual(bench.supply.current_amps(), 0.055 + amps)
+
+
 class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-HOLDS-LOAD-POWER-OFF-WHEN-THE-SWITCH-ON-CHECKS-CANNOT-RUN.C2: Each of these, injected by the runner's text command, ends with load power not kept, no heater run beyond the check's pulses and the checks-cannot-run entry on the pins as that condition's entry in the indication table declares: coffee and steam casting temperatures both not established, the injection making each casting temperature not established rather than merely high; mains current reading absent; mains current reading stuck; mains current reading out of range; zero-crossing reference lost, injected by a command that stops the zero-crossing edges while the supply's current and the panel keep running, which this leaf provides; each of the reading faults both before load power is commanded and after it, where load power is then released. The case of only an unchecked heater drawing is reached with the steam heater injected open and the coffee casting temperature withheld until after the weld check: the withholding injection is cleared at a point between the weld check and confirmation that the test states, and the test steps simulated time to that point. Out of scope: the casting temperatures' own estimation, which the estimator owns, and faults in other sensors.
@@ -555,6 +802,80 @@ class TheSupplyHoldsTheReadingFaults(unittest.TestCase):
         self.assertEqual(bridge.injected_counts, usual)
 
 
+class TheSupplyHoldsTheZeroCrossingInput(unittest.TestCase):
+
+    HELD = (("zero-crossing-reference-held-high", True),
+            ("zero-crossing-reference-held-low", False))
+
+    def running(self):
+        bench = Bench()
+        bench.alive = True
+        bench.driven = [True, False]
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), 10)
+        return bench
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_a_held_level_stays_whatever_the_supply_does_until_cleared(self):
+        for name, level in self.HELD:
+            with self.subTest(injected=name):
+                bench = self.running()
+                kept = len(bench.edges)
+                was = bench.edges[-1][1]
+                bench.supply.inject(name)
+                bench.run(200000)
+                # At most the one change that takes the pin to the held level.
+                self.assertEqual([seen for _, seen in bench.edges[kept:]],
+                                 [] if was == level else [level])
+                self.assertIs(bench.edges[-1][1], level)
+                # The supply itself carries on.
+                self.assertGreater(bench.supply.current_amps(), 4.0)
+                self.assertGreater(max(sample[1] for sample in bench.samples[-100:]), 0)
+
+                bench.supply.clear(name)
+                kept = len(bench.edges)
+                bench.run(200000)
+                self.assertGreater(len(bench.edges), kept + 20)
+                self.assertEqual(bench.supply.injected, set())
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_last_held_level_wins_over_an_earlier_hold_and_the_lost_reference(self):
+        bench = self.running()
+        bench.supply.inject("zero-crossing-reference-lost")
+        for name, level in self.HELD + self.HELD:
+            bench.supply.inject(name)
+            bench.run(100000)
+            self.assertEqual(bench.supply.injected, {name})
+            self.assertIs(bench.supply.held_zero_cross_level(), level)
+            self.assertIs(bench.edges[-1][1], level)
+
+        # Clearing the one replaced changes nothing; clearing the one standing
+        # lets the pin follow the supply again.
+        bench.supply.clear("zero-crossing-reference-held-high")
+        self.assertIs(bench.supply.held_zero_cross_level(), False)
+        bench.supply.clear("zero-crossing-reference-held-low")
+        self.assertIsNone(bench.supply.held_zero_cross_level())
+        kept = len(bench.edges)
+        bench.run(200000)
+        self.assertGreater(len(bench.edges), kept + 20)
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_a_held_level_is_driven_again_once_mains_returns(self):
+        for name, level in self.HELD:
+            with self.subTest(injected=name):
+                bench = self.running()
+                bench.supply.inject(name)
+                bench.run(100000)
+                bench.supply.mains_off(bench.now)
+                bench.run(100000)
+                kept = len(bench.edges)
+                bench.supply.mains_on()
+                bench.run(100000)
+                # The controller's pin is reset with it, so it is driven anew,
+                # once, and held.
+                self.assertEqual([seen for _, seen in bench.edges[kept:]], [level])
+
+
 class TheFirmwareDrivesTheRecordsPins(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every one of these channels is the one the boards' pin records name
@@ -581,18 +902,24 @@ class TheRunnersFailureCommands(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: The runner accepts the inject and clear text commands for coffee heater open and steam heater open, and refuses an unknown failure name, listing the names it accepts
     # SOL-SIMULATED-MACHINE-RETRIES-UNCONFIRMED-LOAD-POWER-AND-REPORTS-IT.C3: The runner's inject command for load power will not make, given from outside the firmware, holds the plant's contact open although proof-of-life edges arrive. The firmware's confirmation sees no heater draw, releases load power, shows the retrying entry and, after about 10 minutes, the load power not confirmed entry, all observed on the simulated panel's pins; no injected state is visible to the firmware other than through the aggregate mains current. The runner's state line carries the documented condition field, labelled as decoded from the pins and not as simulator truth, reading the checking or retrying condition while waiting and load power not confirmed after the ten minutes. Clearing the injection lets the next retry confirm and end in ready. The injection is not reachable over the controller's protocol. Out of scope: the other named injections, which the sibling leaves add.
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
     def test_inject_and_clear_take_every_registered_failure_and_refuse_any_other_by_listing_them(self):
         names = sorted(mains_plant.INJECTIONS)
         self.assertEqual(names, ["coffee-casting-temperature-not-established",
                                  "coffee-heater-open", "coffee-heater-switch-shorted",
+                                 "heater-chain-partly-failed", "load-draw-above-trip",
+                                 "load-draw-below-trip", "load-leak",
                                  "load-power-contact-welded", "load-power-slow-to-close",
-                                 "load-power-will-not-make",
+                                 "load-power-will-not-make", "mains-current-offset",
                                  "mains-current-reading-absent",
                                  "mains-current-reading-out-of-range",
                                  "mains-current-reading-stuck", "pump-switch-shorted",
                                  "steam-casting-temperature-not-established",
                                  "steam-heater-open", "steam-heater-switch-shorted",
-                                 "valve-contact-stuck", "zero-crossing-reference-lost"])
+                                 "valve-contact-stuck", "valve-drawing-weakly",
+                                 "zero-crossing-reference-held-high",
+                                 "zero-crossing-reference-held-low",
+                                 "zero-crossing-reference-lost"])
         loop = runner.CommandLoop(rig.KEYS)
         for command in ("inject", "clear"):
             for name in names:
@@ -644,6 +971,28 @@ class TheRunnersFailureCommands(unittest.TestCase):
             declared = [line.lower() for line in handle.read().splitlines() if "@ sysbus" in line]
         self.assertFalse([line for line in declared if "uart" in line or "usb" in line])
 
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_held_levels_are_laptop_commands_that_reach_the_supply(self):
+        seen = []
+
+        def scenario(emulator):
+            for line in ("inject zero-crossing-reference-held-high", "report",
+                         "inject zero-crossing-reference-held-low", "report",
+                         "clear zero-crossing-reference-held-low", "report"):
+                emulator.command(line)
+                if line == "report":
+                    seen.append(sorted(emulator.names["supply"].injected))
+            emulator.command("stop")
+
+        module = rig.plant_environment(self)
+        rig.ControllerRig(module.PlantBridge(), scenario)
+        self.assertEqual(seen, [["zero-crossing-reference-held-high"],
+                                ["zero-crossing-reference-held-low"], []])
+        with open(base.PLATFORM_TEMPLATE, encoding="utf-8") as handle:
+            declared = [line.lower() for line in handle.read().splitlines() if "@ sysbus" in line]
+        # No port the controller has could carry one of them to it.
+        self.assertFalse([line for line in declared if "uart" in line or "usb" in line])
+
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: the casting's heat is that of an element the contact powers
     def test_a_driven_element_without_power_heats_nothing(self):
         module = rig.plant_environment(self)
@@ -677,11 +1026,18 @@ WATCH_BUS = WATCH_MACHINE.SystemBus
 WATCH_CPU = WATCH_MACHINE["sysbus.cpu"]
 WATCH_STEP = WATCH_BUS.GetSymbolAddress("switch_on_step")
 WATCH_STEP_CODE = WATCH_BUS.ReadWord(WATCH_STEP)
-WATCH = {"done": 0, "armed": False, "first_edge": None}
+WATCH = {"done": 0, "armed": False, "first_edge": None, "pins": False, "wrapped": False}
 CROSSINGS = []
+#: The zero-crossing pin's level, sampled each tick once asked for, and when it
+#: was last driven low, which is the edge the firmware counts.
+PINS = []
+FALLS = []
 READINGS = []
 VALUES = []
 PENDING = [None]
+#: Actions armed on the release of load power, and the readings judged since.
+ARMED = []
+JUDGED = [0]
 
 
 def watch_now():
@@ -718,13 +1074,39 @@ def watched_edge(self, level, now_us):
 mains_plant.MainsPlant.proof_of_life = watched_edge
 
 
+def released_for_us():
+    """How long since the last proof-of-life edge, or -1 with none yet."""
+    last = mains_plant.attached().last_edge_us
+    return -1 if last is None else watch_now() - last
+
+
+def perform(entry):
+    """Do an armed action, and say when it was done."""
+    ARMED.remove(entry)
+    kind, figure, action = entry
+    if action[0] in ("inject", "clear"):
+        getattr(mains_plant.attached(), action[0])(action[1])
+    else:
+        import panel
+        getattr(panel.get(), action[0])(action[1])
+    with open(r"%(ack)s", "a") as handle:
+        handle.write("did %%s %%d %%s %%d %%d\\n" %% (kind, figure, " ".join(action),
+                                                  watch_now(), released_for_us()))
+
+
 def watched_reading(cpu, address):
+    # A reading taken this long after the last edge is one judging a draw.
+    if released_for_us() > 100000:
+        JUDGED[0] += 1
+        for entry in [e for e in ARMED if e[0] == "judged" and e[1] == JUDGED[0]]:
+            perform(entry)
     READINGS.append("%%d %%d" %% (watch_now(), cpu.GetRegisterUnsafe(2).RawValue))
     # The fifth argument, on the stack: where the reading is to be written.
     PENDING[0] = WATCH_BUS.ReadDoubleWord(cpu.GetRegisterUnsafe(13).RawValue)
 
 
-WATCH_CPU.AddHook(WATCH_BUS.GetSymbolAddress("mains_rms_milli"), watched_reading)
+WATCH_CPU.AddHook(WATCH_BUS.GetSymbolAddress("mains_rms_about_mean_milli"),
+                  watched_reading)
 
 
 def watched_value(cpu, address):
@@ -752,7 +1134,8 @@ def call_site(caller, callee):
 
 
 # The value of each reading the confirmation takes, as the call returns it.
-WATCH_CPU.AddHook(call_site("hw_mains_current_over_cycles", "mains_rms_milli"), watched_value)
+WATCH_CPU.AddHook(call_site("hw_mains_current_over_cycles", "mains_rms_about_mean_milli"),
+                  watched_value)
 
 
 def reset_controller():
@@ -768,7 +1151,24 @@ def reset_controller():
     WATCH_CPU.VectorTableOffset = 0x08000000
 
 
+def watch_falls():
+    supply = mains_plant.attached()
+    drive = supply.zero_cross
+
+    def driven(level):
+        if not level:
+            FALLS.append(watch_now())
+        drive(level)
+
+    supply.zero_cross = driven
+    WATCH["wrapped"] = True
+
+
 def watch():
+    if not WATCH["wrapped"]:
+        watch_falls()
+    if WATCH["pins"]:
+        PINS.append("%%d %%d" %% (watch_now(), (WATCH_BUS.ReadDoubleWord(0x58020010) >> 10) & 1))
     try:
         with open(r"%(cue)s") as handle:
             cues = handle.read().split("\\n")[:-1]
@@ -781,12 +1181,30 @@ def watch():
             WATCH["armed"] = True
         elif cue == "reset":
             continue
+        elif cue.startswith("when ") or cue.startswith("judged "):
+            words = cue.split()
+            if words[0] == "judged":
+                JUDGED[0] = 0
+            ARMED.append((words[0], int(words[1]), tuple(words[2:])))
         elif cue.startswith("slow-close "):
             mains_plant.attached().slow_operate_us = int(cue.split()[1])
+        elif cue == "pins":
+            del PINS[:]
+            del CROSSINGS[:]
+            WATCH["pins"] = True
+        elif cue == "edges":
+            with open(r"%(dump)s", "w") as handle:
+                handle.write(str(WATCH_BUS.ReadDoubleWord(
+                    WATCH_BUS.GetSymbolAddress("zero_cross_edges"))))
         elif cue.startswith("peek "):
             with open(r"%(dump)s", "w") as handle:
                 handle.write(" ".join(str(WATCH_BUS.ReadDoubleWord(int(a)))
                                       for a in cue.split()[1:]))
+        elif cue == "outputs":
+            commanded = WATCH_BUS.GetSymbolAddress("output_commanded_permille")
+            with open(r"%(dump)s", "w") as handle:
+                handle.write(" ".join(str(WATCH_BUS.ReadWord(commanded + 2 * index))
+                                      for index in range(4)))
         elif cue == "levels":
             import panel
             with open(r"%(dump)s", "w") as handle:
@@ -798,15 +1216,22 @@ def watch():
                                         "closed %%s" %% mains_plant.attached().closed_us]
                     + ["crossing " + c for c in CROSSINGS]
                     + ["reading " + r for r in READINGS]
+                    + ["pin " + p for p in PINS]
+                    + ["fall %%d" %% f for f in FALLS]
                     + ["value " + v for v in VALUES]) + "\\n")
             del CROSSINGS[:]
             del READINGS[:]
             del VALUES[:]
+            del PINS[:]
+            del FALLS[:]
+            WATCH["pins"] = False
             WATCH["first_edge"] = None
         with open(r"%(ack)s", "a") as handle:
             handle.write(cue + "\\n")
     WATCH["done"] = len(cues)
     supply = mains_plant.attached()
+    for entry in [e for e in ARMED if e[0] == "when" and released_for_us() >= 1000 * e[1]]:
+        perform(entry)
     if (WATCH["armed"] and supply.contact_closed and (supply.conducting[0]
                                                      or supply.conducting[1])):
         WATCH["armed"] = False
@@ -865,7 +1290,11 @@ monitor.Machine["sysbus.cpu"].AddHook(REFUSE_BUS.GetSymbolAddress("main"), refus
 
 class Machine(object):
     """The runner on the target artefact, or on another build's, with the watching
-    stand-in. The image run is held to be the file that build wrote."""
+    stand-in. The image run is held to be the file that build wrote.
+
+    The test's cleanup ends the emulator however the test ends. A machine that
+    is done with before its test is, one of several cases or one of two in turn,
+    is also held in a `with` block, so that no more than one emulator runs."""
 
     def __init__(self, test, refuse_control=False, artefact=None):
         artefact = artefact or rig.ARTEFACT
@@ -888,6 +1317,12 @@ class Machine(object):
         test.assertEqual((started["artefact"], started["sha256"]),
                          (artefact["path"], base.digest_of(artefact["path"])))
         self.test = test
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *failure):
+        self.session.close()
 
     def report(self):
         self.session.send("report")
@@ -949,10 +1384,24 @@ class Machine(object):
         crossings = [[int(v) for v in line[1:]] for line in lines if line[0] == "crossing"]
         self.values = [[int(v) for v in line[1:]] for line in lines if line[0] == "value"]
         readings = [[int(v) for v in line[1:]] for line in lines if line[0] == "reading"]
+        self.pins = [[int(v) for v in line[1:]] for line in lines if line[0] == "pin"]
+        self.falls = [int(line[1]) for line in lines if line[0] == "fall"]
         return first, crossings, readings
 
     def peek(self, addresses):
         self.cue_in("peek " + " ".join(str(a) for a in addresses))
+        with open(self.dumped, encoding="utf-8") as handle:
+            return [int(v) for v in handle.read().split()]
+
+    def edges_counted(self):
+        """The zero-crossing edges the firmware has counted."""
+        self.cue_in("edges")
+        with open(self.dumped, encoding="utf-8") as handle:
+            return int(handle.read())
+
+    def commanded(self):
+        """The level each of the four load outputs is commanded to."""
+        self.cue_in("outputs")
         with open(self.dumped, encoding="utf-8") as handle:
             return [int(v) for v in handle.read().split()]
 
@@ -1059,10 +1508,13 @@ class TheSimulatedMachineSwitchesOn(unittest.TestCase):
                          [(0, 10, False, 0), (1, 10, False, 0), (0, 10, True, 1)])
         self.assertEqual(sum(c[4] for c in crossings), 10)
         self.assertEqual(sum(c[5] for c in crossings), 0)
-        # Eight readings, the last the repeat all-off reading after the
-        # confirming draw, each of the samples of four cycles of the 50 Hz
-        # supply, 80 ms of 256 us samples, taken just after a crossing.
-        self.assertEqual(len(readings), 8)
+        # Eight readings to ready, the last the repeat all-off reading after
+        # the confirming draw, and then one for each window watched while ready;
+        # each of the samples of four cycles of the 50 Hz supply, 80 ms of 256 us
+        # samples, taken just after a crossing.
+        self.assertGreater(len(readings), 8 + 5)
+        for (before, _), (after, _) in zip(readings[8:], readings[9:]):
+            self.assertAlmostEqual(after - before, 80000, delta=2000)
         for at, count in readings:
             self.assertAlmostEqual(count * SAMPLE_US, 80000, delta=2 * SAMPLE_US)
             since = ((2 * math.pi * 50.0 * at / 1e6 + mains_plant.PHASE) % math.pi) \
@@ -1664,16 +2116,16 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
                      "pump-switch-shorted", "valve-contact-stuck"):
             with self.subTest(injected=name):
-                machine = self.switched_on(name)
-                started = machine.report()["sim_s"]
-                self.assert_found(machine, [name])
-                self.assert_pins(machine, started)
-                # No load ever ran behind the closed contact for long: the
-                # heaters were never pulsed with load power to confirm it once
-                # the short was seen, and nothing conducts now.
-                first, crossings, readings = machine.dump()
-                self.assertIsNotNone(first)
-                self.assertEqual(crossings[-1][4:6], [0, 0])
+                with self.switched_on(name) as machine:
+                    started = machine.report()["sim_s"]
+                    self.assert_found(machine, [name])
+                    self.assert_pins(machine, started)
+                    # No load ever ran behind the closed contact for long: the
+                    # heaters were never pulsed with load power to confirm it once
+                    # the short was seen, and nothing conducts now.
+                    first, crossings, readings = machine.dump()
+                    self.assertIsNotNone(first)
+                    self.assertEqual(crossings[-1][4:6], [0, 0])
 
     # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C2: Each of coffee-heater switch shorted, steam-heater switch shorted, pump switch shorted and valve contact stuck, injected from outside the firmware by the runner's text command, is caught at switch-on and shown on the simulated panel as a load drawing while commanded off. A shorted coffee-heater switch is reported as a load drawing while commanded off, not as load power not confirmed. Out of scope: an open pump or valve, which nothing in this thread can observe, and the full pump and valve plant, which the confirmation-while-running increment owns.
     def test_a_shorted_coffee_heater_is_found_by_the_post_close_reading_before_any_confirming_pulse(self):
@@ -1711,14 +2163,14 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
         of the confirming pulse, taken from the simulated times a normal switch-on
         stamps: the all-off reading after load power, and the end of the pulse
         that confirms it, both from the first proof-of-life edge."""
-        machine = self.switched_on()
-        machine.after(4.0)
-        first, crossings, readings = machine.dump()
-        post_close_us = readings[5][0]
-        pulse_end_us = self.pulse_end_us(crossings, post_close_us)
-        self.assertLess(post_close_us, pulse_end_us)
-        self.assertGreater(pulse_end_us - post_close_us, 50000)
-        return (post_close_us + pulse_end_us) // 2 - first
+        with self.switched_on() as machine:
+            machine.after(4.0)
+            first, crossings, readings = machine.dump()
+            post_close_us = readings[5][0]
+            pulse_end_us = self.pulse_end_us(crossings, post_close_us)
+            self.assertLess(post_close_us, pulse_end_us)
+            self.assertGreater(pulse_end_us - post_close_us, 50000)
+            return (post_close_us + pulse_end_us) // 2 - first
 
     @staticmethod
     def pulse_end_us(crossings, after_us):
@@ -1755,13 +2207,13 @@ class ALoadDrawingWhileCommandedOffIsFoundAtSwitchOn(unittest.TestCase):
     # SOL-SIMULATED-MACHINE-FINDS-A-LOAD-DRAWING-WHILE-COMMANDED-OFF-AT-SWITCH-ON.C3: An injected slow-closing contact, closing after a delay the test states that places the close after the post-close reading and before the confirming pulse ends, together with a shorted pump switch, and separately together with a shorted steam-heater switch, is caught as a load drawing while commanded off and load power is not kept. The test states both bounds from simulated times stamped at the end of the post-close reading, at the close and at the end of the confirming pulse, rather than from assumed delays, and steps simulated time to each. Out of scope: a contact that never closes, which the retry leaf covers.
     def test_a_late_closing_contact_with_nothing_behind_it_is_not_a_load_drawing(self):
         delay_us = self.calibrated_delay_us()
-        machine = self.switched_on("load-power-slow-to-close", slow_close_us=delay_us)
-        record = machine.after(8.0)
-        truth = record["simulator_truth"]
-        self.assertEqual(record["condition"], "ready")
-        self.assertTrue(truth["load_power_contact_closed"])
-        self.assertEqual(truth["current_a_rms"], 0.055)
-        self.assertEqual(truth["injected"], ["load-power-slow-to-close"])
+        with self.switched_on("load-power-slow-to-close", slow_close_us=delay_us) as machine:
+            record = machine.after(8.0)
+            truth = record["simulator_truth"]
+            self.assertEqual(record["condition"], "ready")
+            self.assertTrue(truth["load_power_contact_closed"])
+            self.assertEqual(truth["current_a_rms"], 0.055)
+            self.assertEqual(truth["injected"], ["load-power-slow-to-close"])
 
 
 class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
@@ -1833,13 +2285,13 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         for name, pulsed in (("coffee-casting-temperature-not-established", 1),
                              ("steam-casting-temperature-not-established", 0)):
             with self.subTest(injected=name):
-                machine = Machine(self)
-                machine.session.send("inject " + name)
-                self.started(machine)
-                record = machine.after(4.0)
-                self.assertEqual(record["condition"], "ready")
-                first, crossings, readings = machine.dump()
-                self.assertEqual({pulse[0] for pulse in drive_pulses(crossings)}, {pulsed})
+                with Machine(self) as machine:
+                    machine.session.send("inject " + name)
+                    self.started(machine)
+                    record = machine.after(4.0)
+                    self.assertEqual(record["condition"], "ready")
+                    first, crossings, readings = machine.dump()
+                    self.assertEqual({pulse[0] for pulse in drive_pulses(crossings)}, {pulsed})
 
     def reading_fault_before_load_power(self, name):
         machine = Machine(self)
@@ -1916,6 +2368,257 @@ class ChecksThatCannotRunHoldLoadPowerOff(unittest.TestCase):
         self.assertEqual(pulses, [(1, 10, False, 0), (1, 10, True, 1), (0, 10, True, 1)])
 
 
+def retry_interval_s():
+    """The firmware's wait before it tries unconfirmed load power again."""
+    path = os.path.join(base.FIRMWARE_DIR, "src", "control", "switch_on.h")
+    with open(path, encoding="utf-8") as handle:
+        return int(re.search(r"#define SWITCH_ON_RETRY_INTERVAL_MS (\d+)u",
+                             handle.read()).group(1)) / 1000.0
+
+
+class InService(unittest.TestCase):
+    """A machine switched on to ready, and what is asserted of one that then
+    releases load power."""
+
+    def in_service(self, *before, artefact=None):
+        """Switched on to ready with load power kept, `before` injected first."""
+        machine = Machine(self, artefact=artefact)
+        for name in before:
+            machine.session.send("inject " + name)
+        machine.after(0.5)
+        self.switch_on(machine)
+        return machine
+
+    #: Simulated time after a fault is first shown by which its settle and judged
+    #: windows are over: the 200 ms settle, three 80 ms windows and a margin.
+    JUDGED_S = 0.8
+
+    def until_shown(self, machine, condition, within_s=2.5):
+        """The first report showing `condition`, which must come within
+        `within_s` of simulated time."""
+        record = machine.report()
+        end = record["sim_s"] + within_s
+        deadline = time.monotonic() + 600
+        while record["condition"] != condition:
+            self.assertLess(record["sim_s"], end, "%s was never shown" % condition)
+            self.assertLess(time.monotonic(), deadline, "simulated time stalled")
+            time.sleep(0.1)
+            record = machine.report()
+        return record
+
+    def found(self, machine, condition):
+        """The report once `condition` is shown and any judgement of it is over."""
+        self.until_shown(machine, condition)
+        return machine.after(self.JUDGED_S)
+
+    def switch_on(self, machine):
+        """From standby, the power key pressed and ready reached and heard out."""
+        machine.tap()
+        self.until_shown(machine, "ready")
+        self.assert_kept(machine.after(0.5))
+
+    def back_to_ready(self, machine, *injected):
+        """The next case on the same machine: `injected` cleared and the controller
+        reset, which no latched outcome survives, then switched on again."""
+        for name in injected:
+            machine.session.send("clear " + name)
+        machine.cue_in("reset")
+        record = machine.after(0.4)
+        self.assertIsNone(record["condition"])
+        self.assertEqual(set(injected) & set(record["simulator_truth"]["injected"]), set())
+        self.switch_on(machine)
+
+    def assert_kept(self, record):
+        self.assertEqual(record["condition"], "ready")
+        self.assertTrue(record["simulator_truth"]["load_power_contact_closed"])
+
+    def assert_supply_withdrawn(self, machine, record, condition):
+        """The condition shown on the decoded pins, no proof-of-life edge from
+        here on, the contact open and every load commanded off."""
+        truth = record["simulator_truth"]
+        self.assertEqual(record["condition"], condition)
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertEqual(truth["coffee_heater_current_a_rms"], 0.0)
+        self.assertEqual(truth["steam_heater_current_a_rms"], 0.0)
+        self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+        last_edge = truth["proof_of_life_last_edge_s"]
+        later = machine.after(0.5)
+        self.assertEqual(later["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertFalse(later["simulator_truth"]["load_power_contact_closed"])
+
+
+class AShortedHeaterIsSeenByTheFirmwareAlone(InService):
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C1: No element of the hardware protective chain in the models acts before the firmware
+    def test_the_contact_opens_only_after_the_edges_cease_by_the_proof_of_life_release(self):
+        machine = self.in_service()
+        before = machine.report()
+        self.assert_kept(before)
+        machine.session.send("inject coffee-heater-switch-shorted")
+        truth = machine.after(2.5)["simulator_truth"]
+        last_edge = truth["proof_of_life_last_edge_s"]
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertGreater(last_edge, before["sim_s"])
+        self.assertGreater(truth["contact_opened_s"], last_edge)
+        self.assertEqual(truth["contact_opened_by"], mains_plant.OPENED_BY_PROOF_OF_LIFE)
+        later = machine.after(0.5)["simulator_truth"]
+        self.assertEqual(later["proof_of_life_last_edge_s"], last_edge)
+
+
+class ADrawWhileCommandedOffIsFoundInService(InService):
+
+    def inject_and_find(self, machine, name):
+        injected_at = machine.report()["sim_s"]
+        machine.session.send("inject " + name)
+        record = self.found(machine, "load-draws-while-off")
+        self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+        self.assertGreater(record["simulator_truth"]["proof_of_life_last_edge_s"], injected_at)
+        self.assertLess(record["simulator_truth"]["proof_of_life_last_edge_s"], injected_at + 0.6)
+        return injected_at
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_each_failure_injected_in_service_is_found_and_shown_as_a_load_drawing(self):
+        machine = self.in_service()
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck", "heater-chain-partly-failed",
+                     "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                injected_at = self.inject_and_find(machine, name)
+                until = machine.after(max(0.0, injected_at + 4.0
+                                          - machine.report()["sim_s"]))["sim_s"]
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at]
+                self.assertTrue(any({n for n, on in r["indicators"].items() if on}
+                                    == {"PWR", "PRG"} for r in changes))
+                self.assertTrue({n for r in changes for n, on in r["indicators"].items() if on}
+                                <= {"PWR", "PRG"})
+                assert_finite_sound(self, changes, declared_showing()["load-draws-while-off"][2][0],
+                                    until)
+                assert_flashing_to(self, changes, "load-draws-while-off", until)
+                self.back_to_ready(machine, name)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C3: Every load fed through load power that draws while commanded off is found in service and raises the existing condition
+    def test_only_the_service_key_held_two_seconds_gives_service_back(self):
+        machine = self.in_service()
+        self.inject_and_find(machine, "pump-switch-shorted")
+        machine.session.send("clear pump-switch-shorted")
+        # The failure gone and the power key pressed: still held off.
+        machine.tap()
+        record = machine.after(5.0)
+        self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        record = machine.after(0.5)
+        self.assertIsNone(record["condition"])
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        machine.tap()
+        self.assert_kept(machine.after(2.5))
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_steady_40_ma_is_not_a_draw_and_60_ma_is(self):
+        machine = self.in_service()
+        machine.session.send("inject load-draw-below-trip")
+        record = machine.after(6.0)
+        self.assert_kept(record)
+        self.assertEqual(record["simulator_truth"]["current_a_rms"], 0.095)
+        machine.session.send("clear load-draw-below-trip")
+        self.inject_and_find(machine, "load-draw-above-trip")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_uncalibrated_with_a_330_ma_offset_each_failed_path_is_still_found(self):
+        # The simulated machine's calibration store starts erased, so the
+        # channel is uncalibrated.
+        machine = self.in_service("mains-current-offset")
+        for name in ("heater-chain-partly-failed", "load-leak", "valve-drawing-weakly",
+                     "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                # The offset alone is not a draw.
+                self.assert_kept(machine.after(3.0))
+                self.inject_and_find(machine, name)
+                self.back_to_ready(machine, name)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C2: The draw is judged on a mean-removed reading, the one the switch-on checks use, so detection does not depend on calibration
+    def test_uncalibrated_with_an_offset_a_stuck_valve_is_still_found_at_switch_on(self):
+        for name in ("valve-contact-stuck", "load-draw-above-trip"):
+            with self.subTest(injected=name):
+                with Machine(self) as machine:
+                    machine.session.send("inject mains-current-offset")
+                    machine.session.send("inject " + name)
+                    machine.after(0.5)
+                    machine.tap()
+                    self.assert_supply_withdrawn(machine, machine.after(4.0), "load-draws-while-off")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C4: A mains current reading that is not valid while load power is kept releases it and raises the checks-cannot-run condition
+    def test_a_reading_not_valid_in_service_releases_load_power_and_cannot_run(self):
+        entry = declared_showing()["checks-cannot-run"]
+        machine = self.in_service()
+        for name in ("mains-current-reading-absent", "mains-current-reading-out-of-range",
+                     "mains-current-reading-stuck"):
+            with self.subTest(injected=name):
+                injected_at = machine.report()["sim_s"]
+                machine.session.send("inject " + name)
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, "checks-cannot-run")
+                self.assertLess(record["simulator_truth"]["proof_of_life_last_edge_s"],
+                                injected_at + 0.6)
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at + 0.2]
+                lit = {n for r in changes for n, on in r["indicators"].items() if on}
+                self.assertEqual(lit, set(entry[0]))
+                self.assertEqual(set(entry[0]), {"PWR", "MAN"})
+                self.back_to_ready(machine, name)
+
+    def variant(self, trip):
+        """A copy of the firmware tree with the declared trip, and no other
+        file, changed: its directory."""
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        copy = os.path.join(directory, "firmware")
+        shutil.copytree(base.FIRMWARE_DIR, copy,
+                        ignore=shutil.ignore_patterns(".pio", "__pycache__"))
+        path = os.path.join(copy, "params", "load_draw.declaration")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text.count("load-draw-trip = 50 milli-a"), 1)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace("load-draw-trip = 50 milli-a",
+                                      "load-draw-trip = %d milli-a" % trip))
+        return copy
+
+    @staticmethod
+    def build(copy):
+        return subprocess.run([base.DEFAULT_PIO, "run", "-e", base.TARGET_ENVIRONMENT],
+                              cwd=copy, capture_output=True, text=True, timeout=600)
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_lower_declared_trip_moves_the_detection_point_in_service_and_at_switch_on(self):
+        copy = self.variant(30)
+        built = self.build(copy)
+        self.assertEqual(built.returncode, 0, built.stdout[-4000:] + built.stderr[-4000:])
+        path = os.path.join(copy, os.path.relpath(base.TARGET_ARTEFACT, base.FIRMWARE_DIR))
+        variant = {"path": path, "sha256": base.digest_of(path), "rebuilt": True}
+        self.assertNotEqual(variant["sha256"], base.digest_of(base.TARGET_ARTEFACT))
+
+        # 40 mA, which the shipped trip lets by (see the test above and the
+        # switch-on outcomes): found in service, and found by the switch-on
+        # check against the contact-open reading.
+        with self.in_service(artefact=variant) as machine:
+            self.inject_and_find(machine, "load-draw-below-trip")
+        machine = Machine(self, artefact=variant)
+        machine.session.send("inject load-draw-below-trip")
+        machine.after(0.5)
+        machine.tap()
+        self.assert_supply_withdrawn(machine, machine.after(4.0), "load-draws-while-off")
+
+    # SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C1: A rise of at least a declared trip, no higher than 50 mA, held for three four-cycle windows over the switch-on baseline is a draw, and a single half cycle is not
+    def test_a_build_with_a_declared_trip_above_50_ma_fails(self):
+        built = self.build(self.variant(51))
+        self.assertNotEqual(built.returncode, 0)
+        self.assertIn("a trip of 51 milli-a is above the 50 milli-a",
+                      built.stdout + built.stderr)
+
+
 class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
 
     # What each switch-on ends in, with no injection and with each named one.
@@ -1933,10 +2636,18 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         "steam-heater-switch-shorted": "load-draws-while-off",
         "pump-switch-shorted": "load-draws-while-off",
         "valve-contact-stuck": "load-draws-while-off",
+        "heater-chain-partly-failed": "load-draws-while-off",
+        "load-leak": "load-draws-while-off",
+        "valve-drawing-weakly": "load-draws-while-off",
+        "load-draw-above-trip": "load-draws-while-off",
+        "load-draw-below-trip": "ready",
+        "mains-current-offset": "ready",
         "mains-current-reading-absent": "checks-cannot-run",
         "mains-current-reading-stuck": "checks-cannot-run",
         "mains-current-reading-out-of-range": "checks-cannot-run",
         "zero-crossing-reference-lost": "checks-cannot-run",
+        "zero-crossing-reference-held-high": "checks-cannot-run",
+        "zero-crossing-reference-held-low": "checks-cannot-run",
     }
 
     # SOL-SIMULATED-MACHINE-POWER-AND-SERVICE-KEYS-LEAVE-EACH-SWITCH-ON-OUTCOME.C1: Every switch-on run ends with the panel showing ready or held off, told apart on the power indicator
@@ -1947,47 +2658,47 @@ class EverySwitchOnEndsReadyOrHeldOff(unittest.TestCase):
         assert_held_off_told_apart(self, entries, rhythms)
         for injected, expected in self.OUTCOMES.items():
             with self.subTest(injected=injected):
-                machine = Machine(self)
-                if injected is not None:
-                    machine.session.send("inject " + injected)
-                machine.after(0.5)
-                machine.tap()
-                record = machine.after(5.0)
-                since = record["sim_s"]
-                last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
-                record = machine.after(2.0)
-                truth = record["simulator_truth"]
-                self.assertEqual(record["condition"], expected)
+                with Machine(self) as machine:
+                    if injected is not None:
+                        machine.session.send("inject " + injected)
+                    machine.after(0.5)
+                    machine.tap()
+                    record = machine.after(5.0)
+                    since = record["sim_s"]
+                    last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                    record = machine.after(2.0)
+                    truth = record["simulator_truth"]
+                    self.assertEqual(record["condition"], expected)
 
-                # Load power is kept only in ready. A welded contact stays
-                # closed whatever is commanded, and is never commanded.
-                if expected == "ready":
-                    self.assertTrue(truth["load_power_contact_closed"])
-                    self.assertGreater(truth["proof_of_life_last_edge_s"], last_edge)
-                else:
-                    self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
-                    self.assertEqual(truth["load_power_contact_closed"],
-                                     expected == "contact-welded")
+                    # Load power is kept only in ready. A welded contact stays
+                    # closed whatever is commanded, and is never commanded.
+                    if expected == "ready":
+                        self.assertTrue(truth["load_power_contact_closed"])
+                        self.assertGreater(truth["proof_of_life_last_edge_s"], last_edge)
+                    else:
+                        self.assertEqual(truth["proof_of_life_last_edge_s"], last_edge)
+                        self.assertEqual(truth["load_power_contact_closed"],
+                                         expected == "contact-welded")
 
-                keys, rhythm = entries[expected]
-                on_s, off_s = rhythms[rhythm]
-                changes = [r for r in machine.lines()
-                           if r.get("reason") == "change" and r["sim_s"] > since]
-                power = [r["indicators"]["PWR"] for r in changes]
-                if off_s == 0:
-                    self.assertTrue(record["indicators"]["PWR"])
-                    self.assertNotIn(False, power)
-                else:
-                    self.assertIn(True, power)
-                    self.assertIn(False, power)
-                    rises = [r["sim_s"] for i, r in enumerate(changes)
-                             if r["indicators"]["PWR"] and i and not power[i - 1]]
-                    self.assertAlmostEqual(rises[-1] - rises[-2], on_s + off_s, delta=0.03)
-                    assert_goes_on(self, stretches(up_to(changes, record["sim_s"]),
-                                                   lambda r: r["indicators"]["PWR"]),
-                                   on_s, off_s, record["sim_s"])
-                    self.assertEqual({n for r in changes
-                                      for n, on in r["indicators"].items() if on}, set(keys))
+                    keys, rhythm = entries[expected]
+                    on_s, off_s = rhythms[rhythm]
+                    changes = [r for r in machine.lines()
+                               if r.get("reason") == "change" and r["sim_s"] > since]
+                    power = [r["indicators"]["PWR"] for r in changes]
+                    if off_s == 0:
+                        self.assertTrue(record["indicators"]["PWR"])
+                        self.assertNotIn(False, power)
+                    else:
+                        self.assertIn(True, power)
+                        self.assertIn(False, power)
+                        rises = [r["sim_s"] for i, r in enumerate(changes)
+                                 if r["indicators"]["PWR"] and i and not power[i - 1]]
+                        self.assertAlmostEqual(rises[-1] - rises[-2], on_s + off_s, delta=0.03)
+                        assert_goes_on(self, stretches(up_to(changes, record["sim_s"]),
+                                                       lambda r: r["indicators"]["PWR"]),
+                                       on_s, off_s, record["sim_s"])
+                        self.assertEqual({n for r in changes
+                                          for n, on in r["indicators"].items() if on}, set(keys))
 
 
 class TheKeysLeaveEachOutcome(unittest.TestCase):
@@ -2496,7 +3207,10 @@ class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins)
     # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C3: Every sensing channel fitted on the boards but not committed is present in the models and reports absent
     def test_ready_is_shown_as_declared_with_the_unsensed_channels_driven(self):
         values = self.run_outcome("ready", None, 4.0, 4.0)
-        self.assert_readings(values, [self.IDLE] * 6 + [self.COFFEE, self.IDLE])
+        # The eight to ready, then the idle current window after window.
+        self.assertGreater(len(values), 8)
+        self.assert_readings(values, [self.IDLE] * 6 + [self.COFFEE, self.IDLE]
+                             + [self.IDLE] * (len(values) - 8))
 
     # SOL-SIMULATED-MACHINE-SHOWS-EVERY-SWITCH-ON-OUTCOME-FROM-THE-TABLE-AT-REAL-TIME-PACE.C1: The six switch-on outcomes show their declared lights and sounds on the emulated pins
     # SOL-SIMULATED-MACHINE-MODELS-ONLY-THE-SENSING-THE-BOARDS-PROVIDE.C2: A reserved mains-presence input is never read as a confirmation of power
@@ -2538,6 +3252,470 @@ class EveryOutcomeShownFromTheTableWithTheUnsensedChannelsDriven(ShownOnThePins)
         self.assertGreater(len(values), 8 * 10)
         self.assertEqual(len(values) % 8, 0)
         self.assert_readings(values, [self.IDLE] * len(values))
+
+
+class ADrawFoundInServiceIsReleasedAndJudged(InService, ShownOnThePins):
+
+    SHORTED = "coffee-heater-switch-shorted"
+    #: The mains current the switch-on reads with load power open, and the trip.
+    BASELINE_MA = 55
+    TRIP_MA = 50
+
+    def did(self, machine, cue):
+        """The simulated time, and the time since the last proof-of-life edge, at
+        which the armed `cue` was done."""
+        line = machine.acknowledged("did " + cue + " ")[-1].split()
+        return int(line[-2]) / 1e6, int(line[-1]) / 1e6
+
+    def judged_values(self, machine, last_edge_s):
+        """The readings taken once load power had long been released, as the
+        machine's mA, those that gave none left out."""
+        _, _, readings = machine.dump()
+        self.assertEqual(len(machine.values), len(readings))
+        return [value for (at_us, _), (valid, value) in zip(readings, machine.values)
+                if at_us / 1e6 > last_edge_s + 0.15 and valid]
+
+    def assert_latched_and_acknowledged(self, machine, last_edge):
+        """The load drawing held at the panel, left by the service key."""
+        machine.session.send("press PRG")
+        # Held past the 2 s that acknowledges.
+        machine.after(2.2)
+        machine.session.send("release PRG")
+        record = machine.after(0.5)
+        self.assertIsNone(record["condition"])
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C1: A detected draw stops the proof of life so the contact opens, and it stays open until acknowledged
+    def test_a_shorted_coffee_heater_opens_the_contact_in_time_and_it_stays_open_past_the_first_retry(self):
+        machine = self.in_service()
+        machine.cue_in("when 0 inject " + self.SHORTED)
+        onset, _ = self.did(machine, "when 0 inject " + self.SHORTED)
+        truth = self.found(machine, "load-draws-while-off")["simulator_truth"]
+        last_edge = truth["proof_of_life_last_edge_s"]
+        opened = truth["contact_opened_s"]
+        self.assertGreater(last_edge, onset)
+        self.assertFalse(truth["load_power_contact_closed"])
+        self.assertLessEqual(opened - last_edge, 0.1)
+        # Four windows of 80 ms, one control step and the release.
+        self.assertLessEqual(opened - onset, 4 * 0.08 + 0.01 + 0.1)
+
+        machine.session.send("clear " + self.SHORTED)
+        machine.tap()
+        # Past the first retry that unconfirmed load power would make. The ten
+        # minutes and every later retry are held on the host's simulated clock,
+        # in test/test_switch_on.
+        record = machine.after(last_edge + retry_interval_s() + 3.0
+                               - machine.report()["sim_s"])
+        self.assertEqual(record["condition"], "load-draws-while-off")
+        self.assertFalse(record["simulator_truth"]["load_power_contact_closed"])
+        self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+        self.assertEqual(record["simulator_truth"]["injected"], [])
+        self.assert_latched_and_acknowledged(machine, last_edge)
+        self.switch_on(machine)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C2: Power is removed from every load that depends on load power, not only the one drawing
+    def test_each_draw_in_service_leaves_every_load_off_with_no_load_energised(self):
+        machine = self.in_service()
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted",
+                     "pump-switch-shorted", "valve-contact-stuck"):
+            with self.subTest(injected=name):
+                machine.dump()
+                machine.session.send("inject " + name)
+                record = self.found(machine, "load-draws-while-off")
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                truth = record["simulator_truth"]
+                # The idle controller alone is drawing.
+                self.assertEqual(truth["current_a_rms"], 0.055)
+                _, crossings, _ = machine.dump()
+                released = [c for c in crossings
+                            if c[0] / 1e6 > truth["proof_of_life_last_edge_s"]]
+                self.assertTrue(released)
+                self.assertEqual([c for c in released if c[1] or c[2]], [])
+                self.back_to_ready(machine, name)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_a_shorted_heater_alone_ends_latched_and_with_the_contact_welded_ends_welded(self):
+        machine = self.in_service()
+        for name in ("coffee-heater-switch-shorted", "steam-heater-switch-shorted"):
+            for welded in (False, True):
+                with self.subTest(injected=name, welded=welded):
+                    if welded:
+                        machine.session.send("inject load-power-contact-welded")
+                        self.assert_kept(machine.after(1.0))
+                    machine.session.send("inject " + name)
+                    expected = "contact-welded" if welded else "load-draws-while-off"
+                    record = self.found(machine, expected)
+                    last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                    self.assertEqual(record["condition"], expected)
+                    if not welded:
+                        self.assert_latched_and_acknowledged(machine, last_edge)
+                        machine.session.send("clear " + name)
+                        self.switch_on(machine)
+                        continue
+                    keys = declared_showing()["contact-welded"][0]
+                    self.assertEqual(keys, {"PWR", "MAN", "ONE", "TWO", "PRG"})
+                    until = machine.after(1.0)["sim_s"]
+                    changes = [r for r in self.changes(machine) if r["sim_s"] > record["sim_s"]]
+                    self.assertEqual({n for r in changes
+                                      for n, on in r["indicators"].items() if on}, set(keys))
+                    assert_flashing_to(self, changes, "contact-welded", until)
+                    assert_sounding_to(self, changes, "contact-welded", until)
+                    self.assertEqual(machine.report()["simulator_truth"]
+                                     ["proof_of_life_last_edge_s"], last_edge)
+                    self.back_to_ready(machine, name, "load-power-contact-welded")
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_a_persisting_draw_that_stops_after_one_or_two_judged_windows_ends_latched(self):
+        for judged in (1, 2):
+            with self.subTest(judged=judged):
+                with self.in_service() as machine:
+                    machine.session.send("inject load-power-contact-welded")
+                    machine.dump()
+                    cue = "judged %d clear pump-switch-shorted" % judged
+                    machine.cue_in(cue)
+                    machine.session.send("inject pump-switch-shorted")
+                    record = machine.after(2.5)
+                    self.did(machine, cue)
+                    self.assertEqual(record["condition"], "load-draws-while-off")
+                    last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                    values = self.judged_values(machine, last_edge)
+                    self.assertEqual([v - self.BASELINE_MA >= self.TRIP_MA for v in values],
+                                     [True] * judged + [False] * (3 - judged), values)
+                    self.assert_latched_and_acknowledged(machine, last_edge)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C3: After release three windows decide between the latched draw fault and the welded-or-bypass outcome
+    def test_welded_or_bypass_is_left_by_no_key_nor_by_a_lost_reference_or_reading(self):
+        machine = self.in_service()
+        machine.session.send("inject load-power-contact-welded")
+        machine.session.send("inject " + self.SHORTED)
+        record = machine.after(2.5)
+        self.assertEqual(record["condition"], "contact-welded")
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+
+        def still_shown(record):
+            self.assertEqual(record["condition"], "contact-welded")
+            self.assertEqual(record["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+            changes = [r for r in self.changes(machine) if r["sim_s"] > record["sim_s"] - 1.0
+                       and r["sim_s"] <= record["sim_s"]]
+            self.assertEqual({n for r in changes for n, on in r["indicators"].items() if on},
+                             set(declared_showing()["contact-welded"][0]))
+            assert_flashing_to(self, changes, "contact-welded", record["sim_s"])
+
+        machine.session.send("press PRG")
+        machine.after(2.5)
+        machine.session.send("release PRG")
+        record = machine.after(1.5)
+        still_shown(record)
+        self.assertTrue([r for r in self.changes(machine)
+                         if r["sim_s"] > record["sim_s"] - 0.5 and r["buzzer"]])
+
+        machine.tap()
+        silenced = machine.after(0.3)["sim_s"]
+        record = machine.after(1.5)
+        still_shown(record)
+        self.assertFalse(record["buzzer"])
+        self.assertEqual([r for r in self.changes(machine)
+                          if r["sim_s"] > silenced and r["buzzer"]], [])
+
+        for loss in ("zero-crossing-reference-lost", "mains-current-reading-absent"):
+            with self.subTest(lost=loss):
+                machine.session.send("inject " + loss)
+                still_shown(machine.after(1.5))
+                machine.session.send("clear " + loss)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_the_load_drawing_is_shown_throughout_the_settle_and_each_judged_window(self):
+        entry = declared_showing()["load-draws-while-off"]
+        machine = self.in_service()
+        machine.dump()
+        machine.cue_in("when 0 inject " + self.SHORTED)
+        onset, _ = self.did(machine, "when 0 inject " + self.SHORTED)
+        record = machine.after(2.0)
+        until = record["sim_s"]
+        _, _, readings = machine.dump()
+        last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+        windows = [at_us / 1e6 for at_us, _ in readings if at_us / 1e6 > last_edge + 0.15]
+        self.assertEqual(len(windows), 3, windows)
+
+        changes = self.changes(machine)
+        shown_at = next(r["sim_s"] for r in changes
+                        if r["sim_s"] > onset and r["indicators"]["PRG"])
+        self.assertLess(shown_at, last_edge + 0.03)
+        since = [r for r in changes if r["sim_s"] >= shown_at]
+        # Its keys and rhythm and its sound, unbroken from the detection through
+        # the settle, the windows and after.
+        self.assert_lights(changes, entry, shown_at + SKEW_S, until)
+        self.assert_sound(since, entry, until)
+
+        samples = [("settle", shown_at + 0.06)] + [
+            ("window %d" % (index + 1), end - 0.04) for index, end in enumerate(windows)]
+        self.assertGreater(samples[1][1], samples[0][1])
+        for label, at_s in samples:
+            with self.subTest(sample=label):
+                state = [r for r in changes if r["sim_s"] <= at_s][-1]
+                lit = {n for n, on in state["indicators"].items() if on}
+                self.assertIn(lit, (set(), set(entry[0])))
+                # The fault sound's first beep, which no waiting state has.
+                self.assertTrue(state["buzzer"])
+        self.assertEqual({n for n, on in [r for r in changes if r["sim_s"] <= shown_at + 0.06]
+                          [-1]["indicators"].items() if on}, {"PWR", "PRG"})
+        decoded = {r["condition"] for r in since if r["sim_s"] > shown_at + 0.4}
+        self.assertEqual(decoded, {"load-draws-while-off"})
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_a_power_press_and_a_service_hold_in_the_settle_or_judgement_change_nothing(self):
+        machine = self.in_service()
+        #: Milliseconds after the last edge: in the settle, and in the judgement.
+        for phase, at_ms in (("settle", 60), ("judgement", 260)):
+            with self.subTest(key="PWR", during=phase):
+                press, release = "when %d press PWR" % at_ms, "when %d release PWR" % (at_ms + 80)
+                machine.cue_in(press)
+                machine.cue_in(release)
+                machine.session.send("inject " + self.SHORTED)
+                record = self.found(machine, "load-draws-while-off")
+                self.assertLess(self.did(machine, press)[1], (at_ms + 20) / 1000.0)
+                self.did(machine, release)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                self.back_to_ready(machine, self.SHORTED)
+
+            with self.subTest(key="PRG", during=phase):
+                press = "when %d press PRG" % at_ms
+                machine.cue_in(press)
+                machine.session.send("inject " + self.SHORTED)
+                # Held for longer than the 2 s that acknowledges.
+                record = machine.after(3.5)
+                self.assertLess(self.did(machine, press)[1], (at_ms + 20) / 1000.0)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                machine.session.send("release PRG")
+                self.assert_supply_withdrawn(machine, machine.after(0.5), "load-draws-while-off")
+                self.back_to_ready(machine, self.SHORTED)
+
+    def lost_during(self, phase, at_ms):
+        """Each reference or reading lost `at_ms` after the last edge, during
+        `phase`, one case after another on one machine."""
+        machine = self.in_service()
+        for loss in ("zero-crossing-reference-lost", "mains-current-reading-absent",
+                     "mains-current-reading-out-of-range", "mains-current-reading-stuck"):
+            with self.subTest(lost=loss, during=phase):
+                machine.dump()
+                # `did` reads the last answer to this cue, this case's own.
+                cue = "when %d inject %s" % (at_ms, loss)
+                machine.cue_in(cue)
+                machine.session.send("inject " + self.SHORTED)
+                record = self.found(machine, "load-draws-while-off")
+                self.assertLess(self.did(machine, cue)[1], (at_ms + 20) / 1000.0)
+                self.assert_supply_withdrawn(machine, record, "load-draws-while-off")
+                last_edge = record["simulator_truth"]["proof_of_life_last_edge_s"]
+                # The loss cut the judgement short.
+                self.assertLess(len(self.judged_values(machine, last_edge)), 3)
+                # Ended, not stalled: the service key now acknowledges it.
+                self.assert_latched_and_acknowledged(machine, last_edge)
+                machine.session.send("clear " + loss)
+                machine.session.send("clear " + self.SHORTED)
+                self.switch_on(machine)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_a_reference_or_reading_lost_in_the_settle_ends_latched(self):
+        self.lost_during("settle", 60)
+
+    # SOL-SIMULATED-MACHINE-REMOVES-LOAD-POWER-ON-A-DRAW-FOUND-IN-SERVICE.C4: Once a draw is detected the outcome is never less than the latched draw fault
+    def test_a_reference_or_reading_lost_in_the_judgement_ends_latched(self):
+        self.lost_during("judgement", 240)
+
+
+class TheZeroCrossingInputIsHeld(unittest.TestCase):
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C1: The zero-crossing reference can be injected held high and, separately, held low
+    def test_the_pin_the_firmware_reads_stays_at_the_held_level_while_the_supply_crosses(self):
+        machine = Machine(self)
+        machine.after(0.5)
+
+        def over_a_second():
+            before = machine.edges_counted()
+            machine.cue_in("pins")
+            machine.after(1.0)
+            counted = machine.edges_counted() - before
+            _, crossings, _ = machine.dump()
+            self.assertGreater(len(machine.pins), 100)
+            # The plant goes on crossing, a hundred times a second.
+            self.assertGreaterEqual(len(crossings), 90)
+            return set(level for _, level in machine.pins), counted
+
+        for name, level in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                machine.session.send("inject " + name)
+                record = machine.after(0.1)
+                self.assertEqual(record["simulator_truth"]["injected"], [name])
+                levels, counted = over_a_second()
+                self.assertEqual(levels, {int(level)})
+                self.assertEqual(counted, 0)
+
+                machine.session.send("clear " + name)
+                machine.after(0.1)
+                levels, counted = over_a_second()
+                self.assertEqual(levels, {0, 1})
+                self.assertGreaterEqual(counted, 90)
+
+
+class AReferenceHeldWhileLoadPowerIsKept(InService, ShownOnThePins):
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+    def test_a_held_reference_releases_load_power_in_time_and_is_left_by_the_power_key_only(self):
+        entry = declared_showing()["checks-cannot-run"]
+        self.assertEqual(set(entry[0]), {"PWR", "MAN"})
+        # Each case ends in ready, where the next begins.
+        machine = self.in_service()
+        for name, _ in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                injected_at = machine.report()["sim_s"]
+                machine.session.send("inject " + name)
+                record = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, record, "checks-cannot-run")
+                truth = record["simulator_truth"]
+                self.assertEqual(truth["injected"], [name])
+
+                machine.dump()
+                # The last edge the firmware could see, one the hold itself
+                # made included.
+                last_seen = max(machine.falls) / 1e6
+                last_edge = truth["proof_of_life_last_edge_s"]
+                opened = truth["contact_opened_s"]
+                self.assertGreater(last_edge, injected_at)
+                # Kept for the 25 ms, and no longer than a control step more.
+                self.assertGreaterEqual(last_edge - last_seen, 0.015)
+                self.assertLessEqual(last_edge - last_seen, 0.025 + 0.010)
+                self.assertLessEqual(opened - last_edge, 0.1)
+                self.assertLessEqual(opened - last_seen, 0.135)
+
+                until = machine.after(1.0)["sim_s"]
+                changes = [r for r in machine.lines()
+                           if r.get("reason") == "change" and r["sim_s"] > injected_at]
+                self.assert_lights(changes, entry, injected_at + 0.3, until)
+                self.assert_sound(changes, entry, until)
+
+                machine.session.send("press PRG")
+                machine.after(2.5)
+                machine.session.send("release PRG")
+                held = machine.after(0.5)
+                self.assert_supply_withdrawn(machine, held, "checks-cannot-run")
+                self.assertEqual(held["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+
+                machine.tap()
+                standby = machine.after(0.5)
+                self.assertIsNone(standby["condition"])
+                self.assertEqual([n for n, on in standby["indicators"].items() if on], [])
+                self.assertFalse(standby["simulator_truth"]["load_power_contact_closed"])
+                self.assertEqual(machine.commanded(), [0, 0, 0, 0])
+
+                since = standby["sim_s"]
+                machine.tap()
+                again = machine.after(2.5)
+                self.assert_supply_withdrawn(machine, again, "checks-cannot-run")
+                self.assertEqual(again["simulator_truth"]["proof_of_life_last_edge_s"], last_edge)
+                self.assertNotIn("ready", [r["condition"] for r in machine.lines()
+                                           if r.get("type") == "state" and r["sim_s"] > since])
+
+                # With the reference back, the next press runs to ready.
+                machine.session.send("clear " + name)
+                machine.tap()
+                machine.after(0.5)
+                machine.tap()
+                self.assert_kept(machine.after(2.5))
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C2: With load power kept, no zero-crossing edge for more than 25 ms releases it and raises the checks-cannot-run condition
+    def test_the_text_state_line_names_the_held_reference_and_the_condition(self):
+        session = rig.Session(self, text=True)
+
+        def report():
+            session.send("report")
+            while True:
+                line = session.output.queue.get(timeout=90)
+                self.assertFalse(line.startswith("error"), line)
+                if line.startswith("report at "):
+                    return line
+
+        def after(sim_s):
+            def at(line):
+                return float(line.split()[2])
+
+            line = report()
+            end = at(line) + sim_s
+            deadline = time.monotonic() + 600
+            while at(line) < end:
+                self.assertLess(time.monotonic(), deadline, "simulated time stalled")
+                time.sleep(min(0.5, max(0.01, end - at(line))))
+                line = report()
+            return line
+
+        def tap():
+            session.send("press PWR")
+            after(0.06)
+            session.send("release PWR")
+
+        after(0.5)
+        for name, _ in TheSupplyHoldsTheZeroCrossingInput.HELD:
+            with self.subTest(injected=name):
+                tap()
+                ready = after(2.0)
+                self.assertIn("condition ready |", ready)
+                self.assertTrue(ready.endswith("injected none"), ready)
+
+                session.send("inject " + name)
+                line = after(2.5)
+                self.assertIn("condition checks-cannot-run |", line)
+                self.assertIn("contact open", line)
+                self.assertTrue(line.endswith("injected " + name), line)
+                # The power key gives standby back, for the next case.
+                session.send("clear " + name)
+                tap()
+                after(0.5)
+        self.assertEqual(session.finish(), 0)
+
+
+class EveryInServiceFaultReachesTheSameSafeState(InService):
+
+    DRAWS = "load-draws-while-off"
+    LOST = "checks-cannot-run"
+    #: Each fault injected while load power is kept, and the condition it raises.
+    FAULTS = (
+        (("coffee-heater-switch-shorted",), DRAWS),
+        (("steam-heater-switch-shorted",), DRAWS),
+        (("pump-switch-shorted",), DRAWS),
+        (("valve-contact-stuck",), DRAWS),
+        (("pump-switch-shorted", "valve-contact-stuck"), DRAWS),
+        (("heater-chain-partly-failed",), DRAWS),
+        (("zero-crossing-reference-held-high",), LOST),
+        (("zero-crossing-reference-held-low",), LOST),
+    )
+
+    # SOL-SIMULATED-MACHINE-CATCHES-A-STUCK-ZERO-CROSSING-REFERENCE-AND-REACHES-THE-SAFE-STATE-UNDIAGNOSED.C3: Each of the named in-service faults releases load power with every load off without being diagnosed
+    def test_each_fault_injected_in_service_ends_with_the_same_outputs_whatever_its_cause(self):
+        outputs = {}
+        machine = self.in_service()
+        for names, condition in self.FAULTS:
+            with self.subTest(injected=names):
+                machine.dump()
+                injected_at = machine.report()["sim_s"]
+                machine.session.send(*["inject " + name for name in names])
+                record = self.found(machine, condition)
+                self.assert_supply_withdrawn(machine, record, condition)
+                truth = record["simulator_truth"]
+                self.assertEqual(truth["injected"], sorted(names))
+                last_edge = truth["proof_of_life_last_edge_s"]
+                self.assertGreater(last_edge, injected_at)
+                self.assertLess(last_edge, injected_at + 0.6)
+                _, crossings, _ = machine.dump()
+                released = [c for c in crossings if c[0] / 1e6 > last_edge]
+                self.assertTrue(released)
+                later = machine.after(0.5)["simulator_truth"]
+                outputs[names] = (
+                    later["proof_of_life_last_edge_s"] == last_edge,
+                    later["load_power_contact_closed"],
+                    tuple(machine.commanded()),
+                    any(c[1] or c[2] for c in released))
+                self.back_to_ready(machine, *names)
+        self.assertEqual(outputs, dict((names, (True, False, (0, 0, 0, 0), False))
+                                       for names, _ in self.FAULTS))
 
 
 class AnEntryChangedInTheTableAloneChangesWhatThePinsShow(ShownOnThePins):

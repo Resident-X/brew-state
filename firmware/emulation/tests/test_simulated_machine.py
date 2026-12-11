@@ -352,6 +352,19 @@ class OneCommandRunsTheArtefactTheBuildWrote(unittest.TestCase):
                 self.assertLess(time.monotonic() - began, interrupt_bound_s())
                 self.assertEqual(emulators_running(), [])
 
+    # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: no emulator process is left behind
+    def test_an_interrupt_inherited_as_ignored_still_ends_the_run(self):
+        for sent in (signal.SIGINT, signal.SIGTERM):
+            self.addCleanup(signal.signal, sent, signal.getsignal(sent))
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+        def interrupted(*arguments, **options):
+            signal.raise_signal(signal.SIGINT)
+            return 0
+
+        with mock.patch.object(runner, "run", interrupted):
+            self.assertEqual(runner.main([]), 130)
+
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C1: an emulator that fails during the run is reported with a non-zero exit
     def test_an_emulator_that_dies_during_the_run_is_reported_and_exits_non_zero(self):
         session = Session(self)
@@ -1651,6 +1664,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: Each state line is one JSON object carrying simulated time, wall-clock time, the keys held, the indicators and buzzer as decoded from the pins, and the simulator's own truth under a separate, labelled member
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every state line, in both the JSON and the text output, carries the indicators and buzzer, simulated and wall time, and the simulator's truth of contact state and of each current, with its unit, labelled apart from what the firmware sees
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
     def test_a_report_carries_its_members_with_the_truth_apart(self):
         status, lines, _ = converse_with(b"report\n")
         self.assertEqual(status, 0)
@@ -1670,10 +1684,12 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                 "steam_heater_current_a_rms": 0.0, "current_a_rms": 4.419,
                 "proof_of_life_last_edge_s": 1.495, "proof_of_life_longest_gap_s": 0.011,
                 "proof_of_life_shortest_high_s": 0.009, "proof_of_life_shortest_low_s": 0.00012,
-                "contact_opened_s": None, "injected": ["steam-heater-open"]}})
+                "contact_opened_s": None, "contact_opened_by": None,
+                "injected": ["steam-heater-open"]}})
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C3: A text form of the same report is readable by the builder
     # SOL-SIMULATED-MACHINE-SWITCHES-ON-TO-READY-ON-A-POWER-KEY-PRESS.C4: every state line, in both the JSON and the text output, carries the indicators and buzzer, simulated and wall time, and the simulator's truth of contact state and of each current, with its unit, labelled apart from what the firmware sees
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
     def test_the_text_form_says_what_the_json_line_does(self):
         status, lines, _ = converse_with(b"report\nbogus\n", text=True)
         self.assertEqual(status, 0)
@@ -1684,7 +1700,7 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
                      "coffee heater 4.364 A", "steam heater 0.000 A", "current 4.419 A",
                      "last proof-of-life edge 1.495000 s", "longest gap 0.011000 s",
                      "shortest high phase 0.009000 s", "shortest low phase 0.000120 s",
-                     "contact opened never", "injected steam-heater-open"):
+                     "contact opened never", "cause none", "injected steam-heater-open"):
             self.assertIn(said, lines[1])
         self.assertEqual(lines[2], "refused 'bogus': unknown command bogus")
         self.assertIn("stopped at 2.000 s simulated", lines[3])
@@ -1711,6 +1727,61 @@ class StateIsOneJsonObjectToALine(unittest.TestCase):
         for refusal, (command, said) in zip(refusals, bad.items()):
             self.assertEqual(refusal["command"], command)
             self.assertIn(said, refusal["reason"])
+
+    # SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C3: The plant records why the load-power contact opened and the status line shows it in text and JSON
+    def test_each_cause_of_an_opening_reaches_both_forms_of_the_state_line(self):
+        def scenario(emulator):
+            supply = emulator.names["supply"]
+            clock = [0]
+
+            def report():
+                emulator.clock[0] = clock[0]
+                emulator.command("report")
+
+            def fed():
+                start = clock[0]
+                for edge in range(start, start + 90001, 10000):
+                    supply.proof_of_life(False, edge - 1000)
+                    supply.proof_of_life(True, edge)
+                clock[0] = start + 90000
+
+            report()
+            fed()
+            clock[0] += 200000
+            report()
+            clock[0] += 10000
+            fed()
+            clock[0] += 1000
+            emulator.clock[0] = clock[0]
+            emulator.command("inject load-power-will-not-make")
+            report()
+            emulator.command("clear load-power-will-not-make")
+            clock[0] += 10000
+            fed()
+            clock[0] += 5000
+            emulator.clock[0] = clock[0]
+            emulator.command("mains off")
+            report()
+            emulator.command("stop")
+
+        module = plant_environment(self)
+        emulator = ControllerRig(module.PlantBridge(), scenario)
+        messages = [runner.parse_message(line) for line, _ in emulator.sent]
+        records = [runner.state_record(fields) for kind, fields in messages
+                   if kind == "state" and fields["reason"] == "report"]
+        truths = [record["simulator_truth"] for record in records]
+        causes = [None, "proof-of-life-release", "held-open-injection", "mains-off"]
+        self.assertEqual([truth["contact_opened_by"] for truth in truths], causes)
+        self.assertIsNone(truths[0]["contact_opened_s"])
+        self.assertEqual(truths[1]["contact_opened_s"], 0.17)
+        self.assertEqual(truths[3]["contact_opened_s"], records[3]["sim_s"])
+        for record, cause in zip(records, causes):
+            self.assertEqual(json.loads(json.dumps(record))["simulator_truth"]
+                             ["contact_opened_by"], cause)
+            opened = record["simulator_truth"]["contact_opened_s"]
+            self.assertIn("contact opened %s, cause %s," % (
+                "never" if opened is None else "%.6f s" % opened, cause or "none"),
+                          runner.as_text(record))
 
     # SOL-SIMULATED-MACHINE-RUNS-THE-TARGET-IMAGE-ON-A-LAPTOP-WITH-A-PANEL.C2: commands take effect in the order received
     def test_commands_are_passed_on_in_order_and_nothing_after_stop(self):

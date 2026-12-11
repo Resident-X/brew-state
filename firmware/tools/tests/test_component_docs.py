@@ -1728,7 +1728,7 @@ class AFigureOfATemplate(Project):
     def test_each_unit_spelling_the_declarations_and_long_names_write_is_a_figure(self):
         # SOL-COMPONENT-SPEC-REGENERATES-FROM-SOURCES.C5: Every unit, decimal or currency figure in a template is bound to a source or declared authored with a reason
         for figure in (
-            "1550 milli-bar", "1550 millibar", "2 milli-bars", "5 milli-c", "5 milli-k", "2 milli-ml-s",
+            "1550 milli-bar", "1550 millibar", "2 milli-bars", "5 milli-a", "5 milli-c", "5 milli-k", "2 milli-ml-s",
             "9 milli-permille-per-bar", "9 milli-permille-per-k-s", "9 milli-permille-per-ml-per-s-s",
             "9 milli-permille-per-permille", "9 permille-per-s", "3 milliampere", "3 milli-ampere", "4 micro-volts",
             "2 kilo-ohm", "2 kilohm", "5 megohms", "6 kilowatt-hours", "7 millibar-per-s", "10 k", "230 VACrms",
@@ -1744,7 +1744,7 @@ class AFigureOfATemplate(Project):
         def unit(written: str) -> str:
             return generator.figures(f"5 {written}")[0].unit
 
-        for one, other in (("milli-bar", "mbar"), ("millibar", "mbar"), ("milli-k", "mK"), ("milli-ampere", "mA")):
+        for one, other in (("milli-bar", "mbar"), ("millibar", "mbar"), ("milli-k", "mK"), ("milli-ampere", "mA"), ("milli-a", "mA")):
             with self.subTest(one=one):
                 self.assertEqual(unit(other), unit(one))
         for one, other in (("permille-per-s", "permille"), ("milli-ml-s", "mL"), ("milli-permille-per-k", "permille")):

@@ -242,7 +242,8 @@ uint32_t hw_zero_cross_count(void);
  * The root-mean-square of the aggregate mains current over the last
  * `cycles` whole mains cycles, ending at the latest zero-crossing edge, in
  * milliamps, from the same samples and stored calibration as
- * HW_SENSOR_MAINS_CURRENT. Absent while that many cycles of edges and samples
+ * HW_SENSOR_MAINS_CURRENT, with the mean over those cycles removed, so that an
+ * offset left in the samples does not enter it. Absent while that many cycles of edges and samples
  * do not yet exist, or for a count of nothing or more than the samples held;
  * failed when a sample cannot be trusted.
  */

@@ -304,6 +304,7 @@ def state_record(fields):
             "proof_of_life_shortest_high_s": when("pol_high_us"),
             "proof_of_life_shortest_low_s": when("pol_low_us"),
             "contact_opened_s": when("opened_us"),
+            "contact_opened_by": fields["opened_by"] or None,
             "injected": [name for name in fields["injected"].split(",") if name],
         },
     }
@@ -346,7 +347,7 @@ def as_text(record):
             "%s at %.3f s (wall %.3f s): keys held %s; lit %s; buzzer %s; condition %s | %s: brew %.3f C "
             "%.3f bar, steam %.3f C %.3f bar, supply %.1f V, contact %s, coffee heater %.3f A, "
             "steam heater %.3f A, current %.3f A, last proof-of-life edge %s, longest gap "
-            "%.6f s, shortest high phase %s, shortest low phase %s, contact opened %s, injected %s"
+            "%.6f s, shortest high phase %s, shortest low phase %s, contact opened %s, cause %s, injected %s"
             % (record["reason"], record["sim_s"], record["wall_s"],
                " ".join(record["keys_held"]) or "none", " ".join(lit) or "none",
                "on" if record["buzzer"] else "off", record["condition"] or "none",
@@ -360,6 +361,7 @@ def as_text(record):
                truth["proof_of_life_longest_gap_s"],
                when(truth["proof_of_life_shortest_high_s"]),
                when(truth["proof_of_life_shortest_low_s"]), when(truth["contact_opened_s"]),
+               truth["contact_opened_by"] or "none",
                " ".join(truth["injected"]) or "none"))
     return (
         "stopped at %.3f s simulated, %.3f s wall (pace %s, load %s); plant at %.3f s, %d steps "
@@ -537,8 +539,17 @@ class SimulatedMachine(object):
                 self.process = subprocess.Popen(
                     [self.emulator or tooling["emulator"], "--disable-xwt", "--console",
                      "--hide-log", "--plain", script_file],
-                    cwd=base.EMULATION_DIR, env=environment, stdin=subprocess.DEVNULL,
+                    cwd=base.EMULATION_DIR, env=environment, stdin=subprocess.PIPE, bufsize=0,
                     stdout=console, stderr=subprocess.STDOUT, start_new_session=True)
+            # The emulator's console reader never stops at end of input: it queues
+            # end marks while the script runs, until the queue overflows and the
+            # emulator dies. So its input is a pipe held open for the whole run.
+            # The one line on it is read only if the script fails, and ends the
+            # emulator then.
+            try:
+                self.process.stdin.write(b"quit\n")
+            except BrokenPipeError:
+                pass
         except OSError as error:
             listener.close()
             raise SimulationFailed("the emulator cannot be started: %s" % error)
@@ -629,6 +640,7 @@ class SimulatedMachine(object):
         except (ProcessLookupError, PermissionError):
             pass
         self.process.wait()
+        self.process.stdin.close()
 
 
 def _lines(stream):
@@ -779,6 +791,9 @@ def main(argv):
     parser.add_argument("--pio", default=base.DEFAULT_PIO,
                         help="the PlatformIO executable that builds the target environment")
     arguments = parser.parse_args(argv)
+    # A shell starts a background job with the interrupt ignored, and Python then
+    # leaves it ignored, so both signals that end a run are claimed here.
+    signal.signal(signal.SIGINT, _terminated)
     signal.signal(signal.SIGTERM, _terminated)
     try:
         return run(sys.stdin.buffer, sys.stdout, text=arguments.format == "text",

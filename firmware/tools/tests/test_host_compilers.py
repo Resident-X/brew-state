@@ -41,6 +41,7 @@ FIRMWARE = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
 import build_environments  # noqa: E402
+import check_load_draw_declaration  # noqa: E402
 import filter_terms  # noqa: E402
 
 GCC = "gcc"
@@ -60,7 +61,8 @@ VERSIONED_NAMES = ("gcc-[0-9]*", "clang-[0-9]*")
 
 
 UNIT_READS = {
-    "paths": ["firmware/platformio.ini", "firmware/src/", "firmware/include/"],
+    "paths": ["firmware/platformio.ini", "firmware/src/", "firmware/include/",
+              "firmware/params/load_draw.declaration"],
     "tools": ["python", "cc"],
 }
 
@@ -193,6 +195,21 @@ def flags_of(environment: build_environments.Environment) -> list[str]:
     ]
 
 
+def generate_headers(directory: str) -> None:
+    """Write into `directory` the header the build's pre-script generates.
+
+    A source that includes it is compiled here without that script, so it is
+    written by the same tool, which refuses what the build would refuse.
+    """
+    status = check_load_draw_declaration.main([
+        "--include-dir", os.path.join(FIRMWARE, "include"),
+        "--declaration", os.path.join(FIRMWARE, "params", "load_draw.declaration"),
+        "--header", os.path.join(directory, "load_draw_trip.h"),
+    ])
+    if status != 0:
+        raise AssertionError("the load-draw trip's header could not be generated")
+
+
 def compile_source(compiler: str, flags: list[str], source: str) -> tuple[int, str]:
     result = subprocess.run(
         [compiler, *flags, "-c", "-o", os.devnull, source],
@@ -203,13 +220,15 @@ def compile_source(compiler: str, flags: list[str], source: str) -> tuple[int, s
 
 def compile_everything(compiler: str) -> list[str]:
     """Every own source of every covered environment compiled, and what failed."""
-    jobs = [
-        (flags_of(environment), source, environment.name)
-        for environment in covered_environments()
-        for source in own_sources(environment)
-    ]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
-        outcomes = list(pool.map(lambda job: compile_source(compiler, job[0], job[1]), jobs))
+    with tempfile.TemporaryDirectory() as generated:
+        generate_headers(generated)
+        jobs = [
+            (flags_of(environment) + ["-I", generated], source, environment.name)
+            for environment in covered_environments()
+            for source in own_sources(environment)
+        ]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+            outcomes = list(pool.map(lambda job: compile_source(compiler, job[0], job[1]), jobs))
     return [
         f"{os.path.relpath(source, FIRMWARE)} in {name}: {output}"
         for (_, source, name), (status, output) in zip(jobs, outcomes)

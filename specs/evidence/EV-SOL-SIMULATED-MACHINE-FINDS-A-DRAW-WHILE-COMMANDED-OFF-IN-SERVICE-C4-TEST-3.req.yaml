@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE-C4-TEST-3
+type: evidence
+title: test evidence for SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2026-12-11T15:04:16.434552Z"
+artifact:
+  kind: external
+  reference: firmware/test/test_switch_on/test_switch_on.c::test_a_reading_not_valid_while_load_power_is_kept_releases_it_without_counting_a_draw
+  artifact_version: 046de09e4b4e472ed94f22f77f64ac14d1bea9ec
+attested_by: crun-22fe7c5cf72b9657
+links:
+  - target: SOL-SIMULATED-MACHINE-FINDS-A-DRAW-WHILE-COMMANDED-OFF-IN-SERVICE.C4
+    type: satisfies

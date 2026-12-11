@@ -1,0 +1,16 @@
+id: EV-SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN-C2-ANALYSIS
+type: evidence
+title: analysis evidence for SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2026-12-11T15:13:10.043295Z"
+artifact:
+  kind: external
+  reference: firmware/emulation/tests/test_chain_figures.py::test_no_chain_figure_the_protective_chain_rests_on_is_loosened_by_the_firmware_or_the_plant
+  artifact_version: 37f730c693ce2c49138155ab478f615216428361
+attested_by: crun-29ab12721ae713f3
+links:
+  - target: SOL-SIMULATED-MACHINE-FIRMWARE-FAULT-PATH-SEEN-WITHOUT-THE-HARDWARE-CHAIN.C2
+    type: satisfies

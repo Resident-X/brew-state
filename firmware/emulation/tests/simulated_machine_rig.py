@@ -184,7 +184,7 @@ class FakeMachine(object):
         names = ("BUZZER", "LOW_WATER", "MAN", "ONE", "PRG", "PWR", "TWO")
         return ("state reason=%s sim_us=%d wall_us=%d keys= shows=%s brew_c=20.0 steam_c=20.0 "
                 "brew_bar=0.0 steam_bar=0.0 contact=0 coffee_a=0.0 steam_a=0.0 current_a=0.055 "
-                "pol_us=-1 pol_gap_us=0 pol_high_us=-1 pol_low_us=-1 opened_us=-1 injected="
+                "pol_us=-1 pol_gap_us=0 pol_high_us=-1 pol_low_us=-1 opened_us=-1 opened_by= injected="
                 % (reason, at_us, at_us, ",".join("%s:%d" % (n, n in shows) for n in names)))
 
     def start(self):
@@ -213,7 +213,7 @@ class FakeMachine(object):
                                  "PWR:0,TWO:0 brew_c=20.5 steam_c=21.0 brew_bar=0.25 steam_bar=0.0 "
                                  "contact=1 coffee_a=4.364 steam_a=0.0 current_a=4.419 "
                                  "pol_us=1495000 pol_gap_us=11000 pol_high_us=9000 pol_low_us=120 "
-                                 "opened_us=-1 "
+                                 "opened_us=-1 opened_by= "
                                  "injected=steam-heater-open"))
             self.events.put(("message", "ok"))
 
